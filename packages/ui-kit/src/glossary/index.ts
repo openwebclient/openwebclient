@@ -1,4 +1,6 @@
+export { SbcGlossaryPanel } from './SbcGlossaryPanel.ts';
 export { SbcGlossaryTerm } from './SbcGlossaryTerm.ts';
+export { annotateGlossaryContent } from './annotateGlossaryContent.ts';
 export {
   auditGlossaryBindings,
   bindGlossaryTooltips,
@@ -10,6 +12,7 @@ export {
   normalizeGlossaryKey,
   type GlossaryAuditIssue,
   type GlossaryAuditReport,
+  type GlossaryBindOptions,
   type GlossaryDictionary,
   type GlossaryEntry,
   type GlossaryQueryRootLike,

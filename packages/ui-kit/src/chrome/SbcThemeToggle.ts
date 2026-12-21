@@ -10,14 +10,7 @@ import {
 const SUN_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
 const MOON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 
-const THEME_TOGGLE_STYLES = `
-:host{display:inline-flex}
-.toggle{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border-radius:999px;border:1px solid var(--sbc-border-strong,rgba(255,255,255,.16));background:var(--sbc-surface-glass,rgba(11,12,16,.86));backdrop-filter:blur(16px);color:var(--sbc-text,#f5f7fa);cursor:pointer;touch-action:manipulation;box-shadow:0 8px 24px rgba(0,0,0,.28);transition:border-color 140ms ease,background 140ms ease,transform 120ms ease}
-.toggle:hover,.toggle:focus-visible{border-color:var(--sbc-border-accent,#fff);background:var(--sbc-surface-hover,rgba(255,255,255,.14));box-shadow:var(--sbc-focus-glow,0 0 0 2px #fff);outline:none}
-.toggle:active{transform:scale(.96)}
-@media (prefers-reduced-motion:reduce){.toggle{transition:none}}
-@media (forced-colors:active){.toggle{border:1px solid CanvasText}}
-`;
+const THEME_TOGGLE_STYLES = ':host{display:inline-flex}.toggle{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border-radius:999px;border:1px solid var(--sbc-border-strong,rgba(255,255,255,.16));background:var(--sbc-surface-glass,rgba(11,12,16,.86));backdrop-filter:blur(16px);color:var(--sbc-text,#f5f7fa);cursor:pointer;touch-action:manipulation;box-shadow:0 8px 24px rgba(0,0,0,.28);transition:border-color 140ms ease,background 140ms ease,transform 120ms ease}.toggle:hover,.toggle:focus-visible{border-color:var(--sbc-border-accent,#fff);background:var(--sbc-surface-hover,rgba(255,255,255,.14));box-shadow:var(--sbc-focus-glow,0 0 0 2px #fff);outline:none}.toggle:active{transform:scale(.96)}@media (prefers-reduced-motion:reduce){.toggle{transition:none}}@media (forced-colors:active){.toggle{border:1px solid CanvasText}}';
 
 /** Accessible Dark <-> Light display theme switcher Custom Element (`<sbc-theme-toggle>`). */
 export class SbcThemeToggle extends BaseElement {

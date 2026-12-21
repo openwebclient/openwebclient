@@ -1,30 +1,7 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 import type { GuidedTourSnapshot, GuidedTourStep, GuidedTourStorageLike } from './types.ts';
 
-const GUIDED_TOUR_STYLES = `
-:host{display:block;position:relative;width:100%;font-family:var(--sbc-font-sans,system-ui,-apple-system,sans-serif);color:var(--sbc-text,#f5f7fa)}
-:host([hidden]){display:none!important}
-.card{padding:1rem 1.25rem;border-radius:var(--sbc-radius-lg,14px);background:var(--sbc-surface,rgba(16,19,27,.94));border:1px solid var(--sbc-border-strong,rgba(255,255,255,.12));box-shadow:var(--sbc-rim,inset 0 1px 0 rgba(255,255,255,.07)),0 10px 28px rgba(0,0,0,.22);display:grid;gap:.85rem}
-.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem}
-.eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sbc-text-muted,#8b93a4)}
-.heading{margin:.14rem 0 0;font-size:1.04rem;font-weight:800;letter-spacing:-.02em;color:var(--sbc-text,#f5f7fa)}
-.controls{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
-.progress{font-size:.76rem;font-weight:700;color:#16a34a;padding:.28rem .68rem;border-radius:999px;background:rgba(22,163,74,.12);border:1px solid rgba(22,163,74,.32);font-variant-numeric:tabular-nums}
-.dismiss,.cta{min-height:36px;padding:.35rem .82rem;border-radius:8px;border:1px solid var(--sbc-border-strong,rgba(255,255,255,.16));background:var(--sbc-surface-elevated,rgba(255,255,255,.06));color:var(--sbc-text,#f5f7fa);font:700 .78rem inherit;cursor:pointer}
-.dismiss{border-radius:999px}
-.dismiss:hover,.dismiss:focus-visible,.cta:hover,.cta:focus-visible{border-color:var(--sbc-border-accent,#fff);background:var(--sbc-surface-hover,rgba(255,255,255,.14));outline:none}
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem}
-.step{display:flex;flex-direction:column;gap:.45rem;padding:.8rem .9rem;border-radius:11px;background:var(--sbc-surface-elevated,rgba(255,255,255,.03));border:1px solid var(--sbc-border,rgba(255,255,255,.08))}
-.step.is-done{background:rgba(22,163,74,.08);border-color:rgba(22,163,74,.38)}
-.step-top{display:flex;align-items:flex-start;gap:.55rem}
-.badge{flex:none;width:22px;height:22px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:.74rem;font-weight:800;background:var(--sbc-tint-hover,rgba(255,255,255,.12));color:var(--sbc-text,#f5f7fa)}
-.step.is-done .badge{background:#16a34a;color:#fff}
-.step-title{font-size:.86rem;line-height:1.35;color:var(--sbc-text,#f5f7fa)}
-.step-why{margin:0;font-size:.78rem;line-height:1.45;color:var(--sbc-text-secondary,#cbd2dc);flex:1}
-.cta{align-self:flex-start}
-.step.is-done .cta{background:rgba(22,163,74,.14);border-color:rgba(22,163,74,.42);color:#16a34a}
-@media (forced-colors:active){.card,.step,.cta,.dismiss{border:1px solid CanvasText}}
-`;
+const GUIDED_TOUR_STYLES = ':host{display:block;position:relative;width:100%;font-family:var(--sbc-font-sans,system-ui,-apple-system,sans-serif);color:var(--sbc-text,#f5f7fa)}:host([hidden]){display:none!important}.card{padding:1rem 1.25rem;border-radius:var(--sbc-radius-lg,14px);background:var(--sbc-surface,rgba(16,19,27,.94));border:1px solid var(--sbc-border-strong,rgba(255,255,255,.12));box-shadow:var(--sbc-rim,inset 0 1px 0 rgba(255,255,255,.07)),0 10px 28px rgba(0,0,0,.22);display:grid;gap:.85rem}.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem}.eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sbc-text-muted,#8b93a4)}.heading{margin:.14rem 0 0;font-size:1.04rem;font-weight:800;letter-spacing:-.02em;color:var(--sbc-text,#f5f7fa)}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}.progress{font-size:.76rem;font-weight:700;color:#16a34a;padding:.28rem .68rem;border-radius:999px;background:rgba(22,163,74,.12);border:1px solid rgba(22,163,74,.32);font-variant-numeric:tabular-nums}.dismiss,.cta{min-height:36px;padding:.35rem .82rem;border-radius:8px;border:1px solid var(--sbc-border-strong,rgba(255,255,255,.16));background:var(--sbc-surface-elevated,rgba(255,255,255,.06));color:var(--sbc-text,#f5f7fa);font:700 .78rem inherit;cursor:pointer}.dismiss{border-radius:999px}.dismiss:hover,.dismiss:focus-visible,.cta:hover,.cta:focus-visible{border-color:var(--sbc-border-accent,#fff);background:var(--sbc-surface-hover,rgba(255,255,255,.14));outline:none}.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem}.step{display:flex;flex-direction:column;gap:.45rem;padding:.8rem .9rem;border-radius:11px;background:var(--sbc-surface-elevated,rgba(255,255,255,.03));border:1px solid var(--sbc-border,rgba(255,255,255,.08))}.step.is-done{background:rgba(22,163,74,.08);border-color:rgba(22,163,74,.38)}.step-top{display:flex;align-items:flex-start;gap:.55rem}.badge{flex:none;width:22px;height:22px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:.74rem;font-weight:800;background:var(--sbc-tint-hover,rgba(255,255,255,.12));color:var(--sbc-text,#f5f7fa)}.step.is-done .badge{background:#16a34a;color:#fff}.step-title{font-size:.86rem;line-height:1.35;color:var(--sbc-text,#f5f7fa)}.step-why{margin:0;font-size:.78rem;line-height:1.45;color:var(--sbc-text-secondary,#cbd2dc);flex:1}.cta{align-self:flex-start}.step.is-done .cta{background:rgba(22,163,74,.14);border-color:rgba(22,163,74,.42);color:#16a34a}@media (forced-colors:active){.card,.step,.cta,.dismiss{border:1px solid CanvasText}}';
 
 function readFlag(storage: GuidedTourStorageLike | null, key: string): boolean {
   if (!storage || !key) return false;

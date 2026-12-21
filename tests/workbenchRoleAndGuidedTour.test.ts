@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { COMPONENT_REGISTRY, SbcGlossaryTerm, SbcGuidedTour, SbcPersonaLens, SbcThemeToggle, auditGlossaryBindings, bindGlossaryTooltips, registerGlossaryDictionary } from '../dist-lib/index.js';
+import {
+  COMPONENT_REGISTRY, SbcGlossaryPanel, SbcGlossaryTerm, SbcGuidedTour, SbcPersonaLens, SbcThemeToggle,
+  annotateGlossaryContent, auditGlossaryBindings, bindGlossaryTooltips, registerGlossaryDictionary,
+  type GlossaryDictionary,
+} from '../dist-lib/index.js';
 import { GUIDED_TOUR_STEPS, GUIDED_TOUR_STORAGE_KEY, mountGuidedTourBar, type GuidedTourStepId, type GuidedTourStorageLike } from '../workbench/guidedTourBar.ts';
 import { ROLE_PERSPECTIVES, mountRolePerspectiveSwitcher, type RolePerspectiveId } from '../workbench/rolePerspectivePanel.ts';
 import { WORKBENCH_GLOSSARY } from '../workbench/workbenchGlossary.ts';
@@ -11,15 +15,91 @@ function createMemoryStorage(): GuidedTourStorageLike & { readonly map: Map<stri
   return { map, getItem: (k) => map.get(k) ?? null, setItem: (k, v) => { map.set(k, v); }, removeItem: (k) => { map.delete(k); } };
 }
 
-describe('Canonical <sbc-persona-lens> & Workbench 6-Role Switcher (RFC-005 §4.3)', () => {
-  it('should render all 6 stakeholder role tabs, emit sbc-persona-change, and handle null hosts', () => {
+interface MiniNode {
+  nodeType: number;
+  tagName?: string;
+  textContent: string | null;
+  attrs?: Map<string, string>;
+  childNodes: MiniNode[];
+  parentNode: MiniNode | null;
+  ownerDocument?: MiniDoc;
+  dictionary?: GlossaryDictionary | null;
+  getAttribute(name: string): string | null;
+  setAttribute(name: string, val: string): void;
+  insertBefore(node: MiniNode, ref: MiniNode | null): MiniNode;
+  removeChild(node: MiniNode): MiniNode;
+  querySelectorAll(sel: string): MiniNode[];
+}
+
+interface MiniDoc {
+  createTextNode(text: string): MiniNode;
+  createElement(tag: string): MiniNode;
+}
+
+function createMiniDom(): { doc: MiniDoc; makeEl: (tag: string, attrs?: Record<string, string>, children?: Array<MiniNode | string>) => MiniNode } {
+  const noop = (): null => null;
+  const makeText = (text: string): MiniNode => ({
+    nodeType: 3, textContent: text, childNodes: [], parentNode: null,
+    getAttribute: noop, setAttribute: () => {}, insertBefore: (n) => n, removeChild: (n) => n, querySelectorAll: () => [],
+  });
+  const makeEl = (tag: string, attrs: Record<string, string> = {}, children: Array<MiniNode | string> = []): MiniNode => {
+    const attrMap = new Map(Object.entries(attrs));
+    const el: MiniNode = {
+      nodeType: 1, tagName: tag.toUpperCase(), textContent: null, attrs: attrMap, childNodes: [], parentNode: null, ownerDocument: doc,
+      getAttribute: (n) => attrMap.get(n) ?? null,
+      setAttribute: (n, v) => { attrMap.set(n, v); },
+      insertBefore(node, ref) {
+        node.parentNode = el;
+        const idx = ref ? el.childNodes.indexOf(ref) : -1;
+        if (idx >= 0) el.childNodes.splice(idx, 0, node);
+        else el.childNodes.push(node);
+        return node;
+      },
+      removeChild(node) {
+        const idx = el.childNodes.indexOf(node);
+        if (idx >= 0) el.childNodes.splice(idx, 1);
+        node.parentNode = null;
+        return node;
+      },
+      querySelectorAll(sel) {
+        const tags = sel.split(',').map((s) => s.trim().toUpperCase());
+        const out: MiniNode[] = [];
+        const walk = (n: MiniNode): void => {
+          for (const c of n.childNodes) {
+            if (c.nodeType === 1 && c.tagName && tags.includes(c.tagName)) out.push(c);
+            walk(c);
+          }
+        };
+        walk(el);
+        return out;
+      },
+    };
+    for (const c of children) el.insertBefore!(typeof c === 'string' ? makeText(c) : c, null);
+    return el;
+  };
+  const doc: MiniDoc = { createTextNode: makeText, createElement: (t) => makeEl(t) };
+  return { doc, makeEl };
+}
+
+describe('Canonical Expandable <sbc-persona-lens> & 6-Role Switcher (RFC-005 §4.3)', () => {
+  it('should render collapsed by default, emit sbc-persona-toggle & sbc-persona-change, and handle null hosts', () => {
     const mounted = mountComponent(SbcPersonaLens);
     const history: RolePerspectiveId[] = [];
     const ctrl = mountRolePerspectiveSwitcher(mounted.el, { onSelectRole: (id) => history.push(id) });
 
     assert.equal(ROLE_PERSPECTIVES.length, 6);
+    assert.equal(mounted.el.expanded, false);
+    assert.match(mounted.root.innerHTML, /Click to Expand/);
+    assert.match(mounted.root.innerHTML, /<details class="card" data-glossary-skip="true">/);
     assert.equal(ctrl.getActiveRole(), 'designer');
     assert.equal(mounted.root.querySelectorAll('button[data-role-tab]').length, 6);
+
+    const details = mounted.root.querySelector('details');
+    assert.ok(details);
+    Reflect.set(details, 'open', true);
+    details.dispatchEvent({ type: 'toggle' });
+    assert.equal(mounted.el.expanded, true);
+    assert.ok(mounted.dispatched.some((e) => e.type === 'sbc-persona-toggle' && e.detail.expanded === true));
 
     mounted.root.querySelector('button[data-role-tab="staff"]')?.click();
     assert.equal(ctrl.getActiveRole(), 'staff');
@@ -82,38 +162,89 @@ describe('Canonical Dedicated-Slot <sbc-guided-tour> & <sbc-theme-toggle> (RFC-0
   });
 });
 
-describe('Single-Source Glossary Tooltips <sbc-glossary-term> & auditGlossaryBindings (RFC-005 §4.2)', () => {
-  it('should resolve normalized keys, open on hover/focus/click, dismiss on Escape, and audit 0 empty tooltips', () => {
+describe('Anti-Jitter <sbc-glossary-term>, <sbc-glossary-panel> & Auto-Annotation (RFC-005 §4.2)', () => {
+  it('should enforce 220ms open / 140ms close hover-intent hysteresis and zero hover outline shift', async () => {
     registerGlossaryDictionary(WORKBENCH_GLOSSARY);
-    const mounted = mountComponent(SbcGlossaryTerm, { attrs: { term: 'EME / CDM' } });
+    const mounted = mountComponent(SbcGlossaryTerm, { attrs: { term: 'EME' } });
     const trigger = mounted.root.querySelector('[data-glossary-trigger]');
     assert.ok(trigger);
     assert.equal(trigger.getAttribute('aria-describedby'), 'tip');
     assert.match(mounted.root.innerHTML, /Encrypted Media Extensions/);
+    assert.match(mounted.root.innerHTML, /\.tip\{[^}]*pointer-events:none/);
+    assert.doesNotMatch(mounted.root.innerHTML, /\.term:hover\{[^}]*outline:/);
+    assert.doesNotMatch(mounted.root.innerHTML, /\.term\{[^}]*font-weight:600/);
 
+    // Sub-threshold pass-through (< 220ms) must NOT open
     trigger.dispatchEvent({ type: 'mouseenter' });
+    await new Promise((r) => setTimeout(r, 80));
+    assert.equal(mounted.el.open, false);
+    trigger.dispatchEvent({ type: 'mouseleave' });
+    await new Promise((r) => setTimeout(r, 180));
+    assert.equal(mounted.el.open, false);
+
+    // Sustained hover (>= 220ms) opens; mouseleave closes after 140ms
+    trigger.dispatchEvent({ type: 'mouseenter' });
+    await new Promise((r) => setTimeout(r, 250));
     assert.equal(mounted.el.open, true);
     trigger.dispatchEvent({ type: 'mouseleave' });
+    assert.equal(mounted.el.open, true);
+    await new Promise((r) => setTimeout(r, 180));
     assert.equal(mounted.el.open, false);
 
+    // Focus opens immediately; Escape closes; click pins immediately
     trigger.dispatchEvent({ type: 'focus' });
+    assert.equal(mounted.el.open, true);
     trigger.dispatchEvent({ type: 'keydown', key: 'Escape' });
     assert.equal(mounted.el.open, false);
-
     trigger.click();
     assert.equal(mounted.el.open, true);
 
-    const mockRoot = { querySelectorAll: () => Object.values(WORKBENCH_GLOSSARY).map((e) => ({ getAttribute: (n: string) => (n === 'term' ? e.term : null), textContent: e.term })) };
-    assert.equal(bindGlossaryTooltips(mockRoot, WORKBENCH_GLOSSARY), Object.keys(WORKBENCH_GLOSSARY).length);
-    assert.equal(auditGlossaryBindings(mockRoot, WORKBENCH_GLOSSARY).passed, true);
+    mounted.el.disconnectedCallback();
+  });
 
-    const brokenRoot = { querySelectorAll: () => [{ getAttribute: (n: string) => (n === 'term' ? 'UNKNOWN' : null), textContent: 'UNKNOWN' }] };
-    assert.equal(auditGlossaryBindings(brokenRoot, WORKBENCH_GLOSSARY).issues[0]?.reason, 'missing');
+  it('should render collapsed-by-default <sbc-glossary-panel> and register in COMPONENT_REGISTRY', () => {
+    registerGlossaryDictionary(WORKBENCH_GLOSSARY);
+    const panel = mountComponent(SbcGlossaryPanel);
+    assert.equal(panel.el.expanded, false);
+    assert.match(panel.root.innerHTML, /Click to Expand/);
+    assert.match(panel.root.innerHTML, /Plain-Language Technical Glossary/);
+    assert.match(panel.root.innerHTML, /Encrypted Media Extensions/);
 
+    const details = panel.root.querySelector('details');
+    assert.ok(details);
+    Reflect.set(details, 'open', true);
+    details.dispatchEvent({ type: 'toggle' });
+    assert.equal(panel.el.expanded, true);
+    assert.ok(panel.dispatched.some((e) => e.type === 'sbc-glossary-panel-toggle' && e.detail.expanded === true));
+
+    assert.equal(COMPONENT_REGISTRY['sbc-glossary-panel'], SbcGlossaryPanel);
     assert.equal(COMPONENT_REGISTRY['sbc-glossary-term'], SbcGlossaryTerm);
     assert.equal(COMPONENT_REGISTRY['sbc-guided-tour'], SbcGuidedTour);
     assert.equal(COMPONENT_REGISTRY['sbc-theme-toggle'], SbcThemeToggle);
     assert.equal(COMPONENT_REGISTRY['sbc-persona-lens'], SbcPersonaLens);
-    mounted.el.disconnectedCallback();
+    panel.el.disconnectedCallback();
+  });
+
+  it('should auto-annotate prose idempotently while skipping code, links, buttons, headings, and glossary panel', () => {
+    const { makeEl } = createMiniDom();
+    const container = makeEl('main', {}, [
+      makeEl('h1', {}, ['LRUD and HLS Heading']),
+      makeEl('p', {}, ['Supports LRUD navigation, EME playback, and shadow dom isolation with WebVTT.']),
+      makeEl('code', {}, ['MSE and DASH inside code']),
+      makeEl('a', { href: '#' }, ['ABAC link']),
+      makeEl('button', {}, ['SDUI button']),
+      makeEl('sbc-glossary-panel', {}, ['LRUD inside panel']),
+    ]);
+
+    const wrapped = annotateGlossaryContent(container, WORKBENCH_GLOSSARY);
+    assert.equal(wrapped, 4);
+    assert.equal(annotateGlossaryContent(container, WORKBENCH_GLOSSARY), 0);
+
+    const bound = bindGlossaryTooltips(container, WORKBENCH_GLOSSARY);
+    assert.equal(bound, 4);
+    assert.equal(auditGlossaryBindings(container, WORKBENCH_GLOSSARY).passed, true);
+
+    const brokenRoot = { querySelectorAll: () => [{ getAttribute: (n: string) => (n === 'term' ? 'UNKNOWN' : null), textContent: 'UNKNOWN' }] };
+    assert.equal(auditGlossaryBindings(brokenRoot, WORKBENCH_GLOSSARY).issues[0]?.reason, 'missing');
   });
 });
