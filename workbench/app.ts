@@ -22,7 +22,7 @@ import { handleWorkbenchKeyDown, initWorkbenchLiveTv, renderComicsPanel, renderH
 
 registerAllComponents();
 registerGlossaryDictionary(WORKBENCH_GLOSSARY);
-bindGlossaryTooltips(document, WORKBENCH_GLOSSARY);
+bindGlossaryTooltips(document.getElementById('main-content'), WORKBENCH_GLOSSARY);
 initWorkbenchTheme();
 bindWorkbenchThemeToggle(document.getElementById('theme-toggle') as SbcThemeToggle | null);
 
@@ -71,7 +71,11 @@ const guidedTour = mountGuidedTourBar(guidedTourEl, {
   onStepAction: (id) => {
     if (id === 'player') { if (activeItems[0]) void playItem(activeItems[0]); else { router.navigate('/player'); renderState(); } }
     else if (id === 'layout' && layoutInspectorEl) layoutInspectorEl.open = true;
-    else if (id === 'role') rolePanelEl?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    else if (id === 'role' && rolePanelEl) {
+      rolePanelEl.expanded = true;
+      rolePanelEl.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      rolePanelEl.focus?.();
+    }
   },
 });
 mountRolePerspectiveSwitcher(rolePanelEl, { onSelectRole: () => { guidedTour.completeStep('role'); } });

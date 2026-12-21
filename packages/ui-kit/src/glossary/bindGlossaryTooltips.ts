@@ -1,7 +1,9 @@
+import { annotateGlossaryContent } from './annotateGlossaryContent.ts';
 import {
   normalizeGlossaryKey,
   type GlossaryAuditIssue,
   type GlossaryAuditReport,
+  type GlossaryBindOptions,
   type GlossaryDictionary,
   type GlossaryEntry,
   type GlossaryQueryRootLike,
@@ -17,6 +19,10 @@ function buildIndex(dict: GlossaryDictionary): Map<string, GlossaryEntry> {
     const normTerm = normalizeGlossaryKey(entry.term);
     if (normKey) index.set(normKey, entry);
     if (normTerm && !index.has(normTerm)) index.set(normTerm, entry);
+    for (const alias of entry.aliases ?? []) {
+      const normAlias = normalizeGlossaryKey(alias);
+      if (normAlias && !index.has(normAlias)) index.set(normAlias, entry);
+    }
   }
   return index;
 }
@@ -31,23 +37,47 @@ export function registerGlossaryDictionary(dict: GlossaryDictionary): GlossaryDi
 /** Returns the currently registered canonical glossary dictionary. */
 export function getGlossaryDictionary(): GlossaryDictionary { return activeDictionary; }
 
-/** Looks up a glossary entry by raw key or display term in `dict` (or the registered dictionary). */
+/** Looks up a glossary entry by raw key, display term, or alias in `dict` (or the registered dictionary). */
 export function lookupGlossaryEntry(termOrKey: string, dict?: GlossaryDictionary | null): GlossaryEntry | null {
   const key = normalizeGlossaryKey(termOrKey);
   if (!key) return null;
   return (dict ? buildIndex(dict) : activeIndex).get(key) ?? null;
 }
 
-/** Registers `dict` and binds all `<sbc-glossary-term>` and `[data-glossary-term]` nodes inside `root`. */
-export function bindGlossaryTooltips(root: GlossaryQueryRootLike | null, dict: GlossaryDictionary): number {
+function syncGlossaryPanels(root: GlossaryQueryRootLike, dict: GlossaryDictionary): void {
+  const seen = new Set<unknown>();
+  const syncIn = (target: GlossaryQueryRootLike | null | undefined): void => {
+    if (!target || typeof target.querySelectorAll !== 'function') return;
+    for (const panel of target.querySelectorAll('sbc-glossary-panel')) {
+      if (seen.has(panel)) continue;
+      seen.add(panel);
+      if ('dictionary' in panel) panel.dictionary = dict;
+    }
+  };
+  syncIn(root);
+  if (typeof document !== 'undefined' && (root as unknown) !== document) syncIn(document);
+}
+
+/** Registers `dict`, syncs `<sbc-glossary-panel>`, auto-annotates prose (unless disabled), and binds tooltip nodes. */
+export function bindGlossaryTooltips(
+  root: GlossaryQueryRootLike | null,
+  dict: GlossaryDictionary,
+  options: GlossaryBindOptions = {},
+): number {
   const registered = registerGlossaryDictionary(dict);
   if (!root || typeof root.querySelectorAll !== 'function') return 0;
+
+  syncGlossaryPanels(root, registered);
+  if (options.autoAnnotate !== false) annotateGlossaryContent(root, registered, options);
 
   let bound = 0;
   for (const node of root.querySelectorAll('sbc-glossary-term, [data-glossary-term]')) {
     const rawKey = node.getAttribute('term') || node.getAttribute('data-glossary-term') || node.textContent || '';
     const entry = lookupGlossaryEntry(rawKey, registered);
     if ('dictionary' in node) node.dictionary = registered;
+
+    if (options.hoverOpenDelayMs !== undefined && 'hoverOpenDelayMs' in node) node.hoverOpenDelayMs = options.hoverOpenDelayMs;
+    if (options.hoverCloseDelayMs !== undefined && 'hoverCloseDelayMs' in node) node.hoverCloseDelayMs = options.hoverCloseDelayMs;
     if (entry && typeof node.setAttribute === 'function' && node.getAttribute('data-glossary-term') !== null) {
       node.setAttribute('title', `${entry.term}: ${entry.definition}`);
       node.setAttribute('aria-label', `${entry.term}: ${entry.definition}`);

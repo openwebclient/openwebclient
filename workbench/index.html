@@ -116,24 +116,21 @@
       .panel[data-panel="home"] { gap: 0; }
       .tour-slot { padding: 0.9rem 2.25rem 0; }
       .tour-slot:has(> sbc-guided-tour[hidden]) { padding: 0; }
+      .persona-slot { padding: 0.85rem 2.25rem 0; }
+      .workbench-footer { padding: 0 2.25rem 2.5rem; flex: 0 0 100%; }
+      .shell[data-nav-chrome="collapsed-rail"] { flex-wrap: wrap; }
       .home-rails { position: relative; z-index: 4; margin-top: 0; padding: 1rem 2.25rem 3rem; display: flex; flex-direction: column; gap: 0.75rem; }
-      html[data-ui-mode="mobile"] .tour-slot { padding: 0.75rem 1rem 0; }
+      html[data-ui-mode="mobile"] .tour-slot, html[data-ui-mode="mobile"] .persona-slot { padding: 0.75rem 1rem 0; }
       html[data-ui-mode="mobile"] .tour-slot:has(> sbc-guided-tour[hidden]) { padding: 0; }
+      html[data-ui-mode="mobile"] .workbench-footer { padding: 0 1rem 2rem; }
       html[data-ui-mode="mobile"] .home-rails { margin-top: 0; padding: 0.85rem 1rem 2rem; }
       html[data-ui-mode="mobile"] .panel:not([data-panel="home"]) { padding: 1rem 1rem 2rem; }
       .workbench-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
       .devtools-dock { position: fixed; top: 14px; inset-inline-end: 20px; z-index: 60; display: flex; align-items: center; gap: 0.5rem; }
-      .glossary-strip {
-        display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.9rem;
-        padding: 0.7rem 1rem; border-radius: var(--sbc-radius-md, 10px);
-        background: var(--sbc-surface, rgba(20, 22, 29, 0.88));
-        border: 1px solid var(--sbc-border, rgba(255, 255, 255, 0.08));
-        font-size: 0.8rem; color: var(--sbc-text-secondary, #cbd2dc);
-      }
-      .glossary-label { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--sbc-text-muted, #8b93a4); }
       @media (max-width: 767px) {
-        .tour-slot { padding: 0.75rem 1rem 0; }
+        .tour-slot, .persona-slot { padding: 0.75rem 1rem 0; }
         .tour-slot:has(> sbc-guided-tour[hidden]) { padding: 0; }
+        .workbench-footer { padding: 0 1rem 2rem; }
         .devtools-dock {
           top: auto; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); inset-inline-end: 12px; gap: 0.4rem;
           padding: 0.25rem 0.35rem; border-radius: 999px; background: var(--sbc-surface-glass, rgba(11, 12, 16, 0.86));
@@ -224,6 +221,10 @@
           <span id="backend-capability-summary">Jellyfin Server DI</span>
         </div>
 
+        <div class="persona-slot">
+          <sbc-persona-lens id="role-perspective-panel" aria-label="Role-Perspective Deep Dive"></sbc-persona-lens>
+        </div>
+
         <sbc-notification-center id="notifications"></sbc-notification-center>
 
         <section class="panel active" data-panel="home">
@@ -232,17 +233,6 @@
             <sbc-guided-tour id="guided-tour-bar" aria-label="Interactive Guided Walkthrough"></sbc-guided-tour>
           </div>
           <div class="home-rails">
-            <div class="glossary-strip" id="workbench-glossary-strip" aria-label="Plain-language architecture glossary">
-              <span class="glossary-label">Key Terms</span>
-              <sbc-glossary-term term="LRUD"></sbc-glossary-term>
-              <sbc-glossary-term term="EME / CDM"></sbc-glossary-term>
-              <sbc-glossary-term term="MSE"></sbc-glossary-term>
-              <sbc-glossary-term term="Strict Binding"></sbc-glossary-term>
-              <sbc-glossary-term term="Shadow DOM"></sbc-glossary-term>
-              <sbc-glossary-term term="Zero-FOUC"></sbc-glossary-term>
-              <sbc-glossary-term term="ABAC"></sbc-glossary-term>
-              <sbc-glossary-term term="SDUI"></sbc-glossary-term>
-            </div>
             <sbc-carousel id="carousel-continue" title="Continue Watching"></sbc-carousel>
             <sbc-carousel id="carousel-anime" title="Open Anime &amp; Classic Animation"></sbc-carousel>
             <sbc-carousel id="carousel-combat" title="Classic Boxing &amp; Combat Sports"></sbc-carousel>
@@ -250,7 +240,6 @@
             <sbc-carousel id="carousel-noir" title="Classic Cinema &amp; Film Noir"></sbc-carousel>
             <sbc-carousel id="carousel-docs" title="Space, Science &amp; Nature Documentaries"></sbc-carousel>
             <sbc-carousel id="carousel-music" title="Music, Concerts &amp; Sports Arena"></sbc-carousel>
-            <sbc-persona-lens id="role-perspective-panel" aria-label="Role-Perspective Deep Dive"></sbc-persona-lens>
           </div>
         </section>
 
@@ -345,6 +334,9 @@
 
         <pre id="diagnostics" hidden></pre>
       </main>
+      <footer class="workbench-footer">
+        <sbc-glossary-panel id="workbench-glossary"></sbc-glossary-panel>
+      </footer>
     </div>
     <div class="devtools-dock">
       <sbc-theme-toggle id="theme-toggle"></sbc-theme-toggle>

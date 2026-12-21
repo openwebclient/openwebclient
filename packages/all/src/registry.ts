@@ -33,6 +33,7 @@ export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-responsive-image': Primitives.SbcResponsiveImage,
   'sbc-devtools-overlay': Primitives.SbcDevToolsOverlay,
   'sbc-layout-inspector': Components.SbcLayoutInspector,
+  'sbc-glossary-panel': Glossary.SbcGlossaryPanel,
   'sbc-glossary-term': Glossary.SbcGlossaryTerm,
   'sbc-guided-tour': Chrome.SbcGuidedTour,
   'sbc-theme-toggle': Chrome.SbcThemeToggle,
