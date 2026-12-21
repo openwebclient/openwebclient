@@ -2,9 +2,9 @@
 
 # @openwebclient/ui-kit
 
-**BaseElement/Shadow DOM utilities, RFC-005 Display Matrix & `<sbc-layout-inspector>`, gated ambient preview policy, granular theme/brand engine, design tokens, and 20 `<sbc-*>` Web Components.**
+**BaseElement/Shadow DOM utilities, RFC-005 Display Matrix & `<sbc-layout-inspector>`, single-source glossary tooltips, dedicated-slot chrome primitives, gated ambient preview policy, granular theme/brand engine, design tokens, and 24 `<sbc-*>` Web Components.**
 
-![Version](https://img.shields.io/badge/version-0.1.12-0ea5e9.svg)
+![Version](https://img.shields.io/badge/version-0.1.13-0ea5e9.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 **Jump to:** &nbsp; [**📦 Install →**](#install) &nbsp;·&nbsp; [**📋 Configuration & Data Contracts →**](#configuration--data-contracts) &nbsp;·&nbsp; [**🏠 Workspace Root →**](../../README.md) &nbsp;·&nbsp; [**🎬 Live Demo →**](../../DEMO.md)
@@ -29,6 +29,8 @@ npm install @openwebclient/ui-kit
 - `@openwebclient/ui-kit/tokens`
 - `@openwebclient/ui-kit/theme`
 - `@openwebclient/ui-kit/layout`
+- `@openwebclient/ui-kit/glossary`
+- `@openwebclient/ui-kit/chrome`
 - `@openwebclient/ui-kit/dom-utils`
 
 ---
@@ -68,7 +70,11 @@ npm install @openwebclient/ui-kit
 | `<sbc-before-after-card>` | Prop: `contrast` (`BeforeAfterContrast`) | — | Side-by-side status-quo vs. target delta card primitive. |
 | `<sbc-audit-trace-panel>` | Attrs: `heading`, `empty-message`; Prop: `entries` (`AuditTraceEntry[]`) | `sbc-audit-clear` | Live `ALLOW`/`DENY` policy and telemetry trace inspector. |
 | `<sbc-devtools-overlay>` | Props: `snapshot` (incl. `layoutControl`), `open`, `compact` | `sbc-devtools-toggle`, `sbc-devtools-flag-toggle`, `sbc-devtools-layout-strict-change`, `sbc-devtools-layout-mode-change`, `sbc-devtools-layout-scale-change` | Progressive-disclosure telemetry, feature-flag, Display Matrix `strictBinding` & `0 -> 1` dogfood scale drawer. |
-| `<sbc-layout-inspector>` | Props: `controller` (`ContainerDisplayMatrixController \| null`), `targetElement`, `open`, `syncUrl`; Methods: `attachController()`, `setStrictBinding()`, `applyPreset()`, `applyDimensions()`, `rotateDimensions()`, `setScale()`, `runSweep()` | `sbc-layout-inspector-toggle`, `sbc-layout-inspector-change`, `sbc-layout-inspector-preset`, `sbc-layout-inspector-sweep` | 4-control progressive-disclosure RFC-005 Display Matrix inspector: (1) `Strict Binding (Auto)` flag, (2) 7 real `DeviceContext` presets (`Mobile 390×844 Touch` through `TV 1080p D-Pad`), (3) numeric `W × H` + `⇄ Rotate` + `0→1` scrub bar (`320\|640\|1024\|1440\|1920`), (4) live readout (`mode`, `navChrome`, `gridColumns`, `heroDensity`, `strictBinding`, `Box Leaks`) + 1-click `Run 0→1 Sweep` containment audit + shareable `?layout=&layoutScale=&layoutW=&layoutH=` URL sync. |
+| `<sbc-layout-inspector>` | Props: `controller` (`ContainerDisplayMatrixController \| null`), `targetElement`, `open`, `syncUrl`; Methods: `attachController()`, `setStrictBinding()`, `applyPreset()`, `applyDimensions()`, `rotateDimensions()`, `setScale()`, `runSweep()` | `sbc-layout-inspector-toggle`, `sbc-layout-inspector-change`, `sbc-layout-inspector-preset`, `sbc-layout-inspector-sweep` | 4-control progressive-disclosure RFC-005 Display Matrix inspector: (1) `Strict Binding (Auto)` flag (disables manual presets/W×H/Rotate/scale with `aria-disabled="true"` and visible reason caption while active), (2) 7 real `DeviceContext` presets, (3) numeric `W × H` + `⇄ Rotate` + `0→1` scrub bar, (4) live readout + 1-click `Run 0→1 Sweep` containment audit + shareable URL sync. |
+| `<sbc-glossary-term>` | Attrs: `term`, `label`; Props: `dictionary`, `open`; Helpers: `registerGlossaryDictionary()`, `bindGlossaryTooltips()`, `auditGlossaryBindings()` | — | Single-source glossary-synced inline term trigger with viewport-clamped `role="tooltip"` popover (hover, `Tab` focus, click/tap, `Escape`/outside-click dismiss, `0` empty tooltips). |
+| `<sbc-guided-tour>` | Props: `steps`, `storageKey`, `storage`, `eyebrow`, `heading`, `onStepAction`, `onDismiss`; Methods: `completeStep()`, `dismiss()`, `reopen()`, `getState()` | `sbc-tour-step`, `sbc-tour-dismiss` | Dedicated-slot static-flow (`position: relative`) guided walkthrough collapsing cleanly (`hidden` / `0px` height) on 1-click dismissal with zero content overlap. |
+| `<sbc-theme-toggle>` | Attrs: `storage-key`, `mode`; Method: `toggle()` | `sbc-theme-change` | Accessible Dark ↔ Light display theme toggle with `aria-pressed` / `aria-label` synced to `@openwebclient/ui-kit/theme`. |
+| `<sbc-persona-lens>` | Props: `entries`, `activeRole`, `eyebrow`, `heading`; Methods: `getActiveRole()`, `selectRole()` | `sbc-persona-change` | Configurable 6-role stakeholder perspective switcher (`Product Designer` → `CS Researcher`). |
 | `<sbc-notification-center>` | Prop: `notifications` (`NotificationItem[]`) | `sbc-dismiss-notification` | Renders dismissible toast stack. |
 | `<sbc-virtual-keyboard>` | — | `sbc-key-press` | 10-foot on-screen keyboard for Smart TVs & game consoles. |
 | `<sbc-app-version>` | Method: `loadManifest()` | — | Displays build version/SHA from `version.json` resolved via `@build-once-spa/runtime-base-path`. |

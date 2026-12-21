@@ -42,10 +42,14 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
   const quality = await checkRepoQualityContract(REPO_ROOT);
   assert.equal(quality.ok, true, JSON.stringify(quality));
 
-  // All 67 framework-agnostic Web Components registered in COMPONENT_REGISTRY
-  assert.equal(Object.keys(COMPONENT_REGISTRY).length, 67);
+  // All 71 framework-agnostic Web Components registered in COMPONENT_REGISTRY
+  assert.equal(Object.keys(COMPONENT_REGISTRY).length, 71);
   assert.ok('sbc-slider' in COMPONENT_REGISTRY);
   assert.ok('sbc-layout-inspector' in COMPONENT_REGISTRY);
+  assert.ok('sbc-glossary-term' in COMPONENT_REGISTRY);
+  assert.ok('sbc-guided-tour' in COMPONENT_REGISTRY);
+  assert.ok('sbc-theme-toggle' in COMPONENT_REGISTRY);
+  assert.ok('sbc-persona-lens' in COMPONENT_REGISTRY);
   assert.ok('sbc-sdui-page' in COMPONENT_REGISTRY);
   assert.ok('sbc-cold-start-banner' in COMPONENT_REGISTRY);
   assert.ok('sbc-before-after-card' in COMPONENT_REGISTRY);
@@ -211,6 +215,11 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           insp?.shadowRoot?.querySelector('button[data-action="toggle"]')?.click();
           await new Promise((r) => setTimeout(r, 80));
           const sliderBefore = insp?.shadowRoot?.querySelector('input[data-control="scale"]');
+          const strictToggle = insp?.shadowRoot?.querySelector('input[data-control="strict"]');
+          if (strictToggle && strictToggle.checked) {
+            strictToggle.click();
+            await new Promise((r) => setTimeout(r, 60));
+          }
           const sliderModes = [];
           for (const val of ['0.1', '0.5', '0.95']) {
             if (sliderBefore) {

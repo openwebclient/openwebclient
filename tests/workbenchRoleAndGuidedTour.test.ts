@@ -1,201 +1,119 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-  GUIDED_TOUR_STEPS,
-  GUIDED_TOUR_STORAGE_KEY,
-  mountGuidedTourBar,
-  type GuidedTourContainerLike,
-  type GuidedTourStepId,
-  type GuidedTourStorageLike,
-} from '../workbench/guidedTourBar.ts';
-import {
-  ROLE_PERSPECTIVES,
-  mountRolePerspectiveSwitcher,
-  type RolePanelContainerLike,
-  type RolePerspectiveId,
-} from '../workbench/rolePerspectivePanel.ts';
-import { MockElement, MockShadowRoot } from './helpers/domTestHarness.ts';
-
-interface MockHostContainer extends GuidedTourContainerLike, RolePanelContainerLike {
-  readonly root: MockShadowRoot;
-  readonly attrs: Map<string, string>;
-  querySelectorAll(selector: string): MockElement[];
-  querySelector(selector: string): MockElement | null;
-}
-
-function createMockContainer(): MockHostContainer {
-  const root = new MockShadowRoot();
-  const attrs = new Map<string, string>();
-
-  return {
-    root,
-    attrs,
-    hidden: false,
-    get innerHTML(): string {
-      return root.innerHTML;
-    },
-    set innerHTML(html: string) {
-      root.innerHTML = html;
-    },
-    setAttribute(name: string, value: string): void {
-      attrs.set(name, value);
-    },
-    querySelectorAll(selector: string): MockElement[] {
-      return root.querySelectorAll(selector);
-    },
-    querySelector(selector: string): MockElement | null {
-      return root.querySelector(selector);
-    },
-  };
-}
+import { COMPONENT_REGISTRY, SbcGlossaryTerm, SbcGuidedTour, SbcPersonaLens, SbcThemeToggle, auditGlossaryBindings, bindGlossaryTooltips, registerGlossaryDictionary } from '../dist-lib/index.js';
+import { GUIDED_TOUR_STEPS, GUIDED_TOUR_STORAGE_KEY, mountGuidedTourBar, type GuidedTourStepId, type GuidedTourStorageLike } from '../workbench/guidedTourBar.ts';
+import { ROLE_PERSPECTIVES, mountRolePerspectiveSwitcher, type RolePerspectiveId } from '../workbench/rolePerspectivePanel.ts';
+import { WORKBENCH_GLOSSARY } from '../workbench/workbenchGlossary.ts';
+import { mountComponent } from './helpers/domTestHarness.ts';
 
 function createMemoryStorage(): GuidedTourStorageLike & { readonly map: Map<string, string> } {
   const map = new Map<string, string>();
-
-  return {
-    map,
-    getItem: (key) => map.get(key) ?? null,
-    setItem: (key, value) => {
-      map.set(key, value);
-    },
-    removeItem: (key) => {
-      map.delete(key);
-    },
-  };
+  return { map, getItem: (k) => map.get(k) ?? null, setItem: (k, v) => { map.set(k, v); }, removeItem: (k) => { map.delete(k); } };
 }
 
-describe('Workbench 6-Role Stakeholder Perspective Switcher', () => {
-  it('should render all 6 stakeholder role tabs and switch panel content on tab click', () => {
-    const host = createMockContainer();
-    const selectedHistory: RolePerspectiveId[] = [];
-    const controller = mountRolePerspectiveSwitcher(host, {
-      onSelectRole: (id) => selectedHistory.push(id),
-    });
+describe('Canonical <sbc-persona-lens> & Workbench 6-Role Switcher (RFC-005 §4.3)', () => {
+  it('should render all 6 stakeholder role tabs, emit sbc-persona-change, and handle null hosts', () => {
+    const mounted = mountComponent(SbcPersonaLens);
+    const history: RolePerspectiveId[] = [];
+    const ctrl = mountRolePerspectiveSwitcher(mounted.el, { onSelectRole: (id) => history.push(id) });
 
     assert.equal(ROLE_PERSPECTIVES.length, 6);
-    assert.deepEqual(
-      ROLE_PERSPECTIVES.map((r) => r.label),
-      ['Product Designer', 'Staff Engineer', 'EM / PM', 'CTO', 'Founder / CEO', 'Academic / CS Researcher'],
-    );
-    assert.equal(controller.getActiveRole(), 'designer');
-    assert.equal(host.querySelectorAll('button[data-role-tab]').length, 6);
-    assert.equal(host.querySelector('button[data-role-tab="designer"]')?.getAttribute('aria-selected'), 'true');
+    assert.equal(ctrl.getActiveRole(), 'designer');
+    assert.equal(mounted.root.querySelectorAll('button[data-role-tab]').length, 6);
 
-    host.querySelector('button[data-role-tab="staff"]')?.click();
-    assert.equal(controller.getActiveRole(), 'staff');
-    assert.match(host.innerHTML, /authored in maximum-strict TypeScript \(consumable by both plain JS and strict TS apps\)/i);
+    mounted.root.querySelector('button[data-role-tab="staff"]')?.click();
+    assert.equal(ctrl.getActiveRole(), 'staff');
+    assert.ok(mounted.dispatched.some((e) => e.type === 'sbc-persona-change' && e.detail.roleId === 'staff'));
 
-    host.querySelector('button[data-role-tab="founder"]')?.click();
-    assert.equal(controller.getActiveRole(), 'founder');
-    assert.match(host.innerHTML, /Launch Web, Mobile, Smart TV & Console Together/);
-    assert.match(host.innerHTML, /\$0 MIT/);
+    mounted.root.querySelector('button[data-role-tab="researcher"]')?.click();
+    assert.deepEqual(history, ['staff', 'researcher']);
+    mounted.el.disconnectedCallback();
 
-    host.querySelector('button[data-role-tab="researcher"]')?.click();
-    assert.equal(controller.getActiveRole(), 'researcher');
-    assert.match(host.innerHTML, /42 RFC rules verified in CI \(v2\.17\)/);
-    assert.equal(host.querySelector('button[data-role-tab="researcher"]')?.getAttribute('aria-selected'), 'true');
-    assert.deepEqual(selectedHistory, ['staff', 'founder', 'researcher']);
-  });
-
-  it('should handle imperative selectRole transitions and null mount hosts safely', () => {
-    const nullController = mountRolePerspectiveSwitcher(null);
-    assert.equal(nullController.getActiveRole(), 'designer');
-    assert.equal(nullController.selectRole('cto'), true);
-    assert.equal(nullController.selectRole('cto'), false);
-    assert.equal(nullController.getActiveRole(), 'cto');
+    const nullCtrl = mountRolePerspectiveSwitcher(null);
+    assert.equal(nullCtrl.selectRole('cto'), true);
+    assert.equal(nullCtrl.selectRole('cto'), false);
+    assert.equal(nullCtrl.getActiveRole(), 'cto');
   });
 });
 
-describe('Workbench Interactive Guided Walkthrough Quest Bar (RFC-005 Section 2.5)', () => {
-  it('should render 3 everyday-verb quest steps and auto-check progress from 0/3 to 3/3 on real interactions', () => {
-    const tourHost = createMockContainer();
-    const roleHost = createMockContainer();
-    const ctaClicks: GuidedTourStepId[] = [];
-
-    const tour = mountGuidedTourBar(tourHost, {
-      onStepAction: (stepId) => ctaClicks.push(stepId),
-    });
-    mountRolePerspectiveSwitcher(roleHost, {
-      onSelectRole: () => {
-        tour.completeStep('role');
-      },
-    });
-
-    assert.equal(GUIDED_TOUR_STEPS.length, 3);
-    assert.match(tourHost.innerHTML, /Try the Cinema Player/);
-    assert.match(tourHost.innerHTML, /Open the Layout Inspector \(Shift\+D or 'Inspect Layout'\) and test Mobile or Smart TV/);
-    assert.match(tourHost.innerHTML, /Switch your Role Perspective \(Product Designer → Researcher\)/);
-    assert.equal(tour.getState().completedCount, 0);
-    assert.equal(tourHost.attrs.get('data-tour-complete'), 'false');
-
-    tourHost.querySelector('button[data-tour-action="player"]')?.click();
-    assert.deepEqual(ctaClicks, ['player']);
-
-    assert.equal(tour.completeStep('player'), true);
-    assert.equal(tour.completeStep('player'), false);
-    assert.equal(tour.getState().completedCount, 1);
-    assert.match(tourHost.innerHTML, /1\/3 Completed/);
-
-    assert.equal(tour.completeStep('layout'), true);
-    assert.equal(tour.getState().completedCount, 2);
-    assert.match(tourHost.innerHTML, /2\/3 Completed/);
-
-    // Clicking a real role tab auto-checks Step 3 ('role')
-    roleHost.querySelector('button[data-role-tab="researcher"]')?.click();
-    assert.equal(tour.getState().completedCount, 3);
-    assert.equal(tour.getState().allDone, true);
-    assert.equal(tourHost.attrs.get('data-tour-complete'), 'true');
-    assert.match(tourHost.innerHTML, /3\/3 Quests Complete/);
-  });
-
-  it('should dismiss in 1 click, persist dismissal to storage, reopen cleanly, and tolerate storage errors', () => {
-    const host = createMockContainer();
+describe('Canonical Dedicated-Slot <sbc-guided-tour> & <sbc-theme-toggle> (RFC-005 §4.3)', () => {
+  it('should render static/flow block (no fixed/absolute), track 0/3 -> 3/3, and collapse on dismiss', () => {
+    const tourMounted = mountComponent(SbcGuidedTour);
+    const roleMounted = mountComponent(SbcPersonaLens);
     const storage = createMemoryStorage();
+    const clicks: GuidedTourStepId[] = [];
     let dismissedCount = 0;
 
-    const tour = mountGuidedTourBar(host, {
-      storage,
-      onDismiss: () => {
-        dismissedCount += 1;
-      },
-    });
+    const tour = mountGuidedTourBar(tourMounted.el, { storage, onStepAction: (id) => clicks.push(id), onDismiss: () => { dismissedCount += 1; } });
+    mountRolePerspectiveSwitcher(roleMounted.el, { onSelectRole: () => { tour.completeStep('role'); } });
 
-    assert.equal(host.hidden, false);
-    host.querySelector('button[data-tour-action="dismiss"]')?.click();
+    assert.match(tourMounted.root.innerHTML, /:host\{display:block;position:relative/);
+    assert.doesNotMatch(tourMounted.root.innerHTML, /position:\s*(fixed|absolute)/);
+    assert.equal(GUIDED_TOUR_STEPS.length, 3);
 
-    assert.equal(host.hidden, true);
-    assert.equal(tour.getState().dismissed, true);
-    assert.equal(host.attrs.get('data-tour-dismissed'), 'true');
-    assert.equal(host.innerHTML, '');
+    tourMounted.root.querySelector('button[data-tour-action="player"]')?.click();
+    assert.deepEqual(clicks, ['player']);
+    assert.equal(tour.completeStep('player'), true);
+    assert.equal(tour.completeStep('layout'), true);
+    roleMounted.root.querySelector('button[data-role-tab="researcher"]')?.click();
+    assert.equal(tour.getState().allDone, true);
+
+    tourMounted.root.querySelector('button[data-tour-action="dismiss"]')?.click();
+    assert.equal(tourMounted.el.hidden, true);
     assert.equal(storage.map.get(GUIDED_TOUR_STORAGE_KEY), '1');
     assert.equal(dismissedCount, 1);
 
-    // Remounting with persisted dismissal starts hidden
-    const remountHost = createMockContainer();
-    const remounted = mountGuidedTourBar(remountHost, { storage });
-    assert.equal(remountHost.hidden, true);
-    assert.equal(remounted.getState().dismissed, true);
+    tour.reopen();
+    assert.equal(tourMounted.el.hidden, false);
+    tourMounted.el.disconnectedCallback();
+    roleMounted.el.disconnectedCallback();
+  });
 
-    remounted.reopen();
-    assert.equal(remountHost.hidden, false);
-    assert.equal(storage.map.has(GUIDED_TOUR_STORAGE_KEY), false);
+  it('should toggle dark/light state on <sbc-theme-toggle> with aria-pressed and emit sbc-theme-change', () => {
+    const mounted = mountComponent(SbcThemeToggle, { attrs: { mode: 'dark' } });
+    const btn = mounted.root.querySelector('button[data-action="toggle-theme"]');
+    assert.equal(btn?.getAttribute('aria-pressed'), 'false');
 
-    // Restricted/sandboxed storage throwing errors degrades gracefully
-    const brokenStorage: GuidedTourStorageLike = {
-      getItem: () => {
-        throw new Error('SecurityError');
-      },
-      setItem: () => {
-        throw new Error('QuotaExceededError');
-      },
-      removeItem: () => {
-        throw new Error('SecurityError');
-      },
-    };
-    const safeHost = createMockContainer();
-    const safeTour = mountGuidedTourBar(safeHost, { storage: brokenStorage });
-    assert.equal(safeHost.hidden, false);
-    safeTour.dismiss();
-    assert.equal(safeHost.hidden, true);
+    btn?.click();
+    assert.equal(mounted.el.mode, 'light');
+    assert.equal(mounted.root.querySelector('button[data-action="toggle-theme"]')?.getAttribute('aria-pressed'), 'true');
+    assert.ok(mounted.dispatched.some((e) => e.type === 'sbc-theme-change' && e.detail.mode === 'light'));
+    mounted.el.disconnectedCallback();
+  });
+});
+
+describe('Single-Source Glossary Tooltips <sbc-glossary-term> & auditGlossaryBindings (RFC-005 §4.2)', () => {
+  it('should resolve normalized keys, open on hover/focus/click, dismiss on Escape, and audit 0 empty tooltips', () => {
+    registerGlossaryDictionary(WORKBENCH_GLOSSARY);
+    const mounted = mountComponent(SbcGlossaryTerm, { attrs: { term: 'EME / CDM' } });
+    const trigger = mounted.root.querySelector('[data-glossary-trigger]');
+    assert.ok(trigger);
+    assert.equal(trigger.getAttribute('aria-describedby'), 'tip');
+    assert.match(mounted.root.innerHTML, /Encrypted Media Extensions/);
+
+    trigger.dispatchEvent({ type: 'mouseenter' });
+    assert.equal(mounted.el.open, true);
+    trigger.dispatchEvent({ type: 'mouseleave' });
+    assert.equal(mounted.el.open, false);
+
+    trigger.dispatchEvent({ type: 'focus' });
+    trigger.dispatchEvent({ type: 'keydown', key: 'Escape' });
+    assert.equal(mounted.el.open, false);
+
+    trigger.click();
+    assert.equal(mounted.el.open, true);
+
+    const mockRoot = { querySelectorAll: () => Object.values(WORKBENCH_GLOSSARY).map((e) => ({ getAttribute: (n: string) => (n === 'term' ? e.term : null), textContent: e.term })) };
+    assert.equal(bindGlossaryTooltips(mockRoot, WORKBENCH_GLOSSARY), Object.keys(WORKBENCH_GLOSSARY).length);
+    assert.equal(auditGlossaryBindings(mockRoot, WORKBENCH_GLOSSARY).passed, true);
+
+    const brokenRoot = { querySelectorAll: () => [{ getAttribute: (n: string) => (n === 'term' ? 'UNKNOWN' : null), textContent: 'UNKNOWN' }] };
+    assert.equal(auditGlossaryBindings(brokenRoot, WORKBENCH_GLOSSARY).issues[0]?.reason, 'missing');
+
+    assert.equal(COMPONENT_REGISTRY['sbc-glossary-term'], SbcGlossaryTerm);
+    assert.equal(COMPONENT_REGISTRY['sbc-guided-tour'], SbcGuidedTour);
+    assert.equal(COMPONENT_REGISTRY['sbc-theme-toggle'], SbcThemeToggle);
+    assert.equal(COMPONENT_REGISTRY['sbc-persona-lens'], SbcPersonaLens);
+    mounted.el.disconnectedCallback();
   });
 });

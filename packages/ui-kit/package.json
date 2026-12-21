@@ -1,7 +1,7 @@
 {
   "name": "@openwebclient/ui-kit",
-  "version": "0.1.12",
-  "description": "BaseElement/Shadow DOM utilities, granular theme/brand engine, design tokens, 8 atomic & 8 primitive <sbc-*> Web Components.",
+  "version": "0.1.13",
+  "description": "BaseElement/Shadow DOM utilities, granular theme/brand engine, design tokens, glossary tooltips, shared chrome, and 24 <sbc-*> Web Components.",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
@@ -26,6 +26,16 @@
       "@openclient/source": "./src/layout/index.ts",
       "types": "./dist/layout/index.d.ts",
       "import": "./dist/layout/index.js"
+    },
+    "./glossary": {
+      "@openclient/source": "./src/glossary/index.ts",
+      "types": "./dist/glossary/index.d.ts",
+      "import": "./dist/glossary/index.js"
+    },
+    "./chrome": {
+      "@openclient/source": "./src/chrome/index.ts",
+      "types": "./dist/chrome/index.d.ts",
+      "import": "./dist/chrome/index.js"
     },
     "./dom-utils": {
       "@openclient/source": "./src/domUtils.ts",

@@ -73,6 +73,7 @@ export class SbcLayoutInspector extends BaseElement {
   }
 
   applyPreset(presetId: string): ResolvedDisplayLayout | null {
+    if (this.currentLayout().strictBinding) return null;
     const preset = findLayoutInspectorPreset(presetId);
     if (!preset || !this._controller) return null;
 
@@ -86,15 +87,21 @@ export class SbcLayoutInspector extends BaseElement {
   }
 
   applyDimensions(width: number, height: number): ResolvedDisplayLayout | null {
+    if (this.currentLayout().strictBinding) return null;
     if (!this._controller || !Number.isFinite(width) || !Number.isFinite(height) || width < 160 || height < 160) return null;
     this._activePresetId = null;
     this._controller.setOverrideDimensions({ width: Math.round(width), height: Math.round(height) });
     return this.syncState(true, true);
   }
 
-  rotateDimensions(): ResolvedDisplayLayout | null { const cur = this.currentLayout(); return this.applyDimensions(cur.containerHeight, cur.containerWidth); }
+  rotateDimensions(): ResolvedDisplayLayout | null {
+    const cur = this.currentLayout();
+    if (cur.strictBinding) return null;
+    return this.applyDimensions(cur.containerHeight, cur.containerWidth);
+  }
 
   setScale(scale01: number): ResolvedDisplayLayout | null {
+    if (this.currentLayout().strictBinding) return null;
     if (!this._controller || !Number.isFinite(scale01)) return null;
     this._activePresetId = null;
     this._controller.setOverrideScale(scale01);
