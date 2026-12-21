@@ -1,12 +1,12 @@
 import {
-  applyDeviceTargetPresentation, applyTheme, createClientRouter, createDeviceContext,
+  applyDeviceTargetPresentation, applyTheme, bindGlossaryTooltips, createClientRouter, createDeviceContext,
   createEventBus, createInputManager, createOpsSignalsClient, createPlaybackEngine,
   createReactiveStore, createSpatialDomNavigator,
   getComponentMemoryStats, getDefaultViewportReclaimer, OPEN_COMICS_AND_MANGA_LIBRARY,
-  registerAllComponents, type SbcBookReader, type SbcCarousel, type SbcDevToolsOverlay,
-  type SbcHero, type SbcLayoutInspector, type SbcLiveTvGuide, type SbcNotificationCenter, type SbcProfileSwitcher,
-  type SbcRecyclerRail, type SbcSearchView, type SbcSettingsPanel, type SbcSideNav,
-  type SbcSourceLauncher, type SbcVideoPlayer,
+  registerAllComponents, registerGlossaryDictionary, type SbcBookReader, type SbcCarousel, type SbcDevToolsOverlay,
+  type SbcGuidedTour, type SbcHero, type SbcLayoutInspector, type SbcLiveTvGuide, type SbcNotificationCenter,
+  type SbcPersonaLens, type SbcProfileSwitcher, type SbcRecyclerRail, type SbcSearchView, type SbcSettingsPanel,
+  type SbcSideNav, type SbcSourceLauncher, type SbcThemeToggle, type SbcVideoPlayer,
 } from '../src/index.ts';
 import { loadWorkbenchBackendSnapshot, type WorkbenchBackendSnapshot } from './backendBridge.ts';
 import { bindWorkbenchEvents } from './bindWorkbenchEvents.ts';
@@ -17,11 +17,14 @@ import { mergeWorkbenchPlayerState } from './playerCommands.ts';
 import { mountRolePerspectiveSwitcher } from './rolePerspectivePanel.ts';
 import { buildWorkbenchLoadItems, SAMPLE_ITEMS, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES, type WorkbenchSampleItem } from './sampleItems.ts';
 import { bindWorkbenchThemeToggle, initWorkbenchTheme } from './themeBridge.ts';
+import { WORKBENCH_GLOSSARY } from './workbenchGlossary.ts';
 import { handleWorkbenchKeyDown, initWorkbenchLiveTv, renderComicsPanel, renderHomeCarousels, resolveActivePanel } from './workbenchHelpers.ts';
 
 registerAllComponents();
+registerGlossaryDictionary(WORKBENCH_GLOSSARY);
+bindGlossaryTooltips(document, WORKBENCH_GLOSSARY);
 initWorkbenchTheme();
-bindWorkbenchThemeToggle(document.getElementById('theme-toggle'));
+bindWorkbenchThemeToggle(document.getElementById('theme-toggle') as SbcThemeToggle | null);
 
 const urlParams = new URLSearchParams(window.location.search);
 const eventBus = createEventBus();
@@ -56,7 +59,7 @@ const browseEl = byId<SbcRecyclerRail>('browse-carousel'), browseFiltersEl = byI
 const watchlistEl = byId<SbcCarousel>('watchlist-carousel'), watchlistEmptyEl = byId<HTMLElement>('watchlist-empty'), searchViewEl = byId<SbcSearchView>('search-view'), profilesEl = byId<SbcProfileSwitcher>('profiles');
 const playerHeadingEl = byId<HTMLElement>('player-heading'), playerSubEl = byId<HTMLElement>('player-sub'), playerSlot = byId<HTMLElement>('player-slot'), sourceLauncherEl = byId<SbcSourceLauncher>('source-launcher'), liveTvGuideEl = byId<SbcLiveTvGuide>('live-tv-guide');
 const settingsEl = byId<SbcSettingsPanel>('settings'), notifEl = byId<SbcNotificationCenter>('notifications'), devToolsEl = byId<SbcDevToolsOverlay>('devtools-overlay'), layoutInspectorEl = byId<SbcLayoutInspector>('layout-inspector');
-const rolePanelEl = byId<HTMLElement>('role-perspective-panel'), guidedTourEl = byId<HTMLElement>('guided-tour-bar'), diagEl = byId<HTMLElement>('diagnostics'), deviceCapEl = byId<HTMLElement>('device-capability-summary'), backendCapEl = byId<HTMLElement>('backend-capability-summary');
+const rolePanelEl = byId<SbcPersonaLens>('role-perspective-panel'), guidedTourEl = byId<SbcGuidedTour>('guided-tour-bar'), diagEl = byId<HTMLElement>('diagnostics'), deviceCapEl = byId<HTMLElement>('device-capability-summary'), backendCapEl = byId<HTMLElement>('backend-capability-summary');
 const panels = Array.from(document.querySelectorAll<HTMLElement>('.panel'));
 
 if (navEl) navEl.items = [...WORKBENCH_NAV_ITEMS];

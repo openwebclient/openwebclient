@@ -107,6 +107,10 @@ export class MockElement {
     this.attrs.set(name, String(value));
   }
 
+  removeAttribute(name: string): void {
+    this.attrs.delete(name);
+  }
+
   addEventListener(type: string, fn: MockEventListener): void {
     const list = this.listeners.get(type) ?? [];
     list.push(fn);

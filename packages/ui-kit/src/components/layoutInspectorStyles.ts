@@ -37,6 +37,9 @@ export const LAYOUT_INSPECTOR_STYLES = `
 .chip{min-height:36px;padding:.28rem .6rem;border-radius:999px;border:1px solid var(--sbc-border,rgba(255,255,255,.12));background:var(--sbc-surface-elevated,rgba(255,255,255,.05));color:var(--sbc-text-secondary,#cbd2dc);font-size:.72rem;font-weight:600;cursor:pointer;font-family:inherit}
 .chip.active{background:var(--sbc-text,#fff);color:var(--sbc-canvas,#0b0c10);border-color:var(--sbc-text,#fff)}
 .chip:focus-visible{outline:2px solid var(--sbc-border-accent,#fff);outline-offset:1px}
+.chip:disabled,.num:disabled,.btn:disabled,.range:disabled{opacity:.45;cursor:not-allowed}
+.strict-reason{font-size:.74rem;line-height:1.4;color:var(--sbc-text-secondary,#cbd2dc);padding:.44rem .6rem;border-radius:8px;background:var(--sbc-tint-subtle,rgba(255,255,255,.04));border:1px solid var(--sbc-border,rgba(255,255,255,.08))}
+.strict-reason[hidden]{display:none}
 .dim-row{display:grid;grid-template-columns:1fr auto 1fr auto;gap:.42rem;align-items:center}
 .num{min-height:36px;width:100%;padding:.3rem .52rem;border-radius:8px;border:1px solid var(--sbc-border-strong,rgba(255,255,255,.14));background:var(--sbc-surface-deep,#090a0f);color:var(--sbc-text,#f5f7fa);font:700 .8rem ui-monospace,monospace;font-variant-numeric:tabular-nums}
 .range{width:100%;min-height:var(--sbc-hit-target-min,40px);margin:0;cursor:pointer;touch-action:pan-y;accent-color:var(--sbc-primary,#e50914)}
@@ -59,8 +62,10 @@ export function renderLayoutInspectorMarkup(state: LayoutInspectorRenderState): 
   const trigger = `<button type="button" class="trigger" data-action="toggle" aria-expanded="${open ? 'true' : 'false'}" aria-label="Inspect Layout" title="Inspect Layout (Shift+D)">${INSPECTOR_ICON}<span class="trigger-label">Inspect Layout</span></button>`;
   if (!open) return `<style>${LAYOUT_INSPECTOR_STYLES}</style>${trigger}`;
 
+  const locked = layout.strictBinding;
+  const lockAttrs = locked ? ' disabled aria-disabled="true"' : '';
   const chips = LAYOUT_INSPECTOR_PRESETS.map(
-    (p) => `<button type="button" class="chip${activePresetId === p.id ? ' active' : ''}" data-preset="${escapeHtml(p.id)}" aria-pressed="${activePresetId === p.id ? 'true' : 'false'}">${escapeHtml(p.label)}</button>`,
+    (p) => `<button type="button" class="chip${activePresetId === p.id ? ' active' : ''}" data-preset="${escapeHtml(p.id)}" aria-pressed="${activePresetId === p.id ? 'true' : 'false'}"${lockAttrs}>${escapeHtml(p.label)}</button>`,
   ).join('');
 
   const ticks = LAYOUT_BREAKPOINT_TICKS.map((w) => `<span>${w}</span>`).join('');
@@ -70,16 +75,16 @@ export function renderLayoutInspectorMarkup(state: LayoutInspectorRenderState): 
 
   return `<style>${LAYOUT_INSPECTOR_STYLES}</style>${trigger}<aside class="panel" role="dialog" aria-label="Display Matrix Layout Inspector">
     <div class="head"><div><h2 class="title">Display Matrix Inspector</h2><div class="sub">RFC-005 Container Matrix · Live Controls</div></div><button type="button" class="btn" data-action="close">Close</button></div>
-    <div class="sec"><span class="sec-label">1. Feature Flag</span><label class="switch-row"><span><strong>Strict Binding (Auto)</strong></span><input type="checkbox" data-control="strict" ${layout.strictBinding ? 'checked' : ''} aria-label="Strict Binding Auto" /></label></div>
+    <div class="sec"><span class="sec-label">1. Feature Flag</span><label class="switch-row"><span><strong>Strict Binding (Auto)</strong></span><input type="checkbox" data-control="strict" ${locked ? 'checked' : ''} aria-label="Strict Binding Auto" /></label><div class="strict-reason" data-readout="strict-reason"${locked ? '' : ' hidden'}>Strict Binding is active — turn it off above to override device presets, W × H, or 0→1 scale manually.</div></div>
     <div class="sec"><span class="sec-label">2. DeviceContext Presets</span><div class="chips">${chips}</div></div>
     <div class="sec"><div class="sec-head"><span class="sec-label">3. Precision W × H &amp; 0 → 1 Scale</span><span class="sub" data-readout="scale">${layout.scale01.toFixed(2)} · ${Math.round(layout.containerWidth)}×${Math.round(layout.containerHeight)}px</span></div>
       <div class="dim-row">
-        <input class="num" type="number" min="240" max="3840" data-control="width" value="${Math.round(layout.containerWidth)}" aria-label="Simulated container width in pixels" />
+        <input class="num" type="number" min="240" max="3840" data-control="width" value="${Math.round(layout.containerWidth)}" aria-label="Simulated container width in pixels"${lockAttrs} />
         <span>×</span>
-        <input class="num" type="number" min="240" max="2160" data-control="height" value="${Math.round(layout.containerHeight)}" aria-label="Simulated container height in pixels" />
-        <button type="button" class="btn" data-action="rotate" aria-label="Rotate width and height">⇄ Rotate</button>
+        <input class="num" type="number" min="240" max="2160" data-control="height" value="${Math.round(layout.containerHeight)}" aria-label="Simulated container height in pixels"${lockAttrs} />
+        <button type="button" class="btn" data-action="rotate" aria-label="Rotate width and height"${lockAttrs}>⇄ Rotate</button>
       </div>
-      <input class="range" type="range" min="0" max="1" step="0.01" data-control="scale" value="${layout.scale01.toFixed(2)}" aria-label="Continuous 0 to 1 layout scale" />
+      <input class="range" type="range" min="0" max="1" step="0.01" data-control="scale" value="${layout.scale01.toFixed(2)}" aria-label="Continuous 0 to 1 layout scale"${lockAttrs} />
       <div class="ticks">${ticks}</div>
     </div>
     <div class="sec"><span class="sec-label">4. Live Matrix Readout &amp; Audit</span>
@@ -124,20 +129,43 @@ export function patchLayoutInspectorReadouts(
   const leaksEl = root.querySelector('[data-readout="boxLeaks"]');
   if (leaksEl) { leaksEl.textContent = String(boxLeaks); leaksEl.classList?.toggle('ok', boxLeaks === 0); leaksEl.classList?.toggle('warn', boxLeaks > 0); }
 
+  const syncDisabled = (el: Element | null, disabled: boolean): void => {
+    if (!el) return;
+    if ('disabled' in el) (el as HTMLButtonElement | HTMLInputElement).disabled = disabled;
+    if (disabled) { el.setAttribute('disabled', ''); el.setAttribute('aria-disabled', 'true'); }
+    else { el.removeAttribute?.('disabled'); el.removeAttribute?.('aria-disabled'); }
+  };
+
+  const locked = layout.strictBinding;
+  const reasonEl = root.querySelector('[data-readout="strict-reason"]') as HTMLElement | null;
+  if (reasonEl) {
+    reasonEl.hidden = !locked;
+    if (locked) reasonEl.removeAttribute?.('hidden');
+    else reasonEl.setAttribute?.('hidden', '');
+  }
+
   const strictEl = root.querySelector('input[data-control="strict"]') as HTMLInputElement | null;
-  if (strictEl) strictEl.checked = layout.strictBinding;
+  if (strictEl) strictEl.checked = locked;
   const wEl = root.querySelector('input[data-control="width"]') as HTMLInputElement | null;
   if (wEl && activeEl !== wEl) wEl.value = String(Math.round(layout.containerWidth));
+  syncDisabled(wEl, locked);
 
   const hEl = root.querySelector('input[data-control="height"]') as HTMLInputElement | null;
   if (hEl && activeEl !== hEl) hEl.value = String(Math.round(layout.containerHeight));
+  syncDisabled(hEl, locked);
+
+  const rEl = root.querySelector('button[data-action="rotate"]');
+  syncDisabled(rEl, locked);
+
   const sEl = root.querySelector('input[data-control="scale"]') as HTMLInputElement | null;
   if (sEl && !skipScaleValue && activeEl !== sEl) sEl.value = layout.scale01.toFixed(2);
+  syncDisabled(sEl, locked);
 
   root.querySelectorAll('button[data-preset]').forEach((btn) => {
     const isActive = btn.getAttribute('data-preset') === activePresetId;
     btn.classList?.toggle('active', isActive);
     btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    syncDisabled(btn, locked);
   });
   return true;
 }

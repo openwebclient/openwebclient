@@ -173,6 +173,8 @@ describe('PatchableElement, SbcSlider, post-preset scale reset, and theme token 
     const ctrl = bindContainerDisplayMatrix(target, { targetId: 'desktop-web', clientClass: 'browser', inputMode: 'pointer' });
     const inspector = new SbcLayoutInspector();
     inspector.attachController(ctrl);
+    assert.equal(inspector.applyPreset('tv-1080p'), null, 'Strict Binding ON must block preset override');
+    inspector.setStrictBinding(false);
 
     const tvLayout = inspector.applyPreset('tv-1080p');
     assert.equal(tvLayout?.mode, 'tv-10ft');

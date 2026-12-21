@@ -7,3 +7,5 @@ export * from './theme/index.ts';
 export * from './atoms/index.ts';
 export * from './primitives/index.ts';
 export * from './components/index.ts';
+export * from './glossary/index.ts';
+export * from './chrome/index.ts';

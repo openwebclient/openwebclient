@@ -67,8 +67,43 @@ describe('[SPEC-LAY-002] <sbc-layout-inspector> 4-Control Display Matrix DevTool
       assert.equal(mounted.el.open, true);
       assert.ok(mounted.dispatched.some((e) => e.type === 'sbc-layout-inspector-toggle' && e.detail.open === true));
 
+      // RFC-005 §4.1: Strict Binding ON locks manual controls and displays reason caption
+      const strictInput = mounted.root.querySelector('input[data-control="strict"]');
+      const presetBtn = mounted.root.querySelector('button[data-preset="tv-720p"]');
+      const wInput = mounted.root.querySelector('input[data-control="width"]');
+      const hInput = mounted.root.querySelector('input[data-control="height"]');
+      const rotateBtn = mounted.root.querySelector('button[data-action="rotate"]');
+      const scaleInput = mounted.root.querySelector('input[data-control="scale"]');
+      const reasonEl = mounted.root.querySelector('[data-readout="strict-reason"]');
+      assert.ok(strictInput && presetBtn && wInput && hInput && rotateBtn && scaleInput && reasonEl);
+      assert.equal(presetBtn.getAttribute('aria-disabled'), 'true');
+      assert.equal(wInput.getAttribute('aria-disabled'), 'true');
+      assert.equal(hInput.getAttribute('aria-disabled'), 'true');
+      assert.equal(rotateBtn.getAttribute('aria-disabled'), 'true');
+      assert.equal(scaleInput.getAttribute('aria-disabled'), 'true');
+      assert.equal(reasonEl.hasAttribute('hidden'), false);
+      assert.match(mounted.root.innerHTML, /Strict Binding is active — turn it off above/);
+
+      // Guarded handlers return null without mutating state while Strict Binding is ON
+      assert.equal(mounted.el.applyPreset('tv-720p'), null);
+      assert.equal(mounted.el.applyDimensions(390, 844), null);
+      assert.equal(mounted.el.rotateDimensions(), null);
+      assert.equal(mounted.el.setScale(0.1), null);
+      assert.equal(ctrl.getLayout().strictBinding, true);
+
+      // Turn Strict Binding OFF in-place: preserves DOM nodes and re-enables all 5 control groups
+      strictInput.checked = false;
+      strictInput.dispatchEvent({ type: 'change' });
+      assert.equal(mounted.root.querySelector('input[data-control="scale"]'), scaleInput, 'Toggling strictBinding must patch in-place');
+      assert.equal(presetBtn.getAttribute('aria-disabled'), null);
+      assert.equal(wInput.getAttribute('aria-disabled'), null);
+      assert.equal(hInput.getAttribute('aria-disabled'), null);
+      assert.equal(rotateBtn.getAttribute('aria-disabled'), null);
+      assert.equal(scaleInput.getAttribute('aria-disabled'), null);
+      assert.equal(reasonEl.hidden, true);
+
       // Control 2: TV 720p D-Pad Low-RAM preset
-      mounted.root.querySelector('button[data-preset="tv-720p"]')?.click();
+      presetBtn.click();
       assert.equal(ctrl.getLayout().mode, 'tv-10ft');
       assert.equal(ctrl.getLayout().navChrome, 'collapsed-rail');
       assert.equal(ctrl.getLayout().strictBinding, false);
@@ -83,9 +118,6 @@ describe('[SPEC-LAY-002] <sbc-layout-inspector> 4-Control Display Matrix DevTool
       assert.equal(ctrl.getLayout().heroDensity, 'compact');
 
       // Control 3: Precision numeric W x H + Rotate
-      const wInput = mounted.root.querySelector('input[data-control="width"]');
-      const hInput = mounted.root.querySelector('input[data-control="height"]');
-      assert.ok(wInput && hInput);
       wInput.value = '390';
       hInput.value = '844';
       wInput.dispatchEvent({ type: 'change' });
@@ -93,14 +125,12 @@ describe('[SPEC-LAY-002] <sbc-layout-inspector> 4-Control Display Matrix DevTool
       assert.equal(ctrl.getLayout().containerWidth, 390);
       assert.equal(ctrl.getLayout().containerHeight, 844);
 
-      mounted.root.querySelector('button[data-action="rotate"]')?.click();
+      rotateBtn.click();
       assert.equal(ctrl.getLayout().containerWidth, 844);
       assert.equal(ctrl.getLayout().containerHeight, 390);
       assert.equal(ctrl.getLayout().mode, 'mobile-landscape');
 
       // Control 3: Continuous 0 -> 1 scrub bar preserves exact <input> node reference across sequential drags
-      const scaleInput = mounted.root.querySelector('input[data-control="scale"]');
-      assert.ok(scaleInput);
       scaleInput.value = '0.1';
       scaleInput.dispatchEvent({ type: 'input' });
       assert.equal(mounted.root.querySelector('input[data-control="scale"]'), scaleInput, 'First input event must NOT destroy slider node');
@@ -121,13 +151,13 @@ describe('[SPEC-LAY-002] <sbc-layout-inspector> 4-Control Display Matrix DevTool
       assert.equal(mounted.root.querySelector('[data-readout="mode"]')?.textContent, 'desktop-wide');
       assert.match(mounted.root.querySelector('[data-readout="scale"]')?.textContent ?? '', /^0\.95 · /);
 
-      // Control 1: Toggle Strict Binding (Auto) back on
-      const strictInput = mounted.root.querySelector('input[data-control="strict"]');
-      assert.ok(strictInput);
+      // Control 1: Toggle Strict Binding (Auto) back on — locks controls again in-place
       strictInput.checked = true;
       strictInput.dispatchEvent({ type: 'change' });
       assert.equal(ctrl.getLayout().strictBinding, true);
       assert.equal(ctrl.getLayout().isOverridden, false);
+      assert.equal(presetBtn.getAttribute('aria-disabled'), 'true');
+      assert.equal(reasonEl.hidden, false);
       assert.equal(buildLayoutInspectorQuery(ctrl.getLayout(), '?tab=home'), '?tab=home');
 
       // Query round-trip with ?layoutW=&layoutH=

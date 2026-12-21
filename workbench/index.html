@@ -108,34 +108,32 @@
       .shell[data-nav-chrome="collapsed-rail"] { flex-direction: row; }
       .shell[data-nav-chrome="bottom-bar"] { padding-bottom: 72px; }
       .shell[data-dogfood-preview="true"] { border-inline: 1px solid var(--sbc-border-strong, rgba(255, 255, 255, 0.16)); box-shadow: 0 0 48px rgba(0, 0, 0, 0.55); }
-      .shell[data-nav-chrome="bottom-bar"] .home-rails, .shell[data-nav-chrome="top-bar-drawer"] .home-rails { margin-top: -1rem; padding: 0 1rem 2rem; }
+      .shell[data-nav-chrome="bottom-bar"] .home-rails, .shell[data-nav-chrome="top-bar-drawer"] .home-rails { margin-top: 0; padding: 0.85rem 1rem 2rem; }
       .shell[data-nav-chrome="bottom-bar"] .panel:not([data-panel="home"]), .shell[data-nav-chrome="top-bar-drawer"] .panel:not([data-panel="home"]) { padding: 1rem 1rem 2rem; }
-      .shell[data-hero-density="compact"] .home-rails { margin-top: -0.75rem; }
+      .shell[data-hero-density="compact"] .home-rails { margin-top: 0; }
       main { padding: 0; display: flex; flex-direction: column; gap: 0; min-width: 0; flex: 1; }
       .panel:not([data-panel="home"]) { padding: 1.5rem 2.25rem 3rem; }
       .panel[data-panel="home"] { gap: 0; }
-      .home-rails { position: relative; z-index: 4; margin-top: -2.6rem; padding: 0 2.25rem 3rem; display: flex; flex-direction: column; gap: 0.75rem; }
-      html[data-ui-mode="mobile"] .home-rails { margin-top: -1rem; padding: 0 1rem 2rem; }
+      .tour-slot { padding: 0.9rem 2.25rem 0; }
+      .tour-slot:has(> sbc-guided-tour[hidden]) { padding: 0; }
+      .home-rails { position: relative; z-index: 4; margin-top: 0; padding: 1rem 2.25rem 3rem; display: flex; flex-direction: column; gap: 0.75rem; }
+      html[data-ui-mode="mobile"] .tour-slot { padding: 0.75rem 1rem 0; }
+      html[data-ui-mode="mobile"] .tour-slot:has(> sbc-guided-tour[hidden]) { padding: 0; }
+      html[data-ui-mode="mobile"] .home-rails { margin-top: 0; padding: 0.85rem 1rem 2rem; }
       html[data-ui-mode="mobile"] .panel:not([data-panel="home"]) { padding: 1rem 1rem 2rem; }
       .workbench-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
       .devtools-dock { position: fixed; top: 14px; inset-inline-end: 20px; z-index: 60; display: flex; align-items: center; gap: 0.5rem; }
-      .theme-toggle {
-        display: inline-flex; align-items: center; justify-content: center;
-        width: 36px; height: 36px; padding: 0; border-radius: 999px;
-        border: 1px solid var(--sbc-border-strong, rgba(255, 255, 255, 0.16));
-        background: var(--sbc-surface-glass, rgba(11, 12, 16, 0.86));
-        backdrop-filter: blur(16px); color: var(--sbc-text, #f5f7fa);
-        cursor: pointer; touch-action: manipulation;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-        transition: border-color 140ms ease, background 140ms ease, transform 120ms ease;
+      .glossary-strip {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.9rem;
+        padding: 0.7rem 1rem; border-radius: var(--sbc-radius-md, 10px);
+        background: var(--sbc-surface, rgba(20, 22, 29, 0.88));
+        border: 1px solid var(--sbc-border, rgba(255, 255, 255, 0.08));
+        font-size: 0.8rem; color: var(--sbc-text-secondary, #cbd2dc);
       }
-      .theme-toggle:hover, .theme-toggle:focus-visible {
-        border-color: var(--sbc-border-accent, #ffffff);
-        background: var(--sbc-surface-hover, rgba(255, 255, 255, 0.14));
-        box-shadow: var(--sbc-focus-glow, 0 0 0 2px rgba(255, 255, 255, 0.85)); outline: none;
-      }
-      .theme-toggle:active { transform: scale(0.96); }
+      .glossary-label { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--sbc-text-muted, #8b93a4); }
       @media (max-width: 767px) {
+        .tour-slot { padding: 0.75rem 1rem 0; }
+        .tour-slot:has(> sbc-guided-tour[hidden]) { padding: 0; }
         .devtools-dock {
           top: auto; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); inset-inline-end: 12px; gap: 0.4rem;
           padding: 0.25rem 0.35rem; border-radius: 999px; background: var(--sbc-surface-glass, rgba(11, 12, 16, 0.86));
@@ -149,66 +147,6 @@
         backdrop-filter: blur(14px); border: 1px solid var(--sbc-border-strong, rgba(255, 255, 255, 0.14));
         box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
       }
-      .role-card {
-        margin-top: 1.5rem; padding: 1.35rem 1.5rem; border-radius: var(--sbc-radius-lg, 14px);
-        background: rgba(20, 22, 29, 0.88); border: 1px solid var(--sbc-border, rgba(255, 255, 255, 0.08));
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); display: grid; gap: 1rem;
-      }
-      .role-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.85rem; }
-      .role-eyebrow { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sbc-text-muted, #8b93a4); }
-      .role-head h2 { margin: 0.18rem 0 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
-      .role-body { display: grid; gap: 0.85rem; }
-      .role-title { margin: 0; font-size: 1rem; font-weight: 700; color: #fff; }
-      .role-summary { margin: 0; font-size: 0.88rem; color: var(--sbc-text-secondary, #cbd2dc); max-width: 72ch; line-height: 1.55; }
-      .role-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.65rem; }
-      .role-metric { padding: 0.65rem 0.8rem; border-radius: 10px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); font-variant-numeric: tabular-nums; }
-      .role-metric b { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--sbc-text-muted, #8b93a4); margin-bottom: 0.2rem; }
-      .role-metric span { font-size: 0.86rem; font-weight: 700; color: #f5f7fa; }
-      .role-list { margin: 0; padding-inline-start: 1.15rem; display: grid; gap: 0.35rem; font-size: 0.84rem; color: var(--sbc-text-secondary, #cbd2dc); }
-      .tour-card {
-        margin-bottom: 0.35rem; padding: 1rem 1.25rem; border-radius: var(--sbc-radius-lg, 14px);
-        background: rgba(16, 19, 27, 0.94); border: 1px solid rgba(255, 255, 255, 0.12);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 32px rgba(0, 0, 0, 0.4);
-        display: grid; gap: 0.85rem;
-      }
-      .tour-card[hidden] { display: none; }
-      .tour-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
-      .tour-heading { margin: 0.14rem 0 0; font-size: 1.04rem; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
-      .tour-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
-      .tour-progress {
-        font-size: 0.76rem; font-weight: 700; color: #a7f3d0; padding: 0.28rem 0.68rem;
-        border-radius: 999px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3);
-        font-variant-numeric: tabular-nums;
-      }
-      .tour-dismiss {
-        min-height: 36px; padding: 0.35rem 0.85rem; border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.05);
-        color: var(--sbc-text-secondary, #cbd2dc); font-size: 0.78rem; font-weight: 700; cursor: pointer;
-      }
-      .tour-dismiss:hover, .tour-dismiss:focus-visible { border-color: #fff; color: #fff; outline: none; }
-      .tour-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
-      .tour-step {
-        display: flex; flex-direction: column; gap: 0.45rem; padding: 0.8rem 0.9rem;
-        border-radius: 11px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);
-        transition: border-color 140ms ease, background 140ms ease;
-      }
-      .tour-step.is-done { background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.4); }
-      .tour-step-top { display: flex; align-items: flex-start; gap: 0.55rem; }
-      .tour-badge {
-        flex: none; width: 22px; height: 22px; border-radius: 999px; display: inline-flex;
-        align-items: center; justify-content: center; font-size: 0.74rem; font-weight: 800;
-        background: rgba(255, 255, 255, 0.1); color: #fff;
-      }
-      .tour-step.is-done .tour-badge { background: #22c55e; color: #052e16; }
-      .tour-step-title { font-size: 0.86rem; line-height: 1.35; color: #fff; }
-      .tour-step-why { margin: 0; font-size: 0.78rem; line-height: 1.45; color: var(--sbc-text-secondary, #cbd2dc); flex: 1; }
-      .tour-cta {
-        align-self: flex-start; min-height: 36px; padding: 0.35rem 0.8rem; border-radius: 8px;
-        border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.07);
-        color: #f5f7fa; font-size: 0.78rem; font-weight: 700; cursor: pointer;
-      }
-      .tour-step.is-done .tour-cta { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.45); color: #bbf7d0; }
-      .tour-cta:hover, .tour-cta:focus-visible { border-color: #fff; background: rgba(255, 255, 255, 0.14); outline: none; }
       .capability-strip {
         display: none; align-items: center; justify-content: space-between; flex-wrap: wrap;
         gap: 0.6rem; padding: 0.55rem 0.9rem; border-radius: var(--sbc-radius-md, 10px);
@@ -268,35 +206,10 @@
         border-radius: var(--sbc-radius-md, 14px); padding: 2rem; text-align: center;
         color: var(--sbc-text-secondary, #f3d9ff);
       }
-      :root[data-theme="light"] .role-card,
-      :root[data-theme="light"] .tour-card {
-        background: var(--sbc-surface, #ffffff);
-        border-color: var(--sbc-border, rgba(15, 23, 42, 0.12));
-        box-shadow: var(--sbc-rim, inset 0 1px 0 rgba(255, 255, 255, 0.9)), 0 10px 28px rgba(15, 23, 42, 0.08);
-      }
-      :root[data-theme="light"] .role-title,
-      :root[data-theme="light"] .role-metric span,
-      :root[data-theme="light"] .tour-heading,
-      :root[data-theme="light"] .tour-step-title { color: var(--sbc-text, #0f172a); }
-      :root[data-theme="light"] .role-metric,
-      :root[data-theme="light"] .tour-step,
       :root[data-theme="light"] .capability-strip {
         background: var(--sbc-surface-elevated, #f1f5f9);
         border-color: var(--sbc-border, rgba(15, 23, 42, 0.12));
       }
-      :root[data-theme="light"] .tour-badge { background: rgba(15, 23, 42, 0.1); color: #0f172a; }
-      :root[data-theme="light"] .tour-step.is-done { background: rgba(22, 163, 74, 0.08); border-color: rgba(22, 163, 74, 0.35); }
-      :root[data-theme="light"] .tour-progress { color: #166534; background: rgba(22, 163, 74, 0.1); border-color: rgba(22, 163, 74, 0.3); }
-      :root[data-theme="light"] .tour-dismiss,
-      :root[data-theme="light"] .tour-cta {
-        background: var(--sbc-surface, #ffffff); color: var(--sbc-text, #0f172a);
-        border-color: var(--sbc-border-strong, rgba(15, 23, 42, 0.22));
-      }
-      :root[data-theme="light"] .tour-dismiss:hover,
-      :root[data-theme="light"] .tour-dismiss:focus-visible,
-      :root[data-theme="light"] .tour-cta:hover,
-      :root[data-theme="light"] .tour-cta:focus-visible { background: var(--sbc-surface-hover, #e2e8f0); border-color: #0f172a; color: #0f172a; }
-      :root[data-theme="light"] .tour-step.is-done .tour-cta { background: rgba(22, 163, 74, 0.12); border-color: rgba(22, 163, 74, 0.4); color: #166534; }
       :root[data-theme="light"] .filter-pill.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
     </style>
   </head>
@@ -315,8 +228,21 @@
 
         <section class="panel active" data-panel="home">
           <sbc-hero id="hero" full-bleed></sbc-hero>
+          <div class="tour-slot">
+            <sbc-guided-tour id="guided-tour-bar" aria-label="Interactive Guided Walkthrough"></sbc-guided-tour>
+          </div>
           <div class="home-rails">
-            <section class="tour-card" id="guided-tour-bar" aria-label="Interactive Guided Walkthrough"></section>
+            <div class="glossary-strip" id="workbench-glossary-strip" aria-label="Plain-language architecture glossary">
+              <span class="glossary-label">Key Terms</span>
+              <sbc-glossary-term term="LRUD"></sbc-glossary-term>
+              <sbc-glossary-term term="EME / CDM"></sbc-glossary-term>
+              <sbc-glossary-term term="MSE"></sbc-glossary-term>
+              <sbc-glossary-term term="Strict Binding"></sbc-glossary-term>
+              <sbc-glossary-term term="Shadow DOM"></sbc-glossary-term>
+              <sbc-glossary-term term="Zero-FOUC"></sbc-glossary-term>
+              <sbc-glossary-term term="ABAC"></sbc-glossary-term>
+              <sbc-glossary-term term="SDUI"></sbc-glossary-term>
+            </div>
             <sbc-carousel id="carousel-continue" title="Continue Watching"></sbc-carousel>
             <sbc-carousel id="carousel-anime" title="Open Anime &amp; Classic Animation"></sbc-carousel>
             <sbc-carousel id="carousel-combat" title="Classic Boxing &amp; Combat Sports"></sbc-carousel>
@@ -324,7 +250,7 @@
             <sbc-carousel id="carousel-noir" title="Classic Cinema &amp; Film Noir"></sbc-carousel>
             <sbc-carousel id="carousel-docs" title="Space, Science &amp; Nature Documentaries"></sbc-carousel>
             <sbc-carousel id="carousel-music" title="Music, Concerts &amp; Sports Arena"></sbc-carousel>
-            <section class="role-card" id="role-perspective-panel" aria-label="Role-Perspective Deep Dive"></section>
+            <sbc-persona-lens id="role-perspective-panel" aria-label="Role-Perspective Deep Dive"></sbc-persona-lens>
           </div>
         </section>
 
@@ -421,16 +347,7 @@
       </main>
     </div>
     <div class="devtools-dock">
-      <button
-        type="button"
-        id="theme-toggle"
-        class="theme-toggle"
-        aria-label="Toggle light and dark theme"
-        aria-pressed="false"
-        title="Switch light and dark theme"
-      >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      </button>
+      <sbc-theme-toggle id="theme-toggle"></sbc-theme-toggle>
       <sbc-layout-inspector id="layout-inspector"></sbc-layout-inspector>
       <sbc-devtools-overlay id="devtools-overlay" compact></sbc-devtools-overlay>
     </div>

@@ -1,9 +1,11 @@
 import * as Account from '@openwebclient/ui-catalog/account/index';
 import * as Atoms from '@openwebclient/ui-kit/atoms/index';
+import * as Chrome from '@openwebclient/ui-kit/chrome/index';
 import * as Components from '@openwebclient/ui-kit/components/index';
 import * as Discovery from '@openwebclient/ui-catalog/discovery/index';
 import * as Ecosystem from '@openwebclient/ui-ecosystem';
 import * as Flows from '@openwebclient/ui-catalog/flows/index';
+import * as Glossary from '@openwebclient/ui-kit/glossary/index';
 import * as Primitives from '@openwebclient/ui-kit/primitives/index';
 import * as Recycler from '@openwebclient/ui-catalog/recycler/index';
 import * as Player from '@openwebclient/ui-player';
@@ -31,6 +33,10 @@ export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-responsive-image': Primitives.SbcResponsiveImage,
   'sbc-devtools-overlay': Primitives.SbcDevToolsOverlay,
   'sbc-layout-inspector': Components.SbcLayoutInspector,
+  'sbc-glossary-term': Glossary.SbcGlossaryTerm,
+  'sbc-guided-tour': Chrome.SbcGuidedTour,
+  'sbc-theme-toggle': Chrome.SbcThemeToggle,
+  'sbc-persona-lens': Chrome.SbcPersonaLens,
   'sbc-hero': Discovery.SbcHero,
   'sbc-carousel': Discovery.SbcCarousel,
   'sbc-catalog-filter-bar': Discovery.SbcCatalogFilterBar,
