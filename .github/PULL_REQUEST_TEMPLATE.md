@@ -28,7 +28,8 @@
 
 ## Testing Instructions
 
-**Deployed Ephemeral Preview URL:** `https://<preview-domain>/previews/pr-<number>/`
+**Deployed Ephemeral Preview URL:** `https://<preview-host>/` *(automatically backfilled by `build-once-gov sync-preview` once the PR preview deploys; client-side PRs fail `check-changeset` if this placeholder remains unreplaced)*
+**Build Provenance Manifest:** `https://<preview-host>/version.json` *(confirm `commitSha` matches PR head)*
 
 ### Happy Paths
 1. Open the deployed preview URL above and verify target switching across Desktop Browser, Smart TV, and Game Console profiles.
