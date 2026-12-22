@@ -95,4 +95,4 @@ npm install @openwebclient/ui-catalog
 You now have the complete configuration and data contract reference for `@openwebclient/ui-catalog`.
 
 - **Related UI Packages:** [← `@openwebclient/ui-kit`](../ui-kit/README.md) · [`@openwebclient/ui-player` →](../ui-player/README.md) · [`@openwebclient/ui-ecosystem` →](../ui-ecosystem/README.md)
-- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/architecture.md) · [Visual Demo →](../../DEMO.md)
+- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/explanation/architecture.md) · [Visual Demo →](../../DEMO.md)

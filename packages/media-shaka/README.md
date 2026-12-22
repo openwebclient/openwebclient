@@ -85,4 +85,4 @@ npm install @openwebclient/media-shaka
 You now have the complete configuration and data contract reference for `@openwebclient/media-shaka`.
 
 - **Related Packages:** [← `@openwebclient/media-core`](../media-core/README.md) · [`@openwebclient/media-ads` →](../media-ads/README.md) · [`@openwebclient/ui-player` →](../ui-player/README.md)
-- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/architecture.md) · [Visual Demo →](../../DEMO.md)
+- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/explanation/architecture.md) · [Visual Demo →](../../DEMO.md)

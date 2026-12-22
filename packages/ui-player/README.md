@@ -85,4 +85,4 @@ npm install @openwebclient/ui-player
 You now have the complete configuration and data contract reference for `@openwebclient/ui-player`.
 
 - **Underlying Media & Sibling UI:** [← `@openwebclient/media-shaka`](../media-shaka/README.md) · [`@openwebclient/ui-catalog` →](../ui-catalog/README.md) · [`@openwebclient/ui-ecosystem` →](../ui-ecosystem/README.md)
-- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/architecture.md) · [Visual Demo →](../../DEMO.md)
+- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/explanation/architecture.md) · [Visual Demo →](../../DEMO.md)

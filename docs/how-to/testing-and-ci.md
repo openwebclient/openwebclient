@@ -4,12 +4,12 @@
 
 **`shared-browser-client-components` — Unit/contract suites, headless Chromium Workbench smoke checks, ES2017 legacy builds & RFC-001 gates**
 
-[![Back to README](https://img.shields.io/badge/Docs-README-0ea5e9.svg)](../README.md)
+[![Back to README](https://img.shields.io/badge/Docs-README-0ea5e9.svg)](../../README.md)
 [![Tests: 221 Passing](https://img.shields.io/badge/Tests-221%2F221%20Passing-22c55e.svg)](#verification-commands)
 [![Coverage Gate](https://img.shields.io/badge/Coverage-95.5%25%20L%20%7C%2075.8%25%20B%20%7C%2090.7%25%20F-10b981.svg)](#verification-commands)
 [![RFC-001 Audit](https://img.shields.io/badge/RFC--001-AST%20Lint%20%2B%20Audit-6366f1.svg)](#verification-commands)
 
-[<kbd>&nbsp;README&nbsp;</kbd>](../README.md) [<kbd>&nbsp;Architecture&nbsp;</kbd>](./architecture.md) [<kbd>&nbsp;Directory Structure&nbsp;</kbd>](./directory-structure.md) [<kbd>&nbsp;Contributing&nbsp;</kbd>](../CONTRIBUTING.md)
+[<kbd>&nbsp;README&nbsp;</kbd>](../../README.md) [<kbd>&nbsp;Architecture&nbsp;</kbd>](../explanation/architecture.md) [<kbd>&nbsp;Directory Structure&nbsp;</kbd>](../reference/directory-structure.md) [<kbd>&nbsp;Contributing&nbsp;</kbd>](../../CONTRIBUTING.md)
 
 </div>
 

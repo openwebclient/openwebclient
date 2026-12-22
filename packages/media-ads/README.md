@@ -71,4 +71,4 @@ npm install @openwebclient/media-ads
 You now have the complete configuration and data contract reference for `@openwebclient/media-ads`.
 
 - **Related Packages:** [← `@openwebclient/media-shaka`](../media-shaka/README.md) · [`@openwebclient/media-core` →](../media-core/README.md) · [`@openwebclient/core` (Consent Manager) →](../core/README.md)
-- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/architecture.md) · [Visual Demo →](../../DEMO.md)
+- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/explanation/architecture.md) · [Visual Demo →](../../DEMO.md)

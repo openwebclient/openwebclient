@@ -71,4 +71,4 @@ npm install @openwebclient/all
 You now have the complete configuration and data contract reference for `@openwebclient/all` and links to all 13 underlying packages.
 
 - **Start Building:** [`@openwebclient/core` →](../core/README.md) · [`@openwebclient/ui-kit` →](../ui-kit/README.md) · [`@openwebclient/ui-player` →](../ui-player/README.md)
-- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/architecture.md) · [Visual Demo →](../../DEMO.md)
+- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/explanation/architecture.md) · [Visual Demo →](../../DEMO.md)

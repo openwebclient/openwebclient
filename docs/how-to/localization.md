@@ -4,10 +4,10 @@
 
 **`shared-browser-client-components` — Zero-dependency `i18n` engine, 7 built-in dictionaries, pluralization & RTL `ar-SA` layout support**
 
-[![Back to README](https://img.shields.io/badge/Docs-README-0ea5e9.svg)](../README.md)
+[![Back to README](https://img.shields.io/badge/Docs-README-0ea5e9.svg)](../../README.md)
 [![Locales: 7 Built-In](https://img.shields.io/badge/Locales-7%20Built--In%20%2B%20RTL-22c55e.svg)](#built-in-locales)
 
-[<kbd>&nbsp;README&nbsp;</kbd>](../README.md) [<kbd>&nbsp;Architecture&nbsp;</kbd>](./architecture.md) [<kbd>&nbsp;Testing & CI&nbsp;</kbd>](./testing-and-ci.md)
+[<kbd>&nbsp;README&nbsp;</kbd>](../../README.md) [<kbd>&nbsp;Architecture&nbsp;</kbd>](../explanation/architecture.md) [<kbd>&nbsp;Testing & CI&nbsp;</kbd>](../how-to/testing-and-ci.md)
 
 </div>
 

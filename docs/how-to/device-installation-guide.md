@@ -8,7 +8,7 @@
 [![Samsung Tizen: sdb + tizen](https://img.shields.io/badge/Samsung%20Tizen-sdb%20%2B%20tizen%20(.wgt)-1428A0.svg)](#2-samsung-tizen-tv-wgt-sideloading)
 [![PWA: Mobile & Desktop](https://img.shields.io/badge/Desktop%20%26%20Mobile-HTTPS%20%2F%20PWA-0ea5e9.svg)](#4-desktop--mobile-web-pwa-install)
 
-**Jump to:** &nbsp; [**← Repo Home**](../README.md) &nbsp;·&nbsp; [**📺 LG webOS →**](#1-lg-webos-tv-ipk-sideloading) &nbsp;·&nbsp; [**📺 Samsung Tizen →**](#2-samsung-tizen-tv-wgt-sideloading) &nbsp;·&nbsp; [**🎮 Consoles & VIDAA →**](#3-hisense-vidaa-xbox--playstation) &nbsp;·&nbsp; [**📱 Mobile & Desktop →**](#4-desktop--mobile-web-pwa-install) &nbsp;·&nbsp; [**🧪 Troubleshooting →**](#5-common-tv-sideloading-pitfalls)
+**Jump to:** &nbsp; [**← Repo Home**](../../README.md) &nbsp;·&nbsp; [**📺 LG webOS →**](#1-lg-webos-tv-ipk-sideloading) &nbsp;·&nbsp; [**📺 Samsung Tizen →**](#2-samsung-tizen-tv-wgt-sideloading) &nbsp;·&nbsp; [**🎮 Consoles & VIDAA →**](#3-hisense-vidaa-xbox--playstation) &nbsp;·&nbsp; [**📱 Mobile & Desktop →**](#4-desktop--mobile-web-pwa-install) &nbsp;·&nbsp; [**🧪 Troubleshooting →**](#5-common-tv-sideloading-pitfalls)
 
 </div>
 
@@ -187,6 +187,6 @@ Because `best-media-software-system-ever` ships a service worker (`sw.js`) and r
 
 You now have complete instructions to install OpenClient Media on LG webOS, Samsung Tizen, consoles, and mobile devices.
 
-- **← Previous:** [Shared Browser Client Components Home](../README.md)
+- **← Previous:** [Shared Browser Client Components Home](../../README.md)
 - **Next →** [Media App Composer & TV Packager (`best-media-software-system-ever`)](https://github.com/openwebclient/best-media-software-system-ever)
-- **Architecture:** [System Architecture Overview](./architecture.md)
+- **Architecture:** [System Architecture Overview](../explanation/architecture.md)
