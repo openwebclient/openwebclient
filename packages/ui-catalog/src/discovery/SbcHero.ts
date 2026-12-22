@@ -20,6 +20,7 @@ export interface HeroItemLike {
   backdropUrl?: string;
   posterUrl?: string;
   previewUrl?: string;
+  inWatchlist?: boolean;
   [key: string]: unknown;
 }
 
@@ -42,6 +43,18 @@ export class SbcHero extends BaseElement {
   private _muted = true;
   private _autoplayPreview = false;
   private _fullBleed = false;
+  private _inWatchlist = false;
+
+  get inWatchlist(): boolean {
+    return this._inWatchlist || Boolean(this._item?.inWatchlist);
+  }
+
+  set inWatchlist(val: boolean) {
+    const next = Boolean(val);
+    if (this._inWatchlist === next) return;
+    this._inWatchlist = next;
+    this.render();
+  }
 
   get previewUrl(): string {
     return this._previewUrl || this.getAttribute?.('preview-url') || (typeof this._item?.previewUrl === 'string' ? this._item.previewUrl : '');
@@ -124,8 +137,10 @@ export class SbcHero extends BaseElement {
     const artUrl = (typeof item.backdropUrl === 'string' && item.backdropUrl) || (typeof item.posterUrl === 'string' && item.posterUrl) || '';
     const previewUrl = this.previewUrl;
     const showVideo = this._previewActive && Boolean(previewUrl) && this.isPreviewAllowed();
+    const listed = this.inWatchlist;
+    const watchlistLabel = listed ? 'Remove from List' : 'Add to List';
 
-    root.innerHTML = `<style>${HERO_STYLES}</style><section class="hero"><div class="hero-media">${artUrl ? `<img class="hero-img" src="${escapeHtml(artUrl)}" alt="" />` : ''}${showVideo ? `<video class="hero-video" src="${escapeHtml(previewUrl)}" ${artUrl ? `poster="${escapeHtml(artUrl)}"` : ''} autoplay playsinline loop preload="metadata" ${this._muted ? 'muted' : ''}></video>` : ''}<div class="hero-scrim-h" aria-hidden="true"></div><div class="hero-scrim-v" aria-hidden="true"></div></div><div class="hero-body"><div class="eyebrow"><span class="kind-pill">${escapeHtml(kind)}</span><span class="meta">${escapeHtml(item.rating || 'NR')} · ${escapeHtml(item.year || '')}${escapeHtml(dur)}</span></div><h2>${escapeHtml(item.title)}</h2><p>${escapeHtml(item.synopsis || '')}</p><div class="actions"><button type="button" class="cta play" data-action="play">${HERO_ICONS.play}<span>${escapeHtml(theme.brand.playCtaLabel)}</span></button><button type="button" class="cta secondary" data-action="watchlist">${HERO_ICONS.plus}<span>My List</span></button><button type="button" class="cta secondary" data-action="details">${HERO_ICONS.info}<span>More Info</span></button></div></div>${previewUrl ? `<div class="preview-controls">${showVideo ? `<button type="button" class="icon-btn" data-preview-mute="true" aria-label="${this._muted ? 'Unmute preview' : 'Mute preview'}">${this._muted ? HERO_ICONS.volOff : HERO_ICONS.volOn}<span>${this._muted ? 'Muted' : 'Sound'}</span></button>` : ''}<button type="button" class="icon-btn" data-preview-toggle="true" aria-pressed="${showVideo ? 'true' : 'false'}">${showVideo ? 'Stop Preview' : 'Preview'}</button></div>` : ''}</section>`;
+    root.innerHTML = `<style>${HERO_STYLES}</style><section class="hero"><div class="hero-media">${artUrl ? `<img class="hero-img" src="${escapeHtml(artUrl)}" alt="" />` : ''}${showVideo ? `<video class="hero-video" src="${escapeHtml(previewUrl)}" ${artUrl ? `poster="${escapeHtml(artUrl)}"` : ''} autoplay playsinline loop preload="metadata" ${this._muted ? 'muted' : ''}></video>` : ''}<div class="hero-scrim-h" aria-hidden="true"></div><div class="hero-scrim-v" aria-hidden="true"></div></div><div class="hero-body"><div class="eyebrow"><span class="kind-pill">${escapeHtml(kind)}</span><span class="meta">${escapeHtml(item.rating || 'NR')} · ${escapeHtml(item.year || '')}${escapeHtml(dur)}</span></div><h2>${escapeHtml(item.title)}</h2><p>${escapeHtml(item.synopsis || '')}</p><div class="actions"><button type="button" class="cta play" data-action="play">${HERO_ICONS.play}<span>${escapeHtml(theme.brand.playCtaLabel)}</span></button><button type="button" class="cta secondary" data-action="watchlist" aria-pressed="${listed ? 'true' : 'false'}">${listed ? '✓' : HERO_ICONS.plus}<span>${watchlistLabel}</span></button><button type="button" class="cta secondary" data-action="details">${HERO_ICONS.info}<span>More Info</span></button></div></div>${previewUrl ? `<div class="preview-controls">${showVideo ? `<button type="button" class="icon-btn" data-preview-mute="true" aria-label="${this._muted ? 'Unmute preview' : 'Mute preview'}">${this._muted ? HERO_ICONS.volOff : HERO_ICONS.volOn}<span>${this._muted ? 'Muted' : 'Sound'}</span></button>` : ''}<button type="button" class="icon-btn" data-preview-toggle="true" aria-pressed="${showVideo ? 'true' : 'false'}">${showVideo ? 'Stop Preview' : 'Preview'}</button></div>` : ''}</section>`;
 
     root.querySelectorAll('button[data-action]').forEach((btn) => {
       btn.addEventListener('click', () => {

@@ -22,6 +22,9 @@ export interface PlayerElements {
   scrubber: HTMLInputElement;
   timeDuration: HTMLElement;
   btnPlay: HTMLButtonElement;
+  btnFrameBack: HTMLButtonElement | null;
+  btnFrameFwd: HTMLButtonElement | null;
+  btnAutoplay: HTMLButtonElement | null;
   btnJumpLive: HTMLButtonElement | null;
   btnMute: HTMLButtonElement;
   volSlider: HTMLInputElement;
@@ -87,6 +90,8 @@ export function renderPlayerMarkup(): string {
           <button id="btn-play" type="button" class="icon-btn primary" data-cmd="toggle-play" data-playing="false" aria-label="Play (Space / K)" title="Play / Pause (Space / K)">Play</button>
           <button type="button" class="icon-btn" data-cmd="seek-back" aria-label="Rewind 10 seconds (Left / J)" title="Rewind 10s (← / J)">-10s</button>
           <button type="button" class="icon-btn" data-cmd="seek-forward" aria-label="Forward 10 seconds (Right / L)" title="Forward 10s (→ / L)">+10s</button>
+          <button id="btn-frame-back" type="button" class="text-pill frame-pill" data-cmd="frame-back" aria-label="Previous frame (,)" title="Previous Frame (,)">-1f</button>
+          <button id="btn-frame-fwd" type="button" class="text-pill frame-pill" data-cmd="frame-forward" aria-label="Next frame (.)" title="Next Frame (.)">+1f</button>
           <button id="btn-jump-live" type="button" class="text-pill" data-cmd="jump-live" style="display:none">Jump to Live</button>
           <span class="vol-wrap">
             <button id="btn-mute" type="button" class="icon-btn" data-muted="false" aria-label="Mute (M)" title="Mute / Unmute (M)">Mute</button>
@@ -95,6 +100,7 @@ export function renderPlayerMarkup(): string {
           <span class="time-readout"><span id="time-current">00:00</span><span class="time-sep">/</span><span id="time-duration">00:00</span></span>
         </div>
         <div class="controls-right">
+          <button id="btn-autoplay" type="button" class="text-pill" data-cmd="toggle-autoplay" aria-pressed="false" aria-label="Toggle autoplay next video" title="Autoplay Next: Off">Autoplay: Off</button>
           <select id="sel-rate" aria-label="Playback speed" title="Playback Speed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>
           <select id="sel-audio" aria-label="Audio track" title="Audio Track"></select>
           <select id="sel-sub" aria-label="Subtitle track (C)" title="Subtitles / Captions (C)" data-cc-active="false"></select>
@@ -130,6 +136,9 @@ export function queryPlayerElements(root: ShadowRoot): PlayerElements {
     scrubber: root.querySelector('#scrubber') as HTMLInputElement,
     timeDuration: root.querySelector('#time-duration') as HTMLElement,
     btnPlay: root.querySelector('#btn-play') as HTMLButtonElement,
+    btnFrameBack: root.querySelector('#btn-frame-back') as HTMLButtonElement | null,
+    btnFrameFwd: root.querySelector('#btn-frame-fwd') as HTMLButtonElement | null,
+    btnAutoplay: root.querySelector('#btn-autoplay') as HTMLButtonElement | null,
     btnJumpLive: root.querySelector('#btn-jump-live') as HTMLButtonElement | null,
     btnMute: root.querySelector('#btn-mute') as HTMLButtonElement,
     volSlider: root.querySelector('#vol-slider') as HTMLInputElement,

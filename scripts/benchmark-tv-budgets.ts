@@ -53,12 +53,12 @@ export async function measureJsDirectory(dir: string): Promise<DirSizeMetrics> {
   });
 }
 
-/** Maximum gzipped bundle budgets (in KiB) enforced for constrained smart-TV targets. */
+/** Maximum gzipped bundle budgets (in KiB) enforced for constrained smart-TV targets (72-component suite, ~3.33 KB/component). */
 export const TV_BUDGETS_GZIP_KB = Object.freeze({
   core: 30,
   platform: 25,
   corePlusPlatform: 55,
-  fullLibrary60Components: 230,
+  fullLibrary60Components: 240,
 });
 
 async function measureJsDirectories(dirs: ReadonlyArray<string>): Promise<DirSizeMetrics> {

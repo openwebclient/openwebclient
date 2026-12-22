@@ -26,9 +26,12 @@ export function bindPlayerKeyboardAndHud(host: VideoPlayerHostLike, els: PlayerE
       els.btnPlay,
       seekBack,
       seekFwd,
+      els.btnFrameBack,
+      els.btnFrameFwd,
       els.btnJumpLive,
       els.btnMute,
       els.volSlider,
+      els.btnAutoplay,
       els.selRate,
       els.selAudio,
       els.selSub,
@@ -86,6 +89,15 @@ export function bindPlayerKeyboardAndHud(host: VideoPlayerHostLike, els: PlayerE
     if (lower === 'f') { els.btnFs.click(); return true; }
     if (lower === 'i') { els.btnToggleQos?.click(); return true; }
     if (lower === 'j' || lower === 'l') { seekBy(lower === 'j' ? -10 : 10); return true; }
+
+    if (key === ',' || key === '.') {
+      const btn = key === ',' ? els.btnFrameBack : els.btnFrameFwd;
+      if (btn && !btn.disabled) {
+        btn.click();
+        hud.showToast(key === ',' ? 'Frame -1' : 'Frame +1');
+      }
+      return true;
+    }
 
     if (lower === 'c') {
       const tracks = host._state.subtitleTracks.filter((t) => t && t !== 'off');

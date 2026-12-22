@@ -61,11 +61,22 @@ export function bindVideoEvents({
     });
   }
 
-  function onLoadedMetadata(): void {
+  function syncAuthoritativeDuration(): void {
     if (Number.isFinite(video.duration) && video.duration > 0) {
+      host._hasMediaSource = true;
+      host._resolvedMediaDurationSec = video.duration;
       host._state = { ...host._state, durationSec: video.duration };
       host.updateTimeline();
+      host.updateStatusAndButtons();
     }
+  }
+
+  function onLoadedMetadata(): void {
+    syncAuthoritativeDuration();
+  }
+
+  function onDurationChange(): void {
+    syncAuthoritativeDuration();
   }
 
   function onPlay(): void {
@@ -95,6 +106,7 @@ export function bindVideoEvents({
       positionSec: host._state.positionSec,
       durationSec: host._state.durationSec,
       isLive: host._state.isLive,
+      autoplayNext: Boolean(host._autoplayNext ?? host._state.autoplayNext),
     });
   }
 
@@ -114,6 +126,7 @@ export function bindVideoEvents({
 
   video.addEventListener('timeupdate', onTimeUpdate);
   video.addEventListener('loadedmetadata', onLoadedMetadata);
+  video.addEventListener('durationchange', onDurationChange);
   video.addEventListener('play', onPlay);
   video.addEventListener('playing', onPlay);
   video.addEventListener('pause', onPause);
@@ -126,6 +139,7 @@ export function bindVideoEvents({
   return function unbindVideoEvents(): void {
     video.removeEventListener('timeupdate', onTimeUpdate);
     video.removeEventListener('loadedmetadata', onLoadedMetadata);
+    video.removeEventListener('durationchange', onDurationChange);
     video.removeEventListener('play', onPlay);
     video.removeEventListener('playing', onPlay);
     video.removeEventListener('pause', onPause);

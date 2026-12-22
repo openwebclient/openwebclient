@@ -10,9 +10,9 @@ export function mergeWorkbenchPlayerState(
   return {
     ...next,
     positionSec: current.positionSec,
-    durationSec: current.durationSec || next.durationSec,
-    audioTracks: current.audioTracks.length > 1 ? current.audioTracks : next.audioTracks,
-    subtitleTracks: current.subtitleTracks.length > 2 ? current.subtitleTracks : next.subtitleTracks,
+    durationSec: current.durationSec > 0 ? current.durationSec : next.durationSec,
+    audioTracks: current.audioTracks.length > 0 ? current.audioTracks : next.audioTracks,
+    subtitleTracks: current.subtitleTracks.length > 0 ? current.subtitleTracks : next.subtitleTracks,
   };
 }
 

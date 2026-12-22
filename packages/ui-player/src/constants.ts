@@ -30,6 +30,10 @@ export interface VideoPlayerHostLike extends EventTarget {
   _driver: PlayerDriverLike | null;
   _streamGatewayUrl?: string | null;
   _state: PlayerViewState;
+  _hasMediaSource?: boolean;
+  _resolvedMediaDurationSec?: number;
+  _frameRate?: number;
+  _autoplayNext?: boolean;
   _cues: SubtitleCue[];
   _liveStartPosSec?: number | null;
   _streamTextTracks?: string[];
@@ -110,6 +114,31 @@ export interface PlayerViewState {
   activeAdBreak: { remainingSec?: number; [key: string]: unknown } | null;
   upNextItem: { id?: string; title?: string; [key: string]: unknown } | null;
   upNextCountdownSec: number;
+  autoplayNext?: boolean;
+  frameRate?: number;
+}
+
+/** LocalStorage key persisting the user's opt-in autoplay-next preference across sessions. */
+export const AUTOPLAY_NEXT_STORAGE_KEY = 'sbc-player-autoplay-next';
+
+/** Reads persisted autoplay-next preference (defaults to `false` to prevent unintended auto-advance). */
+export function readStoredAutoplayNext(): boolean {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(AUTOPLAY_NEXT_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+/** Persists the user's autoplay-next toggle preference safely in `localStorage`. */
+export function writeStoredAutoplayNext(enabled: boolean): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(AUTOPLAY_NEXT_STORAGE_KEY, enabled ? 'true' : 'false');
+    }
+  } catch {
+    /* ignore restricted storage */
+  }
 }
 
 /** Initial idle `PlayerViewState` defaults applied before any media stream is loaded. */
@@ -120,10 +149,10 @@ export const DEFAULT_PLAYER_STATE: PlayerViewState = Object.freeze({
   durationSec: 0,
   playbackRate: 1,
   playMethod: 'DirectStream',
-  audioTrack: 'en-US',
-  audioTracks: ['en-US'],
+  audioTrack: 'default',
+  audioTracks: [],
   subtitleTrack: 'off',
-  subtitleTracks: ['off', 'en-US'],
+  subtitleTracks: ['off'],
   subtitleStyle: {
     fontSize: 'medium',
     backgroundOpacity: 0.75,
@@ -136,4 +165,6 @@ export const DEFAULT_PLAYER_STATE: PlayerViewState = Object.freeze({
   activeAdBreak: null,
   upNextItem: null,
   upNextCountdownSec: 0,
+  autoplayNext: false,
+  frameRate: 24,
 });

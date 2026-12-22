@@ -1,10 +1,29 @@
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
-import type { VideoPlayerHostLike } from './constants.ts';
+import { writeStoredAutoplayNext, type VideoPlayerHostLike } from './constants.ts';
 import { togglePlayerFullscreen } from './playerHudController.ts';
 import { bindPlayerKeyboardAndHud } from './playerKeyboardController.ts';
 import { formatTimecode, type PlayerElements } from './template.ts';
 
 export type { VideoPlayerHostLike } from './constants.ts';
+
+function resolveEffectiveDuration(video: HTMLVideoElement, host: VideoPlayerHostLike): number {
+  if (Number.isFinite(video.duration) && video.duration > 0) return video.duration;
+  if (host._resolvedMediaDurationSec && host._resolvedMediaDurationSec > 0) return host._resolvedMediaDurationSec;
+  return host._state.durationSec > 0 ? host._state.durationSec : 0;
+}
+
+function isMediaAvailable(video: HTMLVideoElement, host: VideoPlayerHostLike): boolean {
+  return Boolean(
+    host._hasMediaSource ||
+      host._driver ||
+      video.currentSrc ||
+      video.src ||
+      host._state.isLive ||
+      host._state.durationSec > 0 ||
+      host._state.status === 'playing' ||
+      host._state.status === 'paused',
+  );
+}
 
 export function bindControlEvents({
   host,
@@ -18,13 +37,49 @@ export function bindControlEvents({
   els.stage.querySelectorAll('button[data-cmd]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const cmd = btn.getAttribute('data-cmd');
+      if (cmd === 'toggle-autoplay') {
+        const nextAuto = !Boolean(host._autoplayNext ?? host._state.autoplayNext);
+        host._autoplayNext = nextAuto;
+        writeStoredAutoplayNext(nextAuto);
+
+        host._state = { ...host._state, autoplayNext: nextAuto };
+        host.updateStatusAndButtons();
+        emitComponentEvent(host, 'sbc-autoplay-change', { autoplayNext: nextAuto });
+        return;
+      }
+
+      const maxDur = resolveEffectiveDuration(video, host);
       if (cmd === 'toggle-play' && (video.src || host._driver)) {
         if (video.paused) void video.play?.().catch(() => {});
         else video.pause?.();
       } else if (cmd === 'seek-back') {
-        video.currentTime = Math.max(0, (video.currentTime || host._state.positionSec) - 10);
+        if (!isMediaAvailable(video, host)) return;
+        const nextPos = Math.max(0, (video.currentTime || host._state.positionSec) - 10);
+        video.currentTime = nextPos;
+        host._state = { ...host._state, positionSec: nextPos };
+        host.updateTimeline();
       } else if (cmd === 'seek-forward') {
-        video.currentTime = (video.currentTime || host._state.positionSec) + 10;
+        if (!isMediaAvailable(video, host)) return;
+        const rawNext = (video.currentTime || host._state.positionSec) + 10;
+        const nextPos = maxDur > 0 ? Math.min(maxDur, rawNext) : rawNext;
+        video.currentTime = nextPos;
+        host._state = { ...host._state, positionSec: nextPos };
+        host.updateTimeline();
+      } else if (cmd === 'frame-back' || cmd === 'frame-forward') {
+        if (!isMediaAvailable(video, host)) return;
+        const deltaFrames = cmd === 'frame-forward' ? 1 : -1;
+        const fps = host._frameRate && host._frameRate > 0 ? host._frameRate : 24;
+
+        video.pause?.();
+        const rawNext = (video.currentTime || host._state.positionSec) + deltaFrames / fps;
+        const nextPos = Math.max(0, maxDur > 0 ? Math.min(maxDur, rawNext) : rawNext);
+
+        video.currentTime = nextPos;
+        host._state = { ...host._state, positionSec: nextPos, status: 'paused' };
+        host.updateTimeline();
+        host.updateStatusAndButtons();
+        emitComponentEvent(host, 'sbc-player-action', { command: 'frame-step', deltaFrames, positionSec: nextPos });
+        return;
       } else if (cmd === 'jump-live') {
         const liveEdge = host._state.liveEdgeSec ?? (Number.isFinite(video.duration) ? video.duration : host._state.durationSec);
         video.currentTime = Math.max(0, liveEdge || 0);
@@ -46,8 +101,11 @@ export function bindControlEvents({
   video.addEventListener('dblclick', () => { togglePlayerFullscreen(els); });
 
   els.scrubber.addEventListener('input', () => {
-    if (host._state.status === 'ad-break') return;
-    const targetSec = Number(els.scrubber.value) || 0;
+    if (host._state.status === 'ad-break' || !isMediaAvailable(video, host)) return;
+    const maxDur = resolveEffectiveDuration(video, host);
+    const rawSec = Number(els.scrubber.value) || 0;
+
+    const targetSec = Math.max(0, maxDur > 0 ? Math.min(maxDur, rawSec) : rawSec);
     video.currentTime = targetSec;
     host._state = { ...host._state, positionSec: targetSec };
     host.updateTimeline();
