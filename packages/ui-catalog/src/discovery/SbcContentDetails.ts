@@ -33,11 +33,24 @@ export interface ContentDetailsItem {
   seasons?: ReadonlyArray<ContentSeasonLike>;
   activeSeasonId?: string | null;
   episodes?: ReadonlyArray<ContentEpisodeLike>;
+  inWatchlist?: boolean;
   [key: string]: unknown;
 }
 
 export class SbcContentDetails extends BaseElement {
   private _item: ContentDetailsItem | null = null;
+  private _inWatchlist = false;
+
+  get inWatchlist(): boolean {
+    return this._inWatchlist || Boolean(this._item?.inWatchlist);
+  }
+
+  set inWatchlist(val: boolean) {
+    const next = Boolean(val);
+    if (this._inWatchlist === next) return;
+    this._inWatchlist = next;
+    this.render();
+  }
 
   set item(val: ContentDetailsItem | null | undefined) {
     this._item = val || null;
@@ -76,7 +89,7 @@ export class SbcContentDetails extends BaseElement {
             <p>${escapeHtml(item.synopsis || '')}</p>
             <div class="actions">
               <button type="button" class="primary" data-action="play">Play</button>
-              <button type="button" data-action="watchlist">Toggle Watchlist</button>
+              <button type="button" data-action="watchlist" aria-pressed="${this.inWatchlist ? 'true' : 'false'}">${this.inWatchlist ? '✓ Remove from List' : '+ Add to List'}</button>
               <button type="button" data-action="download">Download Offline</button>
             </div>
           </div>

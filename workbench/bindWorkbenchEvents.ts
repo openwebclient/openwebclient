@@ -94,6 +94,14 @@ export function bindWorkbenchEvents(opts: BindWorkbenchEventsOptions): void {
     opts.renderState();
   });
 
+  document.addEventListener('sbc-player-ended', async (e) => {
+    const detail = (e as CustomEvent<{ autoplayNext?: boolean; isLive?: boolean }>).detail;
+    if (!detail?.autoplayNext || detail.isLive) return;
+
+    const upNext = opts.getPlayer().getState().upNextItem as WorkbenchSampleItem | null | undefined;
+    if (upNext) await opts.playItem(upNext);
+  });
+
   document.addEventListener('sbc-setting-change', (e) => {
     const detail = (e as CustomEvent<{ key?: string; value?: unknown }>).detail;
     if (detail?.key) opts.store.dispatch('SETTINGS/UPDATE', { [detail.key]: detail.value });

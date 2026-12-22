@@ -124,10 +124,16 @@ function renderState(): void {
   else sourceLauncherEl?.stop?.();
 
   const layout = displayBridge.applyCurrent();
+  const saved = st.watchlist as WorkbenchSampleItem[];
   if (navEl) navEl.activePath = route.startsWith('/items/') ? '/player' : route;
-  if (heroEl) { heroEl.previewGate = { clientClass: deviceContext.clientClass, targetId: deviceContext.targetId, lowMemoryMode: deviceContext.playbackProfile.lowMemoryMode }; heroEl.item = activeItems[0]; }
-  renderHomeCarousels(activeItems, { continueEl, animeEl, combatEl, scifiEl, noirEl, docsEl, musicEl });
 
+  if (heroEl) {
+    const heroItem = activeItems[0];
+    heroEl.previewGate = { clientClass: deviceContext.clientClass, targetId: deviceContext.targetId, lowMemoryMode: deviceContext.playbackProfile.lowMemoryMode };
+    heroEl.inWatchlist = Boolean(heroItem && saved.some((entry) => entry.id === heroItem.id)); heroEl.item = heroItem;
+  }
+
+  renderHomeCarousels(activeItems, { continueEl, animeEl, combatEl, scifiEl, noirEl, docsEl, musicEl });
   browseFiltersEl?.querySelectorAll<HTMLButtonElement>('button[data-category]').forEach((b) => b.classList.toggle('active', b.dataset['category'] === activeCategory));
   browseScaleEl?.querySelectorAll<HTMLButtonElement>('button[data-scale]').forEach((b) => b.classList.toggle('active', Number(b.dataset['scale']) === activeScale));
 
@@ -143,14 +149,10 @@ function renderState(): void {
 
   if (searchViewEl) {
     const q = searchQuery.trim().toLowerCase();
-    searchViewEl.showVirtualKeyboard = pres.requiresVirtualKeyboard;
-    searchViewEl.query = searchQuery;
-    searchViewEl.results = q
-      ? activeItems.filter((i) => `${i.title} ${i.kind} ${i.category} ${i.synopsis}`.toLowerCase().includes(q))
-      : [...activeItems];
+    searchViewEl.showVirtualKeyboard = pres.requiresVirtualKeyboard; searchViewEl.query = searchQuery;
+    searchViewEl.results = q ? activeItems.filter((i) => `${i.title} ${i.kind} ${i.category} ${i.synopsis}`.toLowerCase().includes(q)) : [...activeItems];
   }
 
-  const saved = st.watchlist as WorkbenchSampleItem[];
   if (watchlistEmptyEl) watchlistEmptyEl.hidden = saved.length > 0;
   if (watchlistEl) { watchlistEl.hidden = saved.length === 0; watchlistEl.items = saved; }
 

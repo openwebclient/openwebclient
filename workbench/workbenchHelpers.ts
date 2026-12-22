@@ -122,8 +122,8 @@ export function handleWorkbenchKeyDown(
 
   if ((e.key === 'F2' || (e.shiftKey && e.key.toLowerCase() === 'd')) && !isTyping) {
     e.preventDefault();
+    if (deps.layoutInspectorEl?.open) deps.layoutInspectorEl.open = false;
     deps.devTools.toggle();
-    if (deps.layoutInspectorEl) deps.layoutInspectorEl.open = deps.devTools.isOpen();
     return;
   }
 

@@ -43,6 +43,8 @@ export class SbcDevToolsOverlay extends BaseElement {
 
   set open(val: boolean) {
     this._open = Boolean(val);
+    if (this._open) this.setAttribute?.('open', '');
+    else this.removeAttribute?.('open');
     this.render();
   }
 
@@ -69,6 +71,8 @@ export class SbcDevToolsOverlay extends BaseElement {
 
   private setOpenState(next: boolean): void {
     this._open = next;
+    if (this._open) this.setAttribute?.('open', '');
+    else this.removeAttribute?.('open');
     this.render();
     emitComponentEvent(this, 'sbc-devtools-toggle', { open: this._open });
   }

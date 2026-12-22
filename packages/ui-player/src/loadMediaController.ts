@@ -62,10 +62,21 @@ export async function loadPlayerMedia(
   if (!host._els?.video || !streamUrl) return null;
 
   host._errorMessage = '';
+  host._hasMediaSource = true;
+  host._resolvedMediaDurationSec = 0;
   host._liveStartPosSec = null;
+
   host._streamTextTracks = [];
   host._unbindTracks?.();
   host._unbindTracks = null;
+
+  host._state = {
+    ...host._state,
+    positionSec: 0,
+    durationSec: host._state.isLive ? host._state.durationSec : 0,
+    audioTracks: [],
+    subtitleTracks: ['off'],
+  };
 
   host._skipSegments = [...skipSegments];
   if (typeof autoSkipIntros === 'boolean') host._autoSkipIntros = autoSkipIntros;
@@ -118,17 +129,34 @@ export async function loadPlayerMedia(
       const textLabels = extractTextTrackLabels(result.adapter?.getTextTracks?.(), host._els?.video);
       host._streamTextTracks = textLabels;
 
-      const nextAudio = Array.isArray(shakaLangs) && shakaLangs.length > 0 ? shakaLangs : host._state.audioTracks;
-      const mergedSubs = Array.from(new Set([
-        'off',
-        ...textLabels,
-        ...(host._cues.length > 0 ? ['en-US'] : []),
-        ...(textLabels.length === 0 ? host._state.subtitleTracks : []),
-      ]));
+      const discoveredAudio = Array.isArray(shakaLangs)
+        ? shakaLangs.map((l) => String(l || '').trim()).filter(Boolean)
+        : [];
+      const nextAudio = discoveredAudio.length > 0 ? Array.from(new Set(discoveredAudio)) : ['Default'];
+      const mergedSubs = Array.from(
+        new Set([
+          'off',
+          ...textLabels,
+          ...(host._cues.length > 0 ? ['en-US'] : []),
+          ...(host._assBridge ? ['ass'] : []),
+        ]),
+      );
 
-      host._state = { ...host._state, audioTracks: nextAudio, subtitleTracks: mergedSubs };
-      if (host._state.subtitleTrack && host._state.subtitleTrack !== 'off') {
-        host._driver?.selectTextTrack(host._state.subtitleTrack);
+      const nextAudioTrack = nextAudio.includes(host._state.audioTrack) ? host._state.audioTrack : (nextAudio[0] ?? 'Default');
+      const keepRequestedLiveSub = host._state.isLive && host._state.subtitleTrack && host._state.subtitleTrack !== 'off';
+      const nextSubTrack = mergedSubs.includes(host._state.subtitleTrack)
+        ? host._state.subtitleTrack
+        : (keepRequestedLiveSub ? host._state.subtitleTrack : 'off');
+
+      host._state = {
+        ...host._state,
+        audioTracks: nextAudio,
+        audioTrack: nextAudioTrack,
+        subtitleTracks: mergedSubs,
+        subtitleTrack: nextSubTrack,
+      };
+      if (nextSubTrack && nextSubTrack !== 'off') {
+        host._driver?.selectTextTrack(nextSubTrack);
       }
     };
 
