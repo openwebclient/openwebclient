@@ -55,8 +55,9 @@ export function resolveActivePanel(routePath: string): string {
   if (routePath === '/live-tv') return 'live-tv';
   if (routePath === '/source') return 'source';
   if (routePath === '/books') return 'books';
-  if (routePath === '/player' || routePath.startsWith('/items/')) return 'player';
+  if (routePath.startsWith('/details/') || routePath.startsWith('/library/')) return 'details';
 
+  if (routePath === '/player' || routePath.startsWith('/items/') || routePath.startsWith('/watch/')) return 'player';
   if (routePath === '/search') return 'search';
   if (routePath === '/watchlist') return 'watchlist';
   if (routePath === '/profiles') return 'profiles';

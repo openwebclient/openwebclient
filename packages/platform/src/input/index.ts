@@ -19,6 +19,11 @@ export {
   type GamepadPollerOptions,
 } from './gamepadPoller.ts';
 export {
+  bindInputModalityDom,
+  type BindInputModalityDomOptions,
+  type ModalityDocumentLike,
+} from './modalityDomBinder.ts';
+export {
   extractGamepadActions,
   findBestSpatialTarget,
   resolveAxisDirection,

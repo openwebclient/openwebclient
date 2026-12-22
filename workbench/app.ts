@@ -1,12 +1,13 @@
 import {
-  applyDeviceTargetPresentation, applyTheme, bindGlossaryTooltips, createClientRouter, createDeviceContext,
-  createEventBus, createInputManager, createOpsSignalsClient, createPlaybackEngine,
-  createReactiveStore, createSpatialDomNavigator,
+  applyDeviceTargetPresentation, applyDisplayTheme, applyTheme, bindGlossaryTooltips, bindInputModalityDom,
+  createClientRouter, createDeviceContext, createEventBus, createInputManager, createOpsSignalsClient,
+  createPlaybackEngine, createReactiveStore, createSpatialDomNavigator, DEFAULT_DISPLAY_THEME_STORAGE_KEY,
   getComponentMemoryStats, getDefaultViewportReclaimer, OPEN_COMICS_AND_MANGA_LIBRARY,
-  registerAllComponents, registerGlossaryDictionary, type SbcBookReader, type SbcCarousel, type SbcDevToolsOverlay,
+  registerAllComponents, registerGlossaryDictionary, resolveInitialTheme,
+  type SbcBookReader, type SbcCarousel, type SbcContentDetails, type SbcDevToolsOverlay,
   type SbcGuidedTour, type SbcHero, type SbcLayoutInspector, type SbcLiveTvGuide, type SbcNotificationCenter,
   type SbcPersonaLens, type SbcProfileSwitcher, type SbcRecyclerRail, type SbcSearchView, type SbcSettingsPanel,
-  type SbcSideNav, type SbcSourceLauncher, type SbcThemeToggle, type SbcVideoPlayer,
+  type SbcSideNav, type SbcSourceLauncher, type SbcVideoPlayer,
 } from '../src/index.ts';
 import { loadWorkbenchBackendSnapshot, type WorkbenchBackendSnapshot } from './backendBridge.ts';
 import { bindWorkbenchEvents } from './bindWorkbenchEvents.ts';
@@ -16,7 +17,8 @@ import { mountGuidedTourBar } from './guidedTourBar.ts';
 import { mergeWorkbenchPlayerState } from './playerCommands.ts';
 import { mountRolePerspectiveSwitcher } from './rolePerspectivePanel.ts';
 import { buildWorkbenchLoadItems, SAMPLE_ITEMS, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES, type WorkbenchSampleItem } from './sampleItems.ts';
-import { bindWorkbenchThemeToggle, initWorkbenchTheme } from './themeBridge.ts';
+import { initWorkbenchTheme } from './themeBridge.ts';
+import { buildWorkbenchCollectionDetails, buildWorkbenchItemDetails } from './workbenchDetailsHelper.ts';
 import { WORKBENCH_GLOSSARY } from './workbenchGlossary.ts';
 import { handleWorkbenchKeyDown, initWorkbenchLiveTv, renderComicsPanel, renderHomeCarousels, resolveActivePanel } from './workbenchHelpers.ts';
 
@@ -24,7 +26,6 @@ registerAllComponents();
 registerGlossaryDictionary(WORKBENCH_GLOSSARY);
 bindGlossaryTooltips(document.getElementById('main-content'), WORKBENCH_GLOSSARY);
 initWorkbenchTheme();
-bindWorkbenchThemeToggle(document.getElementById('theme-toggle') as SbcThemeToggle | null);
 
 const urlParams = new URLSearchParams(window.location.search);
 const eventBus = createEventBus();
@@ -56,11 +57,13 @@ const byId = <T extends HTMLElement>(id: string): T | null => document.getElemen
 const navEl = byId<SbcSideNav>('nav'), heroEl = byId<SbcHero>('hero'), continueEl = byId<SbcCarousel>('carousel-continue'), animeEl = byId<SbcCarousel>('carousel-anime');
 const combatEl = byId<SbcCarousel>('carousel-combat'), scifiEl = byId<SbcCarousel>('carousel-scifi'), noirEl = byId<SbcCarousel>('carousel-noir'), docsEl = byId<SbcCarousel>('carousel-docs'), musicEl = byId<SbcCarousel>('carousel-music');
 const browseEl = byId<SbcRecyclerRail>('browse-carousel'), browseFiltersEl = byId<HTMLElement>('browse-filters'), browseScaleEl = byId<HTMLElement>('browse-scale'), comicPickerEl = byId<HTMLElement>('comic-picker'), bookReaderEl = byId<SbcBookReader>('book-reader');
-const watchlistEl = byId<SbcCarousel>('watchlist-carousel'), watchlistEmptyEl = byId<HTMLElement>('watchlist-empty'), searchViewEl = byId<SbcSearchView>('search-view'), profilesEl = byId<SbcProfileSwitcher>('profiles');
+const watchlistEl = byId<SbcCarousel>('watchlist-carousel'), watchlistEmptyEl = byId<HTMLElement>('watchlist-empty'), searchViewEl = byId<SbcSearchView>('search-view'), profilesEl = byId<SbcProfileSwitcher>('profiles'), detailsEl = byId<SbcContentDetails>('content-details');
 const playerHeadingEl = byId<HTMLElement>('player-heading'), playerSubEl = byId<HTMLElement>('player-sub'), playerSlot = byId<HTMLElement>('player-slot'), sourceLauncherEl = byId<SbcSourceLauncher>('source-launcher'), liveTvGuideEl = byId<SbcLiveTvGuide>('live-tv-guide');
 const settingsEl = byId<SbcSettingsPanel>('settings'), notifEl = byId<SbcNotificationCenter>('notifications'), devToolsEl = byId<SbcDevToolsOverlay>('devtools-overlay'), layoutInspectorEl = byId<SbcLayoutInspector>('layout-inspector');
 const rolePanelEl = byId<SbcPersonaLens>('role-perspective-panel'), guidedTourEl = byId<SbcGuidedTour>('guided-tour-bar'), diagEl = byId<HTMLElement>('diagnostics'), deviceCapEl = byId<HTMLElement>('device-capability-summary'), backendCapEl = byId<HTMLElement>('backend-capability-summary');
 const panels = Array.from(document.querySelectorAll<HTMLElement>('.panel'));
+
+let cleanupModality = bindInputModalityDom({ targetDocument: document, inputManager, eventBus });
 
 if (navEl) navEl.items = [...WORKBENCH_NAV_ITEMS];
 initWorkbenchLiveTv(liveTvGuideEl);
@@ -125,7 +128,30 @@ function renderState(): void {
 
   const layout = displayBridge.applyCurrent();
   const saved = st.watchlist as WorkbenchSampleItem[];
-  if (navEl) navEl.activePath = route.startsWith('/items/') ? '/player' : route;
+  const themeAttr = document.documentElement.getAttribute('data-theme');
+  const activeThemeMode = themeAttr === 'light' || themeAttr === 'dark' ? themeAttr : resolveInitialTheme(DEFAULT_DISPLAY_THEME_STORAGE_KEY);
+  const firstProfile = activeBackend?.profiles[0];
+
+  if (navEl) {
+    navEl.activePath = route.startsWith('/items/') || route.startsWith('/watch/') ? '/player' : route.startsWith('/details/') || route.startsWith('/library/') ? '/browse' : route;
+    navEl.utilityState = { enabled: true, themeMode: activeThemeMode, inspectorOpen: Boolean(layoutInspectorEl?.open), devToolsOpen: devTools.isOpen() };
+    navEl.profile = { label: firstProfile?.name || 'Household Profile', initials: (firstProfile?.name || 'OC').slice(0, 2), path: '/profiles' };
+  }
+
+  if (activePanel === 'details' && detailsEl) {
+    if (route.startsWith('/library/')) {
+      const cat = decodeURIComponent(route.slice('/library/'.length) || 'all');
+      detailsEl.item = buildWorkbenchCollectionDetails(cat, activeItems);
+    } else {
+      const id = decodeURIComponent(route.slice('/details/'.length));
+      const target = activeItems.find((entry) => entry.id === id) ?? activeItems[0];
+      if (target) {
+        const isSaved = saved.some((entry) => entry.id === target.id);
+        detailsEl.inWatchlist = isSaved;
+        detailsEl.item = buildWorkbenchItemDetails(target, isSaved);
+      }
+    }
+  }
 
   if (heroEl) {
     const heroItem = activeItems[0];
@@ -219,8 +245,11 @@ const devTools = mountWorkbenchDevTools({
   onSelectTheme: (themeId) => { const t = applyTheme(themeId); store.dispatch('NOTIFICATION/PUSH', { message: `Theme: ${t.label}` }); renderState(); },
   onSelectTarget: (targetId) => {
     guidedTour.completeStep('layout');
+    cleanupModality();
     deviceContext = createDeviceContext({ targetId });
     inputManager = createInputManager({ eventBus, deviceContext });
+
+    cleanupModality = bindInputModalityDom({ targetDocument: document, inputManager, eventBus });
     player = createPlaybackEngine({ deviceContext, eventBus, store });
     displayBridge.setDeviceContext(deviceContext);
 
@@ -244,11 +273,27 @@ bindWorkbenchEvents({
   router, store, getPlayer: () => player, getActiveItems: () => activeItems,
   getStreamLoaded: () => streamLoaded, setSearchQuery: (q) => { searchQuery = q; },
   playItem, renderState, browseFilters: browseFiltersEl, browseScale: browseScaleEl, comicPicker: comicPickerEl,
+  openDetails: (item) => { router.navigate(`/details/${item.id}`); renderState(); },
+  onUtilityAction: (action) => {
+    if (action === 'toggle-theme') {
+      const nextMode = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      applyDisplayTheme(nextMode, DEFAULT_DISPLAY_THEME_STORAGE_KEY);
+      renderState();
+    } else if (action === 'toggle-inspector' && layoutInspectorEl) {
+      if (devTools.isOpen()) devTools.close();
+      layoutInspectorEl.open = !layoutInspectorEl.open;
+      renderState();
+    } else if (action === 'toggle-devtools') {
+      if (layoutInspectorEl?.open) layoutInspectorEl.open = false;
+      devTools.toggle();
+      renderState();
+    }
+  },
   onSelectCategory: (cat) => { activeCategory = cat; renderState(); },
   onSelectScale: (scale) => { activeScale = scale; renderState(); },
   onSelectComic: (id) => { activeComicId = id; renderState(); },
   onKeyDown: (e) => handleWorkbenchKeyDown(e, { getInputManager: () => inputManager, spatialNav, router, devTools, layoutInspectorEl, navEl, searchViewEl }),
-  onPageHide: () => { displayBridge.disconnect(); unmountPlayer(); sourceLauncherEl?.stop?.(); },
+  onPageHide: () => { cleanupModality(); displayBridge.disconnect(); unmountPlayer(); sourceLauncherEl?.stop?.(); },
 });
 
 void applyBackendFlavor(urlParams.get('backend') || 'jellyfin');

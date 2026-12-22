@@ -199,21 +199,25 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         await new Promise((r) => setTimeout(r, 1100));
 
         const ux = (await evalJs(`(async () => {
-          const themeBtn = document.getElementById('theme-toggle');
+          const nav = document.getElementById('nav');
+          const clickUtil = (action) => {
+            nav?.shadowRoot?.querySelector('nav [data-utility-toggle="true"]')?.click();
+            nav?.shadowRoot?.querySelector('nav [data-utility-action="' + action + '"]')?.click();
+          };
           const initialTheme = document.documentElement.getAttribute('data-theme');
           const initialBg = getComputedStyle(document.body).backgroundColor;
-          themeBtn?.click();
+          clickUtil('toggle-theme');
           await new Promise((r) => setTimeout(r, 80));
           const toggledTheme = document.documentElement.getAttribute('data-theme');
           const toggledBg = getComputedStyle(document.body).backgroundColor;
-          const toggledPressed = themeBtn?.getAttribute('aria-pressed');
-          themeBtn?.click();
+          const toggledPressed = toggledTheme === 'light' ? 'true' : 'false';
+          clickUtil('toggle-theme');
           await new Promise((r) => setTimeout(r, 80));
           const restoredTheme = document.documentElement.getAttribute('data-theme');
           const restoredBg = getComputedStyle(document.body).backgroundColor;
 
           const insp = document.getElementById('layout-inspector');
-          insp?.shadowRoot?.querySelector('button[data-action="toggle"]')?.click();
+          clickUtil('toggle-inspector');
           await new Promise((r) => setTimeout(r, 80));
           const sliderBefore = insp?.shadowRoot?.querySelector('input[data-control="scale"]');
           const strictToggle = insp?.shadowRoot?.querySelector('input[data-control="strict"]');
@@ -231,12 +235,9 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           }
           const sliderAfter = insp?.shadowRoot?.querySelector('input[data-control="scale"]');
           const sliderPreserved = Boolean(sliderBefore && sliderBefore === sliderAfter);
-          insp?.shadowRoot?.querySelector('button[data-action="close"]')?.click();
-          await new Promise((r) => setTimeout(r, 80));
 
           const dt = document.getElementById('devtools-overlay');
-          const trigger = dt?.shadowRoot?.querySelector('button[data-action="toggle"]');
-          trigger?.click();
+          clickUtil('toggle-devtools');
           await new Promise((r) => setTimeout(r, 120));
           const drawer = dt?.shadowRoot?.querySelector('.drawer');
           const drawerHeight = drawer ? Math.round(drawer.getBoundingClientRect().height) : 0;
@@ -247,7 +248,6 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           dt?.shadowRoot?.querySelector('button.close-btn')?.click();
           await new Promise((r) => setTimeout(r, 80));
 
-          const nav = document.getElementById('nav');
           const liveBtn = nav?.shadowRoot?.querySelector('button[data-path="/live-tv"]');
           liveBtn?.click();
           await new Promise((r) => setTimeout(r, 150));
@@ -375,36 +375,36 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           overlapsPreviewPill: boolean;
         }>(`(() => {
           ${rectHelper}
-          const dock = r(document.querySelector('.devtools-dock'));
-          const themeBtn = document.getElementById('theme-toggle');
-          const themeRect = r(themeBtn);
+          const nav = document.getElementById('nav');
+          const topBar = r(nav?.shadowRoot?.querySelector('.mobile-bar'));
+          const utilBtn = nav?.shadowRoot?.querySelector('.mobile-bar [data-utility-toggle="true"]');
+          const profileBtn = nav?.shadowRoot?.querySelector('.mobile-bar [data-profile-path="/profiles"]');
+          const utilRect = r(utilBtn);
+          const profileRect = r(profileBtn);
           const initialMobileTheme = document.documentElement.getAttribute('data-theme');
-          themeBtn?.click();
+          utilBtn?.click();
+          nav?.shadowRoot?.querySelector('.mobile-bar [data-utility-action="toggle-theme"]')?.click();
           const toggledMobileTheme = document.documentElement.getAttribute('data-theme');
           const toggledScrollWidth = document.documentElement.scrollWidth;
-          themeBtn?.click();
-          const nav = document.getElementById('nav');
+          nav?.shadowRoot?.querySelector('.mobile-bar [data-utility-toggle="true"]')?.click();
+          nav?.shadowRoot?.querySelector('.mobile-bar [data-utility-action="toggle-theme"]')?.click();
           const bottomNav = r(nav?.shadowRoot?.querySelector('nav'));
           const hero = document.getElementById('hero');
           const previewPill = r(hero?.shadowRoot?.querySelector('button[data-preview-toggle]'));
-          const insp = document.getElementById('layout-inspector');
-          const trig = insp?.shadowRoot?.querySelector('button[data-action="toggle"]');
-          const lbl = trig?.querySelector('.trigger-label');
-          const trigRect = r(trig);
           return {
             scrollWidth: document.documentElement.scrollWidth,
             innerWidth: window.innerWidth,
             navChrome: document.querySelector('.shell')?.getAttribute('data-nav-chrome') ?? null,
-            dock,
-            themeToggle: themeRect ? { width: themeRect.width, height: themeRect.height, ariaLabel: themeBtn?.getAttribute('aria-label') ?? null } : null,
+            dock: topBar,
+            themeToggle: utilRect ? { width: utilRect.width, height: utilRect.height, ariaLabel: utilBtn?.getAttribute('aria-label') ?? null } : null,
             initialMobileTheme,
             toggledMobileTheme,
             toggledScrollWidth,
             bottomNav,
             previewPill,
-            inspectorTrigger: trigRect ? { width: trigRect.width, height: trigRect.height, ariaLabel: trig?.getAttribute('aria-label') ?? null, labelDisplay: lbl ? getComputedStyle(lbl).display : 'none' } : null,
-            overlapsBottomNav: hits(dock, bottomNav),
-            overlapsPreviewPill: hits(dock, previewPill),
+            inspectorTrigger: profileRect ? { width: profileRect.width, height: profileRect.height, ariaLabel: profileBtn?.getAttribute('aria-label') ?? null, labelDisplay: 'none' } : null,
+            overlapsBottomNav: hits(topBar, bottomNav),
+            overlapsPreviewPill: hits(topBar, previewPill),
           };
         })()`);
 
@@ -424,11 +424,12 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           overlapsBottomNav: boolean;
         }>(`(() => {
           ${rectHelper}
-          const dock = r(document.querySelector('.devtools-dock'));
+          const nav = document.getElementById('nav');
+          const dock = r(nav?.shadowRoot?.querySelector('.mobile-bar'));
           const h1El = document.getElementById('player-heading');
           const heading = r(h1El);
           const player = r(document.getElementById('player'));
-          const bottomNav = r(document.getElementById('nav')?.shadowRoot?.querySelector('nav'));
+          const bottomNav = r(nav?.shadowRoot?.querySelector('nav'));
           return {
             scrollWidth: document.documentElement.scrollWidth,
             innerWidth: window.innerWidth,
@@ -447,30 +448,29 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
 
         assert.equal(mobileHome.navChrome, 'bottom-bar', 'Mobile 390x844 must resolve bottom-bar navChrome');
         assert.ok(mobileHome.scrollWidth <= mobileHome.innerWidth, `Mobile Home must have 0px overflow (${mobileHome.scrollWidth} > ${mobileHome.innerWidth})`);
-        assert.ok(mobileHome.dock && mobileHome.bottomNav, 'Mobile Home must render .devtools-dock and bottom nav');
-        assert.ok(mobileHome.dock.bottom <= mobileHome.bottomNav.top, `Mobile .devtools-dock (${mobileHome.dock.bottom}) must sit cleanly above bottom nav (${mobileHome.bottomNav.top})`);
-        assert.equal(mobileHome.overlapsBottomNav, false, 'Mobile .devtools-dock must not overlap bottom nav on Home');
+        assert.ok(mobileHome.dock && mobileHome.bottomNav, 'Mobile Home must render top .mobile-bar and bottom nav');
+        assert.ok(mobileHome.dock.bottom <= mobileHome.bottomNav.top, `Mobile top bar (${mobileHome.dock.bottom}) must sit cleanly above bottom nav (${mobileHome.bottomNav.top})`);
+        assert.equal(mobileHome.overlapsBottomNav, false, 'Mobile top bar must not overlap bottom nav on Home');
         assert.ok(mobileHome.previewPill, 'Mobile Home hero must render Preview toggle pill');
-        assert.equal(mobileHome.overlapsPreviewPill, false, 'Mobile .devtools-dock must not overlap Hero Preview pill');
-        assert.ok(mobileHome.themeToggle && mobileHome.themeToggle.width >= 36 && mobileHome.themeToggle.height >= 36, 'Mobile #theme-toggle must keep >= 36px touch target');
-        assert.equal(mobileHome.themeToggle?.ariaLabel, 'Toggle light and dark theme');
+        assert.equal(mobileHome.overlapsPreviewPill, false, 'Mobile top bar must not overlap Hero Preview pill');
+        assert.ok(mobileHome.themeToggle && mobileHome.themeToggle.width >= 36 && mobileHome.themeToggle.height >= 36, 'Mobile consolidated Lab menu button must keep >= 36px touch target');
+        assert.equal(mobileHome.themeToggle?.ariaLabel, 'Appearance and Developer Tools');
         assert.equal(
           mobileHome.toggledMobileTheme,
           mobileHome.initialMobileTheme === 'dark' ? 'light' : 'dark',
-          'Mobile #theme-toggle click must flip display theme cleanly',
+          'Mobile consolidated utility menu theme toggle must flip display theme cleanly',
         );
         assert.ok(mobileHome.toggledScrollWidth <= mobileHome.innerWidth, `Mobile toggled theme must have 0px overflow (${mobileHome.toggledScrollWidth} > ${mobileHome.innerWidth})`);
-        assert.ok(mobileHome.inspectorTrigger && mobileHome.inspectorTrigger.width >= 36 && mobileHome.inspectorTrigger.height >= 36, 'Mobile Inspect Layout button must keep >= 36px touch target');
-        assert.equal(mobileHome.inspectorTrigger?.labelDisplay, 'none', 'Mobile < 480px must collapse verbose Inspect Layout text label to crisp icon button');
-        assert.equal(mobileHome.inspectorTrigger?.ariaLabel, 'Inspect Layout');
+        assert.ok(mobileHome.inspectorTrigger && mobileHome.inspectorTrigger.width >= 36 && mobileHome.inspectorTrigger.height >= 36, 'Mobile Profile button must keep >= 36px touch target');
+        assert.ok(mobileHome.inspectorTrigger?.ariaLabel?.startsWith('Profile:'), 'Mobile Profile button must expose Profile aria-label');
 
         assert.ok(mobilePlayer.scrollWidth <= mobilePlayer.innerWidth, `Mobile Player must have 0px overflow (${mobilePlayer.scrollWidth} > ${mobilePlayer.innerWidth})`);
         assert.ok(mobilePlayer.heading && mobilePlayer.headingText.length > 0, 'Mobile Player route must render visible <h1> heading');
-        assert.ok(mobilePlayer.dock && mobilePlayer.bottomNav && mobilePlayer.player, 'Mobile Player must render dock, player, and bottom nav');
-        assert.equal(mobilePlayer.overlapsHeading, false, 'Mobile .devtools-dock must not overlap Player <h1> heading');
-        assert.equal(mobilePlayer.overlapsPlayer, false, 'Mobile .devtools-dock must not overlap <sbc-video-player>');
-        assert.equal(mobilePlayer.overlapsBottomNav, false, 'Mobile .devtools-dock must not overlap bottom nav on Player');
-        assert.ok(mobilePlayer.dock.bottom <= mobilePlayer.bottomNav.top, `Mobile Player .devtools-dock (${mobilePlayer.dock.bottom}) must sit above bottom nav (${mobilePlayer.bottomNav.top})`);
+        assert.ok(mobilePlayer.dock && mobilePlayer.bottomNav && mobilePlayer.player, 'Mobile Player must render top bar, player, and bottom nav');
+        assert.equal(mobilePlayer.overlapsHeading, false, 'Mobile top bar must not overlap Player <h1> heading');
+        assert.equal(mobilePlayer.overlapsPlayer, false, 'Mobile top bar must not overlap <sbc-video-player>');
+        assert.equal(mobilePlayer.overlapsBottomNav, false, 'Mobile top bar must not overlap bottom nav on Player');
+        assert.ok(mobilePlayer.dock.bottom <= mobilePlayer.bottomNav.top, `Mobile Player top bar (${mobilePlayer.dock.bottom}) must sit above bottom nav (${mobilePlayer.bottomNav.top})`);
       } finally {
         chrome.kill('SIGKILL');
       }

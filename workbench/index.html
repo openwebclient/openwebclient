@@ -12,17 +12,17 @@
     <title>OpenClient — Component Workbench</title>
     <meta
       name="description"
-      content="Interactive zero-framework TypeScript Web Component workbench: 66 Custom Elements, Display Matrix Layout Inspector, Shaka adaptive playback, LRUD Smart TV focus, and live Jellyfin/OTT DI switching."
+      content="Interactive zero-framework TypeScript Web Component workbench: 72 Custom Elements, Display Matrix Layout Inspector, Shaka adaptive playback, LRUD Smart TV focus, and live Jellyfin/OTT DI switching."
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="OpenWebClient" />
     <meta property="og:title" content="OpenClient Component Workbench — Zero-Framework Web Components for Web, TV &amp; Consoles" />
     <meta
       property="og:description"
-      content="Live interactive showcase of 66 strict-TypeScript Custom Elements, Display Matrix Inspector, adaptive HLS/DASH playback, D-pad/gamepad navigation, and 14 target device profiles."
+      content="Live interactive showcase of 72 strict-TypeScript Custom Elements, Display Matrix Inspector, adaptive HLS/DASH playback, D-pad/gamepad navigation, and 14 target device profiles."
     />
-    <meta property="og:url" content="https://openwebclient.github.io/openwebclient/" />
-    <meta property="og:image" content="https://openwebclient.github.io/openwebclient/artwork/og-preview.jpg" />
+    <meta property="og:url" content="https://openwebclient-workbench.web.app/" />
+    <meta property="og:image" content="https://openwebclient-workbench.web.app/artwork/og-preview.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -31,9 +31,9 @@
     <meta name="twitter:title" content="OpenClient Component Workbench — Zero-Framework Web, TV &amp; Console UI" />
     <meta
       name="twitter:description"
-      content="66 strict-TypeScript Custom Elements, Display Matrix Inspector, adaptive playback, and multi-OEM Smart TV / console navigation."
+      content="72 strict-TypeScript Custom Elements, Display Matrix Inspector, adaptive playback, and multi-OEM Smart TV / console navigation."
     />
-    <meta name="twitter:image" content="https://openwebclient.github.io/openwebclient/artwork/og-preview.jpg" />
+    <meta name="twitter:image" content="https://openwebclient-workbench.web.app/artwork/og-preview.jpg" />
     <!-- __BUILD_ONCE_BOOTSTRAP__ -->
     <script>
       (function () {
@@ -291,6 +291,10 @@
           <sbc-book-reader id="book-reader"></sbc-book-reader>
         </section>
 
+        <section class="panel" data-panel="details">
+          <sbc-content-details id="content-details"></sbc-content-details>
+        </section>
+
         <section class="panel" data-panel="player">
           <div class="panel-header">
             <h1 id="player-heading">Adaptive Video Player</h1>
@@ -339,9 +343,8 @@
       </footer>
     </div>
     <div class="devtools-dock">
-      <sbc-theme-toggle id="theme-toggle"></sbc-theme-toggle>
-      <sbc-layout-inspector id="layout-inspector"></sbc-layout-inspector>
-      <sbc-devtools-overlay id="devtools-overlay" compact></sbc-devtools-overlay>
+      <sbc-layout-inspector id="layout-inspector" hide-trigger></sbc-layout-inspector>
+      <sbc-devtools-overlay id="devtools-overlay" compact hide-trigger></sbc-devtools-overlay>
     </div>
     <script>
       (function () {

@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-kit",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "BaseElement/Shadow DOM utilities, granular theme/brand engine, design tokens, glossary tooltips & panel, shared chrome, and 25 <sbc-*> Web Components.",
   "type": "module",
   "sideEffects": false,

@@ -17,7 +17,9 @@ export interface BindWorkbenchEventsOptions {
   getActiveItems: () => ReadonlyArray<WorkbenchSampleItem>;
   getStreamLoaded: () => boolean;
   setSearchQuery: (q: string) => void;
+  openDetails: (item: WorkbenchSampleItem) => void;
   playItem: (item: WorkbenchSampleItem) => Promise<void>;
+  onUtilityAction: (action: string) => void;
   onSelectCategory: (category: string) => void;
   onSelectScale?: (scale: number) => void;
   onSelectComic: (comicId: string) => void;
@@ -36,12 +38,19 @@ export function bindWorkbenchEvents(opts: BindWorkbenchEventsOptions): void {
     opts.renderState();
   });
 
+  document.addEventListener('sbc-nav-utility', (e) => {
+    const action = (e as CustomEvent<{ action?: string }>).detail?.action;
+    if (action) opts.onUtilityAction(action);
+  });
+
   document.addEventListener('sbc-hero-action', async (e) => {
     const detail = (e as CustomEvent<{ action?: string; item?: WorkbenchSampleItem }>).detail;
     if (!detail?.item) return;
 
-    if (detail.action === 'play' || detail.action === 'details') {
+    if (detail.action === 'play') {
       await opts.playItem(detail.item);
+    } else if (detail.action === 'details') {
+      opts.openDetails(detail.item);
     } else if (detail.action === 'watchlist') {
       opts.store.dispatch('WATCHLIST/TOGGLE', detail.item);
       opts.store.dispatch('NOTIFICATION/PUSH', { message: `Updated My List: ${detail.item.title}` });
@@ -49,11 +58,35 @@ export function bindWorkbenchEvents(opts: BindWorkbenchEventsOptions): void {
     }
   });
 
-  document.addEventListener('sbc-select-item', async (e) => {
+  document.addEventListener('sbc-select-item', (e) => {
     const detail = (e as CustomEvent<{ item?: WorkbenchSampleItem }>).detail;
     if (!detail?.item) return;
 
-    await opts.playItem(detail.item);
+    opts.openDetails(detail.item);
+  });
+
+  document.addEventListener('sbc-details-action', async (e) => {
+    const detail = (e as CustomEvent<{ action?: string; item?: { id?: string; collectionItems?: Array<{ id: string }> } }>).detail;
+    if (!detail?.item) return;
+
+    const pool = opts.getActiveItems();
+    const firstColId = detail.item.collectionItems?.[0]?.id;
+    const match = pool.find((entry) => entry.id === detail.item?.id || (firstColId && entry.id === firstColId));
+    if (!match) return;
+
+    if (detail.action === 'play') {
+      await opts.playItem(match);
+    } else if (detail.action === 'watchlist') {
+      opts.store.dispatch('WATCHLIST/TOGGLE', match);
+      opts.store.dispatch('NOTIFICATION/PUSH', { message: `Updated My List: ${match.title}` });
+      opts.renderState();
+    }
+  });
+
+  document.addEventListener('sbc-select-episode', async (e) => {
+    const detail = (e as CustomEvent<{ item?: { id?: string } }>).detail;
+    const match = opts.getActiveItems().find((entry) => entry.id === detail?.item?.id);
+    if (match) await opts.playItem(match);
   });
 
   document.addEventListener('sbc-livetv-action', async (e) => {

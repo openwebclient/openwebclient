@@ -20,5 +20,11 @@ export {
   buildSrcSet,
   type ResponsiveImageSource,
 } from './SbcResponsiveImage.ts';
-export { SbcSideNav, type SideNavItem, type SideNavLayout } from './SbcSideNav.ts';
+export {
+  SbcSideNav,
+  type SideNavItem,
+  type SideNavLayout,
+  type SideNavProfileConfig,
+  type SideNavUtilityState,
+} from './SbcSideNav.ts';
 export { SbcVirtualKeyboard } from './SbcVirtualKeyboard.ts';
