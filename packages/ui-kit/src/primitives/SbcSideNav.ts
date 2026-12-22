@@ -1,18 +1,8 @@
-import {
-  BaseElement,
-  bindRovingFocusRow,
-  emitComponentEvent,
-  ensureShadowRoot,
-  escapeHtml,
-} from '../domUtils.ts';
+import { BaseElement, bindRovingFocusRow, emitComponentEvent, ensureShadowRoot } from '../domUtils.ts';
 import { getActiveTheme, subscribeTheme } from '../theme/index.ts';
 import {
-  CHEVRON_DOWN_SVG,
-  CLOSE_ICON_SVG,
   DEFAULT_NAV_ITEMS,
-  MENU_ICON_SVG,
-  renderNavButtonHtml,
-  renderUtilityAndProfileHtml,
+  renderSideNavMarkup,
   type SideNavItem,
   type SideNavProfileConfig,
   type SideNavUtilityState,
@@ -27,9 +17,7 @@ export type SideNavLayout = 'top-bar' | 'rail' | 'drawer' | 'bottom-bar' | 'side
 const TOP_BAR_PRIMARY_LIMIT = 5;
 
 export class SbcSideNav extends BaseElement {
-  static get observedAttributes(): string[] {
-    return ['layout'];
-  }
+  static get observedAttributes(): string[] { return ['layout']; }
 
   private _items: ReadonlyArray<SideNavItem> | null = null;
   private _activePath = '/';
@@ -65,15 +53,11 @@ export class SbcSideNav extends BaseElement {
     this.render();
   }
 
-  get layout(): SideNavLayout {
-    return this._layout;
-  }
+  get layout(): SideNavLayout { return this._layout; }
 
   set layout(value: SideNavLayout) {
     const next: SideNavLayout =
-      value === 'top-bar' || value === 'rail' || value === 'drawer' || value === 'bottom-bar'
-        ? value
-        : 'sidebar';
+      value === 'top-bar' || value === 'rail' || value === 'drawer' || value === 'bottom-bar' ? value : 'sidebar';
     if (this._layout === next) return;
 
     this._layout = next;
@@ -85,13 +69,10 @@ export class SbcSideNav extends BaseElement {
       this._menuOpen = false;
       this.toggleAttribute?.('menu-open', false);
     }
-
     this.render();
   }
 
-  get collapsible(): boolean {
-    return this._collapsible;
-  }
+  get collapsible(): boolean { return this._collapsible; }
 
   set collapsible(value: boolean) {
     const next = Boolean(value);
@@ -106,9 +87,7 @@ export class SbcSideNav extends BaseElement {
     this.render();
   }
 
-  get menuOpen(): boolean {
-    return this._menuOpen;
-  }
+  get menuOpen(): boolean { return this._menuOpen; }
 
   set menuOpen(value: boolean) {
     const next = Boolean(value);
@@ -149,62 +128,21 @@ export class SbcSideNav extends BaseElement {
     const items = this._items || DEFAULT_NAV_ITEMS;
     const active = this._activePath || '/';
     const activeItem = items.find((item) => item.path === active) ?? items[0];
-    const { brand } = getActiveTheme();
-
     const useTopBarOverflow = this._layout === 'top-bar' && items.length > TOP_BAR_PRIMARY_LIMIT;
-    const primaryItems =
-      this._layout === 'bottom-bar' || useTopBarOverflow ? items.slice(0, TOP_BAR_PRIMARY_LIMIT) : items;
-    const overflowItems = useTopBarOverflow ? items.slice(TOP_BAR_PRIMARY_LIMIT) : [];
-    const overflowHasActive = overflowItems.some((item) => item.path === active);
 
-    const desktopUtilities = renderUtilityAndProfileHtml(this._utilityState, this._profile, this._utilityOpen, false);
-    const mobileUtilities = renderUtilityAndProfileHtml(this._utilityState, this._profile, this._utilityOpen, true);
-
-    root.innerHTML = `
-      <style>${SIDE_NAV_STYLES}</style>
-      <div class="mobile-bar">
-        <div class="mobile-start">
-          <button type="button" class="menu-btn" data-nav-toggle="true" aria-expanded="${this._menuOpen ? 'true' : 'false'}" aria-controls="sbc-primary-nav" aria-label="${this._menuOpen ? 'Close navigation menu' : 'Open navigation menu'}">${MENU_ICON_SVG}<span>Menu</span></button>
-          <button type="button" class="brand-home" data-brand-home="true" aria-label="${escapeHtml(brand.appName)} — Home">
-            <span class="emblem" aria-hidden="true">${escapeHtml(brand.logoMark)}</span>
-            <span class="brand-name">${escapeHtml(brand.appName)}</span>
-          </button>
-        </div>
-        <div class="mobile-end">
-          <span class="mobile-active-pill">${escapeHtml(activeItem?.label ?? 'Home')}</span>
-          ${mobileUtilities}
-        </div>
-      </div>
-      <div class="drawer-backdrop" data-nav-backdrop="true" aria-hidden="true"></div>
-      <nav id="sbc-primary-nav" aria-label="Primary Navigation">
-        <div class="brand">
-          <button type="button" class="brand-home" data-brand-home="true" aria-label="${escapeHtml(brand.appName)} — Home">
-            <span class="emblem" aria-hidden="true">${escapeHtml(brand.logoMark)}</span>
-            <span class="brand-copy">
-              <span class="brand-name">${escapeHtml(brand.appName)}</span>
-              <span class="brand-sub">${escapeHtml(brand.tagline)}</span>
-            </span>
-          </button>
-          <button type="button" class="close-btn" data-nav-close="true" aria-label="Close navigation menu">${CLOSE_ICON_SVG}</button>
-        </div>
-        <div class="nav-links">
-          ${primaryItems.map((item) => renderNavButtonHtml(item, active)).join('')}
-          ${
-            overflowItems.length > 0
-              ? `<div class="more-wrap" data-open="${this._moreOpen ? 'true' : 'false'}">
-                  <button type="button" class="more-toggle ${overflowHasActive ? 'active' : ''}" data-more-toggle="true" aria-expanded="${this._moreOpen ? 'true' : 'false'}">
-                    <span>More</span>${CHEVRON_DOWN_SVG}
-                  </button>
-                  <div class="more-panel" role="menu">
-                    ${overflowItems.map((item) => renderNavButtonHtml(item, active)).join('')}
-                  </div>
-                </div>`
-              : ''
-          }
-        </div>
-        <div class="actions-slot"><slot name="actions"></slot>${desktopUtilities}</div>
-      </nav>
-    `;
+    root.innerHTML = renderSideNavMarkup({
+      styles: SIDE_NAV_STYLES,
+      brand: getActiveTheme().brand,
+      activePath: active,
+      activeLabel: activeItem?.label ?? 'Home',
+      primaryItems: this._layout === 'bottom-bar' || useTopBarOverflow ? items.slice(0, TOP_BAR_PRIMARY_LIMIT) : items,
+      overflowItems: useTopBarOverflow ? items.slice(TOP_BAR_PRIMARY_LIMIT) : [],
+      menuOpen: this._menuOpen,
+      moreOpen: this._moreOpen,
+      utilityOpen: this._utilityOpen,
+      utilityState: this._utilityState,
+      profile: this._profile,
+    });
 
     const navLinks = root.querySelector('.nav-links') as HTMLElement | null;
     this.registerCleanup(

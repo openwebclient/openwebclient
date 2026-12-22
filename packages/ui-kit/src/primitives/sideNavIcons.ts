@@ -124,3 +124,71 @@ export function renderUtilityAndProfileHtml(
 
   return `${utilityHtml}${profileHtml}`;
 }
+
+/** Input snapshot required to render the full Shadow DOM markup for `<sbc-side-nav>`. */
+export interface SideNavMarkupState {
+  readonly styles: string;
+  readonly brand: { readonly logoMark: string; readonly appName: string; readonly tagline: string };
+  readonly activePath: string;
+  readonly activeLabel: string;
+  readonly primaryItems: ReadonlyArray<SideNavItem>;
+  readonly overflowItems: ReadonlyArray<SideNavItem>;
+  readonly menuOpen: boolean;
+  readonly moreOpen: boolean;
+  readonly utilityOpen: boolean;
+  readonly utilityState: SideNavUtilityState | null;
+  readonly profile: SideNavProfileConfig | null;
+}
+
+/** Builds the complete Shadow DOM markup for `<sbc-side-nav>` across top-bar, rail, drawer, and bottom-bar layouts. */
+export function renderSideNavMarkup(s: SideNavMarkupState): string {
+  const overflowHasActive = s.overflowItems.some((item) => item.path === s.activePath);
+  const desktopUtilities = renderUtilityAndProfileHtml(s.utilityState, s.profile, s.utilityOpen, false);
+  const mobileUtilities = renderUtilityAndProfileHtml(s.utilityState, s.profile, s.utilityOpen, true);
+
+  return `
+    <style>${s.styles}</style>
+    <div class="mobile-bar">
+      <div class="mobile-start">
+        <button type="button" class="menu-btn" data-nav-toggle="true" aria-expanded="${s.menuOpen ? 'true' : 'false'}" aria-controls="sbc-primary-nav" aria-label="${s.menuOpen ? 'Close navigation menu' : 'Open navigation menu'}">${MENU_ICON_SVG}<span>Menu</span></button>
+        <button type="button" class="brand-home" data-brand-home="true" aria-label="${escapeHtml(s.brand.appName)} — Home">
+          <span class="emblem" aria-hidden="true">${escapeHtml(s.brand.logoMark)}</span>
+          <span class="brand-name">${escapeHtml(s.brand.appName)}</span>
+        </button>
+      </div>
+      <div class="mobile-end">
+        <span class="mobile-active-pill">${escapeHtml(s.activeLabel)}</span>
+        ${mobileUtilities}
+      </div>
+    </div>
+    <div class="drawer-backdrop" data-nav-backdrop="true" aria-hidden="true"></div>
+    <nav id="sbc-primary-nav" aria-label="Primary Navigation">
+      <div class="brand">
+        <button type="button" class="brand-home" data-brand-home="true" aria-label="${escapeHtml(s.brand.appName)} — Home">
+          <span class="emblem" aria-hidden="true">${escapeHtml(s.brand.logoMark)}</span>
+          <span class="brand-copy">
+            <span class="brand-name">${escapeHtml(s.brand.appName)}</span>
+            <span class="brand-sub">${escapeHtml(s.brand.tagline)}</span>
+          </span>
+        </button>
+        <button type="button" class="close-btn" data-nav-close="true" aria-label="Close navigation menu">${CLOSE_ICON_SVG}</button>
+      </div>
+      <div class="nav-links">
+        ${s.primaryItems.map((item) => renderNavButtonHtml(item, s.activePath)).join('')}
+        ${
+          s.overflowItems.length > 0
+            ? `<div class="more-wrap" data-open="${s.moreOpen ? 'true' : 'false'}">
+                <button type="button" class="more-toggle ${overflowHasActive ? 'active' : ''}" data-more-toggle="true" aria-expanded="${s.moreOpen ? 'true' : 'false'}">
+                  <span>More</span>${CHEVRON_DOWN_SVG}
+                </button>
+                <div class="more-panel" role="menu">
+                  ${s.overflowItems.map((item) => renderNavButtonHtml(item, s.activePath)).join('')}
+                </div>
+              </div>`
+            : ''
+        }
+      </div>
+      <div class="actions-slot"><slot name="actions"></slot>${desktopUtilities}</div>
+    </nav>
+  `;
+}
