@@ -155,4 +155,4 @@ npm install @openwebclient/core
 You now have the complete configuration and data contract reference for `@openwebclient/core`.
 
 - **Next Layer:** [`@openwebclient/platform` →](../platform/README.md) (14-target `DeviceContext`, spatial/gamepad input, OEM billing) · [`@openwebclient/backend-contract` →](../backend-contract/README.md) (resilient HTTP client & DI backend contract)
-- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/architecture.md) · [Visual Demo →](../../DEMO.md)
+- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/explanation/architecture.md) · [Visual Demo →](../../DEMO.md)

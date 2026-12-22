@@ -1,0 +1,20 @@
+# OpenWebClient (shared-browser-client-components)
+
+> 65 zero-framework strict-TypeScript Web Components (`sbc-*`), spatial LRUD/pointer modality FSM, Smart TV OEM adapters, and Shaka/HLS/DASH playback across 15 `@openwebclient/*` npm packages. Live Workbench: https://openwebclient-workbench.web.app/
+
+## Start Here
+- [Documentation Hub (Diataxis)](docs/README.md): Tutorials, how-to guides, reference maps, architecture explanations, and 60-min/20-min learning tracks.
+- [Agent Setup](docs/agent-setup.md): 1-block `build-once-gov` MCP wiring and zero-framework invariants.
+- [Codebase Tour](CODEBASE_TOUR.md): 7 load-bearing package areas and editing recipes.
+- [Root README](README.md): Package catalog, metrics, and quick start.
+- [AGENTS.md](AGENTS.md): Always-loaded repo invariants.
+
+## Diataxis Guides
+- [Tutorial 01 — Workbench & LRUD Modality Lab](docs/tutorials/01-workbench-component-and-lrud-lab.md): 15-minute local build, Shadow DOM, and LRUD navigation lab.
+- [Visual Demo](DEMO.md): Screenshot-backed walkthrough of root and PR subpath mounts.
+- [AI-Assisted Development Playbook](docs/how-to/ai-assisted-development.md): Single-entrypoint (`agy`), `$0` OpenCode/Gemini offload, teardown, Smart TV guardrails, and 5 anti-atrophy habits.
+- [Device Installation Guide](docs/how-to/device-installation-guide.md): LG webOS `.ipk` and Samsung Tizen `.wgt` sideloading.
+- [Testing & CI Guide](docs/how-to/testing-and-ci.md): Unit/contract suites, coverage gate, and Chromium smoke checks.
+- [Localization & RTL Guide](docs/how-to/localization.md): Built-in locales, pluralization, and `dir="rtl"` support.
+- [Directory Structure Reference](docs/reference/directory-structure.md): Annotated map of all 15 workspaces and tests.
+- [Layered Architecture Explanation](docs/explanation/architecture.md): Store, EventBus plugins, DI backends, and playback/DRM/ad pipelines.

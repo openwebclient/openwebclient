@@ -10,11 +10,11 @@
 [![RFC v2.17: 42 Rules](https://img.shields.io/badge/RFC%20v2.17-42%20Rules-0ea5e9.svg)](https://github.com/bbcawodu/engineering-rfcs)
 [![Web Components: 66](https://img.shields.io/badge/Web%20Components-66%20sbc--*-0ea5e9.svg)](#66-modular-web-components--14-openwebclient-workspace-packages)
 [![Packages: 14](https://img.shields.io/badge/Packages-14%20%40openwebclient%2F*-6366f1.svg)](#66-modular-web-components--14-openwebclient-workspace-packages)
-[![Tests: 336 Passing](https://img.shields.io/badge/Tests-336%2F336%20Passing-22c55e.svg)](./docs/testing-and-ci.md)
-[![Coverage Gate](https://img.shields.io/badge/Coverage-94.0%25%20L%20%7C%2078.4%25%20B%20%7C%2087.4%25%20F-10b981.svg)](./docs/testing-and-ci.md)
+[![Tests: 336 Passing](https://img.shields.io/badge/Tests-336%2F336%20Passing-22c55e.svg)](./docs/how-to/testing-and-ci.md)
+[![Coverage Gate](https://img.shields.io/badge/Coverage-94.0%25%20L%20%7C%2078.4%25%20B%20%7C%2087.4%25%20F-10b981.svg)](./docs/how-to/testing-and-ci.md)
 [![TV Core+Platform: 48.4 KB Gzip](https://img.shields.io/badge/Smart%20TV%20Core%2BPlatform-48.4%20KB%20Gzip-10b981.svg)](#smart-tv-performance--zero-leak-benchmarks-npm-run-benchtv)
 
-**Jump to:** &nbsp; [**🚀 Live Workbench ↗**](https://openwebclient-workbench.web.app/) &nbsp;·&nbsp; [**📺 Install on LG / Samsung TV →**](./docs/device-installation-guide.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Visual Demo →**](./DEMO.md) &nbsp;·&nbsp; [**🏗️ Architecture →**](./docs/architecture.md) &nbsp;·&nbsp; [**🗺️ Directory Map →**](./docs/directory-structure.md) &nbsp;·&nbsp; [**✅ Testing & CI →**](./docs/testing-and-ci.md) &nbsp;·&nbsp; [**🌐 Localization →**](./docs/localization.md) &nbsp;·&nbsp; [**🤝 Contributing →**](./CONTRIBUTING.md)
+**Jump to:** &nbsp; [**🚀 Live Workbench ↗**](https://openwebclient-workbench.web.app/) &nbsp;·&nbsp; [**📚 Docs Hub →**](./docs/README.md) &nbsp;·&nbsp; [**🤖 AI Playbook →**](./docs/how-to/ai-assisted-development.md) &nbsp;·&nbsp; [**📺 Install on LG / Samsung TV →**](./docs/how-to/device-installation-guide.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🎬 Visual Demo →**](./DEMO.md) &nbsp;·&nbsp; [**🏗️ Architecture →**](./docs/explanation/architecture.md) &nbsp;·&nbsp; [**🗺️ Directory Map →**](./docs/reference/directory-structure.md) &nbsp;·&nbsp; [**✅ Testing & CI →**](./docs/how-to/testing-and-ci.md) &nbsp;·&nbsp; [**🌐 Localization →**](./docs/how-to/localization.md) &nbsp;·&nbsp; [**🤝 Contributing →**](./CONTRIBUTING.md)
 
 </div>
 
@@ -220,10 +220,10 @@ Only browser runtime packages (`@build-once-spa/runtime-base-path`, `shaka-playe
 ## Documentation
 
 - [Visual Walkthrough & Demo Guide (`DEMO.md`)](DEMO.md) — verified Workbench screenshots (`/` vs `/previews/pr-142/`), dual-backend DI & 14-package publish walkthroughs
-- [Architecture Guide](docs/architecture.md) — layered architecture, reactive store, EventBus plugins, DI adapters, and playback/ad/QoE pipelines
-- [Directory Structure](docs/directory-structure.md) — annotated map of `src/`, `workbench/`, `scripts/`, and `tests/`
-- [Testing & CI Guide](docs/testing-and-ci.md) — unit/contract suites, headless Chromium smoke checks, and RFC-001 quality gates
-- [Localization Guide](docs/localization.md) — built-in locales, pluralization, RTL `ar-SA` support, and adding translations
+- [Architecture Guide](docs/explanation/architecture.md) — layered architecture, reactive store, EventBus plugins, DI adapters, and playback/ad/QoE pipelines
+- [Directory Structure](docs/reference/directory-structure.md) — annotated map of `src/`, `workbench/`, `scripts/`, and `tests/`
+- [Testing & CI Guide](docs/how-to/testing-and-ci.md) — unit/contract suites, headless Chromium smoke checks, and RFC-001 quality gates
+- [Localization Guide](docs/how-to/localization.md) — built-in locales, pluralization, RTL `ar-SA` support, and adding translations
 - [Contributing Guidelines](CONTRIBUTING.md) — TypeScript strictness, RFC-001 modularity rules, and PR requirements
 - [Security Policy](SECURITY.md) — vulnerability reporting, PoC standards, and security boundaries
 - [Code of Conduct](CODE_OF_CONDUCT.md) — community participation standards

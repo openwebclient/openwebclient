@@ -78,4 +78,4 @@ npm install @openwebclient/backend-contract
 You now have the complete configuration and data contract reference for `@openwebclient/backend-contract`.
 
 - **Concrete Adapters:** [`@openwebclient/backend-jellyfin` →](../backend-jellyfin/README.md) · [`@openwebclient/backend-ott` →](../backend-ott/README.md)
-- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/architecture.md) · [Visual Demo →](../../DEMO.md)
+- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/explanation/architecture.md) · [Visual Demo →](../../DEMO.md)

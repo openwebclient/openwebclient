@@ -95,4 +95,4 @@ npm install @openwebclient/platform
 You now have the complete configuration and data contract reference for `@openwebclient/platform`.
 
 - **Previous / Next Layers:** [← `@openwebclient/core`](../core/README.md) · [`@openwebclient/backend-contract` →](../backend-contract/README.md) · [`@openwebclient/ui-kit` →](../ui-kit/README.md)
-- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Device Installation Guide →](../../docs/device-installation-guide.md) · [Visual Demo →](../../DEMO.md)
+- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Device Installation Guide →](../../docs/how-to/device-installation-guide.md) · [Visual Demo →](../../DEMO.md)
