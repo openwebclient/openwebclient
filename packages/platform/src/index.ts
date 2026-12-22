@@ -54,10 +54,12 @@ export {
   DEFAULT_GAMEPAD_REPEAT_DELAY_MS,
   DEFAULT_GAMEPAD_REPEAT_INTERVAL_MS,
   INPUT_ACTIONS,
+  bindInputModalityDom,
   createGamepadPoller,
   createInputManager,
   extractGamepadActions,
   resolveAxisDirection,
+  type BindInputModalityDomOptions,
   type CreateInputManagerOptions,
   type ExtractGamepadActionsOptions,
   type ExtractedGamepadAction,
@@ -68,6 +70,7 @@ export {
   type InputAction,
   type InputManager,
   type KeyEventLike,
+  type ModalityDocumentLike,
 } from './input/index.ts';
 export * from './spatialDomNavigator.ts';
 export {

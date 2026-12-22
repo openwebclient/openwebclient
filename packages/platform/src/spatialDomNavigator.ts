@@ -45,13 +45,18 @@ export function createSpatialDomNavigator({
 
     activeElement = el;
     if (typeof el.focus === 'function') el.focus();
+
     if (typeof el.scrollIntoView === 'function') {
+      const pointerActive =
+        typeof document !== 'undefined' && document.documentElement?.dataset?.['inputModality'] === 'pointer';
+
       try {
-        el.scrollIntoView({ behavior: scrollBehavior, block: 'nearest', inline: 'center' });
+        el.scrollIntoView({ behavior: scrollBehavior, block: 'nearest', inline: pointerActive ? 'nearest' : 'center' });
       } catch {
         try { el.scrollIntoView(false); } catch { /* legacy TV WebView fallback */ }
       }
     }
+
     if (eventBus) eventBus.emit('spatial:focus', { element: el });
 
     return el;

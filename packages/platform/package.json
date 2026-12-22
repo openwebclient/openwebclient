@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/platform",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "14-target DeviceContext, LRUD/Gamepad input, spatial nav, OEM hooks/TTS, Tizen/webOS/Console IAP billing & automation.",
   "type": "module",
   "sideEffects": false,

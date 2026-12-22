@@ -6,6 +6,21 @@ export interface SideNavItem {
   label: string;
 }
 
+/** Consolidated Appearance & Developer Tools utility menu state rendered by `SbcSideNav`. */
+export interface SideNavUtilityState {
+  enabled?: boolean;
+  themeMode?: 'dark' | 'light';
+  inspectorOpen?: boolean;
+  devToolsOpen?: boolean;
+}
+
+/** Profile shortcut rendered as a circular avatar button in the top/mobile navigation bar. */
+export interface SideNavProfileConfig {
+  label: string;
+  initials?: string;
+  path: string;
+}
+
 /** Default navigation routes rendered when no custom `items` array is supplied. */
 export const DEFAULT_NAV_ITEMS: ReadonlyArray<SideNavItem> = Object.freeze([
   { path: '/', label: 'Home' },
@@ -59,6 +74,17 @@ export const CLOSE_ICON_SVG = svgIcon('<path d="M18 6 6 18"/><path d="m6 6 12 12
 /** Monochrome chevron-down icon for the desktop top-bar overflow menu. */
 export const CHEVRON_DOWN_SVG = svgIcon('<path d="m6 9 6 6 6-6"/>', 15);
 
+/** Monochrome sliders icon for the consolidated Appearance & Lab menu. */
+export const LAB_UTILITY_SVG = svgIcon(
+  '<line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2"/>' +
+    '<line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/>' +
+    '<line x1="4" y1="17" x2="20" y2="17"/><circle cx="11" cy="17" r="2"/>',
+  16,
+);
+
+/** Monochrome user silhouette icon for the profile shortcut button. */
+export const PROFILE_USER_SVG = svgIcon('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>', 16);
+
 /** Renders a single route navigation button with monochrome icon and active-page aria state. */
 export function renderNavButtonHtml(item: SideNavItem, activePath: string): string {
   const isActive = item.path === activePath;
@@ -69,4 +95,32 @@ export function renderNavButtonHtml(item: SideNavItem, activePath: string): stri
     `aria-current="${isActive ? 'page' : 'false'}" data-path="${escapeHtml(item.path)}">` +
     `<span class="ico">${ico}</span><span class="lbl">${escapeHtml(item.label)}</span></button>`
   );
+}
+
+/** Renders the consolidated Theme/Inspector/DevTools utility dropdown and Profile avatar shortcut. */
+export function renderUtilityAndProfileHtml(
+  utility: SideNavUtilityState | null,
+  profile: SideNavProfileConfig | null,
+  utilityOpen: boolean,
+  compactLabel = false,
+): string {
+  const themeLabel = utility?.themeMode === 'light' ? 'Switch to Dark Theme' : 'Switch to Light Theme';
+  const utilityHtml = utility?.enabled
+    ? `<div class="utility-wrap" data-open="${utilityOpen ? 'true' : 'false'}">
+        <button type="button" class="utility-toggle" data-utility-toggle="true" aria-expanded="${utilityOpen ? 'true' : 'false'}" aria-label="Appearance and Developer Tools" title="Theme, Layout Inspector &amp; DevTools">
+          ${LAB_UTILITY_SVG}${compactLabel ? '' : '<span class="util-lbl">Lab</span>'}${compactLabel ? '' : CHEVRON_DOWN_SVG}
+        </button>
+        <div class="utility-panel" role="menu" aria-label="Appearance and Developer Tools">
+          <button type="button" role="menuitem" class="utility-item" data-utility-action="toggle-theme">${escapeHtml(themeLabel)}</button>
+          <button type="button" role="menuitem" class="utility-item${utility.inspectorOpen ? ' active' : ''}" data-utility-action="toggle-inspector">Layout Inspector</button>
+          <button type="button" role="menuitem" class="utility-item${utility.devToolsOpen ? ' active' : ''}" data-utility-action="toggle-devtools">Developer Tools (Shift+D)</button>
+        </div>
+      </div>`
+    : '';
+
+  const profileHtml = profile
+    ? `<button type="button" class="profile-btn" data-profile-path="${escapeHtml(profile.path)}" aria-label="Profile: ${escapeHtml(profile.label)}" title="${escapeHtml(profile.label)}">${profile.initials ? `<span class="profile-initials">${escapeHtml(profile.initials.slice(0, 2).toUpperCase())}</span>` : PROFILE_USER_SVG}</button>`
+    : '';
+
+  return `${utilityHtml}${profileHtml}`;
 }

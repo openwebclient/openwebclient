@@ -38,7 +38,10 @@ export const WORKBENCH_ROUTES: ReadonlyArray<RouteDefinition> = Object.freeze([
   { path: '/live-tv', name: 'live-tv' },
   { path: '/source', name: 'source' },
   { path: '/books', name: 'books' },
+  { path: '/details/:id', name: 'details' },
+  { path: '/library/:category', name: 'details' },
   { path: '/player', name: 'player' },
+  { path: '/watch/:id', name: 'player' },
   { path: '/search', name: 'search' },
   { path: '/watchlist', name: 'watchlist' },
   { path: '/profiles', name: 'profiles' },
@@ -48,14 +51,13 @@ export const WORKBENCH_ROUTES: ReadonlyArray<RouteDefinition> = Object.freeze([
 
 export const WORKBENCH_NAV_ITEMS = Object.freeze([
   { path: '/', label: 'Home' },
-  { path: '/browse', label: 'Browse Catalog' },
-  { path: '/live-tv', label: 'Live TV (IPTV)' },
-  { path: '/source', label: 'Open Media' },
+  { path: '/browse', label: 'Browse' },
+  { path: '/live-tv', label: 'Live TV' },
   { path: '/books', label: 'Comics & Manga' },
+  { path: '/watchlist', label: 'My List' },
+  { path: '/source', label: 'Open Media' },
   { path: '/player', label: 'Video Player' },
   { path: '/search', label: 'Search' },
-  { path: '/watchlist', label: 'My List' },
-  { path: '/profiles', label: 'Profiles' },
   { path: '/settings', label: 'Settings' },
 ]);
 

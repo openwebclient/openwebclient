@@ -86,20 +86,67 @@ export class SbcBookReader extends BaseElement {
   private _handleKeyDown(e: KeyboardEvent): void {
     const root = this.shadowRoot;
     const active = root?.activeElement as HTMLElement | null;
-    if (!active || active.dataset?.['readerStage'] !== 'true') return;
+    if (!root || !active) return;
 
-    const cmd = resolveStageKeyCommand(e.key, this._state);
-    if (!cmd) return;
+    const total = Math.max(1, this._state.pages.length);
+    const pageIdx = Math.max(0, Math.min(total - 1, this._state.currentPage ?? 0));
 
-    e.preventDefault();
-    e.stopPropagation();
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      emitComponentEvent(this, 'sbc-reader-close', { page: pageIdx });
+      return;
+    }
 
-    if (cmd.kind === 'page') {
-      this._navigate(cmd.nextPage, '[data-reader-stage="true"]');
-    } else if (cmd.kind === 'zoom') {
-      this._pendingFocusSelector = '[data-reader-stage="true"]';
-      this._state = { ...this._state, zoomPct: cmd.zoomPct };
-      this.render();
+    const isStage = active.dataset?.['readerStage'] === 'true' || active.getAttribute?.('data-reader-stage') === 'true';
+    if (isStage) {
+      if (e.key === 'ArrowUp') {
+        const firstTool = Array.from(root.querySelectorAll<HTMLElement>('[data-action]')).find(
+          (el) => !el.hasAttribute?.('disabled') && !(el as HTMLButtonElement).disabled,
+        );
+        if (firstTool) {
+          e.preventDefault();
+          e.stopPropagation();
+          firstTool.focus?.();
+        }
+        return;
+      }
+
+      const cmd = resolveStageKeyCommand(e.key, this._state);
+      if (!cmd) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (cmd.kind === 'page') {
+        this._navigate(cmd.nextPage, '[data-reader-stage="true"]');
+      } else if (cmd.kind === 'zoom') {
+        this._pendingFocusSelector = '[data-reader-stage="true"]';
+        this._state = { ...this._state, zoomPct: cmd.zoomPct };
+        this.render();
+      }
+      return;
+    }
+
+    const toolbarControls = Array.from(
+      root.querySelectorAll<HTMLElement>('[data-action]'),
+    ).filter((el) => !el.hasAttribute?.('disabled') && !(el as HTMLButtonElement).disabled);
+    const idx = toolbarControls.indexOf(active);
+    if (idx < 0) return;
+
+    if (e.key === 'ArrowDown' && active.tagName !== 'SELECT') {
+      e.preventDefault();
+      e.stopPropagation();
+      root.querySelector<HTMLElement>('[data-reader-stage="true"]')?.focus?.();
+      return;
+    }
+
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      e.stopPropagation();
+      const delta = e.key === 'ArrowRight' ? 1 : -1;
+      const next = toolbarControls[(idx + delta + toolbarControls.length) % toolbarControls.length];
+      next?.focus?.();
     }
   }
 
