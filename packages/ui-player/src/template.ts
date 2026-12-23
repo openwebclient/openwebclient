@@ -61,7 +61,7 @@ export function renderPlayerMarkup(): string {
     <div id="subtitle-status" class="subtitle-status" role="status" aria-live="polite"></div>
     <div id="action-toast" class="action-toast" aria-live="polite"></div>
     <div id="caption" class="caption-overlay" aria-live="polite"></div>
-    <div id="scrub-preview" class="scrub-preview"><img id="scrub-thumb" alt="Seek preview thumbnail"/><span id="scrub-label"></span></div>
+    <div id="scrub-preview" class="scrub-preview"><img id="scrub-thumb" alt="Seek preview thumbnail" hidden style="display:none"/><span id="scrub-label"></span></div>
     <div id="ad-banner" class="banner" role="status"></div>
     <div id="upnext-banner" class="banner" role="region" aria-label="Up Next"><span id="upnext-text"></span><button type="button" class="text-pill" data-cmd="play-next">Play Next</button></div>
     <div id="err-banner" class="banner error" role="alert"></div>

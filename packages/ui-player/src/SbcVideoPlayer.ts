@@ -154,6 +154,15 @@ export class SbcVideoPlayer extends BaseElement {
       }
     }
 
+    if (this._els?.scrubPreview) {
+      this._els.scrubPreview.style.display = 'none';
+    }
+    if (this._els?.scrubThumb) {
+      this._els.scrubThumb.hidden = true;
+      this._els.scrubThumb.style.display = 'none';
+      this._els.scrubThumb.removeAttribute?.('src');
+    }
+
     if (this._driver) {
       this._driver.destroy();
       this._driver = null;

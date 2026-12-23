@@ -50,6 +50,18 @@ describe('SbcVideoPlayer craft: empty state, frame-step, duration lock, autoplay
       const selSub = asMock(root.querySelector('#sel-sub'));
       assert.equal(selAudio.disabled, true);
       assert.equal(selSub.disabled, true);
+
+      const scrubThumb = asMock(root.querySelector('#scrub-thumb'));
+      assert.notEqual(scrubThumb.getAttribute('hidden'), null);
+      assert.equal(scrubThumb.getAttribute('src'), null);
+      assert.equal(scrubThumb.getAttribute('style'), 'display:none');
+
+      scrubThumb.hidden = false;
+      scrubThumb.setAttribute('src', 'blob:fake-bif-frame');
+      player.stop();
+      assert.equal(scrubThumb.hidden, true);
+      assert.equal(scrubThumb.style.display, 'none');
+      assert.equal(scrubThumb.getAttribute('src'), null);
     } finally {
       player.disconnectedCallback();
     }

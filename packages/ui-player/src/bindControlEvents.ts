@@ -116,8 +116,10 @@ export function bindControlEvents({
       const thumbUrl = host._bifPreview.getFrameUrl(frame);
       els.scrubPreview.style.display = 'block';
       if (els.scrubThumb) {
+        els.scrubThumb.hidden = !thumbUrl;
         els.scrubThumb.style.display = thumbUrl ? 'block' : 'none';
         if (thumbUrl) els.scrubThumb.src = thumbUrl;
+        else els.scrubThumb.removeAttribute?.('src');
       }
       const text = `Trickplay Frame #${frame.index} @ ${formatTimecode(frame.timestampSec)} (${frame.length}B)`;
       if (els.scrubLabel) els.scrubLabel.textContent = text;
