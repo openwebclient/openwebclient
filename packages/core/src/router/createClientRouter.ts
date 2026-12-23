@@ -87,17 +87,19 @@ export function createClientRouter({
   function navigate(targetAppPath: string, { replace = false } = {}): RouteState {
     const [rawPath = '/', rawSearch = ''] = String(targetAppPath || '/').split('?');
     const appPath = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
+    const nextQuery = parseQuery(rawSearch);
     const fullAppTarget = rawSearch ? `${appPath}?${rawSearch}` : appPath;
     const browserHref = resolveAppRedirectUrl(fullAppTarget, basePathOptions);
+    const sameLocation = appPath === current.path && JSON.stringify(nextQuery) === JSON.stringify(current.query);
 
     const win = getWin();
     if (win) {
       if (packaged && win.location) {
         win.location.hash = browserHref;
       } else if (win.history && typeof win.history.pushState === 'function') {
-        if (replace && typeof win.history.replaceState === 'function') {
+        if ((replace || sameLocation) && typeof win.history.replaceState === 'function') {
           win.history.replaceState({}, '', browserHref);
-        } else {
+        } else if (!sameLocation) {
           win.history.pushState({}, '', browserHref);
         }
       }
@@ -107,7 +109,7 @@ export function createClientRouter({
     return notify({
       path: appPath,
       params,
-      query: parseQuery(rawSearch),
+      query: nextQuery,
       matched,
       href: browserHref,
     });

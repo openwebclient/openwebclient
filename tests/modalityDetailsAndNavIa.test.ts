@@ -149,5 +149,15 @@ describe('Wave 2 Slice 2: Modality FSM (#64), Details Pages (#65), and Top-Nav I
     (nav.shadowRoot!.querySelector('[data-utility-toggle="true"]') as HTMLElement).click();
     (nav.shadowRoot!.querySelector('[data-utility-action="toggle-devtools"]') as HTMLElement).click();
     assert.deepEqual(utilEvents, ['toggle-devtools']);
+
+    // Repeated identical state & activePath transitions must preserve button DOM nodes (0 hover flash / click drop)
+    const liveBtnBefore = nav.shadowRoot!.querySelector('button[data-path="/live-tv"]');
+    assert.ok(liveBtnBefore);
+    nav.utilityState = { enabled: true, themeMode: 'dark', inspectorOpen: false, devToolsOpen: false };
+    nav.profile = { label: 'Alex Rivera', initials: 'AR', path: '/profiles' };
+    nav.activePath = '/live-tv';
+    const liveBtnAfter = nav.shadowRoot!.querySelector('button[data-path="/live-tv"]');
+    assert.equal(liveBtnAfter, liveBtnBefore, 'SbcSideNav must patch activePath in place without recreating nav buttons');
+    assert.equal(liveBtnAfter?.getAttribute('aria-current'), 'page');
   });
 });

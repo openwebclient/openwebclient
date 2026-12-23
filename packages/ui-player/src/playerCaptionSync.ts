@@ -45,8 +45,28 @@ export function syncCaption(
 
     const nativeTracks = els.video?.textTracks;
     let hasShowingNative = false;
+
     if (nativeTracks && nativeTracks.length > 0) {
-      for (const nt of Array.from(nativeTracks)) {
+      const normTrack = track.toLowerCase();
+      const baseTrack = normTrack.split('-')[0] || normTrack;
+
+      const ordered = Array.from(nativeTracks).sort((a, b) => {
+        const aMatch =
+          a.mode === 'showing' ||
+          String(a.language || '').toLowerCase() === normTrack ||
+          String(a.language || '').toLowerCase().split('-')[0] === baseTrack
+            ? 0
+            : 1;
+        const bMatch =
+          b.mode === 'showing' ||
+          String(b.language || '').toLowerCase() === normTrack ||
+          String(b.language || '').toLowerCase().split('-')[0] === baseTrack
+            ? 0
+            : 1;
+        return aMatch - bMatch;
+      });
+
+      for (const nt of ordered) {
         if (nt.mode === 'showing') hasShowingNative = true;
         if (!text && (nt.mode === 'hidden' || nt.mode === 'showing') && nt.activeCues && nt.activeCues.length > 0) {
           text = Array.from(nt.activeCues)
@@ -77,7 +97,6 @@ export function syncCaption(
         ? `CC (${track}) · Broadcast provides no embedded caption track`
         : `CC (${track}) · Source provides no subtitle track for this title`;
       diag = Object.freeze({ status: 'source-unavailable', track, message: msg, cueCount: 0, sourceKind: 'none' });
-      if (!text && state.isLive) text = msg;
     }
   }
 
@@ -103,4 +122,46 @@ export function syncCaption(
   el.style.color = css.color;
   el.textContent = text;
   return diag;
+}
+
+/** Arms a 4s auto-dismiss timer when a stream lacks subtitles so warning banners never persist forever. */
+export function scheduleSubtitleUnavailableReset(
+  host: {
+    _subStatusTimer?: ReturnType<typeof setTimeout> | null;
+    _els: PlayerElements | null;
+    _state: PlayerViewState;
+    _subtitleDiag: SubtitleDiagnostics;
+    updateTrackSelectors(): void;
+  },
+  diag: SubtitleDiagnostics,
+): void {
+  if (diag.status !== 'source-unavailable') {
+    if (host._subStatusTimer) {
+      clearTimeout(host._subStatusTimer);
+      host._subStatusTimer = null;
+    }
+    return;
+  }
+
+  if (host._subStatusTimer) return;
+
+  const timer = setTimeout(() => {
+    host._subStatusTimer = null;
+    if (host._els?.subtitleStatus) {
+      host._els.subtitleStatus.style.display = 'none';
+      host._els.subtitleStatus.textContent = '';
+    }
+
+    const hasPlayable = host._state.subtitleTracks.some((t) => t && t !== 'off');
+    if (!hasPlayable && host._state.subtitleTrack !== 'off') {
+      host._state = { ...host._state, subtitleTrack: 'off' };
+      host._subtitleDiag = DEFAULT_SUBTITLE_DIAGNOSTICS;
+      host.updateTrackSelectors();
+    }
+  }, 4000);
+
+  if (typeof timer === 'object' && timer !== null && 'unref' in timer && typeof timer.unref === 'function') {
+    timer.unref();
+  }
+  host._subStatusTimer = timer;
 }

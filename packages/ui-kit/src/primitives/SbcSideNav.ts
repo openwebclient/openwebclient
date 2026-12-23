@@ -7,6 +7,12 @@ import {
   type SideNavProfileConfig,
   type SideNavUtilityState,
 } from './sideNavIcons.ts';
+import {
+  areNavItemsEqual,
+  areProfilesEqual,
+  areUtilityStatesEqual,
+  patchSideNavActivePath,
+} from './sideNavPatch.ts';
 import { SIDE_NAV_STYLES } from './sideNavStyles.ts';
 
 export type { SideNavItem, SideNavProfileConfig, SideNavUtilityState } from './sideNavIcons.ts';
@@ -28,28 +34,39 @@ export class SbcSideNav extends BaseElement {
   private _utilityOpen = false;
   private _utilityState: SideNavUtilityState | null = null;
   private _profile: SideNavProfileConfig | null = null;
+  private _rovingCleanup: (() => void) | null = null;
 
   attributeChangedCallback(name: string, _oldValue: string | null, newValue: string | null): void {
     if (name === 'layout' && newValue) this.layout = newValue as SideNavLayout;
   }
 
   set items(list: ReadonlyArray<SideNavItem> | null | undefined) {
-    this._items = Array.isArray(list) ? list : [];
+    const next = Array.isArray(list) ? list : [];
+    if (areNavItemsEqual(this._items, next)) return;
+    this._items = next;
     this.render();
   }
 
   set activePath(path: string | null | undefined) {
-    this._activePath = path || '/';
-    this.render();
+    const next = path || '/';
+    if (this._activePath === next) return;
+    this._activePath = next;
+    if (!patchSideNavActivePath(this.shadowRoot, this._items || DEFAULT_NAV_ITEMS, next, TOP_BAR_PRIMARY_LIMIT)) {
+      this.render();
+    }
   }
 
   set utilityState(val: SideNavUtilityState | null | undefined) {
-    this._utilityState = val ?? null;
+    const next = val ?? null;
+    if (areUtilityStatesEqual(this._utilityState, next)) return;
+    this._utilityState = next;
     this.render();
   }
 
   set profile(val: SideNavProfileConfig | null | undefined) {
-    this._profile = val ?? null;
+    const next = val ?? null;
+    if (areProfilesEqual(this._profile, next)) return;
+    this._profile = next;
     this.render();
   }
 
@@ -121,9 +138,18 @@ export class SbcSideNav extends BaseElement {
     this.render();
   }
 
+  override disconnectedCallback(): void {
+    this._rovingCleanup?.();
+    this._rovingCleanup = null;
+    super.disconnectedCallback();
+  }
+
   render(): void {
     const root = ensureShadowRoot(this);
     if (!root) return;
+
+    this._rovingCleanup?.();
+    this._rovingCleanup = null;
 
     const items = this._items || DEFAULT_NAV_ITEMS;
     const active = this._activePath || '/';
@@ -145,11 +171,9 @@ export class SbcSideNav extends BaseElement {
     });
 
     const navLinks = root.querySelector('.nav-links') as HTMLElement | null;
-    this.registerCleanup(
-      bindRovingFocusRow(navLinks, 'button[data-path]', {
-        orientation: this._layout === 'top-bar' || this._layout === 'bottom-bar' ? 'horizontal' : 'vertical',
-      }),
-    );
+    this._rovingCleanup = bindRovingFocusRow(navLinks, 'button[data-path]', {
+      orientation: this._layout === 'top-bar' || this._layout === 'bottom-bar' ? 'horizontal' : 'vertical',
+    });
 
     root.querySelector('[data-nav-toggle]')?.addEventListener('click', () => this.toggleMenu());
     root.querySelector('[data-nav-close]')?.addEventListener('click', () => this.closeMenu());

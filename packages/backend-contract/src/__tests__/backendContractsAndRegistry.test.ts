@@ -192,11 +192,16 @@ describe('createInMemoryBackendAdapter', () => {
       assert.ok(jfLibs.some((l) => l.kind === 'livetv'));
       assert.ok(ottLibs.some((l) => l.id === 'all'));
 
-      const jfPlay = await jf.playback.resolvePlaybackInfo('ep-1', { lowMemoryMode: true });
-      const ottPlay = await ott.playback.resolvePlaybackInfo('ep-1');
-      assert.equal(jfPlay.format, 'hls');
+      const jfPlay = await jf.playback.resolvePlaybackInfo('feature-001', { lowMemoryMode: true });
+      const ottPlay = await ott.playback.resolvePlaybackInfo('feature-001');
+      const archivalPlay = await jf.playback.resolvePlaybackInfo('doc-004');
+      const livePlay = await jf.playback.resolvePlaybackInfo('ch-101');
+      assert.equal(jfPlay.format, 'dash');
       assert.equal(jfPlay.playMethod, 'Transcode');
-      assert.ok(jfPlay.sampleSubtitlesVtt?.includes('WEBVTT'));
+      assert.deepEqual(jfPlay.subtitleTracks, ['off', 'en']);
+      assert.ok(archivalPlay.sampleSubtitlesVtt?.includes('WEBVTT'));
+      assert.deepEqual(livePlay.subtitleTracks, ['off']);
+      assert.equal(livePlay.sampleSubtitlesVtt, undefined);
       assert.equal(ottPlay.format, 'dash');
       assert.equal(ottPlay.adBreaks.length, 1);
     });

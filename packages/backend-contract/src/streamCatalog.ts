@@ -1,51 +1,10 @@
 import type { RawMediaItemInput } from './contract.ts';
+import { OPEN_REFERENCE_STREAM_CATALOG, type ReferenceStreamDescriptor } from './__fixtures__/publicDomainStreams.ts';
 import { buildCinemaArtworkDataUri } from './seedArtwork.ts';
 
-const LIVE_ART = buildCinemaArtworkDataUri('live');
+export { OPEN_REFERENCE_STREAM_CATALOG, type ReferenceStreamDescriptor };
 
-/** Verified open-source & public-domain CORS-enabled DASH/HLS/MP4 demo streams across anime, boxing, combat, sci-fi & documentary genres. */
-export const OPEN_REFERENCE_STREAM_CATALOG = Object.freeze({
-  sintel: {
-    url: 'https://storage.googleapis.com/shaka-demo-assets/sintel/dash.mpd',
-    format: 'dash' as const,
-  },
-  superman1941: {
-    url: 'https://archive.org/download/superman_1941/superman_1941_512kb.mp4',
-    format: 'direct' as const,
-  },
-  tearsOfSteel: {
-    url: 'https://storage.googleapis.com/shaka-demo-assets/tos-ttml/dash.mpd',
-    format: 'dash' as const,
-  },
-  joeLouis: {
-    url: 'https://archive.org/download/TheJoeLouisStory/TheJoeLouisStory.mp4',
-    format: 'direct' as const,
-  },
-  boxingSparring: {
-    url: 'https://archive.org/download/boxingsparring/Allcomp.ia.mp4',
-    format: 'direct' as const,
-  },
-  combatWrestling: {
-    url: 'https://archive.org/download/whs-wrestling-vs-newton-north-february-3-2022/1506-1%20WHSWrestling02032022.mp4',
-    format: 'direct' as const,
-  },
-  angelOne: {
-    url: 'https://storage.googleapis.com/shaka-demo-assets/angel-one/dash.mpd',
-    format: 'dash' as const,
-  },
-  heliocentrism: {
-    url: 'https://storage.googleapis.com/shaka-demo-assets/heliocentrism/heliocentrism.mpd',
-    format: 'dash' as const,
-  },
-  bigBuckBunnyHls: {
-    url: 'https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8',
-    format: 'hls' as const,
-  },
-  elephantsDream: {
-    url: 'https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4',
-    format: 'direct' as const,
-  },
-} as const);
+const LIVE_ART = buildCinemaArtworkDataUri('live');
 
 /** Legacy shorthand exposing primary DASH and HLS reference stream URLs. */
 export const OPEN_REFERENCE_STREAMS = Object.freeze({
@@ -93,82 +52,34 @@ export const LIVE_IPTV_STREAMS = Object.freeze({
 /** Live linear IPTV channels mapped to verified real-time 24/7 public HLS broadcasts. */
 export const DEFAULT_LIVE_CHANNELS: ReadonlyArray<RawMediaItemInput> = Object.freeze([
   {
-    id: 'ch-101',
-    number: '101',
-    title: 'NHK World-Japan (Live IPTV)',
-    kind: 'LIVE',
-    isLive: true,
-    posterUrl: LIVE_ART,
-    backdropUrl: LIVE_ART,
-    rating: 'NR',
-    genres: ['Japan', 'News', 'Culture'],
-    streamUrl: LIVE_IPTV_STREAMS.nhkWorld.url,
-    streamFormat: LIVE_IPTV_STREAMS.nhkWorld.format,
+    id: 'ch-101', number: '101', title: 'NHK World-Japan (Live IPTV)', kind: 'LIVE', isLive: true,
+    posterUrl: LIVE_ART, backdropUrl: LIVE_ART, rating: 'NR', genres: ['Japan', 'News', 'Culture'],
+    streamUrl: LIVE_IPTV_STREAMS.nhkWorld.url, streamFormat: LIVE_IPTV_STREAMS.nhkWorld.format,
   },
   {
-    id: 'ch-102',
-    number: '102',
-    title: 'ANTENNA Anime 24/7 (Live IPTV)',
-    kind: 'LIVE',
-    isLive: true,
-    posterUrl: LIVE_ART,
-    backdropUrl: LIVE_ART,
-    rating: 'PG',
-    genres: ['Anime', 'Animation'],
-    streamUrl: LIVE_IPTV_STREAMS.antennaAnime.url,
-    streamFormat: LIVE_IPTV_STREAMS.antennaAnime.format,
+    id: 'ch-102', number: '102', title: 'ANTENNA Anime 24/7 (Live IPTV)', kind: 'LIVE', isLive: true,
+    posterUrl: LIVE_ART, backdropUrl: LIVE_ART, rating: 'PG', genres: ['Anime', 'Animation'],
+    streamUrl: LIVE_IPTV_STREAMS.antennaAnime.url, streamFormat: LIVE_IPTV_STREAMS.antennaAnime.format,
   },
   {
-    id: 'ch-103',
-    number: '103',
-    title: 'ADN TV+ Animation (Live IPTV)',
-    kind: 'LIVE',
-    isLive: true,
-    posterUrl: LIVE_ART,
-    backdropUrl: LIVE_ART,
-    rating: 'PG',
-    genres: ['Anime', 'Animation'],
-    streamUrl: LIVE_IPTV_STREAMS.adnAnimation.url,
-    streamFormat: LIVE_IPTV_STREAMS.adnAnimation.format,
+    id: 'ch-103', number: '103', title: 'ADN TV+ Animation (Live IPTV)', kind: 'LIVE', isLive: true,
+    posterUrl: LIVE_ART, backdropUrl: LIVE_ART, rating: 'PG', genres: ['Anime', 'Animation'],
+    streamUrl: LIVE_IPTV_STREAMS.adnAnimation.url, streamFormat: LIVE_IPTV_STREAMS.adnAnimation.format,
   },
   {
-    id: 'ch-104',
-    number: '104',
-    title: 'Red Bull TV Sports (Live IPTV)',
-    kind: 'LIVE',
-    isLive: true,
-    posterUrl: LIVE_ART,
-    backdropUrl: LIVE_ART,
-    rating: 'PG',
-    genres: ['Sports', 'Action'],
-    streamUrl: LIVE_IPTV_STREAMS.redBullTv.url,
-    streamFormat: LIVE_IPTV_STREAMS.redBullTv.format,
+    id: 'ch-104', number: '104', title: 'Red Bull TV Sports (Live IPTV)', kind: 'LIVE', isLive: true,
+    posterUrl: LIVE_ART, backdropUrl: LIVE_ART, rating: 'PG', genres: ['Sports', 'Action'],
+    streamUrl: LIVE_IPTV_STREAMS.redBullTv.url, streamFormat: LIVE_IPTV_STREAMS.redBullTv.format,
   },
   {
-    id: 'ch-105',
-    number: '105',
-    title: 'DW English (Live IPTV)',
-    kind: 'LIVE',
-    isLive: true,
-    posterUrl: LIVE_ART,
-    backdropUrl: LIVE_ART,
-    rating: 'NR',
-    genres: ['News', 'Global'],
-    streamUrl: LIVE_IPTV_STREAMS.dwEnglish.url,
-    streamFormat: LIVE_IPTV_STREAMS.dwEnglish.format,
+    id: 'ch-105', number: '105', title: 'DW English (Live IPTV)', kind: 'LIVE', isLive: true,
+    posterUrl: LIVE_ART, backdropUrl: LIVE_ART, rating: 'NR', genres: ['News', 'Global'],
+    streamUrl: LIVE_IPTV_STREAMS.dwEnglish.url, streamFormat: LIVE_IPTV_STREAMS.dwEnglish.format,
   },
   {
-    id: 'ch-106',
-    number: '106',
-    title: 'Al Jazeera English (Live IPTV)',
-    kind: 'LIVE',
-    isLive: true,
-    posterUrl: LIVE_ART,
-    backdropUrl: LIVE_ART,
-    rating: 'NR',
-    genres: ['News', 'Global'],
-    streamUrl: LIVE_IPTV_STREAMS.alJazeeraEnglish.url,
-    streamFormat: LIVE_IPTV_STREAMS.alJazeeraEnglish.format,
+    id: 'ch-106', number: '106', title: 'Al Jazeera English (Live IPTV)', kind: 'LIVE', isLive: true,
+    posterUrl: LIVE_ART, backdropUrl: LIVE_ART, rating: 'NR', genres: ['News', 'Global'],
+    streamUrl: LIVE_IPTV_STREAMS.alJazeeraEnglish.url, streamFormat: LIVE_IPTV_STREAMS.alJazeeraEnglish.format,
   },
 ]);
 
@@ -182,15 +93,40 @@ export const DEFAULT_EPG: ReadonlyArray<EpgProgram> = Object.freeze([
   { id: 'prog-6', channelId: 'ch-106', title: 'Al Jazeera English Live Desk', startIso: '2026-12-16T18:00:00Z', endIso: '2026-12-16T20:00:00Z' },
 ]);
 
-export function buildSampleWebVtt(itemTitle: string, protocolLabel: string): string {
-  return `WEBVTT
+function formatVttTimestamp(sec: number): string {
+  const safe = Math.max(0, Math.floor(sec));
+  const h = Math.floor(safe / 3600);
+  const m = Math.floor((safe % 3600) / 60);
+  const s = safe % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(h)}:${pad(m)}:${pad(s)}.000`;
+}
 
-00:00:00.500 --> 00:00:05.000
-OpenClient Media — Adaptive Player (${protocolLabel})
+/**
+ * Generates continuous full-runtime WebVTT accessibility captions spanning `0..durationSec`
+ * for public-domain archival MP4/HLS streams that lack embedded text tracks.
+ */
+export function buildSampleWebVtt(
+  itemTitle: string,
+  protocolLabel: string,
+  durationSec = 600,
+  synopsis = '',
+): string {
+  const total = Math.min(6400, Math.max(120, Math.ceil(Number(durationSec) || 600)));
+  const cleanSynopsis = synopsis.trim();
+  const lines = [
+    `Now playing: ${itemTitle}`,
+    cleanSynopsis ? cleanSynopsis.slice(0, 110) : `Archival open-source stream (${protocolLabel})`,
+    `${itemTitle} · WebVTT captions synced to active playhead`,
+  ];
+  const blocks: string[] = ['WEBVTT'];
 
-00:00:05.500 --> 00:00:12.000
-Now playing: ${itemTitle}
+  for (let start = 0; start < total; start += 12) {
+    const end = Math.min(total, start + 11);
+    const body = lines[Math.floor(start / 12) % lines.length] ?? lines[0]!;
+    const stamp = formatVttTimestamp(start).slice(0, 8);
+    blocks.push(`${formatVttTimestamp(start)} --> ${formatVttTimestamp(end)}\n[${stamp}] ${body}`);
+  }
 
-00:00:12.500 --> 00:00:22.000
-Live WebVTT captions synced directly to HTML5 video timeupdate.`;
+  return blocks.join('\n\n');
 }

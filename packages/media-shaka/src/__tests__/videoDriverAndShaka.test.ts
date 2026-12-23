@@ -215,4 +215,57 @@ describe('createShakaEngineAdapter', () => {
     assert.equal(nativeTracks[1]?.mode, 'disabled');
     driver.destroy();
   });
+
+  it('should support pure Shaka v5 getAudioTracks/selectAudioTrack and selectTextTrack(null) without v4 methods', async () => {
+    const eventBus = createEventBus();
+    const trackEvents: unknown[] = [];
+    eventBus.on('player:tracks-changed', (ev) => trackEvents.push(ev));
+
+    const listeners = new Map<string, (ev?: unknown) => void>();
+    const selectedAudio: unknown[] = [];
+    const selectedText: unknown[] = [];
+    const audioTracks = [
+      { id: 10, language: 'en', label: 'English' },
+      { id: 11, language: 'ja', label: 'Japanese' },
+    ];
+    const textTracks = [
+      { id: 1, language: 'en', label: 'English' },
+      { id: 2, language: 'fr', label: 'French' },
+    ];
+
+    class FakeShakaV5Player {
+      static isBrowserSupported() { return true; }
+      async attach() {}
+      configure() {}
+      async load() {}
+      addEventListener(name: string, fn: (ev: unknown) => void) { listeners.set(name, fn); }
+      removeEventListener(name: string) { listeners.delete(name); }
+      getAudioTracks() { return audioTracks; }
+      selectAudioTrack(track: unknown) { selectedAudio.push(track); }
+      getTextTracks() { return textTracks; }
+      selectTextTrack(track: unknown) { selectedText.push(track); }
+      async destroy() {}
+    }
+
+    const adapter = await createShakaEngineAdapter({
+      videoElement: createMockVideoElement(),
+      streamUrl: 'https://cdn.example.com/sintel/dash.mpd',
+      shakaModule: { Player: FakeShakaV5Player },
+      eventBus,
+    });
+
+    assert.deepEqual(adapter.getAudioLanguages?.(), ['en', 'ja']);
+    adapter.selectAudioLanguage?.('ja-JP');
+    assert.equal(selectedAudio[0], audioTracks[1]);
+
+    listeners.get('textchanged')?.();
+    assert.equal(trackEvents.length, 1);
+
+    adapter.selectTextTrack?.('fr-FR');
+    assert.equal(selectedText[0], textTracks[1]);
+
+    adapter.selectTextTrack?.('off');
+    assert.equal(selectedText[1], null);
+    await adapter.destroy?.();
+  });
 });

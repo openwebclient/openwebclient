@@ -16,6 +16,7 @@ import {
 } from './constants.ts';
 import { loadPlayerMedia, type LoadPlayerMediaOptions } from './loadMediaController.ts';
 import {
+  scheduleSubtitleUnavailableReset,
   syncBanners,
   syncCaption,
   syncQos,
@@ -47,6 +48,7 @@ export class SbcVideoPlayer extends BaseElement {
   _streamTextTracks: string[] = [];
   _subtitleDiag: SubtitleDiagnostics = DEFAULT_SUBTITLE_DIAGNOSTICS;
   _subtitleLoadError: { kind: 'fetch-error' | 'parse-error' | 'render-error'; message: string } | null = null;
+  _subStatusTimer: ReturnType<typeof setTimeout> | null = null;
   _unbindTracks: (() => void) | null = null;
   _skipSegments: SkipSegment[] = [];
   _autoSkipIntros = false;
@@ -116,6 +118,10 @@ export class SbcVideoPlayer extends BaseElement {
   connectedCallback(): void { this.ensureDom(); this.updateView(); }
 
   stop(): void {
+    if (this._subStatusTimer) {
+      clearTimeout(this._subStatusTimer);
+      this._subStatusTimer = null;
+    }
     this._bifPreview.revoke();
     this._assBridge?.destroy();
     this._assBridge = null;
@@ -202,12 +208,15 @@ export class SbcVideoPlayer extends BaseElement {
   updateCaption(): void {
     this._assBridge?.syncTime(this._state.positionSec);
     if (!this._els) return;
+
     const prev = this._subtitleDiag;
     const next = syncCaption(this._els, this._state, this._manualCaption, this._cues, {
       liveStartPosSec: this._liveStartPosSec, streamTextTracks: this._streamTextTracks,
       subtitleLoadError: this._subtitleLoadError, hasAssBridge: Boolean(this._assBridge),
     });
+
     this._subtitleDiag = next;
+    scheduleSubtitleUnavailableReset(this, next);
     if (prev.status !== next.status || prev.track !== next.track || prev.message !== next.message) {
       emitComponentEvent(this, 'sbc-subtitle-status', { ...next });
     }

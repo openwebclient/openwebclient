@@ -4,12 +4,19 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PACKAGES_DIR = path.resolve(__dirname, '..', 'packages');
+const REPO_ROOT = path.resolve(__dirname, '..');
+const PACKAGES_DIR = path.join(REPO_ROOT, 'packages');
 
 interface WorkspacePkgInfo {
   readonly name: string;
   readonly dirName: string;
   readonly internalDeps: ReadonlyArray<string>;
+}
+
+interface ExternalConsumer {
+  readonly repo: string;
+  readonly dependency: string;
+  readonly range: string;
 }
 
 async function loadWorkspacePackages(): Promise<ReadonlyArray<WorkspacePkgInfo>> {
@@ -29,6 +36,50 @@ async function loadWorkspacePackages(): Promise<ReadonlyArray<WorkspacePkgInfo>>
   }
 
   return pkgs;
+}
+
+async function discoverExternalConsumers(affectedNames: ReadonlySet<string>): Promise<ExternalConsumer[]> {
+  const workspaceParent = path.resolve(REPO_ROOT, '..');
+  const out: ExternalConsumer[] = [];
+  let siblings;
+  try {
+    siblings = await fs.readdir(workspaceParent, { withFileTypes: true });
+  } catch {
+    return out;
+  }
+
+  const checkManifest = async (label: string, manifestPath: string): Promise<void> => {
+    try {
+      const parsed = JSON.parse(await fs.readFile(manifestPath, 'utf8')) as {
+        dependencies?: Record<string, string>;
+        devDependencies?: Record<string, string>;
+      };
+      const allDeps = { ...(parsed.devDependencies ?? {}), ...(parsed.dependencies ?? {}) };
+      for (const [dep, range] of Object.entries(allDeps)) {
+        if (dep === 'shared-browser-client-components' || affectedNames.has(dep)) {
+          out.push({ repo: label, dependency: dep, range });
+        }
+      }
+    } catch {
+      // Ignore sibling dirs without package.json
+    }
+  };
+
+  for (const sib of siblings) {
+    if (!sib.isDirectory() || sib.name.startsWith('.') || sib.name === path.basename(REPO_ROOT)) continue;
+    const sibRoot = path.join(workspaceParent, sib.name);
+    await checkManifest(sib.name, path.join(sibRoot, 'package.json'));
+
+    try {
+      for (const ex of await fs.readdir(path.join(sibRoot, 'examples'), { withFileTypes: true })) {
+        if (ex.isDirectory()) await checkManifest(`${sib.name}/examples/${ex.name}`, path.join(sibRoot, 'examples', ex.name, 'package.json'));
+      }
+    } catch {
+      // No examples/ folder
+    }
+  }
+
+  return out.sort((a, b) => a.repo.localeCompare(b.repo) || a.dependency.localeCompare(b.dependency));
 }
 
 async function findImpact(target: string): Promise<void> {
@@ -57,6 +108,9 @@ async function findImpact(target: string): Promise<void> {
     }
   }
 
+  const affectedSet = new Set<string>([owner.name, ...transitive]);
+  const externalWorkspaceConsumers = await discoverExternalConsumers(affectedSet);
+
   console.log(
     JSON.stringify(
       {
@@ -66,6 +120,7 @@ async function findImpact(target: string): Promise<void> {
         upstreamInternalDeps: owner.internalDeps,
         directDownstreamPackages: direct,
         allAffectedDownstreamPackages: [...transitive],
+        externalWorkspaceConsumers,
       },
       null,
       2,

@@ -81,4 +81,25 @@ describe('createClientRouter', () => {
     assert.deepEqual(observed, ['/items/123']);
     assert.deepEqual(changes, ['/items/123', '/watch/123']);
   });
+
+  it('should deduplicate repeated pushState calls when navigating to the already-active route', () => {
+    const pushed: string[] = [];
+    const replaced: string[] = [];
+    const router = createClientRouter({
+      routes: [{ path: '/' }, { path: '/live-tv' }],
+      runtimeGlobal: {
+        location: { protocol: 'https:', pathname: '/', search: '', hash: '' },
+        history: {
+          pushState: (_d: unknown, _t: string, url?: string | URL | null) => { pushed.push(String(url)); },
+          replaceState: (_d: unknown, _t: string, url?: string | URL | null) => { replaced.push(String(url)); },
+        },
+      },
+    });
+
+    router.navigate('/live-tv');
+    router.navigate('/live-tv');
+    router.navigate('/live-tv');
+    assert.deepEqual(pushed, ['/live-tv']);
+    assert.deepEqual(replaced, ['/live-tv', '/live-tv']);
+  });
 });

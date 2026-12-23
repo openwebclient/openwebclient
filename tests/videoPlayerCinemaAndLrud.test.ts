@@ -143,6 +143,17 @@ describe('SbcVideoPlayer cinema HUD, LRUD/keyboard control, fullscreen & subtitl
       assert.equal(el.subtitleDiagnostics.status, 'active-cues');
       assert.equal(el._els.subtitleStatus?.style.display, 'none');
       assert.equal(el._els.caption.textContent, 'Crisp cinema captions');
+
+      // 4) Live broadcast with 0 embedded tracks locks selSub to ['off'] and never injects diagnostic text into #caption
+      el.playerState = { isLive: true, subtitleTrack: 'en-US', subtitleTracks: ['off', 'en-US'] };
+      await el.loadMedia({ streamUrl: 'https://live.example.com/feed.m3u8', format: 'hls' });
+      assert.deepEqual(el.playerState.subtitleTracks, ['off']);
+      assert.equal(el.playerState.subtitleTrack, 'off');
+      assert.equal(el._els.selSub.disabled, true);
+      assert.match(el._els.selSub.title, /No subtitle tracks available/i);
+      el.playerState = { isLive: true, subtitleTrack: 'en-US' };
+      assert.equal(el._els.caption.textContent, '', 'Diagnostic warning must not duplicate into dialogue #caption');
+      el.stop();
     });
   });
 
