@@ -35,6 +35,8 @@ export interface ShakaPlayerInstanceLike {
   setTextTrackVisibility?(visible: boolean): void;
   selectTextLanguage?(lang: string): void;
   selectTextTrack?(track: ShakaTextTrackLike | null): void;
+  isLive?(): boolean;
+  seekRange?(): { start: number; end: number };
   getStats?(): unknown;
   destroy?(): Promise<void> | void;
 }

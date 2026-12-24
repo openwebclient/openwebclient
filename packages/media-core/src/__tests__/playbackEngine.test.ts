@@ -88,6 +88,14 @@ describe('createPlaybackEngine', () => {
     assert.deepEqual(events, ['skip', 'stopped']);
   });
 
+  it('preserves presentation-epoch live seek positions without clamping to a nominal duration', () => {
+    sut.load({ id: 'ch-101', title: 'Live Channel', isLive: true, durationSec: 1200 });
+    const seeked = sut.seek(42150);
+    assert.equal(seeked.isLive, true);
+    assert.equal(seeked.positionSec, 42150);
+    assert.equal(seeked.upNextCountdownSec, 0);
+  });
+
   it('clamps playback rate and updates audio, subtitle, and subtitleStyle state', () => {
     assert.equal(sut.setPlaybackRate(5).playbackRate, 2);
     assert.equal(sut.setPlaybackRate(0.1).playbackRate, 0.5);

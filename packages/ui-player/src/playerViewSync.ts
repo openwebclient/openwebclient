@@ -1,5 +1,6 @@
 import type { QosMetrics } from '@openwebclient/media-core/types';
-import type { PlayerDriverLike, PlayerViewState } from './constants.ts';
+import type { LoadingState, PlayerDriverLike, PlayerViewState } from './constants.ts';
+import { resolveStateSeekBounds } from './playerSeek.ts';
 import { formatTimecode, type PlayerElements } from './template.ts';
 
 export type { PlayerDriverLike } from './constants.ts';
@@ -63,13 +64,19 @@ function hasActiveMedia(els: PlayerElements, state: PlayerViewState): boolean {
 export function syncTimeline(els: PlayerElements, state: PlayerViewState): void {
   const pos = state.positionSec || 0;
   const dur = state.durationSec || 0;
-  const maxVal = dur > 0 ? dur : 100;
-  const clamped = Math.min(maxVal, Math.max(0, pos));
-  const pct = maxVal > 0 ? Math.min(100, Math.max(0, (clamped / maxVal) * 100)) : 0;
+
+  const liveBounds = state.isLive ? resolveStateSeekBounds(state) : null;
+  const minVal = liveBounds ? liveBounds.start : 0;
+  const maxVal = liveBounds ? liveBounds.end : dur > 0 ? dur : 100;
+
+  const span = Math.max(0, maxVal - minVal);
+  const clamped = Math.min(maxVal, Math.max(minVal, pos));
+  const pct = span > 0 ? Math.min(100, Math.max(0, ((clamped - minVal) / span) * 100)) : 0;
   const mediaLoaded = hasActiveMedia(els, state);
 
   els.timeCurrent.textContent = formatTimecode(pos);
   els.timeDuration.textContent = dur > 0 ? formatTimecode(dur) : '--:--';
+  els.scrubber.min = String(minVal);
   els.scrubber.max = String(maxVal);
   els.scrubber.value = String(clamped);
 
@@ -79,14 +86,39 @@ export function syncTimeline(els: PlayerElements, state: PlayerViewState): void 
   els.scrubber.style?.setProperty?.('--progress-pct', `${pct.toFixed(2)}%`);
 }
 
+const LOADING_LABELS: Readonly<Record<LoadingState, string>> = Object.freeze({
+  idle: '',
+  loading: 'Loading stream…',
+  seeking: 'Seeking…',
+  buffering: 'Buffering…',
+});
+
 export function syncStatusAndButtons(els: PlayerElements, state: PlayerViewState): void {
   els.title.textContent = state.item?.title || 'Media Player';
   const liveEdge = state.liveEdgeSec ?? (state.durationSec > 0 ? state.durationSec : null);
   const behindLiveSec = state.isLive && liveEdge !== null ? Math.max(0, liveEdge - (state.positionSec || 0)) : 0;
 
+  const loadingState: LoadingState =
+    state.loadingState ?? (state.status === 'buffering' ? 'buffering' : 'idle');
+  const loadingLabel = LOADING_LABELS[loadingState] ?? '';
+  if (els.loadingOverlay) {
+    els.loadingOverlay.style.display = loadingState === 'idle' ? 'none' : 'flex';
+    els.loadingOverlay.setAttribute?.('aria-hidden', loadingState === 'idle' ? 'true' : 'false');
+    els.loadingOverlay.setAttribute?.('data-state', loadingState);
+  }
+  if (els.loadingLabel) els.loadingLabel.textContent = loadingLabel;
+  els.stage?.setAttribute?.('data-loading', loadingState);
+
+  const pillStatus = loadingState === 'loading'
+    ? 'loading'
+    : loadingState === 'seeking'
+      ? 'seeking'
+      : loadingState === 'buffering'
+        ? 'buffering'
+        : state.status || 'idle';
   els.pill.textContent = state.isLive
     ? behindLiveSec > 5 ? `LIVE (-${formatTimecode(behindLiveSec)})` : 'LIVE'
-    : `${String(state.status || 'idle').toUpperCase()} · ${state.playMethod || 'DirectStream'}`;
+    : `${String(pillStatus).toUpperCase()} · ${state.playMethod || 'DirectStream'}`;
   els.pill.className = state.isLive ? 'pill live' : 'pill';
 
   const playing = state.status === 'playing';

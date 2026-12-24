@@ -2,27 +2,17 @@ import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import { writeStoredAutoplayNext, type VideoPlayerHostLike } from './constants.ts';
 import { togglePlayerFullscreen } from './playerHudController.ts';
 import { bindPlayerKeyboardAndHud } from './playerKeyboardController.ts';
+import { clampSeekTarget, isMediaAvailable as hasAvailableMedia, resolveSeekBounds, seekPlayerTo } from './playerSeek.ts';
 import { formatTimecode, type PlayerElements } from './template.ts';
 
 export type { VideoPlayerHostLike } from './constants.ts';
+
+const SCRUB_COMMIT_DELAY_MS = 140;
 
 function resolveEffectiveDuration(video: HTMLVideoElement, host: VideoPlayerHostLike): number {
   if (Number.isFinite(video.duration) && video.duration > 0) return video.duration;
   if (host._resolvedMediaDurationSec && host._resolvedMediaDurationSec > 0) return host._resolvedMediaDurationSec;
   return host._state.durationSec > 0 ? host._state.durationSec : 0;
-}
-
-function isMediaAvailable(video: HTMLVideoElement, host: VideoPlayerHostLike): boolean {
-  return Boolean(
-    host._hasMediaSource ||
-      host._driver ||
-      video.currentSrc ||
-      video.src ||
-      host._state.isLive ||
-      host._state.durationSec > 0 ||
-      host._state.status === 'playing' ||
-      host._state.status === 'paused',
-  );
 }
 
 export function bindControlEvents({
@@ -33,6 +23,42 @@ export function bindControlEvents({
   els: PlayerElements;
 }): () => void {
   const { video } = els;
+  let pendingScrubSec: number | null = null;
+  let scrubCommitTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const clearScrubTimer = (): void => {
+    if (scrubCommitTimer !== null) {
+      clearTimeout(scrubCommitTimer);
+      scrubCommitTimer = null;
+    }
+  };
+
+  const updateScrubPreview = (targetSec: number): void => {
+    const frame = host._bif?.getFrameAt(targetSec);
+    if (!frame) return;
+
+    const thumbUrl = host._bifPreview.getFrameUrl(frame);
+    els.scrubPreview.style.display = 'block';
+    if (els.scrubThumb) {
+      els.scrubThumb.hidden = !thumbUrl;
+      els.scrubThumb.style.display = thumbUrl ? 'block' : 'none';
+      if (thumbUrl) els.scrubThumb.src = thumbUrl;
+      else els.scrubThumb.removeAttribute?.('src');
+    }
+
+    const text = `Trickplay Frame #${frame.index} @ ${formatTimecode(frame.timestampSec)} (${frame.length}B)`;
+    if (els.scrubLabel) els.scrubLabel.textContent = text;
+    else els.scrubPreview.textContent = text;
+  };
+
+  const commitScrub = (): void => {
+    clearScrubTimer();
+    if (pendingScrubSec === null) return;
+    const targetSec = pendingScrubSec;
+    pendingScrubSec = null;
+    if (host._state.status === 'ad-break' || !hasAvailableMedia(video, host)) return;
+    seekPlayerTo(host, targetSec, { command: 'seek', markSeeking: true });
+  };
 
   els.stage.querySelectorAll('button[data-cmd]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -48,50 +74,43 @@ export function bindControlEvents({
         return;
       }
 
-      const maxDur = resolveEffectiveDuration(video, host);
       if (cmd === 'toggle-play' && (video.src || host._driver)) {
         if (video.paused) void video.play?.().catch(() => {});
         else video.pause?.();
-      } else if (cmd === 'seek-back') {
-        if (!isMediaAvailable(video, host)) return;
-        const nextPos = Math.max(0, (video.currentTime || host._state.positionSec) - 10);
-        video.currentTime = nextPos;
-        host._state = { ...host._state, positionSec: nextPos };
-        host.updateTimeline();
-      } else if (cmd === 'seek-forward') {
-        if (!isMediaAvailable(video, host)) return;
-        const rawNext = (video.currentTime || host._state.positionSec) + 10;
-        const nextPos = maxDur > 0 ? Math.min(maxDur, rawNext) : rawNext;
-        video.currentTime = nextPos;
-        host._state = { ...host._state, positionSec: nextPos };
-        host.updateTimeline();
+      } else if (cmd === 'seek-back' || cmd === 'seek-forward') {
+        if (!hasAvailableMedia(video, host)) return;
+        const base = Number.isFinite(video.currentTime) && video.currentTime > 0
+          ? video.currentTime
+          : host._state.positionSec;
+        const delta = cmd === 'seek-forward' ? 10 : -10;
+        seekPlayerTo(host, base + delta, { command: cmd, markSeeking: true });
+        return;
       } else if (cmd === 'frame-back' || cmd === 'frame-forward') {
-        if (!isMediaAvailable(video, host)) return;
+        if (!hasAvailableMedia(video, host)) return;
         const deltaFrames = cmd === 'frame-forward' ? 1 : -1;
         const fps = host._frameRate && host._frameRate > 0 ? host._frameRate : 24;
+        const base = Number.isFinite(video.currentTime) && video.currentTime > 0
+          ? video.currentTime
+          : host._state.positionSec;
 
         video.pause?.();
-        const rawNext = (video.currentTime || host._state.positionSec) + deltaFrames / fps;
-        const nextPos = Math.max(0, maxDur > 0 ? Math.min(maxDur, rawNext) : rawNext);
-
-        video.currentTime = nextPos;
-        host._state = { ...host._state, positionSec: nextPos, status: 'paused' };
-        host.updateTimeline();
-        host.updateStatusAndButtons();
-        emitComponentEvent(host, 'sbc-player-action', { command: 'frame-step', deltaFrames, positionSec: nextPos });
+        seekPlayerTo(host, base + deltaFrames / fps, {
+          command: 'frame-step',
+          detail: { deltaFrames },
+          pause: true,
+          markSeeking: true,
+        });
         return;
       } else if (cmd === 'jump-live') {
-        const liveEdge = host._state.liveEdgeSec ?? (Number.isFinite(video.duration) ? video.duration : host._state.durationSec);
-        video.currentTime = Math.max(0, liveEdge || 0);
-        host._state = { ...host._state, positionSec: video.currentTime };
-        host.updateStatusAndButtons();
-        host.updateTimeline();
+        if (!hasAvailableMedia(video, host)) return;
+        const bounds = resolveSeekBounds(host);
+        const fallbackEdge = host._state.liveEdgeSec ??
+          (Number.isFinite(video.duration) ? video.duration : resolveEffectiveDuration(video, host));
+        seekPlayerTo(host, bounds?.end ?? fallbackEdge ?? 0, { command: 'jump-live', markSeeking: true });
+        return;
       } else if (cmd === 'skip' && host._state.activeSkipSegment) {
-        const endSec = host._state.activeSkipSegment.endSec;
-        video.currentTime = endSec;
-        host._state = { ...host._state, positionSec: endSec, activeSkipSegment: null };
-        host.updateStatusAndButtons();
-        host.updateTimeline();
+        seekPlayerTo(host, host._state.activeSkipSegment.endSec, { command: 'skip', markSeeking: true });
+        return;
       }
       emitComponentEvent(host, 'sbc-player-action', { command: cmd });
     });
@@ -101,34 +120,39 @@ export function bindControlEvents({
   video.addEventListener('dblclick', () => { togglePlayerFullscreen(els); });
 
   els.scrubber.addEventListener('input', () => {
-    if (host._state.status === 'ad-break' || !isMediaAvailable(video, host)) return;
-    const maxDur = resolveEffectiveDuration(video, host);
-    const rawSec = Number(els.scrubber.value) || 0;
+    if (host._state.status === 'ad-break' || !hasAvailableMedia(video, host)) return;
+    const targetSec = clampSeekTarget(host, Number(els.scrubber.value) || 0);
+    els.scrubber.value = String(targetSec);
+    pendingScrubSec = targetSec;
 
-    const targetSec = Math.max(0, maxDur > 0 ? Math.min(maxDur, rawSec) : rawSec);
-    video.currentTime = targetSec;
-    host._state = { ...host._state, positionSec: targetSec };
+    const currentLoading = host._state.loadingState ?? 'idle';
+    host._state = {
+      ...host._state,
+      positionSec: targetSec,
+      loadingState: currentLoading === 'loading' ? 'loading' : 'seeking',
+    };
     host.updateTimeline();
+    host.updateStatusAndButtons();
     host.updateCaption();
+    updateScrubPreview(targetSec);
 
-    const frame = host._bif?.getFrameAt(targetSec);
-    if (frame) {
-      const thumbUrl = host._bifPreview.getFrameUrl(frame);
-      els.scrubPreview.style.display = 'block';
-      if (els.scrubThumb) {
-        els.scrubThumb.hidden = !thumbUrl;
-        els.scrubThumb.style.display = thumbUrl ? 'block' : 'none';
-        if (thumbUrl) els.scrubThumb.src = thumbUrl;
-        else els.scrubThumb.removeAttribute?.('src');
-      }
-      const text = `Trickplay Frame #${frame.index} @ ${formatTimecode(frame.timestampSec)} (${frame.length}B)`;
-      if (els.scrubLabel) els.scrubLabel.textContent = text;
-      else els.scrubPreview.textContent = text;
-    }
-    emitComponentEvent(host, 'sbc-player-action', { command: 'seek', positionSec: targetSec });
+    clearScrubTimer();
+    scrubCommitTimer = setTimeout(commitScrub, SCRUB_COMMIT_DELAY_MS);
   });
 
-  els.scrubber.addEventListener('change', () => { els.scrubPreview.style.display = 'none'; });
+  els.scrubber.addEventListener('change', () => {
+    if (host._state.status === 'ad-break' || !hasAvailableMedia(video, host)) {
+      pendingScrubSec = null;
+      clearScrubTimer();
+      els.scrubPreview.style.display = 'none';
+      return;
+    }
+    if (pendingScrubSec === null) {
+      pendingScrubSec = clampSeekTarget(host, Number(els.scrubber.value) || 0);
+    }
+    commitScrub();
+    els.scrubPreview.style.display = 'none';
+  });
 
   els.btnMute.addEventListener('click', () => {
     video.muted = !video.muted;
@@ -191,5 +215,10 @@ export function bindControlEvents({
     void host.loadMedia?.({ streamUrl: url, autoplay: true, streamGatewayUrl: host._streamGatewayUrl ?? null });
   });
 
-  return bindPlayerKeyboardAndHud(host, els);
+  const unbindKeyboard = bindPlayerKeyboardAndHud(host, els);
+  return () => {
+    clearScrubTimer();
+    pendingScrubSec = null;
+    unbindKeyboard();
+  };
 }

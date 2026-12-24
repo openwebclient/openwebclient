@@ -59,6 +59,21 @@ describe('createVideoElementDriver & QoS Gap Recovery', () => {
     });
   });
 
+  it('skips gap jumps while the video is actively seeking, then recovers gaps once seeking settles', async () => {
+    await sut.loadStream({ streamUrl: 'https://cdn.example.com/live.m3u8', format: 'hls' });
+    videoEl.currentTime = 0;
+    Reflect.set(videoEl, 'seeking', true);
+    videoEl.trigger('waiting');
+    assert.equal(videoEl.currentTime, 0, 'active seeks must not be hijacked by buffered-gap jumps');
+    assert.equal(sut.getQos().gapJumpCount, 0);
+
+    Reflect.set(videoEl, 'seeking', false);
+    videoEl.trigger('waiting');
+    assert.ok(videoEl.currentTime >= 0.4);
+    assert.equal(sut.getQos().gapJumpCount, 1);
+    sut.destroy();
+  });
+
   it('recovers micro-gaps on waiting and emits canonical playback:gap-jumped / playback:stall / playback:recovered', async () => {
     const seen: string[] = [];
     eventBus.on('playback:gap-jumped', () => seen.push('gap'));
@@ -164,6 +179,8 @@ describe('createShakaEngineAdapter', () => {
       setTextTrackVisibility(v: boolean) { calls.push(['vis', v]); }
       selectTextTrack(t: unknown) { calls.push(['track', t]); }
       selectTextLanguage(l: string) { calls.push(['lang', l]); }
+      isLive() { return true; }
+      seekRange() { return { start: 100, end: 180 }; }
       async destroy() {}
     }
 
@@ -173,6 +190,9 @@ describe('createShakaEngineAdapter', () => {
       shakaModule: { Player: FakeLiveShakaPlayer },
       eventBus,
     });
+
+    assert.equal(adapter.isLive?.(), true);
+    assert.deepEqual(adapter.getSeekRange?.(), { start: 100, end: 180 });
 
     listeners.get('trackschanged')?.();
     assert.equal(trackEvents.length, 1);

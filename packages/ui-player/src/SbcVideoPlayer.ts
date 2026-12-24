@@ -15,6 +15,7 @@ import {
   type SubtitleDiagnostics,
 } from './constants.ts';
 import { loadPlayerMedia, type LoadPlayerMediaOptions } from './loadMediaController.ts';
+import { syncLiveSeekBounds } from './playerSeek.ts';
 import {
   scheduleSubtitleUnavailableReset,
   syncBanners,
@@ -146,6 +147,8 @@ export class SbcVideoPlayer extends BaseElement {
       audioTracks: [],
       subtitleTracks: ['off'],
       subtitleTrack: 'off',
+      loadingState: 'idle',
+      seekableStartSec: null,
     };
 
     if (this._els?.video) {
@@ -203,7 +206,7 @@ export class SbcVideoPlayer extends BaseElement {
     this._mounted = true;
   }
 
-  updateTimeline(): void { if (this._els) syncTimeline(this._els, this._state); }
+  updateTimeline(): void { if (this._els) { syncLiveSeekBounds(this); syncTimeline(this._els, this._state); } }
 
   updateCaption(): void {
     this._assBridge?.syncTime(this._state.positionSec);
@@ -222,7 +225,7 @@ export class SbcVideoPlayer extends BaseElement {
     }
   }
 
-  updateStatusAndButtons(): void { if (this._els) syncStatusAndButtons(this._els, this._state); }
+  updateStatusAndButtons(): void { if (this._els) { syncLiveSeekBounds(this); syncStatusAndButtons(this._els, this._state); } }
   updateTrackSelectors(): void { if (this._els) syncTrackSelectors(this._els, this._state); }
   updateBanners(): void { if (this._els) syncBanners(this._els, this._state, this._errorMessage); }
   updateQos(): void { if (this._els) syncQos(this._els, this._state, this._qos, this._driver, this._showQos); }

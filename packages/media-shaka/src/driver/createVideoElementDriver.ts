@@ -82,6 +82,10 @@ export function createVideoElementDriver({
   };
 
   const onWaiting = (): void => {
+    if ((video as { seeking?: boolean }).seeking) {
+      stallWatchdog.arm(video.currentTime || 0);
+      return;
+    }
     if (checkAndRecoverGap() === null) {
       qosTracker.recordWaiting();
       stallWatchdog.arm(video.currentTime || 0);

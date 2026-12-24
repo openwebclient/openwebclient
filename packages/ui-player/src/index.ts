@@ -13,6 +13,7 @@ export {
 export { formatTimecode, type PlayerElements } from './template.ts';
 export type {
   ContentRatingAdvisory,
+  LoadingState,
   PlayerViewState,
   SubtitleDiagnostics,
   SubtitleStatusKind,
