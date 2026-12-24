@@ -91,9 +91,17 @@ export interface QosMetrics {
   activeEngine: string;
 }
 
+/** Finite `[start, end]` presentation timeline window in seconds reported by an adaptive engine. */
+export interface MediaSeekRange {
+  readonly start: number;
+  readonly end: number;
+}
+
 /** Uniform adapter surface implemented by adaptive streaming engines (Shaka, DASH, HLS). */
 export interface StreamAdapterLike {
   engine?: string;
+  isLive?(): boolean;
+  getSeekRange?(): MediaSeekRange | null;
   selectAudioLanguage?(lang: string): void;
   selectTextTrack?(lang: string): void;
   getAudioLanguages?(): string[];

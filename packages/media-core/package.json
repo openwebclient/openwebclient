@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/media-core",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Zero-Shaka playback controller, BIF/Trickplay, subtitles, QoE beacons, stream keep-alive, plugins & watchers.",
   "type": "module",
   "sideEffects": false,

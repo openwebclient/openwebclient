@@ -74,5 +74,18 @@ describe('RFC-001 Component Modularity & Helper Invariants', () => {
     Reflect.apply(syncTimeline, null, [els, { positionSec: 30, durationSec: 120 }]);
     assert.equal(els.timeCurrent.textContent, '00:30');
     assert.equal(els.timeDuration.textContent, '02:00');
+
+    const cssVars: Record<string, string> = {};
+    let quantizedValue = '0';
+    const quantizedScrubber = {
+      min: '0', max: '30', step: '0.5',
+      get value() { return quantizedValue; },
+      set value(v: string) { quantizedValue = String(Math.round(Number(v) / 0.5) * 0.5); },
+      style: { setProperty: (k: string, v: string) => { cssVars[k] = v; } },
+      setAttribute: () => {},
+    };
+    Reflect.apply(syncTimeline, null, [{ ...els, scrubber: quantizedScrubber }, { isLive: true, status: 'playing', positionSec: 29.9, liveEdgeSec: 30, seekableStartSec: 0 }]);
+    assert.equal(quantizedScrubber.step, 'any');
+    assert.equal(cssVars['--progress-pct'], `${((Number(quantizedValue) / 30) * 100).toFixed(2)}%`, 'progress fill must match sanitized thumb value');
   });
 });

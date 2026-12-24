@@ -7,6 +7,8 @@ export interface PlayerElements {
   title: HTMLElement;
   pill: HTMLElement;
   video: HTMLVideoElement;
+  loadingOverlay: HTMLElement | null;
+  loadingLabel: HTMLElement | null;
   btnToggleUrl: HTMLButtonElement | null;
   btnToggleQos: HTMLButtonElement | null;
   networkUrlForm: HTMLFormElement | null;
@@ -57,6 +59,7 @@ export function renderPlayerMarkup(): string {
 <div class="stage" tabindex="-1" data-hud-hidden="false" data-fullscreen="false" data-url-open="false" data-qos-open="false">
   <div class="viewport">
     <video id="video" playsinline></video>
+    <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite" aria-hidden="true" data-state="idle" style="display:none"><span class="loading-spinner" aria-hidden="true"></span><span id="loading-label" class="loading-label"></span></div>
     <div id="rating-overlay" class="rating-bug" role="status"></div>
     <div id="subtitle-status" class="subtitle-status" role="status" aria-live="polite"></div>
     <div id="action-toast" class="action-toast" aria-live="polite"></div>
@@ -83,7 +86,7 @@ export function renderPlayerMarkup(): string {
     </form>
     <div class="hud-bottom">
       <div class="scrubber-row">
-        <input id="scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Seek timeline"/>
+        <input id="scrubber" type="range" min="0" max="100" step="any" value="0" aria-label="Seek timeline"/>
       </div>
       <div class="controls">
         <div class="controls-left">
@@ -121,6 +124,8 @@ export function queryPlayerElements(root: ShadowRoot): PlayerElements {
     title: root.querySelector('#title') as HTMLElement,
     pill: root.querySelector('#status-pill') as HTMLElement,
     video: root.querySelector('#video') as HTMLVideoElement,
+    loadingOverlay: root.querySelector('#loading-overlay') as HTMLElement | null,
+    loadingLabel: root.querySelector('#loading-label') as HTMLElement | null,
     btnToggleUrl: root.querySelector('#btn-toggle-url') as HTMLButtonElement | null,
     btnToggleQos: root.querySelector('#btn-toggle-qos') as HTMLButtonElement | null,
     networkUrlForm: root.querySelector('#network-url-form') as HTMLFormElement | null,

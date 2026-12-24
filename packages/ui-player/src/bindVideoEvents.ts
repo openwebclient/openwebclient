@@ -1,5 +1,7 @@
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from './constants.ts';
+import { setPlayerLoadingState } from './playerLoading.ts';
+import { syncLiveSeekBounds } from './playerSeek.ts';
 
 export function bindVideoEvents({
   host,
@@ -19,6 +21,7 @@ export function bindVideoEvents({
     }
 
     const pos = video.currentTime || 0;
+    if (host._state.isLive) syncLiveSeekBounds(host);
     if (host._state.isLive && pos > 0 && (host._liveStartPosSec === null || host._liveStartPosSec === undefined)) {
       host._liveStartPosSec = pos;
     }
@@ -62,10 +65,14 @@ export function bindVideoEvents({
   }
 
   function syncAuthoritativeDuration(): void {
-    if (Number.isFinite(video.duration) && video.duration > 0) {
+    const liveBoundsChanged = syncLiveSeekBounds(host);
+    const hasFiniteDuration = Number.isFinite(video.duration) && video.duration > 0;
+    if (hasFiniteDuration) {
       host._hasMediaSource = true;
       host._resolvedMediaDurationSec = video.duration;
       host._state = { ...host._state, durationSec: video.duration };
+    }
+    if (hasFiniteDuration || liveBoundsChanged) {
       host.updateTimeline();
       host.updateStatusAndButtons();
     }
@@ -79,8 +86,35 @@ export function bindVideoEvents({
     syncAuthoritativeDuration();
   }
 
+  function onCanPlay(): void {
+    if ((host._state.loadingState ?? 'idle') === 'seeking') return;
+    setPlayerLoadingState(host, 'idle');
+  }
+
+  function onSeeking(): void {
+    if (host._state.status === 'ad-break' || host._state.status === 'ended') return;
+    if ((host._state.loadingState ?? 'idle') === 'loading') return;
+    setPlayerLoadingState(host, 'seeking');
+  }
+
+  function onSeeked(): void {
+    const boundsChanged = syncLiveSeekBounds(host);
+    setPlayerLoadingState(host, 'idle');
+    if (boundsChanged) {
+      host.updateTimeline();
+      host.updateStatusAndButtons();
+    }
+  }
+
   function onPlay(): void {
     host._state = { ...host._state, status: 'playing' };
+    host._qos = host._driver?.getQos?.() || host._qos;
+    host.updateStatusAndButtons();
+    host.updateQos();
+  }
+
+  function onPlaying(): void {
+    host._state = { ...host._state, status: 'playing', loadingState: 'idle' };
     host._qos = host._driver?.getQos?.() || host._qos;
     host.updateStatusAndButtons();
     host.updateQos();
@@ -94,7 +128,7 @@ export function bindVideoEvents({
   }
 
   function onEnded(): void {
-    host._state = { ...host._state, status: 'ended' };
+    host._state = { ...host._state, status: 'ended', loadingState: 'idle' };
     host.updateStatusAndButtons();
 
     if (host._state.isLive) {
@@ -111,24 +145,32 @@ export function bindVideoEvents({
   }
 
   function onWaitingOrStalled(): void {
-    if (host._state.status !== 'ad-break' && host._state.status !== 'ended') {
-      host._state = { ...host._state, status: 'buffering' };
-      host.updateStatusAndButtons();
-    }
+    if (host._state.status === 'ad-break' || host._state.status === 'ended') return;
+    const currentLoading = host._state.loadingState ?? 'idle';
+    const loadingState = currentLoading === 'loading' || currentLoading === 'seeking' ? currentLoading : 'buffering';
+    host._state = { ...host._state, status: 'buffering', loadingState };
+    host.updateStatusAndButtons();
   }
 
   function onError(): void {
     host._errorMessage =
       video.error?.message ||
       `Media decode error (code ${video.error?.code ?? 'unknown'})`;
+    host._state = { ...host._state, loadingState: 'idle' };
     host.updateBanners();
+    host.updateStatusAndButtons();
   }
 
   video.addEventListener('timeupdate', onTimeUpdate);
   video.addEventListener('loadedmetadata', onLoadedMetadata);
   video.addEventListener('durationchange', onDurationChange);
+  video.addEventListener('canplay', onCanPlay);
+
+  video.addEventListener('seeking', onSeeking);
+  video.addEventListener('seeked', onSeeked);
   video.addEventListener('play', onPlay);
-  video.addEventListener('playing', onPlay);
+  video.addEventListener('playing', onPlaying);
+
   video.addEventListener('pause', onPause);
 
   video.addEventListener('waiting', onWaitingOrStalled);
@@ -140,8 +182,13 @@ export function bindVideoEvents({
     video.removeEventListener('timeupdate', onTimeUpdate);
     video.removeEventListener('loadedmetadata', onLoadedMetadata);
     video.removeEventListener('durationchange', onDurationChange);
+    video.removeEventListener('canplay', onCanPlay);
+
+    video.removeEventListener('seeking', onSeeking);
+    video.removeEventListener('seeked', onSeeked);
     video.removeEventListener('play', onPlay);
-    video.removeEventListener('playing', onPlay);
+    video.removeEventListener('playing', onPlaying);
+
     video.removeEventListener('pause', onPause);
 
     video.removeEventListener('waiting', onWaitingOrStalled);

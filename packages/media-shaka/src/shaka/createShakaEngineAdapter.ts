@@ -122,6 +122,13 @@ export async function createShakaEngineAdapter({
     engine: 'shaka' as const,
     player,
     config: shakaConfig,
+    isLive: () => (typeof player.isLive === 'function' ? Boolean(player.isLive()) : false),
+    getSeekRange: (): { start: number; end: number } | null => {
+      if (typeof player.seekRange !== 'function') return null;
+      const range = player.seekRange();
+      if (!range || !Number.isFinite(range.start) || !Number.isFinite(range.end) || range.end <= range.start) return null;
+      return { start: Math.max(0, range.start), end: range.end };
+    },
     getAudioLanguages: readAudioLanguages,
     selectAudioLanguage(lang: string) {
       if (typeof player.getAudioTracks === 'function' && typeof player.selectAudioTrack === 'function') {

@@ -5,6 +5,7 @@ import { PLAYER_ICON_MASKS } from './playerIcons.ts';
 export const PLAYER_STYLES = `${SBC_INTERACTIVE_CSS}
 @keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes toastPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.92)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes playerSpin{to{transform:rotate(360deg)}}
 :host{display:block;width:100%}
 .stage{position:relative;width:100%;background:#040508;border:1px solid var(--sbc-hud-border, rgba(255,255,255,.08));border-radius:var(--sbc-radius-lg,14px);overflow:hidden;color:var(--sbc-text,#f5f7fa);font-family:var(--sbc-font-sans,system-ui,sans-serif);box-shadow:0 28px 64px rgba(0,0,0,.78);user-select:none;outline:none}
 .stage:fullscreen,.stage:-webkit-full-screen,.stage[data-fullscreen="true"]{width:100vw;height:100vh;max-height:none;border:0;border-radius:0;display:flex;flex-direction:column}
@@ -13,6 +14,10 @@ export const PLAYER_STYLES = `${SBC_INTERACTIVE_CSS}
 video{width:100%;height:100%;object-fit:contain;display:block;background:#000;cursor:pointer}
 video::cue{opacity:0}
 video::-webkit-media-text-track-display{display:none!important}
+.loading-overlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:.65rem;background:radial-gradient(circle at center,rgba(4,5,8,.46),rgba(4,5,8,.16) 62%,transparent 100%);pointer-events:none;z-index:4}
+.loading-spinner{width:42px;height:42px;border-radius:50%;border:3px solid var(--sbc-tint-hover, rgba(255,255,255,.22));border-top-color:var(--sbc-primary,#e50914);box-shadow:0 8px 24px rgba(0,0,0,.55);animation:playerSpin .8s linear infinite}
+.loading-label{padding:.26rem .7rem;border-radius:999px;background:rgba(8,9,13,.8);backdrop-filter:blur(10px);border:1px solid var(--sbc-hud-border, rgba(255,255,255,.16));color:#f5f7fa;font:700 .78rem/1.3 var(--sbc-font-sans,system-ui,sans-serif);letter-spacing:.02em;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+@media (prefers-reduced-motion:reduce){.loading-spinner{animation:none}}
 .stage[data-hud-hidden="true"] video{cursor:none}
 .hud-top{position:absolute;inset-block-start:0;inset-inline:0;padding:16px 20px 44px;background:linear-gradient(180deg,rgba(4,5,8,.88) 0%,rgba(4,5,8,.42) 55%,transparent 100%);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;z-index:6;transition:opacity 220ms ease}
 .hud-title-group{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}

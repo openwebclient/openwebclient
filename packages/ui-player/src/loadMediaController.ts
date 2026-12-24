@@ -8,6 +8,7 @@ import { createVideoElementDriver } from '@openwebclient/media-shaka/driver/inde
 import type { ShakaModuleLike } from '@openwebclient/media-shaka/shaka/index';
 import type { DeviceContext } from '@openwebclient/platform/types';
 import type { VideoPlayerHostLike } from './constants.ts';
+import { syncLiveSeekBounds } from './playerSeek.ts';
 import { extractTextTrackLabels, type PlayerDriverLike } from './playerViewSync.ts';
 import { readStoredGatewayUrl } from './sourceLauncherHelpers.ts';
 import { bindNativeTextTrackListeners, loadPlayerSubtitles } from './subtitleLoader.ts';
@@ -76,7 +77,10 @@ export async function loadPlayerMedia(
     durationSec: host._state.isLive ? host._state.durationSec : 0,
     audioTracks: [],
     subtitleTracks: ['off'],
+    loadingState: 'loading',
+    ...(host._state.isLive ? { liveEdgeSec: null, seekableStartSec: null } : {}),
   };
+  host.updateView();
 
   host._skipSegments = [...skipSegments];
   if (typeof autoSkipIntros === 'boolean') host._autoSkipIntros = autoSkipIntros;
@@ -87,12 +91,14 @@ export async function loadPlayerMedia(
     resolved = resolveOptionalNetworkSource(streamUrl, { streamGatewayUrl: effectiveGateway, autoplay });
   } catch (err: unknown) {
     host._errorMessage = err instanceof Error ? err.message : String(err);
+    host._state = { ...host._state, loadingState: 'idle' };
     host.updateView();
     return null;
   }
 
   if (resolved?.requiresGateway) {
     host._errorMessage = resolved.gatewayGuidance || 'Stream requires an HTTP remux gateway.';
+    host._state = { ...host._state, loadingState: 'idle' };
     host.updateView();
     return null;
   }
@@ -175,10 +181,16 @@ export async function loadPlayerMedia(
       unbindNative();
     };
 
+    if (host._state.isLive) syncLiveSeekBounds(host);
+    const readyState = Number((host._els.video as { readyState?: number }).readyState ?? 0);
+    if (readyState >= 2) {
+      host._state = { ...host._state, loadingState: 'idle' };
+    }
     host.updateView();
     return resolved ? { ...result, resolved } : result;
   } catch (err: unknown) {
     host._errorMessage = err instanceof Error ? err.message : String(err);
+    host._state = { ...host._state, loadingState: 'idle' };
     host.updateView();
     return null;
   }

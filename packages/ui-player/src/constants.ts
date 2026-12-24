@@ -5,10 +5,17 @@ import type { QosMetrics, SubtitleCue, SubtitleStyleOptions } from '@openwebclie
 import type { BifThumbPreviewController } from './bifThumbPreview.ts';
 import type { PlayerElements } from './template.ts';
 
+/** Visible loading overlay phase for initial stream load, scrubbing/seeking, and buffering stalls. */
+export type LoadingState = 'idle' | 'loading' | 'seeking' | 'buffering';
+
 /** Structural playback driver contract consumed by `SbcVideoPlayer` UI sync helpers. */
 export interface PlayerDriverLike {
   getQos(): QosMetrics;
-  getActiveAdapter(): { getStats?(): unknown } | null;
+  getActiveAdapter(): {
+    getStats?(): unknown;
+    isLive?(): boolean;
+    getSeekRange?(): { start: number; end: number } | null;
+  } | null;
   setRate(rate: number): number;
   selectAudioTrack(lang: string): void;
   selectTextTrack(lang: string): void;
@@ -109,6 +116,8 @@ export interface PlayerViewState {
   subtitleStyle: SubtitleStyleOptions;
   isLive: boolean;
   liveEdgeSec?: number | null;
+  seekableStartSec?: number | null;
+  loadingState?: LoadingState;
   contentRating?: ContentRatingAdvisory | null;
   activeSkipSegment: SkipSegment | null;
   activeAdBreak: { remainingSec?: number; [key: string]: unknown } | null;
@@ -160,6 +169,8 @@ export const DEFAULT_PLAYER_STATE: PlayerViewState = Object.freeze({
   },
   isLive: false,
   liveEdgeSec: null,
+  seekableStartSec: null,
+  loadingState: 'idle',
   contentRating: null,
   activeSkipSegment: null,
   activeAdBreak: null,

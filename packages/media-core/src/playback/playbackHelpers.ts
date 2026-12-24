@@ -2,10 +2,11 @@ import type { EventBus } from '@openwebclient/core/types';
 import type { PlaybackState } from '../types.ts';
 
 export function computeSeekState(state: PlaybackState, targetSec: number): PlaybackState {
-  const clamped = Math.max(
-    0,
-    Math.min(state.durationSec || targetSec, targetSec),
-  );
+  // Live HLS/DASH presenters report presentation-epoch positions (e.g. 42150s) against a
+  // duration that is 0/Infinity or nominal channel length; clamping those would teleport
+  // live scrubs back to the start of the timeline.
+  const upperBound = state.isLive ? targetSec : state.durationSec || targetSec;
+  const clamped = Math.max(0, Math.min(upperBound, targetSec));
   const segments = state.item?.skipSegments || [];
   const activeSkipSegment =
     segments.find((seg) => clamped >= seg.startSec && clamped < seg.endSec) ??
@@ -13,6 +14,7 @@ export function computeSeekState(state: PlaybackState, targetSec: number): Playb
 
   let upNextCountdownSec = 0;
   if (
+    !state.isLive &&
     state.upNextItem &&
     state.durationSec > 0 &&
     state.durationSec - clamped <= 15

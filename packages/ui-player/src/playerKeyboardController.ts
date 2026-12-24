@@ -1,6 +1,7 @@
 import { emitComponentEvent, isEditableEventTarget, resolveEventOrigin } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from './constants.ts';
 import { createPlayerHudController } from './playerHudController.ts';
+import { resolveSeekBounds, seekPlayerTo } from './playerSeek.ts';
 import type { PlayerElements } from './template.ts';
 
 function isVisibleControl(el: HTMLElement): boolean {
@@ -45,17 +46,11 @@ export function bindPlayerKeyboardAndHud(host: VideoPlayerHostLike, els: PlayerE
 
   const seekBy = (deltaSec: number): void => {
     if (host._state.status === 'ad-break') return;
-    const base = els.video.currentTime || host._state.positionSec || 0;
-    const maxDur = Number.isFinite(els.video.duration) && els.video.duration > 0 ? els.video.duration : host._state.durationSec || Infinity;
-    const next = Math.max(0, Math.min(maxDur, base + deltaSec));
-
-    els.video.currentTime = next;
-    host._state = { ...host._state, positionSec: next };
-    host.updateTimeline();
-    host.updateCaption();
-
+    const base = Number.isFinite(els.video.currentTime) && els.video.currentTime > 0
+      ? els.video.currentTime
+      : host._state.positionSec || 0;
+    seekPlayerTo(host, base + deltaSec, { command: 'seek', markSeeking: true });
     hud.showToast(deltaSec > 0 ? `+${Math.round(deltaSec)}s` : `${Math.round(deltaSec)}s`);
-    emitComponentEvent(host, 'sbc-player-action', { command: 'seek', positionSec: next });
   };
 
   const adjustVolume = (delta: number): void => {
@@ -118,9 +113,13 @@ export function bindPlayerKeyboardAndHud(host: VideoPlayerHostLike, els: PlayerE
       return true;
     }
 
-    if (/^[0-9]$/.test(key) && host._state.durationSec > 0) {
-      seekBy(host._state.durationSec * (Number(key) / 10) - (els.video.currentTime || host._state.positionSec));
-      return true;
+    if (/^[0-9]$/.test(key)) {
+      const bounds = resolveSeekBounds(host);
+      if (bounds && bounds.end > bounds.start) {
+        const target = bounds.start + (bounds.end - bounds.start) * (Number(key) / 10);
+        seekPlayerTo(host, target, { command: 'seek', markSeeking: true });
+        return true;
+      }
     }
 
     return false;

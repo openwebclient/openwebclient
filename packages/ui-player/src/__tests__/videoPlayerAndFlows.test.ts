@@ -64,6 +64,51 @@ function buildMinimalBif(frameCount = 2): Uint8Array {
 
 describe('SbcVideoPlayer controls, video events, and media loading', () => {
   describe('loadMediaController integration', () => {
+    it('should show the aria-live loading overlay during initial load and clear it on canplay/playing', async () => {
+      const { el } = mountComponent(SbcVideoPlayer);
+      assert.ok(el._els);
+      const overlay = asMockElement(el._els.loadingOverlay);
+      const label = asMockElement(el._els.loadingLabel);
+      const video = asMockElement(el._els.video);
+      assert.equal(overlay.style.display, 'none');
+      assert.equal(overlay.getAttribute('aria-live'), 'polite');
+
+      Reflect.set(el, '_driver', {
+        async loadStream() {
+          return { engine: 'shaka', adapter: null };
+        },
+        getQos: () => ({ bitrateKbps: 4800 }),
+        getActiveAdapter: () => null,
+        setRate() {},
+        selectAudioTrack() {},
+        selectTextTrack() {},
+        requestPictureInPicture: async () => {},
+        destroy() {},
+      });
+
+      const loading = el.loadMedia({ streamUrl: 'https://cdn.example.com/live.m3u8', format: 'hls' });
+      assert.equal(el._state.loadingState, 'loading');
+      assert.equal(overlay.style.display, 'flex');
+      assert.equal(overlay.getAttribute('aria-hidden'), 'false');
+      assert.equal(overlay.getAttribute('data-state'), 'loading');
+      assert.equal(label.textContent, 'Loading stream…');
+
+      await loading;
+      assert.equal(el._state.loadingState, 'loading', 'overlay stays visible until the browser reports playable media');
+
+      video.dispatchEvent({ type: 'canplay' });
+      assert.equal(el._state.loadingState, 'idle');
+      assert.equal(overlay.style.display, 'none');
+      assert.equal(overlay.getAttribute('aria-hidden'), 'true');
+
+      el._state = { ...el._state, loadingState: 'loading' };
+      el.updateStatusAndButtons();
+      assert.equal(overlay.style.display, 'flex');
+      video.dispatchEvent({ type: 'playing' });
+      assert.equal(el._state.loadingState, 'idle');
+      assert.equal(overlay.style.display, 'none');
+    });
+
     it('should load a stream with WebVTT subtitles and BIF trickplay frames and sync Shaka audio languages', async () => {
       const { el } = mountComponent(SbcVideoPlayer);
       Reflect.set(el, '_driver', {
@@ -169,6 +214,99 @@ describe('SbcVideoPlayer controls, video events, and media loading', () => {
   });
 
   describe('bindControlEvents user interactions', () => {
+    it('should map live DVR scrubber bounds to the Shaka seekRange, preview scrubs, clamp out-of-range seeks, and commit on change/seeked', () => {
+      const { el, dispatched } = mountComponent(SbcVideoPlayer);
+      assert.ok(el._els);
+      const els = el._els;
+      const video = asMockElement(els.video);
+      const scrubber = asMockElement(els.scrubber);
+      const scrubPreview = asMockElement(els.scrubPreview);
+      const overlay = asMockElement(els.loadingOverlay);
+      const label = asMockElement(els.loadingLabel);
+      Reflect.set(video, 'src', 'https://live.example.com/master.m3u8');
+      Reflect.set(video, 'currentTime', 42140);
+      Reflect.set(el, '_driver', {
+        getQos: () => ({}),
+        getActiveAdapter: () => ({ isLive: () => true, getSeekRange: () => ({ start: 42000, end: 42150 }) }),
+        setRate() {},
+        selectAudioTrack() {},
+        selectTextTrack: () => true,
+        requestPictureInPicture: async () => false,
+        destroy() {},
+      });
+      el._state = { ...el._state, isLive: true, status: 'playing' };
+      Reflect.set(el, '_bif', {
+        getFrameAt: () => ({ index: 1, timestampSec: 42150, length: 4, bytes: new Uint8Array([0xff, 0xd8]) }),
+      });
+      video.dispatchEvent({ type: 'timeupdate' });
+
+      assert.equal(el._state.seekableStartSec, 42000);
+      assert.equal(el._state.liveEdgeSec, 42150);
+      assert.equal(Reflect.get(scrubber, 'min'), '42000');
+      assert.equal(Reflect.get(scrubber, 'max'), '42150');
+      assert.equal(Reflect.get(scrubber, 'step'), 'any', 'live scrubber must not quantize away fractional seek bounds');
+      assert.equal(scrubber.value, '42140');
+      assert.equal(scrubber.disabled, false);
+
+      scrubber.value = '42500';
+      scrubber.dispatchEvent({ type: 'input' });
+      assert.equal(scrubber.value, '42150', 'live scrub preview clamps past the live edge');
+      assert.equal(video.currentTime, 42140, 'scrub input previews without hammering MSE seeking');
+      assert.equal(el._state.positionSec, 42150);
+      assert.equal(el._state.loadingState, 'seeking');
+      assert.equal(overlay.style.display, 'flex');
+      assert.equal(label.textContent, 'Seeking…');
+      assert.equal(scrubPreview.style.display, 'block');
+
+      video.dispatchEvent({ type: 'canplay' });
+      assert.equal(el._state.loadingState, 'seeking', 'background canplay must not hide Seeking while scrubbing');
+
+      scrubber.dispatchEvent({ type: 'change' });
+      assert.equal(video.currentTime, 42150);
+      assert.equal(scrubPreview.style.display, 'none');
+      const seekActions = dispatched.filter((e) => e.type === 'sbc-player-action' && e.detail.command === 'seek');
+      assert.equal(seekActions.at(-1)?.detail.positionSec, 42150);
+
+      scrubber.value = '1000';
+      scrubber.dispatchEvent({ type: 'change' });
+      assert.equal(video.currentTime, 42000, 'live scrub clamps before the DVR window start');
+
+      video.dispatchEvent({ type: 'seeked' });
+      assert.equal(el._state.loadingState, 'idle');
+      assert.equal(overlay.style.display, 'none');
+    });
+
+    it('should keep pure-live no-DVR scrubs at the playhead and clear seeking feedback without a seeked event', () => {
+      const { el } = mountComponent(SbcVideoPlayer);
+      assert.ok(el._els);
+      const video = asMockElement(el._els.video);
+      const scrubber = asMockElement(el._els.scrubber);
+      const overlay = asMockElement(el._els.loadingOverlay);
+      Reflect.set(video, 'src', 'https://live.example.com/no-dvr.m3u8');
+      video.currentTime = 12.5;
+      Reflect.set(el, '_driver', {
+        getQos: () => ({}),
+        getActiveAdapter: () => null,
+        setRate() {},
+        selectAudioTrack() {},
+        selectTextTrack() {},
+        requestPictureInPicture: async () => false,
+        destroy() {},
+      });
+      el._state = { ...el._state, isLive: true, status: 'playing', positionSec: 12.5 };
+
+      scrubber.value = '80';
+      scrubber.dispatchEvent({ type: 'input' });
+      assert.equal(video.currentTime, 12.5, 'live scrub must not jump past an unknown seekable window');
+      assert.equal(overlay.style.display, 'flex');
+
+      scrubber.dispatchEvent({ type: 'change' });
+      assert.equal(video.currentTime, 12.5);
+      assert.equal(el._state.positionSec, 12.5);
+      assert.equal(el._state.loadingState, 'idle', 'no-op clamp must not strand the Seeking overlay');
+      assert.equal(overlay.style.display, 'none');
+    });
+
     it('should handle transport buttons, scrubber trickplay preview, volume, tracks, PiP, fullscreen, and keyboard shortcuts', () => {
       const { el, dispatched } = mountComponent(SbcVideoPlayer);
       const els = el._els;
@@ -221,10 +359,14 @@ describe('SbcVideoPlayer controls, video events, and media loading', () => {
 
       scrubber.value = '40';
       scrubber.dispatchEvent({ type: 'input' });
-      assert.equal(video.currentTime, 40);
+      assert.equal(video.currentTime, 195, 'scrubbing input previews without hammering the live MSE seek pipeline');
+      assert.equal(el._state.positionSec, 40);
+      assert.equal(el._state.loadingState, 'seeking');
       assert.equal(scrubPreview.style.display, 'block');
       scrubber.dispatchEvent({ type: 'change' });
+      assert.equal(video.currentTime, 40);
       assert.equal(scrubPreview.style.display, 'none');
+      assert.ok(dispatched.some((e) => e.type === 'sbc-player-action' && e.detail.command === 'seek' && e.detail.positionSec === 40));
 
       el._state = { ...el._state, status: 'ad-break' };
       scrubber.value = '100';
@@ -262,6 +404,41 @@ describe('SbcVideoPlayer controls, video events, and media loading', () => {
   });
 
   describe('bindVideoEvents DOM media lifecycle', () => {
+    it('should show Buffering/Seeking feedback on waiting/stalled/seeking/seeked and keep the LIVE pill visible', () => {
+      const { el } = mountComponent(SbcVideoPlayer);
+      assert.ok(el._els);
+      const video = asMockElement(el._els.video);
+      const overlay = asMockElement(el._els.loadingOverlay);
+      const label = asMockElement(el._els.loadingLabel);
+      const pill = asMockElement(el._els.pill);
+      el._state = { ...el._state, isLive: true, status: 'playing' };
+
+      video.dispatchEvent({ type: 'waiting' });
+      assert.equal(el._state.loadingState, 'buffering');
+      assert.equal(overlay.style.display, 'flex');
+      assert.equal(label.textContent, 'Buffering…');
+      assert.equal(pill.textContent, 'LIVE');
+      assert.equal(el._state.status, 'buffering');
+
+      video.dispatchEvent({ type: 'playing' });
+      assert.equal(el._state.loadingState, 'idle');
+      assert.equal(overlay.style.display, 'none');
+      assert.equal(el._state.status, 'playing');
+
+      video.dispatchEvent({ type: 'seeking' });
+      assert.equal(el._state.loadingState, 'seeking');
+      assert.equal(label.textContent, 'Seeking…');
+      video.dispatchEvent({ type: 'seeked' });
+      assert.equal(el._state.loadingState, 'idle');
+      assert.equal(overlay.style.display, 'none');
+
+      video.dispatchEvent({ type: 'stalled' });
+      assert.equal(el._state.loadingState, 'buffering');
+      video.dispatchEvent({ type: 'error' });
+      assert.equal(el._state.loadingState, 'idle');
+      assert.equal(overlay.style.display, 'none');
+    });
+
     it('should update state and emit player events on loadedmetadata, timeupdate, play, pause, ended, live-ended, and error', () => {
       const { el, dispatched } = mountComponent(SbcVideoPlayer);
       assert.ok(el._els);
