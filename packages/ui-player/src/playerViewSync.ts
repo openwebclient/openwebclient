@@ -68,17 +68,23 @@ export function syncTimeline(els: PlayerElements, state: PlayerViewState): void 
   const liveBounds = state.isLive ? resolveStateSeekBounds(state) : null;
   const minVal = liveBounds ? liveBounds.start : 0;
   const maxVal = liveBounds ? liveBounds.end : dur > 0 ? dur : 100;
-
-  const span = Math.max(0, maxVal - minVal);
-  const clamped = Math.min(maxVal, Math.max(minVal, pos));
-  const pct = span > 0 ? Math.min(100, Math.max(0, ((clamped - minVal) / span) * 100)) : 0;
   const mediaLoaded = hasActiveMedia(els, state);
 
   els.timeCurrent.textContent = formatTimecode(pos);
   els.timeDuration.textContent = dur > 0 ? formatTimecode(dur) : '--:--';
   els.scrubber.min = String(minVal);
   els.scrubber.max = String(maxVal);
-  els.scrubber.value = String(clamped);
+  els.scrubber.step = 'any';
+  els.scrubber.value = String(Math.min(maxVal, Math.max(minVal, pos)));
+
+  // Derive the fill from the input's sanitized value so the gradient always tracks the thumb,
+  // even on short live DVR windows where coarse range steps would misalign the dot.
+  const thumbVal = Number(els.scrubber.value);
+  const clamped = Number.isFinite(thumbVal)
+    ? Math.min(maxVal, Math.max(minVal, thumbVal))
+    : Math.min(maxVal, Math.max(minVal, pos));
+  const span = Math.max(0, maxVal - minVal);
+  const pct = span > 0 ? Math.min(100, Math.max(0, ((clamped - minVal) / span) * 100)) : 0;
 
   els.scrubber.disabled = !mediaLoaded;
   els.scrubber.setAttribute?.('aria-disabled', mediaLoaded ? 'false' : 'true');

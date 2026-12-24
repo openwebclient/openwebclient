@@ -86,7 +86,7 @@ export function renderPlayerMarkup(): string {
     </form>
     <div class="hud-bottom">
       <div class="scrubber-row">
-        <input id="scrubber" type="range" min="0" max="100" step="0.5" value="0" aria-label="Seek timeline"/>
+        <input id="scrubber" type="range" min="0" max="100" step="any" value="0" aria-label="Seek timeline"/>
       </div>
       <div class="controls">
         <div class="controls-left">

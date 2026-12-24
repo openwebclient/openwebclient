@@ -244,6 +244,7 @@ describe('SbcVideoPlayer controls, video events, and media loading', () => {
       assert.equal(el._state.liveEdgeSec, 42150);
       assert.equal(Reflect.get(scrubber, 'min'), '42000');
       assert.equal(Reflect.get(scrubber, 'max'), '42150');
+      assert.equal(Reflect.get(scrubber, 'step'), 'any', 'live scrubber must not quantize away fractional seek bounds');
       assert.equal(scrubber.value, '42140');
       assert.equal(scrubber.disabled, false);
 
