@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/all",
-  "version": "0.1.20",
+  "version": "0.1.21",
   "description": "Single convenience umbrella re-exporting all @openwebclient/* core, platform, backend, media & UI packages plus COMPONENT_REGISTRY.",
   "type": "module",
   "sideEffects": false,
@@ -73,13 +73,13 @@
     "@openwebclient/core": "^0.1.9",
     "@openwebclient/media-ads": "^0.1.8",
     "@openwebclient/media-books": "^0.1.8",
-    "@openwebclient/media-core": "^0.1.8",
-    "@openwebclient/media-shaka": "^0.1.10",
+    "@openwebclient/media-core": "^0.1.9",
+    "@openwebclient/media-shaka": "^0.1.11",
     "@openwebclient/platform": "^0.1.9",
     "@openwebclient/ui-catalog": "^0.1.16",
     "@openwebclient/ui-ecosystem": "^0.1.15",
     "@openwebclient/ui-kit": "^0.1.17",
-    "@openwebclient/ui-player": "^0.1.13"
+    "@openwebclient/ui-player": "^0.1.14"
   },
   "publishConfig": {
     "access": "public"

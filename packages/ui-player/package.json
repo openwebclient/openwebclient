@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-player",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "description": "Composable <sbc-video-player> shell, content-rating bug, live badge, skip button, QoS HUD & BIF preview.",
   "type": "module",
   "sideEffects": false,
@@ -34,8 +34,8 @@
   "dependencies": {
     "@openwebclient/backend-contract": "^0.1.11",
     "@openwebclient/core": "^0.1.9",
-    "@openwebclient/media-core": "^0.1.8",
-    "@openwebclient/media-shaka": "^0.1.10",
+    "@openwebclient/media-core": "^0.1.9",
+    "@openwebclient/media-shaka": "^0.1.11",
     "@openwebclient/platform": "^0.1.8",
     "@openwebclient/ui-kit": "^0.1.17"
   },
