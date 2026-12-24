@@ -118,6 +118,7 @@ export function normalizeMediaItem(raw: RawMediaItemInput = {}): MediaItem {
     ...(raw.number !== undefined ? { number: raw.number } : {}),
     ...(raw.streamUrl ? { streamUrl: raw.streamUrl } : {}),
     ...(raw.streamFormat ? { streamFormat: raw.streamFormat } : {}),
+    ...(typeof raw.hasEmbeddedSubtitles === 'boolean' ? { hasEmbeddedSubtitles: raw.hasEmbeddedSubtitles } : {}),
     ...(raw.posterUrl ? { posterUrl: raw.posterUrl } : {}),
     ...(raw.backdropUrl ? { backdropUrl: raw.backdropUrl } : {}),
     ...(raw.previewUrl ? { previewUrl: raw.previewUrl } : {}),

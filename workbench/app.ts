@@ -1,6 +1,6 @@
 import {
   applyDeviceTargetPresentation, applyDisplayTheme, applyTheme, bindGlossaryTooltips, bindInputModalityDom,
-  createClientRouter, createDeviceContext, createEventBus, createInputManager, createOpsSignalsClient,
+  buildSampleWebVtt, createClientRouter, createDeviceContext, createEventBus, createInputManager, createOpsSignalsClient,
   createPlaybackEngine, createReactiveStore, createSpatialDomNavigator, DEFAULT_DISPLAY_THEME_STORAGE_KEY,
   getComponentMemoryStats, getDefaultViewportReclaimer, OPEN_COMICS_AND_MANGA_LIBRARY,
   registerAllComponents, registerGlossaryDictionary, resolveInitialTheme,
@@ -37,7 +37,7 @@ let activeItems: ReadonlyArray<WorkbenchSampleItem> = SAMPLE_ITEMS;
 let activeBackend: WorkbenchBackendSnapshot | null = null;
 let activePlayingItem: WorkbenchSampleItem | null = null;
 let activeCategory = 'all';
-let activeScale = 108;
+let activeScale = 0;
 let activeComicId = OPEN_COMICS_AND_MANGA_LIBRARY[0]?.id ?? '';
 let playerEl: SbcVideoPlayer | null = null;
 let streamLoaded = false;
@@ -133,7 +133,14 @@ function renderState(): void {
   const firstProfile = activeBackend?.profiles[0];
 
   if (navEl) {
-    navEl.activePath = route.startsWith('/items/') || route.startsWith('/watch/') ? '/player' : route.startsWith('/details/') || route.startsWith('/library/') ? '/browse' : route;
+    navEl.activePath =
+      (route.startsWith('/items/') || route.startsWith('/watch/') || route === '/player') && activePlayingItem?.isLive
+        ? '/live-tv'
+        : route.startsWith('/items/') || route.startsWith('/watch/')
+          ? '/player'
+          : route.startsWith('/details/') || route.startsWith('/library/')
+            ? '/browse'
+            : route;
     navEl.utilityState = { enabled: true, themeMode: activeThemeMode, inspectorOpen: Boolean(layoutInspectorEl?.open), devToolsOpen: devTools.isOpen() };
     navEl.profile = { label: firstProfile?.name || 'Household Profile', initials: (firstProfile?.name || 'OC').slice(0, 2), path: '/profiles' };
   }
@@ -202,7 +209,19 @@ async function playItem(item: WorkbenchSampleItem): Promise<void> {
   const upNext = activeItems[(idx + 1) % activeItems.length] ?? null;
 
   activePlayingItem = fullItem;
-  player.load(fullItem, { upNextItem: upNext });
+  const playbackInfo = {
+    itemId: fullItem.id,
+    streamUrl: fullItem.streamUrl,
+    format: fullItem.streamFormat,
+    playMethod: 'DirectStream' as const,
+    audioTracks: fullItem.hasEmbeddedSubtitles ? ['en-US'] : ['Default'],
+    subtitleTracks: fullItem.isLive ? ['off'] : fullItem.hasEmbeddedSubtitles ? ['off', 'en'] : ['off', 'en-US'],
+    skipSegments: fullItem.skipSegments ?? [],
+    trickplayCues: [],
+    adBreaks: [],
+  };
+
+  player.load(fullItem, { upNextItem: upNext, playbackInfo });
   router.navigate(`/items/${fullItem.id}`);
   renderState();
 
@@ -211,7 +230,10 @@ async function playItem(item: WorkbenchSampleItem): Promise<void> {
   streamLoaded = true;
   await mounted.loadMedia({
     streamUrl: fullItem.streamUrl, format: fullItem.streamFormat, deviceContext, eventBus, autoplay: true,
-    subtitlesText: fullItem.isLive ? null : `WEBVTT\n\n00:00:00.500 --> 00:00:08.000\nNow Playing: ${fullItem.title} (${fullItem.streamFormat.toUpperCase()})`,
+    subtitlesText:
+      fullItem.isLive || fullItem.hasEmbeddedSubtitles
+        ? null
+        : buildSampleWebVtt(fullItem.title, fullItem.streamFormat.toUpperCase(), fullItem.durationSec, fullItem.synopsis),
   });
   renderState();
 }

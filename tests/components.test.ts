@@ -258,10 +258,6 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
 
           const player = document.getElementById('player');
           const selSub = player?.shadowRoot?.querySelector('#sel-sub');
-          if (selSub) {
-            selSub.value = 'en-US';
-            selSub.dispatchEvent(new Event('change', { bubbles: true }));
-          }
           await new Promise((r) => setTimeout(r, 120));
           const caption = player?.shadowRoot?.querySelector('#caption');
           return {
@@ -276,8 +272,9 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
             sliderModes,
             drawerHeight,
             appliedTheme,
+            liveSubDisabled: Boolean(selSub?.disabled),
+            liveSubValue: selSub?.value || '',
             captionDisplay: caption ? getComputedStyle(caption).display : 'none',
-            captionText: caption?.textContent?.trim() || '',
           };
         })()`)) as {
           initialTheme: string | null;
@@ -291,8 +288,9 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           sliderModes: string[];
           drawerHeight: number;
           appliedTheme: string;
+          liveSubDisabled: boolean;
+          liveSubValue: string;
           captionDisplay: string;
-          captionText: string;
         };
 
         ws.close();
@@ -317,8 +315,8 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         assert.deepEqual(ux.sliderModes, ['mobile-compact', 'desktop-standard', 'desktop-wide'], 'Sequential scale drags must live-update layout mode readouts');
         assert.ok(ux.drawerHeight >= 400, `DevTools drawer must not be clipped by nav backdrop-filter (got ${ux.drawerHeight}px)`);
         assert.equal(ux.appliedTheme, 'golden-wind', 'Clicking Golden Wind in DevTools must apply golden-wind theme');
-        assert.equal(ux.captionDisplay, 'block', 'Enabling CC on Live TV must display visible caption overlay');
-        assert.ok(ux.captionText.length > 0, 'Live TV caption overlay must contain non-empty text');
+        assert.equal(ux.liveSubValue, 'off', 'Trackless Live TV stream must keep #sel-sub on off');
+        assert.equal(ux.captionDisplay, 'none', 'Trackless Live TV stream must not render phantom caption overlay');
 
         // Mobile 390x844 zero-overlap assertion: .devtools-dock must sit cleanly above bottom-bar nav
         // with zero collision against Home hero Preview pill, Player <h1> heading, player viewport, or bottom nav
