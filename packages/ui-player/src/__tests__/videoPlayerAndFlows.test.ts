@@ -344,21 +344,30 @@ describe('SbcVideoPlayer controls, video events, and media loading', () => {
       assert.equal(el._els.caption.textContent, 'Live relative caption cue');
       assert.equal(el._els.caption.style.display, 'block');
 
-      // 2) Live broadcast with no embedded tracks & no sidecar cues shows honest CC status
+      // 2) Live broadcast with no embedded tracks & no sidecar cues stays CC: off with disabled selector
       await el.loadMedia({
         streamUrl: 'https://live.example.com/no-cc.m3u8',
         format: 'hls',
         eventBus,
       });
-      assert.ok(el._els.caption.textContent?.includes('no embedded caption track'));
-      assert.equal(el._els.caption.style.display, 'block');
+      assert.equal(el._state.subtitleTrack, 'off');
+      assert.deepEqual(el._state.subtitleTracks, ['off']);
+      assert.equal(el._els.selSub.disabled, true);
+      assert.equal(el._els.caption.style.display, 'none');
 
-      // 3) Late-arriving live CEA-608 tracks on trackschanged update CC menu & auto-select active track
+      // Explicit request on a trackless live broadcast surfaces brief status banner (not #caption)
+      el.playerState = { subtitleTrack: 'en-US' };
+      assert.ok(el._els.subtitleStatus?.textContent?.includes('no embedded caption track'));
+      assert.equal(el._els.caption.style.display, 'none');
+
+      // 3) Late-arriving live CEA-608 tracks on trackschanged unlock CC menu & allow selecting a real track
       shakaTextTracks = [{ language: 'und', originalTextId: 'CC1' }, { language: 'en' }];
       eventBus.emit('player:tracks-changed', {});
       assert.ok(el._state.subtitleTracks.includes('CC1'));
       assert.ok(el._state.subtitleTracks.includes('en'));
-      assert.ok(selected.includes('en-US'));
+      assert.equal(el._els.selSub.disabled, false);
+      el.playerState = { subtitleTrack: 'en' };
+      assert.ok(selected.includes('en'));
       assert.equal(el._els.caption.style.display, 'none');
 
       // 4) Switching CC back to off clears overlay and notifies driver

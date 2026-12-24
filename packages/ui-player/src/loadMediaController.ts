@@ -133,20 +133,19 @@ export async function loadPlayerMedia(
         ? shakaLangs.map((l) => String(l || '').trim()).filter(Boolean)
         : [];
       const nextAudio = discoveredAudio.length > 0 ? Array.from(new Set(discoveredAudio)) : ['Default'];
+
+      const hasEnglishStreamTrack = textLabels.some((l) => l.toLowerCase().startsWith('en'));
       const mergedSubs = Array.from(
         new Set([
           'off',
           ...textLabels,
-          ...(host._cues.length > 0 ? ['en-US'] : []),
+          ...(host._cues.length > 0 && (!hasEnglishStreamTrack || Boolean(opts.subtitlesUrl)) ? ['en-US'] : []),
           ...(host._assBridge ? ['ass'] : []),
         ]),
       );
 
       const nextAudioTrack = nextAudio.includes(host._state.audioTrack) ? host._state.audioTrack : (nextAudio[0] ?? 'Default');
-      const keepRequestedLiveSub = host._state.isLive && host._state.subtitleTrack && host._state.subtitleTrack !== 'off';
-      const nextSubTrack = mergedSubs.includes(host._state.subtitleTrack)
-        ? host._state.subtitleTrack
-        : (keepRequestedLiveSub ? host._state.subtitleTrack : 'off');
+      const nextSubTrack = mergedSubs.includes(host._state.subtitleTrack) ? host._state.subtitleTrack : 'off';
 
       host._state = {
         ...host._state,

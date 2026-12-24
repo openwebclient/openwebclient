@@ -3,7 +3,7 @@ import type { PlayerDriverLike, PlayerViewState } from './constants.ts';
 import { formatTimecode, type PlayerElements } from './template.ts';
 
 export type { PlayerDriverLike } from './constants.ts';
-export { syncCaption, type CaptionSyncContext } from './playerCaptionSync.ts';
+export { scheduleSubtitleUnavailableReset, syncCaption, type CaptionSyncContext } from './playerCaptionSync.ts';
 
 export function extractTextTrackLabels(
   adapterTracks?: ReadonlyArray<{ language?: string; label?: string | null; originalTextId?: string | null }> | null,
@@ -139,11 +139,14 @@ export function syncTrackSelectors(els: PlayerElements, state: PlayerViewState):
   syncSelectOptions(els.selSub, subList, selectedSub, 'CC');
 
   const audioLocked = audioList.length <= 1;
-  const subLocked = subList.length <= 1 && subList[0] === 'off';
   els.selAudio.disabled = audioLocked;
   els.selAudio.setAttribute?.('aria-disabled', audioLocked ? 'true' : 'false');
+  els.selAudio.title = audioLocked ? 'Single audio track available' : 'Audio Track';
+
+  const subLocked = subList.length <= 1 && subList[0] === 'off';
   els.selSub.disabled = subLocked;
   els.selSub.setAttribute?.('aria-disabled', subLocked ? 'true' : 'false');
+  els.selSub.title = subLocked ? 'No subtitle tracks available for this stream' : 'Subtitles / Captions (C)';
 }
 
 export function syncBanners(els: PlayerElements, state: PlayerViewState, errorMessage: string): void {

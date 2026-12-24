@@ -11,6 +11,8 @@ export const PLAYER_STYLES = `${SBC_INTERACTIVE_CSS}
 .viewport{position:relative;width:100%;aspect-ratio:16/9;min-height:280px;max-height:min(78vh,740px);background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .stage:fullscreen .viewport,.stage:-webkit-full-screen .viewport,.stage[data-fullscreen="true"] .viewport{flex:1;height:100%;max-height:none;aspect-ratio:auto}
 video{width:100%;height:100%;object-fit:contain;display:block;background:#000;cursor:pointer}
+video::cue{opacity:0}
+video::-webkit-media-text-track-display{display:none!important}
 .stage[data-hud-hidden="true"] video{cursor:none}
 .hud-top{position:absolute;inset-block-start:0;inset-inline:0;padding:16px 20px 44px;background:linear-gradient(180deg,rgba(4,5,8,.88) 0%,rgba(4,5,8,.42) 55%,transparent 100%);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;z-index:6;transition:opacity 220ms ease}
 .hud-title-group{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}

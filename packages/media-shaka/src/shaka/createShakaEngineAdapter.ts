@@ -93,10 +93,21 @@ export async function createShakaEngineAdapter({
     }
   };
 
+  const readAudioLanguages = (): string[] => {
+    if (typeof player.getAudioTracks === 'function') {
+      const langs = player
+        .getAudioTracks()
+        .map((t) => String((t.language && t.language !== 'und' ? t.language : t.label) || '').trim())
+        .filter(Boolean);
+      if (langs.length > 0) return Array.from(new Set(langs));
+    }
+    return typeof player.getAudioLanguages === 'function' ? player.getAudioLanguages() : [];
+  };
+
   const onTracksChanged = (): void => {
     if (!eventBus) return;
     eventBus.emit('player:tracks-changed', {
-      audioLanguages: typeof player.getAudioLanguages === 'function' ? player.getAudioLanguages() : [],
+      audioLanguages: readAudioLanguages(),
       textTracks: typeof player.getTextTracks === 'function' ? player.getTextTracks() : [],
     });
   };
@@ -104,19 +115,35 @@ export async function createShakaEngineAdapter({
   player.addEventListener?.('error', onError);
   player.addEventListener?.('adaptation', onAdaptation);
   player.addEventListener?.('trackschanged', onTracksChanged);
+  player.addEventListener?.('textchanged', onTracksChanged);
   await player.load(streamUrl);
 
   return Object.freeze({
     engine: 'shaka' as const,
     player,
     config: shakaConfig,
-    getAudioLanguages: () =>
-      typeof player.getAudioLanguages === 'function' ? player.getAudioLanguages() : [],
-    selectAudioLanguage: (lang: string) => player.selectAudioLanguage?.(lang),
+    getAudioLanguages: readAudioLanguages,
+    selectAudioLanguage(lang: string) {
+      if (typeof player.getAudioTracks === 'function' && typeof player.selectAudioTrack === 'function') {
+        const tracks = player.getAudioTracks();
+        const norm = lang.toLowerCase();
+        const base = norm.split('-')[0] || norm;
+        const hit =
+          tracks.find((t) => String(t.language || '').toLowerCase() === norm || String(t.label || '').toLowerCase() === norm) ??
+          tracks.find((t) => String(t.language || '').toLowerCase().split('-')[0] === base) ??
+          tracks[0];
+        if (hit) {
+          player.selectAudioTrack(hit);
+          return;
+        }
+      }
+      player.selectAudioLanguage?.(lang);
+    },
     getTextTracks: () =>
       typeof player.getTextTracks === 'function' ? player.getTextTracks() : [],
     selectTextTrack(lang: string) {
       if (!lang || lang === 'off') {
+        player.selectTextTrack?.(null);
         player.setTextTrackVisibility?.(false);
         return;
       }
@@ -139,6 +166,7 @@ export async function createShakaEngineAdapter({
       player.removeEventListener?.('error', onError);
       player.removeEventListener?.('adaptation', onAdaptation);
       player.removeEventListener?.('trackschanged', onTracksChanged);
+      player.removeEventListener?.('textchanged', onTracksChanged);
       if (typeof player.destroy === 'function') await player.destroy();
     },
   });
