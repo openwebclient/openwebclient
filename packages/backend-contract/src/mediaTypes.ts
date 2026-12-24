@@ -49,7 +49,6 @@ export interface MediaItem {
   number?: string;
   streamUrl?: string;
   streamFormat?: string;
-  hasEmbeddedSubtitles?: boolean;
   posterUrl?: string;
   backdropUrl?: string;
   previewUrl?: string;
@@ -97,7 +96,6 @@ export interface RawMediaItemInput {
   number?: string;
   streamUrl?: string;
   streamFormat?: string;
-  hasEmbeddedSubtitles?: boolean;
   posterUrl?: string;
   backdropUrl?: string;
   previewUrl?: string;

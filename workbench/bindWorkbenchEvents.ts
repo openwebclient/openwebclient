@@ -84,24 +84,9 @@ export function bindWorkbenchEvents(opts: BindWorkbenchEventsOptions): void {
   });
 
   document.addEventListener('sbc-select-episode', async (e) => {
-    const detail = (e as CustomEvent<{ item?: { id?: string }; episode?: Record<string, unknown> }>).detail;
+    const detail = (e as CustomEvent<{ item?: { id?: string } }>).detail;
     const match = opts.getActiveItems().find((entry) => entry.id === detail?.item?.id);
-    if (!match) return;
-
-    const ep = detail?.episode;
-    if (ep && typeof ep['id'] === 'string' && typeof ep['streamUrl'] === 'string') {
-      await opts.playItem({
-        ...match,
-        id: ep['id'],
-        title: `${match.title} — ${String(ep['title'] || ep['id'])}`,
-        streamUrl: ep['streamUrl'],
-        streamFormat: (String(ep['streamFormat'] || match.streamFormat) as 'dash' | 'hls' | 'direct'),
-        durationSec: typeof ep['durationSec'] === 'number' ? ep['durationSec'] : match.durationSec,
-      });
-      return;
-    }
-
-    await opts.playItem(match);
+    if (match) await opts.playItem(match);
   });
 
   document.addEventListener('sbc-livetv-action', async (e) => {
@@ -170,7 +155,7 @@ export function bindWorkbenchEvents(opts: BindWorkbenchEventsOptions): void {
   opts.browseScale?.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('button[data-scale]');
     const n = Number(btn?.dataset['scale']);
-    if (Number.isFinite(n) && n >= 0) opts.onSelectScale?.(n);
+    if (Number.isFinite(n) && n > 0) opts.onSelectScale?.(n);
   });
 
   opts.comicPicker?.addEventListener('click', (e) => {

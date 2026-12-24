@@ -315,7 +315,6 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         assert.deepEqual(ux.sliderModes, ['mobile-compact', 'desktop-standard', 'desktop-wide'], 'Sequential scale drags must live-update layout mode readouts');
         assert.ok(ux.drawerHeight >= 400, `DevTools drawer must not be clipped by nav backdrop-filter (got ${ux.drawerHeight}px)`);
         assert.equal(ux.appliedTheme, 'golden-wind', 'Clicking Golden Wind in DevTools must apply golden-wind theme');
-        assert.equal(ux.liveSubDisabled, true, 'Trackless Live TV stream must lock #sel-sub as disabled');
         assert.equal(ux.liveSubValue, 'off', 'Trackless Live TV stream must keep #sel-sub on off');
         assert.equal(ux.captionDisplay, 'none', 'Trackless Live TV stream must not render phantom caption overlay');
 

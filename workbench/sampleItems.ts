@@ -19,7 +19,6 @@ export interface WorkbenchSampleItem {
   durationSec: number;
   durationLabel: string;
   isLive?: boolean;
-  hasEmbeddedSubtitles?: boolean;
   streamUrl: string;
   streamFormat: 'dash' | 'hls' | 'direct';
   posterUrl?: string;
@@ -121,11 +120,8 @@ function hydrateWorkbenchItem(raw: RawMediaItemInput, idx: number): WorkbenchSam
     durationSec: Number(raw.durationSec ?? 1200),
     durationLabel: raw.isLive ? 'LIVE' : `${Math.max(1, Math.round(Number(raw.durationSec ?? 1200) / 60))}m`,
     isLive: Boolean(raw.isLive),
-    hasEmbeddedSubtitles: Boolean(raw.hasEmbeddedSubtitles),
     streamUrl: String(raw['streamUrl'] ?? WORKBENCH_DEMO_STREAM),
     streamFormat: (String(raw['streamFormat'] ?? 'dash') as 'dash' | 'hls' | 'direct'),
-    ...(Array.isArray(raw.seasons) && raw.seasons.length > 0 ? { seasons: raw.seasons } : {}),
-    ...(Array.isArray(raw.episodes) && raw.episodes.length > 0 ? { episodes: raw.episodes } : {}),
     posterUrl: resolvedArt,
     backdropUrl: resolvedArt,
     previewUrl: typeof raw.previewUrl === 'string' ? raw.previewUrl : undefined,

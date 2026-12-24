@@ -4,162 +4,259 @@ import { OPEN_REFERENCE_STREAM_CATALOG } from '../streamCatalog.ts';
 
 type StreamKey = keyof typeof OPEN_REFERENCE_STREAM_CATALOG;
 
-interface CuratedArchiveSpec {
-  readonly id: string;
-  readonly title: string;
-  readonly kind: string;
-  readonly libraryId: string;
-  readonly year: number;
-  readonly durationSec: number;
-  readonly rating: string;
-  readonly genres: readonly string[];
-  readonly streamKey: StreamKey;
-  readonly artSlug: string;
-  readonly scene: CinemaArtworkScene;
-  readonly synopsis: string;
-  readonly resumeSec?: number;
-  readonly communityRating: number;
+interface GenreCluster {
+  prefix: string;
+  kind: string;
+  libraryId: string;
+  genres: readonly string[];
+  streamKey: StreamKey;
+  artSlug: string;
+  scene: CinemaArtworkScene;
+  rating: string;
+  titles: ReadonlyArray<readonly [name: string, year: number, mins: number]>;
 }
 
-const CURATED_ARCHIVE_SPECS: ReadonlyArray<CuratedArchiveSpec> = [
+const GENRE_CLUSTERS: ReadonlyArray<GenreCluster> = [
   {
-    id: 'anime-01', title: "Gulliver's Travels (1939) — Fleischer Animated Feature", kind: 'ANIME', libraryId: 'lib-movies',
-    year: 1939, durationSec: 4620, rating: 'G', genres: ['Anime', 'Fantasy', 'Classic'], streamKey: 'gulliversTravels1939',
-    artSlug: 'fleischer', scene: 'fleischer', resumeSec: 420, communityRating: 4.7,
-    synopsis: 'Public-domain 1939 Fleischer Studios Technicolor animated feature adapting Jonathan Swift into classic cel-animated adventure.',
+    prefix: 'anime',
+    kind: 'ANIME',
+    libraryId: 'lib-shows',
+    genres: ['Anime', 'Action', 'Fantasy'],
+    streamKey: 'sintel',
+    artSlug: 'sintel',
+    scene: 'sintel',
+    rating: 'PG-13',
+    titles: [
+      ['Blade of the Frozen Pass', 2025, 24],
+      ['Iron Dojo Chronicles: Round Zero', 2026, 26],
+      ['Sky Citadel: Windborne', 2024, 48],
+      ['Crimson Lantern — OVA', 2025, 32],
+      ['Starlight Alchemist: Arc I', 2026, 24],
+      ['Dragon Valley Legends', 2023, 52],
+      ['Chrono Ronin: Eclipse', 2025, 25],
+      ['Golden Spirit Tournament', 2026, 28],
+      ['Clockwork Valkyrie', 2024, 44],
+      ['Forest Guardians: Dawn', 2025, 36],
+    ],
   },
   {
-    id: 'anime-02', title: 'Fleischer Superman: The Arctic Giant (1942)', kind: 'ANIME', libraryId: 'lib-shows',
-    year: 1942, durationSec: 520, rating: 'PG', genres: ['Anime', 'Action', 'Fantasy'], streamKey: 'supermanArcticGiant',
-    artSlug: 'fleischer', scene: 'fleischer', communityRating: 4.8,
-    synopsis: 'Public-domain 1942 Fleischer animated action short pitting Metropolis against an awakened prehistoric monster.',
+    prefix: 'combat',
+    kind: 'BOXING',
+    libraryId: 'lib-movies',
+    genres: ['Boxing', 'Combat', 'Sports'],
+    streamKey: 'joeLouis',
+    artSlug: 'boxing',
+    scene: 'boxing',
+    rating: 'PG',
+    titles: [
+      ['Heavyweight Anthology: 1948 Title Bout', 1948, 64],
+      ['Counter-Puncher: Sweet Science Breakdown', 2024, 42],
+      ['Canvas & Grit: Golden Gloves Vault', 1956, 58],
+      ['Inside the Pocket: Footwork Clinic', 2025, 38],
+      ['Ring Generalship: Championship Rounds', 2023, 54],
+      ['Submission Grappling Open Finals', 2025, 49],
+      ['Greco-Roman Takedown Masterclass', 2024, 44],
+      ['Midnight Gym: Road to the Belt', 2026, 62],
+      ['Southpaw Traps & Angles', 2025, 34],
+    ],
   },
   {
-    id: 'anime-03', title: 'Fleischer Superman: Eleventh Hour (1942)', kind: 'ANIME', libraryId: 'lib-shows',
-    year: 1942, durationSec: 479, rating: 'PG', genres: ['Anime', 'Action', 'Classic'], streamKey: 'supermanEleventhHour',
-    artSlug: 'clockwork', scene: 'clockwork', communityRating: 4.6,
-    synopsis: 'Public-domain 1942 Famous/Fleischer animated short showcasing classic hand-drawn action pacing.',
+    prefix: 'cyber',
+    kind: 'MOVIE',
+    libraryId: 'lib-movies',
+    genres: ['Sci-Fi', 'Cyberpunk', 'Action'],
+    streamKey: 'tearsOfSteel',
+    artSlug: 'cyberpunk',
+    scene: 'cyberpunk',
+    rating: 'PG-13',
+    titles: [
+      ['Neon Canal Protocol', 2026, 94],
+      ['Mecha Foundry Sector 9', 2025, 108],
+      ['Ghost in the Floodgate', 2026, 86],
+      ['Chrome Horizon: Zero Signal', 2024, 112],
+      ['Android District 1999', 2025, 98],
+      ['Synthetic Rain: Director Cut', 2026, 104],
+      ['Orbital Interceptor', 2023, 89],
+      ['Silicon Meridian', 2025, 96],
+      ['Quantum Relay Breach', 2026, 92],
+      ['Tears of Steel: Behind the VFX', 2024, 41],
+    ],
   },
   {
-    id: 'combat-01', title: 'Muhammad Ali vs. Floyd Patterson (1972 Archival Bout)', kind: 'BOXING', libraryId: 'lib-movies',
-    year: 1972, durationSec: 1796, rating: 'PG', genres: ['Boxing', 'Combat', 'Sports', 'Arena'], streamKey: 'aliVsPatterson',
-    artSlug: 'boxing', scene: 'boxing', resumeSec: 310, communityRating: 4.9,
-    synopsis: 'Archival championship heavyweight bout footage featuring Muhammad Ali and Floyd Patterson inside the ring.',
+    prefix: 'noir',
+    kind: 'MOVIE',
+    libraryId: 'lib-movies',
+    genres: ['Noir', 'Thriller', 'Classic'],
+    streamKey: 'superman1941',
+    artSlug: 'noir',
+    scene: 'fleischer',
+    rating: 'PG-13',
+    titles: [
+      ['Midnight Alibi on Fifth Street', 1949, 88],
+      ['Fog Over Union Terminal', 1951, 94],
+      ['The Brass Locker Key', 1947, 82],
+      ['Rain-Slicked Witness', 1953, 91],
+      ['Shadow of the Harbor Clock', 1950, 86],
+      ['Last Train from Metro Pier', 1948, 96],
+      ['Chiaroscuro Confessions', 1952, 84],
+      ['Double Cross at Pier 14', 1946, 89],
+      ['The Venetian Blind Clue', 1954, 92],
+      ['Cold Espresso at Dawn', 1955, 79],
+      ['Detour Through Chinatown', 1949, 95],
+      ['Silent Telephone Booth', 1951, 87],
+    ],
   },
   {
-    id: 'combat-02', title: 'They Made Me a Criminal (1939) — Boxing Noir Drama', kind: 'BOXING', libraryId: 'lib-movies',
-    year: 1939, durationSec: 5473, rating: 'PG', genres: ['Boxing', 'Combat', 'Noir', 'Sports'], streamKey: 'theyMadeMeACriminal',
-    artSlug: 'boxing', scene: 'boxing', communityRating: 4.7,
-    synopsis: 'Public-domain 1939 Busby Berkeley boxing noir starring John Garfield as a champion fighter on the run.',
+    prefix: 'cosmos',
+    kind: 'DOCUMENTARY',
+    libraryId: 'lib-movies',
+    genres: ['Documentary', 'Science', 'Space'],
+    streamKey: 'heliocentrism',
+    artSlug: 'cosmos',
+    scene: 'space',
+    rating: 'G',
+    titles: [
+      ['Exoplanet Rings: Deep-Field Atlas', 2026, 56],
+      ['Europa Sub-Glacial Ocean', 2025, 52],
+      ['Lagrange Point Observatories', 2026, 48],
+      ['Telemetry at Light-Minute Scale', 2025, 44],
+      ['Solar Wind & Magnetospheres', 2024, 51],
+      ['Voyager Golden Record Decoded', 2025, 58],
+      ['Orbital Mechanics for Engineers', 2026, 63],
+      ['Dark Matter Filaments', 2024, 47],
+      ['Mars Perseverance Acoustics', 2025, 39],
+      ['Supernova Remnants in 4K', 2026, 54],
+    ],
   },
   {
-    id: 'combat-03', title: 'Kid Monk Baroni (1952) — Ringside Boxing Feature', kind: 'BOXING', libraryId: 'lib-movies',
-    year: 1952, durationSec: 4773, rating: 'PG', genres: ['Boxing', 'Combat', 'Sports', 'Arena'], streamKey: 'kidMonkBaroni',
-    artSlug: 'arena', scene: 'live', communityRating: 4.5,
-    synopsis: 'Public-domain 1952 prizefighting drama starring Leonard Nimoy as a street fighter rising through the boxing ranks.',
+    prefix: 'nature',
+    kind: 'DOCUMENTARY',
+    libraryId: 'lib-movies',
+    genres: ['Documentary', 'Nature', '4K'],
+    streamKey: 'bigBuckBunnyHls',
+    artSlug: 'nature',
+    scene: 'forest',
+    rating: 'G',
+    titles: [
+      ['Glacial Fjords of the High North', 2026, 54],
+      ['Golden Hour Over Alpine Ridges', 2025, 49],
+      ['Canopy Symphony: Old-Growth Pines', 2025, 52],
+      ['Tidal Basins & Kelp Forests', 2024, 46],
+      ['Eagles of the Mist Valleys', 2026, 51],
+      ['Monsoon Rivers: Seasonal Pulse', 2025, 58],
+      ['Arctic Twilight Migration', 2024, 55],
+      ['Volcanic Islands Reborn', 2026, 47],
+      ['Desert Starfields After Rain', 2025, 43],
+      ['Silent Snowline: Winter Survival', 2026, 50],
+      ['Coral Atolls at Dawn', 2024, 45],
+      ['Highland Winds & Cloud Forests', 2025, 48],
+    ],
   },
   {
-    id: 'noir-01', title: 'The Stranger (1946) — Orson Welles Film Noir', kind: 'MOVIE', libraryId: 'lib-movies',
-    year: 1946, durationSec: 5473, rating: 'PG', genres: ['Noir', 'Thriller', 'Classic'], streamKey: 'theStranger1946',
-    artSlug: 'noir', scene: 'fleischer', resumeSec: 640, communityRating: 4.9,
-    synopsis: 'Public-domain 1946 thriller directed by and starring Orson Welles alongside Edward G. Robinson in a small New England town.',
+    prefix: 'concert',
+    kind: 'AUDIO',
+    libraryId: 'lib-music',
+    genres: ['Music', 'Concert', 'Ambient'],
+    streamKey: 'bigBuckBunnyHls',
+    artSlug: 'concert',
+    scene: 'synthwave',
+    rating: 'G',
+    titles: [
+      ['Obsidian Hall: Live Synth & Cello Suite', 2026, 68],
+      ['Midnight Modular Sessions Vol. 2', 2025, 54],
+      ['Analog Strings: Philharmonic Unplugged', 2026, 72],
+      ['Chamber Acoustics for Focus', 2025, 60],
+      ['Golden Wind Live in Tokyo (Open Mix)', 2026, 64],
+      ['Lo-Fi Broadcast: Rainy Studio Tape', 2024, 48],
+      ['Grand Piano Nocturnes in Spatial Audio', 2025, 52],
+      ['Modular Brass & Percussion Showcase', 2026, 46],
+      ['Ambient Horizon: 60fps Visualizer', 2025, 58],
+      ['Electric Cello & Tape Loops', 2024, 44],
+      ['Symphony in D-Minor (Open Recording)', 2025, 62],
+    ],
   },
   {
-    id: 'noir-02', title: 'Scarlet Street (1945) — Fritz Lang Film Noir', kind: 'MOVIE', libraryId: 'lib-movies',
-    year: 1945, durationSec: 6086, rating: 'PG-13', genres: ['Noir', 'Thriller', 'Classic'], streamKey: 'scarletStreet1945',
-    artSlug: 'noir', scene: 'fleischer', communityRating: 4.8,
-    synopsis: 'Public-domain 1945 Fritz Lang expressionist noir starring Edward G. Robinson and Joan Bennett in Greenwich Village.',
+    prefix: 'arena',
+    kind: 'SPORTS',
+    libraryId: 'lib-shows',
+    genres: ['Sports', 'Arena', 'Live'],
+    streamKey: 'combatWrestling',
+    artSlug: 'arena',
+    scene: 'live',
+    rating: 'PG',
+    titles: [
+      ['Floodlight Finals: Championship Pitch', 2026, 92],
+      ['Overtime Classics: Tactical Film Room', 2025, 48],
+      ['Track & Field Sprint Biomechanics', 2025, 42],
+      ['Derby Night: Inside the Tunnel', 2026, 56],
+      ['Endurance Cycling: Mountain Stage', 2024, 78],
+      ['Rowing Eight: Dawn Regatta', 2025, 44],
+      ['Matchday 360: Stadium Soundscapes', 2026, 61],
+      ['Playoff Comebacks Anthology', 2024, 53],
+      ['Goalkeeper Reflex Science', 2025, 39],
+      ['Night Stadium: Under the Lights', 2026, 51],
+      ['World Athletics Relay Vault', 2025, 47],
+    ],
   },
   {
-    id: 'noir-03', title: 'Detour (1945) — Classic Highway Film Noir', kind: 'MOVIE', libraryId: 'lib-movies',
-    year: 1945, durationSec: 4058, rating: 'PG', genres: ['Noir', 'Thriller', 'Classic'], streamKey: 'detour1945',
-    artSlug: 'noir', scene: 'fleischer', communityRating: 4.8,
-    synopsis: 'Public-domain 1945 Edgar G. Ulmer cult noir tracing a nightclub pianist hitchhiking west into an escalating trap.',
-  },
-  {
-    id: 'noir-04', title: 'He Walked by Night (1948) — Police Procedural Noir', kind: 'MOVIE', libraryId: 'lib-movies',
-    year: 1948, durationSec: 4723, rating: 'PG', genres: ['Noir', 'Thriller', 'Classic'], streamKey: 'heWalkedByNight1948',
-    artSlug: 'noir', scene: 'fleischer', communityRating: 4.7,
-    synopsis: 'Public-domain 1948 semi-documentary Los Angeles noir shot by John Alton that directly inspired modern police procedurals.',
-  },
-  {
-    id: 'noir-05', title: 'His Girl Friday (1940) — Howard Hawks Classic', kind: 'MOVIE', libraryId: 'lib-movies',
-    year: 1940, durationSec: 5520, rating: 'G', genres: ['Noir', 'Classic', 'Comedy'], streamKey: 'hisGirlFriday1940',
-    artSlug: 'noir', scene: 'fleischer', communityRating: 4.9,
-    synopsis: 'Public-domain 1940 newsroom screwball classic starring Cary Grant and Rosalind Russell with rapid-fire dialogue.',
-  },
-  {
-    id: 'cosmos-01', title: 'Apollo 11 — 16mm Onboard NASA Mission Film (1969)', kind: 'DOCUMENTARY', libraryId: 'lib-movies',
-    year: 1969, durationSec: 5456, rating: 'G', genres: ['Documentary', 'Science', 'Space'], streamKey: 'apollo11Film',
-    artSlug: 'cosmos', scene: 'space', resumeSec: 480, communityRating: 4.9,
-    synopsis: 'Public-domain NASA 16mm onboard spacecraft film documenting the historic 1969 Apollo 11 lunar landing mission.',
-  },
-  {
-    id: 'cosmos-02', title: 'NASA Microgravity Lab: Laminar Flow in Space (2003)', kind: 'DOCUMENTARY', libraryId: 'lib-shows',
-    year: 2003, durationSec: 187, rating: 'G', genres: ['Documentary', 'Science', 'Space', 'Engineering'], streamKey: 'nasaLaminarFlow',
-    artSlug: 'cosmos', scene: 'space', communityRating: 4.6,
-    synopsis: 'Public-domain NASA Marshall Space Flight Center demonstration of fluid laminar flow aboard the International Space Station.',
-  },
-  {
-    id: 'cosmos-03', title: 'NASA SCI Files: The Scientific Method (2001)', kind: 'DOCUMENTARY', libraryId: 'lib-shows',
-    year: 2001, durationSec: 204, rating: 'G', genres: ['Documentary', 'Science', 'Engineering'], streamKey: 'nasaScientificMethod',
-    artSlug: 'cosmos', scene: 'optics', communityRating: 4.5,
-    synopsis: 'Public-domain NASA educational engineering segment exploring experimental observation and hypothesis testing.',
-  },
-  {
-    id: 'nature-01', title: 'African Savanna Elephant Herd — Wildcam Field Study', kind: 'DOCUMENTARY', libraryId: 'lib-movies',
-    year: 2020, durationSec: 584, rating: 'G', genres: ['Documentary', 'Nature'], streamKey: 'elephantHerdWildcam',
-    artSlug: 'nature', scene: 'forest', resumeSec: 95, communityRating: 4.7,
-    synopsis: 'Open archival savanna wildcam footage capturing an elephant herd crossing and foraging in natural habitat.',
-  },
-  {
-    id: 'nature-02', title: 'Wildlife HD — Woodland & Alpine Nature Reel', kind: 'DOCUMENTARY', libraryId: 'lib-movies',
-    year: 2021, durationSec: 30, rating: 'G', genres: ['Documentary', 'Nature'], streamKey: 'wildlifeHdReel',
-    artSlug: 'nature', scene: 'forest', communityRating: 4.5,
-    synopsis: 'Open-archive wildlife field reel showcasing birds, mammals, and alpine waterways in high-motion video.',
-  },
-  {
-    id: 'nature-03', title: 'Grazing Geese — Wetland Avian Observation', kind: 'DOCUMENTARY', libraryId: 'lib-shows',
-    year: 2021, durationSec: 40, rating: 'G', genres: ['Documentary', 'Nature'], streamKey: 'grazingGeeseReel',
-    artSlug: 'nature', scene: 'forest', communityRating: 4.4,
-    synopsis: 'Open archival wetland observation clip capturing waterfowl movement for crisp natural-motion playback testing.',
-  },
-  {
-    id: 'concert-01', title: 'Retrovision — Pour Quoi Royale (Synthwave Netlabel)', kind: 'AUDIO', libraryId: 'lib-music',
-    year: 2013, durationSec: 201, rating: 'G', genres: ['Music', 'Concert', 'Ambient'], streamKey: 'retrovisionAudio',
-    artSlug: 'concert', scene: 'synthwave', resumeSec: 45, communityRating: 4.7,
-    synopsis: 'Creative Commons electronic netlabel track from the Retrovision compilation for multi-track audio queue playback.',
+    prefix: 'shorts',
+    kind: 'SERIES',
+    libraryId: 'lib-shows',
+    genres: ['Anime', 'Family', 'Comedy'],
+    streamKey: 'elephantsDream',
+    artSlug: 'clockwork',
+    scene: 'clockwork',
+    rating: 'G',
+    titles: [
+      ['Clockwork Atelier: Miniatures', 2025, 14],
+      ['Forest Trail: Animated Vignettes', 2026, 12],
+      ['Retro Ink & Paint Restoration', 2024, 18],
+      ['The Paper Lantern Express', 2025, 16],
+      ['Steam & Gears: Short Anthology', 2026, 22],
+      ['Meadow Hopper: 60fps Showcase', 2025, 11],
+      ['Sketchbook to Screenplay', 2024, 24],
+      ['Sunday Matinee Cartoons Vol. 3', 1943, 19],
+      ['Tiny Automata: Stop-Motion Lab', 2025, 15],
+      ['Cloud Ship Builders', 2026, 20],
+      ['Labyrinth of Brass Gears', 2025, 17],
+      ['Starlight Storytime Shorts', 2026, 13],
+    ],
   },
 ];
 
-/** Authentic 18-title public-domain & Creative Commons expansion with 1:1 unique verified stream URLs. */
+/** Deterministic 97-title multi-genre demo fixture expansion bringing DEFAULT_SEED_ITEMS to 108 distinct titles. */
 export const EXPANDED_DEMO_CATALOG: ReadonlyArray<RawMediaItemInput> = Object.freeze(
-  CURATED_ARCHIVE_SPECS.map((spec) => {
-    const stream = OPEN_REFERENCE_STREAM_CATALOG[spec.streamKey];
-    const fallbackArt = buildCinemaArtworkDataUri(spec.scene);
+  GENRE_CLUSTERS.flatMap((cluster, cIdx) => {
+    const stream = OPEN_REFERENCE_STREAM_CATALOG[cluster.streamKey];
+    const fallbackArt = buildCinemaArtworkDataUri(cluster.scene);
 
-    return {
-      id: spec.id,
-      title: spec.title,
-      kind: spec.kind,
-      libraryId: spec.libraryId,
-      rating: spec.rating,
-      year: spec.year,
-      genres: [...spec.genres],
-      durationSec: spec.durationSec,
-      resumeSec: spec.resumeSec ?? 0,
-      streamUrl: stream.url,
-      streamFormat: stream.format,
-      posterUrl: fallbackArt,
-      backdropUrl: fallbackArt,
-      artSlug: spec.artSlug,
-      synopsis: spec.synopsis,
-      communityRating: spec.communityRating,
-    };
+    return cluster.titles.map(([title, year, mins], tIdx) => {
+      const seq = String(tIdx + 1).padStart(2, '0');
+      const resumeSec = tIdx === 0 && cIdx < 7 ? Math.round(mins * 60 * (0.22 + cIdx * 0.08)) : 0;
+
+      return {
+        id: `${cluster.prefix}-${seq}`,
+        title,
+        kind: cluster.kind,
+        libraryId: cluster.libraryId,
+        rating: cluster.rating,
+        year,
+        genres: [...cluster.genres],
+        durationSec: mins * 60,
+        resumeSec,
+        streamUrl: stream.url,
+        streamFormat: stream.format,
+        posterUrl: fallbackArt,
+        backdropUrl: fallbackArt,
+        artSlug: cluster.artSlug,
+        synopsis: `${title} (${year}) — ${cluster.genres.join(' · ')} showcase stream (${stream.format.toUpperCase()}) for realistic multi-rail UI, search, and ABR playback demos.`,
+        communityRating: Number((4.4 + (((cIdx * 12 + tIdx) * 7) % 6) * 0.1).toFixed(1)),
+      };
+    });
   }),
 );
 
-/** Generates a deterministic N-item synthetic load-test catalog with honest clone labels for RecyclerRail stress tests. */
+/** Generates a deterministic N-item catalog for high-volume Browse, RecyclerRail, and memory-reclamation load tests. */
 export function buildLoadTestCatalog(
   baseItems: ReadonlyArray<RawMediaItemInput>,
   targetCount: number,
@@ -176,7 +273,7 @@ export function buildLoadTestCatalog(
     out.push({
       ...src,
       id: `${src.id}-vol${cycle}-${out.length}`,
-      title: `${src.title} [Load-Test Clone #${cycle}]`,
+      title: `${src.title} — Vol. ${cycle}`,
       resumeSec: 0,
     });
     idx += 1;
