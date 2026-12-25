@@ -78,7 +78,7 @@ export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.fre
     metrics: Object.freeze([
       m('Annual Eng Leverage', '$252k–$396k/yr (6-eng multi-OEM team)'),
       m('CDN / RAM Savings', '65–78% smaller core runtime gzip'),
-      m('Governance Floor', 'RFC v2.37 (88 rules) + OIDC publish'),
+      m('Governance Floor', 'RFC v2.38 (78 rules) + OIDC publish'),
     ]),
     highlights: Object.freeze([
       'Swap Jellyfin, commercial OTT, or custom backends through MediaBackendContract with zero UI rewrites.',
@@ -106,10 +106,10 @@ export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.fre
     label: 'Academic / CS Researcher',
     headline: 'Deterministic Layout Lattice, O(1) Virtualized DOM & Executable RFC Specs',
     summary:
-      'Models responsive layout as a pure function f(DeviceContext, ContainerDimensions, Override) -> Layout, bounds 10k-item DOM cardinality to O(1), and verifies 88 AST/semantic invariants in CI.',
+      'Models responsive layout as a pure function f(DeviceContext, ContainerDimensions, Override) -> Layout, bounds 10k-item DOM cardinality to O(1), and verifies 78 AST/semantic invariants in CI.',
     metrics: Object.freeze([
       m('Virtual List Space Bound', 'O(1) <= 14 DOM nodes @ n = 10,000'),
-      m('Executable Spec Suite', '88 RFC rules verified in CI (v2.37)'),
+      m('Executable Spec Suite', '78 RFC rules verified in CI (v2.38)'),
       m('Soak Invariant Proof', '0 ObjectURL / decoder leaks (50 cycles)'),
     ]),
     highlights: Object.freeze([
