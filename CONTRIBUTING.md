@@ -5,7 +5,7 @@
 **End-to-end onboarding for 1:1 `packages/*` Web Components authored in maximum-strict TypeScript (consumable by both plain JS and strict TS apps), `npmjs.org` Org publishing, GitHub Pages, and AWS deployment.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![RFC v2.36: 84 Rules](https://img.shields.io/badge/Standard-RFC%20v2.36%20(84%20Rules)-0ea5e9.svg)](https://github.com/bbcawodu/engineering-rfcs)
+[![RFC v2.37: 88 Rules](https://img.shields.io/badge/Standard-RFC%20v2.37%20(88%20Rules)-0ea5e9.svg)](https://github.com/bbcawodu/engineering-rfcs)
 [![14 Workspaces](https://img.shields.io/badge/Packages-14%20%40openwebclient%2F*%20%2B%20Umbrella-cb3837.svg)](#3-npm-publishing-onboarding-openwebclient--umbrella-on-npmjsorg)
 [![Live Workbench](https://img.shields.io/badge/Demo-GitHub%20Pages%20Workbench-22c55e.svg)](https://openwebclient.github.io/openwebclient/)
 
@@ -36,7 +36,7 @@ Think of this repository as a **workshop of 14 self-contained toolkits**: every 
 | **Product Designer** | Cinema token fidelity (`--sbc-*`), `0` box-containment leaks across `320px–1920px`, `prefers-reduced-motion` & `forced-colors` safety | Workbench **Inspect Layout** (`Shift+D`) + **Run 0→1 Sweep** |
 | **Staff Engineer** | Maximum-strict TypeScript (`0` `any`/`@ts-*`, plain JS + strict TS consumer compatibility), Smart TV gzip budgets, zero decoder/ObjectURL leaks | `npm run typecheck && npm run bench:tv && npm run test:coverage:gate` |
 | **EM / PM** | Multi-OEM feature parity across 14 targets, shareable `?layout=` repro links, SDUI/kill-switch rollback readiness | Ephemeral PR preview URL + Workbench Guided Walkthrough |
-| **CTO** | MIT vendor-neutrality, `MediaBackendContract` DI isolation, automated RFC `v2.36` (`84` rules) & OIDC/provenance governance | `npm run publish:plan && npm run rfc:score` |
+| **CTO** | MIT vendor-neutrality, `MediaBackendContract` DI isolation, automated RFC `v2.37` (`84` rules) & OIDC/provenance governance | `npm run publish:plan && npm run rfc:score` |
 | **Founder / CEO** | Single-team living-room + web reach with `$0` SDK licensing tax and `< 60s` remote incident mitigation | Root [`README.md`](./README.md#multi-perspective-deep-dive--cost-benefit-analysis) ROI matrix & live Workbench |
 | **Academic / CS Researcher** | Pure Display Matrix layout function, `O(1)` 10k-item recycler cardinality, acyclic 14-package DAG, reproducible CI soak invariants | `npm run graph:impact -- <file>` + `tests/displayMatrix.test.ts` |
 
@@ -75,7 +75,7 @@ npm run graph:impact -- packages/ui-catalog/src/account/SbcAuthGate.ts
 
 ---
 
-## 2. Engineering & Coding Standards (`RFC-001..007 v2.36` — `84` Rules)
+## 2. Engineering & Coding Standards (`RFC-001..007 v2.37` — `84` Rules)
 
 ### Maximum-Strict TypeScript (Plain JS & Strict TS Consumable, Zero Escape Hatches)
 - Authored in maximum-strict TypeScript (consumable by both plain JS and strict TS apps via compiled ES2022 + ES2017 `./legacy` ESM and `.d.ts`/`.d.ts.map` declarations).
@@ -165,7 +165,7 @@ npm run rfc:score
 npm run publish:plan
 ```
 
-- **Executable RFC Compliance Gate ([RFC-001 Section 10.5 — Executable RFC Sync](https://github.com/bbcawodu/engineering-rfcs)):** PRs automatically run `.github/workflows/rfc-compliance.yml` against pinned **`v2.36`** (`84` executable AST, file-metric, pattern, and semantic rules; overrideable via `vars.RFC_REPO` / `--rfc-source`), enforcing deterministic Tier 1 `MUST` checks (`FM-1` pinned tag, `FM-2` non-blocking `--ai-advisory`, `FM-3` diff scoping, `FM-4` offline fallback).
+- **Executable RFC Compliance Gate ([RFC-001 Section 10.5 — Executable RFC Sync](https://github.com/bbcawodu/engineering-rfcs)):** PRs automatically run `.github/workflows/rfc-compliance.yml` against pinned **`v2.37`** (`84` executable AST, file-metric, pattern, and semantic rules; overrideable via `vars.RFC_REPO` / `--rfc-source`), enforcing deterministic Tier 1 `MUST` checks (`FM-1` pinned tag, `FM-2` non-blocking `--ai-advisory`, `FM-3` diff scoping, `FM-4` offline fallback).
 
 - Complete every required section in `.github/PULL_REQUEST_TEMPLATE.md`.
 - Add unit tests under `packages/<pkg>/src/__tests__/*.test.ts` and integration tests under `tests/`.
@@ -186,5 +186,5 @@ AI assistants are welcome under [**RFC-004 — AI Usage, Agentic Governance & Ve
 
 ## Where to Go Next
 
-- **Status:** You have the local toolchain setup, 6-role contribution expectations, npm publishing steps, and `v2.36` (`84`-rule) PR merge checklist.
+- **Status:** You have the local toolchain setup, 6-role contribution expectations, npm publishing steps, and `v2.37` (`84`-rule) PR merge checklist.
 - **Next Logical Steps:** [**🏠 Back to Library README →**](./README.md) &nbsp;·&nbsp; [**🎬 Visual Demo & Boundary Proof (`DEMO.md`) →**](./DEMO.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md)
