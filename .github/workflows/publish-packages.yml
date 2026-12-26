@@ -39,8 +39,7 @@ jobs:
           npm ci
           npm run typecheck
           npm run lint
-          npm run build:lib
-          npm run build:legacy
+          npm run build:legacy:run
 
       - name: Publish 14 granular @openwebclient/* packages and root umbrella to npmjs.org
         env:

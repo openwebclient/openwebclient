@@ -30,6 +30,10 @@
 | `npm run quality:check` | Enforces `.github/PULL_REQUEST_TEMPLATE.md` contract via `@build-once-spa/deploy-cli` |
 | `npm test` | Rebuilds `dist-lib/` and executes all 221 `node:test` suites (unit, contract, TV budget/zero-leak, CBZ/EPUB/PDF decoders, Shadow-DOM WCAG, Jellyfin/OTT parity, and Chromium smoke) |
 | `npm run test:coverage:gate` | Enforces RFC-001 §10.4 coverage safety floors (`lines >= 80%`, `branches >= 75%`, `functions >= 80%`) across `dist-lib/**` |
+| `npm run build:ci` | CI-only build-once step: legacy compile + Workbench bundle reusing `dist-lib/` & `packages/*/dist` emitted by `typecheck` |
+| `npm run test:run` / `npm run test:coverage:gate:run` | Run-only tests / coverage gate against existing build artifacts (no rebuild) |
+| `npm run bench:tv:run` / `npm run publish:plan:run` | Run-only Smart TV budget / publish-plan checks against existing build artifacts (no rebuild) |
+| `npm run verify:ci` | One-command local reproduction of the build-once merge-gate sequence (includes `quality:check`) |
 | `npm run dev:edge` | Runs the local CloudFront + S3 edge simulator from `build-once-spa-platform` against `dist/` |
 
 ---
@@ -58,3 +62,38 @@
 - **Reusable GitHub Actions Workflow:** `.github/workflows/preview-release.yml` delegates PR preview hosting, live verification, and release promotion directly to `build-once-spa/Build-Once-SPA-Platform/.github/workflows/spa-preview-release.yml@main`.
 - **PR & `main` Merge Gate:** `.github/workflows/pr-merge-gate.yml` + `.github/rulesets/main-branch-protection.json` + `.github/CODEOWNERS` reject PRs and merges to `main` if strict TS, RFC-001 §7.5 AST lint, `test:coverage:gate` (`80/75/80`), `publish:plan`, or PR template quality sections fail.
 - **RFC-001 Static Audit:** Enforces `<= 150 LOC` per non-test source file, `<= 1` exported class/file, barrel `index.ts` in every source directory, zero sibling shims, zero `: any` / `@ts-*` escape hatches, §7.5 contract JSDoc + semantic spacing, selector-only store reads, and zero `navigator.userAgent` leaks outside `src/platform/`.
+
+---
+
+## Merge-Gate Build-Once Contract
+
+`.github/workflows/pr-merge-gate.yml` keeps the single required `merge-gate / typecheck-lint-test-and-pr-gate` check and compiles each TypeScript project **once per job**, then reuses those fresh artifacts in later steps:
+
+| Merge-gate step | Command | What it does / consumes |
+| :--- | :--- | :--- |
+| Typecheck + compile | `npm run typecheck` | Runs `build:packages` (14 workspace `tsc` emits -> `packages/*/dist`), compiles `src/` -> `dist-lib/` (`tsc`), then strict-checks Workbench and tests with `--noEmit`. The duplicate `typecheck --workspaces` pass is removed because each package's emitting `tsc` already performs its strict check. |
+| Lint | `npm run lint` | RFC-001 AST lint (`0 any`, `0 @ts-*`, selector-only reads). |
+| Build + legacy | `npm run build:ci` | Runs `build:legacy:run` (`tsc -p tsconfig.legacy.json` -> `dist-legacy/`) and `build:workbench:bundle` (rolldown bundle + `version.json` -> `dist/`). It does not rebuild packages or `dist-lib/`. |
+| Tests + coverage gate | `npm run test:run && npm run test:coverage:gate:run` | Reuses `dist-lib/` and `packages/*/dist`; executes the full `node:test` suite and enforces the `80/75/80` coverage floors. |
+| Bench + publish plan | `npm run bench:tv:run && npm run publish:plan:run` | Reuses `dist-lib/` and `packages/*/dist`; enforces Smart TV gzip budgets and the 14/14 topological publish plan. |
+| Quality + PR gate | reusable workflow defaults | Unchanged, fail-closed: `check-quality` + `check-pr` run after the commands above. |
+
+**Fail-closed & staleness:** Every job starts from a clean checkout + `npm ci`; artifacts are gitignored outputs generated in that same job/commit (no cross-commit/PR cache, no `.tsbuildinfo` reuse). The reusable workflow runs steps serially in dependency order, so a failed typecheck, lint, or build stops before tests and extra gates. Local convenience scripts (`npm run typecheck`, `build`, `build:legacy`, `test`, `test:coverage:gate`, `bench:tv`, `publish:plan`) remain standalone and self-building. `npm run verify:ci` reproduces the full merge-gate sequence locally in one build-once pass.
+
+### Measured Before/After (local runner: macOS, Node v24.2.0, npm 11.3.0, clean artifacts)
+
+| Gate step | Before (`0746ee9`) | After (build-once) | Delta |
+| :--- | ---: | ---: | ---: |
+| `typecheck` | 20.05s | 12.38s | -38% |
+| `lint` | 1.04s | 0.91s | -13% |
+| `build` + `build:legacy` / `build:ci` | 21.07s | 0.92s | -96% |
+| `test` + `test:coverage:gate` / `test:run` + `test:coverage:gate:run` | 52.86s | 33.41s | -37% |
+| `bench:tv` + `publish:plan` / run-only variants | 20.26s | 0.64s | -97% |
+| **Total** | **115.28s** | **48.26s** | **-58%** |
+
+- **CI baseline (run 51864371070 / job 160346545953, commit `0746ee9`):** **4m16s (256s)**, 112 `tsc` invocations, 7 workspace build cycles (98 workspace builds), 14 duplicate workspace typechecks.
+- **After script graph:** **18 `tsc` invocations** (14 package builds + root library + Workbench `--noEmit` + test `--noEmit` + legacy), **1 workspace build cycle** (14 workspace builds), **0** redundant workspace typechecks. `npm run verify:ci` from clean artifacts passed (359/359 tests, coverage `92.57% L / 77.53% B / 85.19% F`, 14/14 publish plan, 0 TV budget violations) in **50.86s**. Exact-SHA CI wall time is recorded on the PR merge-gate run.
+
+**Deferred options (evaluated, not adopted here):** TypeScript project references/composite `tsc -b` and bounded parallel package builds were not added because cold CI runs have no `.tsbuildinfo` cache, composite changes emit/declaration layout across 14 packages, and stale-cache handling would need lockfile + tsconfig + source hash isolation. Deduplication alone exceeds the 30–40% target with zero compiler-semantics risk; either can be revisited as a follow-up with cache-key and published-package parity tests.
+
+**Rollback path:** Revert `.github/workflows/pr-merge-gate.yml` to the previous convenience commands (`build`, `build:legacy`, `npm test`, `test:coverage:gate`, `bench:tv`, `publish:plan`) and restore the `npm run typecheck --workspaces --if-present` segment in `package.json`. The `:run` / `build:ci` / `verify:ci` scripts are additive. No cache or incremental state needs purging; artifacts are rebuilt on every run.
