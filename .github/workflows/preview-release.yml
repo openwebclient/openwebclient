@@ -20,7 +20,8 @@ jobs:
     uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/spa-preview-release.yml@main
     with:
       app_name: shared-browser-client-workbench
-      build_command: npm run build
+      # npm test emits packages/*/dist + dist-lib; build:workbench:run reuses them (no duplicate build:lib).
+      build_command: npm run build:workbench:run
       test_command: npm test
       dist_dir: dist
       spa_bucket_name: ${{ vars.SPA_BUCKET_NAME || 'unconfigured' }}
