@@ -81,6 +81,7 @@
     "build:ci": "npm run build:legacy:run && npm run build:workbench:bundle",
     "build:legacy:run": "tsc -p tsconfig.legacy.json",
     "build:workbench:bundle": "node scripts/build-workbench.mjs",
+    "build:workbench:run": "tsc -p tsconfig.workbench.json && node scripts/build-workbench.mjs",
     "verify:ci": "npm run typecheck && npm run lint && npm run build:ci && npm run test:run && npm run test:coverage:gate:run && npm run bench:tv:run && npm run publish:plan:run && npm run quality:check",
     "quality:check": "npx build-once-gov check-quality --root .",
     "deploy:plan": "npx build-once-spa plan --mode preview --dist dist --bucket example-workbench-bucket --pr 1 --site-url https://workbench.example.com",

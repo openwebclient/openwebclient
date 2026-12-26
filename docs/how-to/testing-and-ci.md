@@ -38,6 +38,24 @@
 
 ---
 
+
+## Remaining Workflow Audit (#100)
+
+After #99/#101 optimized the merge gate, the remaining workflows were audited for duplicate build/typecheck cycles:
+
+| Workflow | Finding | Action |
+| :--- | :--- | :--- |
+| `publish-packages.yml` | `typecheck` emits packages + `dist-lib` once; `build:legacy:run` emits legacy once; publish plan/tarballs reuse outputs. No duplicate `build:packages`. | Verified no change needed. |
+| `preview-release.yml` (dormant unless AWS S3/CloudFront vars set) | `test_command: npm test` emits `packages/*/dist` + `dist-lib`, then `build_command: npm run build` re-ran `build:lib` (duplicate `build:packages` + root `tsc`). | Switched `build_command` to `npm run build:workbench:run` (Workbench `tsc` + bundle using existing emit). |
+| `firebase-hosting.yml` | One `npm run build` per deploy job (packages + root emit + Workbench bundle); no duplicate cycle. | Verified no change needed. |
+| `pages.yml` | One `npm run build` per deploy job; no duplicate cycle. | Verified no change needed. |
+| `rfc-compliance.yml`, `ticket-sync.yml` | No build/typecheck commands. | Verified no change needed. |
+| Local convenience scripts | `build`, `build:legacy`, `test`, `test:coverage:gate`, `bench:tv`, `publish:plan` remain self-building; `:run` and `build:ci` variants are additive. | Deferred: project references/incremental `tsc -b` and parallel package builds (cold CI has no `.tsbuildinfo`; emit/published-package parity and stale-cache risk; dedupe already delivered majority of gains in #99). |
+
+**Rollback:** revert `preview-release.yml` `build_command` to `npm run build` and remove the additive `build:workbench:run` script.
+
+**Evidence:** baseline openwebclient runs on `0746ee9` (pre-#101): merge gate `51864371070` (4m16s, 112 `tsc`, 7 workspace build cycles); remaining workflow samples on that SHA / `556e395`: publish `51879166533` (typecheck emits once + legacy once), firebase `51879166922` (build once), preview `51879166841` (skipped/dormant). After change: preview dormant path removes one `build:packages` + root `tsc`; no active workflow gains were left unclaimed.
+
 ## Test Pyramid
 
 ### 1. Domain Unit Suites (`src/**/__tests__/*.test.ts`)
