@@ -165,6 +165,7 @@ npm run rfc:score
 npm run publish:plan
 ```
 
+- **Build-Once Merge Gate:** CI (`.github/workflows/pr-merge-gate.yml`) compiles the 14 workspace packages + `dist-lib/` once in `typecheck`, then runs `build:ci`, `test:run` / `test:coverage:gate:run`, and `bench:tv:run` / `publish:plan:run` against those fresh same-job artifacts (no cross-commit cache). Run `npm run verify:ci` to reproduce the exact merge-gate sequence locally in one build-once pass; the standalone convenience commands above remain self-building. See [Testing & CI Guide](docs/how-to/testing-and-ci.md#merge-gate-build-once-contract).
 - **Executable RFC Compliance Gate ([RFC-001 Section 10.5 — Executable RFC Sync](https://github.com/bbcawodu/engineering-rfcs)):** PRs automatically run `.github/workflows/rfc-compliance.yml` against pinned **`v2.38`** (`78` executable AST, file-metric, pattern, and semantic rules; overrideable via `vars.RFC_REPO` / `--rfc-source`), enforcing deterministic Tier 1 `MUST` checks (`FM-1` pinned tag, `FM-2` non-blocking `--ai-advisory`, `FM-3` diff scoping, `FM-4` offline fallback).
 
 - Complete every required section in `.github/PULL_REQUEST_TEMPLATE.md`.

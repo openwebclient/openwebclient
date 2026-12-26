@@ -20,7 +20,11 @@ jobs:
     uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-pr-merge-gate.yml@main
     with:
       config-path: build-once-spa.config.ts
-      build-command: npm run build && npm run build:legacy
-      test-command: npm test && npm run test:coverage:gate
-      extra-command: npm run bench:tv && npm run publish:plan
+      # Build-once merge gate: `typecheck` compiles all 14 workspace packages + `dist-lib` once,
+      # then build/test/coverage/bench/publish-plan run against those artifacts without rebuilding.
+      typecheck-command: npm run typecheck
+      lint-command: npm run lint
+      build-command: npm run build:ci
+      test-command: npm run test:run && npm run test:coverage:gate:run
+      extra-command: npm run bench:tv:run && npm run publish:plan:run
       gov-cli: npx --yes @build-once-spa/governance@0.4.0
