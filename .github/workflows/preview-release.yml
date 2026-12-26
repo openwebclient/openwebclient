@@ -1,4 +1,4 @@
-name: Workbench Preview & Release
+name: Component Workbench Preview & Release (Optional AWS S3/CloudFront)
 
 on:
   pull_request:
