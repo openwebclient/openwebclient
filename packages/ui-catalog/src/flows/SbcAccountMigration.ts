@@ -1,10 +1,8 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue, tComponent } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 export type AccountMigrationMode = 'migrate' | 'soft-register' | 'sso';
 
-const MIGRATION_CSS = `${SBC_INTERACTIVE_CSS}
-:host{display:block;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
+const MIGRATION_CSS = `:host{display:block;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
 .card{max-width:460px;background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:14px;padding:18px;display:grid;gap:12px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 button{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border-strong);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700;font-size:12px}

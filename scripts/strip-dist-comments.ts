@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { stripLeadingIndentation } from './distWhitespace.ts';
+import { optimizeDistJs } from './minifyDistModule.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -91,7 +92,7 @@ export async function stripPackageDistComments(rootDir = ROOT): Promise<{ filesP
 
     for (const filePath of jsFiles) {
       const original = await fs.readFile(filePath, 'utf8');
-      const stripped = stripDistCommentsFromCode(original, filePath);
+      const stripped = optimizeDistJs(stripDistCommentsFromCode(original, filePath), filePath);
 
       if (stripped !== original) {
         await fs.writeFile(filePath, stripped, 'utf8');

@@ -1,3 +1,4 @@
+import { isRecord } from '../guards.ts';
 import type { StoreReducer } from '../types.ts';
 import type { ClientState } from './clientState.ts';
 
@@ -27,10 +28,6 @@ export function createDefaultClientState(): ClientState {
     activeError: null,
     featureFlags: {},
   };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value && typeof value === 'object' && !Array.isArray(value));
 }
 
 function isRecordWithId(value: unknown): value is { id: string; [key: string]: unknown } {

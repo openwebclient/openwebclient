@@ -1,0 +1,27 @@
+export { initOpenClientTheme, bindThemeToggle, type InitOpenClientThemeOptions } from './themeBridge.ts';
+export {
+  SHELL_BRIDGE_LAYOUT_MODE_OPTIONS,
+  applyShellDisplayLayout,
+  createShellDisplayBridge,
+  resolveSideNavBinding,
+} from './displayBridge.ts';
+export {
+  TV_BACK_KEY_CODES,
+  bindAppVisibilityLifecycle,
+  createTvExitConfirmationGuard,
+} from './tvLifecycle.ts';
+export type {
+  AppVisibilityLifecycleHandle,
+  AppVisibilityLifecycleOptions,
+  ShellDisplayBridge,
+  ShellDisplayBridgeOptions,
+  ShellHostElementLike,
+  TvBackAction,
+  TvBackActionResult,
+  TvExitConfirmationGuard,
+  TvExitConfirmationGuardOptions,
+  TvExitDispatchTarget,
+  TvRuntimeGlobalLike,
+  VisibilityDocumentTargetLike,
+  VisibilityWindowTargetLike,
+} from './types.ts';

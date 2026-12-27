@@ -1,4 +1,4 @@
-import { mergeWorkbenchPlayerState } from '../../features/player/index.ts';
+import { mergeWorkbenchPlayerState, syncWorkbenchPlayerParity } from '../../features/player/index.ts';
 import { selectPlayerState } from '../../shared/index.ts';
 import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
 
@@ -17,6 +17,7 @@ export function renderPlayerView(ctx: WorkbenchViewRenderContext): void {
   const routeId = ctx.params['id'];
   const displayItem =
     (routeId ? ctx.activeItems.find((i) => i.id === routeId) : undefined) ?? ctx.activePlayingItem;
+  syncWorkbenchPlayerParity(mounted, ctx.player, displayItem);
   if (!displayItem) return;
 
   if (ctx.els.playerHeadingEl) ctx.els.playerHeadingEl.textContent = displayItem.title;

@@ -2,12 +2,12 @@
 
 # @openwebclient/ui-player
 
-**Composable `<sbc-video-player>` shell, content-rating bug, live badge, skip button, QoS HUD & BIF preview.**
+**Composable `<sbc-video-player>`, `<sbc-episode-drawer>`, next-episode card, theater mode, centralized shortcuts, speed/ABR quality & skip parity.**
 
-![Version](https://img.shields.io/badge/version-0.1.9-0ea5e9.svg)
+![Version](https://img.shields.io/badge/version-0.1.21-0ea5e9.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
-**Jump to:** &nbsp; [**📦 Install →**](#install) &nbsp;·&nbsp; [**📋 Configuration & Data Contracts →**](#configuration--data-contracts) &nbsp;·&nbsp; [**🏠 Workspace Root →**](../../README.md) &nbsp;·&nbsp; [**🎬 Live Demo →**](../../DEMO.md)
+**Jump to:** &nbsp; [**📦 Install →**](#install) &nbsp;·&nbsp; [**📋 Configuration & Data Contracts →**](#configuration--data-contracts) &nbsp;·&nbsp; [**📖 Full Player Parity Reference →**](../../docs/reference/player-parity-behavior.md) &nbsp;·&nbsp; [**🏠 Workspace Root →**](../../README.md) &nbsp;·&nbsp; [**🎬 Live Demo →**](../../DEMO.md)
 
 </div>
 
@@ -64,7 +64,8 @@ npm install @openwebclient/ui-player
 
 | Tag | Key Properties / Attributes | Dispatched CustomEvents | Default / Notes |
 | :--- | :--- | :--- | :--- |
-| `<sbc-video-player>` | Props: `playerState`, `activeCaption`, `qosMetrics`, `assBridge`, `streamGatewayUrl`, `autoSkipIntros`; Methods: `loadMedia()`, `stop()`, `getVideoElement()`, `ensureDom()`, `updateTimeline()`, `updateCaption()` | `sbc-player-action`, `sbc-player-open-url`, `sbc-player-timeupdate`, `sbc-player-ended`, `sbc-auto-skip`, `sbc-live-ended` | Hotkeys on stage (ignored inside `INPUT`/`TEXTAREA`): `Space`/`k` play/pause, `m` mute, `f` fullscreen. |
+| `<sbc-video-player>` | Props: `playerState`, `nextEpisodeItem`, `playbackSpeed`, `qualityCeiling`, `skipMode`, `activeCaption`, `qosMetrics`, `assBridge`, `streamGatewayUrl`, `autoSkipIntros`; Methods: `loadMedia()`, `stop()`, `toggleTheater()`, `toggleShortcutHelp()`, `getVideoElement()`, `ensureDom()`, `updateTimeline()`, `updateCaption()` | `sbc-player-action`, `sbc-player-open-url`, `sbc-player-timeupdate`, `sbc-player-ended`, `sbc-auto-skip`, `sbc-live-ended`, `play-next` | Shortcuts (`Space`/`k`, `j`/`l`, `m`, `c`, `<`/`>`, `t` theater, `p`, `f`, `s`, `?` help) exclude inputs/selects and respect `prefers-reduced-motion`. |
+| `<sbc-episode-drawer>` | Props: `open`, `seasons`, `activeSeasonNumber`, `currentEpisodeId`, `loading`, `errorMessage`, `drawerState` | `sbc-episode-select`, `sbc-season-change`, `sbc-drawer-close` | Modal ARIA dialog with season tabs/`<select>`, focus trap, focus restore, and empty/error states. |
 | `<sbc-source-launcher>` | Props: `deviceContext`, `eventBus`; Methods: `getPlayerElement()`, `stop()`, `clearQueue()`, `addLocalFiles()`, `playQueueIndex()` | `sbc-source-loaded` | Includes `SAMPLE_SOURCE_PRESETS`, local file/subtitle queue, and persistent remux gateway URL input. |
 | `<sbc-content-rating-bug>` | Attrs: `rating`, `advisory`, `visible` | — | Displays age/maturity rating and content advisory descriptors. |
 | `<sbc-live-badge>` | Attrs: `live`, `behind-sec` | `sbc-jump-live` (`{ behindSec }`) | `live` defaults `!== 'false'`; shows `-Ns BEHIND LIVE` + `Jump to Live` button when `behind-sec > 5`. |
@@ -84,5 +85,6 @@ npm install @openwebclient/ui-player
 
 You now have the complete configuration and data contract reference for `@openwebclient/ui-player`.
 
+- **Deep Player Parity Reference:** [**Player Parity & Interactive Controls (`docs/reference/player-parity-behavior.md`) →**](../../docs/reference/player-parity-behavior.md) (Mermaid architecture/state diagrams, speed/quality ceilings, next-episode countdown, `<sbc-episode-drawer>`, theater mode, and complete shortcut table).
 - **Underlying Media & Sibling UI:** [← `@openwebclient/media-shaka`](../media-shaka/README.md) · [`@openwebclient/ui-catalog` →](../ui-catalog/README.md) · [`@openwebclient/ui-ecosystem` →](../ui-ecosystem/README.md)
 - **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/explanation/architecture.md) · [Visual Demo →](../../DEMO.md)

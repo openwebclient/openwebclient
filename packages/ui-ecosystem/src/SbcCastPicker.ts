@@ -1,5 +1,4 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** Remote cast capability flag, active session ID, and discovered companion targets. */
 export interface CastPickerState {
@@ -25,8 +24,7 @@ export class SbcCastPicker extends BaseElement {
     if (!root) return;
     const st = this._state || { supported: false, sessions: [] };
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.box{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:1rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.6rem}
+    root.innerHTML = `<style>.box{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:1rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.6rem}
 .row{display:flex;gap:.5rem;flex-wrap:wrap}
 button{padding:.45rem .75rem;border-radius:8px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface-alt);color:var(--sbc-text);cursor:pointer;font-weight:600}
 button.active{border-color:var(--sbc-primary);background:rgba(229,9,20,.18)}

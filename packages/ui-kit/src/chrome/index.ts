@@ -1,6 +1,32 @@
 export { SbcGuidedTour } from './SbcGuidedTour.ts';
 export { SbcThemeToggle } from './SbcThemeToggle.ts';
 export { SbcPersonaLens } from './SbcPersonaLens.ts';
+export {
+  SHELL_LAYOUT_MODE_OPTIONS,
+  createNotificationAutoDismiss,
+  handleShellNavUtilityAction,
+  mountElement,
+  resolveNotificationAutoDismissMs,
+  resolveSideNavBinding,
+  syncShellDisplayLayout,
+  type MountHostElementLike,
+  type NotificationAutoDismissController,
+  type NotificationAutoDismissOptions,
+  type ShellContainerElementLike,
+  type ShellUtilityActionDeps,
+  type SideNavBinding,
+} from './shellBridge.ts';
+export {
+  createActionFeedback,
+  formatClockTime,
+  formatSettledStatus,
+  yieldToNextPaint,
+  type ActionFeedbackController,
+  type ActionFeedbackOptions,
+  type ActionSettlement,
+  type ActionSnapshot,
+  type ActionStatusElementLike,
+} from './actionFeedback.ts';
 export type {
   GuidedTourSnapshot,
   GuidedTourStep,

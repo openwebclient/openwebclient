@@ -4,7 +4,7 @@
 
 **Single convenience umbrella re-exporting all `@openwebclient/*` core, platform, backend, media & UI packages plus `COMPONENT_REGISTRY`.**
 
-![Version](https://img.shields.io/badge/version-0.1.13-0ea5e9.svg)
+![Version](https://img.shields.io/badge/version-0.1.30-0ea5e9.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 **Jump to:** &nbsp; [**📦 Install →**](#install) &nbsp;·&nbsp; [**📋 Configuration & Data Contracts →**](#configuration--data-contracts) &nbsp;·&nbsp; [**🏠 Workspace Root →**](../../README.md) &nbsp;·&nbsp; [**🎬 Live Demo →**](../../DEMO.md)

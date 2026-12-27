@@ -1,5 +1,4 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** Title summary displayed as the finished, up-next, or recommended item in `SbcEndSlate`. */
 export interface EndSlateItem {
@@ -42,8 +41,7 @@ export class SbcEndSlate extends BaseElement {
     const safePage = Math.min(this._page, totalPages - 1);
     const pageItems = recommendations.slice(safePage * pageSize, (safePage + 1) * pageSize);
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.slate{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:1.25rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:1rem}
+    root.innerHTML = `<style>.slate{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:1.25rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:1rem}
 .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem}
 .actions{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}
 .recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.65rem}

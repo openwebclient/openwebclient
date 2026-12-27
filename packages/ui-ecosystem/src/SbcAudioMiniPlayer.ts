@@ -1,6 +1,5 @@
 import type { AudioQueueState } from '@openwebclient/media-core/audioQueue';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 export class SbcAudioMiniPlayer extends BaseElement {
   private _state: Partial<AudioQueueState> = {
@@ -28,8 +27,7 @@ export class SbcAudioMiniPlayer extends BaseElement {
       return;
     }
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.bar{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:10px;padding:.65rem .9rem;display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
+    root.innerHTML = `<style>.bar{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:10px;padding:.65rem .9rem;display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
 .sub{color:var(--sbc-text-muted);font-size:.78rem}
 .controls{display:flex;gap:.4rem}
 button{padding:.35rem .6rem;border-radius:6px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface-alt);color:var(--sbc-text);cursor:pointer;font-size:.8rem;font-weight:600}

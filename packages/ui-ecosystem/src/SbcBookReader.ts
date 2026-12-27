@@ -7,7 +7,6 @@ import {
   readElementValue,
   tComponent,
 } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 import { handleBookReaderKeyDown, restoreBookReaderFocus } from './helpers/bookReaderEvents.ts';
 import {
   computeReaderStep,
@@ -95,8 +94,7 @@ export class SbcBookReader extends BaseElement {
       `<option value="${idx}"${idx === pageIdx ? ' selected' : ''}>Page ${idx + 1} / ${total}</option>`,
     ).join('');
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.reader{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:10px;padding:1rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.75rem}
+    root.innerHTML = `<style>.reader{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:10px;padding:1rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.75rem}
 .bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
 .page{background:var(--sbc-surface-deep);border:1px solid var(--sbc-border);border-radius:6px;padding:1rem;min-height:220px;font-size:${zoom}%;line-height:1.55;outline:none;display:grid;gap:.85rem;grid-template-columns:${mode === 'spread' ? 'repeat(auto-fit,minmax(280px,1fr))' : '1fr'}}
 .page:focus-visible{border-color:var(--sbc-border-accent,#fff);box-shadow:var(--sbc-focus-glow)}

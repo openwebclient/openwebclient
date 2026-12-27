@@ -1,5 +1,4 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue, tComponent } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** Editable media library metadata record submitted by `SbcMetadataEditor`. */
 export interface EditableMetadataItem {
@@ -31,8 +30,7 @@ export class SbcMetadataEditor extends BaseElement {
     if (!root) return;
     const it = this._item;
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.editor{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:10px;padding:1rem;max-width:540px;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.6rem}
+    root.innerHTML = `<style>.editor{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:10px;padding:1rem;max-width:540px;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.6rem}
 input,textarea{width:100%;padding:.45rem;border-radius:6px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface-deep);color:var(--sbc-text)}
 .row{display:flex;gap:.5rem;flex-wrap:wrap}.row input{flex:1}
 button{padding:.45rem .85rem;border-radius:6px;border:none;background:var(--sbc-primary);color:var(--sbc-on-primary,#fff);font-weight:700;cursor:pointer}

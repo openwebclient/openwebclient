@@ -1,3 +1,4 @@
+import { normalizeStreamFormat } from '@openwebclient/app-kit/catalog';
 import {
   getEventDetailRecord,
   isObjectLike,
@@ -11,6 +12,7 @@ import {
   type WorkbenchSampleItem,
 } from '../../shared/index.ts';
 
+export { normalizeStreamFormat };
 export { parsePlayerActionDetail, readClosestDataAttr } from '../../shared/index.ts';
 
 export function asSampleItem(value: unknown): WorkbenchSampleItem | null {
@@ -19,11 +21,6 @@ export function asSampleItem(value: unknown): WorkbenchSampleItem | null {
   }
   const holder: object = { item: value };
   return Reflect.get(holder, 'item');
-}
-
-export function normalizeStreamFormat(raw: unknown): 'dash' | 'hls' | 'direct' {
-  const s = String(raw ?? 'dash');
-  return s === 'hls' || s === 'direct' ? s : 'dash';
 }
 
 export function bindFilterAndWindowEvents(opts: {

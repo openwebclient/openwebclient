@@ -1,5 +1,4 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementChecked, readElementValue, readRecordString } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 export class SbcSettingsPanel extends BaseElement {
   private _settings: Record<string, unknown> = {};
@@ -15,8 +14,7 @@ export class SbcSettingsPanel extends BaseElement {
     const s = this._settings || {};
     const d = this._deviceInfo || {};
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.panel{background:var(--sbc-surface,#14161d);border:1px solid var(--sbc-border);border-radius:12px;padding:1.15rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.75rem;max-width:560px}
+    root.innerHTML = `<style>.panel{background:var(--sbc-surface,#14161d);border:1px solid var(--sbc-border);border-radius:12px;padding:1.15rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.75rem;max-width:560px}
 label{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.9rem}
 select,button{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border-strong);border-radius:6px;padding:.35rem .6rem}
 input[type="checkbox"]{accent-color:var(--sbc-primary,#e50914)}

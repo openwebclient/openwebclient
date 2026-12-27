@@ -11,7 +11,7 @@ import * as Recycler from '@openwebclient/ui-catalog/recycler/index';
 import * as Player from '@openwebclient/ui-player';
 
 /** Complete tag-name to Custom Element class map for all `sbc-*` components. */
-export const COMPONENT_REGISTRY = Object.freeze({
+export const COMPONENT_REGISTRY = /*#__PURE__*/ Object.freeze({
   'sbc-badge': Atoms.SbcBadge,
   'sbc-progress-bar': Atoms.SbcProgressBar,
   'sbc-spinner': Atoms.SbcSpinner,
@@ -65,6 +65,7 @@ export const COMPONENT_REGISTRY = Object.freeze({
   'sbc-end-slate': Flows.SbcEndSlate,
   'sbc-error-screen': Flows.SbcErrorScreen,
   'sbc-video-player': Player.SbcVideoPlayer,
+  'sbc-episode-drawer': Player.SbcEpisodeDrawer,
   'sbc-source-launcher': Player.SbcSourceLauncher,
   'sbc-content-rating-bug': Player.SbcContentRatingBug,
   'sbc-live-badge': Player.SbcLiveBadge,

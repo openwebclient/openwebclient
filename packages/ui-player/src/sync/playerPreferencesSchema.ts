@@ -1,3 +1,5 @@
+import { isRecord } from '@openwebclient/core';
+
 /** Automatic skip behavior persisted for `<sbc-video-player>` intro/outro segments. */
 export type PlayerSkipMode = 'manual' | 'auto';
 
@@ -52,10 +54,6 @@ export interface ParsedPlayerPreferences {
 }
 
 const def = DEFAULT_PLAYER_PREFERENCES;
-
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v);
-}
 
 function label(v: unknown, f: string): string {
   const s = typeof v === 'string' ? v.trim() : '';

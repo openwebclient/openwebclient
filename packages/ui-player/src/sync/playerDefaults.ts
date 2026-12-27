@@ -1,11 +1,20 @@
 import type { SubtitleStyleOptions } from '@openwebclient/media-core/types';
-import type { ContentRatingAdvisory, LoadingState } from '../constants.ts';
 import type { SkipSegment } from '@openwebclient/backend-contract/types';
 import {
   getPlayerPreferences,
   updatePlayerPreferences,
   type PlayerPreferences,
 } from './playerPreferences.ts';
+
+/** Visible loading overlay phase for initial stream load, scrubbing/seeking, and buffering stalls. */
+export type LoadingState = 'idle' | 'loading' | 'seeking' | 'buffering';
+
+/** Content rating badge code, advisory descriptors, and display window in seconds. */
+export interface ContentRatingAdvisory {
+  rating?: string;
+  descriptors?: readonly string[];
+  visibleSec?: number;
+}
 
 export { AUTOPLAY_NEXT_STORAGE_KEY } from './playerPreferences.ts';
 

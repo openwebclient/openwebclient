@@ -14,11 +14,13 @@ import { asDomDouble } from '#test-harness';
 import type { WorkbenchDomElements } from '../appElements.ts';
 import { renderWorkbenchState } from '../appRender.ts';
 import type { WorkbenchDisplayBridge } from '../displayMatrixBridge.ts';
+import { loadWorkbenchRouteRenderer } from '../lazyRouteLoaders.ts';
 import { WORKBENCH_ROUTES } from '../routes.ts';
 import { SAMPLE_ITEMS } from '../../features/catalog/index.ts';
 
 describe('workbench/appRender', () => {
-  it('updates panels, diagnostics, watchlist, and search results for the active route', () => {
+  it('updates panels, diagnostics, watchlist, and search results for the active route', async () => {
+    await loadWorkbenchRouteRenderer('search');
     const eventBus = createEventBus();
     const store = createReactiveStore({ eventBus });
     const deviceContext = createDeviceContext({ targetId: 'desktop-web' });

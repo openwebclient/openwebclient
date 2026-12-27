@@ -18,6 +18,11 @@ export function selectNotifications(store: ReactiveStore<ClientState>): ClientSt
   return store.getState().notifications;
 }
 
+/** Reads the full reactive client state snapshot through the selector boundary. */
+export function selectStoreSnapshot(store: ReactiveStore<ClientState>): ClientState {
+  return store.getState();
+}
+
 /** Reads current playback state through the selector boundary. */
 export function selectPlayerState(player: PlaybackEngine): PlaybackState {
   return player.getState();

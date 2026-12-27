@@ -1,28 +1,7 @@
 import type { DeviceContext } from '@openwebclient/platform/types';
-import { createCapabilityMap } from '@openwebclient/backend-contract/contract';
+import { JELLYFIN_CAPABILITIES } from '@openwebclient/backend-contract/providerCapabilities';
 
-export const JELLYFIN_CAPABILITIES = createCapabilityMap({
-  emailPasswordAuth: true,
-  devicePinAuth: false,
-  qrPairing: true,
-  quickConnect: true,
-  multiProfile: false,
-  multiLibrary: true,
-  directPlayTranscode: true,
-  liveTvEpg: true,
-  dvrTimers: true,
-  syncPlay: true,
-  remoteCast: true,
-  offlineDownloads: true,
-  audioQueue: true,
-  collections: true,
-  playlists: true,
-  concurrentStreamLease: false,
-  adBreaks: false,
-  markPlayed: true,
-  reviewsAndRatings: false,
-  serverAdmin: true,
-});
+export { JELLYFIN_CAPABILITIES };
 
 export function buildJellyfinDeviceProfile({
   deviceContext,

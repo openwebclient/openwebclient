@@ -1,3 +1,4 @@
+import { escapeHtmlAttr } from './escapeHtml.ts';
 import type { SeoMetadataInput } from './seoMetadataManager.ts';
 
 /** Inputs for rendering a complete SSR HTML document with `<base href>`, SEO tags, and hydration state. */
@@ -10,14 +11,6 @@ export interface SsrDocumentInput {
   readonly initialState?: Record<string, unknown>;
   readonly themeCss?: string;
   readonly scriptSrc?: string;
-}
-
-function escapeHtmlAttr(raw: string): string {
-  return String(raw)
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
 }
 
 export function serializeInitialStateSafe(state: Record<string, unknown>): string {

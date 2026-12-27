@@ -1,19 +1,9 @@
 import { getDefaultViewportReclaimer } from '@openwebclient/core/memory';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { Rail } from './helpers/controller.ts';
+import type { RecyclerRailItem } from './helpers/types.ts';
 
-/** Catalog card item rendered inside a virtualized `SbcRecyclerRail` window. */
-export interface RecyclerRailItem {
-  id: string;
-  title: string;
-  kind?: string;
-  rating?: string;
-  year?: number | null;
-  durationLabel?: string;
-  posterUrl?: string;
-  backdropUrl?: string;
-  [key: string]: unknown;
-}
+export type { RecyclerRailItem } from './helpers/types.ts';
 
 /** Virtualized horizontal catalog rail with scroll controls, wheel, and keyboard support. */
 export class SbcRecyclerRail extends BaseElement {

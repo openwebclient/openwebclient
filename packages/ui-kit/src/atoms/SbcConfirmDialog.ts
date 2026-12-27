@@ -1,5 +1,4 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '../domUtils.ts';
-import { SBC_INTERACTIVE_CSS } from '../tokens.ts';
 
 export class SbcConfirmDialog extends BaseElement {
   static get observedAttributes(): string[] { return ['prompt', 'confirm-label', 'cancel-label', 'tone']; }
@@ -14,8 +13,7 @@ export class SbcConfirmDialog extends BaseElement {
     const cancelLabel = this.getAttribute('cancel-label') || tComponent('confirm.cancel', 'Cancel');
     const confirmBg = this.getAttribute('tone') === 'danger' ? 'var(--sbc-danger,#e50914)' : 'var(--sbc-primary,#e50914)';
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.dialog{background:var(--sbc-surface);border:1px solid var(--sbc-border-strong);border-radius:10px;padding:1rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.7rem}
+    root.innerHTML = `<style>.dialog{background:var(--sbc-surface);border:1px solid var(--sbc-border-strong);border-radius:10px;padding:1rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.7rem}
 p{margin:0;font-size:.9rem;color:var(--sbc-text-secondary)}
 .actions{display:flex;gap:.5rem;flex-wrap:wrap}
 button{padding:.45rem .85rem;border-radius:6px;border:none;font-weight:700;cursor:pointer}

@@ -1,6 +1,5 @@
 import type { ProfileRecord } from '@openwebclient/backend-contract/types';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 const DEFAULT_PROFILES: ReadonlyArray<ProfileRecord> = Object.freeze([
   { id: 'p-1', name: 'Primary', maturity: 'All Ages + Mature' },
@@ -18,8 +17,7 @@ export class SbcProfileSwitcher extends BaseElement {
     if (!root) return;
     const profiles = this._profiles || DEFAULT_PROFILES;
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.grid{display:flex;gap:.85rem;flex-wrap:wrap;font-family:var(--sbc-font-sans,system-ui,sans-serif)}
+    root.innerHTML = `<style>.grid{display:flex;gap:.85rem;flex-wrap:wrap;font-family:var(--sbc-font-sans,system-ui,sans-serif)}
 button{background:var(--sbc-surface);border:1px solid var(--sbc-border-strong);border-radius:12px;padding:1rem 1.25rem;color:var(--sbc-text);cursor:pointer;min-width:155px;text-align:start}
 @media (hover:hover){button:hover{background:var(--sbc-surface-alt);border-color:var(--sbc-border-hover, rgba(255,255,255,.32));transform:translateY(-2px)}}
 .name{font-weight:700;margin-bottom:.25rem;color:var(--sbc-text)}

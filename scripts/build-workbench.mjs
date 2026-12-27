@@ -18,26 +18,37 @@ async function main() {
   await fs.rm(DIST, { recursive: true, force: true });
   await fs.mkdir(path.join(DIST, 'assets'), { recursive: true });
 
-  // Bundle workbench + library into one ad-blocker-safe content-hashed ESM asset (eliminates stale CDN/browser JS caching)
+  // Code-split workbench + library into a content-hashed ESM entry + lazy route/component chunks
   const rolldownBin = path.join(ROOT, 'node_modules', '.bin', 'rolldown');
   const entryFile = path.join(ROOT, 'apps', 'workbench', 'src', 'main.ts');
-  const tempBundle = path.join(DIST, 'assets', 'workbench-app.tmp.js');
+  const assetsDir = path.join(DIST, 'assets');
+  const tempEntryName = 'main.js';
   await execFileAsync(rolldownBin, [
     entryFile,
-    '-o',
-    tempBundle,
+    '-d',
+    assetsDir,
     '-f',
     'esm',
     '-p',
     'browser',
     '-m',
-    '--no-code-splitting',
   ]);
 
+  const tempBundle = path.join(assetsDir, tempEntryName);
   const bundleBytes = await fs.readFile(tempBundle);
   const hash = createHash('sha256').update(bundleBytes).digest('hex').slice(0, 8);
-  const hashedRel = `assets/workbench-app.${hash}.js`;
+  const hashedFile = `workbench-app.${hash}.js`;
+  const hashedRel = `assets/${hashedFile}`;
   await fs.rename(tempBundle, path.join(DIST, hashedRel));
+
+  for (const file of await fs.readdir(assetsDir)) {
+    if (!file.endsWith('.js') || file === hashedFile) continue;
+    const chunkPath = path.join(assetsDir, file);
+    const content = await fs.readFile(chunkPath, 'utf8');
+    if (content.includes(`./${tempEntryName}`)) {
+      await fs.writeFile(chunkPath, content.replaceAll(`./${tempEntryName}`, `./${hashedFile}`), 'utf8');
+    }
+  }
 
   // Inject @build-once-spa/vite runtime base-path bootstrap & content-hashed asset path into index.html
   const rawHtml = await fs.readFile(path.join(ROOT, 'apps', 'workbench', 'index.html'), 'utf8');

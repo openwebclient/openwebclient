@@ -1,5 +1,9 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import {
+  inferCatalogCategory,
+  normalizeStreamFormat,
+} from '@openwebclient/app-kit/catalog';
+import {
   buildLoadTestCatalog,
   DEFAULT_SEED_ITEMS,
   OPEN_REFERENCE_STREAM_CATALOG,
@@ -10,21 +14,6 @@ import type { WorkbenchSampleItem } from '../../../shared/index.ts';
 export type { WorkbenchSampleItem } from '../../../shared/index.ts';
 
 export const WORKBENCH_DEMO_STREAM = OPEN_REFERENCE_STREAM_CATALOG.sintel.url;
-
-function inferCategory(genres: readonly string[] | undefined, isLive?: boolean): WorkbenchSampleItem['category'] {
-  if (isLive) return 'live';
-
-  const joined = (genres ?? []).join(' ').toLowerCase();
-  if (joined.includes('boxing') || joined.includes('combat') || joined.includes('mma')) return 'combat';
-  if (joined.includes('noir') || joined.includes('thriller')) return 'noir';
-  if (joined.includes('music') || joined.includes('concert') || joined.includes('ambient')) return 'music';
-
-  if (joined.includes('arena') || joined.includes('sports')) return 'sports';
-  if (joined.includes('anime') || joined.includes('fantasy')) return 'anime';
-  if (joined.includes('documentary') || joined.includes('science') || joined.includes('nature') || joined.includes('space')) return 'documentary';
-
-  return 'scifi';
-}
 
 const ANCHOR_ART_FILES: Readonly<Record<string, string>> = Object.freeze({
   'feature-001': 'artwork/sintel.jpg',
@@ -56,11 +45,6 @@ function resolveWorkbenchArt(id: string, artSlug: unknown, fallback: unknown): s
   return typeof fallback === 'string' ? fallback : undefined;
 }
 
-function normalizeStreamFormat(raw: unknown): 'dash' | 'hls' | 'direct' {
-  const s = String(raw ?? 'dash');
-  return s === 'hls' || s === 'direct' ? s : 'dash';
-}
-
 function hydrateWorkbenchItem(raw: RawMediaItemInput, idx: number): WorkbenchSampleItem {
   const id = String(raw.id ?? `item-${idx + 1}`);
   const resolvedArt = resolveWorkbenchArt(id, raw['artSlug'], raw.posterUrl);
@@ -73,7 +57,7 @@ function hydrateWorkbenchItem(raw: RawMediaItemInput, idx: number): WorkbenchSam
     id,
     title: String(raw.title ?? 'OpenClient Title'),
     kind: String(raw.kind ?? 'MEDIA'),
-    category: inferCategory(raw.genres, raw.isLive),
+    category: inferCatalogCategory(raw.genres, raw.isLive),
     rating: String(raw.rating ?? 'PG'),
     year: Number(raw.year ?? 2026),
     durationSec: Number(raw.durationSec ?? 1200),

@@ -1,3 +1,4 @@
+export { syncWorkbenchPlayerParity } from './episodeDrawerSync.ts';
 export type { WorkbenchActionElements } from './types.ts';
 export {
   applyPlayBusy,

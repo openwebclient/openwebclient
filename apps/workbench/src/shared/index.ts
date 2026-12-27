@@ -27,6 +27,7 @@ export {
   selectPlayerStatus,
   selectPlayerUpNext,
   selectSettings,
+  selectStoreSnapshot,
   selectTourSnapshot,
   selectWatchlist,
 } from './state/storeSelectors.ts';

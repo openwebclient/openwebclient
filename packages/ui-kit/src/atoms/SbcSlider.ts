@@ -1,6 +1,5 @@
 import { emitComponentEvent, escapeHtml } from '../domUtils.ts';
 import { PatchableElement } from '../patchableElement.ts';
-import { SBC_INTERACTIVE_CSS } from '../tokens.ts';
 
 /** Event detail emitted by `<sbc-slider>` on `sbc-slider-input` and `sbc-slider-change`. */
 export interface SbcSliderEventDetail {
@@ -10,8 +9,7 @@ export interface SbcSliderEventDetail {
   readonly ratio: number;
 }
 
-const SLIDER_STYLES = `${SBC_INTERACTIVE_CSS}
-:host{display:block;width:100%;font-family:var(--sbc-font-sans,system-ui,-apple-system,sans-serif);color:var(--sbc-text,#f5f7fa)}
+const SLIDER_STYLES = `:host{display:block;width:100%;font-family:var(--sbc-font-sans,system-ui,-apple-system,sans-serif);color:var(--sbc-text,#f5f7fa)}
 .wrap{display:grid;gap:.28rem}
 .head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:.76rem;color:var(--sbc-text-secondary,#cbd2dc)}
 .head[hidden]{display:none}

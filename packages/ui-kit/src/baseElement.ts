@@ -1,9 +1,11 @@
+import { adoptSharedStyles } from './adoptSharedStyles.ts';
 import { clearMediaElementNode } from './domGuards.ts';
 import { emitComponentEvent } from './htmlHelpers.ts';
 import { bindComponentKillSwitch } from './killSwitch.ts';
 import { resolveNativeHtmlElementBase } from './platform/index.ts';
+import { SBC_INTERACTIVE_CSS } from './tokens.ts';
 
-const NativeHtmlElement = resolveNativeHtmlElementBase();
+const NativeHtmlElement = /*#__PURE__*/ resolveNativeHtmlElementBase();
 
 /** Live residency counters tracking mounted vs. reclaimed `BaseElement` instances. */
 export interface ComponentMemoryStats {
@@ -129,5 +131,7 @@ export class BaseElement extends NativeHtmlElement {
 export function ensureShadowRoot(host: HTMLElement | null | undefined): ShadowRoot | null {
   if (!host || typeof host.attachShadow !== 'function') return null;
   if (host instanceof BaseElement) host.markMounted();
-  return host.shadowRoot || host.attachShadow({ mode: 'open' });
+  const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+  adoptSharedStyles(root, 'sbc-interactive', SBC_INTERACTIVE_CSS);
+  return root;
 }

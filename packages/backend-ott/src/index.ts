@@ -1,8 +1,8 @@
 import type { DeviceContext } from '@openwebclient/platform/types';
 import {
   assertMediaBackendContract,
-  createCapabilityMap,
 } from '@openwebclient/backend-contract/contract';
+import { STREAMING_OTT_CAPABILITIES } from '@openwebclient/backend-contract/providerCapabilities';
 import { createJsonHttpClient, type FetchLike } from '@openwebclient/backend-contract/httpClient';
 import { isTerminalAuthFailure } from '@openwebclient/backend-contract/httpErrors';
 import {
@@ -71,28 +71,7 @@ export function createStreamingOttBackendAdapter({
   const adapter = {
     id: 'streaming-ott',
     label: 'Streaming OTT / SVOD Backend API',
-    capabilities: createCapabilityMap({
-      emailPasswordAuth: true,
-      devicePinAuth: true,
-      qrPairing: true,
-      quickConnect: false,
-      multiProfile: true,
-      multiLibrary: false,
-      directPlayTranscode: false,
-      liveTvEpg: true,
-      dvrTimers: false,
-      syncPlay: false,
-      remoteCast: false,
-      offlineDownloads: true,
-      audioQueue: false,
-      collections: true,
-      playlists: true,
-      concurrentStreamLease: true,
-      adBreaks: true,
-      markPlayed: true,
-      reviewsAndRatings: true,
-      serverAdmin: false,
-    }),
+    capabilities: STREAMING_OTT_CAPABILITIES,
     ...authAndProfiles,
     ...createStreamingOttCatalogAndUserData({ request }),
     ...createStreamingOttPlaybackAndEcosystem({ request, deviceContext }),

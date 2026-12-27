@@ -1,5 +1,4 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementChecked, readElementValue, readRecordString } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 const SETTINGS_TABS = [
   { id: 'general', label: 'General & Locale' },
@@ -63,8 +62,7 @@ export class SbcSettingsRouter extends BaseElement {
     const root = ensureShadowRoot(this);
     if (!root) return;
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.wrap{display:grid;gap:.85rem;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
+    root.innerHTML = `<style>.wrap{display:grid;gap:.85rem;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
 .tabs{display:flex;gap:.45rem;flex-wrap:wrap}
 .tabs button{padding:.45rem .8rem;border-radius:8px;border:1px solid var(--sbc-border);background:var(--sbc-surface);color:var(--sbc-text-secondary);cursor:pointer;font-weight:700}
 .tabs button.active{background:var(--sbc-primary);border-color:transparent;color:var(--sbc-on-primary,#fff)}

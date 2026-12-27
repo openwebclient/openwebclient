@@ -28,6 +28,7 @@ export function renderPlayerMarkup(): string {
     <div id="scrub-preview" class="scrub-preview"><img id="scrub-thumb" alt="Seek preview thumbnail" hidden style="display:none"/><span id="scrub-label"></span></div>
     <div id="ad-banner" class="banner" role="status"></div>
     <div id="upnext-banner" class="banner" role="region" aria-label="Up Next"><span id="upnext-text"></span><button type="button" class="text-pill" data-cmd="play-next">Play Next</button></div>
+    <div id="next-episode-slot" class="next-episode-slot" hidden></div>
     <div id="err-banner" class="banner error" role="alert"></div>
     <div class="skip-actions"><button id="btn-skip" type="button" class="text-pill" data-cmd="skip" style="display:none">Skip</button><button id="btn-undo-skip" type="button" class="text-pill" data-cmd="undo-skip" style="display:none">Undo</button></div>
     <div id="qos-bar" class="qos" aria-label="Playback diagnostics"></div>
@@ -72,10 +73,13 @@ export function renderPlayerMarkup(): string {
           <select id="sel-sub" aria-label="Subtitle track (C)" title="Subtitles / Captions (C)" data-cc-active="false"></select>
           <button type="button" class="icon-btn" data-cmd="download" aria-label="Download offline" title="Download">Download</button>
           <button id="btn-pip" type="button" class="icon-btn" aria-label="Picture in Picture" title="Picture-in-Picture">PiP</button>
+          <button id="btn-theater" type="button" class="text-pill" data-theater="false" aria-pressed="false" aria-label="Enter Theater Mode (T)" title="Theater Mode (T)">Theater</button>
+          <button id="btn-shortcuts" type="button" class="text-pill" aria-label="Keyboard Shortcuts (?)" title="Keyboard Shortcuts (?)">?</button>
           <button id="btn-fs" type="button" class="icon-btn" data-fullscreen="false" aria-label="Enter Fullscreen (F)" title="Fullscreen (F)">Fullscreen</button>
         </div>
       </div>
     </div>
+    <div id="shortcut-overlay" class="shortcut-overlay" hidden></div>
   </div>
 </div>`;
 }

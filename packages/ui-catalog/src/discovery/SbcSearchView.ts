@@ -9,7 +9,6 @@ import {
   readElementValue,
   readRecordString,
 } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** Minimal catalog search match item rendered as a selectable result chip. */
 export interface SearchResultItem {
@@ -28,8 +27,7 @@ export function applyVirtualKeyToQuery(currentQuery: string | undefined, key: st
 
 const SEARCH_ICO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>';
 
-const SEARCH_CSS = `${SBC_INTERACTIVE_CSS}
-.wrap{font-family:var(--sbc-font-sans,system-ui,sans-serif);color:var(--sbc-text,#f5f7fa);display:grid;gap:.85rem}
+const SEARCH_CSS = `.wrap{font-family:var(--sbc-font-sans,system-ui,sans-serif);color:var(--sbc-text,#f5f7fa);display:grid;gap:.85rem}
 .bar{position:relative;display:flex;align-items:center;max-width:480px;width:100%}
 .ico{position:absolute;inset-inline-start:.85rem;display:inline-flex;color:var(--sbc-text-muted);pointer-events:none}
 input{width:100%;padding:.65rem 2.5rem;border-radius:999px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface);color:var(--sbc-text);font:500 .92rem/1.3 inherit}

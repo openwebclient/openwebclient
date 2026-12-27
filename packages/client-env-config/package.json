@@ -1,0 +1,72 @@
+{
+  "name": "@openwebclient/client-env-config",
+  "version": "0.1.0",
+  "description": "Zero-side-effect finite-state runtime environment evaluator, cross-SPA deployment config contract, schema validator, and signed overlay loader.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@openclient/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./types": {
+      "@openclient/source": "./src/types.ts",
+      "types": "./dist/types.d.ts",
+      "import": "./dist/types.js"
+    },
+    "./defaults": {
+      "@openclient/source": "./src/defaults.ts",
+      "types": "./dist/defaults.d.ts",
+      "import": "./dist/defaults.js"
+    },
+    "./schema": {
+      "@openclient/source": "./src/schema.ts",
+      "types": "./dist/schema.d.ts",
+      "import": "./dist/schema.js"
+    },
+    "./allowlist": {
+      "@openclient/source": "./src/envAllowlist.ts",
+      "types": "./dist/envAllowlist.d.ts",
+      "import": "./dist/envAllowlist.js"
+    },
+    "./overlay": {
+      "@openclient/source": "./src/signedOverlay.ts",
+      "types": "./dist/signedOverlay.d.ts",
+      "import": "./dist/signedOverlay.js"
+    },
+    "./boot-config": {
+      "@openclient/source": "./src/bootConfig.ts",
+      "types": "./dist/bootConfig.d.ts",
+      "import": "./dist/bootConfig.js"
+    },
+    "./*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openwebclient/openwebclient.git",
+    "directory": "packages/client-env-config"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@openwebclient/backend-contract": "^0.1.13",
+    "@openwebclient/core": "^0.1.12"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

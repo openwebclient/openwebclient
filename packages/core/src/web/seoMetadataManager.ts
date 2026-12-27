@@ -1,3 +1,5 @@
+import { escapeHtmlAttr as escapeAttr } from './escapeHtml.ts';
+
 /** Page title, description, canonical URL, OpenGraph, and JSON-LD inputs for SEO rendering. */
 export interface SeoMetadataInput {
   title: string;
@@ -23,14 +25,6 @@ export interface SeoMetadataManager {
   apply(meta: SeoMetadataInput): SeoMetadataInput;
   renderHeadHtml(meta: SeoMetadataInput): string;
   getCurrent(): SeoMetadataInput | null;
-}
-
-function escapeAttr(val: string): string {
-  return String(val)
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
 }
 
 function createNativeHeadDocument(nativeDoc: Document): HeadDocumentLike {

@@ -1,7 +1,6 @@
 import { formatSubtitleStyleCss } from '@openwebclient/media-core/subtitleParser';
 import type { SubtitleStyleOptions } from '@openwebclient/media-core/types';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, readElementValue } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 export class SbcSubtitlePreviewer extends BaseElement {
   private _style: SubtitleStyleOptions = {
@@ -25,8 +24,7 @@ export class SbcSubtitlePreviewer extends BaseElement {
     const st = this._style || { fontSize: 'medium', backgroundOpacity: 0.75, edgeStyle: 'drop-shadow' };
     const css = formatSubtitleStyleCss(st);
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.box{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:1rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.65rem}
+    root.innerHTML = `<style>.box{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:1rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.65rem}
 .preview{background:var(--sbc-surface-deep);border:1px solid var(--sbc-border);border-radius:8px;padding:1rem;text-align:center}
 .caption{display:inline-block;padding:.25rem .6rem;border-radius:4px;font-size:${css.fontSize};background:${css.backgroundColor};text-shadow:${css.textShadow}}
 .controls{display:flex;gap:.65rem;flex-wrap:wrap}

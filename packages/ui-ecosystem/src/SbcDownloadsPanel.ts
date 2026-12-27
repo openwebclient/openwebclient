@@ -1,6 +1,5 @@
 import type { DownloadEntry } from '@openwebclient/media-core/downloadManager';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 export class SbcDownloadsPanel extends BaseElement {
   private _list: ReadonlyArray<Partial<DownloadEntry>> = [];
@@ -13,8 +12,7 @@ export class SbcDownloadsPanel extends BaseElement {
     if (!root) return;
     const list = this._list || [];
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.box{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:1rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.5rem}
+    root.innerHTML = `<style>.box{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:1rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.5rem}
 .item{display:flex;justify-content:space-between;align-items:center;background:var(--sbc-surface-deep);padding:.5rem .7rem;border-radius:8px;font-variant-numeric:tabular-nums}
 button{padding:.3rem .65rem;border-radius:6px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface-alt);color:var(--sbc-text);cursor:pointer;font-weight:600}
 .muted{color:var(--sbc-text-muted);font-size:.85rem}

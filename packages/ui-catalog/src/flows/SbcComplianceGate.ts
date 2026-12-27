@@ -1,5 +1,4 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 import type { ComplianceGateKind } from '@openwebclient/core/complianceGate';
 
 /** Configuration controlling compliance gate mode (`tos`, `force-update`, or `session-expired`). */
@@ -62,8 +61,7 @@ export class SbcComplianceGate extends BaseElement {
           ? `Policy Version: ${cfg.tosVersion}`
           : '';
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.gate{background:var(--sbc-surface);border:1px solid var(--sbc-border-strong);border-radius:12px;padding:1.5rem;max-width:520px;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.75rem}
+    root.innerHTML = `<style>.gate{background:var(--sbc-surface);border:1px solid var(--sbc-border-strong);border-radius:12px;padding:1.5rem;max-width:520px;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.75rem}
 h2{margin:0;font-size:1.25rem}p{margin:0;color:var(--sbc-text-secondary);line-height:1.45}
 .meta{font-size:.8rem;color:var(--sbc-text-muted);font-family:var(--sbc-font-mono,monospace)}
 .actions{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:.25rem}

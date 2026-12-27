@@ -130,3 +130,13 @@ export {
   type AutomationBridgeApi,
   type AutomationBridgeTarget,
 } from './automation/index.ts';
+export {
+  installDebugInspector,
+  redactSensitiveValue,
+  type DebugAppInfo,
+  type DebugHelpEntry,
+  type DebugInspectorApi,
+  type DebugInspectorHandle,
+  type DebugInspectorOptions,
+  type DebugStateListener,
+} from './debug/index.ts';

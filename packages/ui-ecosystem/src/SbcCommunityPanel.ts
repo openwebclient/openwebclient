@@ -1,5 +1,4 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementChecked, readElementValue, tComponent } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** Viewer comment or review entry with optional star rating and spoiler masking. */
 export interface CommunityComment {
@@ -10,8 +9,7 @@ export interface CommunityComment {
   rating?: number;
 }
 
-const COMMUNITY_CSS = `${SBC_INTERACTIVE_CSS}
-:host{display:block;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
+const COMMUNITY_CSS = `:host{display:block;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
 .panel{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:14px;padding:16px;display:grid;gap:12px}
 .comment{background:var(--sbc-surface-deep);border-radius:8px;padding:10px;display:grid;gap:6px}
 .spoiler{filter:blur(5px);user-select:none}
