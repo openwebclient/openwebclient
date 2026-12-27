@@ -35,4 +35,29 @@ describe('SbcContentDetails', () => {
     assert.equal(epDetail['id'], 'ep-1');
     el.disconnectedCallback();
   });
+
+  it('renders audio details and emits the play action with the original audio item', () => {
+    const audioItem = {
+      id: 'concert-01',
+      title: 'Retrovision — Pour Quoi Royale',
+      kind: 'AUDIO',
+      libraryId: 'lib-music',
+      durationLabel: '4m',
+    };
+    const { el, root, dispatched } = mountComponent(SbcContentDetails, {
+      props: { item: audioItem },
+    });
+
+    assert.match(root.innerHTML, /data-content-kind="audio"/);
+    assert.ok(root.innerHTML.includes('MUSIC TRACK'));
+    assert.ok(root.innerHTML.includes('Play Track'));
+
+    root.querySelector('button.primary[data-action="play"]')?.click();
+
+    assert.equal(dispatched.length, 1);
+    assert.equal(dispatched[0]?.type, 'sbc-details-action');
+    assert.equal(dispatched[0]?.detail['action'], 'play');
+    assert.equal(dispatched[0]?.detail['item'], audioItem);
+    el.disconnectedCallback();
+  });
 });

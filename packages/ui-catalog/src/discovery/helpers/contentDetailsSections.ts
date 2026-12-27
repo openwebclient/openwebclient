@@ -30,8 +30,8 @@ export interface ContentCollectionItem {
   [key: string]: unknown;
 }
 
-/** Supported content presentation modes for `<sbc-content-details>`. */
-export type ContentDetailsKind = 'movie' | 'series' | 'live' | 'collection';
+/** Supported content presentation modes for `<sbc-content-details>`; `audio` covers music and audio tracks. */
+export type ContentDetailsKind = 'movie' | 'series' | 'live' | 'collection' | 'audio';
 
 /** Title synopsis, artwork, breadcrumbs, seasons, live schedule, or collection items rendered by `SbcContentDetails`. */
 export interface ContentDetailsItem {
@@ -39,6 +39,7 @@ export interface ContentDetailsItem {
   title?: string;
   contentKind?: ContentDetailsKind;
   kind?: string;
+  libraryId?: string;
   rating?: string;
   year?: number | string | null;
   durationLabel?: string;
