@@ -20,6 +20,8 @@ export function resolveInMemoryItem(store: InMemoryStore, itemId: string): Media
     if (ep) {
       const epUrl = Reflect.get(ep, 'streamUrl');
       const epFmt = Reflect.get(ep, 'streamFormat');
+      const epSeasonId = Reflect.get(ep, 'seasonId');
+      const epNumber = Reflect.get(ep, 'episodeNumber');
       return {
         ...parent,
         id: ep.id,
@@ -27,6 +29,8 @@ export function resolveInMemoryItem(store: InMemoryStore, itemId: string): Media
         durationSec: typeof ep.durationSec === 'number' ? ep.durationSec : parent.durationSec,
         durationLabel: ep.durationLabel || parent.durationLabel,
         resumeSec: 0,
+        ...(typeof epSeasonId === 'string' ? { seasonId: epSeasonId } : {}),
+        ...(typeof epNumber === 'number' ? { episodeNumber: epNumber } : {}),
         ...(typeof epUrl === 'string' ? { streamUrl: epUrl } : {}),
         ...(typeof epFmt === 'string' ? { streamFormat: epFmt } : {}),
       };
