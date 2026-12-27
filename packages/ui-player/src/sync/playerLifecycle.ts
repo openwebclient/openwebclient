@@ -1,5 +1,7 @@
+import type { SkipSegment } from '@openwebclient/backend-contract/types';
 import { clearMediaElementNode } from '@openwebclient/ui-kit/dom-utils';
 import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerViewState, type VideoPlayerHostLike } from '../constants.ts';
+import { resetSkipForMediaLoad } from '../controllers/skipSegmentState.ts';
 
 /** Merges partial `playerState` patches with resolved duration, stream text tracks, and autoplay defaults. */
 export function mergeVideoPlayerState(
@@ -18,6 +20,45 @@ export function mergeVideoPlayerState(
     merged.subtitleTracks = Array.from(new Set(['off', ...defaults.streamTextTracks, ...merged.subtitleTracks]));
   }
   return merged;
+}
+
+/** Reports a stream load failure in the player banner and returns `null` for callers. */
+export function failVideoPlayerMediaLoad(host: VideoPlayerHostLike, message: string): null {
+  host._errorMessage = message;
+  host._state = { ...host._state, loadingState: 'idle' };
+  host.updateView();
+  return null;
+}
+
+/** Resets host playback state and skip segments before attaching a new media stream. */
+export function resetHostForMediaLoad(
+  host: VideoPlayerHostLike,
+  skipSegments: ReadonlyArray<SkipSegment>,
+  autoSkipIntros?: boolean,
+): void {
+  host._errorMessage = '';
+  host._hasMediaSource = true;
+  host._resolvedMediaDurationSec = 0;
+
+  host._liveStartPosSec = null;
+  host._streamTextTracks = [];
+  host._unbindTracks?.();
+  host._unbindTracks = null;
+
+  host._state = {
+    ...host._state,
+    positionSec: 0,
+    durationSec: host._state.isLive ? host._state.durationSec : 0,
+    audioTracks: [],
+    subtitleTracks: ['off'],
+    loadingState: 'loading',
+    activeSkipSegment: null,
+    ...(host._state.isLive ? { liveEdgeSec: null, seekableStartSec: null } : {}),
+  };
+
+  resetSkipForMediaLoad(host, skipSegments);
+  if (typeof autoSkipIntros === 'boolean') host._autoSkipIntros = autoSkipIntros;
+  host.updateView();
 }
 
 /** Resets media state, timers, adaptive drivers, and preview thumbnails on stop/disconnect. */
@@ -50,6 +91,7 @@ export function resetVideoPlayerHost(
   host._lastSkip = null;
 
   host._skipStatusText = '';
+  host._playbackStatusText = '';
   host._skipItemId = host._state.item?.id ?? null;
 
   host._state = {

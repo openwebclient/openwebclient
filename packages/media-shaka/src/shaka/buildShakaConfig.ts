@@ -22,7 +22,7 @@ export interface ShakaTextTrackLike {
 /** Structural contract for a Shaka Player instance controlling ABR, audio, and text tracks (v4 & v5). */
 export interface ShakaPlayerInstanceLike {
   attach?(video: unknown): Promise<void>;
-  configure?(config: Record<string, unknown>): void;
+  configure?(config: Record<string, unknown>): boolean | void;
   load(streamUrl: string): Promise<void>;
   addEventListener?(type: string, listener: (ev: unknown) => void): void;
   removeEventListener?(type: string, listener: (ev: unknown) => void): void;

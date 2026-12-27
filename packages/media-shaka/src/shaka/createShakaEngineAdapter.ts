@@ -9,6 +9,7 @@ import {
 } from './buildShakaConfig.ts';
 import { DEFAULT_STREAM_LOAD_TIMEOUT_MS, withStreamLoadTimeout } from '../driver/streamLoadTimeout.ts';
 import { resolveMediaElementSource } from './mediaElementSource.ts';
+import { applyShakaQualityCeiling, readShakaQualityLevels } from './qualityHelpers.ts';
 import {
   emitShakaErrorEvent,
   readShakaAudioLanguages,
@@ -131,6 +132,8 @@ export async function createShakaEngineAdapter({
     selectAudioLanguage: (lang: string) => selectShakaAudioLanguage(player, lang),
     getTextTracks: () => (typeof player.getTextTracks === 'function' ? player.getTextTracks() : []),
     selectTextTrack: (lang: string) => selectShakaTextTrack(player, lang),
+    getQualityLevels: () => readShakaQualityLevels(player),
+    setQualityCeiling: (maxHeight: number | null) => applyShakaQualityCeiling(player, maxHeight),
     getStats: () => (typeof player.getStats === 'function' ? player.getStats() : null),
     async destroy() {
       player.removeEventListener?.('error', onError);

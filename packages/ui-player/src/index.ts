@@ -10,6 +10,16 @@ export {
   type LocalMediaEntry,
   type SourceLauncherPreset,
 } from './launcher/sourceLauncherHelpers.ts';
+export {
+  formatPlaybackSpeed,
+  normalizePlaybackSpeed,
+  PLAYBACK_SPEED_OPTIONS,
+  QUALITY_CEILING_OPTIONS,
+  qualityCeilingHeight,
+  resolveQualityAvailability,
+  type QualityAvailability,
+} from './sync/playback/playbackControls.ts';
+export type { PlayerQualityCeiling, PlayerPreferences, PlayerSkipMode } from './sync/playerPreferences.ts';
 export { formatTimecode, type PlayerElements } from './template.ts';
 export type {
   ContentRatingAdvisory,

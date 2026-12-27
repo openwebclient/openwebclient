@@ -23,6 +23,7 @@ export function renderPlayerMarkup(): string {
     <div id="subtitle-status" class="subtitle-status" role="status" aria-live="polite"></div>
     <div id="action-toast" class="action-toast" aria-live="polite"></div>
     <div id="skip-status" class="skip-status" role="status" aria-live="polite"></div>
+    <div id="playback-status" class="skip-status" role="status" aria-live="polite"></div>
     <div id="caption" class="caption-overlay" aria-live="polite"></div>
     <div id="scrub-preview" class="scrub-preview"><img id="scrub-thumb" alt="Seek preview thumbnail" hidden style="display:none"/><span id="scrub-label"></span></div>
     <div id="ad-banner" class="banner" role="status"></div>
@@ -65,7 +66,8 @@ export function renderPlayerMarkup(): string {
         <div class="controls-right">
           <button id="btn-autoplay" type="button" class="text-pill" data-cmd="toggle-autoplay" aria-pressed="false" aria-label="Toggle autoplay next video" title="Autoplay Next: Off">Autoplay: Off</button>
           <button id="btn-skip-mode" type="button" class="text-pill" data-cmd="toggle-skip-mode" aria-pressed="false">Skip: Manual</button>
-          <select id="sel-rate" aria-label="Playback speed" title="Playback Speed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>
+          <select id="sel-rate" aria-label="Playback speed" title="Playback speed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>
+          <select id="sel-quality" aria-label="Video quality" title="Video quality" disabled aria-disabled="true"><option value="auto" selected>Auto</option></select>
           <select id="sel-audio" aria-label="Audio track" title="Audio Track"></select>
           <select id="sel-sub" aria-label="Subtitle track (C)" title="Subtitles / Captions (C)" data-cc-active="false"></select>
           <button type="button" class="icon-btn" data-cmd="download" aria-label="Download offline" title="Download">Download</button>

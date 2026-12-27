@@ -129,7 +129,7 @@ export function createVideoElementDriver({
   return Object.freeze({
     loadStream,
     checkAndRecoverGap,
-    setRate: (rate: number) => { video.playbackRate = Math.max(0.5, Math.min(2, Number(rate) || 1)); return video.playbackRate; },
+    setRate: (rate: number) => { video.playbackRate = Math.max(0.25, Math.min(4, Number(rate) || 1)); return video.playbackRate; },
     seekTo: (sec: number) => { video.currentTime = Math.max(0, Number(sec) || 0); return video.currentTime; },
     selectAudioTrack: (lang: string) => externalAdapter?.selectAudioLanguage?.(lang),
     selectTextTrack: (lang: string) => {

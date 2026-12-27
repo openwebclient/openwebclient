@@ -19,7 +19,7 @@ export function getPlayerControlRow(els: PlayerElements): Array<HTMLElement & Do
     els.stage.querySelector('button[data-cmd="seek-back"]'),
     els.stage.querySelector('button[data-cmd="seek-forward"]'),
     els.btnFrameBack, els.btnFrameFwd, els.btnJumpLive, els.btnMute, els.volSlider,
-    els.btnAutoplay, els.btnSkipMode, els.btnSkip, els.btnUndoSkip, els.selRate, els.selAudio, els.selSub,
+    els.btnAutoplay, els.btnSkipMode, els.btnSkip, els.btnUndoSkip, els.selRate, els.selQuality, els.selAudio, els.selSub,
     els.stage.querySelector('button[data-cmd="download"]'),
     els.btnPip, els.btnFs,
   ];

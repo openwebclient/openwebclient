@@ -13,9 +13,10 @@ import type { ShakaModuleLike } from '@openwebclient/media-shaka/shaka/index';
 import type { DeviceContext } from '@openwebclient/platform/types';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { readStoredGatewayUrl } from '../launcher/sourceLauncherHelpers.ts';
+import { failVideoPlayerMediaLoad, resetHostForMediaLoad } from '../sync/playerLifecycle.ts';
 import { readVideoReadyState, syncDiscoveredMediaTracks, toVideoElementLike } from './mediaDriverAdapter.ts';
+import { applyStoredPlaybackControls } from './playback/playbackPreferencesController.ts';
 import { syncLiveSeekBounds } from './playerSeek.ts';
-import { resetSkipForMediaLoad } from './skipSegmentState.ts';
 import { bindNativeTextTrackListeners, loadPlayerSubtitles } from './subtitleLoader.ts';
 /** Stream URL, format, DRM, subtitle, ASS/JASSUB, MediaSegments, and `.bif` options passed to `loadMedia()`. */
 export interface LoadPlayerMediaOptions {
@@ -39,13 +40,6 @@ export interface LoadPlayerMediaOptions {
   loadTimeoutMs?: number;
 }
 
-function failMediaLoad(host: VideoPlayerHostLike, message: string): null {
-  host._errorMessage = message;
-  host._state = { ...host._state, loadingState: 'idle' };
-  host.updateView();
-  return null;
-}
-
 function resolveOptionalNetworkSource(
   streamUrl: string,
   options: { streamGatewayUrl?: string | null; autoplay: boolean },
@@ -56,31 +50,7 @@ function resolveOptionalNetworkSource(
     ...(options.streamGatewayUrl !== undefined ? { streamGatewayUrl: options.streamGatewayUrl } : {}),
   });
 }
-function resetHostForMediaLoad(host: VideoPlayerHostLike, skipSegments: ReadonlyArray<SkipSegment>, autoSkipIntros?: boolean): void {
-  host._errorMessage = '';
-  host._hasMediaSource = true;
-  host._resolvedMediaDurationSec = 0;
-  host._liveStartPosSec = null;
 
-  host._streamTextTracks = [];
-  host._unbindTracks?.();
-  host._unbindTracks = null;
-
-  host._state = {
-    ...host._state,
-    positionSec: 0,
-    durationSec: host._state.isLive ? host._state.durationSec : 0,
-    audioTracks: [],
-    subtitleTracks: ['off'],
-    loadingState: 'loading',
-    activeSkipSegment: null,
-    ...(host._state.isLive ? { liveEdgeSec: null, seekableStartSec: null } : {}),
-  };
-
-  resetSkipForMediaLoad(host, skipSegments);
-  if (typeof autoSkipIntros === 'boolean') host._autoSkipIntros = autoSkipIntros;
-  host.updateView();
-}
 export async function loadPlayerMedia(
   host: VideoPlayerHostLike,
   opts: LoadPlayerMediaOptions = {},
@@ -100,11 +70,11 @@ export async function loadPlayerMedia(
   try {
     resolved = resolveOptionalNetworkSource(streamUrl, { streamGatewayUrl: effectiveGateway, autoplay });
   } catch (err: unknown) {
-    return failMediaLoad(host, err instanceof Error ? err.message : String(err));
+    return failVideoPlayerMediaLoad(host, err instanceof Error ? err.message : String(err));
   }
 
   if (resolved?.requiresGateway) {
-    return failMediaLoad(host, resolved.gatewayGuidance || 'Stream requires an HTTP remux gateway.');
+    return failVideoPlayerMediaLoad(host, resolved.gatewayGuidance || 'Stream requires an HTTP remux gateway.');
   }
 
   await loadPlayerSubtitles(host, opts);
@@ -134,6 +104,7 @@ export async function loadPlayerMedia(
 
     const syncTracks = (): void => syncDiscoveredMediaTracks(host, result.adapter, Boolean(opts.subtitlesUrl));
     syncTracks();
+    applyStoredPlaybackControls(host);
 
     const unbindBus = eventBus?.on('player:tracks-changed', () => { syncTracks(); host.updateView(); }) ?? null;
     const unbindNative = bindNativeTextTrackListeners(host, () => { syncTracks(); host.updateView(); });
@@ -144,6 +115,6 @@ export async function loadPlayerMedia(
     host.updateView();
     return resolved ? { ...result, resolved } : result;
   } catch (err: unknown) {
-    return failMediaLoad(host, err instanceof Error ? err.message : String(err));
+    return failVideoPlayerMediaLoad(host, err instanceof Error ? err.message : String(err));
   }
 }

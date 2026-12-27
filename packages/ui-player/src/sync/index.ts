@@ -9,7 +9,9 @@ export {
   DEFAULT_PLAYER_STATE,
   DEFAULT_SUBTITLE_DIAGNOSTICS,
   readStoredAutoplayNext,
+  readStoredPlaybackSpeed,
   writeStoredAutoplayNext,
+  writeStoredPlaybackSpeed,
   type PlayerViewState,
   type SubtitleDiagnostics,
   type SubtitleStatusKind,
@@ -25,6 +27,15 @@ export {
   syncStatusAndButtons,
 } from './playerStatusSync.ts';
 export { syncSelectOptions, syncTrackSelectors } from './playerTrackSelectors.ts';
+export { formatQualityCeiling, syncPlaybackControls } from './playback/playbackControlsSync.ts';
+export {
+  formatPlaybackSpeed,
+  normalizePlaybackSpeed,
+  qualityCeilingHeight,
+  resolveQualityAvailability,
+  PLAYBACK_SPEED_OPTIONS,
+  QUALITY_CEILING_OPTIONS,
+} from './playback/playbackControls.ts';
 export { syncSkipControls } from './skipStatusSync.ts';
 export {
   classifySkipSegment,

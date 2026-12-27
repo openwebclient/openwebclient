@@ -26,6 +26,22 @@ describe('strip-dist-comments', () => {
     assert.ok(output.includes('//# sourceMappingURL=greet.js.map'));
   });
 
+  it('strips leading indentation outside multiline template literals while preserving line count', () => {
+    const input = [
+      '    export function render() {',
+      '        const tpl = `line one',
+      '    keep-indent',
+      '        keep-more`;',
+      '        return tpl;',
+      '    }',
+      '',
+    ].join('\n');
+    const output = stripDistCommentsFromCode(input);
+    assert.equal(output.split('\n').length, input.split('\n').length);
+    assert.ok(output.startsWith('export function render() {'));
+    assert.ok(output.includes('const tpl = `line one\n    keep-indent\n        keep-more`;'));
+  });
+
   it('strips .js comments in packages/*/dist without touching .d.ts files', async () => {
     const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'owc-strip-'));
     try {

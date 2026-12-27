@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { stripLeadingIndentation } from './distWhitespace.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -34,21 +35,25 @@ function collectCommentSpans(source: string, sourceFile: ts.SourceFile): Array<{
   return spans;
 }
 
-/** Strip JS comments from emitted dist JavaScript using TypeScript AST comment ranges (preserves sourceMappingURL and strings/regexes). */
+/** Strips JS comments and safe leading indentation from dist output (preserves sourceMappingURL and multiline literals). */
 export function stripDistCommentsFromCode(source: string, fileName = 'module.js'): string {
   const sourceFile = ts.createSourceFile(fileName, source, ts.ScriptTarget.ES2022, true, ts.ScriptKind.JS);
   const spans = collectCommentSpans(source, sourceFile);
-  if (spans.length === 0) return source;
 
-  let cursor = 0;
-  let out = '';
-  for (const span of spans) {
-    if (span.pos < cursor) continue;
-    out += source.slice(cursor, span.pos);
-    cursor = span.end;
+  let out = source;
+  if (spans.length > 0) {
+    let cursor = 0;
+    let stripped = '';
+
+    for (const span of spans) {
+      if (span.pos < cursor) continue;
+      stripped += source.slice(cursor, span.pos);
+      cursor = span.end;
+    }
+    out = stripped + source.slice(cursor);
   }
-  out += source.slice(cursor);
-  return out.replace(/\n{3,}/g, '\n\n');
+
+  return stripLeadingIndentation(out.replace(/\n{3,}/g, '\n\n'), fileName);
 }
 
 async function listDistJsFiles(dir: string): Promise<string[]> {

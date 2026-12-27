@@ -2,17 +2,18 @@ import type { SkipSegment } from '@openwebclient/backend-contract/types';
 import type { ParsedBif } from '@openwebclient/media-core/bifParser';
 import type { LibassSubtitleBridge } from '@openwebclient/media-core/jellyfin/assRendererBridge';
 import type { QosMetrics, SubtitleCue } from '@openwebclient/media-core/types';
-import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { createBifThumbPreview } from './bifThumbPreview.ts';
 import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerDriverLike, type PlayerViewState, type SkipUndoState, type SubtitleDiagnostics } from './constants.ts';
 import { createInitialPlayerViewState } from './sync/playerDefaults.ts';
-import { getPlayerPreferences, updatePlayerPreferences, type PlayerSkipMode } from './sync/playerPreferences.ts';
+import { getPlayerPreferences, updatePlayerPreferences, type PlayerQualityCeiling, type PlayerSkipMode } from './sync/playerPreferences.ts';
 import { bindControlEvents } from './controllers/bindControlEvents.ts';
+import { setPlayerPlaybackSpeed, setPlayerQualityCeiling } from './controllers/playback/playbackPreferencesController.ts';
 import { clearSkipTracking, getSkipUiState } from './controllers/skipSegmentController.ts';
 import { bindVideoEvents } from './controllers/bindVideoEvents.ts';
 import { loadPlayerMedia, type LoadPlayerMediaOptions } from './controllers/loadMediaController.ts';
 import { syncLiveSeekBounds } from './controllers/playerSeek.ts';
-import { scheduleSubtitleUnavailableReset, syncBanners, syncCaption, syncQos, syncStatusAndButtons, syncTimeline, syncTrackSelectors } from './playerViewSync.ts';
+import { syncBanners, syncPlaybackControls, syncQos, syncStatusAndButtons, syncTimeline, syncTrackSelectors, updatePlayerCaption } from './playerViewSync.ts';
 import { mergeVideoPlayerState, resetVideoPlayerHost } from './sync/playerLifecycle.ts';
 import { queryPlayerElements, renderPlayerMarkup, type PlayerElements } from './template.ts';
 export class SbcVideoPlayer extends BaseElement {
@@ -34,7 +35,7 @@ export class SbcVideoPlayer extends BaseElement {
   _subtitleLoadError: { kind: 'fetch-error' | 'parse-error' | 'render-error'; message: string } | null = null;
   _subStatusTimer: ReturnType<typeof setTimeout> | null = null;
   _unbindTracks: (() => void) | null = null;
-  _skipSegments: SkipSegment[] = []; _skipItemId: string | null = null;
+  _skipSegments: SkipSegment[] = []; _skipItemId: string | null = null; _playbackStatusText = '';
   _skippedSegmentKeys: Set<string> = new Set(); _lastSkip: SkipUndoState | null = null; _skipStatusText = '';
   _autoSkipIntros = getPlayerPreferences().skipMode === 'auto';
   _bif: ParsedBif | null = null;
@@ -90,16 +91,21 @@ export class SbcVideoPlayer extends BaseElement {
   get autoSkipIntros(): boolean { return this._autoSkipIntros; }
   get skipMode(): PlayerSkipMode { return this._autoSkipIntros ? 'auto' : 'manual'; }
   set skipMode(mode: PlayerSkipMode) { if (mode === 'auto' || mode === 'manual') this.autoSkipIntros = mode === 'auto'; }
+  get playbackSpeed(): number { return getPlayerPreferences().playbackSpeed; } set playbackSpeed(rate: number) { setPlayerPlaybackSpeed(this, rate); }
+  get playbackRate(): number { return this._state.playbackRate; } set playbackRate(rate: number) { setPlayerPlaybackSpeed(this, rate); }
+  get qualityCeiling(): PlayerQualityCeiling { return getPlayerPreferences().qualityCeiling; } set qualityCeiling(ceiling: PlayerQualityCeiling) { setPlayerQualityCeiling(this, ceiling); }
+  setPlaybackSpeed(rate: number): number { return setPlayerPlaybackSpeed(this, rate); } setQualityCeiling(ceiling: PlayerQualityCeiling): PlayerQualityCeiling { return setPlayerQualityCeiling(this, ceiling); }
   set busyCommand(val: string | null | undefined) { this._busyCommand = typeof val === 'string' && val.length > 0 ? val : null; this.updateView(); }
   get subtitleDiagnostics(): SubtitleDiagnostics { return this._subtitleDiag; }
   connectedCallback(): void { this.ensureDom(); this.updateView(); }
   stop(): void { this._busyCommand = null; resetVideoPlayerHost(this); }
   override disconnectedCallback(): void {
     this.stop();
+
     this._unbindVideo?.(); this._unbindVideo = null;
     this._unbindControls?.(); this._unbindControls = null;
-
     this._els = null; this._mounted = false;
+
     super.disconnectedCallback();
   }
   getVideoElement(): HTMLVideoElement | null { this.ensureDom(); return this._els?.video || null; }
@@ -109,31 +115,21 @@ export class SbcVideoPlayer extends BaseElement {
     if (this._mounted) return;
     const root = ensureShadowRoot(this);
     if (!root) return;
+
     root.innerHTML = renderPlayerMarkup();
     this._els = queryPlayerElements(root);
-
     this._unbindVideo = bindVideoEvents({ host: this, video: this._els.video });
     this._unbindControls = bindControlEvents({ host: this, els: this._els });
     this._mounted = true;
   }
-
   updateTimeline(): void { if (this._els) { syncLiveSeekBounds(this); syncTimeline(this._els, this._state); } }
-  updateCaption(): void {
-    this._assBridge?.syncTime(this._state.positionSec);
+  updateCaption(): void { updatePlayerCaption(this); }
+  updateStatusAndButtons(): void {
     if (!this._els) return;
-    const prev = this._subtitleDiag;
-    const next = syncCaption(this._els, this._state, this._manualCaption, this._cues, {
-      liveStartPosSec: this._liveStartPosSec, streamTextTracks: this._streamTextTracks,
-      subtitleLoadError: this._subtitleLoadError, hasAssBridge: Boolean(this._assBridge),
-    });
-    this._subtitleDiag = next;
-    scheduleSubtitleUnavailableReset(this, next);
-
-    if (prev.status !== next.status || prev.track !== next.track || prev.message !== next.message) {
-      emitComponentEvent(this, 'sbc-subtitle-status', { ...next });
-    }
+    syncLiveSeekBounds(this);
+    syncStatusAndButtons(this._els, this._state, this._busyCommand, getSkipUiState(this));
+    syncPlaybackControls(this._els, this._state, this._driver, getPlayerPreferences(), this._playbackStatusText);
   }
-  updateStatusAndButtons(): void { if (this._els) { syncLiveSeekBounds(this); syncStatusAndButtons(this._els, this._state, this._busyCommand, getSkipUiState(this)); } }
   updateTrackSelectors(): void { if (this._els) syncTrackSelectors(this._els, this._state); }
   updateBanners(): void { if (this._els) syncBanners(this._els, this._state, this._errorMessage, this._busyCommand); }
   updateQos(): void { if (this._els) syncQos(this._els, this._state, this._qos, this._driver, this._showQos); }
@@ -142,8 +138,6 @@ export class SbcVideoPlayer extends BaseElement {
     if (!this._els) return;
 
     this.updateStatusAndButtons(); this.updateTimeline(); this.updateTrackSelectors();
-    this.updateCaption();
-
-    this.updateBanners(); this.updateQos();
+    this.updateCaption(); this.updateBanners(); this.updateQos();
   }
 }

@@ -122,6 +122,16 @@ describe('createVideoElementDriver', () => {
     hangingDriver.destroy();
   });
 
+  it('clamps playback rates to the shared 0.25x-4x range instead of the legacy 0.5x-2x range', () => {
+    assert.equal(sut.setRate(3), 3);
+    assert.equal(videoEl.playbackRate, 3);
+    assert.equal(sut.setRate(0.25), 0.25);
+    assert.equal(sut.setRate(9), 4);
+    assert.equal(sut.setRate(0.1), 0.25);
+    assert.equal(sut.setRate(Number.NaN), 1);
+    sut.destroy();
+  });
+
   it('toggles native HTML5 video.textTracks when playing live HLS without an external adapter', () => {
     const nativeTracks = [
       { kind: 'subtitles', language: 'en', label: 'English', mode: 'disabled' },

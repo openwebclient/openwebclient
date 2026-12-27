@@ -23,3 +23,4 @@ export {
   type PrefetchCacheLookupLike,
   type ShakaPrefetchedResponse,
 } from './prefetchCacheHook.ts';
+export { applyShakaQualityCeiling, readShakaQualityLevels } from './qualityHelpers.ts';
