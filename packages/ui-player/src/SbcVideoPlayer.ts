@@ -4,19 +4,14 @@ import type { LibassSubtitleBridge } from '@openwebclient/media-core/jellyfin/as
 import type { QosMetrics, SubtitleCue } from '@openwebclient/media-core/types';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { createBifThumbPreview } from './bifThumbPreview.ts';
-import {
-  DEFAULT_SUBTITLE_DIAGNOSTICS,
-  type PlayerDriverLike, type PlayerViewState, type SubtitleDiagnostics,
-} from './constants.ts';
+import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerDriverLike, type PlayerViewState, type SubtitleDiagnostics } from './constants.ts';
 import { createInitialPlayerViewState } from './sync/playerDefaults.ts';
 import { getPlayerPreferences, updatePlayerPreferences } from './sync/playerPreferences.ts';
 import { bindControlEvents } from './controllers/bindControlEvents.ts';
 import { bindVideoEvents } from './controllers/bindVideoEvents.ts';
 import { loadPlayerMedia, type LoadPlayerMediaOptions } from './controllers/loadMediaController.ts';
 import { syncLiveSeekBounds } from './controllers/playerSeek.ts';
-import {
-  scheduleSubtitleUnavailableReset, syncBanners, syncCaption, syncQos, syncStatusAndButtons, syncTimeline, syncTrackSelectors,
-} from './playerViewSync.ts';
+import { scheduleSubtitleUnavailableReset, syncBanners, syncCaption, syncQos, syncStatusAndButtons, syncTimeline, syncTrackSelectors } from './playerViewSync.ts';
 import { mergeVideoPlayerState, resetVideoPlayerHost } from './sync/playerLifecycle.ts';
 import { queryPlayerElements, renderPlayerMarkup, type PlayerElements } from './template.ts';
 
@@ -144,8 +139,10 @@ export class SbcVideoPlayer extends BaseElement {
   updateView(): void {
     this.ensureDom();
     if (!this._els) return;
-    this.updateStatusAndButtons(); this.updateTimeline(); this.updateTrackSelectors();
 
-    this.updateCaption(); this.updateBanners(); this.updateQos();
+    this.updateStatusAndButtons(); this.updateTimeline(); this.updateTrackSelectors();
+    this.updateCaption();
+
+    this.updateBanners(); this.updateQos();
   }
 }

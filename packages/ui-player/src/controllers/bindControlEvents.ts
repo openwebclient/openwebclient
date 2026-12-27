@@ -11,10 +11,7 @@ export type { VideoPlayerHostLike } from '../constants.ts';
 
 const SCRUB_COMMIT_DELAY_MS = 140;
 
-export function bindControlEvents({
-  host,
-  els,
-}: {
+export function bindControlEvents({ host, els }: {
   host: VideoPlayerHostLike;
   els: PlayerElements;
 }): () => void {
