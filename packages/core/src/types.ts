@@ -80,37 +80,11 @@ export interface PluginRegistry {
   has(name: string): boolean;
 }
 
-/** Declarative route entry pairing a URL pattern with view metadata and auth requirements. */
-export interface RouteDefinition<TView extends string = string> {
-  path: string;
-  view?: TView;
-  title?: string;
-  requiresAuth?: boolean;
-  [key: string]: unknown;
-}
-
-/** Active navigation snapshot with normalized path, decoded `:params`, query map, and matched route. */
-export interface RouteState {
-  path: string;
-  params: Record<string, string>;
-  query: Record<string, string>;
-  matched: RouteDefinition | null;
-  href?: string;
-}
-
-/** Base-path- and packaged-runtime-aware SPA router managing history and route subscriptions. */
-export interface ClientRouter {
-  readonly basePath: string;
-  readonly publicPath: string;
-  readonly packaged: boolean;
-  getCurrent(): RouteState;
-  navigate(targetAppPath: string, options?: { replace?: boolean }): RouteState;
-  resolveCurrent(): RouteState;
-  start(): Unsubscribe;
-  resolveAsset(assetPath: string): string;
-  resolveHref(appPath: string): string;
-  subscribe(listener: (state: RouteState) => void): Unsubscribe;
-}
+export type {
+  ClientRouter,
+  RouteDefinition,
+  RouteState,
+} from '@build-once-spa/client-router';
 
 /** Layered runtime feature-flag reader and override store. */
 export interface FeatureFlags {

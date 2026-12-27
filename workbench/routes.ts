@@ -1,4 +1,4 @@
-import type { RouteDefinition } from '@openwebclient/core';
+import { matchRoutePattern, type RouteDefinition } from '@build-once-spa/client-router';
 import {
   renderBrowseView,
   renderComicsView,
@@ -65,12 +65,57 @@ export const WORKBENCH_NAV_ITEMS: ReadonlyArray<WorkbenchNavItem> = Object.freez
   Object.freeze({ path: '/settings', label: 'Settings' }),
 ]);
 
+/** Canonical Workbench route match with decoded params, defaulting to Home when unmatched. */
+export interface WorkbenchRouteMatch {
+  readonly matched: WorkbenchRouteDefinition;
+  readonly params: Readonly<Record<string, string>>;
+}
+
+const WORKBENCH_ROUTES_BY_PATH: ReadonlyMap<string, WorkbenchRouteDefinition> = new Map(
+  WORKBENCH_ROUTES.map((route) => [route.path, route]),
+);
+const WORKBENCH_ROUTES_BY_VIEW: ReadonlyMap<string, WorkbenchRouteDefinition> = new Map(
+  WORKBENCH_ROUTES.map((route) => [route.view, route]),
+);
+
+/** Resolves an application path through shared route matching onto its canonical Workbench route. */
+export function resolveWorkbenchRoute(appPath: string): WorkbenchRouteMatch {
+  const { matched, params } = matchRoutePattern(WORKBENCH_ROUTES, appPath);
+  const canonical =
+    matched !== null
+      ? WORKBENCH_ROUTES_BY_PATH.get(matched.path) ??
+        WORKBENCH_ROUTES_BY_VIEW.get(matched.view ?? '') ??
+        HOME_ROUTE
+      : HOME_ROUTE;
+  return { matched: canonical, params };
+}
+
 /** Resolves a router match onto its canonical `WorkbenchRouteDefinition`, defaulting to Home. */
 export function resolveMatchedWorkbenchRoute(matched: RouteDefinition | null): WorkbenchRouteDefinition {
   if (!matched) return HOME_ROUTE;
   return (
-    WORKBENCH_ROUTES.find((route) => route.path === matched.path) ??
-    WORKBENCH_ROUTES.find((route) => route.view === matched.view) ??
+    WORKBENCH_ROUTES_BY_PATH.get(matched.path) ??
+    WORKBENCH_ROUTES_BY_VIEW.get(matched.view ?? '') ??
     HOME_ROUTE
   );
+}
+
+/** Maps the active path and playback state onto the canonical `<sbc-side-nav>` active path. */
+export function resolveWorkbenchNavPath(route: string, isLivePlayback: boolean): string {
+  const { matched } = resolveWorkbenchRoute(route);
+
+  if (matched.view === 'player' || route === '/player' || route.startsWith('/player/')) {
+    return isLivePlayback ? '/live-tv' : '/player';
+  }
+
+  if (
+    matched.view === 'details' ||
+    matched.view === 'library' ||
+    route.startsWith('/details/') ||
+    route.startsWith('/library/')
+  ) {
+    return '/browse';
+  }
+
+  return route;
 }

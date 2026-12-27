@@ -30,6 +30,7 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
   assert.equal('react' in allDeps, false);
   assert.equal('vue' in allDeps, false);
   // Industry-standard dependency hygiene: only runtime packages in dependencies; build/CI/publish tools in devDependencies
+  assert.ok('@build-once-spa/client-router' in runtimeDeps);
   assert.ok('@build-once-spa/runtime-base-path' in runtimeDeps);
   assert.equal('@build-once-spa/vite' in runtimeDeps, false);
   assert.equal('@build-once-spa/deploy-cli' in runtimeDeps, false);

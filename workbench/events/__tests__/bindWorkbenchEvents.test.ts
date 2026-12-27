@@ -74,6 +74,10 @@ describe('workbench/events/bindWorkbenchEvents', () => {
       assert.ok(renders >= 2);
       assert.ok(winListeners.has('keydown'));
       assert.ok(winListeners.has('pagehide'));
+      assert.ok(winListeners.has('pageshow'));
+      const rendersBeforePageShow = renders;
+      winListeners.get('pageshow')?.(new Event('pageshow'));
+      assert.equal(renders, rendersBeforePageShow + 1);
     } finally {
       Reflect.set(globalThis, 'document', prevDoc);
       Reflect.set(globalThis, 'window', prevWin);

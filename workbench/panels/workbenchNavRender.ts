@@ -4,6 +4,7 @@ import {
   type SbcLayoutInspector,
   type SbcSideNav,
 } from '#src/index.js';
+import { resolveWorkbenchNavPath } from '../routes.ts';
 import type { WorkbenchSampleItem } from '../sampleItems.ts';
 
 /** Updates `<sbc-side-nav>` active path, utility state, and profile shortcut. */
@@ -19,16 +20,7 @@ export function syncWorkbenchSideNav(
   const themeAttr = document.documentElement.getAttribute('data-theme');
   const activeThemeMode =
     themeAttr === 'light' || themeAttr === 'dark' ? themeAttr : resolveInitialTheme(DEFAULT_DISPLAY_THEME_STORAGE_KEY);
-  const isPlayerRoute = route === '/player' || route.startsWith('/player/');
-
-  navEl.activePath =
-    isPlayerRoute && activePlayingItem?.isLive
-      ? '/live-tv'
-      : isPlayerRoute
-        ? '/player'
-        : route.startsWith('/details/') || route.startsWith('/library/')
-          ? '/browse'
-          : route;
+  navEl.activePath = resolveWorkbenchNavPath(route, Boolean(activePlayingItem?.isLive));
 
   navEl.utilityState = {
     enabled: true,
