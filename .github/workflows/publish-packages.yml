@@ -6,6 +6,7 @@ on:
     paths:
       - 'package.json'
       - 'packages/*/package.json'
+      - '.github/workflows/publish-packages.yml'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -31,7 +32,7 @@ jobs:
       packages-dir: packages
       include-root: true
       dry-run: ${{ inputs.dry_run == true }}
-      build-command: 'npm run build:lib && npm run build:legacy:run'
+      build-command: 'npm run build:lib && npm run build:ci'
       parallel-verify-scripts: 'lint quality:check'
       verify-command: 'npm run test:run'
       publisher-cli: 'npx --yes @build-once-spa/npm-publisher@0.1.5'
