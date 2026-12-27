@@ -22,12 +22,13 @@ export function renderPlayerMarkup(): string {
     <div id="rating-overlay" class="rating-bug" role="status"></div>
     <div id="subtitle-status" class="subtitle-status" role="status" aria-live="polite"></div>
     <div id="action-toast" class="action-toast" aria-live="polite"></div>
+    <div id="skip-status" class="skip-status" role="status" aria-live="polite"></div>
     <div id="caption" class="caption-overlay" aria-live="polite"></div>
     <div id="scrub-preview" class="scrub-preview"><img id="scrub-thumb" alt="Seek preview thumbnail" hidden style="display:none"/><span id="scrub-label"></span></div>
     <div id="ad-banner" class="banner" role="status"></div>
     <div id="upnext-banner" class="banner" role="region" aria-label="Up Next"><span id="upnext-text"></span><button type="button" class="text-pill" data-cmd="play-next">Play Next</button></div>
     <div id="err-banner" class="banner error" role="alert"></div>
-    <button id="btn-skip" type="button" data-cmd="skip" style="display:none">Skip</button>
+    <div class="skip-actions"><button id="btn-skip" type="button" class="text-pill" data-cmd="skip" style="display:none">Skip</button><button id="btn-undo-skip" type="button" class="text-pill" data-cmd="undo-skip" style="display:none">Undo</button></div>
     <div id="qos-bar" class="qos" aria-label="Playback diagnostics"></div>
     <div class="hud-top">
       <div class="hud-title-group">
@@ -63,6 +64,7 @@ export function renderPlayerMarkup(): string {
         </div>
         <div class="controls-right">
           <button id="btn-autoplay" type="button" class="text-pill" data-cmd="toggle-autoplay" aria-pressed="false" aria-label="Toggle autoplay next video" title="Autoplay Next: Off">Autoplay: Off</button>
+          <button id="btn-skip-mode" type="button" class="text-pill" data-cmd="toggle-skip-mode" aria-pressed="false">Skip: Manual</button>
           <select id="sel-rate" aria-label="Playback speed" title="Playback Speed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>
           <select id="sel-audio" aria-label="Audio track" title="Audio Track"></select>
           <select id="sel-sub" aria-label="Subtitle track (C)" title="Subtitles / Captions (C)" data-cc-active="false"></select>

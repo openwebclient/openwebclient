@@ -4,6 +4,7 @@ import type { LibassSubtitleBridge } from '@openwebclient/media-core/jellyfin/as
 import type { DrmConfigInput, QosMetrics, StreamAdapterLike, SubtitleCue } from '@openwebclient/media-core/types';
 import type { BifThumbPreviewController } from './bifThumbPreview.ts';
 import type { PlayerViewState, SubtitleDiagnostics } from './sync/playerDefaults.ts';
+import type { PlayerSkipMode } from './sync/playerPreferencesSchema.ts';
 import type { PlayerElements } from './template.ts';
 
 export {
@@ -19,6 +20,24 @@ export {
 
 /** Visible loading overlay phase for initial stream load, scrubbing/seeking, and buffering stalls. */
 export type LoadingState = 'idle' | 'loading' | 'seeking' | 'buffering';
+
+/** Trigger that caused a skip seek, distinguishing automatic and user-initiated skips. */
+export type SkipTrigger = 'manual' | 'auto';
+
+/** Immutable undo snapshot captured before a skip seek mutates playback position. */
+export interface SkipUndoState {
+  readonly segment: SkipSegment;
+  readonly previousSec: number;
+  readonly previousStatus: string;
+  readonly trigger: SkipTrigger;
+}
+
+/** Render-ready skip mode, undo, and polite live-status context for HUD controls. */
+export interface SkipUiState {
+  readonly skipMode: PlayerSkipMode;
+  readonly canUndo: boolean;
+  readonly statusText: string;
+}
 
 /** Structural playback driver contract consumed by `SbcVideoPlayer` UI sync helpers. */
 export interface PlayerDriverLike {
@@ -60,6 +79,10 @@ export interface VideoPlayerHostLike extends EventTarget {
   _unbindTracks?: (() => void) | null;
   _skipSegments?: SkipSegment[];
   _autoSkipIntros?: boolean;
+  _skippedSegmentKeys?: Set<string>;
+  _skipItemId?: string | null;
+  _lastSkip?: SkipUndoState | null;
+  _skipStatusText?: string;
   _assBridge?: LibassSubtitleBridge | null;
   _bif: ParsedBif | null;
   _bifPreview: BifThumbPreviewController;

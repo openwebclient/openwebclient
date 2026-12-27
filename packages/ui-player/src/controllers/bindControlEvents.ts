@@ -6,9 +6,9 @@ import { executePlayerButtonCommand, updatePlayerScrubPreview } from './controlC
 import { bindPlayerKeyboardAndHud } from './playerKeyboardController.ts';
 import { togglePlayerFullscreen } from './playerHudController.ts';
 import { clampSeekTarget, isMediaAvailable, seekPlayerTo } from './playerSeek.ts';
+import { bindPlayerSkipPreferences } from './skipSegmentController.ts';
 
 export type { VideoPlayerHostLike } from '../constants.ts';
-
 const SCRUB_COMMIT_DELAY_MS = 140;
 
 export function bindControlEvents({ host, els }: {
@@ -139,9 +139,11 @@ export function bindControlEvents({ host, els }: {
   });
 
   const unbindKeyboard = bindPlayerKeyboardAndHud(host, els);
+  const unbindSkipPrefs = bindPlayerSkipPreferences(host);
   return () => {
     clearScrubTimer();
     pendingScrubSec = null;
     unbindKeyboard();
+    unbindSkipPrefs();
   };
 }

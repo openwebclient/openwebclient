@@ -15,7 +15,11 @@ export type {
   ContentRatingAdvisory,
   LoadingState,
   PlayerViewState,
+  SkipTrigger,
+  SkipUiState,
+  SkipUndoState,
   SubtitleDiagnostics,
   SubtitleStatusKind,
 } from './constants.ts';
 export type { LoadPlayerMediaOptions } from './controllers/loadMediaController.ts';
+export type { SkipSegmentKind } from './sync/skipSegments.ts';

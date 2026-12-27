@@ -15,6 +15,7 @@ import type { VideoPlayerHostLike } from '../constants.ts';
 import { readStoredGatewayUrl } from '../launcher/sourceLauncherHelpers.ts';
 import { readVideoReadyState, syncDiscoveredMediaTracks, toVideoElementLike } from './mediaDriverAdapter.ts';
 import { syncLiveSeekBounds } from './playerSeek.ts';
+import { resetSkipForMediaLoad } from './skipSegmentState.ts';
 import { bindNativeTextTrackListeners, loadPlayerSubtitles } from './subtitleLoader.ts';
 /** Stream URL, format, DRM, subtitle, ASS/JASSUB, MediaSegments, and `.bif` options passed to `loadMedia()`. */
 export interface LoadPlayerMediaOptions {
@@ -55,15 +56,14 @@ function resolveOptionalNetworkSource(
     ...(options.streamGatewayUrl !== undefined ? { streamGatewayUrl: options.streamGatewayUrl } : {}),
   });
 }
-
 function resetHostForMediaLoad(host: VideoPlayerHostLike, skipSegments: ReadonlyArray<SkipSegment>, autoSkipIntros?: boolean): void {
   host._errorMessage = '';
   host._hasMediaSource = true;
   host._resolvedMediaDurationSec = 0;
   host._liveStartPosSec = null;
+
   host._streamTextTracks = [];
   host._unbindTracks?.();
-
   host._unbindTracks = null;
 
   host._state = {
@@ -73,12 +73,13 @@ function resetHostForMediaLoad(host: VideoPlayerHostLike, skipSegments: Readonly
     audioTracks: [],
     subtitleTracks: ['off'],
     loadingState: 'loading',
+    activeSkipSegment: null,
     ...(host._state.isLive ? { liveEdgeSec: null, seekableStartSec: null } : {}),
   };
-  host.updateView();
 
-  host._skipSegments = [...skipSegments];
+  resetSkipForMediaLoad(host, skipSegments);
   if (typeof autoSkipIntros === 'boolean') host._autoSkipIntros = autoSkipIntros;
+  host.updateView();
 }
 export async function loadPlayerMedia(
   host: VideoPlayerHostLike,

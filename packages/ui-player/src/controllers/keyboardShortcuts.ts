@@ -19,7 +19,7 @@ export function getPlayerControlRow(els: PlayerElements): Array<HTMLElement & Do
     els.stage.querySelector('button[data-cmd="seek-back"]'),
     els.stage.querySelector('button[data-cmd="seek-forward"]'),
     els.btnFrameBack, els.btnFrameFwd, els.btnJumpLive, els.btnMute, els.volSlider,
-    els.btnAutoplay, els.selRate, els.selAudio, els.selSub,
+    els.btnAutoplay, els.btnSkipMode, els.btnSkip, els.btnUndoSkip, els.selRate, els.selAudio, els.selSub,
     els.stage.querySelector('button[data-cmd="download"]'),
     els.btnPip, els.btnFs,
   ];
@@ -71,6 +71,18 @@ export function handlePlayerShortcutKey(
   if (lower === 'm') { els.btnMute.click(); showToast(els.video.muted ? 'Muted' : 'Unmuted'); return true; }
   if (lower === 'f') { els.btnFs.click(); return true; }
   if (lower === 'i') { els.btnToggleQos?.click(); return true; }
+
+  if (lower === 's' && els.btnSkip && els.btnSkip.style?.display !== 'none') {
+    els.btnSkip.click();
+    showToast('Skipped');
+    return true;
+  }
+  if (lower === 'u' && els.btnUndoSkip && els.btnUndoSkip.style?.display !== 'none') {
+    els.btnUndoSkip.click();
+    showToast('Undid skip');
+    return true;
+  }
+
   if (lower === 'j' || lower === 'l') { seekPlayerBy(host, els, showToast, lower === 'j' ? -10 : 10); return true; }
 
   if (key === ',' || key === '.') {

@@ -44,7 +44,13 @@ export function resetVideoPlayerHost(
   host._streamTextTracks = [];
   host._subtitleLoadError = null;
   host._subtitleDiag = DEFAULT_SUBTITLE_DIAGNOSTICS;
+
   host._skipSegments = [];
+  host._skippedSegmentKeys?.clear();
+  host._lastSkip = null;
+
+  host._skipStatusText = '';
+  host._skipItemId = host._state.item?.id ?? null;
 
   host._state = {
     ...host._state,
@@ -55,6 +61,7 @@ export function resetVideoPlayerHost(
     subtitleTracks: ['off'],
     subtitleTrack: 'off',
     loadingState: 'idle',
+    activeSkipSegment: null,
     seekableStartSec: null,
   };
 

@@ -32,6 +32,9 @@ export interface PlayerElements {
   selAudio: HTMLSelectElement;
   selSub: HTMLSelectElement;
   btnSkip: HTMLButtonElement;
+  btnUndoSkip: HTMLButtonElement | null;
+  btnSkipMode: HTMLButtonElement | null;
+  skipStatus: HTMLElement | null;
   btnPip: HTMLButtonElement;
   btnFs: HTMLButtonElement;
   nb: HTMLButtonElement | null;
@@ -84,6 +87,9 @@ export function queryPlayerElements(root: ShadowRoot): PlayerElements {
     selAudio: queryEl<HTMLSelectElement>(root, '#sel-audio'),
     selSub: queryEl<HTMLSelectElement>(root, '#sel-sub'),
     btnSkip: queryEl<HTMLButtonElement>(root, '#btn-skip'),
+    btnUndoSkip: queryEl<HTMLButtonElement | null>(root, '#btn-undo-skip'),
+    btnSkipMode: queryEl<HTMLButtonElement | null>(root, '#btn-skip-mode'),
+    skipStatus: queryEl<HTMLElement | null>(root, '#skip-status'),
     btnPip: queryEl<HTMLButtonElement>(root, '#btn-pip'),
     btnFs: queryEl<HTMLButtonElement>(root, '#btn-fs'),
     nb: queryEl<HTMLButtonElement | null>(root, 'button[data-cmd="play-next"]'),

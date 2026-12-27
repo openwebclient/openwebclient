@@ -25,4 +25,14 @@ export {
   syncStatusAndButtons,
 } from './playerStatusSync.ts';
 export { syncSelectOptions, syncTrackSelectors } from './playerTrackSelectors.ts';
+export { syncSkipControls } from './skipStatusSync.ts';
+export {
+  classifySkipSegment,
+  findActiveSkipSegment,
+  formatSkipNoun,
+  formatSkipPrompt,
+  normalizeSkipSegments,
+  skipSegmentKey,
+  type SkipSegmentKind,
+} from './skipSegments.ts';
 export { PLAYER_STYLES } from './styles.ts';
