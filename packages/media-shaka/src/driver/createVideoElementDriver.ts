@@ -14,7 +14,6 @@ import {
 import { createQosTracker } from './qosTracker.ts';
 import { attachStreamToVideo, type EngineFactoryFn } from './streamLoader.ts';
 import { DEFAULT_STREAM_LOAD_TIMEOUT_MS } from './streamLoadTimeout.ts';
-
 /** Dependency injection options configuring the HTML5/adaptive video element driver. */
 export interface CreateVideoElementDriverOptions {
   videoElement?: VideoElementLike;
@@ -31,7 +30,6 @@ export interface CreateVideoElementDriverOptions {
 }
 
 const DEFAULT_PROFILE = { maxBitrateKbps: 12000, bufferGoalSec: 20, gapJumpToleranceSec: 0.8, lowMemoryMode: false };
-
 /** Creates a resilient HTML5/adaptive video element driver with gap-jump and stall recovery. */
 export function createVideoElementDriver({
   videoElement,

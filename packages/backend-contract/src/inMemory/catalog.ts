@@ -22,6 +22,7 @@ export function resolveInMemoryItem(store: InMemoryStore, itemId: string): Media
       const epFmt = Reflect.get(ep, 'streamFormat');
       const epSeasonId = Reflect.get(ep, 'seasonId');
       const epNumber = Reflect.get(ep, 'episodeNumber');
+
       return {
         ...parent,
         id: ep.id,

@@ -16,7 +16,6 @@ import { readStoredGatewayUrl } from '../launcher/sourceLauncherHelpers.ts';
 import { readVideoReadyState, syncDiscoveredMediaTracks, toVideoElementLike } from './mediaDriverAdapter.ts';
 import { syncLiveSeekBounds } from './playerSeek.ts';
 import { bindNativeTextTrackListeners, loadPlayerSubtitles } from './subtitleLoader.ts';
-
 /** Stream URL, format, DRM, subtitle, ASS/JASSUB, MediaSegments, and `.bif` options passed to `loadMedia()`. */
 export interface LoadPlayerMediaOptions {
   streamUrl?: string;
@@ -81,7 +80,6 @@ function resetHostForMediaLoad(host: VideoPlayerHostLike, skipSegments: Readonly
   host._skipSegments = [...skipSegments];
   if (typeof autoSkipIntros === 'boolean') host._autoSkipIntros = autoSkipIntros;
 }
-
 export async function loadPlayerMedia(
   host: VideoPlayerHostLike,
   opts: LoadPlayerMediaOptions = {},
