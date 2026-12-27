@@ -7,9 +7,16 @@ export default defineGovernanceConfig({
     emptyDirs: { enabled: true },
     siblingPaths: { enabled: true },
     strictHygiene: { mode: 'enforce' },
+    boundaryDirs: {
+      selectors: ['selectors', 'store', 'state'],
+    },
     structure: {
       mode: 'enforce',
-      sourceRoots: ['packages', 'scripts', 'workbench'],
+      sourceRoots: ['packages', 'scripts', 'apps/workbench/src'],
+      spaSrcTopology: {
+        mode: 'enforce',
+        roots: ['apps/workbench/src'],
+      },
     },
     allowedCastFiles: [
       'registry.ts',
@@ -34,8 +41,8 @@ export default defineGovernanceConfig({
     minLines: 80,
     minBranches: 75,
     minFuncs: 80,
-    includes: ['packages/*/dist/**'],
-    excludes: ['**/__tests__/**'],
+    includes: ['packages/*/dist/**', 'apps/workbench/src/**'],
+    excludes: ['**/__tests__/**', '**/__fixtures__/**'],
   },
   rfcScore: {
     rfcRepo: 'bbcawodu/engineering-rfcs',

@@ -10,14 +10,14 @@
   "types": "./dist-lib/index.d.ts",
   "imports": {
     "#src/*": "./dist-lib/*",
-    "#workbench/*": "./workbench/*",
+    "#workbench/*": "./apps/workbench/src/*",
     "#scripts/*": "./scripts/*",
     "#dist-lib/*": "./dist-lib/*",
     "#test-helpers/*": "./tests/helpers/*",
     "#test-harness": "./tests/helpers/domTestHarness.ts",
-    "#workbench-sample-items": "./workbench/sampleItems.ts",
-    "#workbench-routes": "./workbench/routes.ts",
-    "#workbench-guided-tour": "./workbench/guidedTourBar.ts"
+    "#workbench-sample-items": "./apps/workbench/src/features/catalog/data/sampleItems.ts",
+    "#workbench-routes": "./apps/workbench/src/app/routes.ts",
+    "#workbench-guided-tour": "./apps/workbench/src/app/guidedTourBar.ts"
   },
   "exports": {
     ".": {
@@ -100,12 +100,12 @@
     "dev:edge": "npx vite preview --outDir dist --port 4173",
     "bench:tv": "npm run build:lib && node scripts/benchmark-tv-budgets.ts",
     "bench:tv:run": "node scripts/benchmark-tv-budgets.ts",
-    "test:coverage": "npm run build:lib && node --test --experimental-test-coverage '--test-coverage-include=packages/*/dist/**' 'packages/*/src/**/__tests__/*.test.ts' 'workbench/**/__tests__/*.test.ts' 'workbench/views/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'",
-    "test:coverage:run": "node --test --experimental-test-coverage '--test-coverage-include=packages/*/dist/**' 'packages/*/src/**/__tests__/*.test.ts' 'workbench/**/__tests__/*.test.ts' 'workbench/views/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'",
-    "test:coverage:gate": "npm run build:lib && npx build-once-spa coverage-gate --root . --min-lines 80 --min-branches 75 --min-funcs 80 --include 'packages/*/dist/**' --tests 'packages/*/src/__tests__/*.test.ts,packages/*/src/*/__tests__/*.test.ts,packages/*/src/*/*/__tests__/*.test.ts,packages/*/src/*/*/*/__tests__/*.test.ts,workbench/__tests__/*.test.ts,workbench/*/__tests__/*.test.ts,workbench/views/__tests__/*.test.ts,scripts/__tests__/*.test.ts,scripts/*/__tests__/*.test.ts,tests/*.test.ts'",
-    "test:coverage:gate:run": "npx build-once-spa coverage-gate --root . --min-lines 80 --min-branches 75 --min-funcs 80 --include 'packages/*/dist/**' --tests 'packages/*/src/__tests__/*.test.ts,packages/*/src/*/__tests__/*.test.ts,packages/*/src/*/*/__tests__/*.test.ts,packages/*/src/*/*/*/__tests__/*.test.ts,workbench/__tests__/*.test.ts,workbench/*/__tests__/*.test.ts,workbench/views/__tests__/*.test.ts,scripts/__tests__/*.test.ts,scripts/*/__tests__/*.test.ts,tests/*.test.ts'",
-    "test": "npm run build:lib && node --test --test-reporter=spec 'packages/*/src/**/__tests__/*.test.ts' 'workbench/**/__tests__/*.test.ts' 'workbench/views/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'",
-    "test:run": "node --test --test-reporter=spec 'packages/*/src/**/__tests__/*.test.ts' 'workbench/**/__tests__/*.test.ts' 'workbench/views/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'"
+    "test:coverage": "npm run build:lib && node --test --experimental-test-coverage '--test-coverage-include=packages/*/dist/**' 'packages/*/src/**/__tests__/*.test.ts' 'apps/workbench/src/**/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'",
+    "test:coverage:run": "node --test --experimental-test-coverage '--test-coverage-include=packages/*/dist/**' 'packages/*/src/**/__tests__/*.test.ts' 'apps/workbench/src/**/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'",
+    "test:coverage:gate": "npm run build:lib && npx build-once-spa coverage-gate --root . --min-lines 80 --min-branches 75 --min-funcs 80 --include 'packages/*/dist/**' --tests 'packages/*/src/__tests__/*.test.ts,packages/*/src/*/__tests__/*.test.ts,packages/*/src/*/*/__tests__/*.test.ts,packages/*/src/*/*/*/__tests__/*.test.ts,apps/workbench/src/__tests__/*.test.ts,apps/workbench/src/*/__tests__/*.test.ts,apps/workbench/src/*/*/__tests__/*.test.ts,apps/workbench/src/*/*/*/__tests__/*.test.ts,scripts/__tests__/*.test.ts,scripts/*/__tests__/*.test.ts,tests/*.test.ts'",
+    "test:coverage:gate:run": "npx build-once-spa coverage-gate --root . --min-lines 80 --min-branches 75 --min-funcs 80 --include 'packages/*/dist/**' --tests 'packages/*/src/__tests__/*.test.ts,packages/*/src/*/__tests__/*.test.ts,packages/*/src/*/*/__tests__/*.test.ts,packages/*/src/*/*/*/__tests__/*.test.ts,apps/workbench/src/__tests__/*.test.ts,apps/workbench/src/*/__tests__/*.test.ts,apps/workbench/src/*/*/__tests__/*.test.ts,apps/workbench/src/*/*/*/__tests__/*.test.ts,scripts/__tests__/*.test.ts,scripts/*/__tests__/*.test.ts,tests/*.test.ts'",
+    "test": "npm run build:lib && node --test --test-reporter=spec 'packages/*/src/**/__tests__/*.test.ts' 'apps/workbench/src/**/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'",
+    "test:run": "node --test --test-reporter=spec 'packages/*/src/**/__tests__/*.test.ts' 'apps/workbench/src/**/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'"
   },
   "dependencies": {
     "@build-once-spa/client-router": "^0.1.0",
@@ -115,7 +115,7 @@
   },
   "devDependencies": {
     "@build-once-spa/deploy-cli": "^0.5.14",
-    "@build-once-spa/governance": "^0.21.1",
+    "@build-once-spa/governance": "^0.22.0",
     "@build-once-spa/npm-publisher": "^0.1.5",
     "@build-once-spa/vite": "^0.1.3",
     "@types/node": "^22.10.2",

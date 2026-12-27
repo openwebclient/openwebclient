@@ -8,7 +8,7 @@ export default [
     ignores: ['dist/**', 'dist-lib/**', 'dist-legacy/**', 'dist-packages/**', 'dist-workbench/**', 'node_modules/**'],
   },
   {
-    files: ['src/**/*.ts', 'workbench/**/*.ts'],
+    files: ['src/**/*.ts', 'apps/workbench/src/**/*.ts'],
     rules: {
       'no-restricted-imports': ['error', { paths: ['react', 'react-dom', 'vue'] }],
       'no-restricted-syntax': [

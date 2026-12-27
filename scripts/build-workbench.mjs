@@ -20,7 +20,7 @@ async function main() {
 
   // Bundle workbench + library into one ad-blocker-safe content-hashed ESM asset (eliminates stale CDN/browser JS caching)
   const rolldownBin = path.join(ROOT, 'node_modules', '.bin', 'rolldown');
-  const entryFile = path.join(ROOT, 'workbench', 'app.ts');
+  const entryFile = path.join(ROOT, 'apps', 'workbench', 'src', 'main.ts');
   const tempBundle = path.join(DIST, 'assets', 'workbench-app.tmp.js');
   await execFileAsync(rolldownBin, [
     entryFile,
@@ -40,7 +40,7 @@ async function main() {
   await fs.rename(tempBundle, path.join(DIST, hashedRel));
 
   // Inject @build-once-spa/vite runtime base-path bootstrap & content-hashed asset path into index.html
-  const rawHtml = await fs.readFile(path.join(ROOT, 'workbench', 'index.html'), 'utf8');
+  const rawHtml = await fs.readFile(path.join(ROOT, 'apps', 'workbench', 'index.html'), 'utf8');
   const bootstrapScript = `<script>${createViteRuntimeBootstrapScript()}</script>`;
   const html = rawHtml
     .replace('<!-- __BUILD_ONCE_BOOTSTRAP__ -->', bootstrapScript)
@@ -53,7 +53,7 @@ async function main() {
   await fs.copyFile(shakaSrc, path.join(DIST, 'vendor', 'shaka-player', 'shaka-player.compiled.js'));
 
   // Copy real 16:9 cinema artwork stills into dist/artwork/
-  const artworkSrcDir = path.join(ROOT, 'workbench', 'artwork');
+  const artworkSrcDir = path.join(ROOT, 'apps', 'workbench', 'src', 'assets', 'artwork');
   const artworkDistDir = path.join(DIST, 'artwork');
   await fs.mkdir(artworkDistDir, { recursive: true });
   for (const file of await fs.readdir(artworkSrcDir)) {

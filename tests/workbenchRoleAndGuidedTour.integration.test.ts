@@ -5,9 +5,9 @@ import {
   annotateGlossaryContent, auditGlossaryBindings, bindGlossaryTooltips, registerGlossaryDictionary,
   type GlossaryDictionary,
 } from '../dist-lib/index.js';
-import { GUIDED_TOUR_STEPS, GUIDED_TOUR_STORAGE_KEY, mountGuidedTourBar, type GuidedTourStepId, type GuidedTourStorageLike } from '../workbench/guidedTourBar.ts';
-import { ROLE_PERSPECTIVES, mountRolePerspectiveSwitcher, type RolePerspectiveId } from '../workbench/rolePerspectivePanel.ts';
-import { WORKBENCH_GLOSSARY } from '../workbench/workbenchGlossary.ts';
+import { GUIDED_TOUR_STEPS, GUIDED_TOUR_STORAGE_KEY, mountGuidedTourBar, type GuidedTourStepId, type GuidedTourStorageLike } from '../apps/workbench/src/app/guidedTourBar.ts';
+import { ROLE_PERSPECTIVES, mountRolePerspectiveSwitcher, type RolePerspectiveId } from '../apps/workbench/src/app/rolePerspectivePanel.ts';
+import { WORKBENCH_GLOSSARY } from '../apps/workbench/src/shared/data/workbenchGlossary.ts';
 import { mountComponent } from './helpers/domTestHarness.ts';
 
 function createMemoryStorage(): GuidedTourStorageLike & { readonly map: Map<string, string> } {
