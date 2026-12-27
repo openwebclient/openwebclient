@@ -1,28 +1,13 @@
+import {
+  CLIENT_ENV_CONFIG_JSON_SCHEMA,
+  CLIENT_ENV_CONFIG_SCHEMA_VERSION,
+} from '@openwebclient/backend-contract/envDefaults';
+import type { OpenClientEnvConfig, ResolvedClientEnvConfig } from '@openwebclient/backend-contract/types';
 import { isRecord } from '@openwebclient/core';
 import { assertNoEmbeddedSecrets, redactSensitiveFields } from './envAllowlist.ts';
-import type { OpenClientEnvConfig, ResolvedClientEnvConfig } from './types.ts';
 import { ClientEnvConfigError } from './validators.ts';
 
-/** Current schema version stamped into serialized `@openwebclient/client-env-config` artifacts. */
-export const CLIENT_ENV_CONFIG_SCHEMA_VERSION = '1.0.0' as const;
-
-/** JSON Schema Draft 2020-12 contract describing validated environment and deployment configuration. */
-export const CLIENT_ENV_CONFIG_JSON_SCHEMA = /*#__PURE__*/ Object.freeze({
-  $schema: 'https://json-schema.org/draft/2020-12/schema',
-  title: 'OpenClientEnvConfig',
-  type: 'object',
-  required: ['schemaVersion', 'currentClientEnv', 'currentBackendEnv', 'source', 'config'],
-  properties: {
-    schemaVersion: { const: CLIENT_ENV_CONFIG_SCHEMA_VERSION },
-    currentClientEnv: { type: 'string', minLength: 1 },
-    currentBackendEnv: { type: 'string', minLength: 1 },
-    source: { enum: ['override', 'url-rule', 'fallback'] },
-    config: {
-      type: 'object',
-      required: ['env', 'label', 'providers', 'deployments', 'servers', 'defaults'],
-    },
-  },
-});
+export { CLIENT_ENV_CONFIG_JSON_SCHEMA, CLIENT_ENV_CONFIG_SCHEMA_VERSION };
 
 function assertHttpUrl(value: unknown, fieldPath: string): void {
   if (typeof value !== 'string' || !value.trim()) {

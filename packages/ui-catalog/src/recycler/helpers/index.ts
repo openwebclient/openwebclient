@@ -1,1 +1,1 @@
-export type { RecyclerRailItem } from '../SbcRecyclerRail.ts';
+export type { RecyclerRailItem } from './types.ts';

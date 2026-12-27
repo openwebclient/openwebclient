@@ -1,19 +1,11 @@
 import type {
+  ClientEnvConfigErrorCode,
   ClientEnvToBackendEnvMap,
   OpenClientRootEnvConfig,
   UrlToClientEnvMap,
-} from './types.ts';
+} from '@openwebclient/backend-contract/types';
 
-/** Machine-readable error code emitted by `@openwebclient/client-env-config` validation failures. */
-export type ClientEnvConfigErrorCode =
-  | 'INVALID_CLIENT_ENV'
-  | 'INVALID_BACKEND_ENV'
-  | 'MISSING_CONFIG'
-  | 'INVALID_OVERRIDE'
-  | 'SCHEMA_VIOLATION'
-  | 'SECRET_LEAK_BLOCKED'
-  | 'INVALID_OVERLAY_SIGNATURE'
-  | 'EXPIRED_OVERLAY';
+export type { ClientEnvConfigErrorCode };
 
 /** Typed validation or missing-configuration error raised by fail-closed env evaluators. */
 export class ClientEnvConfigError extends Error {

@@ -1,22 +1,11 @@
 import { matchRoutePattern, type RouteDefinition } from '@build-once-spa/client-router';
-import { renderBrowseView } from '../routes/browse/index.ts';
-import { renderComicsView } from '../routes/comics/index.ts';
-import { renderDetailsView } from '../routes/details/index.ts';
 import { renderHomeView } from '../routes/home/index.ts';
-import { renderLibraryView } from '../routes/library/index.ts';
-import { renderLiveTvView } from '../routes/live-tv/index.ts';
-import { renderOpenMediaView } from '../routes/open-media/index.ts';
-import { renderPlayerView } from '../routes/player/index.ts';
-import { renderProfilesView } from '../routes/profiles/index.ts';
-import { renderSearchView } from '../routes/search/index.ts';
-import { renderSettingsView } from '../routes/settings/index.ts';
-import { renderWatchlistView } from '../routes/watchlist/index.ts';
 import type { WorkbenchViewId, WorkbenchViewRenderer } from '../shared/index.ts';
 
-/** 1:1 Workbench route entry pairing a URL pattern with its view ID and direct renderer. */
+/** 1:1 Workbench route entry pairing a URL pattern with its view ID and optional eager renderer. */
 export interface WorkbenchRouteDefinition extends RouteDefinition<WorkbenchViewId> {
   readonly view: WorkbenchViewId;
-  readonly render: WorkbenchViewRenderer;
+  readonly render?: WorkbenchViewRenderer;
   readonly label?: string;
 }
 
@@ -32,21 +21,21 @@ const HOME_ROUTE: WorkbenchRouteDefinition = Object.freeze({
   render: renderHomeView,
 });
 
-/** Canonical 1:1 Workbench route table mapping every URL to its view ID and renderer. */
+/** Canonical 1:1 Workbench route table mapping every URL to its view ID (non-home views lazy-loaded). */
 export const WORKBENCH_ROUTES: ReadonlyArray<WorkbenchRouteDefinition> = Object.freeze([
   HOME_ROUTE,
-  Object.freeze({ path: '/browse', view: 'browse', render: renderBrowseView }),
-  Object.freeze({ path: '/live-tv', view: 'live-tv', render: renderLiveTvView }),
-  Object.freeze({ path: '/open-media', view: 'open-media', render: renderOpenMediaView }),
-  Object.freeze({ path: '/comics', view: 'comics', render: renderComicsView }),
-  Object.freeze({ path: '/details/:id', view: 'details', render: renderDetailsView }),
-  Object.freeze({ path: '/library/:category', view: 'library', render: renderLibraryView }),
-  Object.freeze({ path: '/player', view: 'player', render: renderPlayerView }),
-  Object.freeze({ path: '/player/:id', view: 'player', render: renderPlayerView }),
-  Object.freeze({ path: '/search', view: 'search', render: renderSearchView }),
-  Object.freeze({ path: '/watchlist', view: 'watchlist', render: renderWatchlistView }),
-  Object.freeze({ path: '/profiles', view: 'profiles', render: renderProfilesView }),
-  Object.freeze({ path: '/settings', view: 'settings', render: renderSettingsView }),
+  Object.freeze({ path: '/browse', view: 'browse' }),
+  Object.freeze({ path: '/live-tv', view: 'live-tv' }),
+  Object.freeze({ path: '/open-media', view: 'open-media' }),
+  Object.freeze({ path: '/comics', view: 'comics' }),
+  Object.freeze({ path: '/details/:id', view: 'details' }),
+  Object.freeze({ path: '/library/:category', view: 'library' }),
+  Object.freeze({ path: '/player', view: 'player' }),
+  Object.freeze({ path: '/player/:id', view: 'player' }),
+  Object.freeze({ path: '/search', view: 'search' }),
+  Object.freeze({ path: '/watchlist', view: 'watchlist' }),
+  Object.freeze({ path: '/profiles', view: 'profiles' }),
+  Object.freeze({ path: '/settings', view: 'settings' }),
 ]);
 
 /** Primary navigation links surfaced in the Workbench `<sbc-side-nav>`. */

@@ -1,32 +1,15 @@
+import { areComponentsLoadedForView, ensureComponentsForView } from '@openwebclient/all/lazy-registry';
 import {
-  areComponentsLoadedForView,
-  ensureComponentsForView,
-} from '@openwebclient/all/lazy-registry';
-import {
-  applyDeviceTargetPresentation,
-  getComponentMemoryStats,
-  getDefaultViewportReclaimer,
-  type ClientRouter,
-  type ClientState,
-  type DeviceContext,
-  type EventBus,
-  type InputManager,
-  type OpsSignalsClient,
-  type PlaybackEngine,
-  type ReactiveStore,
-  type SbcVideoPlayer,
-  type DownloadEntry,
+  applyDeviceTargetPresentation, getComponentMemoryStats, getDefaultViewportReclaimer,
+  type ClientRouter, type ClientState, type DeviceContext, type DownloadEntry, type EventBus,
+  type InputManager, type OpsSignalsClient, type PlaybackEngine, type ReactiveStore, type SbcVideoPlayer,
 } from '#src/index.js';
 import {
-  selectNotifications,
-  selectWatchlist,
-  type GuidedTourController,
-  type WorkbenchBackendSnapshot,
-  type WorkbenchDomElements,
-  type WorkbenchSampleItem,
-  type WorkbenchViewRenderContext,
+  selectNotifications, selectWatchlist, type GuidedTourController, type WorkbenchBackendSnapshot,
+  type WorkbenchDomElements, type WorkbenchSampleItem, type WorkbenchViewRenderContext,
 } from '../shared/index.ts';
 import type { WorkbenchDisplayBridge } from './displayMatrixBridge.ts';
+import { getCachedWorkbenchRouteRenderer, loadWorkbenchRouteRenderer } from './lazyRouteLoaders.ts';
 import { resolveWorkbenchRoute } from './routes.ts';
 import { syncWorkbenchSideNav } from './workbenchNavRender.ts';
 
@@ -113,11 +96,12 @@ export function renderWorkbenchState(ctx: WorkbenchRenderContext): void {
     requiresVirtualKeyboard: deviceCap.requiresVirtualKeyboard,
     ensurePlayerMounted: ctx.ensurePlayerMounted,
   };
-  if (areComponentsLoadedForView(activePanel)) {
-    matchedRoute.render(viewCtx);
+  const cachedRenderer = matchedRoute.render ?? getCachedWorkbenchRouteRenderer(activePanel);
+  if (areComponentsLoadedForView(activePanel) && cachedRenderer) {
+    cachedRenderer(viewCtx);
   } else {
-    void routeChunkTask.then(() => {
-      if (router.getCurrent().path === current.path) matchedRoute.render(viewCtx);
+    void Promise.all([routeChunkTask, loadWorkbenchRouteRenderer(activePanel)]).then(([, renderView]) => {
+      if (router.getCurrent().path === current.path) renderView(viewCtx);
     });
   }
 

@@ -1,29 +1,16 @@
+import type {
+  OpenClientRuntimeConfig,
+  ResolvedRuntimeBootConfig,
+  ResolveRuntimeBootConfigInput,
+} from '@openwebclient/backend-contract/types';
 import { assertNoEmbeddedSecrets } from './envAllowlist.ts';
 import { DEFAULT_ROOT_CONFIG } from './defaults.ts';
 
-/** Runtime drop-in configuration injected via `window.__OPENCLIENT_CONFIG__` without rebuilding `dist/`. */
-export interface OpenClientRuntimeConfig {
-  readonly backendMode?: string;
-  readonly serverUrl?: string;
-  readonly uiMode?: 'web' | 'tv';
-  readonly notificationAutoDismissMs?: number;
-}
-
-/** Resolved runtime backend mode, UI layout mode (`web` | `tv`), and optional live server URL for browser bootstrap. */
-export interface ResolvedRuntimeBootConfig {
-  readonly mode: string;
-  readonly serverUrl: string | null;
-  readonly uiMode: 'web' | 'tv';
-}
-
-/** Inputs used to resolve initial backend mode and server URL with deterministic precedence. */
-export interface ResolveRuntimeBootConfigInput {
-  readonly search?: string;
-  readonly origin?: string;
-  readonly injectedConfig?: OpenClientRuntimeConfig | null;
-  readonly ssrBackendMode?: string | null;
-  readonly defaultMode?: 'jellyfin' | 'ott';
-}
+export type {
+  OpenClientRuntimeConfig,
+  ResolvedRuntimeBootConfig,
+  ResolveRuntimeBootConfigInput,
+};
 
 function normalizeServerUrl(raw: string | null | undefined, origin: string): string | null {
   const value = String(raw || '').trim();

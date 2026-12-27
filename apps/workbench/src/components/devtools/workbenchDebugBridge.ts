@@ -1,6 +1,6 @@
 import { installDebugInspector, type DebugInspectorHandle } from '#src/index.js';
 import { selectPlayerState } from '../../shared/index.ts';
-import type { WorkbenchDevToolsContext } from './catalogAndDevTools.ts';
+import type { WorkbenchDevToolsContext } from './types.ts';
 
 /** Installs the thin redacted `globalThis.__OPENCLIENT_DEBUG__` facade for workbench debugging. */
 export function mountWorkbenchDebugBridge(

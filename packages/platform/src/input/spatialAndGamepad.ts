@@ -4,40 +4,30 @@ import {
   INPUT_ACTIONS,
   type InputAction,
 } from './constants.ts';
-import type { DispatchedInputAction, FocusableEntry, KeyEventLike } from './types.ts';
+import type {
+  DispatchedInputAction,
+  ExtractedGamepadAction,
+  FocusableEntry,
+  GamepadSnapshotLike,
+  KeyEventLike,
+} from './types.ts';
 
-export type { DispatchedInputAction, FocusableEntry, KeyEventLike };
+export type {
+  DispatchedInputAction,
+  ExtractedGamepadAction,
+  FocusableEntry,
+  GamepadSnapshotLike,
+  KeyEventLike,
+};
 
 /** Weights off-axis distance more heavily so D-pad moves prefer aligned rows/columns. */
 const ORTHOGONAL_AXIS_PENALTY = 2.5;
-
-/**
- * Duck-typed subset of the DOM `Gamepad` snapshot so input extraction runs
- * deterministically in headless tests and legacy TV/console runtimes.
- */
-export interface GamepadSnapshotLike {
-  /** Zero-based hardware slot index used to isolate simultaneous controllers. */
-  index?: number;
-  connected?: boolean;
-  buttons?: ReadonlyArray<{ pressed?: boolean } | null | undefined>;
-  /** Normalized analog stick axes in `[-1, 1]` where `[0]` is X and `[1]` is Y. */
-  axes?: ReadonlyArray<number>;
-}
 
 /**
  * Tuning options for single-snapshot gamepad action extraction.
  */
 export interface ExtractGamepadActionsOptions {
   deadzone?: number;
-}
-
-/**
- * Discrete input action extracted from a gamepad button edge or analog axis deflection.
- */
-export interface ExtractedGamepadAction {
-  action: InputAction;
-  source: 'gamepad' | 'gamepad-axis';
-  gamepadIndex?: number;
 }
 
 export function findBestSpatialTarget(

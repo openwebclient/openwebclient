@@ -1,47 +1,23 @@
-import { isRecord } from '@openwebclient/core';
+import { CLIENT_ENV_CONFIG_SCHEMA_VERSION } from '@openwebclient/backend-contract/envDefaults';
+import type {
+  CanonicalBackendEnvId,
+  OpenClientEnvConfig,
+  ResolvedClientEnvConfig,
+  SignedRuntimeConfigOverlay,
+} from '@openwebclient/backend-contract/types';
+import {
+  canonicalJsonStringify,
+  computeHmacSha256Hex,
+  constantTimeHexEqual,
+} from '@openwebclient/core/security';
 import { assertNoEmbeddedSecrets } from './envAllowlist.ts';
-import { CLIENT_ENV_CONFIG_SCHEMA_VERSION, validateEnvConfigSchema } from './schema.ts';
-import type { CanonicalBackendEnvId, OpenClientEnvConfig, ResolvedClientEnvConfig } from './types.ts';
+import { validateEnvConfigSchema } from './schema.ts';
 import { ClientEnvConfigError } from './validators.ts';
 
-/** Signed runtime-config overlay envelope delivered over an untrusted/mutable edge channel. */
-export interface SignedRuntimeConfigOverlay<TPayload extends Record<string, unknown> = Record<string, unknown>> {
-  readonly schemaVersion: typeof CLIENT_ENV_CONFIG_SCHEMA_VERSION;
-  readonly algorithm: 'HMAC-SHA256';
-  readonly env: CanonicalBackendEnvId;
-  readonly issuedAt: string;
-  readonly expiresAt?: string;
-  readonly payload: TPayload;
-  readonly signature: string;
-}
-
-function canonicalStringify(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map((v) => canonicalStringify(v)).join(',')}]`;
-  if (!isRecord(value)) return JSON.stringify(value);
-  const keys = Object.keys(value).sort();
-  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalStringify(value[k])}`).join(',')}}`;
-}
-
-function constantTimeHexEqual(a: string, b: string): boolean {
-  if (a.length !== b.length || a.length === 0) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
-async function computeHmacHex(message: string, secretKey: string): Promise<string> {
-  const subtle = globalThis.crypto?.subtle;
-  if (!subtle) {
-    throw new ClientEnvConfigError('INVALID_OVERLAY_SIGNATURE', 'WebCrypto SubtleCrypto is unavailable for overlay signing');
-  }
-  const enc = new TextEncoder();
-  const key = await subtle.importKey('raw', enc.encode(secretKey), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const sig = await subtle.sign('HMAC', key, enc.encode(message));
-  return Array.from(new Uint8Array(sig), (b) => b.toString(16).padStart(2, '0')).join('');
-}
+export type { SignedRuntimeConfigOverlay };
 
 function buildSigningMessage(env: string, issuedAt: string, expiresAt: string | undefined, payload: unknown): string {
-  return canonicalStringify({
+  return canonicalJsonStringify({
     schemaVersion: CLIENT_ENV_CONFIG_SCHEMA_VERSION,
     algorithm: 'HMAC-SHA256',
     env,
@@ -49,6 +25,17 @@ function buildSigningMessage(env: string, issuedAt: string, expiresAt: string | 
     ...(expiresAt ? { expiresAt } : {}),
     payload,
   });
+}
+
+async function safeComputeHmac(message: string, secretKey: string): Promise<string> {
+  try {
+    return await computeHmacSha256Hex(message, secretKey);
+  } catch (err: unknown) {
+    throw new ClientEnvConfigError(
+      'INVALID_OVERLAY_SIGNATURE',
+      err instanceof Error ? err.message : 'HMAC signing failed',
+    );
+  }
 }
 
 /** Signs a clean, secret-free runtime config overlay payload with WebCrypto HMAC-SHA256. */
@@ -62,7 +49,7 @@ export async function signRuntimeConfigOverlay<TPayload extends Record<string, u
 
   const issuedAt = options.issuedAt ?? new Date().toISOString();
   const msg = buildSigningMessage(options.env, issuedAt, options.expiresAt, payload);
-  const signature = await computeHmacHex(msg, secretKey);
+  const signature = await safeComputeHmac(msg, secretKey);
 
   return Object.freeze({
     schemaVersion: CLIENT_ENV_CONFIG_SCHEMA_VERSION,
@@ -95,7 +82,7 @@ export async function verifyRuntimeConfigOverlay<TPayload extends Record<string,
   }
 
   const msg = buildSigningMessage(overlay.env, overlay.issuedAt, overlay.expiresAt, overlay.payload);
-  const expected = await computeHmacHex(msg, secretKey);
+  const expected = await safeComputeHmac(msg, secretKey);
   if (!constantTimeHexEqual(expected, overlay.signature)) {
     throw new ClientEnvConfigError('INVALID_OVERLAY_SIGNATURE', 'Runtime config overlay HMAC signature mismatch');
   }

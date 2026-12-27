@@ -1,13 +1,13 @@
-import { createCapabilityMap } from '@openwebclient/backend-contract/contract';
-import type { BackendCapabilities } from '@openwebclient/backend-contract/types';
+import { createCapabilityMap } from './contract.ts';
+import type { BackendCapabilities } from './types/index.ts';
 
-/** Default Jellyfin provider capability flags matching `@openwebclient/backend-jellyfin`. */
-export const DEFAULT_JELLYFIN_ENV_CAPABILITIES: BackendCapabilities = /*#__PURE__*/ createCapabilityMap({
+/** Canonical Jellyfin server capability flags shared across adapters and environment configs. */
+export const JELLYFIN_CAPABILITIES: BackendCapabilities = /*#__PURE__*/ createCapabilityMap({
   emailPasswordAuth: true,
   devicePinAuth: false,
-  qrPairing: false,
+  qrPairing: true,
   quickConnect: true,
-  multiProfile: true,
+  multiProfile: false,
   multiLibrary: true,
   directPlayTranscode: true,
   liveTvEpg: true,
@@ -25,8 +25,8 @@ export const DEFAULT_JELLYFIN_ENV_CAPABILITIES: BackendCapabilities = /*#__PURE_
   serverAdmin: true,
 });
 
-/** Default Streaming OTT provider capability flags matching `@openwebclient/backend-ott`. */
-export const DEFAULT_OTT_ENV_CAPABILITIES: BackendCapabilities = /*#__PURE__*/ createCapabilityMap({
+/** Canonical Streaming OTT backend capability flags shared across adapters and environment configs. */
+export const STREAMING_OTT_CAPABILITIES: BackendCapabilities = /*#__PURE__*/ createCapabilityMap({
   emailPasswordAuth: true,
   devicePinAuth: true,
   qrPairing: true,

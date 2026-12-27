@@ -5,22 +5,16 @@ import {
   applyDeviceTargetPresentation, applyDisplayTheme, applyTheme, bindGlossaryTooltips, bindInputModalityDom,
   createClientRouter, createDeviceContext, createEventBus, createInputManager, createOpsSignalsClient,
   createPlaybackEngine, createReactiveStore, createSpatialDomNavigator, DEFAULT_DISPLAY_THEME_STORAGE_KEY,
-  getComponentMemoryStats, getDefaultViewportReclaimer, OPEN_COMICS_AND_MANGA_LIBRARY,
-  registerGlossaryDictionary, type SbcVideoPlayer,
+  getComponentMemoryStats, getDefaultViewportReclaimer, registerGlossaryDictionary, type SbcVideoPlayer,
 } from '#src/index.js';
 import { handleWorkbenchKeyDown, mountWorkbenchDevTools } from '../components/index.ts';
 import { SAMPLE_ITEMS } from '../features/catalog/index.ts';
-import {
-  createWorkbenchActionFeedback,
-  selectStoreSnapshot,
-  type WorkbenchBackendSnapshot,
-  type WorkbenchSampleItem,
-  WORKBENCH_GLOSSARY,
-} from '../shared/index.ts';
+import { createWorkbenchActionFeedback, selectStoreSnapshot, WORKBENCH_GLOSSARY, type WorkbenchBackendSnapshot, type WorkbenchSampleItem } from '../shared/index.ts';
 import { mountPlayerInSlot, queryWorkbenchElements, unmountPlayerFromSlot } from './appElements.ts';
 import { renderWorkbenchState } from './appRender.ts';
 import { bindWorkbenchEvents } from './controllers/index.ts';
 import { createWorkbenchDisplayBridge } from './displayMatrixBridge.ts';
+import { loadWorkbenchRouteRenderer } from './lazyRouteLoaders.ts';
 import { resolveWorkbenchRoute, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES } from './routes.ts';
 import { initWorkbenchTheme } from './themeBridge.ts';
 import { createWorkbenchActions } from './workbenchActions.ts';
@@ -49,7 +43,7 @@ let activePlayingItem: WorkbenchSampleItem | null = null;
 let activeCategory = 'all';
 let activeScale = 0;
 
-let activeComicId = OPEN_COMICS_AND_MANGA_LIBRARY[0]?.id ?? '';
+let activeComicId = '';
 let playerEl: SbcVideoPlayer | null = null;
 let streamLoaded = false;
 let searchQuery = '';
@@ -119,11 +113,12 @@ const devTools = mountWorkbenchDevTools({
   router, eventBus,
 });
 
-await ensureComponentsForView(resolveWorkbenchRoute(router.getCurrent().path).matched.view);
+const initialView = resolveWorkbenchRoute(router.getCurrent().path).matched.view;
+await Promise.all([ensureComponentsForView(initialView), loadWorkbenchRouteRenderer(initialView)]);
 router.start();
 router.subscribe((route) => {
   const view = route.matched?.view;
-  if (view) void ensureComponentsForView(view);
+  if (view) void Promise.all([ensureComponentsForView(view), loadWorkbenchRouteRenderer(view)]);
   renderState();
 });
 

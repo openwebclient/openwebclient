@@ -6,13 +6,13 @@ export {
   type ResolveRuntimeBootConfigInput,
 } from './bootConfig.ts';
 export {
+  buildDefaultDeployments,
   DEFAULT_CLIENT_ENV_TO_BACKEND_ENV_MAP,
   DEFAULT_JELLYFIN_ENV_CAPABILITIES,
   DEFAULT_OTT_ENV_CAPABILITIES,
   DEFAULT_ROOT_CONFIG,
   DEFAULT_URL_TO_CLIENT_ENV_MAP,
 } from './defaults.ts';
-export { buildDefaultDeployments } from './defaultDeployments.ts';
 export {
   assertNoEmbeddedSecrets,
   DEFAULT_ENV_ALLOWLIST,

@@ -2,7 +2,7 @@ import { escapeHtml, sanitizeCssUrl, setControlDisabled } from '@openwebclient/u
 import { CAROUSEL_STYLES } from '../../discovery/helpers/carouselStyles.ts';
 import { computeVirtualWindow, type VirtualWindow } from '../computeVirtualWindow.ts';
 import { bind, focus, type Focus } from './interactions.ts';
-import type { RecyclerRailItem } from '../SbcRecyclerRail.ts';
+import type { RecyclerRailItem } from './types.ts';
 
 const clamp = (v: number, max: number): number => Math.min(Math.max(0, v), max);
 const CSS = `${CAROUSEL_STYLES}

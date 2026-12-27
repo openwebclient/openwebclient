@@ -1,11 +1,10 @@
+import { buildEpisodeDrawerSeasons } from '@openwebclient/app-kit/player';
 import {
   buildSeriesEpisodes,
   readRawEpisodes,
   readRawSeasons,
 } from '../catalog/index.ts';
 import type {
-  EpisodeDrawerItem,
-  EpisodeDrawerSeason,
   PlaybackEngine,
   SbcEpisodeDrawer,
   SbcVideoPlayer,
@@ -16,45 +15,6 @@ import {
 } from '../../shared/index.ts';
 
 const boundDrawers = new WeakSet<object>();
-
-function buildDrawerSeasons(item: WorkbenchSampleItem): EpisodeDrawerSeason[] {
-  const rawSeasons = readRawSeasons(item);
-  const rawEpisodes = readRawEpisodes(item);
-  const sourceEpisodes = rawEpisodes.length > 0 ? rawEpisodes : buildSeriesEpisodes(item);
-
-  const bySeason = new Map<number, EpisodeDrawerItem[]>();
-  const seasonLabels = new Map<number, string>();
-
-  rawSeasons.forEach((s, idx) => {
-    const num = idx + 1;
-    seasonLabels.set(num, s.title || `Season ${num}`);
-  });
-
-  sourceEpisodes.forEach((ep, idx) => {
-    const seasonMatch = typeof ep.seasonId === 'string' ? /(\d+)/.exec(ep.seasonId) : null;
-    const seasonNumber = seasonMatch ? Math.max(1, Number(seasonMatch[1])) : 1;
-    const list = bySeason.get(seasonNumber) ?? [];
-
-    list.push({
-      id: ep.id,
-      title: ep.title,
-      seasonNumber,
-      episodeNumber: ep.episodeNumber ?? idx + 1,
-      ...(ep.durationLabel ? { durationLabel: ep.durationLabel } : {}),
-      ...(typeof ep.progressPct === 'number' ? { progressPercent: ep.progressPct } : {}),
-    });
-
-    bySeason.set(seasonNumber, list);
-  });
-
-  return [...bySeason.entries()]
-    .sort((a, b) => a[0] - b[0])
-    .map(([seasonNumber, episodes]) => ({
-      seasonNumber,
-      label: seasonLabels.get(seasonNumber) ?? `Season ${seasonNumber}`,
-      episodes,
-    }));
-}
 
 /** Syncs `SbcVideoPlayer.nextEpisodeItem` and `<sbc-episode-drawer>` on the workbench player route. */
 export function syncWorkbenchPlayerParity(
@@ -75,7 +35,11 @@ export function syncWorkbenchPlayerParity(
   const btn = document.getElementById('btn-episodes-drawer');
   if (!drawer) return;
 
-  const seasons = buildDrawerSeasons(displayItem);
+  const rawSeasons = readRawSeasons(displayItem);
+  const rawEpisodes = readRawEpisodes(displayItem);
+  const sourceEpisodes = rawEpisodes.length > 0 ? rawEpisodes : buildSeriesEpisodes(displayItem);
+  const seasons = buildEpisodeDrawerSeasons(rawSeasons, sourceEpisodes);
+
   drawer.seasons = seasons;
   drawer.activeSeasonNumber = seasons[0]?.seasonNumber ?? 1;
   drawer.currentEpisodeId = displayItem.id;

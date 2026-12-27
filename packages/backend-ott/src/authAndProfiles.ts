@@ -1,13 +1,8 @@
-import type { BackendUser, JsonHttpRequest } from '@openwebclient/backend-contract/types';
+import type { JsonHttpRequest } from '@openwebclient/backend-contract/types';
 import { createStreamingOttProfiles } from './profiles.ts';
+import type { StreamingOttState } from './types.ts';
 
-/** Mutable OAuth token and active profile state shared across Streaming OTT adapter domains. */
-export interface StreamingOttState {
-  accessToken: string | null;
-  refreshToken: string | null;
-  activeProfileId: string | null;
-  currentUser: BackendUser | null;
-}
+export type { StreamingOttState } from './types.ts';
 
 interface OttTokenResponse {
   access_token?: string;

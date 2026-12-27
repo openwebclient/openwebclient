@@ -74,7 +74,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "build:packages": "rm -rf packages/*/dist && npm run build -w @openwebclient/core -w @openwebclient/media-books && npm run build -w @openwebclient/platform -w @openwebclient/backend-contract && npm run build -w @openwebclient/client-env-config -w @openwebclient/backend-jellyfin -w @openwebclient/backend-ott -w @openwebclient/media-core -w @openwebclient/ui-kit && npm run build -w @openwebclient/media-shaka -w @openwebclient/media-ads -w @openwebclient/ui-catalog && npm run build -w @openwebclient/ui-player && npm run build -w @openwebclient/ui-ecosystem && npm run build -w @openwebclient/all && node scripts/strip-dist-comments.ts",
+    "build:packages": "rm -rf packages/*/dist && npm run build -w @openwebclient/core -w @openwebclient/media-books && npm run build -w @openwebclient/platform -w @openwebclient/backend-contract && npm run build -w @openwebclient/client-env-config -w @openwebclient/backend-jellyfin -w @openwebclient/backend-ott -w @openwebclient/media-core -w @openwebclient/ui-kit && npm run build -w @openwebclient/media-shaka -w @openwebclient/media-ads -w @openwebclient/ui-catalog && npm run build -w @openwebclient/ui-player && npm run build -w @openwebclient/ui-ecosystem -w @openwebclient/app-kit && npm run build -w @openwebclient/all && node scripts/strip-dist-comments.ts",
     "typecheck": "npm run build:packages && tsc && tsc -p tsconfig.workbench.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "lint": "npx build-once-gov lint --no-frameworks --root .",
     "rfc:score": "npx build-once-gov rfc-score --root . --ref v2.49 --base origin/main --format markdown",

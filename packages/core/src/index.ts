@@ -1,6 +1,6 @@
 export type * from './types.ts';
 export { createEventBus, type CreateEventBusOptions } from './eventBus.ts';
-export { isRecord } from './guards.ts';
+export { isRecord, pickStrings, safeJsonParse, toRecordArray, toStringRecord } from './guards.ts';
 export { mockFactory } from './mockFactory.ts';
 export {
   createPluginRegistry,
@@ -133,3 +133,4 @@ export {
   type ThemeManager,
 } from './web/index.ts';
 export * from './sdui/index.ts';
+export * from './security/index.ts';

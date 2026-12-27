@@ -7,22 +7,14 @@ import {
 } from './constants.ts';
 import {
   resolveAxisDirection,
-  type ExtractedGamepadAction,
-  type GamepadSnapshotLike,
 } from './spatialAndGamepad.ts';
+import type {
+  ExtractedGamepadAction,
+  GamepadCollectionLike,
+  GamepadPollerOptions,
+} from './types.ts';
 
-/**
- * Tuning parameters for analog deadzone gating and directional auto-repeat cadence.
- */
-export interface GamepadPollerOptions {
-  deadzone?: number;
-  repeatDelayMs?: number;
-  repeatIntervalMs?: number;
-}
-
-export type GamepadCollectionLike =
-  | Iterable<GamepadSnapshotLike | null | undefined>
-  | ArrayLike<GamepadSnapshotLike | null | undefined>;
+export type { GamepadCollectionLike, GamepadPollerOptions };
 
 /**
  * Stateful multi-controller poller keyed by `gamepad.index` so idle or drifting

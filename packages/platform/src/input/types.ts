@@ -1,8 +1,35 @@
 import type { EventBus, Unsubscribe } from '@openwebclient/core/types';
 import type { DeviceContext } from '../types.ts';
 import type { InputAction } from './constants.ts';
-import type { GamepadCollectionLike, GamepadPollerOptions } from './gamepadPoller.ts';
-import type { GamepadSnapshotLike } from './spatialAndGamepad.ts';
+
+/** Duck-typed subset of the DOM `Gamepad` snapshot for headless input extraction. */
+export interface GamepadSnapshotLike {
+  /** Zero-based hardware slot index used to isolate simultaneous controllers. */
+  index?: number;
+  connected?: boolean;
+  buttons?: ReadonlyArray<{ pressed?: boolean } | null | undefined>;
+  /** Normalized analog stick axes in `[-1, 1]` where `[0]` is X and `[1]` is Y. */
+  axes?: ReadonlyArray<number>;
+}
+
+/** Discrete input action extracted from a gamepad button edge or analog axis deflection. */
+export interface ExtractedGamepadAction {
+  action: InputAction;
+  source: 'gamepad' | 'gamepad-axis';
+  gamepadIndex?: number;
+}
+
+/** Tuning parameters for analog deadzone gating and directional auto-repeat cadence. */
+export interface GamepadPollerOptions {
+  deadzone?: number;
+  repeatDelayMs?: number;
+  repeatIntervalMs?: number;
+}
+
+/** Collection of gamepad snapshots iterable or array-indexed from navigator state. */
+export type GamepadCollectionLike =
+  | Iterable<GamepadSnapshotLike | null | undefined>
+  | ArrayLike<GamepadSnapshotLike | null | undefined>;
 
 /**
  * Spatial navigation candidate tracked by the focus registry.

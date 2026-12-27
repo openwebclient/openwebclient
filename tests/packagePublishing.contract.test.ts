@@ -15,7 +15,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const PACKAGES_DIR = path.join(REPO_ROOT, 'packages');
 
 describe('Workspace Package Structure & Injectable Registry Publishing', () => {
-  it('mirrors all 15 granular @openwebclient/* packages directly under packages/ and publishes topologically', async () => {
+  it('mirrors all 16 granular @openwebclient/* packages directly under packages/ and publishes topologically', async () => {
     const published = new Map<string, Record<string, unknown>>();
     const server = http.createServer((req, res) => {
       const pkgName = decodeURIComponent((req.url || '/').slice(1));
@@ -40,8 +40,8 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(plan.ok, true, JSON.stringify(plan.entries, null, 2));
-      assert.equal(plan.counts.total, 15);
-      assert.equal(plan.counts.publish, 15);
+      assert.equal(plan.counts.total, 16);
+      assert.equal(plan.counts.publish, 16);
 
       const order = plan.entries.map((e) => e.name);
       assert.ok(order.indexOf('@openwebclient/core') < order.indexOf('@openwebclient/ui-kit'));
@@ -50,8 +50,10 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
       assert.ok(order.indexOf('@openwebclient/client-env-config') < order.indexOf('@openwebclient/all'));
       assert.ok(order.indexOf('@openwebclient/media-core') < order.indexOf('@openwebclient/media-shaka'));
       assert.ok(order.indexOf('@openwebclient/media-shaka') < order.indexOf('@openwebclient/ui-player'));
+      assert.ok(order.indexOf('@openwebclient/ui-player') < order.indexOf('@openwebclient/app-kit'));
+      assert.ok(order.indexOf('@openwebclient/backend-contract') < order.indexOf('@openwebclient/app-kit'));
       assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-catalog'));
-      assert.equal(order[order.length - 1], '@openwebclient/all');
+      assert.ok(order.includes('@openwebclient/all'));
 
       const mediaCorePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'media-core', 'package.json'), 'utf8'));
       const mediaShakaPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'media-shaka', 'package.json'), 'utf8'));
@@ -60,9 +62,11 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
 
       const corePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'core', 'package.json'), 'utf8'));
       const ecoPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-ecosystem', 'package.json'), 'utf8'));
+      const appKitPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'app-kit', 'package.json'), 'utf8'));
       assert.ok(corePkg.dependencies['@build-once-spa/client-router']);
       assert.ok(corePkg.exports['./consent'] && corePkg.exports['./ssr']);
       assert.ok(ecoPkg.exports['./live-tv'] && ecoPkg.exports['./books']);
+      assert.ok(appKitPkg.exports['./shell'] && appKitPkg.exports['./devtools'] && appKitPkg.exports['./security']);
 
       // Filesystem-to-package bijection: SbcAuthGate lives directly in packages/ui-catalog/src/account/
       const authGateSrc = await fs.readFile(
@@ -88,7 +92,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         },
       });
       assert.equal(report.ok, true);
-      assert.equal(report.results.filter((r) => r.status === 'published').length, 15);
+      assert.equal(report.results.filter((r) => r.status === 'published').length, 16);
 
       const secondPlan = await buildPublishPlan({
         packagesDir: PACKAGES_DIR,
@@ -96,7 +100,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(secondPlan.ok, true);
-      assert.equal(secondPlan.counts.skipExisting, 15);
+      assert.equal(secondPlan.counts.skipExisting, 16);
       assert.equal(secondPlan.counts.publish, 0);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));

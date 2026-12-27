@@ -3,7 +3,10 @@ import type { ParsedBif } from '@openwebclient/media-core/bifParser';
 import type { LibassSubtitleBridge } from '@openwebclient/media-core/jellyfin/assRendererBridge';
 import type { DrmConfigInput, QosMetrics, StreamAdapterLike, SubtitleCue } from '@openwebclient/media-core/types';
 import type { BifThumbPreviewController } from './bifThumbPreview.ts';
-import type { PlayerViewState, SubtitleDiagnostics } from './sync/playerDefaults.ts';
+import type {
+  PlayerViewState,
+  SubtitleDiagnostics,
+} from './sync/playerDefaults.ts';
 import type { PlayerQualityCeiling, PlayerSkipMode } from './sync/playerPreferencesSchema.ts';
 import type { PlayerElements } from './template.ts';
 
@@ -15,13 +18,12 @@ export {
   readStoredPlaybackSpeed,
   writeStoredAutoplayNext,
   writeStoredPlaybackSpeed,
+  type ContentRatingAdvisory,
+  type LoadingState,
   type PlayerViewState,
   type SubtitleDiagnostics,
   type SubtitleStatusKind,
 } from './sync/playerDefaults.ts';
-
-/** Visible loading overlay phase for initial stream load, scrubbing/seeking, and buffering stalls. */
-export type LoadingState = 'idle' | 'loading' | 'seeking' | 'buffering';
 
 /** Trigger that caused a skip seek, distinguishing automatic and user-initiated skips. */
 export type SkipTrigger = 'manual' | 'auto';
@@ -106,11 +108,4 @@ export interface VideoPlayerHostLike extends EventTarget {
   setQualityCeiling?(ceiling: PlayerQualityCeiling): PlayerQualityCeiling;
   toggleTheater?(): boolean;
   toggleShortcutHelp?(): boolean;
-}
-
-/** Content rating badge code, advisory descriptors, and display window in seconds. */
-export interface ContentRatingAdvisory {
-  rating?: string;
-  descriptors?: readonly string[];
-  visibleSec?: number;
 }

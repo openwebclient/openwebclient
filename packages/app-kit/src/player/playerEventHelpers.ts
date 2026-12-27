@@ -1,0 +1,20 @@
+import { getEventDetailRecord, readRecordNumber, readRecordString } from '@openwebclient/ui-kit';
+import type { PlayerActionDetail } from './types.ts';
+
+/** Parses a `<sbc-video-player>` CustomEvent detail into a typed player action payload. */
+export function parsePlayerActionDetail(ev: Event): PlayerActionDetail | undefined {
+  const detail = getEventDetailRecord(ev);
+  if (!detail) return undefined;
+
+  const command = readRecordString(detail, 'command');
+  const subtitleTrack = readRecordString(detail, 'subtitleTrack');
+  const audioTrack = readRecordString(detail, 'audioTrack');
+  const rate = readRecordNumber(detail, 'rate');
+
+  return {
+    ...(command !== undefined ? { command } : {}),
+    ...(subtitleTrack !== undefined ? { subtitleTrack } : {}),
+    ...(audioTrack !== undefined ? { audioTrack } : {}),
+    ...(rate !== undefined ? { rate } : {}),
+  };
+}
