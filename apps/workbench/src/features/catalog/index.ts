@@ -20,3 +20,8 @@ export {
   buildWorkbenchCollectionDetails,
   buildWorkbenchItemDetails,
 } from './utils/workbenchDetailsHelper.ts';
+export {
+  buildSeriesEpisodes,
+  readRawEpisodes,
+  readRawSeasons,
+} from './data/detailsSeasons.ts';

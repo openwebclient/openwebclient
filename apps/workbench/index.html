@@ -102,7 +102,27 @@
       :focus:not(:focus-visible) { outline: none; }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+        .workbench-boot-shell { animation: workbenchBootReveal 0.01ms linear 180ms forwards !important; }
       }
+      @keyframes workbenchBootReveal {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      .workbench-boot-shell {
+        opacity: 0;
+        animation: workbenchBootReveal 160ms ease 180ms forwards;
+      }
+      sbc-side-nav:not(:defined),
+      sbc-hero:not(:defined),
+      sbc-carousel:not(:defined),
+      sbc-video-player:not(:defined),
+      sbc-episode-drawer:not(:defined),
+      sbc-content-details:not(:defined),
+      sbc-layout-inspector:not(:defined),
+      sbc-devtools-overlay:not(:defined) {
+        visibility: hidden;
+      }
+      .player-panel-actions { display: flex; justify-content: flex-end; margin: 0 0 0.75rem; gap: 0.5rem; }
       @media (forced-colors: active) { :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; } }
       .shell { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; container-type: inline-size; }
       .shell[data-nav-chrome="collapsed-rail"] { flex-direction: row; }
@@ -314,7 +334,11 @@
             <h1 id="player-heading" tabindex="-1">Adaptive Video Player</h1>
             <p id="player-sub">Every title loads its own verified DASH, HLS, or public-domain MP4 stream with live WebVTT captions and auto-cleanup on exit.</p>
           </div>
+          <div class="player-panel-actions">
+            <button id="btn-episodes-drawer" type="button" class="text-pill">Episodes</button>
+          </div>
           <div id="player-slot"></div>
+          <sbc-episode-drawer id="episode-drawer"></sbc-episode-drawer>
         </section>
 
         <section class="panel" data-panel="search">
@@ -365,9 +389,15 @@
     </div>
     <script>
       (function () {
+        var appUrl = window.__BUILD_ONCE_RESOLVE_ASSET__('assets/workbench-app.js');
+        var preloadLink = document.createElement('link');
+        preloadLink.rel = 'modulepreload';
+        preloadLink.href = appUrl;
+        document.head.appendChild(preloadLink);
+
         var appScript = document.createElement('script');
         appScript.type = 'module';
-        appScript.src = window.__BUILD_ONCE_RESOLVE_ASSET__('assets/workbench-app.js');
+        appScript.src = appUrl;
         document.body.appendChild(appScript);
 
         var shakaScript = document.createElement('script');

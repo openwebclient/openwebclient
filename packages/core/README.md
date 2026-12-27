@@ -4,7 +4,7 @@
 
 **EventBus, reactive signals/store, router, i18n, error manager, consent, telemetry, PWA SW generator, SSR & WCAG audit.**
 
-![Version](https://img.shields.io/badge/version-0.1.9-0ea5e9.svg)
+![Version](https://img.shields.io/badge/version-0.1.12-0ea5e9.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 **Jump to:** &nbsp; [**📦 Install →**](#install) &nbsp;·&nbsp; [**⚡ Reactive Store & Signals →**](#reactive-store--signals-suite) &nbsp;·&nbsp; [**📋 Core Data Contracts →**](#configuration--data-contracts) &nbsp;·&nbsp; [**🧩 SDUI & Telemetry Docs →**](./docs/sdui-and-telemetry.md) &nbsp;·&nbsp; [**🏠 Workspace Root →**](../../README.md)
@@ -152,6 +152,6 @@ Full data contract tables for `TelemetryPipeline`, `OpsSignals`, `ViewportReclai
 
 You now have the core store, router, and runtime contracts for `@openwebclient/core`.
 
-- **Deep Contracts:** [**SDUI, Telemetry, Consent & Web Contracts →**](./docs/sdui-and-telemetry.md)
+- **Deep Contracts:** [**Memory & Pressure Management →**](./docs/memory-management.md) · [**SDUI, Telemetry, Consent & Web Contracts →**](./docs/sdui-and-telemetry.md)
 - **Next Layer:** [`@openwebclient/platform` →](../platform/README.md) (14-target `DeviceContext`, spatial/gamepad input, OEM billing) · [`@openwebclient/backend-contract` →](../backend-contract/README.md) (resilient HTTP client & DI backend contract)
 - **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/explanation/architecture.md) · [Visual Demo →](../../DEMO.md)

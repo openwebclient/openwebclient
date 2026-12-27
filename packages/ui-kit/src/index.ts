@@ -1,5 +1,6 @@
 export * from './domUtils.ts';
 export * from './patchableElement.ts';
+export * from './adoptSharedStyles.ts';
 export * from './ambientPreviewGate.ts';
 export * from './tokens.ts';
 export * from './layout/index.ts';

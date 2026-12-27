@@ -1,3 +1,4 @@
+import { adoptSharedStyles } from '../adoptSharedStyles.ts';
 import {
   canPlayAmbientPreview,
   detectRuntimeAmbientPreviewGate,
@@ -125,7 +126,8 @@ export class SbcMediaCard extends BaseElement {
     const showVideo = this._previewMounted && Boolean(url) && this.isPreviewAllowed();
     const showMedia = Boolean(posterUrl || url);
 
-    root.innerHTML = `<style>${CARD_STYLES}</style><button type="button" class="card" data-id="${escapeHtml(item.id)}">${showMedia ? `<div class="media-box">${posterUrl ? `<img class="poster" src="${escapeHtml(posterUrl)}" alt="" />` : ''}<div class="preview-slot">${showVideo ? `<video class="preview-video" src="${escapeHtml(url)}" muted autoplay playsinline loop preload="metadata"></video>` : ''}</div></div>` : ''}<span class="badge">${escapeHtml(item.kind || 'MEDIA')}</span><div class="title">${escapeHtml(item.title)}</div><div class="meta">${escapeHtml(item.rating || 'NR')} · ${escapeHtml(item.durationLabel || '45m')}</div>${progress > 0 ? `<div class="bar"><div class="fill" style="width:${progress}%"></div></div>` : ''}</button>`;
+    root.innerHTML = `<button type="button" class="card" data-id="${escapeHtml(item.id)}">${showMedia ? `<div class="media-box">${posterUrl ? `<img class="poster" src="${escapeHtml(posterUrl)}" alt="" />` : ''}<div class="preview-slot">${showVideo ? `<video class="preview-video" src="${escapeHtml(url)}" muted autoplay playsinline loop preload="metadata"></video>` : ''}</div></div>` : ''}<span class="badge">${escapeHtml(item.kind || 'MEDIA')}</span><div class="title">${escapeHtml(item.title)}</div><div class="meta">${escapeHtml(item.rating || 'NR')} · ${escapeHtml(item.durationLabel || '45m')}</div>${progress > 0 ? `<div class="bar"><div class="fill" style="width:${progress}%"></div></div>` : ''}</button>`;
+    adoptSharedStyles(root, 'sbc-media-card', CARD_STYLES);
 
     const cardBtn = root.querySelector('button.card');
     cardBtn?.addEventListener('click', () => {

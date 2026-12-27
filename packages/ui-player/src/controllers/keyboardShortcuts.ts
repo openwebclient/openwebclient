@@ -21,7 +21,7 @@ export function getPlayerControlRow(els: PlayerElements): Array<HTMLElement & Do
     els.btnFrameBack, els.btnFrameFwd, els.btnJumpLive, els.btnMute, els.volSlider,
     els.btnAutoplay, els.btnSkipMode, els.btnSkip, els.btnUndoSkip, els.selRate, els.selQuality, els.selAudio, els.selSub,
     els.stage.querySelector('button[data-cmd="download"]'),
-    els.btnPip, els.btnFs,
+    els.btnPip, els.btnTheater, els.btnShortcuts, els.btnFs,
   ];
   return ordered
     .map((n) => asInteractiveElement(n))
@@ -68,9 +68,20 @@ export function handlePlayerShortcutKey(
     showToast(els.video.paused ? 'Paused' : 'Playing');
     return true;
   }
+
   if (lower === 'm') { els.btnMute.click(); showToast(els.video.muted ? 'Muted' : 'Unmuted'); return true; }
   if (lower === 'f') { els.btnFs.click(); return true; }
+  if (lower === 't' && host.toggleTheater) { showToast(host.toggleTheater() ? 'Theater Mode' : 'Exit Theater'); return true; }
+  if (lower === 'p') { els.btnPip.click(); return true; }
+  if (key === '?' && host.toggleShortcutHelp) { host.toggleShortcutHelp(); return true; }
   if (lower === 'i') { els.btnToggleQos?.click(); return true; }
+
+  if (key === '<' || key === '[' || key === '>' || key === ']') {
+    const step = key === '>' || key === ']' ? 0.25 : -0.25;
+    const nextRate = host.setPlaybackSpeed?.((host._state.playbackRate || 1) + step);
+    if (typeof nextRate === 'number') showToast(`Speed ${nextRate}x`);
+    return true;
+  }
 
   if (lower === 's' && els.btnSkip && els.btnSkip.style?.display !== 'none') {
     els.btnSkip.click();

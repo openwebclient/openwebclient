@@ -10,6 +10,7 @@ import { handleWorkbenchKeyDown, mountWorkbenchDevTools } from '../components/in
 import { SAMPLE_ITEMS } from '../features/catalog/index.ts';
 import {
   createWorkbenchActionFeedback,
+  selectStoreSnapshot,
   type WorkbenchBackendSnapshot,
   type WorkbenchSampleItem,
   WORKBENCH_GLOSSARY,
@@ -89,6 +90,7 @@ document.addEventListener('sbc-layout-inspector-change', () => { guidedTour.comp
 
 const devTools = mountWorkbenchDevTools({
   overlayEl: els.devToolsEl, getDeviceContext: () => deviceContext, getInputManager: () => inputManager, getPlayer: () => player,
+  getStoreState: () => ({ ...selectStoreSnapshot(store) }),
   getBackendFlavor: () => activeBackend?.flavor ?? 'jellyfin', getBackendId: () => activeBackend?.backendId ?? 'local',
   getCapabilitySummary: () => `${applyDeviceTargetPresentation(deviceContext).summary} · ${activeBackend?.label ?? 'Jellyfin'}`,
   getPendingBackendFlavor: actions.getPendingBackendFlavor,

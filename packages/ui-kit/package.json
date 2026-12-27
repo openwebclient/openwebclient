@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-kit",
-  "version": "0.1.21",
+  "version": "0.1.22",
   "description": "BaseElement/Shadow DOM utilities, granular theme/brand engine, design tokens, glossary tooltips & panel, shared chrome, and 25 <sbc-*> Web Components.",
   "type": "module",
   "sideEffects": false,
@@ -77,7 +77,7 @@
   "dependencies": {
     "@build-once-spa/runtime-base-path": "^0.1.2",
     "@openwebclient/backend-contract": "^0.1.12",
-    "@openwebclient/core": "^0.1.10"
+    "@openwebclient/core": "^0.1.12"
   },
   "publishConfig": {
     "access": "public"

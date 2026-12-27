@@ -13,8 +13,9 @@ import {
   type PlaybackEngine,
   type SbcDevToolsOverlay,
 } from '#src/index.js';
-import { selectPlayerStatus } from '../../shared/index.ts';
+import { selectPlayerState } from '../../shared/index.ts';
 import { bindDevToolsDocumentEvents } from './devToolsEventBindings.ts';
+import { mountWorkbenchDebugBridge } from './workbenchDebugBridge.ts';
 
 /** Runtime accessors passed to the workbench DevTools overlay and automation bridge. */
 export interface WorkbenchDevToolsContext {
@@ -22,6 +23,7 @@ export interface WorkbenchDevToolsContext {
   getDeviceContext(): DeviceContext;
   getInputManager(): InputManager;
   getPlayer(): PlaybackEngine;
+  getStoreState?(): Record<string, unknown>;
   getBackendFlavor(): string;
   getBackendId(): string;
   getCapabilitySummary(): string;
@@ -95,7 +97,7 @@ export function mountWorkbenchDevTools(ctx: WorkbenchDevToolsContext): {
       flags: { ...flags },
       qos: {
         registeredComponents: Object.keys(COMPONENT_REGISTRY).length,
-        playbackStatus: selectPlayerStatus(ctx.getPlayer()),
+        playbackStatus: selectPlayerState(ctx.getPlayer()).status,
         ...ctx.getTelemetrySnapshot(),
       },
       recentEvents,
@@ -119,7 +121,7 @@ export function mountWorkbenchDevTools(ctx: WorkbenchDevToolsContext): {
     target: {
       getRoute: () => ctx.router.getCurrent().path,
       getFocusedId: () => ctx.getInputManager().getFocusedId(),
-      getPlaybackMetrics: () => ({ status: selectPlayerStatus(ctx.getPlayer()) }),
+      getPlaybackMetrics: () => ({ status: selectPlayerState(ctx.getPlayer()).status }),
       getFeatureFlags: () => ({ ...flags }),
       dispatchRemoteKey: (key, keyCode) => ctx.getInputManager().handleKeyEvent({
         key,
@@ -128,6 +130,7 @@ export function mountWorkbenchDevTools(ctx: WorkbenchDevToolsContext): {
     },
   });
 
+  const debugHandle = mountWorkbenchDebugBridge(ctx, flags);
   sync();
 
   return {
@@ -135,6 +138,6 @@ export function mountWorkbenchDevTools(ctx: WorkbenchDevToolsContext): {
     toggle: () => { overlay.open = !overlay.open; ctx.onToggleOpen?.(overlay.open, overlay); },
     isOpen: () => overlay.open,
     close: () => { overlay.open = false; ctx.onToggleOpen?.(false, overlay); },
-    teardown: () => offBus(),
+    teardown: () => { offBus(); debugHandle.uninstall(); },
   };
 }

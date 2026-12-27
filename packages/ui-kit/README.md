@@ -4,7 +4,7 @@
 
 **BaseElement/Shadow DOM utilities, RFC-005 Display Matrix & `<sbc-layout-inspector>`, anti-jitter auto-annotated glossary tooltips & collapsible `<sbc-glossary-panel>`, top-of-page expandable `<sbc-persona-lens>`, dedicated-slot chrome primitives, gated ambient preview policy, granular theme/brand engine, design tokens, and 25 `<sbc-*>` Web Components.**
 
-![Version](https://img.shields.io/badge/version-0.1.14-0ea5e9.svg)
+![Version](https://img.shields.io/badge/version-0.1.22-0ea5e9.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 **Jump to:** &nbsp; [**📦 Install →**](#install) &nbsp;·&nbsp; [**📋 Configuration & Data Contracts →**](#configuration--data-contracts) &nbsp;·&nbsp; [**🏠 Workspace Root →**](../../README.md) &nbsp;·&nbsp; [**🎬 Live Demo →**](../../DEMO.md)
@@ -126,4 +126,5 @@ Derives layout chrome, grid columns, spacing density, hero height clamping, and 
 You now have the complete configuration and data contract reference for `@openwebclient/ui-kit`.
 
 - **Higher-Level UI Packages:** [`@openwebclient/ui-player` →](../ui-player/README.md) · [`@openwebclient/ui-catalog` →](../ui-catalog/README.md) · [`@openwebclient/ui-ecosystem` →](../ui-ecosystem/README.md)
+- **Deep Contracts:** [**Shared Constructable Stylesheets →**](./docs/shared-styles.md)
 - **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/explanation/architecture.md) · [Visual Demo →](../../DEMO.md)

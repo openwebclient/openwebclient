@@ -4,7 +4,7 @@
 
 **14-target DeviceContext, LRUD/Gamepad input, spatial nav, OEM hooks/TTS, Tizen/webOS/Console IAP billing & automation.**
 
-![Version](https://img.shields.io/badge/version-0.1.6-0ea5e9.svg)
+![Version](https://img.shields.io/badge/version-0.1.11-0ea5e9.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 **Jump to:** &nbsp; [**📦 Install →**](#install) &nbsp;·&nbsp; [**📋 Configuration & Data Contracts →**](#configuration--data-contracts) &nbsp;·&nbsp; [**🏠 Workspace Root →**](../../README.md) &nbsp;·&nbsp; [**🎬 Live Demo →**](../../DEMO.md)
@@ -71,6 +71,7 @@ npm install @openwebclient/platform
 | `createRemoteFeatureFlagSync(options)` | `eventBus` / `now` | `EventBus \| null` / `() => number` | `null` / `Date.now` | Emits `flags:remote-synced` or `flags:remote-sync-error`. |
 | `installAutomationBridge(options)` | `target` | `AutomationBridgeTarget` | **Required** | Exposes version `'1.0'` diagnostics & remote-key API on `runtimeGlobal.__OPENCLIENT_AUTOMATION__`. |
 | `installAutomationBridge(options)` | `enabled` / `runtimeGlobal` | `boolean` / `Record<string, unknown> \| null` | `true` / `globalThis` | When `enabled` is `false` or host is `null`, returns `{ api: null, uninstall }`. |
+| `installDebugInspector(options)` | `getStoreState`, `getPlayerState`, `allowMutations` | Read-only getters / `boolean` | `{}` / `false` | Attaches frozen `version: '1.0'` thin on-demand facade on `globalThis.__OPENCLIENT_DEBUG__` (`getAppInfo`, `getStore`, `getAppState`, `getSlice`, `getPlayer`, `getDevice`, `getFlags`, `help`); deterministically redacts secrets (`[REDACTED]`), keeps mutations/ring-buffer strictly opt-in, and provides `uninstall()`. |
 | `registerTizenMediaKeys(options)` | `tvInputDevice` / `keys` | `TizenTvInputDeviceLike \| null` / `readonly string[]` | `globalThis.tizen.tvinputdevice` / `DEFAULT_TIZEN_MEDIA_KEYS` | Registers Tizen remote playback keys (`MediaPlay`, `MediaPause`, `MediaPlayPause`, `MediaStop`, `MediaRewind`, `MediaFastForward`) via `registerKeyBatch` (or per-key `registerKey` fallback); returns idempotent `unregister()`. |
 | `createAppLifecycleGuard(options)` | `documentTarget` / `windowTarget` / `eventBus` | `LifecycleDocumentLike` / `LifecycleWindowLike` / `EventBus \| null` | Global `document`/`window` / `null` | Deduplicates `visibilitychange`, `webkitvisibilitychange`, `pagehide`, and `window.focus` into `platform:suspend` / `platform:resume` + `onSuspend` / `onResume` callbacks. |
 | `createScreenWakeLockController(options)` | `wakeLockApi` / `tizenAppCommon` / `documentTarget` | `NavigatorWakeLockLike` / `TizenAppCommonLike` / `WakeLockDocumentLike` | `navigator.wakeLock` / `null` / `document` | Acquires W3C Screen Wake Lock or Samsung Tizen `webapis.appcommon.setScreenSaver(0)` during active playback, auto-reacquires on `visibilitychange` visible, and releases cleanly on `destroy()`. |

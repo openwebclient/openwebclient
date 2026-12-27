@@ -39,11 +39,15 @@ export interface PlayerElements {
   skipStatus: HTMLElement | null;
   btnPip: HTMLButtonElement;
   btnFs: HTMLButtonElement;
+  btnTheater: HTMLButtonElement | null;
+  btnShortcuts: HTMLButtonElement | null;
   nb: HTMLButtonElement | null;
   db: HTMLButtonElement | null;
   adBanner: HTMLElement;
   upNextBanner: HTMLElement;
   upNextText: HTMLElement;
+  nextEpisodeSlot: HTMLElement | null;
+  shortcutOverlay: HTMLElement | null;
   errBanner: HTMLElement;
   qosBar: HTMLElement;
 }
@@ -96,11 +100,15 @@ export function queryPlayerElements(root: ShadowRoot): PlayerElements {
     skipStatus: queryEl<HTMLElement | null>(root, '#skip-status'),
     btnPip: queryEl<HTMLButtonElement>(root, '#btn-pip'),
     btnFs: queryEl<HTMLButtonElement>(root, '#btn-fs'),
+    btnTheater: queryEl<HTMLButtonElement | null>(root, '#btn-theater'),
+    btnShortcuts: queryEl<HTMLButtonElement | null>(root, '#btn-shortcuts'),
     nb: queryEl<HTMLButtonElement | null>(root, 'button[data-cmd="play-next"]'),
     db: queryEl<HTMLButtonElement | null>(root, 'button[data-cmd="download"]'),
     adBanner: queryEl<HTMLElement>(root, '#ad-banner'),
     upNextBanner: queryEl<HTMLElement>(root, '#upnext-banner'),
     upNextText: queryEl<HTMLElement>(root, '#upnext-text'),
+    nextEpisodeSlot: queryEl<HTMLElement | null>(root, '#next-episode-slot'),
+    shortcutOverlay: queryEl<HTMLElement | null>(root, '#shortcut-overlay'),
     errBanner: queryEl<HTMLElement>(root, '#err-banner'),
     qosBar: queryEl<HTMLElement>(root, '#qos-bar'),
   };

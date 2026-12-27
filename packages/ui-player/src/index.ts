@@ -4,6 +4,10 @@ export { SbcQosHud, type QosHudMetrics } from './SbcQosHud.ts';
 export { SbcSkipButton } from './SbcSkipButton.ts';
 export { SbcSourceLauncher } from './SbcSourceLauncher.ts';
 export { SbcVideoPlayer } from './SbcVideoPlayer.ts';
+export * from './episodeDrawer/index.ts';
+export * from './nextEpisode/index.ts';
+export * from './shortcuts/index.ts';
+export * from './theater/index.ts';
 export { createBifThumbPreview, type BifThumbPreviewController } from './bifThumbPreview.ts';
 export {
   SAMPLE_SOURCE_PRESETS,

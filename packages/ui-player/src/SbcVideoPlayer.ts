@@ -7,12 +7,12 @@ import { createBifThumbPreview } from './bifThumbPreview.ts';
 import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerDriverLike, type PlayerViewState, type SkipUndoState, type SubtitleDiagnostics } from './constants.ts';
 import { createInitialPlayerViewState } from './sync/playerDefaults.ts';
 import { getPlayerPreferences, updatePlayerPreferences, type PlayerQualityCeiling, type PlayerSkipMode } from './sync/playerPreferences.ts';
-import { bindControlEvents } from './controllers/bindControlEvents.ts';
 import { setPlayerPlaybackSpeed, setPlayerQualityCeiling } from './controllers/playback/playbackPreferencesController.ts';
 import { clearSkipTracking, getSkipUiState } from './controllers/skipSegmentController.ts';
-import { bindVideoEvents } from './controllers/bindVideoEvents.ts';
 import { loadPlayerMedia, type LoadPlayerMediaOptions } from './controllers/loadMediaController.ts';
+import { mountPlayerControllers, teardownPlayerControllers, type PlayerParityControllers } from './controllers/playerParityIntegration.ts';
 import { syncLiveSeekBounds } from './controllers/playerSeek.ts';
+import type { NextEpisodeItem } from './nextEpisode/types.ts';
 import { syncBanners, syncPlaybackControls, syncQos, syncStatusAndButtons, syncTimeline, syncTrackSelectors, updatePlayerCaption } from './playerViewSync.ts';
 import { mergeVideoPlayerState, resetVideoPlayerHost } from './sync/playerLifecycle.ts';
 import { queryPlayerElements, renderPlayerMarkup, type PlayerElements } from './template.ts';
@@ -45,6 +45,8 @@ export class SbcVideoPlayer extends BaseElement {
   _qos: QosMetrics | null = null; _errorMessage = '';
   _showQos = false;
   _busyCommand: string | null = null;
+  _parity: PlayerParityControllers | null = null;
+  _pendingNextEpisode: NextEpisodeItem | null = null;
   set playerState(val: Partial<PlayerViewState> | null | undefined) {
     const prevItemId = this._state.item?.id ?? null;
     this._state = mergeVideoPlayerState(this._state, val, {
@@ -56,6 +58,7 @@ export class SbcVideoPlayer extends BaseElement {
 
     if ((this._state.item?.id ?? null) !== prevItemId) {
       clearSkipTracking(this); this._skipItemId = this._state.item?.id ?? null;
+      this._parity?.setNextEpisodeItem(this._pendingNextEpisode);
       if (!val || !('activeSkipSegment' in val)) this._state = { ...this._state, activeSkipSegment: null };
     }
 
@@ -97,17 +100,20 @@ export class SbcVideoPlayer extends BaseElement {
   setPlaybackSpeed(rate: number): number { return setPlayerPlaybackSpeed(this, rate); } setQualityCeiling(ceiling: PlayerQualityCeiling): PlayerQualityCeiling { return setPlayerQualityCeiling(this, ceiling); }
   set busyCommand(val: string | null | undefined) { this._busyCommand = typeof val === 'string' && val.length > 0 ? val : null; this.updateView(); }
   get subtitleDiagnostics(): SubtitleDiagnostics { return this._subtitleDiag; }
+  get nextEpisodeItem(): NextEpisodeItem | null { return this._pendingNextEpisode; }
+  set nextEpisodeItem(item: NextEpisodeItem | null | undefined) { this._pendingNextEpisode = item ?? null; this._parity?.setNextEpisodeItem(this._pendingNextEpisode); }
+  get isTheater(): boolean { return this._parity?.theater.isTheater() ?? false; }
+  toggleTheater(): boolean { return this._parity?.theater.toggle() ?? false; }
+  toggleShortcutHelp(): boolean { return this._parity?.shortcutOverlay.toggle() ?? false; }
+
   connectedCallback(): void { this.ensureDom(); this.updateView(); }
-  stop(): void { this._busyCommand = null; resetVideoPlayerHost(this); }
+  stop(): void { this._busyCommand = null; this._parity?.setNextEpisodeItem(null); resetVideoPlayerHost(this); }
   override disconnectedCallback(): void {
     this.stop();
-
-    this._unbindVideo?.(); this._unbindVideo = null;
-    this._unbindControls?.(); this._unbindControls = null;
-    this._els = null; this._mounted = false;
-
+    teardownPlayerControllers(this);
     super.disconnectedCallback();
   }
+
   getVideoElement(): HTMLVideoElement | null { this.ensureDom(); return this._els?.video || null; }
   loadMedia(options: LoadPlayerMediaOptions) { return loadPlayerMedia(this, options); }
   loadNetworkUrl(url: string, options: Omit<LoadPlayerMediaOptions, 'streamUrl'> = {}) { return loadPlayerMedia(this, { ...options, streamUrl: url }); }
@@ -118,17 +124,16 @@ export class SbcVideoPlayer extends BaseElement {
 
     root.innerHTML = renderPlayerMarkup();
     this._els = queryPlayerElements(root);
-    this._unbindVideo = bindVideoEvents({ host: this, video: this._els.video });
-    this._unbindControls = bindControlEvents({ host: this, els: this._els });
+    mountPlayerControllers(this, this._els);
     this._mounted = true;
   }
-  updateTimeline(): void { if (this._els) { syncLiveSeekBounds(this); syncTimeline(this._els, this._state); } }
+  updateTimeline(): void { if (this._els) { syncLiveSeekBounds(this); syncTimeline(this._els, this._state); this._parity?.syncPlayback(); } }
   updateCaption(): void { updatePlayerCaption(this); }
   updateStatusAndButtons(): void {
     if (!this._els) return;
-    syncLiveSeekBounds(this);
-    syncStatusAndButtons(this._els, this._state, this._busyCommand, getSkipUiState(this));
+    syncLiveSeekBounds(this); syncStatusAndButtons(this._els, this._state, this._busyCommand, getSkipUiState(this));
     syncPlaybackControls(this._els, this._state, this._driver, getPlayerPreferences(), this._playbackStatusText);
+    this._parity?.syncPlayback();
   }
   updateTrackSelectors(): void { if (this._els) syncTrackSelectors(this._els, this._state); }
   updateBanners(): void { if (this._els) syncBanners(this._els, this._state, this._errorMessage, this._busyCommand); }

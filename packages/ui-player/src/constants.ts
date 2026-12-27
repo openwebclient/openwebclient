@@ -104,6 +104,8 @@ export interface VideoPlayerHostLike extends EventTarget {
   updateView(): void;
   setPlaybackSpeed?(rate: number): number;
   setQualityCeiling?(ceiling: PlayerQualityCeiling): PlayerQualityCeiling;
+  toggleTheater?(): boolean;
+  toggleShortcutHelp?(): boolean;
 }
 
 /** Content rating badge code, advisory descriptors, and display window in seconds. */

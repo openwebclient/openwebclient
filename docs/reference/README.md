@@ -20,6 +20,7 @@ Reference documents provide crisp, factual lookup tables for module locations, d
 | Document | Scope |
 | :--- | :--- |
 | [**Directory & Package Structure**](./directory-structure.md) | Annotated map of all 14 `packages/*` workspaces, `workbench/`, `scripts/`, and `tests/` |
+| [**Player Parity & Interactive Controls**](./player-parity-behavior.md) | Persisted preferences, skip/speed/ABR quality, next-episode card, `<sbc-episode-drawer>`, theater mode & centralized shortcut registry |
 | [**Backend DI, Media Stack & 14 Packages**](./backend-and-media-stack.md) | Full `MediaBackendContract` adapters, Shaka/DRM/Ad/QoE stack, and all 14 `@openwebclient/*` workspace package links |
 | [**Stakeholder ROI, Benchmarks & Platform Matrix**](./stakeholder-roi-and-benchmarks.md) | 6-role evaluation matrix, Before-vs-After cost-benefit assumptions, `bench:tv` gzip numbers, 14 targets, and `build-once-spa-platform` delegation |
 | [**Machine Index (`llms.txt`)**](../../llms.txt) | Compact repository index for AI assistants and automated tooling |
