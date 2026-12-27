@@ -5,9 +5,11 @@ import type { QosMetrics, SubtitleCue } from '@openwebclient/media-core/types';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { createBifThumbPreview } from './bifThumbPreview.ts';
 import {
-  DEFAULT_PLAYER_STATE, DEFAULT_SUBTITLE_DIAGNOSTICS, readStoredAutoplayNext, writeStoredAutoplayNext,
+  DEFAULT_SUBTITLE_DIAGNOSTICS,
   type PlayerDriverLike, type PlayerViewState, type SubtitleDiagnostics,
 } from './constants.ts';
+import { createInitialPlayerViewState } from './sync/playerDefaults.ts';
+import { getPlayerPreferences, updatePlayerPreferences } from './sync/playerPreferences.ts';
 import { bindControlEvents } from './controllers/bindControlEvents.ts';
 import { bindVideoEvents } from './controllers/bindVideoEvents.ts';
 import { loadPlayerMedia, type LoadPlayerMediaOptions } from './controllers/loadMediaController.ts';
@@ -28,8 +30,8 @@ export class SbcVideoPlayer extends BaseElement {
   _hasMediaSource = false;
   _resolvedMediaDurationSec = 0;
   _frameRate = 24;
-  _autoplayNext = readStoredAutoplayNext();
-  _state: PlayerViewState = { ...DEFAULT_PLAYER_STATE, autoplayNext: readStoredAutoplayNext() };
+  _autoplayNext = getPlayerPreferences().autoplayNext;
+  _state: PlayerViewState = createInitialPlayerViewState();
   _cues: SubtitleCue[] = [];
   _liveStartPosSec: number | null = null;
   _streamTextTracks: string[] = [];
@@ -38,7 +40,7 @@ export class SbcVideoPlayer extends BaseElement {
   _subStatusTimer: ReturnType<typeof setTimeout> | null = null;
   _unbindTracks: (() => void) | null = null;
   _skipSegments: SkipSegment[] = [];
-  _autoSkipIntros = false;
+  _autoSkipIntros = getPlayerPreferences().skipMode === 'auto';
   _bif: ParsedBif | null = null;
   _bifPreview = createBifThumbPreview();
   _assBridge: LibassSubtitleBridge | null = null;
@@ -66,7 +68,7 @@ export class SbcVideoPlayer extends BaseElement {
   get frameRate(): number { return this._frameRate; }
   set autoplayNext(enabled: boolean) {
     this._autoplayNext = Boolean(enabled);
-    writeStoredAutoplayNext(this._autoplayNext);
+    updatePlayerPreferences({ autoplayNext: this._autoplayNext });
     this._state = { ...this._state, autoplayNext: this._autoplayNext };
     this.updateStatusAndButtons();
   }
@@ -80,7 +82,10 @@ export class SbcVideoPlayer extends BaseElement {
   get assBridge(): LibassSubtitleBridge | null { return this._assBridge; }
   set streamGatewayUrl(url: string | null | undefined) { this._streamGatewayUrl = url?.trim() || null; }
   get streamGatewayUrl(): string | null { return this._streamGatewayUrl; }
-  set autoSkipIntros(enabled: boolean) { this._autoSkipIntros = Boolean(enabled); }
+  set autoSkipIntros(enabled: boolean) {
+    this._autoSkipIntros = Boolean(enabled);
+    updatePlayerPreferences({ skipMode: this._autoSkipIntros ? 'auto' : 'manual' });
+  }
   get autoSkipIntros(): boolean { return this._autoSkipIntros; }
   get subtitleDiagnostics(): SubtitleDiagnostics { return this._subtitleDiag; }
 
