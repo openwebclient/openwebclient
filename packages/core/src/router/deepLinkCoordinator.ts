@@ -1,4 +1,5 @@
-import type { ClientRouter, EventBus } from '../types.ts';
+import type { ClientRouter } from '@build-once-spa/client-router';
+import type { EventBus } from '../types.ts';
 
 export type DeepLinkGateKind =
   | 'force-update'

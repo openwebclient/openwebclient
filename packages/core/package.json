@@ -104,6 +104,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@build-once-spa/client-router": "^0.1.0",
     "@build-once-spa/runtime-base-path": "^0.1.2"
   },
   "publishConfig": {

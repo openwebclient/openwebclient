@@ -108,6 +108,7 @@
     "test:run": "node --test --test-reporter=spec 'packages/*/src/**/__tests__/*.test.ts' 'workbench/**/__tests__/*.test.ts' 'workbench/views/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'"
   },
   "dependencies": {
+    "@build-once-spa/client-router": "^0.1.0",
     "@build-once-spa/runtime-base-path": "^0.1.2",
     "@openwebclient/all": "^0.1.22",
     "shaka-player": "^5.3.8"

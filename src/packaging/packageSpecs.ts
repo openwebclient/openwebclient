@@ -27,7 +27,7 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
   {
     id: 'core', name: '@openwebclient/core', dirName: 'core',
     description: 'EventBus, reactive signals/store, router, i18n, error manager, consent, telemetry, PWA SW generator, SSR & WCAG audit.',
-    source: { type: 'domain', subdir: 'core' }, internalDeps: [], externalDeps: BOSP_RUNTIME_DEP,
+    source: { type: 'domain', subdir: 'core' }, internalDeps: [], externalDeps: { ...BOSP_RUNTIME_DEP, '@build-once-spa/client-router': '^0.1.0' },
     subpathExports: {
       './consent': './dist/consentManager',
       './telemetry': './dist/telemetry',

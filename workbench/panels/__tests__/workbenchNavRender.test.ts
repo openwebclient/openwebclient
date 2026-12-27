@@ -25,6 +25,12 @@ describe('workbench/panels/workbenchNavRender', () => {
       syncWorkbenchSideNav(navEl, `/player/${firstItem.id}`, firstItem, null, false, 'Brad');
       assert.equal(navRoot.querySelector('button[data-path="/player"]')?.getAttribute('aria-current'), 'page');
 
+      syncWorkbenchSideNav(navEl, '/player', { ...firstItem, isLive: true }, null, false, 'Brad');
+      assert.equal(navRoot.querySelector('button[data-path="/live-tv"]')?.getAttribute('aria-current'), 'page');
+
+      syncWorkbenchSideNav(navEl, '/player', { ...firstItem, isLive: false }, null, false, 'Brad');
+      assert.equal(navRoot.querySelector('button[data-path="/player"]')?.getAttribute('aria-current'), 'page');
+
       syncWorkbenchSideNav(navEl, `/details/${firstItem.id}`, firstItem, null, false, 'Brad');
       assert.equal(navRoot.querySelector('button[data-path="/browse"]')?.getAttribute('aria-current'), 'page');
 

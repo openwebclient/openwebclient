@@ -1,3 +1,4 @@
+import { parseQuery } from '@build-once-spa/client-router';
 import {
   applyDeviceTargetPresentation, applyDisplayTheme, applyTheme, bindGlossaryTooltips, bindInputModalityDom,
   buildSampleWebVtt, createClientRouter, createDeviceContext, createEventBus, createInputManager, createOpsSignalsClient,
@@ -26,11 +27,11 @@ bindGlossaryTooltips(document.getElementById('main-content'), WORKBENCH_GLOSSARY
 initWorkbenchTheme();
 
 const els = queryWorkbenchElements();
-const urlParams = new URLSearchParams(window.location.search);
+const urlQuery = parseQuery(window.location.search);
 const eventBus = createEventBus();
 const store = createReactiveStore({ eventBus });
 
-let deviceContext = createDeviceContext({ targetId: urlParams.get('target') || 'desktop-web' });
+let deviceContext = createDeviceContext({ targetId: urlQuery['target'] || 'desktop-web' });
 let inputManager = createInputManager({ eventBus, deviceContext });
 let player = createPlaybackEngine({ deviceContext, eventBus, store });
 
@@ -138,7 +139,7 @@ bindWorkbenchEvents({
   onPageHide: () => { cleanupModality(); displayBridge.disconnect(); unmountPlayer(); els.sourceLauncherEl?.stop?.(); },
 });
 
-void applyBackendFlavor(urlParams.get('backend') || 'jellyfin');
+void applyBackendFlavor(urlQuery['backend'] || 'jellyfin');
 }
 
 if (typeof document !== 'undefined' && typeof window !== 'undefined') bootWorkbench();

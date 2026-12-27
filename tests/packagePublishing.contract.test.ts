@@ -58,6 +58,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
 
       const corePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'core', 'package.json'), 'utf8'));
       const ecoPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-ecosystem', 'package.json'), 'utf8'));
+      assert.ok(corePkg.dependencies['@build-once-spa/client-router']);
       assert.ok(corePkg.exports['./consent'] && corePkg.exports['./ssr']);
       assert.ok(ecoPkg.exports['./live-tv'] && ecoPkg.exports['./books']);
 

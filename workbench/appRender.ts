@@ -17,7 +17,7 @@ import type { WorkbenchBackendSnapshot } from './bridges/backendBridge.ts';
 import type { WorkbenchDisplayBridge } from './displayMatrixBridge.ts';
 import type { GuidedTourController } from './guidedTourBar.ts';
 import { syncWorkbenchSideNav } from './panels/workbenchNavRender.ts';
-import { resolveMatchedWorkbenchRoute } from './routes.ts';
+import { resolveWorkbenchRoute } from './routes.ts';
 import type { WorkbenchSampleItem } from './sampleItems.ts';
 import { selectNotifications, selectWatchlist } from './selectors/storeSelectors.ts';
 import type { WorkbenchViewRenderContext } from './views/index.ts';
@@ -51,7 +51,7 @@ export interface WorkbenchRenderContext {
 export function renderWorkbenchState(ctx: WorkbenchRenderContext): void {
   const { els, router, store } = ctx;
   const current = router.getCurrent();
-  const matchedRoute = resolveMatchedWorkbenchRoute(current.matched);
+  const matchedRoute = resolveWorkbenchRoute(current.path).matched;
   const activePanel = matchedRoute.view;
   const deviceContext = ctx.getDeviceContext();
   const activeItems = ctx.getActiveItems();
