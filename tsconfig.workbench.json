@@ -6,6 +6,6 @@
     "declaration": false,
     "declarationMap": false
   },
-  "include": ["workbench/**/*.ts", "src/**/*.ts"],
+  "include": ["apps/workbench/src/**/*.ts"],
   "exclude": ["node_modules", "dist", "dist-lib", "dist-workbench", "packages"]
 }

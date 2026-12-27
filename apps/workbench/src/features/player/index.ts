@@ -1,0 +1,12 @@
+export type { WorkbenchActionElements } from './types.ts';
+export {
+  applyPlayBusy,
+  bindPlayerEvents,
+  createPlayItem,
+  dispatchWorkbenchPlayerAction,
+  mergeWorkbenchPlayerState,
+  type PlaybackActionDeps,
+  type WorkbenchPlayerActionDetail,
+  type WorkbenchPlayerActionOptions,
+  type WorkbenchPlayerEventDeps,
+} from './controllers/index.ts';
