@@ -1,6 +1,5 @@
 import type { SyncPlayGroup } from '@openwebclient/media-core/syncPlayController';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** SyncPlay support flag, active room, and joinable watch-party list for `SbcSyncPlayPanel`. */
 export interface SyncPlayPanelState {
@@ -45,8 +44,7 @@ export class SbcSyncPlayPanel extends BaseElement {
               .join('')}
           </div>`;
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.box{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:1rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.7rem}
+    root.innerHTML = `<style>.box{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:1rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.7rem}
 .row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
 button{padding:.45rem .75rem;border-radius:8px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface-alt);color:var(--sbc-text);cursor:pointer;font-weight:700}
 button.primary{background:var(--sbc-primary);color:var(--sbc-on-primary,#fff);border-color:transparent}

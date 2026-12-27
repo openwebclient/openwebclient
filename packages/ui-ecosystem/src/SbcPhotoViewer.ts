@@ -8,7 +8,7 @@ import {
   isKeyboardEventLike,
   tComponent,
 } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_DESIGN_TOKENS, SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
+import { SBC_DESIGN_TOKENS } from '@openwebclient/ui-kit/tokens';
 
 /** Gallery image record with optional camera EXIF metadata for `SbcPhotoViewer`. */
 export interface PhotoItem {
@@ -85,8 +85,7 @@ export class SbcPhotoViewer extends BaseElement {
       ? [active.camera, active.resolution, active.takenAt].filter(Boolean).join(' · ') || 'EXIF unavailable'
       : '';
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.viewer{position:relative;background:#040508;border:1px solid ${SBC_DESIGN_TOKENS.border};border-radius:${SBC_DESIGN_TOKENS.radiusLg};overflow:hidden;color:${SBC_DESIGN_TOKENS.text};font-family:${SBC_DESIGN_TOKENS.fontSans};box-shadow:${SBC_DESIGN_TOKENS.specularTop},0 24px 56px rgba(0,0,0,.72)}
+    root.innerHTML = `<style>.viewer{position:relative;background:#040508;border:1px solid ${SBC_DESIGN_TOKENS.border};border-radius:${SBC_DESIGN_TOKENS.radiusLg};overflow:hidden;color:${SBC_DESIGN_TOKENS.text};font-family:${SBC_DESIGN_TOKENS.fontSans};box-shadow:${SBC_DESIGN_TOKENS.specularTop},0 24px 56px rgba(0,0,0,.72)}
 .viewer:fullscreen,.viewer:-webkit-full-screen{width:100vw;height:100vh;border:0;border-radius:0;display:flex;flex-direction:column}
 .stage{position:relative;aspect-ratio:16/9;min-height:260px;max-height:72vh;background:#000;display:grid;place-items:center;overflow:hidden}
 .viewer:fullscreen .stage{flex:1;max-height:none;aspect-ratio:auto}

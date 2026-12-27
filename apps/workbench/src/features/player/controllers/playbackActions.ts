@@ -1,3 +1,4 @@
+import { ensureComponentsForView } from '@openwebclient/all/lazy-registry';
 import {
   buildSampleWebVtt,
   type ClientRouter,
@@ -75,6 +76,9 @@ export function createPlayItem(deps: PlaybackActionDeps): (
       deps.renderState();
       els.playerHeadingEl?.focus?.();
 
+      if (typeof customElements !== 'undefined' && !customElements.get('sbc-video-player')) {
+        await ensureComponentsForView('player');
+      }
       const mounted = deps.ensurePlayerMounted();
       if (!mounted) {
         const message = `Could not open player for: ${fullItem.title}`;

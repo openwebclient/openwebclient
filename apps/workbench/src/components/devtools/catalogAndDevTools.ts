@@ -1,5 +1,5 @@
+import { COMPONENT_GROUP_MAP } from '@openwebclient/all/lazy-registry';
 import {
-  COMPONENT_REGISTRY,
   DEVICE_TARGET_OPTIONS,
   getActiveTheme,
   installAutomationBridge,
@@ -96,7 +96,7 @@ export function mountWorkbenchDevTools(ctx: WorkbenchDevToolsContext): {
       basePath: ctx.router.basePath,
       flags: { ...flags },
       qos: {
-        registeredComponents: Object.keys(COMPONENT_REGISTRY).length,
+        registeredComponents: Object.keys(COMPONENT_GROUP_MAP).length,
         playbackStatus: selectPlayerState(ctx.getPlayer()).status,
         ...ctx.getTelemetrySnapshot(),
       },

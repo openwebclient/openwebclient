@@ -1,7 +1,6 @@
 import { renderQrSvg } from '@openwebclient/core/qrSvg';
 import type { BillingProviderKind } from '@openwebclient/platform/billing/index';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** Subscription tier offer detailing price label, stream concurrency, offline entitlement, and trial days. */
 export interface SubscriptionPlan {
@@ -50,8 +49,7 @@ export class SbcPaywallPlans extends BaseElement {
     const isNativeStore = this._billingProvider !== 'web-qr';
     const qrSvg = renderQrSvg('https://account.example.com/upgrade', { sizePx: 112 });
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.wrap{display:grid;gap:1rem;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
+    root.innerHTML = `<style>.wrap{display:grid;gap:1rem;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.75rem}
 .card,.qr-row{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:1rem}
 .card{display:grid;gap:.45rem}

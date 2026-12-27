@@ -1,4 +1,8 @@
 import {
+  areComponentsLoadedForView,
+  ensureComponentsForView,
+} from '@openwebclient/all/lazy-registry';
+import {
   applyDeviceTargetPresentation,
   getComponentMemoryStats,
   getDefaultViewportReclaimer,
@@ -59,20 +63,16 @@ export function renderWorkbenchState(ctx: WorkbenchRenderContext): void {
   const current = router.getCurrent();
   const matchedRoute = resolveWorkbenchRoute(current.path).matched;
   const activePanel = matchedRoute.view;
+  const routeChunkTask = ensureComponentsForView(activePanel);
+
   const deviceContext = ctx.getDeviceContext();
   const activeItems = ctx.getActiveItems();
-
   const activeBackend = ctx.getActiveBackend();
   const activePlayingItem = ctx.getActivePlayingItem();
-  const pres = applyDeviceTargetPresentation(deviceContext);
 
-  for (const panel of els.panels) {
-    const isActive = panel.dataset['panel'] === activePanel;
-    panel.classList.toggle('active', isActive);
-    panel.hidden = !isActive;
-  }
-
-  if (els.deviceCapEl) els.deviceCapEl.textContent = pres.summary;
+  for (const p of els.panels) { p.classList.toggle('active', p.dataset['panel'] === activePanel); p.hidden = p.dataset['panel'] !== activePanel; }
+  const deviceCap = applyDeviceTargetPresentation(deviceContext);
+  if (els.deviceCapEl) els.deviceCapEl.textContent = deviceCap.summary;
   if (els.backendCapEl && activeBackend) els.backendCapEl.textContent = activeBackend.capabilitiesSummary;
 
   if (activePanel !== 'player') ctx.unmountPlayer();
@@ -110,10 +110,16 @@ export function renderWorkbenchState(ctx: WorkbenchRenderContext): void {
     searchQuery: ctx.getSearchQuery(),
     streamLoaded: ctx.getStreamLoaded(),
     getActiveSeasonId: ctx.getActiveSeasonId,
-    requiresVirtualKeyboard: pres.requiresVirtualKeyboard,
+    requiresVirtualKeyboard: deviceCap.requiresVirtualKeyboard,
     ensurePlayerMounted: ctx.ensurePlayerMounted,
   };
-  matchedRoute.render(viewCtx);
+  if (areComponentsLoadedForView(activePanel)) {
+    matchedRoute.render(viewCtx);
+  } else {
+    void routeChunkTask.then(() => {
+      if (router.getCurrent().path === current.path) matchedRoute.render(viewCtx);
+    });
+  }
 
   if (els.notifEl) els.notifEl.notifications = selectNotifications(store);
 

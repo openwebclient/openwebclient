@@ -25,8 +25,17 @@
 | `evictTo(targetRatio)` | `(ratio: number) => number` | Evicts oldest entries down to `targetRatio` of `size`/`bytes` during pressure events. |
 | `stats()` | `() => BoundedCacheStats` | Frozen snapshot `{ size, bytes, maxEntries, maxBytes, hits, misses, evictions }`. |
 
-### `createMemoryPressureManager(options?)`
+## `createMemoryPressureManager(options?)`
 
 - `register(id, (level: 'moderate' | 'critical') => void)` → returns idempotent `unregister()` guarded against stale same-ID re-registration.
 - `notify(level)` invokes registered reclaimers deterministically with isolated error handling (`options.onError`).
 - `destroy()` clears all subscribers cleanly.
+
+## Lazy Route & Component Registry (`@openwebclient/all/lazy-registry`)
+
+For Smart TVs and large SPAs sharing `COMPONENT_REGISTRY` (73 `<sbc-*>` elements), `@openwebclient/all/lazy-registry` partitions tags into 5 dynamic `import()` groups (`shell`, `discovery`, `player`, `account`, `ecosystem`) mapped to canonical views via `COMPONENT_VIEW_GROUPS`, reducing initial boot parse memory (`registerComponentGroup`, `ensureComponentsForView`, `ensureComponentsForTags`, `getLoadedComponentGroups`).
+
+## Shared Guards & HTML Escaping (`@openwebclient/core`)
+
+- `isRecord(value)` (`guards.ts`) and `escapeHtml(value)` / `escapeHtmlAttr(value)` (`web/escapeHtml.ts`) provide single-source implementations reused across `core`, `ui-kit`, and `ui-player`.
+

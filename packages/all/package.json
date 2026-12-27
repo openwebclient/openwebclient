@@ -35,6 +35,11 @@
       "types": "./dist/backend.d.ts",
       "import": "./dist/backend.js"
     },
+    "./client-env-config": {
+      "@openclient/source": "../client-env-config/src/index.ts",
+      "types": "../client-env-config/dist/index.d.ts",
+      "import": "../client-env-config/dist/index.js"
+    },
     "./media": {
       "@openclient/source": "./src/media.ts",
       "types": "./dist/media.d.ts",
@@ -54,6 +59,11 @@
       "@openclient/source": "./src/registry.ts",
       "types": "./dist/registry.d.ts",
       "import": "./dist/registry.js"
+    },
+    "./lazy-registry": {
+      "@openclient/source": "./src/lazyRegistry.ts",
+      "types": "./dist/lazyRegistry.d.ts",
+      "import": "./dist/lazyRegistry.js"
     },
     "./*": {
       "@openclient/source": "./src/*.ts",
@@ -78,6 +88,7 @@
     "@openwebclient/backend-contract": "^0.1.12",
     "@openwebclient/backend-jellyfin": "^0.1.9",
     "@openwebclient/backend-ott": "^0.1.9",
+    "@openwebclient/client-env-config": "^0.1.0",
     "@openwebclient/core": "^0.1.12",
     "@openwebclient/media-ads": "^0.1.9",
     "@openwebclient/media-books": "^0.1.9",

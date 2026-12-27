@@ -1,10 +1,12 @@
 import { parseQuery } from '@build-once-spa/client-router';
+import { ensureComponentsForView, registerComponentGroup } from '@openwebclient/all/lazy-registry';
+import { createClientEnvEvaluator } from '@openwebclient/client-env-config';
 import {
   applyDeviceTargetPresentation, applyDisplayTheme, applyTheme, bindGlossaryTooltips, bindInputModalityDom,
   createClientRouter, createDeviceContext, createEventBus, createInputManager, createOpsSignalsClient,
   createPlaybackEngine, createReactiveStore, createSpatialDomNavigator, DEFAULT_DISPLAY_THEME_STORAGE_KEY,
   getComponentMemoryStats, getDefaultViewportReclaimer, OPEN_COMICS_AND_MANGA_LIBRARY,
-  registerAllComponents, registerGlossaryDictionary, type SbcVideoPlayer,
+  registerGlossaryDictionary, type SbcVideoPlayer,
 } from '#src/index.js';
 import { handleWorkbenchKeyDown, mountWorkbenchDevTools } from '../components/index.ts';
 import { SAMPLE_ITEMS } from '../features/catalog/index.ts';
@@ -19,14 +21,14 @@ import { mountPlayerInSlot, queryWorkbenchElements, unmountPlayerFromSlot } from
 import { renderWorkbenchState } from './appRender.ts';
 import { bindWorkbenchEvents } from './controllers/index.ts';
 import { createWorkbenchDisplayBridge } from './displayMatrixBridge.ts';
-import { WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES } from './routes.ts';
+import { resolveWorkbenchRoute, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES } from './routes.ts';
 import { initWorkbenchTheme } from './themeBridge.ts';
 import { createWorkbenchActions } from './workbenchActions.ts';
 import { initWorkbenchTourAndRole } from './workbenchTourAndRole.ts';
 
 /** Initializes and mounts the OpenClient Component Workbench SPA in browser environments. */
-export function bootWorkbench(): void {
-registerAllComponents();
+export async function bootWorkbench(): Promise<void> {
+await registerComponentGroup('shell');
 registerGlossaryDictionary(WORKBENCH_GLOSSARY);
 bindGlossaryTooltips(document.getElementById('main-content'), WORKBENCH_GLOSSARY);
 initWorkbenchTheme();
@@ -55,10 +57,12 @@ let searchQuery = '';
 const router = createClientRouter({ eventBus, routes: WORKBENCH_ROUTES });
 const spatialNav = createSpatialDomNavigator({ rootContainer: els.shellEl, eventBus });
 const signalsMeta = document.querySelector<HTMLMetaElement>('meta[name="ops-signals-url"]')?.content?.trim();
+const envSnapshot = createClientEnvEvaluator().evaluate({ href: window.location.href });
+const resolvedSignalsUrl = signalsMeta || envSnapshot.config.deployments.workbench.opsSignalsEndpointUrl;
 
 const opsSignals = createOpsSignalsClient({
   app: 'openclient-workbench', targetId: deviceContext.targetId, batchSize: 5, flushIntervalMs: 8000,
-  endpointUrl: window.location.protocol === 'https:' && signalsMeta ? signalsMeta : null,
+  endpointUrl: window.location.protocol === 'https:' && resolvedSignalsUrl ? resolvedSignalsUrl : null,
 });
 let cleanupModality = bindInputModalityDom({ targetDocument: document, inputManager, eventBus });
 if (els.navEl) els.navEl.items = [...WORKBENCH_NAV_ITEMS];
@@ -115,8 +119,13 @@ const devTools = mountWorkbenchDevTools({
   router, eventBus,
 });
 
+await ensureComponentsForView(resolveWorkbenchRoute(router.getCurrent().path).matched.view);
 router.start();
-router.subscribe(renderState);
+router.subscribe((route) => {
+  const view = route.matched?.view;
+  if (view) void ensureComponentsForView(view);
+  renderState();
+});
 
 bindWorkbenchEvents({
   router, store, getPlayer: () => player, getActiveItems: () => activeItems, getActivePlayingItem: () => activePlayingItem,

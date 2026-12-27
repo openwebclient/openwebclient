@@ -7,7 +7,6 @@ import {
   readElementChecked,
   readElementValue,
 } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 const HEADINGS: Readonly<Record<string, string>> = {
   email: 'Sign In',
@@ -90,8 +89,7 @@ export class SbcAuthGate extends BaseElement {
     const activationBase = this.getAttribute('activation-url') || 'https://activate.example.com/';
     const heading = HEADINGS[mode] || 'Pair This Device';
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.box{background:var(--sbc-surface,#14161d);border:1px solid var(--sbc-border-strong);border-radius:12px;padding:1.25rem;max-width:420px;color:var(--sbc-text);font-family:var(--sbc-font-sans)}
+    root.innerHTML = `<style>.box{background:var(--sbc-surface,#14161d);border:1px solid var(--sbc-border-strong);border-radius:12px;padding:1.25rem;max-width:420px;color:var(--sbc-text);font-family:var(--sbc-font-sans)}
 h3{margin:0 0 .65rem}
 .code{font:700 1.4rem/1.2 var(--sbc-font-mono,monospace);font-variant-numeric:tabular-nums;letter-spacing:.14em;background:var(--sbc-surface-deep);padding:.65rem;border-radius:8px;text-align:center;margin:.6rem 0 1rem;color:var(--sbc-highlight)}
 input[type="email"],input[type="password"],input[type="text"]{width:100%;padding:.55rem;margin-bottom:.65rem;border-radius:8px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface-deep);color:var(--sbc-text)}

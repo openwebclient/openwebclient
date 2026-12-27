@@ -1,3 +1,5 @@
+import { escapeHtml } from '@openwebclient/core';
+
 /** DI translation callback resolved by `tComponent`. */
 export type ComponentTranslator = (key: string, params?: Record<string, string | number>) => string;
 
@@ -15,15 +17,7 @@ export function tComponent(key: string, fallback: string, params?: Record<string
   return translated && translated !== key ? translated : fallback;
 }
 
-/** Escapes HTML special characters for safe interpolation inside Shadow DOM templates. */
-export function escapeHtml(value: unknown): string {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+export { escapeHtml };
 
 /** Validates and strips CSS breakout characters from artwork URLs before `url('...')` interpolation. */
 export function sanitizeCssUrl(value: unknown): string {

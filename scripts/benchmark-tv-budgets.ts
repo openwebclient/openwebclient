@@ -75,6 +75,7 @@ export async function runTvBudgetBenchmark(rootDir = ROOT) {
       path.join(pkgs, 'backend-contract', 'dist'),
       path.join(pkgs, 'backend-jellyfin', 'dist'),
       path.join(pkgs, 'backend-ott', 'dist'),
+      path.join(pkgs, 'client-env-config', 'dist'),
     ]),
     measureJsDirectories([
       path.join(pkgs, 'media-core', 'dist'),
@@ -95,6 +96,7 @@ export async function runTvBudgetBenchmark(rootDir = ROOT) {
       path.join(pkgs, 'backend-contract', 'dist'),
       path.join(pkgs, 'backend-jellyfin', 'dist'),
       path.join(pkgs, 'backend-ott', 'dist'),
+      path.join(pkgs, 'client-env-config', 'dist'),
       path.join(pkgs, 'media-core', 'dist'),
       path.join(pkgs, 'media-shaka', 'dist'),
       path.join(pkgs, 'media-ads', 'dist'),

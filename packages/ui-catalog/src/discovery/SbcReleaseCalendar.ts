@@ -1,5 +1,4 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** Scheduled simulcast or seasonal episode release slot shown in `SbcReleaseCalendar`. */
 export interface ReleaseCalendarEntry {
@@ -14,8 +13,7 @@ export interface ReleaseCalendarEntry {
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 
-const CALENDAR_CSS = `${SBC_INTERACTIVE_CSS}
-:host{display:block;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
+const CALENDAR_CSS = `:host{display:block;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
 .wrap{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:14px;padding:16px;display:grid;gap:12px}
 .days{display:flex;gap:6px;flex-wrap:wrap}
 button{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border-strong);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px;font-weight:700}

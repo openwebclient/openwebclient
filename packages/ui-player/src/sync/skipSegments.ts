@@ -1,11 +1,8 @@
 import type { SkipSegment } from '@openwebclient/backend-contract/types';
+import { isRecord } from '@openwebclient/core';
 
 /** Semantic classification inferred from a {@link SkipSegment} label. */
 export type SkipSegmentKind = 'intro' | 'recap' | 'outro' | 'segment';
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);

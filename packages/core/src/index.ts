@@ -1,5 +1,6 @@
 export type * from './types.ts';
 export { createEventBus, type CreateEventBusOptions } from './eventBus.ts';
+export { isRecord } from './guards.ts';
 export { mockFactory } from './mockFactory.ts';
 export {
   createPluginRegistry,
@@ -107,6 +108,8 @@ export {
   createPwaManager,
   createSeoMetadataManager,
   createThemeManager,
+  escapeHtml,
+  escapeHtmlAttr,
   generateServiceWorkerSource,
   renderSsrDocument,
   runA11yAudit,

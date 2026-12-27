@@ -1,5 +1,4 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue, tComponent } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** Active faceted catalog filter selection emitted on `sbc-catalog-filter`. */
 export interface CatalogFilterState {
@@ -18,8 +17,7 @@ const DEFAULT_FILTER: CatalogFilterState = {
   genre: 'all',
 };
 
-const FILTER_CSS = `${SBC_INTERACTIVE_CSS}
-:host{display:block;font-family:var(--sbc-font-sans,system-ui,sans-serif);color:var(--sbc-text,#f5f7fa)}
+const FILTER_CSS = `:host{display:block;font-family:var(--sbc-font-sans,system-ui,sans-serif);color:var(--sbc-text,#f5f7fa)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:10px}
 label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sbc-text-muted)}
 select,button{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border-strong);border-radius:6px;padding:6px 9px;font-size:12px}

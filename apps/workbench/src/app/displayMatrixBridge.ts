@@ -1,27 +1,19 @@
 import {
   bindContainerDisplayMatrix,
+  resolveSideNavBinding,
+  SHELL_LAYOUT_MODE_OPTIONS,
+  syncShellDisplayLayout,
   type ContainerDisplayMatrixController,
   type DevToolsLayoutControl,
   type DevToolsOptionItem,
   type DeviceContext,
   type DisplayLayoutMode,
-  type DisplayNavChrome,
   type ResolvedDisplayLayout,
   type SbcSideNav,
-  type SideNavLayout,
 } from '#src/index.js';
 
 /** Selectable Display Matrix modes surfaced inside the Workbench DevTools drawer. */
-export const WORKBENCH_LAYOUT_MODE_OPTIONS: ReadonlyArray<DevToolsOptionItem> = Object.freeze([
-  { id: 'auto', label: 'Auto (Matrix)' },
-  { id: 'mobile-compact', label: 'Mobile Compact' },
-  { id: 'mobile-landscape', label: 'Mobile Landscape' },
-  { id: 'tablet-split', label: 'Tablet Split' },
-  { id: 'desktop-standard', label: 'Desktop Standard' },
-  { id: 'desktop-wide', label: 'Desktop Wide' },
-  { id: 'tv-compact', label: 'TV Compact' },
-  { id: 'tv-10ft', label: 'TV 10ft' },
-]);
+export const WORKBENCH_LAYOUT_MODE_OPTIONS: ReadonlyArray<DevToolsOptionItem> = SHELL_LAYOUT_MODE_OPTIONS;
 
 /** High-level Workbench layout bridge managing container observation, nav chrome, and DevTools controls. */
 export interface WorkbenchDisplayBridge {
@@ -35,17 +27,7 @@ export interface WorkbenchDisplayBridge {
   disconnect(): void;
 }
 
-/** Maps Display Matrix `navChrome` to `<sbc-side-nav>` `layout` and `collapsible` state. */
-export function resolveSideNavBinding(navChrome: DisplayNavChrome): {
-  readonly layout: SideNavLayout;
-  readonly collapsible: boolean;
-} {
-  if (navChrome === 'collapsed-rail') return { layout: 'rail', collapsible: false };
-  if (navChrome === 'bottom-bar') return { layout: 'bottom-bar', collapsible: false };
-  if (navChrome === 'top-bar-drawer') return { layout: 'drawer', collapsible: true };
-
-  return { layout: 'top-bar', collapsible: false };
-}
+export { resolveSideNavBinding };
 
 /** Projects a resolved Display Matrix layout onto `<sbc-side-nav>` and optional scale-dogfood container sizing. */
 export function applyWorkbenchDisplayLayout(
@@ -53,23 +35,7 @@ export function applyWorkbenchDisplayLayout(
   navEl: SbcSideNav | null,
   layout: ResolvedDisplayLayout,
 ): void {
-  if (navEl) {
-    const binding = resolveSideNavBinding(layout.navChrome);
-    navEl.layout = binding.layout;
-    navEl.collapsible = binding.collapsible;
-  }
-
-  if (!shellEl) return;
-
-  if (!layout.strictBinding && (layout.overrideSource === 'scale' || layout.overrideSource === 'api' || layout.overrideSource === 'query') && layout.containerWidth > 0) {
-    shellEl.style.maxWidth = `${layout.containerWidth}px`;
-    shellEl.style.marginInline = 'auto';
-    shellEl.setAttribute('data-dogfood-preview', 'true');
-  } else {
-    shellEl.style.removeProperty('max-width');
-    shellEl.style.removeProperty('margin-inline');
-    shellEl.removeAttribute('data-dogfood-preview');
-  }
+  syncShellDisplayLayout(shellEl, navEl, layout);
 }
 
 function normalizeOverrideMode(mode: string): DisplayLayoutMode | null {

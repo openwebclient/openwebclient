@@ -1,9 +1,9 @@
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
+
+import { SBC_UI_CONSTANTS } from '@openwebclient/ui-kit/styles';
 
 /** Cinema-grade borderless artwork rail stylesheet for `<sbc-carousel>`. */
-export const CAROUSEL_STYLES = `${SBC_INTERACTIVE_CSS}
-:host{display:block;max-width:100%}
-@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
+export const CAROUSEL_STYLES = `:host{display:block;max-width:100%}
+${SBC_UI_CONSTANTS.KEYFRAME_LIVE_PULSE}
 section{font-family:var(--sbc-font-sans,system-ui,-apple-system,sans-serif);margin-top:1.5rem;content-visibility:auto}
 .row-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.55rem;gap:.75rem}
 h3{margin:0;font-family:var(--sbc-font-display,system-ui,sans-serif);font-size:1.12rem;font-weight:700;color:var(--sbc-text,#f5f7fa);letter-spacing:-.015em}

@@ -1,5 +1,4 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue, tComponent } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** User-created named playlist referencing ordered catalog item IDs. */
 export interface CustomMediaList {
@@ -8,8 +7,7 @@ export interface CustomMediaList {
   itemIds: ReadonlyArray<string>;
 }
 
-const LISTS_CSS = `${SBC_INTERACTIVE_CSS}
-:host{display:block;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
+const LISTS_CSS = `:host{display:block;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
 .card{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:14px;padding:16px;display:grid;gap:12px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:var(--sbc-surface-deep)}
 .create{display:flex;gap:8px}

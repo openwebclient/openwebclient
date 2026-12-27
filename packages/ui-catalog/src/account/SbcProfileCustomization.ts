@@ -1,5 +1,4 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, getEventDetailRecord, readRecordString } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 import {
   PROFILE_AVATARS,
   PROFILE_BACKDROPS,
@@ -76,8 +75,7 @@ export class SbcProfileCustomization extends BaseElement {
         }`;
     }
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.panel{background:var(--sbc-surface,#14161d);border:1px solid var(--sbc-border-strong);border-radius:12px;padding:1.25rem;max-width:540px;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.75rem}
+    root.innerHTML = `<style>.panel{background:var(--sbc-surface,#14161d);border:1px solid var(--sbc-border-strong);border-radius:12px;padding:1.25rem;max-width:540px;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.75rem}
 h3,p{margin:0}p{color:var(--sbc-text-secondary)}
 .label{font-size:.8rem;color:var(--sbc-text-muted);font-weight:700;text-transform:uppercase}
 .actions{display:flex;gap:.5rem;flex-wrap:wrap}

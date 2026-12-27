@@ -1,9 +1,8 @@
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
+import { SBC_UI_CONSTANTS } from '@openwebclient/ui-kit/styles';
 import { PLAYER_ICON_MASKS } from './playerIcons.ts';
 
 /** Cinema-grade integrated overlay player stylesheet with fullscreen, auto-hide HUD, and LRUD focus styling. */
-export const PLAYER_STYLES = `${SBC_INTERACTIVE_CSS}
-@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
+export const PLAYER_STYLES = `${SBC_UI_CONSTANTS.KEYFRAME_LIVE_PULSE}
 @keyframes toastPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.92)}100%{opacity:1;transform(-50%,-50%) scale(1)}}
 @keyframes playerSpin{to{transform:rotate(360deg)}}
 :host{display:block;width:100%}

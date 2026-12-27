@@ -15,7 +15,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const PACKAGES_DIR = path.join(REPO_ROOT, 'packages');
 
 describe('Workspace Package Structure & Injectable Registry Publishing', () => {
-  it('mirrors all 14 granular @openwebclient/* packages directly under packages/ and publishes topologically', async () => {
+  it('mirrors all 15 granular @openwebclient/* packages directly under packages/ and publishes topologically', async () => {
     const published = new Map<string, Record<string, unknown>>();
     const server = http.createServer((req, res) => {
       const pkgName = decodeURIComponent((req.url || '/').slice(1));
@@ -40,12 +40,14 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(plan.ok, true, JSON.stringify(plan.entries, null, 2));
-      assert.equal(plan.counts.total, 14);
-      assert.equal(plan.counts.publish, 14);
+      assert.equal(plan.counts.total, 15);
+      assert.equal(plan.counts.publish, 15);
 
       const order = plan.entries.map((e) => e.name);
       assert.ok(order.indexOf('@openwebclient/core') < order.indexOf('@openwebclient/ui-kit'));
       assert.ok(order.indexOf('@openwebclient/backend-contract') < order.indexOf('@openwebclient/backend-jellyfin'));
+      assert.ok(order.indexOf('@openwebclient/backend-contract') < order.indexOf('@openwebclient/client-env-config'));
+      assert.ok(order.indexOf('@openwebclient/client-env-config') < order.indexOf('@openwebclient/all'));
       assert.ok(order.indexOf('@openwebclient/media-core') < order.indexOf('@openwebclient/media-shaka'));
       assert.ok(order.indexOf('@openwebclient/media-shaka') < order.indexOf('@openwebclient/ui-player'));
       assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-catalog'));
@@ -86,7 +88,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         },
       });
       assert.equal(report.ok, true);
-      assert.equal(report.results.filter((r) => r.status === 'published').length, 14);
+      assert.equal(report.results.filter((r) => r.status === 'published').length, 15);
 
       const secondPlan = await buildPublishPlan({
         packagesDir: PACKAGES_DIR,
@@ -94,7 +96,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(secondPlan.ok, true);
-      assert.equal(secondPlan.counts.skipExisting, 14);
+      assert.equal(secondPlan.counts.skipExisting, 15);
       assert.equal(secondPlan.counts.publish, 0);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));

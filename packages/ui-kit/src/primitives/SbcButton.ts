@@ -4,7 +4,6 @@ import {
   ensureShadowRoot,
   escapeHtml,
 } from '../domUtils.ts';
-import { SBC_INTERACTIVE_CSS } from '../tokens.ts';
 
 const BUTTON_OBSERVED_ATTRIBUTES = ['label', 'variant', 'disabled', 'busy', 'aria-label'];
 const BUTTON_OBSERVED_SET = new Set(BUTTON_OBSERVED_ATTRIBUTES);
@@ -80,7 +79,7 @@ button[data-busy="true"]:disabled{opacity:.72}
     const disabledAttr = blocked ? ' disabled' : '';
     const ariaLabelAttr = ariaLabel ? ` aria-label="${escapeHtml(ariaLabel)}"` : '';
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}${buttonCss}</style><button type="button" aria-busy="${busy ? 'true' : 'false'}"${ariaLabelAttr}${busyAttr}${disabledAttr}>${spinner}<span class="sbc-button-label">${escapeHtml(label)}</span></button>`;
+    root.innerHTML = `<style>${buttonCss}</style><button type="button" aria-busy="${busy ? 'true' : 'false'}"${ariaLabelAttr}${busyAttr}${disabledAttr}>${spinner}<span class="sbc-button-label">${escapeHtml(label)}</span></button>`;
 
     root.querySelector('button')?.addEventListener('click', () => {
       if (this.hasAttribute('busy') || this.hasAttribute('disabled')) return;

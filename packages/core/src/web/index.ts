@@ -1,3 +1,4 @@
+export { escapeHtml, escapeHtmlAttr } from './escapeHtml.ts';
 export {
   createPersistedStorage,
   type PersistedStorage,

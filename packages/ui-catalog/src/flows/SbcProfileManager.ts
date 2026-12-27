@@ -1,6 +1,5 @@
 import type { ProfileRecord } from '@openwebclient/backend-contract/types';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 export class SbcProfileManager extends BaseElement {
   private _profiles: ReadonlyArray<ProfileRecord> = [];
@@ -27,8 +26,7 @@ export class SbcProfileManager extends BaseElement {
     if (!root) return;
     const profiles = this._profiles || [];
 
-    root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
-.wrap{display:grid;gap:1rem;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
+    root.innerHTML = `<style>.wrap{display:grid;gap:1rem;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
 .grid{display:flex;gap:.75rem;flex-wrap:wrap}
 .card,.form{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:.9rem}
 .card{min-width:170px;display:grid;gap:.4rem}.card.active{border-color:var(--sbc-primary)}

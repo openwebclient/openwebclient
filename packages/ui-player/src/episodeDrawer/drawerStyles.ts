@@ -1,8 +1,6 @@
-import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** Token-driven Shadow DOM stylesheet for `<sbc-episode-drawer>`. */
-export const EPISODE_DRAWER_STYLES = `${SBC_INTERACTIVE_CSS}
-@keyframes sbcDrawerIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+export const EPISODE_DRAWER_STYLES = `@keyframes sbcDrawerIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 :host{display:contents;font-family:var(--sbc-font-sans,system-ui,-apple-system,sans-serif);color:var(--sbc-text,#f5f7fa)}
 .drawer-backdrop{position:fixed;inset:0;z-index:var(--sbc-z-modal,50);background:rgba(4,5,9,.76);backdrop-filter:blur(10px);display:flex;justify-content:flex-end;align-items:stretch;overscroll-behavior:contain}
 .drawer-panel{width:min(440px,100vw);max-width:100%;height:100%;background:var(--sbc-surface,#14161d);color:var(--sbc-text,#f5f7fa);border-left:1px solid var(--sbc-border-strong,rgba(255,255,255,.16));box-shadow:var(--sbc-hero-shadow,0 28px 64px rgba(0,0,0,.78));display:flex;flex-direction:column;animation:sbcDrawerIn var(--sbc-duration-base,220ms) var(--sbc-ease-spring,cubic-bezier(.22,1,.36,1))}

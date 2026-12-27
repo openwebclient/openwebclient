@@ -55,6 +55,11 @@
       "types": "./dist/domUtils.d.ts",
       "import": "./dist/domUtils.js"
     },
+    "./styles": {
+      "@openclient/source": "./src/styles/index.ts",
+      "types": "./dist/styles/index.d.ts",
+      "import": "./dist/styles/index.js"
+    },
     "./*": {
       "@openclient/source": "./src/*.ts",
       "types": "./dist/*.d.ts",
