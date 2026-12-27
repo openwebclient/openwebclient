@@ -120,14 +120,22 @@
       .workbench-footer { padding: 0 2.25rem 2.5rem; flex: 0 0 100%; }
       .shell[data-nav-chrome="collapsed-rail"] { flex-wrap: wrap; }
       .home-rails { position: relative; z-index: 4; margin-top: 0; padding: 1rem 2.25rem 3rem; display: flex; flex-direction: column; gap: 0.75rem; }
+      html[data-ui-mode="mobile"] .workbench-action-feedback { padding: 0 1rem; }
       html[data-ui-mode="mobile"] .tour-slot, html[data-ui-mode="mobile"] .persona-slot { padding: 0.75rem 1rem 0; }
       html[data-ui-mode="mobile"] .tour-slot:has(> sbc-guided-tour[hidden]) { padding: 0; }
       html[data-ui-mode="mobile"] .workbench-footer { padding: 0 1rem 2rem; }
       html[data-ui-mode="mobile"] .home-rails { margin-top: 0; padding: 0.85rem 1rem 2rem; }
       html[data-ui-mode="mobile"] .panel:not([data-panel="home"]) { padding: 1rem 1rem 2rem; }
       .workbench-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+      .workbench-action-feedback { padding: 0 2.25rem; font-size: 0.8rem; font-weight: 600; color: var(--sbc-text-secondary, #cbd2dc); }
+      .workbench-action-feedback:empty { display: none; }
+      .workbench-action-feedback[data-state="pending"] { color: var(--sbc-text, #f5f7fa); }
+      .workbench-action-feedback[data-state="error"] { color: var(--sbc-danger-text, #fca5a5); }
+      .downloads-slot { margin-bottom: 1rem; }
+      .downloads-slot[hidden] { display: none; }
       .devtools-dock { position: fixed; top: 14px; inset-inline-end: 20px; z-index: 60; display: flex; align-items: center; gap: 0.5rem; }
       @media (max-width: 767px) {
+        .workbench-action-feedback { padding: 0 1rem; }
         .tour-slot, .persona-slot { padding: 0.75rem 1rem 0; }
         .tour-slot:has(> sbc-guided-tour[hidden]) { padding: 0; }
         .workbench-footer { padding: 0 1rem 2rem; }
@@ -220,6 +228,7 @@
           <span id="device-capability-summary">Desktop Browser · Widescreen</span>
           <span id="backend-capability-summary">Jellyfin Server DI</span>
         </div>
+        <div class="workbench-action-feedback" id="action-feedback" role="status" aria-live="polite" aria-atomic="true" data-state="idle"></div>
 
         <div class="persona-slot">
           <sbc-persona-lens id="role-perspective-panel" aria-label="Role-Perspective Deep Dive"></sbc-persona-lens>
@@ -302,7 +311,7 @@
 
         <section class="panel" data-panel="player">
           <div class="panel-header">
-            <h1 id="player-heading">Adaptive Video Player</h1>
+            <h1 id="player-heading" tabindex="-1">Adaptive Video Player</h1>
             <p id="player-sub">Every title loads its own verified DASH, HLS, or public-domain MP4 stream with live WebVTT captions and auto-cleanup on exit.</p>
           </div>
           <div id="player-slot"></div>
@@ -344,6 +353,9 @@
         <pre id="diagnostics" hidden></pre>
       </main>
       <footer class="workbench-footer">
+        <div class="downloads-slot" id="downloads-slot" hidden>
+          <sbc-downloads-panel id="downloads-panel"></sbc-downloads-panel>
+        </div>
         <sbc-glossary-panel id="workbench-glossary"></sbc-glossary-panel>
       </footer>
     </div>

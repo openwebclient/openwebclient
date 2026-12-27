@@ -39,6 +39,7 @@ export {
   bindRovingFocusRow,
   isEditableEventTarget,
   isNativeArrowControl,
+  keepShadowFocus,
   resolveEventOrigin,
   trapModalFocusKeyDown,
   type ComposedEventLike,

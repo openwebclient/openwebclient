@@ -24,7 +24,10 @@ export class SbcLiveTvGuide extends BaseElement {
   private _programs: ReadonlyArray<LiveProgramLike> = [];
   private _timers: ReadonlyArray<LiveTimerLike> = [];
   private _supportsDvr = false;
+  private _busyCh: string | null = null;
   private _playlistStatus = 'Showing verified 24/7 live public IPTV broadcasts — or import any .m3u playlist below.';
+
+  set busyChannelId(v: string | null | undefined) { const n = typeof v === 'string' && v ? v : null; if (n !== this._busyCh) { this._busyCh = n; this.render(); } }
 
   set channels(list: ReadonlyArray<LiveChannelLike> | null | undefined) { this._channels = Array.isArray(list) ? list : []; this.render(); }
   set programs(list: ReadonlyArray<LiveProgramLike> | null | undefined) { this._programs = Array.isArray(list) ? list : []; this.render(); }
@@ -73,7 +76,7 @@ export class SbcLiveTvGuide extends BaseElement {
     ).join('')}</div><div class="status">${escapeHtml(this._playlistStatus)}</div></div>${channels
       .map((ch) => {
         const chProgs = programs.filter((p) => p.channelId === ch.id);
-        return `<div class="row"><div class="head"><div class="ch-meta"><span class="live-pill">LIVE</span><strong>${escapeHtml(ch.title)}</strong>${ch.group ? `<span class="tag-pill">${escapeHtml(ch.group)}</span>` : ''}</div><button type="button" class="tune" data-action="tune" data-channel="${escapeHtml(ch.id)}" data-stream="${escapeHtml(ch.streamUrl || '')}" data-name="${escapeHtml(ch.title)}">Tune Live</button></div>${
+        return `<div class="row"><div class="head"><div class="ch-meta"><span class="live-pill">LIVE</span><strong>${escapeHtml(ch.title)}</strong>${ch.group ? `<span class="tag-pill">${escapeHtml(ch.group)}</span>` : ''}</div><button type="button" class="tune" data-action="tune" data-channel="${escapeHtml(ch.id)}" data-stream="${escapeHtml(ch.streamUrl || '')}" data-name="${escapeHtml(ch.title)}"${this._busyCh === ch.id ? ' aria-disabled="true" aria-busy="true"' : ''}>${this._busyCh === ch.id ? 'Tuning…' : 'Tune Live'}</button></div>${
           chProgs.length > 0
             ? `<div class="progs">${chProgs.map((p) => `<div class="prog"><span>${escapeHtml(p.title)}</span>${this._supportsDvr ? `<button type="button" data-action="record" data-program="${escapeHtml(p.id)}" data-channel="${escapeHtml(ch.id)}" data-name="${escapeHtml(p.title)}">Record</button>` : ''}</div>`).join('')}</div>`
             : ''

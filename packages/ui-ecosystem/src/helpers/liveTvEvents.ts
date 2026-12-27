@@ -48,6 +48,7 @@ export function bindLiveTvGuideEvents(
 
   root.querySelectorAll('button[data-action]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (btn.getAttribute('aria-disabled') === 'true') return;
       emitComponentEvent(host, 'sbc-livetv-action', {
         action: btn.getAttribute('data-action'),
         channelId: btn.getAttribute('data-channel'),

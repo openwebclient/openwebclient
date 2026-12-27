@@ -26,5 +26,16 @@ describe('SbcLiveTvGuide', () => {
     const count = el.importM3uText('#EXTM3U\n#EXTINF:-1,Sci-Fi Live\nhttps://stream.example.com/live.m3u8\n', 'custom.m3u');
     assert.equal(count, 1);
     assert.ok(root.innerHTML.includes('Sci-Fi Live'));
+
+    const dispatchedBeforeBusy = dispatched.length;
+    el.busyChannelId = 'ch-1';
+    const tuneBtn = root.querySelector('button[data-channel="ch-1"]');
+    assert.equal(tuneBtn?.getAttribute('aria-busy'), 'true');
+    assert.equal(tuneBtn?.getAttribute('aria-disabled'), 'true');
+    assert.ok(root.innerHTML.includes('Tuning…'));
+    tuneBtn?.click();
+    assert.equal(dispatched.length, dispatchedBeforeBusy, 'busy tune button must guard duplicate activation');
+    el.busyChannelId = null;
+    assert.ok(root.innerHTML.includes('Tune Live'));
   });
 });

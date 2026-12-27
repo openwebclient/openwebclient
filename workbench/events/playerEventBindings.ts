@@ -1,0 +1,74 @@
+import {
+  getEventDetailRecord,
+  readRecordBoolean,
+  type ClientState,
+  type PlaybackEngine,
+  type ReactiveStore,
+  type SbcVideoPlayer,
+} from '#src/index.js';
+import type {
+  DownloadItemSource,
+  PlayItemSource,
+  WorkbenchActionFeedback,
+} from '../actions/index.ts';
+import { dispatchWorkbenchPlayerAction } from '../playerCommands.ts';
+import type { WorkbenchSampleItem } from '../sampleItems.ts';
+import { selectPlayerUpNext } from '../selectors/storeSelectors.ts';
+import { parsePlayerActionDetail } from './workbenchEventHelpers.ts';
+
+/** Dependencies injected into the player CustomEvent bindings. */
+export interface WorkbenchPlayerEventDeps {
+  readonly store: ReactiveStore<ClientState>;
+  readonly feedback: WorkbenchActionFeedback;
+  readonly getPlayer: () => PlaybackEngine;
+  readonly getPlayerEl: () => SbcVideoPlayer | null;
+  readonly getActiveItems: () => ReadonlyArray<WorkbenchSampleItem>;
+  readonly getActivePlayingItem: () => WorkbenchSampleItem | null;
+  readonly getStreamLoaded: () => boolean;
+  readonly playItem: (item: WorkbenchSampleItem, source?: PlayItemSource) => Promise<void>;
+  readonly downloadItem: (item: WorkbenchSampleItem, source?: DownloadItemSource) => Promise<void>;
+  readonly renderState: () => void;
+}
+
+/** Wires `<sbc-video-player>` action commands and ended-autoplay events in the workbench. */
+export function bindPlayerEvents(deps: WorkbenchPlayerEventDeps): void {
+  const { feedback, store } = deps;
+  const pushToast = (message: string): void => {
+    store.dispatch('NOTIFICATION/PUSH', { message });
+  };
+
+  document.addEventListener('sbc-player-action', async (e) => {
+    const detail = parsePlayerActionDetail(e);
+    const command = detail?.command;
+    const active = deps.getActivePlayingItem() ?? deps.getActiveItems()[0];
+    const playerEl = deps.getPlayerEl();
+    const busyCommand = command === 'download' || command === 'play-next' ? command : null;
+    if (playerEl && busyCommand) playerEl.busyCommand = busyCommand;
+
+    try {
+      await dispatchWorkbenchPlayerAction(
+        deps.getPlayer(),
+        detail,
+        deps.getStreamLoaded,
+        async () => { if (active) await deps.playItem(active, 'player'); },
+        {
+          resolveItem: (id) => deps.getActiveItems().find((entry) => entry.id === id) ?? null,
+          playNext: async (upNext) => { await deps.playItem(upNext, 'player'); },
+          download: async (item) => { await deps.downloadItem(item, 'player'); },
+          notify: (message) => { feedback.announce(message, 'error'); pushToast(message); },
+        },
+      );
+    } finally {
+      if (playerEl && busyCommand) playerEl.busyCommand = null;
+      deps.renderState();
+    }
+  });
+
+  document.addEventListener('sbc-player-ended', async (e) => {
+    const detail = getEventDetailRecord(e);
+    if (!readRecordBoolean(detail, 'autoplayNext') || readRecordBoolean(detail, 'isLive')) return;
+
+    const upNext = selectPlayerUpNext(deps.getPlayer());
+    if (upNext) await deps.playItem(upNext, 'player');
+  });
+}

@@ -11,15 +11,7 @@ import {
   type ContentSeasonLike,
 } from './contentDetailsSections.ts';
 
-export type {
-  ContentBreadcrumb,
-  ContentCollectionItem,
-  ContentDetailsItem,
-  ContentDetailsKind,
-  ContentEpisodeLike,
-  ContentLiveScheduleEntry,
-  ContentSeasonLike,
-};
+export type { ContentBreadcrumb, ContentCollectionItem, ContentDetailsItem, ContentDetailsKind, ContentEpisodeLike, ContentLiveScheduleEntry, ContentSeasonLike };
 
 const CONTENT_DETAILS_KINDS: ReadonlyArray<ContentDetailsKind> = ['movie', 'series', 'live', 'collection', 'audio'];
 
@@ -77,8 +69,11 @@ function resolvePrimaryCta(kind: ContentDetailsKind): string {
   }
 }
 
+/** Busy-state descriptor for action and episode buttons inside `<sbc-content-details>`. */
+export type ContentDetailsBusyState = { action?: 'play' | 'watchlist' | 'download' | null; episodeId?: string | null };
+
 /** Builds the complete Shadow DOM HTML body for `<sbc-content-details>`. */
-export function renderContentDetailsHtml(item: ContentDetailsItem, inWatchlist: boolean): string {
+export function renderContentDetailsHtml(item: ContentDetailsItem, inWatchlist: boolean, busy?: ContentDetailsBusyState): string {
   const resolvedKind = resolveContentDetailsKind(item);
   const seasons = Array.isArray(item.seasons) ? item.seasons : [];
   const episodes = Array.isArray(item.episodes) ? item.episodes : [];
@@ -104,15 +99,17 @@ export function renderContentDetailsHtml(item: ContentDetailsItem, inWatchlist: 
             episodes.length > 0 ? `${episodes.length} episodes` : '',
           ].filter(Boolean);
 
-  const bodySections = renderDetailsBodySections(resolvedKind, item, seasons, episodes, schedule, collectionItems);
-  const actionsHtml =
-    resolvedKind === 'collection'
-      ? (collectionItems.length > 0 ? `<div class="actions"><button type="button" class="primary" data-action="play">${primaryCta}</button></div>` : '')
-      : `<div class="actions">
-          <button type="button" class="primary" data-action="play">${primaryCta}</button>
-          <button type="button" data-action="watchlist" aria-pressed="${inWatchlist ? 'true' : 'false'}">${inWatchlist ? '✓ Remove from List' : '+ Add to List'}</button>
-          ${resolvedKind === 'live' ? '' : '<button type="button" data-action="download">Download Offline</button>'}
-        </div>`;
+  const bodySections = renderDetailsBodySections(resolvedKind, item, seasons, episodes, schedule, collectionItems, busy?.episodeId);
+  const ba = busy?.action ?? null;
+  const bb = (action: string): string => ba === action ? ' aria-disabled="true" aria-busy="true"' : '';
+
+  const pl = ba === 'play' ? 'Loading…' : primaryCta;
+  const wl = ba === 'watchlist' ? 'Updating…' : inWatchlist ? '✓ Remove from List' : '+ Add to List';
+  const dl = ba === 'download' ? 'Downloading…' : 'Download Offline';
+
+  const actionsHtml = resolvedKind === 'collection'
+    ? (collectionItems.length > 0 ? `<div class="actions"><button type="button" class="primary" data-action="play"${bb('play')}>${pl}</button></div>` : '')
+    : `<div class="actions"><button type="button" class="primary" data-action="play"${bb('play')}>${pl}</button><button type="button" data-action="watchlist" aria-pressed="${inWatchlist ? 'true' : 'false'}"${bb('watchlist')}>${wl}</button>${resolvedKind === 'live' ? '' : `<button type="button" data-action="download"${bb('download')}>${dl}</button>`}</div>`;
 
   return `
     <div class="panel" data-content-kind="${resolvedKind}">

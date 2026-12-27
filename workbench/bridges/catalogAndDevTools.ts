@@ -25,6 +25,7 @@ export interface WorkbenchDevToolsContext {
   getBackendFlavor(): string;
   getBackendId(): string;
   getCapabilitySummary(): string;
+  getPendingBackendFlavor?(): string | null;
   getLayoutControl?(): DevToolsLayoutControl;
   getTelemetrySnapshot(): Record<string, unknown>;
   onSelectTheme(themeId: string): void;
@@ -86,6 +87,7 @@ export function mountWorkbenchDevTools(ctx: WorkbenchDevToolsContext): {
       backendId: ctx.getBackendId(),
       backendFlavor: ctx.getBackendFlavor(),
       backendOptions: BACKEND_OPTIONS,
+      sourceBusyFlavor: ctx.getPendingBackendFlavor?.() ?? null,
       capabilitySummary: ctx.getCapabilitySummary(),
       ...(layoutControl !== undefined ? { layoutControl } : {}),
       route: ctx.router.getCurrent().path,

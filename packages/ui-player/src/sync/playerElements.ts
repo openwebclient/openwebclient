@@ -34,6 +34,8 @@ export interface PlayerElements {
   btnSkip: HTMLButtonElement;
   btnPip: HTMLButtonElement;
   btnFs: HTMLButtonElement;
+  nb: HTMLButtonElement | null;
+  db: HTMLButtonElement | null;
   adBanner: HTMLElement;
   upNextBanner: HTMLElement;
   upNextText: HTMLElement;
@@ -84,6 +86,8 @@ export function queryPlayerElements(root: ShadowRoot): PlayerElements {
     btnSkip: queryEl<HTMLButtonElement>(root, '#btn-skip'),
     btnPip: queryEl<HTMLButtonElement>(root, '#btn-pip'),
     btnFs: queryEl<HTMLButtonElement>(root, '#btn-fs'),
+    nb: queryEl<HTMLButtonElement | null>(root, 'button[data-cmd="play-next"]'),
+    db: queryEl<HTMLButtonElement | null>(root, 'button[data-cmd="download"]'),
     adBanner: queryEl<HTMLElement>(root, '#ad-banner'),
     upNextBanner: queryEl<HTMLElement>(root, '#upnext-banner'),
     upNextText: queryEl<HTMLElement>(root, '#upnext-text'),

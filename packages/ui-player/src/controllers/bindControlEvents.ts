@@ -39,7 +39,10 @@ export function bindControlEvents({
   };
 
   els.stage.querySelectorAll('button[data-cmd]').forEach((btn) => {
-    btn.addEventListener('click', () => executePlayerButtonCommand(host, els, btn.getAttribute('data-cmd')));
+    btn.addEventListener('click', () => {
+      if (btn.getAttribute?.('aria-disabled') === 'true') return;
+      executePlayerButtonCommand(host, els, btn.getAttribute('data-cmd'));
+    });
   });
 
   video.addEventListener('click', () => { els.btnPlay.click(); });

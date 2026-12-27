@@ -5,6 +5,7 @@ import {
   readRecordString,
   type ClientRouter,
 } from '#src/index.js';
+import type { PlayItemSource } from '../actions/index.ts';
 import type { WorkbenchPlayerActionDetail } from '../playerCommands.ts';
 import type { WorkbenchSampleItem } from '../sampleItems.ts';
 
@@ -81,7 +82,7 @@ export function bindFilterAndWindowEvents(opts: {
 
 export function bindEpisodeAndLiveEvents(opts: {
   getActiveItems: () => ReadonlyArray<WorkbenchSampleItem>;
-  playItem: (item: WorkbenchSampleItem) => Promise<void>;
+  playItem: (item: WorkbenchSampleItem, source?: PlayItemSource) => Promise<void>;
 }): void {
   document.addEventListener('sbc-select-episode', async (e) => {
     const detail = getEventDetailRecord(e);
@@ -99,10 +100,10 @@ export function bindEpisodeAndLiveEvents(opts: {
         ...match, id: epId, title: `${match.title} — ${readRecordString(ep, 'title') || epId}`, streamUrl: epUrl,
         streamFormat: normalizeStreamFormat(Reflect.get(ep, 'streamFormat') || match.streamFormat),
         durationSec: readRecordNumber(ep, 'durationSec') ?? match.durationSec,
-      });
+      }, 'details-episode');
       return;
     }
-    await opts.playItem(match);
+    await opts.playItem(match, 'details-episode');
   });
 
   document.addEventListener('sbc-livetv-action', async (e) => {
@@ -115,6 +116,6 @@ export function bindEpisodeAndLiveEvents(opts: {
       kind: 'LIVE IPTV', category: 'live', rating: 'NR', year: 2026, durationSec: 0, durationLabel: 'LIVE',
       isLive: true, streamUrl, streamFormat: 'hls',
       synopsis: 'Live 24/7 public IPTV HLS broadcast stream played natively via OpenClient Shaka Player.',
-    });
+    }, 'live-tv');
   });
 }

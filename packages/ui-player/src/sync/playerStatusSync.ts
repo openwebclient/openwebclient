@@ -3,6 +3,31 @@ import { readRecordNumber } from '@openwebclient/ui-kit/dom-utils';
 import type { LoadingState, PlayerDriverLike, PlayerViewState } from '../constants.ts';
 import { formatTimecode, type PlayerElements } from '../template.ts';
 
+function setBtn(btn: HTMLButtonElement | null, ok: boolean, busy: boolean, label: string, title: string, aria = title): void {
+  if (!btn) return;
+
+  btn.disabled = !ok;
+  btn.setAttribute?.('aria-disabled', String(!ok || busy));
+  btn.setAttribute?.('aria-busy', String(busy));
+
+  btn.textContent = label;
+  btn.title = title;
+  btn.setAttribute?.('aria-label', aria);
+}
+
+function syncCmd(els: PlayerElements, state: PlayerViewState, busyCommand?: string | null): void {
+  const dB = busyCommand === 'download';
+  const has = Boolean(state.item && typeof state.item.id === 'string' && state.item.id);
+  const dT = dB ? 'Preparing download…' : has ? 'Download offline' : 'Load a title to download it';
+  setBtn(els.db, has, dB, dB ? 'Downloading…' : 'Download', dT);
+
+  const nB = busyCommand === 'play-next';
+  const nT = typeof state.upNextItem?.title === 'string' ? state.upNextItem.title : '';
+  const hasN = Boolean(state.upNextItem?.id && nT);
+  const nText = hasN ? `Play next: ${nT}` : 'No next item queued';
+  setBtn(els.nb, hasN, nB, nB ? 'Loading…' : 'Play Next', nB ? 'Starting next title…' : nText);
+}
+
 const LOADING_LABELS: Readonly<Record<LoadingState, string>> = Object.freeze({
   idle: '',
   loading: 'Loading stream…',
@@ -11,19 +36,14 @@ const LOADING_LABELS: Readonly<Record<LoadingState, string>> = Object.freeze({
 });
 
 export function hasActiveMedia(els: PlayerElements, state: PlayerViewState): boolean {
-  return Boolean(
-    state.isLive ||
-      state.durationSec > 0 ||
-      state.status === 'playing' ||
-      state.status === 'paused' ||
-      state.status === 'buffering' ||
-      state.status === 'ended' ||
-      els.video?.currentSrc ||
-      els.video?.src,
-  );
+  return Boolean(state.isLive || state.durationSec > 0 || state.status === 'playing' || state.status === 'paused' || state.status === 'buffering' || state.status === 'ended' || els.video?.currentSrc || els.video?.src);
 }
 
-export function syncStatusAndButtons(els: PlayerElements, state: PlayerViewState): void {
+export function syncStatusAndButtons(
+  els: PlayerElements,
+  state: PlayerViewState,
+  busyCommand?: string | null,
+): void {
   els.title.textContent = state.item?.title || 'Media Player';
   const liveEdge = state.liveEdgeSec ?? (state.durationSec > 0 ? state.durationSec : null);
   const behindLiveSec = state.isLive && liveEdge !== null ? Math.max(0, liveEdge - (state.positionSec || 0)) : 0;
@@ -82,15 +102,25 @@ export function syncStatusAndButtons(els: PlayerElements, state: PlayerViewState
       els.ratingOverlay.textContent = `Rated ${ratingCode}${desc}`;
     }
   }
+
+  syncCmd(els, state, busyCommand);
 }
 
-export function syncBanners(els: PlayerElements, state: PlayerViewState, errorMessage: string): void {
+export function syncBanners(
+  els: PlayerElements,
+  state: PlayerViewState,
+  errorMessage: string,
+  busyCommand?: string | null,
+): void {
   els.adBanner.style.display = state.activeAdBreak ? 'flex' : 'none';
   if (state.activeAdBreak) els.adBanner.textContent = `Ad Break (${state.activeAdBreak.remainingSec || 15}s) — Seek locked`;
 
-  const showUpNext = Boolean(state.upNextItem && state.upNextCountdownSec > 0);
-  els.upNextBanner.style.display = showUpNext ? 'flex' : 'none';
-  if (showUpNext && state.upNextItem) els.upNextText.textContent = `Up Next: ${state.upNextItem.title ?? ''} in ${state.upNextCountdownSec}s`;
+  const upNext = state.upNextItem;
+  const title = typeof upNext?.title === 'string' ? upNext.title : '';
+  const hasUpNext = Boolean(upNext?.id && title);
+  els.upNextBanner.style.display = hasUpNext ? 'flex' : 'none';
+  els.upNextText.textContent = hasUpNext ? `Up Next: ${title}${state.upNextCountdownSec > 0 ? ` in ${state.upNextCountdownSec}s` : ''}` : '';
+  syncCmd(els, state, busyCommand);
 
   els.errBanner.style.display = errorMessage ? 'flex' : 'none';
   if (errorMessage) els.errBanner.textContent = `Playback Error: ${errorMessage}`;

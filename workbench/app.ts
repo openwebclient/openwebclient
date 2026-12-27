@@ -1,14 +1,15 @@
 import { parseQuery } from '@build-once-spa/client-router';
 import {
   applyDeviceTargetPresentation, applyDisplayTheme, applyTheme, bindGlossaryTooltips, bindInputModalityDom,
-  buildSampleWebVtt, createClientRouter, createDeviceContext, createEventBus, createInputManager, createOpsSignalsClient,
+  createClientRouter, createDeviceContext, createEventBus, createInputManager, createOpsSignalsClient,
   createPlaybackEngine, createReactiveStore, createSpatialDomNavigator, DEFAULT_DISPLAY_THEME_STORAGE_KEY,
   getComponentMemoryStats, getDefaultViewportReclaimer, OPEN_COMICS_AND_MANGA_LIBRARY,
   registerAllComponents, registerGlossaryDictionary, type SbcVideoPlayer,
 } from '../src/index.ts';
+import { createWorkbenchActionFeedback, createWorkbenchActions } from './actions/index.ts';
 import { mountPlayerInSlot, queryWorkbenchElements, unmountPlayerFromSlot } from './appElements.ts';
 import { renderWorkbenchState } from './appRender.ts';
-import { loadWorkbenchBackendSnapshot, type WorkbenchBackendSnapshot } from './bridges/backendBridge.ts';
+import type { WorkbenchBackendSnapshot } from './bridges/backendBridge.ts';
 import { mountWorkbenchDevTools } from './bridges/catalogAndDevTools.ts';
 import { createWorkbenchDisplayBridge } from './displayMatrixBridge.ts';
 import { bindWorkbenchEvents } from './events/bindWorkbenchEvents.ts';
@@ -30,6 +31,7 @@ const els = queryWorkbenchElements();
 const urlQuery = parseQuery(window.location.search);
 const eventBus = createEventBus();
 const store = createReactiveStore({ eventBus });
+const actionFeedback = createWorkbenchActionFeedback({ statusEl: els.actionStatusEl });
 
 let deviceContext = createDeviceContext({ targetId: urlQuery['target'] || 'desktop-web' });
 let inputManager = createInputManager({ eventBus, deviceContext });
@@ -59,48 +61,34 @@ if (els.navEl) els.navEl.items = [...WORKBENCH_NAV_ITEMS];
 
 const displayBridge = createWorkbenchDisplayBridge({ shellEl: els.shellEl, navEl: els.navEl, getDeviceContext: () => deviceContext, onSync: () => devTools.sync() });
 els.layoutInspectorEl?.attachController(displayBridge.controller, els.shellEl);
-const guidedTour = initWorkbenchTourAndRole({ guidedTourEl: els.guidedTourEl, rolePanelEl: els.rolePanelEl, layoutInspectorEl: els.layoutInspectorEl, onPlayFirstItem: () => { if (activeItems[0]) void playItem(activeItems[0]); else { router.navigate('/player'); renderState(); } } });
-document.addEventListener('sbc-layout-inspector-change', () => { guidedTour.completeStep('layout'); displayBridge.applyCurrent(); devTools.sync(); });
 
 function unmountPlayer(): void { playerEl = unmountPlayerFromSlot(els.playerSlot, playerEl); streamLoaded = false; player.pause?.(); }
 function ensurePlayerMounted(): SbcVideoPlayer | null { playerEl = mountPlayerInSlot(els.playerSlot, playerEl); return playerEl; }
-const renderState = (): void => renderWorkbenchState({ els, router, store, eventBus, opsSignals, displayBridge, guidedTour, devTools, getDeviceContext: () => deviceContext, getInputManager: () => inputManager, getPlayer: () => player, getActiveItems: () => activeItems, getActiveBackend: () => activeBackend, getActivePlayingItem: () => activePlayingItem, getActiveCategory: () => activeCategory, getActiveScale: () => activeScale, getActiveComicId: () => activeComicId, getSearchQuery: () => searchQuery, getStreamLoaded: () => streamLoaded, ensurePlayerMounted, unmountPlayer });
 
-async function playItem(item: WorkbenchSampleItem): Promise<void> {
-  const fullItem = activeItems.find((i) => i.id === item.id) ?? item;
-  const idx = activeItems.findIndex((i) => i.id === fullItem.id);
-  activePlayingItem = fullItem;
+const actions = createWorkbenchActions({
+  router, store, eventBus, feedback: actionFeedback, els,
+  getDeviceContext: () => deviceContext,
+  getActiveItems: () => activeItems,
+  setActiveItems: (items) => { activeItems = items; },
+  setActiveBackend: (backend) => { activeBackend = backend; },
+  setActivePlayingItem: (item) => { activePlayingItem = item; },
+  getPlayer: () => player,
+  setStreamLoaded: (loaded) => { streamLoaded = loaded; },
+  ensurePlayerMounted,
+  renderState: () => renderState(),
+  syncDevTools: () => devTools.sync(),
+});
 
-  player.load(fullItem, {
-    upNextItem: activeItems[(idx + 1) % activeItems.length] ?? null,
-    playbackInfo: { itemId: fullItem.id, streamUrl: fullItem.streamUrl, format: fullItem.streamFormat, playMethod: 'DirectStream', audioTracks: fullItem.hasEmbeddedSubtitles ? ['en-US'] : ['Default'], subtitleTracks: fullItem.isLive ? ['off'] : fullItem.hasEmbeddedSubtitles ? ['off', 'en'] : ['off', 'en-US'], skipSegments: fullItem.skipSegments ?? [], trickplayCues: [], adBreaks: [] },
-  });
+const renderState = (): void => renderWorkbenchState({ els, router, store, eventBus, opsSignals, displayBridge, guidedTour, devTools, getDeviceContext: () => deviceContext, getInputManager: () => inputManager, getPlayer: () => player, getActiveItems: () => activeItems, getActiveBackend: () => activeBackend, getActivePlayingItem: () => activePlayingItem, getActiveCategory: () => activeCategory, getActiveScale: () => activeScale, getActiveComicId: () => activeComicId, getSearchQuery: () => searchQuery, getStreamLoaded: () => streamLoaded, getDownloads: actions.getDownloads, getActiveSeasonId: actions.getActiveSeasonId, ensurePlayerMounted, unmountPlayer });
 
-  router.navigate(`/player/${fullItem.id}`);
-  renderState();
-  const mounted = ensurePlayerMounted();
-  if (!mounted) return;
-
-  streamLoaded = true;
-  await mounted.loadMedia({
-    streamUrl: fullItem.streamUrl, format: fullItem.streamFormat, deviceContext, eventBus, autoplay: true,
-    subtitlesText: fullItem.isLive || fullItem.hasEmbeddedSubtitles ? null : buildSampleWebVtt(fullItem.title, fullItem.streamFormat.toUpperCase(), fullItem.durationSec, fullItem.synopsis),
-  });
-  renderState();
-}
-
-async function applyBackendFlavor(flavor: string, announce = false): Promise<void> {
-  const snapshot = await loadWorkbenchBackendSnapshot(flavor);
-  activeBackend = snapshot; activeItems = snapshot.items;
-  if (activeItems[0]) { activePlayingItem = activeItems[0]; player.load(activeItems[0], { upNextItem: activeItems[1] ?? null }); }
-  if (announce) store.dispatch('NOTIFICATION/PUSH', { message: `Switched source: ${snapshot.label}` });
-  renderState();
-}
+const guidedTour = initWorkbenchTourAndRole({ guidedTourEl: els.guidedTourEl, rolePanelEl: els.rolePanelEl, layoutInspectorEl: els.layoutInspectorEl, onPlayFirstItem: () => { if (activeItems[0]) void actions.playItem(activeItems[0], 'tour'); else { router.navigate('/player'); renderState(); } } });
+document.addEventListener('sbc-layout-inspector-change', () => { guidedTour.completeStep('layout'); displayBridge.applyCurrent(); devTools.sync(); });
 
 const devTools = mountWorkbenchDevTools({
   overlayEl: els.devToolsEl, getDeviceContext: () => deviceContext, getInputManager: () => inputManager, getPlayer: () => player,
   getBackendFlavor: () => activeBackend?.flavor ?? 'jellyfin', getBackendId: () => activeBackend?.backendId ?? 'local',
   getCapabilitySummary: () => `${applyDeviceTargetPresentation(deviceContext).summary} · ${activeBackend?.label ?? 'Jellyfin'}`,
+  getPendingBackendFlavor: actions.getPendingBackendFlavor,
   getLayoutControl: () => displayBridge.getLayoutControl(),
   getTelemetrySnapshot: () => ({ layout: displayBridge.controller.getLayout(), memory: { ...getComponentMemoryStats(), ...getDefaultViewportReclaimer().getStats() }, opsSignals: opsSignals.getSnapshot() }),
   onSelectTheme: (themeId) => { const t = applyTheme(themeId); store.dispatch('NOTIFICATION/PUSH', { message: `Theme: ${t.label}` }); renderState(); },
@@ -114,7 +102,7 @@ const devTools = mountWorkbenchDevTools({
     store.dispatch('NOTIFICATION/PUSH', { message: `Device target: ${applyDeviceTargetPresentation(deviceContext).summary}` });
     renderState();
   },
-  onSelectBackend: (flavor) => { void applyBackendFlavor(flavor, true); },
+  onSelectBackend: (flavor) => { void actions.applyBackendFlavor(flavor, true); },
   onToggleLayoutStrict: (enabled) => { displayBridge.toggleStrict(enabled); renderState(); },
   onSelectLayoutMode: (mode) => { guidedTour.completeStep('layout'); displayBridge.selectMode(mode); renderState(); },
   onSelectLayoutScale: (scale01) => { guidedTour.completeStep('layout'); displayBridge.selectScale(scale01); },
@@ -126,9 +114,12 @@ router.start();
 router.subscribe(renderState);
 
 bindWorkbenchEvents({
-  router, store, getPlayer: () => player, getActiveItems: () => activeItems, getStreamLoaded: () => streamLoaded,
-  setSearchQuery: (q) => { searchQuery = q; }, playItem, renderState, browseFilters: els.browseFiltersEl,
-  browseScale: els.browseScaleEl, comicPicker: els.comicPickerEl, openDetails: (item) => { router.navigate(`/details/${item.id}`); renderState(); },
+  router, store, getPlayer: () => player, getActiveItems: () => activeItems, getActivePlayingItem: () => activePlayingItem,
+  getStreamLoaded: () => streamLoaded, getPlayerEl: () => playerEl, feedback: actionFeedback,
+  heroEl: els.heroEl, detailsEl: els.detailsEl, downloadItem: actions.downloadItem, removeDownload: actions.removeDownload,
+  onSelectSeason: actions.selectSeason, setSearchQuery: (q) => { searchQuery = q; }, playItem: actions.playItem,
+  renderState, browseFilters: els.browseFiltersEl, browseScale: els.browseScaleEl, comicPicker: els.comicPickerEl,
+  openDetails: (item) => { router.navigate(`/details/${item.id}`); renderState(); },
   onUtilityAction: (action) => {
     if (action === 'toggle-theme') { applyDisplayTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light', DEFAULT_DISPLAY_THEME_STORAGE_KEY); renderState(); }
     else if (action === 'toggle-inspector' && els.layoutInspectorEl) { if (devTools.isOpen()) devTools.close(); els.layoutInspectorEl.open = !els.layoutInspectorEl.open; renderState(); }
@@ -139,7 +130,7 @@ bindWorkbenchEvents({
   onPageHide: () => { cleanupModality(); displayBridge.disconnect(); unmountPlayer(); els.sourceLauncherEl?.stop?.(); },
 });
 
-void applyBackendFlavor(urlQuery['backend'] || 'jellyfin');
+void actions.applyBackendFlavor(urlQuery['backend'] || 'jellyfin');
 }
 
 if (typeof document !== 'undefined' && typeof window !== 'undefined') bootWorkbench();

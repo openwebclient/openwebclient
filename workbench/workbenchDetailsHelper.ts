@@ -1,4 +1,5 @@
-import type { ContentDetailsItem, ContentEpisodeLike } from '../src/index.ts';
+import type { ContentDetailsItem } from '#src/index.js';
+import { buildSeriesEpisodes, readRawEpisodes, readRawSeasons } from './detailsSeasons.ts';
 import type { WorkbenchSampleItem } from './sampleItems.ts';
 
 const CATEGORY_LABELS: Readonly<Record<string, string>> = Object.freeze({
@@ -12,39 +13,11 @@ const CATEGORY_LABELS: Readonly<Record<string, string>> = Object.freeze({
   live: 'Live Broadcasts',
 });
 
-function buildSeriesEpisodes(item: WorkbenchSampleItem): ContentEpisodeLike[] {
-  return [
-    {
-      id: `${item.id}-s1e1`,
-      title: `${item.title} — Episode 1: Opening Arc`,
-      episodeNumber: 1,
-      durationLabel: item.durationLabel || '24m',
-      watched: (item.progressPct ?? 0) >= 90,
-      progressPct: item.progressPct ?? 0,
-    },
-    {
-      id: `${item.id}-s1e2`,
-      title: `${item.title} — Episode 2: Rising Action`,
-      episodeNumber: 2,
-      durationLabel: '24m',
-      watched: false,
-      progressPct: 0,
-    },
-    {
-      id: `${item.id}-s1e3`,
-      title: `${item.title} — Episode 3: Finale`,
-      episodeNumber: 3,
-      durationLabel: '26m',
-      watched: false,
-      progressPct: 0,
-    },
-  ];
-}
-
 /** Builds a dedicated movie, series, or live broadcast `<sbc-content-details>` payload with breadcrumbs. */
 export function buildWorkbenchItemDetails(
   item: WorkbenchSampleItem,
   inWatchlist: boolean,
+  activeSeasonId?: string,
 ): ContentDetailsItem {
   const catLabel = CATEGORY_LABELS[item.category] ?? 'Catalog';
   const upperKind = item.kind.toUpperCase();
@@ -71,9 +44,16 @@ export function buildWorkbenchItemDetails(
   };
 
   if (isSeries) {
-    base.seasons = [{ id: 's1', title: 'Season 1' }];
-    base.activeSeasonId = 's1';
-    base.episodes = buildSeriesEpisodes(item);
+    const rawSeasons = readRawSeasons(item);
+    const rawEpisodes = readRawEpisodes(item);
+    const seasons = rawSeasons.length > 0 ? rawSeasons : [{ id: 's1', title: 'Season 1' }];
+    base.seasons = seasons;
+    base.episodes = rawEpisodes.length > 0 ? rawEpisodes : buildSeriesEpisodes(item);
+
+    const selected = activeSeasonId && seasons.some((season) => season.id === activeSeasonId)
+      ? activeSeasonId
+      : seasons[0]?.id;
+    if (selected !== undefined) base.activeSeasonId = selected;
   } else if (isLive) {
     base.liveChannelName = item.title;
     base.liveSchedule = [

@@ -39,4 +39,49 @@ describe('playerStatusSync', () => {
     assert.ok(els.qosBar.textContent?.includes('engine=shaka'));
     el.disconnectedCallback();
   });
+
+  it('disables play-next and download with plain-language reasons when unsupported and shows busy commands', () => {
+    const { el } = mountComponent(SbcVideoPlayer);
+    assert.ok(el._els);
+    const els = el._els;
+
+    syncStatusAndButtons(els, { ...DEFAULT_PLAYER_STATE });
+    syncBanners(els, { ...DEFAULT_PLAYER_STATE }, '');
+    assert.equal(els.nb?.disabled, true);
+    assert.equal(els.nb?.getAttribute('aria-label'), 'No next item queued');
+    assert.equal(els.nb?.title, 'No next item queued');
+    assert.equal(els.upNextBanner.style.display, 'none');
+    assert.equal(els.db?.disabled, true);
+    assert.equal(els.db?.getAttribute('aria-label'), 'Load a title to download it');
+    assert.equal(els.db?.title, 'Load a title to download it');
+
+    const readyState = {
+      ...DEFAULT_PLAYER_STATE,
+      status: 'playing',
+      item: { id: 'item-1', title: 'Sintel' },
+      upNextItem: { id: 'item-2', title: 'Next Item' },
+      upNextCountdownSec: 0,
+    };
+    syncStatusAndButtons(els, readyState);
+    syncBanners(els, readyState, '');
+    assert.equal(els.upNextBanner.style.display, 'flex');
+    assert.ok(els.upNextText.textContent?.includes('Up Next: Next Item'));
+    assert.equal(els.nb?.disabled, false);
+    assert.equal(els.nb?.title, 'Play next: Next Item');
+    assert.equal(els.db?.disabled, false);
+    assert.equal(els.db?.title, 'Download offline');
+
+    syncBanners(els, readyState, '', 'play-next');
+    assert.equal(els.nb?.disabled, false, 'busy play-next stays focusable while guarded');
+    assert.equal(els.nb?.getAttribute('aria-disabled'), 'true');
+    assert.equal(els.nb?.getAttribute('aria-busy'), 'true');
+    assert.equal(els.nb?.textContent, 'Loading…');
+
+    syncStatusAndButtons(els, readyState, 'download');
+    assert.equal(els.db?.disabled, false, 'busy download stays focusable while guarded');
+    assert.equal(els.db?.getAttribute('aria-disabled'), 'true');
+    assert.equal(els.db?.getAttribute('aria-busy'), 'true');
+    assert.equal(els.db?.textContent, 'Downloading…');
+    el.disconnectedCallback();
+  });
 });

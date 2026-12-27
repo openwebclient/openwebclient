@@ -63,7 +63,7 @@ button[data-cmd="download"]::before{-webkit-mask-image:${PLAYER_ICON_MASKS.downl
 button.text-pill{padding:0 12px;border-radius:999px;font-size:.76rem;font-weight:700}
 button.frame-pill{padding:0 9px;font-family:var(--sbc-font-mono,monospace);font-size:.72rem}
 #btn-autoplay[aria-pressed="true"]{border-color:var(--sbc-primary,#e50914);background:rgba(229,9,20,.26);color:var(--sbc-on-primary,#fff)}
-button:disabled,select:disabled,#scrubber:disabled{opacity:.42;cursor:not-allowed}
+button:disabled,button[aria-disabled="true"],select:disabled,#scrubber:disabled{opacity:.42;cursor:not-allowed}
 #btn-jump-live{background:var(--sbc-danger,#e50914);border-color:transparent;color:var(--sbc-on-primary,#fff)}
 #btn-skip{position:absolute;inset-block-end:112px;inset-inline-end:20px;z-index:8;padding:0 16px;height:38px;border-radius:999px;background:rgba(15,17,24,.9);border:1px solid var(--sbc-hud-border-strong, rgba(255,255,255,.45));color:var(--sbc-on-primary,#fff);font-weight:700;backdrop-filter:blur(12px)}
 select{padding:0 10px;max-width:132px;text-overflow:ellipsis}
