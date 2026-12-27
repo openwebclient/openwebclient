@@ -19,6 +19,13 @@ export {
   togglePlayerFullscreen,
 } from './playerHudController.ts';
 export { bindPlayerKeyboardAndHud } from './playerKeyboardController.ts';
+export { bindPlayerPlaybackControls } from './playback/playbackPreferenceEvents.ts';
+export {
+  applyStoredPlaybackControls,
+  bindPlayerPlaybackPreferences,
+  setPlayerPlaybackSpeed,
+  setPlayerQualityCeiling,
+} from './playback/playbackPreferencesController.ts';
 export {
   clampSeekTarget,
   isMediaAvailable,

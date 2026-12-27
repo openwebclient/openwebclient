@@ -1,6 +1,8 @@
+import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import { resolveStateSeekBounds } from './controllers/playerSeek.ts';
-import type { PlayerViewState } from './constants.ts';
+import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerViewState, type SubtitleDiagnostics, type VideoPlayerHostLike } from './constants.ts';
 import type { PlayerElements } from './template.ts';
+import { scheduleSubtitleUnavailableReset, syncCaption } from './sync/playerCaptionSync.ts';
 import { hasActiveMedia } from './sync/playerStatusSync.ts';
 
 export {
@@ -14,7 +16,33 @@ export {
   syncStatusAndButtons,
 } from './sync/playerStatusSync.ts';
 export { syncSelectOptions, syncTrackSelectors } from './sync/playerTrackSelectors.ts';
+export { formatQualityCeiling, syncPlaybackControls } from './sync/playback/playbackControlsSync.ts';
 export type { PlayerDriverLike } from './constants.ts';
+
+/** Synchronizes captions, subtitle diagnostics, reset timer, and `sbc-subtitle-status` events for a host. */
+export function updatePlayerCaption(host: VideoPlayerHostLike & {
+  _manualCaption?: string;
+  _subtitleDiag: SubtitleDiagnostics;
+  _subStatusTimer?: ReturnType<typeof setTimeout> | null;
+  updateTrackSelectors(): void;
+}): void {
+  host._assBridge?.syncTime(host._state.positionSec);
+  if (!host._els) return;
+
+  const prev = host._subtitleDiag ?? DEFAULT_SUBTITLE_DIAGNOSTICS;
+  const next = syncCaption(host._els, host._state, host._manualCaption ?? '', host._cues, {
+    liveStartPosSec: host._liveStartPosSec ?? null,
+    streamTextTracks: host._streamTextTracks ?? [],
+    subtitleLoadError: host._subtitleLoadError ?? null,
+    hasAssBridge: Boolean(host._assBridge),
+  });
+  host._subtitleDiag = next;
+  scheduleSubtitleUnavailableReset(host, next);
+
+  if (prev.status !== next.status || prev.track !== next.track || prev.message !== next.message) {
+    emitComponentEvent(host, 'sbc-subtitle-status', { ...next });
+  }
+}
 
 export function extractTextTrackLabels(
   adapterTracks?: ReadonlyArray<{ language?: string; label?: string | null; originalTextId?: string | null }> | null,

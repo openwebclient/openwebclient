@@ -74,6 +74,16 @@ export function writeStoredAutoplayNext(enabled: boolean): void {
   updatePlayerPreferences({ autoplayNext: Boolean(enabled) });
 }
 
+/** Reads the persisted playback speed through the shared preferences store (defaults `1`). */
+export function readStoredPlaybackSpeed(): number {
+  return getPlayerPreferences().playbackSpeed;
+}
+
+/** Persists a playback speed through the shared store; invalid/out-of-range rates reset to `1`. */
+export function writeStoredPlaybackSpeed(rate: number): number {
+  return updatePlayerPreferences({ playbackSpeed: rate }).playbackSpeed;
+}
+
 /** Initial idle `PlayerViewState` defaults applied before any media stream is loaded. */
 export const DEFAULT_PLAYER_STATE: PlayerViewState = Object.freeze({
   status: 'idle',

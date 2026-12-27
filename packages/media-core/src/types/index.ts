@@ -17,4 +17,5 @@ export type {
   SubtitleStyleOptions,
   TrickplayCue,
   VideoElementLike,
+  VideoQualityLevel,
 } from './playback.ts';

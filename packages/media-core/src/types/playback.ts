@@ -97,6 +97,12 @@ export interface MediaSeekRange {
   readonly end: number;
 }
 
+/** Selectable video rendition height (and optional peak bitrate) exposed by an adaptive adapter. */
+export interface VideoQualityLevel {
+  readonly height: number;
+  readonly bandwidth?: number;
+}
+
 /** Uniform adapter surface implemented by adaptive streaming engines (Shaka, DASH, HLS). */
 export interface StreamAdapterLike {
   engine?: string;
@@ -106,6 +112,9 @@ export interface StreamAdapterLike {
   selectTextTrack?(lang: string): void;
   getAudioLanguages?(): string[];
   getTextTracks?(): unknown[];
+  getQualityLevels?(): ReadonlyArray<VideoQualityLevel>;
+  /** Restricts adaptive video to renditions at or below `maxHeight`; `null` restores unconstrained ABR. */
+  setQualityCeiling?(maxHeight: number | null): boolean;
   getStats?(): unknown;
   destroy?(): Promise<void> | void;
 }

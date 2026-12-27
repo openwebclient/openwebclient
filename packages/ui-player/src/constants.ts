@@ -4,7 +4,7 @@ import type { LibassSubtitleBridge } from '@openwebclient/media-core/jellyfin/as
 import type { DrmConfigInput, QosMetrics, StreamAdapterLike, SubtitleCue } from '@openwebclient/media-core/types';
 import type { BifThumbPreviewController } from './bifThumbPreview.ts';
 import type { PlayerViewState, SubtitleDiagnostics } from './sync/playerDefaults.ts';
-import type { PlayerSkipMode } from './sync/playerPreferencesSchema.ts';
+import type { PlayerQualityCeiling, PlayerSkipMode } from './sync/playerPreferencesSchema.ts';
 import type { PlayerElements } from './template.ts';
 
 export {
@@ -12,7 +12,9 @@ export {
   DEFAULT_PLAYER_STATE,
   DEFAULT_SUBTITLE_DIAGNOSTICS,
   readStoredAutoplayNext,
+  readStoredPlaybackSpeed,
   writeStoredAutoplayNext,
+  writeStoredPlaybackSpeed,
   type PlayerViewState,
   type SubtitleDiagnostics,
   type SubtitleStatusKind,
@@ -71,10 +73,13 @@ export interface VideoPlayerHostLike extends EventTarget {
   _resolvedMediaDurationSec?: number;
   _frameRate?: number;
   _autoplayNext?: boolean;
+  _playbackStatusText?: string;
   _cues: SubtitleCue[];
   _liveStartPosSec?: number | null;
   _streamTextTracks?: string[];
   _subtitleDiag?: SubtitleDiagnostics;
+  _manualCaption?: string;
+  _subStatusTimer?: ReturnType<typeof setTimeout> | null;
   _subtitleLoadError?: { kind: 'fetch-error' | 'parse-error' | 'render-error'; message: string } | null;
   _unbindTracks?: (() => void) | null;
   _skipSegments?: SkipSegment[];
@@ -97,6 +102,8 @@ export interface VideoPlayerHostLike extends EventTarget {
   updateBanners(): void;
   updateQos(): void;
   updateView(): void;
+  setPlaybackSpeed?(rate: number): number;
+  setQualityCeiling?(ceiling: PlayerQualityCeiling): PlayerQualityCeiling;
 }
 
 /** Content rating badge code, advisory descriptors, and display window in seconds. */

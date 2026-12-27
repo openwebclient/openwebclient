@@ -4,6 +4,7 @@ import { updatePlayerPreferences } from '../sync/playerPreferences.ts';
 import type { PlayerElements } from '../template.ts';
 import { executePlayerButtonCommand, updatePlayerScrubPreview } from './controlCommands.ts';
 import { bindPlayerKeyboardAndHud } from './playerKeyboardController.ts';
+import { bindPlayerPlaybackControls } from './playback/playbackPreferenceEvents.ts';
 import { togglePlayerFullscreen } from './playerHudController.ts';
 import { clampSeekTarget, isMediaAvailable, seekPlayerTo } from './playerSeek.ts';
 import { bindPlayerSkipPreferences } from './skipSegmentController.ts';
@@ -88,15 +89,6 @@ export function bindControlEvents({ host, els }: {
     els.btnMute.setAttribute?.('data-muted', video.muted ? 'true' : 'false');
   });
 
-  els.selRate.addEventListener('change', () => {
-    const rate = Number(els.selRate.value) || 1;
-    video.playbackRate = rate;
-    host._driver?.setRate(rate);
-    host._state = { ...host._state, playbackRate: rate };
-    updatePlayerPreferences({ playbackSpeed: rate });
-    emitComponentEvent(host, 'sbc-player-action', { command: 'set-rate', rate });
-  });
-
   els.selAudio.addEventListener('change', () => {
     const lang = els.selAudio.value;
     host._driver?.selectAudioTrack(lang);
@@ -140,10 +132,12 @@ export function bindControlEvents({ host, els }: {
 
   const unbindKeyboard = bindPlayerKeyboardAndHud(host, els);
   const unbindSkipPrefs = bindPlayerSkipPreferences(host);
+  const unbindPlaybackPrefs = bindPlayerPlaybackControls(host, els);
   return () => {
     clearScrubTimer();
     pendingScrubSec = null;
     unbindKeyboard();
     unbindSkipPrefs();
+    unbindPlaybackPrefs();
   };
 }

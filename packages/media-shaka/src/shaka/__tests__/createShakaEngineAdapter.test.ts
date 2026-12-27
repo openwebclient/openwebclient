@@ -62,6 +62,44 @@ describe('createShakaEngineAdapter', () => {
     assert.equal(destroyed, true);
   });
 
+  it('exposes sorted quality levels and configures dynamic ABR maxHeight ceilings', async () => {
+    const configurations: Array<Record<string, unknown>> = [];
+    const listeners = new Map<string, (ev?: unknown) => void>();
+    class QualityShakaPlayer {
+      static isBrowserSupported() { return true; }
+      async attach() {}
+      configure(config: Record<string, unknown>) { configurations.push(config); return true; }
+      async load() {}
+      addEventListener(name: string, fn: (ev: unknown) => void) { listeners.set(name, fn); }
+      removeEventListener(name: string) { listeners.delete(name); }
+      getVariantTracks() {
+        return [
+          { active: true, height: 1080, bandwidth: 5_000_000 },
+          { active: false, height: 480, bandwidth: 900_000 },
+          { active: false, height: 720, bandwidth: 2_200_000 },
+        ];
+      }
+      async destroy() {}
+    }
+
+    const adapter = await createShakaEngineAdapter({
+      videoElement: createMockVideoElement(),
+      streamUrl: 'https://cdn.example.com/stream.mpd',
+      shakaModule: { Player: QualityShakaPlayer },
+    });
+
+    assert.deepEqual(adapter.getQualityLevels?.(), [
+      { height: 480, bandwidth: 900_000 },
+      { height: 720, bandwidth: 2_200_000 },
+      { height: 1080, bandwidth: 5_000_000 },
+    ]);
+    assert.equal(adapter.setQualityCeiling?.(720), true);
+    assert.deepEqual(configurations.at(-1), { abr: { enabled: true, restrictions: { maxHeight: 720 } } });
+    assert.equal(adapter.setQualityCeiling?.(null), true);
+    assert.deepEqual(configurations.at(-1), { abr: { enabled: true, restrictions: { maxHeight: Number.POSITIVE_INFINITY } } });
+    await adapter.destroy?.();
+  });
+
   it('discovers live CEA-608/WebVTT tracks on trackschanged and matches language prefixes or und fallback', async () => {
     const eventBus = createEventBus();
     const trackEvents: unknown[] = [];

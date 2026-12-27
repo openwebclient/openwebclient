@@ -29,6 +29,8 @@ export interface PlayerElements {
   btnMute: HTMLButtonElement;
   volSlider: HTMLInputElement;
   selRate: HTMLSelectElement;
+  selQuality: HTMLSelectElement;
+  playbackStatus: HTMLElement | null;
   selAudio: HTMLSelectElement;
   selSub: HTMLSelectElement;
   btnSkip: HTMLButtonElement;
@@ -84,6 +86,8 @@ export function queryPlayerElements(root: ShadowRoot): PlayerElements {
     btnMute: queryEl<HTMLButtonElement>(root, '#btn-mute'),
     volSlider: queryEl<HTMLInputElement>(root, '#vol-slider'),
     selRate: queryEl<HTMLSelectElement>(root, '#sel-rate'),
+    selQuality: queryEl<HTMLSelectElement>(root, '#sel-quality'),
+    playbackStatus: queryEl<HTMLElement | null>(root, '#playback-status'),
     selAudio: queryEl<HTMLSelectElement>(root, '#sel-audio'),
     selSub: queryEl<HTMLSelectElement>(root, '#sel-sub'),
     btnSkip: queryEl<HTMLButtonElement>(root, '#btn-skip'),
