@@ -16,7 +16,7 @@ export class SbcLiveBadge extends BaseElement {
     const behind = behindSec > 5;
     root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
 .wrap{display:inline-flex;align-items:center;gap:.45rem;font-family:var(--sbc-font-sans,system-ui,sans-serif)}
-.pill{padding:.18rem .5rem;border-radius:999px;font-size:.72rem;font-weight:800;font-variant-numeric:tabular-nums;background:${behind ? '#78350f' : 'var(--sbc-danger,#e50914)'};color:#fff}
+.pill{padding:.18rem .5rem;border-radius:999px;font-size:.72rem;font-weight:800;font-variant-numeric:tabular-nums;background:${behind ? 'var(--sbc-warn-surface,#78350f)' : 'var(--sbc-danger,#e50914)'};color:var(--sbc-on-primary,#fff)}
 button{padding:.22rem .55rem;border-radius:6px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface);color:var(--sbc-text);font-size:.74rem;font-weight:700;cursor:pointer}
 </style><div class="wrap"><span class="pill">${behind ? `-${Math.round(behindSec)}s BEHIND LIVE` : 'LIVE'}</span>${behind ? '<button type="button" data-action="jump-live">Jump to Live</button>' : ''}</div>`;
 

@@ -58,6 +58,14 @@ export function renderThemeStyleSheet(theme: ThemeDefinition = activeTheme): str
   return buildThemeStyleSheet(theme);
 }
 
+function isDisplayOptions(value: unknown): value is DisplayThemeRuntimeOptions {
+  return Boolean(value && typeof value === 'object');
+}
+
+function isTargetElement(value: unknown): value is ThemeTargetElementLike {
+  return Boolean(value && typeof value === 'object');
+}
+
 /** Applies a `'dark' | 'light'` display theme or a brand theme preset to `:root`. */
 export function applyTheme(
   theme: SbcThemeMode,
@@ -76,14 +84,12 @@ export function applyTheme(
 ): SbcThemeMode | ThemeDefinition {
   if (themeOrId === 'dark' || themeOrId === 'light') {
     const key = typeof overridesOrStorageKey === 'string' ? overridesOrStorageKey : undefined;
-    const opts = targetRootOrOptions && typeof targetRootOrOptions === 'object'
-      ? (targetRootOrOptions as DisplayThemeRuntimeOptions)
-      : undefined;
+    const opts = isDisplayOptions(targetRootOrOptions) ? targetRootOrOptions : undefined;
     return applyDisplayTheme(themeOrId, key, opts);
   }
 
   const overrides = typeof overridesOrStorageKey === 'object' ? overridesOrStorageKey : undefined;
-  const targetRoot = targetRootOrOptions as ThemeTargetElementLike | null | undefined;
+  const targetRoot = targetRootOrOptions === null ? null : (isTargetElement(targetRootOrOptions) ? targetRootOrOptions : undefined);
   const resolved = resolveTheme(themeOrId, overrides);
   activeTheme = resolved;
 

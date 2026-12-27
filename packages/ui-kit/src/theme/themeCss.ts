@@ -1,3 +1,4 @@
+import { appendChildSafe } from '../domGuards.ts';
 import { SBC_LIGHT_THEME_CSS } from './displayTheme.ts';
 import type { ThemeDefinition, ThemeTargetElementLike } from './types.ts';
 
@@ -119,6 +120,5 @@ export function injectThemeStyleSheet(
   const created = doc.createElement('style');
   created.id = THEME_STYLE_ELEMENT_ID;
   created.textContent = css;
-  const append = doc.head.appendChild as (node: unknown) => unknown;
-  append.call(doc.head, created);
+  appendChildSafe(doc.head, created);
 }

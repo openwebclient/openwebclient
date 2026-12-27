@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/media-books",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Opt-in zero-dependency binary CBZ/EPUB/PDF archive decoders with ZIP-slip guards.",
   "type": "module",
   "sideEffects": false,
@@ -16,6 +16,13 @@
       "@openclient/source": "./src/*.ts",
       "types": "./dist/*.d.ts",
       "import": "./dist/*.js"
+    }
+  },
+  "imports": {
+    "#src/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
     }
   },
   "files": [

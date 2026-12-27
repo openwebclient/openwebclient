@@ -111,7 +111,7 @@ export function createJellyfinAuthAndProfiles({
         ? [
             {
               id: state.currentUser.id,
-              name: state.currentUser.name,
+              ...(state.currentUser.name !== undefined ? { name: state.currentUser.name } : {}),
               maturity: 'Server Policy',
             },
           ]

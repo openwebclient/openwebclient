@@ -4,6 +4,8 @@ import {
   emitComponentEvent,
   ensureShadowRoot,
   escapeHtml,
+  readElementChecked,
+  readElementValue,
 } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
@@ -102,10 +104,10 @@ button.link{background:transparent;color:var(--sbc-text-secondary);padding:.35re
 
     root.querySelector('form')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const email = (root.querySelector('input[name="email"]') as HTMLInputElement | null)?.value || '';
-      const password = (root.querySelector('input[name="password"]') as HTMLInputElement | null)?.value || '';
-      const displayName = (root.querySelector('input[name="displayName"]') as HTMLInputElement | null)?.value || '';
-      const acceptTos = Boolean((root.querySelector('input[name="acceptTos"]') as HTMLInputElement | null)?.checked);
+      const email = readElementValue(root.querySelector('input[name="email"]'));
+      const password = readElementValue(root.querySelector('input[name="password"]'));
+      const displayName = readElementValue(root.querySelector('input[name="displayName"]'));
+      const acceptTos = readElementChecked(root.querySelector('input[name="acceptTos"]'));
       emitComponentEvent(this, 'sbc-auth-submit', { mode, email, password, displayName, acceptTos });
     });
 

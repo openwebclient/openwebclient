@@ -1,6 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "customConditions": ["@openclient/source"],
     "rootDir": "src",
     "outDir": "dist",
     "removeComments": true

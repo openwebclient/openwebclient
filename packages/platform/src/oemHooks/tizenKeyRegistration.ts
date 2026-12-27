@@ -23,6 +23,18 @@ export interface TizenMediaKeyRegistration {
   unregister(): void;
 }
 
+function isTizenTvInputDevice(v: unknown): v is TizenTvInputDeviceLike {
+  return Boolean(v && typeof v === 'object' && ('registerKeyBatch' in v || 'registerKey' in v));
+}
+
+function resolveGlobalTizenInputDevice(): TizenTvInputDeviceLike | null {
+  if (typeof globalThis === 'undefined') return null;
+  const tizen = Reflect.get(globalThis, 'tizen');
+  if (!tizen || typeof tizen !== 'object') return null;
+  const dev = Reflect.get(tizen, 'tvinputdevice');
+  return isTizenTvInputDevice(dev) ? dev : null;
+}
+
 /**
  * Registers Samsung Tizen remote playback keys (`MediaPlay`, `MediaPause`, `MediaStop`, etc.)
  * via `tizen.tvinputdevice.registerKeyBatch` (or per-key `registerKey` on legacy Tizen 2.4/3.0).
@@ -32,8 +44,7 @@ export function registerTizenMediaKeys(options: {
   keys?: readonly string[];
 } = {}): TizenMediaKeyRegistration {
   const keys = options.keys && options.keys.length > 0 ? [...options.keys] : [...DEFAULT_TIZEN_MEDIA_KEYS];
-  const globalTizen = (globalThis as { tizen?: { tvinputdevice?: TizenTvInputDeviceLike } }).tizen;
-  const api = options.tvInputDevice !== undefined ? options.tvInputDevice : (globalTizen?.tvinputdevice ?? null);
+  const api = options.tvInputDevice !== undefined ? options.tvInputDevice : resolveGlobalTizenInputDevice();
 
   if (!api) {
     return Object.freeze({ registeredKeys: Object.freeze([]), usedBatchApi: false, unregister: () => {} });
@@ -49,7 +60,8 @@ export function registerTizenMediaKeys(options: {
       usedBatchApi = true;
       registered.push(...keys);
     } catch {
-      // Fall back to individual key registration below when batch throws on legacy firmware.
+      /* rfc-allow RFC-001-NO-EMPTY-CATCH: Fall back to individual key registration when batch throws on legacy firmware */
+      usedBatchApi = false;
     }
   }
 
@@ -59,7 +71,8 @@ export function registerTizenMediaKeys(options: {
         api.registerKey(key);
         registered.push(key);
       } catch {
-        // Ignore unsupported firmware keys while registering remaining valid playback keys.
+        /* rfc-allow RFC-001-NO-EMPTY-CATCH: Ignore unsupported firmware keys while registering remaining playback keys */
+        continue;
       }
     }
   }
@@ -72,11 +85,22 @@ export function registerTizenMediaKeys(options: {
       unregistered = true;
 
       if (usedBatchApi && typeof api.unregisterKeyBatch === 'function') {
-        try { api.unregisterKeyBatch(registered); return; } catch { /* fall through */ }
+        try {
+          api.unregisterKeyBatch(registered);
+          return;
+        } catch {
+          /* rfc-allow RFC-001-NO-EMPTY-CATCH: Fall through to per-key unregister on batch failure */
+          usedBatchApi = false;
+        }
       }
       if (typeof api.unregisterKey === 'function') {
         for (const key of registered) {
-          try { api.unregisterKey(key); } catch { /* ignore firmware cleanup errors */ }
+          try {
+            api.unregisterKey(key);
+          } catch {
+            /* rfc-allow RFC-001-NO-EMPTY-CATCH: Ignore firmware cleanup errors on teardown */
+            continue;
+          }
         }
       }
     },

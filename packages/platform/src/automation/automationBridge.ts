@@ -25,12 +25,15 @@ export interface AutomationBridgeApi {
 export function installAutomationBridge(options: {
   target: AutomationBridgeTarget;
   enabled?: boolean;
-  runtimeGlobal?: Record<string, unknown> | null;
+  runtimeGlobal?: Record<string, unknown> | object | null;
 }): { api: AutomationBridgeApi | null; uninstall(): void } {
   const { target, enabled = true } = options;
-  const host =
-    options.runtimeGlobal ??
-    (typeof globalThis !== 'undefined' ? (globalThis as unknown as Record<string, unknown>) : null);
+  const host: object | null =
+    options.runtimeGlobal !== undefined
+      ? options.runtimeGlobal
+      : typeof globalThis !== 'undefined'
+        ? globalThis
+        : null;
 
   if (!enabled || !host) {
     return { api: null, uninstall: () => {} };
@@ -51,13 +54,13 @@ export function installAutomationBridge(options: {
     }),
   });
 
-  host['__OPENCLIENT_AUTOMATION__'] = api;
+  Reflect.set(host, '__OPENCLIENT_AUTOMATION__', api);
 
   return {
     api,
     uninstall: () => {
-      if (host['__OPENCLIENT_AUTOMATION__'] === api) {
-        delete host['__OPENCLIENT_AUTOMATION__'];
+      if (Reflect.get(host, '__OPENCLIENT_AUTOMATION__') === api) {
+        Reflect.deleteProperty(host, '__OPENCLIENT_AUTOMATION__');
       }
     },
   };

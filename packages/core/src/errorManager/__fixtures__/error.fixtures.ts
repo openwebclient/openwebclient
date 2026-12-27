@@ -1,4 +1,4 @@
-import { mockFactory } from '../../mockFactory.ts';
+import { mockFactory } from '#core/mockFactory';
 import {
   AppErrorCodes,
   ERROR_CATEGORIES,

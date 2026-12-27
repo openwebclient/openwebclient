@@ -19,7 +19,7 @@ export class SbcConfirmDialog extends BaseElement {
 p{margin:0;font-size:.9rem;color:var(--sbc-text-secondary)}
 .actions{display:flex;gap:.5rem;flex-wrap:wrap}
 button{padding:.45rem .85rem;border-radius:6px;border:none;font-weight:700;cursor:pointer}
-.confirm{background:${confirmBg};color:#fff}
+.confirm{background:${confirmBg};color:var(--sbc-on-primary,#fff)}
 .cancel{background:var(--sbc-surface-alt);border:1px solid var(--sbc-border-strong);color:var(--sbc-text)}
 </style><div class="dialog" role="alertdialog" aria-label="${escapeHtml(prompt)}"><p>${escapeHtml(prompt)}</p><div class="actions"><button type="button" class="confirm" data-action="confirm">${escapeHtml(confirmLabel)}</button><button type="button" class="cancel" data-action="cancel">${escapeHtml(cancelLabel)}</button></div></div>`;
 

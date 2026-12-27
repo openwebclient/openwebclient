@@ -1,5 +1,6 @@
 import { getDefaultViewportReclaimer } from '@openwebclient/core/memory';
 import {
+  asInteractiveElement,
   BaseElement,
   bindRovingFocusRow,
   emitComponentEvent,
@@ -7,10 +8,10 @@ import {
   escapeHtml,
 } from '@openwebclient/ui-kit/dom-utils';
 import { subscribeTheme } from '@openwebclient/ui-kit/theme';
-import { renderCarouselCardHtml, type CarouselCardItem } from './carouselCardMarkup.ts';
-import { CAROUSEL_STYLES } from './carouselStyles.ts';
+import { renderCarouselCardHtml, type CarouselCardItem } from './helpers/carouselCardMarkup.ts';
+import { CAROUSEL_STYLES } from './helpers/carouselStyles.ts';
 
-export type { CarouselCardItem } from './carouselCardMarkup.ts';
+export type { CarouselCardItem } from './helpers/carouselCardMarkup.ts';
 
 const CHEVRON_LEFT_SVG =
   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
@@ -107,7 +108,7 @@ export class SbcCarousel extends BaseElement {
 
     if (this._reclaimed) return;
 
-    const railEl = root.querySelector('.rail') as HTMLElement | null;
+    const railEl = asInteractiveElement(root.querySelector('.rail'));
     this.registerCleanup(bindRovingFocusRow(railEl, '.card', { orientation: 'horizontal' }));
     root.querySelectorAll('.rail-nav').forEach((btn) => {
       btn.addEventListener('click', () => {

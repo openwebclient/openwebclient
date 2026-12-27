@@ -1,7 +1,5 @@
-import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, getEventDetailRecord, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
-import type { SbcAvatarPicker } from './SbcAvatarPicker.ts';
-import type { SbcBackdropPicker } from './SbcBackdropPicker.ts';
 import {
   PROFILE_AVATARS,
   PROFILE_BACKDROPS,
@@ -89,20 +87,20 @@ button{padding:.45rem .85rem;border-radius:8px;border:none;background:var(--sbc-
 .danger{background:var(--sbc-danger,#dc2626)}.muted{color:var(--sbc-text-muted);font-size:.82rem}
 </style><section class="panel">${bodyHtml}</section>`;
 
-    const avPicker = root.querySelector('#avatar-picker') as SbcAvatarPicker | null;
+    const avPicker = root.querySelector('#avatar-picker');
     if (avPicker) {
-      avPicker.selectedId = selectedAvatar;
+      Reflect.set(avPicker, 'selectedId', selectedAvatar);
       avPicker.addEventListener('sbc-avatar-select', (e) => {
-        const next = (e as CustomEvent<{ avatarId?: string }>).detail?.avatarId;
+        const next = readRecordString(getEventDetailRecord(e), 'avatarId');
         if (next) this._config = { ...this._config, avatarId: next };
       });
     }
 
-    const bgPicker = root.querySelector('#backdrop-picker') as SbcBackdropPicker | null;
+    const bgPicker = root.querySelector('#backdrop-picker');
     if (bgPicker) {
-      bgPicker.selectedId = selectedBackdrop;
+      Reflect.set(bgPicker, 'selectedId', selectedBackdrop);
       bgPicker.addEventListener('sbc-backdrop-select', (e) => {
-        const next = (e as CustomEvent<{ backdropId?: string }>).detail?.backdropId;
+        const next = readRecordString(getEventDetailRecord(e), 'backdropId');
         if (next) this._config = { ...this._config, backdropId: next };
       });
     }

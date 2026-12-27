@@ -1,8 +1,8 @@
-import type { ExitAppResult, RuntimeGlobalLike } from '../../types.ts';
+import type { ExitAppResult, RuntimeGlobalLike } from '#src/types';
 
 export function createTizenExitAppCallback(
   runtimeGlobal: RuntimeGlobalLike | null | undefined =
-    typeof window !== 'undefined' ? (window as unknown as RuntimeGlobalLike) : null,
+    typeof window !== 'undefined' ? window : null,
 ): () => ExitAppResult {
   return function exitTizenApp(): ExitAppResult {
     try {

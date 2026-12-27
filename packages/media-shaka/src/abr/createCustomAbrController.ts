@@ -68,24 +68,27 @@ export function createCustomAbrController(options: CustomAbrOptions = {}): Custo
   }
 
   function chooseVariant(bufferLevelSec: number, force = false): AbrVariantTrack | null {
-    if (variants.length === 0) return null;
+    const fallbackVariant = variants[0];
+    if (!fallbackVariant) return null;
 
     const { maxBps, maxHeight } = getCaps();
     const eligible = variants.filter((v) => v.bandwidthBps <= maxBps && v.height <= maxHeight);
-    const pool = eligible.length > 0 ? eligible : [variants[0]!];
+    const pool = eligible.length > 0 ? eligible : [fallbackVariant];
+    const firstPool = pool[0] ?? fallbackVariant;
+    const lastPool = pool[pool.length - 1] ?? firstPool;
     const estBps = getBandwidthEstimateBps();
 
     // BOLA (Spiteri et al.) buffer-occupancy utility blended with Dual-EWMA throughput ceiling
     const safeBuf = Math.max(0, Number.isFinite(bufferLevelSec) ? bufferLevelSec : 0);
-    const minBw = Math.max(1, pool[0]!.bandwidthBps);
-    const maxBw = Math.max(minBw, pool[pool.length - 1]!.bandwidthBps);
+    const minBw = Math.max(1, firstPool.bandwidthBps);
+    const maxBw = Math.max(minBw, lastPool.bandwidthBps);
     const gammaP = 5;
     const vParam = (targetBufferSec - minBufferSec) / Math.max(0.1, Math.log(maxBw / minBw) + gammaP);
 
-    let chosen = pool[0]!;
+    let chosen = firstPool;
     let bestScore = -Infinity;
     for (const track of pool) {
-      if (track.bandwidthBps > estBps && track !== pool[0]) continue;
+      if (track.bandwidthBps > estBps && track !== firstPool) continue;
       const utility = Math.log(track.bandwidthBps / minBw);
       const bolaScore = (vParam * (utility + gammaP) - safeBuf) / Math.max(1, track.bandwidthBps / minBw);
       const effectiveScore = safeBuf < minBufferSec ? -track.bandwidthBps : bolaScore;

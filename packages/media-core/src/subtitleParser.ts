@@ -1,4 +1,4 @@
-import type { SubtitleCue, SubtitleStyleOptions } from './types.ts';
+import type { SubtitleCue, SubtitleStyleOptions } from './types/index.ts';
 
 function parseTimestampSec(raw: string | undefined): number {
   const clean = String(raw || '').trim().replace(',', '.');
@@ -30,9 +30,8 @@ function parseVttOrSrt(text: string): SubtitleCue[] {
     if (firstLine.startsWith('WEBVTT') || firstLine.startsWith('NOTE')) continue;
 
     const timeLineIdx = lines.findIndex((l) => l.includes('-->'));
-    if (timeLineIdx === -1) continue;
-
-    const timeLine = lines[timeLineIdx]!;
+    const timeLine = timeLineIdx >= 0 ? lines[timeLineIdx] : undefined;
+    if (!timeLine) continue;
     const [rawStart, rawEndWithSettings] = timeLine.split('-->');
     if (!rawStart || !rawEndWithSettings) continue;
 

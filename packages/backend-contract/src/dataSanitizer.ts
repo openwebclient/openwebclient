@@ -1,6 +1,6 @@
 import type { StructuredLogger } from '@openwebclient/core/logger';
 import { normalizeMediaItem, type RawMediaItemInput } from './contract.ts';
-import type { MediaItem } from './types.ts';
+import type { MediaItem } from './types/index.ts';
 
 /** Summary of healthy, healed, and quarantined entries after catalog sanitization. */
 export interface QuarantineCatalogResult {
@@ -8,6 +8,57 @@ export interface QuarantineCatalogResult {
   readonly healedCount: number;
   readonly quarantinedCount: number;
   readonly allCorrupt: boolean;
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+}
+
+function toRawMediaInput(rec: Record<string, unknown>): RawMediaItemInput {
+  const strOrUndef = (k: string): string | undefined => {
+    const v = rec[k];
+    return typeof v === 'string' ? v : undefined;
+  };
+  const numOrUndef = (k: string): number | undefined => {
+    const v = rec[k];
+    return typeof v === 'number' ? v : undefined;
+  };
+  const boolOrUndef = (k: string): boolean | undefined => {
+    const v = rec[k];
+    return typeof v === 'boolean' ? v : undefined;
+  };
+
+  const synopsis = strOrUndef('synopsis');
+  const year = numOrUndef('year');
+  const durationSec = numOrUndef('durationSec');
+  const resumeSec = numOrUndef('resumeSec');
+
+  const isLive = boolOrUndef('isLive');
+  const played = boolOrUndef('played');
+  const isFavorite = boolOrUndef('isFavorite');
+  const streamUrl = strOrUndef('streamUrl');
+
+  const streamFormat = strOrUndef('streamFormat');
+  const posterUrl = strOrUndef('posterUrl');
+  const backdropUrl = strOrUndef('backdropUrl');
+  const previewUrl = strOrUndef('previewUrl');
+  const artSlug = strOrUndef('artSlug');
+
+  return {
+    ...(synopsis !== undefined ? { synopsis } : {}),
+    ...(year !== undefined ? { year } : {}),
+    ...(durationSec !== undefined ? { durationSec } : {}),
+    ...(resumeSec !== undefined ? { resumeSec } : {}),
+    ...(isLive !== undefined ? { isLive } : {}),
+    ...(played !== undefined ? { played } : {}),
+    ...(isFavorite !== undefined ? { isFavorite } : {}),
+    ...(streamUrl !== undefined ? { streamUrl } : {}),
+    ...(streamFormat !== undefined ? { streamFormat } : {}),
+    ...(posterUrl !== undefined ? { posterUrl } : {}),
+    ...(backdropUrl !== undefined ? { backdropUrl } : {}),
+    ...(previewUrl !== undefined ? { previewUrl } : {}),
+    ...(artSlug !== undefined ? { artSlug } : {}),
+  };
 }
 
 /**
@@ -19,19 +70,18 @@ export function normalizeCatalogItem(
   raw: unknown,
   logger?: Pick<StructuredLogger, 'warn'> | null,
 ): { item: MediaItem | null; healed: boolean } {
-  if (!raw || typeof raw !== 'object') {
+  if (!isPlainRecord(raw)) {
     logger?.warn('Quarantined non-object catalog item', { rawType: typeof raw });
     return { item: null, healed: false };
   }
-  const rec = raw as Record<string, unknown>;
-  const id = typeof rec['id'] === 'string' ? rec['id'].trim() : '';
+  const id = typeof raw['id'] === 'string' ? raw['id'].trim() : '';
   if (!id) {
-    logger?.warn('Quarantined catalog item missing required id', { keys: Object.keys(rec) });
+    logger?.warn('Quarantined catalog item missing required id', { keys: Object.keys(raw) });
     return { item: null, healed: false };
   }
 
   let healed = false;
-  let title = typeof rec['title'] === 'string' ? rec['title'].trim() : '';
+  let title = typeof raw['title'] === 'string' ? raw['title'].trim() : '';
   if (!title) {
     title = `Untitled (${id})`;
     healed = true;
@@ -39,14 +89,14 @@ export function normalizeCatalogItem(
   }
 
   const normalized = normalizeMediaItem({
-    ...(rec as RawMediaItemInput),
+    ...toRawMediaInput(raw),
     id,
     title,
-    kind: typeof rec['kind'] === 'string' && rec['kind'] ? rec['kind'] : 'SERIES',
-    rating: typeof rec['rating'] === 'string' && rec['rating'] ? rec['rating'] : 'NR',
+    kind: typeof raw['kind'] === 'string' && raw['kind'] ? raw['kind'] : 'SERIES',
+    rating: typeof raw['rating'] === 'string' && raw['rating'] ? raw['rating'] : 'NR',
     durationLabel:
-      typeof rec['durationLabel'] === 'string' && rec['durationLabel']
-        ? rec['durationLabel']
+      typeof raw['durationLabel'] === 'string' && raw['durationLabel']
+        ? raw['durationLabel']
         : '45m',
   });
 

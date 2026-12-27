@@ -3,22 +3,25 @@ import type { DeviceContext } from '@openwebclient/platform/types';
 import type { VideoElementLike } from '@openwebclient/media-core/types';
 import {
   DRM_KEY_SYSTEMS,
+  createCodedError,
   emitDrmKeyStatuses,
   exchangeDrmLicense,
+  isDrmBufferSource,
   raceBoundedTeardown,
-  type CodedError,
+  readDrmErrorDetail,
+  resolveDefaultDrmFetch,
+  resolveDefaultDrmNavigator,
   type DrmFetchLike,
   type DrmKeySessionLike,
   type DrmNavigatorLike,
-  type MediaKeysLike,
 } from './licenseExchange.ts';
 
 export type { DrmNavigatorLike } from './licenseExchange.ts';
 
 export function createDrmController({
   deviceContext = null,
-  navigatorImpl = typeof navigator !== 'undefined' ? (navigator as unknown as DrmNavigatorLike) : null,
-  fetchImpl = typeof fetch !== 'undefined' ? (fetch as unknown as DrmFetchLike) : null,
+  navigatorImpl = resolveDefaultDrmNavigator(),
+  fetchImpl = resolveDefaultDrmFetch(),
   eventBus = null,
   closeTimeoutMs = 1500,
 }: {
@@ -29,7 +32,6 @@ export function createDrmController({
   closeTimeoutMs?: number;
 } = {}) {
   let activeKeySystem: string | null = null;
-  let activeMediaKeys: MediaKeysLike | null = null;
   const activeSessions = new Set<DrmKeySessionLike>();
 
   async function probeSupportedKeySystem({
@@ -46,26 +48,23 @@ export function createDrmController({
     if (!navigatorImpl || typeof navigatorImpl.requestMediaKeySystemAccess !== 'function') {
       return { supported: false, keySystem: null, access: null, reason: 'EME API unavailable' };
     }
-
-    const config = [
-      {
-        initDataTypes: ['cenc'],
-        videoCapabilities: [{ contentType: videoContentType, robustness }],
-        audioCapabilities: [{ contentType: audioContentType, robustness: 'SW_SECURE_CRYPTO' }],
-      },
-    ];
+    const config: MediaKeySystemConfiguration[] = [{
+      initDataTypes: ['cenc'],
+      videoCapabilities: [{ contentType: videoContentType, robustness }],
+      audioCapabilities: [{ contentType: audioContentType, robustness: 'SW_SECURE_CRYPTO' }],
+    }];
 
     for (const system of preferredSystems) {
       try {
         const access = await navigatorImpl.requestMediaKeySystemAccess(system, config);
         activeKeySystem = system;
-        if (eventBus) eventBus.emit('drm:system-selected', { keySystem: system, robustness });
+        eventBus?.emit('drm:system-selected', { keySystem: system, robustness });
         return { supported: true, keySystem: system, access };
       } catch {
-        // Try next candidate DRM key system.
+        /* rfc-allow RFC-001-NO-EMPTY-CATCH: Try next candidate DRM key system */
+        continue;
       }
     }
-
     return { supported: false, keySystem: null, access: null, reason: 'No matching DRM key system supported' };
   }
 
@@ -80,42 +79,39 @@ export function createDrmController({
     }
     const probe = await probeSupportedKeySystem();
     if (!probe.supported || !probe.access) {
-      const err = new Error(probe.reason || 'DRM key system unsupported on this client') as CodedError;
-      err.code = 'DRM_UNSUPPORTED';
-      throw err;
+      throw createCodedError(probe.reason || 'DRM key system unsupported on this client', 'DRM_UNSUPPORTED');
     }
-    activeMediaKeys = await probe.access.createMediaKeys();
-    await videoElement.setMediaKeys(activeMediaKeys);
+    const mediaKeys = await probe.access.createMediaKeys();
+    await videoElement.setMediaKeys(mediaKeys);
 
     async function openSession(type: string, data: BufferSource): Promise<DrmKeySessionLike> {
-      const session = activeMediaKeys!.createSession();
+      const session = mediaKeys.createSession();
       activeSessions.add(session);
 
       session.addEventListener?.('message', async (ev) => {
         try {
           await exchangeDrmLicense({
-            session, messagePayload: ev.message, licenseUrl, licenseHeaders, fetchImpl, activeKeySystem, eventBus,
+            session, messagePayload: ev.message,
+            ...(licenseUrl !== undefined ? { licenseUrl } : {}),
+            licenseHeaders, fetchImpl, activeKeySystem, eventBus,
           });
         } catch (err: unknown) {
-          const ce = err as CodedError;
-          eventBus?.emit('drm:error', { code: ce?.code || 'DRM_LICENSE_ERR', message: ce?.message || String(err) });
+          eventBus?.emit('drm:error', readDrmErrorDetail(err, 'DRM_LICENSE_ERR'));
         }
       });
 
-      session.addEventListener?.('keystatuseschange', () => {
-        emitDrmKeyStatuses({ session, activeKeySystem, eventBus });
-      });
-
+      session.addEventListener?.('keystatuseschange', () => emitDrmKeyStatuses({ session, activeKeySystem, eventBus }));
       await session.generateRequest(type, data);
       return session;
     }
 
     const onEncrypted = (rawEv: unknown): void => {
-      const ev = rawEv as { initDataType?: string; initData?: BufferSource };
-      if (!ev.initData) return;
-      openSession(ev.initDataType || initDataType, ev.initData).catch((err: unknown) => {
-        const ce = err as CodedError;
-        eventBus?.emit('drm:error', { code: ce?.code || 'DRM_SESSION_ERR', message: ce?.message || String(err) });
+      if (!rawEv || typeof rawEv !== 'object') return;
+      const rawInitData = Reflect.get(rawEv, 'initData');
+      if (!isDrmBufferSource(rawInitData)) return;
+      const rawType = Reflect.get(rawEv, 'initDataType');
+      openSession(typeof rawType === 'string' && rawType ? rawType : initDataType, rawInitData).catch((err: unknown) => {
+        eventBus?.emit('drm:error', readDrmErrorDetail(err, 'DRM_SESSION_ERR'));
       });
     };
     videoElement.addEventListener?.('encrypted', onEncrypted);
@@ -128,15 +124,12 @@ export function createDrmController({
         videoElement.removeEventListener?.('encrypted', onEncrypted);
         const sessions = Array.from(activeSessions);
         activeSessions.clear();
-
         await Promise.allSettled(
           sessions.map((s) => (typeof s.close === 'function' ? raceBoundedTeardown(s.close(), closeTimeoutMs) : Promise.resolve())),
         );
-
         if (typeof videoElement.setMediaKeys === 'function') {
           await raceBoundedTeardown(videoElement.setMediaKeys(null), closeTimeoutMs);
         }
-        activeMediaKeys = null;
       },
     };
   }

@@ -5,7 +5,7 @@
 **End-to-end onboarding for 1:1 `packages/*` Web Components authored in maximum-strict TypeScript (consumable by both plain JS and strict TS apps), `npmjs.org` Org publishing, GitHub Pages, and AWS deployment.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![RFC v2.41: 78 Rules](https://img.shields.io/badge/Standard-RFC%20v2.41%20(78%20Rules)-0ea5e9.svg)](https://github.com/bbcawodu/engineering-rfcs)
+[![RFC v2.49: 98 Rules](https://img.shields.io/badge/Standard-RFC%20v2.49%20(98%20Rules)-0ea5e9.svg)](https://github.com/bbcawodu/engineering-rfcs)
 [![14 Workspaces](https://img.shields.io/badge/Packages-14%20%40openwebclient%2F*%20%2B%20Umbrella-cb3837.svg)](#3-npm-publishing-onboarding-openwebclient--umbrella-on-npmjsorg)
 [![Live Workbench](https://img.shields.io/badge/Demo-GitHub%20Pages%20Workbench-22c55e.svg)](https://openwebclient.github.io/openwebclient/)
 
@@ -36,7 +36,7 @@ Think of this repository as a **workshop of 14 self-contained toolkits**: every 
 | **Product Designer** | Cinema token fidelity (`--sbc-*`), `0` box-containment leaks across `320px–1920px`, `prefers-reduced-motion` & `forced-colors` safety | Workbench **Inspect Layout** (`Shift+D`) + **Run 0→1 Sweep** |
 | **Staff Engineer** | Maximum-strict TypeScript (`0` `any`/`@ts-*`, plain JS + strict TS consumer compatibility), Smart TV gzip budgets, zero decoder/ObjectURL leaks | `npm run typecheck && npm run bench:tv && npm run test:coverage:gate` |
 | **EM / PM** | Multi-OEM feature parity across 14 targets, shareable `?layout=` repro links, SDUI/kill-switch rollback readiness | Ephemeral PR preview URL + Workbench Guided Walkthrough |
-| **CTO** | MIT vendor-neutrality, `MediaBackendContract` DI isolation, automated RFC `v2.41` (`78` rules) & OIDC/provenance governance | `npm run publish:plan && npm run rfc:score` |
+| **CTO** | MIT vendor-neutrality, `MediaBackendContract` DI isolation, automated RFC `v2.49` (`98` rules: `43` static / `55` semantic) & OIDC/provenance governance | `npm run publish:plan && npm run rfc:score` |
 | **Founder / CEO** | Single-team living-room + web reach with `$0` SDK licensing tax and `< 60s` remote incident mitigation | Root [`README.md`](./README.md#multi-perspective-deep-dive--cost-benefit-analysis) ROI matrix & live Workbench |
 | **Academic / CS Researcher** | Pure Display Matrix layout function, `O(1)` 10k-item recycler cardinality, acyclic 14-package DAG, reproducible CI soak invariants | `npm run graph:impact -- <file>` + `tests/displayMatrix.test.ts` |
 
@@ -75,7 +75,7 @@ npm run graph:impact -- packages/ui-catalog/src/account/SbcAuthGate.ts
 
 ---
 
-## 2. Engineering & Coding Standards (`RFC-001..007 v2.41` — `78` Rules)
+## 2. Engineering & Coding Standards (`RFC-001..007 v2.49` — `98` Rules: `43` Static / `55` Semantic)
 
 ### Maximum-Strict TypeScript (Plain JS & Strict TS Consumable, Zero Escape Hatches)
 - Authored in maximum-strict TypeScript (consumable by both plain JS and strict TS apps via compiled ES2022 + ES2017 `./legacy` ESM and `.d.ts`/`.d.ts.map` declarations).
@@ -83,10 +83,11 @@ npm run graph:impact -- packages/ui-catalog/src/account/SbcAuthGate.ts
 - Never use `: any`, `as any`, `@ts-ignore`, `@ts-expect-error`, or `@ts-nocheck`.
 - Assign `this.cause` explicitly in custom `Error` subclasses for ES2017 Smart TV compatibility rather than relying solely on `super(message, { cause })`.
 
-### Framework-Agnostic & Package Boundaries
+### Framework-Agnostic, Import & `v2.49` Structural Boundaries
 - **Zero React and zero Vue:** Author components exclusively as standard `sbc-*` Custom Elements extending `BaseElement`.
-- **Acyclic 14-Package DAG:** Never introduce circular imports between `packages/*`. Declare every cross-package import explicitly in that workspace's `package.json`.
-- **Modularity:** Non-test source files target `<= 150 LOC` soft (`<= 250 LOC` hard ceiling), at most one exported class per file, barrel `index.ts` in every source subdirectory, and zero duplicate sibling shims.
+- **Acyclic 14-Package DAG & Subpath `#...` Imports (`#359`):** Never introduce circular imports between `packages/*`. Declare every cross-package import in `package.json`, use Node `package.json` `"imports"` (`#...`) for cross-directory internal imports, and keep relative imports to max depth `1` (`./` or `../`).
+- **1:1 Behavioral `__tests__/<module>.test.ts` Mirroring (`#358`):** Mirror every behavioral source module with a co-located `__tests__/<module>.test.ts` suite; barrels (`index.ts`), pure `types.ts`, and pure static `*Styles.ts`/`*Data.ts` catalogs follow deterministic exemptions paired with folder contract tests.
+- **Modularity, Living Docs & Composition-Root Defaults (`#150`, `#152`):** Non-test source files target `<= 150 LOC` soft (`<= 250 LOC` hard ceiling), at most one exported class per file, barrel `index.ts` in every source subdirectory, composition-root defaults declared cleanly without `controllers/` reading `process.env`, and package `README.md` exports/links verified in sync (`RFC-001-LIVING-PACKAGE-DOCS-SYNC`).
 - **Selector-only state reads & platform isolation:** Read store state only via selectors; keep `navigator.userAgent` and TV vendor globals strictly inside `packages/platform/`.
 - **Lifecycle cleanup & constrained-device memory reclamation:** Clean up listeners, timers, observers, and `<video>`/`<audio>`/`<img>` elements on `disconnectedCallback()`, use `createViewportReclaimer` with focus-pinning for heavy media rails, and use RTL-safe CSS logical properties (`inset-inline-start`/`end`).
 - **5-Slice Granular Styling (`packages/ui-kit/src/theme/`):** Add visual tokens across `palette`, `typography`, `shape`, `motion`, and `brand` so themes (including the default Golden Wind preset) swap cleanly at runtime.
@@ -146,7 +147,7 @@ Never commit `.npmrc` auth tokens to Git.
 - **GitHub Pages Workbench (Automatic, `$0`):** Pushes to `main` build `dist/`, run `npx build-once-spa stamp-static --platform github-pages --dist dist --base-path /openwebclient/`, and deploy to:
   - https://openwebclient.github.io/openwebclient/
 - **AWS S3/CloudFront Hosting (Optional):** Uses `@build-once-spa/cdk-spa-preview` (`BuildOnceSpaConstruct`). Authenticate (`aws login` or `aws configure`), verify (`aws sts get-caller-identity`), bootstrap CDK once (`npx aws-cdk bootstrap aws://<ACCOUNT_ID>/<REGION>`), and ensure AWS CloudFront new-account verification is completed before deploying CloudFront stacks.
-- **Connecting to Live AWS Security Plane (`OTT` source):** Deploy `OpenClientSecurityPlane-dev` from `openwebclient/openclient-security-plane` (which allowlists `https://openwebclient.github.io` in CORS) and enter its API Gateway URL in the Workbench source switcher.
+- **Connecting to Live AWS Security Plane (`OTT` source):** Deploy `OpenClientSecurityPlane-dev` from `openwebclient/openclient-security-plane` (which allowlists [openwebclient.github.io](https://openwebclient.github.io) in CORS) and enter its API Gateway URL in the Workbench source switcher.
 
 ---
 
@@ -166,7 +167,7 @@ npm run publish:plan
 ```
 
 - **Build-Once Merge Gate:** CI (`.github/workflows/pr-merge-gate.yml`) compiles the 14 workspace packages + `dist-lib/` once in `typecheck`, then runs `build:ci`, `test:run` / `test:coverage:gate:run`, and `bench:tv:run` / `publish:plan:run` against those fresh same-job artifacts (no cross-commit cache). Run `npm run verify:ci` to reproduce the exact merge-gate sequence locally in one build-once pass; the standalone convenience commands above remain self-building. See [Testing & CI Guide](docs/how-to/testing-and-ci.md#merge-gate-build-once-contract).
-- **Executable RFC Compliance Gate ([RFC-001 Section 10.5 — Executable RFC Sync](https://github.com/bbcawodu/engineering-rfcs)):** PRs automatically run `.github/workflows/rfc-compliance.yml` against pinned **`v2.41`** (`78` executable AST, file-metric, pattern, and semantic rules; overrideable via `vars.RFC_REPO` / `--rfc-source`), enforcing deterministic Tier 1 `MUST` checks (`FM-1` pinned tag, `FM-2` non-blocking `--ai-advisory`, `FM-3` diff scoping, `FM-4` offline fallback).
+- **Executable RFC Compliance Gate ([RFC-001 Section 10.5 — Executable RFC Sync](https://github.com/bbcawodu/engineering-rfcs)):** PRs automatically run `.github/workflows/rfc-compliance.yml` against pinned **`v2.49`** (`98` total rules: `43` static mechanical / `55` semantic; overrideable via `vars.RFC_REPO` / `--rfc-source`), enforcing deterministic Tier 1 `MUST` checks (`FM-1` pinned tag, `FM-2` non-blocking `--ai-advisory`, `FM-3` diff scoping, `FM-4` offline fallback).
 
 - Complete every required section in `.github/PULL_REQUEST_TEMPLATE.md`.
 - Add unit tests under `packages/<pkg>/src/__tests__/*.test.ts` and integration tests under `tests/`.
@@ -187,5 +188,5 @@ AI assistants are welcome under [**RFC-004 — AI Usage, Agentic Governance & Ve
 
 ## Where to Go Next
 
-- **Status:** You have the local toolchain setup, 6-role contribution expectations, npm publishing steps, and `v2.41` (`78`-rule) PR merge checklist.
+- **Status:** You have the local toolchain setup, 6-role contribution expectations, npm publishing steps, and `v2.49` (`98`-rule) PR merge checklist.
 - **Next Logical Steps:** [**🏠 Back to Library README →**](./README.md) &nbsp;·&nbsp; [**🎬 Visual Demo & Boundary Proof (`DEMO.md`) →**](./DEMO.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md)

@@ -9,8 +9,8 @@ import {
   type ContentEpisodeLike,
   type ContentLiveScheduleEntry,
   type ContentSeasonLike,
-} from './contentDetailsMarkup.ts';
-import { CONTENT_DETAILS_STYLES } from './contentDetailsStyles.ts';
+} from './helpers/contentDetailsMarkup.ts';
+import { CONTENT_DETAILS_STYLES } from './helpers/contentDetailsStyles.ts';
 
 export {
   resolveContentDetailsKind,

@@ -1,4 +1,6 @@
-import type { JsonHttpRequest, SkipSegment } from '@openwebclient/backend-contract/types';
+import { fetchJellyfinSkipSegments } from './skipSegments.ts';
+
+export { fetchJellyfinSkipSegments };
 
 /** Minimal Jellyfin media stream descriptor returned inside `MediaSources[].MediaStreams`. */
 export interface JellyfinMediaStream {
@@ -38,34 +40,21 @@ export interface JellyfinSubtitleAssets {
   readonly fontAttachmentUrls: string[];
 }
 
-interface RawMediaSegmentsResponse {
-  Items?: ReadonlyArray<{ Type?: string; StartTicks?: number; EndTicks?: number }>;
-}
-
-interface RawIntroSkipperResponse {
-  IntroStart?: number;
-  IntroEnd?: number;
-  CreditsStart?: number;
-  CreditsEnd?: number;
-}
-
-const TICKS_PER_SECOND = 10_000_000;
 const FONT_EXT_RE = /\.(ttf|otf|woff|woff2|ttc)$/i;
-
-function normalizeSegmentLabel(rawType: string | undefined): string {
-  const lowered = String(rawType || 'intro').toLowerCase();
-  if (lowered.includes('recap')) return 'Skip Recap';
-  if (lowered.includes('outro') || lowered.includes('credit')) return 'Skip Credits';
-  if (lowered.includes('commercial') || lowered.includes('ad')) return 'Skip Ad';
-  if (lowered.includes('preview')) return 'Skip Preview';
-
-  return 'Skip Intro';
-}
 
 function buildAbsoluteUrl(origin: string, maybeRelative: string): string {
   if (/^https?:\/\//i.test(maybeRelative)) return maybeRelative;
-
   return `${origin}${maybeRelative.startsWith('/') ? '' : '/'}${maybeRelative}`;
+}
+
+function parseTranscodeUrlReasons(transcodingUrl: string): string[] {
+  try {
+    const parsed = new URL(transcodingUrl, 'http://localhost');
+    const raw = parsed.searchParams.get('TranscodeReasons') ?? '';
+    return raw.split(',').map((s) => s.trim()).filter(Boolean);
+  } catch {
+    return [];
+  }
 }
 
 export function extractDirectPlayDiagnostics(
@@ -80,14 +69,8 @@ export function extractDirectPlayDiagnostics(
 
   const reasons = new Set<string>(source.TranscodeReasons ?? []);
   if (source.TranscodingUrl) {
-    try {
-      const parsed = new URL(source.TranscodingUrl, 'http://localhost');
-      const raw = parsed.searchParams.get('TranscodeReasons') ?? '';
-      for (const token of raw.split(',').map((s) => s.trim()).filter(Boolean)) {
-        reasons.add(token);
-      }
-    } catch {
-      // Ignore malformed relative transcode URL query parameters
+    for (const token of parseTranscodeUrlReasons(source.TranscodingUrl)) {
+      reasons.add(token);
     }
   }
 
@@ -132,42 +115,4 @@ export function extractJellyfinSubtitleAssets(
     .filter((u): u is string => Boolean(u));
 
   return { assSubtitleUrl, fontAttachmentUrls };
-}
-
-export async function fetchJellyfinSkipSegments(
-  request: JsonHttpRequest,
-  itemId: string,
-): Promise<SkipSegment[]> {
-  const encodedId = encodeURIComponent(itemId);
-
-  try {
-    const res = await request<RawMediaSegmentsResponse>('GET', `/MediaSegments/${encodedId}`);
-    const items = Array.isArray(res.Items) ? res.Items : [];
-    const normalized = items
-      .filter((s) => typeof s.StartTicks === 'number' && typeof s.EndTicks === 'number' && s.EndTicks > s.StartTicks)
-      .map((s) => ({
-        label: normalizeSegmentLabel(s.Type),
-        startSec: Math.round((s.StartTicks ?? 0) / TICKS_PER_SECOND),
-        endSec: Math.round((s.EndTicks ?? 0) / TICKS_PER_SECOND),
-      }));
-
-    if (normalized.length > 0) return normalized;
-  } catch {
-    // Fall back to intro-skipper plugin endpoint when server lacks Jellyfin 10.10 MediaSegments
-  }
-
-  try {
-    const legacy = await request<RawIntroSkipperResponse>('GET', `/Episode/${encodedId}/IntroTimestamps`);
-    const fallback: SkipSegment[] = [];
-    if (typeof legacy.IntroStart === 'number' && typeof legacy.IntroEnd === 'number' && legacy.IntroEnd > legacy.IntroStart) {
-      fallback.push({ label: 'Skip Intro', startSec: Math.round(legacy.IntroStart), endSec: Math.round(legacy.IntroEnd) });
-    }
-    if (typeof legacy.CreditsStart === 'number' && typeof legacy.CreditsEnd === 'number' && legacy.CreditsEnd > legacy.CreditsStart) {
-      fallback.push({ label: 'Skip Credits', startSec: Math.round(legacy.CreditsStart), endSec: Math.round(legacy.CreditsEnd) });
-    }
-
-    return fallback;
-  } catch {
-    return [];
-  }
 }

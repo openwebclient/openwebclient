@@ -1,5 +1,4 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
-import type { RouteDefinition } from '@openwebclient/core';
 import {
   buildLoadTestCatalog,
   DEFAULT_SEED_ITEMS,
@@ -32,35 +31,6 @@ export interface WorkbenchSampleItem {
 }
 
 export const WORKBENCH_DEMO_STREAM = OPEN_REFERENCE_STREAM_CATALOG.sintel.url;
-
-export const WORKBENCH_ROUTES: ReadonlyArray<RouteDefinition> = Object.freeze([
-  { path: '/', name: 'home' },
-  { path: '/browse', name: 'browse' },
-  { path: '/live-tv', name: 'live-tv' },
-  { path: '/source', name: 'source' },
-  { path: '/books', name: 'books' },
-  { path: '/details/:id', name: 'details' },
-  { path: '/library/:category', name: 'details' },
-  { path: '/player', name: 'player' },
-  { path: '/watch/:id', name: 'player' },
-  { path: '/search', name: 'search' },
-  { path: '/watchlist', name: 'watchlist' },
-  { path: '/profiles', name: 'profiles' },
-  { path: '/settings', name: 'settings' },
-  { path: '/items/:id', name: 'player' },
-]);
-
-export const WORKBENCH_NAV_ITEMS = Object.freeze([
-  { path: '/', label: 'Home' },
-  { path: '/browse', label: 'Browse' },
-  { path: '/live-tv', label: 'Live TV' },
-  { path: '/books', label: 'Comics & Manga' },
-  { path: '/watchlist', label: 'My List' },
-  { path: '/source', label: 'Open Media' },
-  { path: '/player', label: 'Video Player' },
-  { path: '/search', label: 'Search' },
-  { path: '/settings', label: 'Settings' },
-]);
 
 function inferCategory(genres: readonly string[] | undefined, isLive?: boolean): WorkbenchSampleItem['category'] {
   if (isLive) return 'live';
@@ -107,9 +77,18 @@ function resolveWorkbenchArt(id: string, artSlug: unknown, fallback: unknown): s
   return typeof fallback === 'string' ? fallback : undefined;
 }
 
+function normalizeStreamFormat(raw: unknown): 'dash' | 'hls' | 'direct' {
+  const s = String(raw ?? 'dash');
+  return s === 'hls' || s === 'direct' ? s : 'dash';
+}
+
 function hydrateWorkbenchItem(raw: RawMediaItemInput, idx: number): WorkbenchSampleItem {
   const id = String(raw.id ?? `item-${idx + 1}`);
   const resolvedArt = resolveWorkbenchArt(id, raw['artSlug'], raw.posterUrl);
+  const progressPct =
+    typeof raw.durationSec === 'number' && raw.durationSec > 0 && typeof raw.resumeSec === 'number' && raw.resumeSec > 0
+      ? Math.min(100, Math.round((raw.resumeSec / raw.durationSec) * 100))
+      : undefined;
 
   return {
     id,
@@ -123,18 +102,14 @@ function hydrateWorkbenchItem(raw: RawMediaItemInput, idx: number): WorkbenchSam
     isLive: Boolean(raw.isLive),
     hasEmbeddedSubtitles: Boolean(raw.hasEmbeddedSubtitles),
     streamUrl: String(raw['streamUrl'] ?? WORKBENCH_DEMO_STREAM),
-    streamFormat: (String(raw['streamFormat'] ?? 'dash') as 'dash' | 'hls' | 'direct'),
+    streamFormat: normalizeStreamFormat(raw['streamFormat']),
     ...(Array.isArray(raw.seasons) && raw.seasons.length > 0 ? { seasons: raw.seasons } : {}),
     ...(Array.isArray(raw.episodes) && raw.episodes.length > 0 ? { episodes: raw.episodes } : {}),
-    posterUrl: resolvedArt,
-    backdropUrl: resolvedArt,
-    previewUrl: typeof raw.previewUrl === 'string' ? raw.previewUrl : undefined,
-    progressPct:
-      typeof raw.durationSec === 'number' && raw.durationSec > 0 && typeof raw.resumeSec === 'number' && raw.resumeSec > 0
-        ? Math.min(100, Math.round((raw.resumeSec / raw.durationSec) * 100))
-        : undefined,
+    ...(resolvedArt !== undefined ? { posterUrl: resolvedArt, backdropUrl: resolvedArt } : {}),
+    ...(typeof raw.previewUrl === 'string' ? { previewUrl: raw.previewUrl } : {}),
+    ...(progressPct !== undefined ? { progressPct } : {}),
     synopsis: String(raw.synopsis ?? ''),
-    skipSegments: raw.skipSegments ? [...raw.skipSegments] : undefined,
+    ...(raw.skipSegments ? { skipSegments: [...raw.skipSegments] } : {}),
   };
 }
 

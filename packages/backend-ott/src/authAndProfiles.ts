@@ -1,4 +1,5 @@
-import type { BackendUser, JsonHttpRequest, ProfileRecord } from '@openwebclient/backend-contract/types';
+import type { BackendUser, JsonHttpRequest } from '@openwebclient/backend-contract/types';
+import { createStreamingOttProfiles } from './profiles.ts';
 
 /** Mutable OAuth token and active profile state shared across Streaming OTT adapter domains. */
 export interface StreamingOttState {
@@ -47,7 +48,7 @@ export function createStreamingOttAuthAndProfiles({
         state.refreshToken = data.refresh_token ?? null;
         state.currentUser = {
           id: data.account_id || 'acct-1',
-          email,
+          ...(email !== undefined ? { email } : {}),
           plan: data.subscription_tier || 'premium',
           isAdmin: false,
         };
@@ -116,40 +117,6 @@ export function createStreamingOttAuthAndProfiles({
         return { authenticated: false, revokedUpstream };
       },
     },
-
-    profiles: {
-      async list(): Promise<ProfileRecord[]> {
-        const data = await request<{ profiles?: ProfileRecord[] }>(
-          'GET',
-          '/accounts/v1/me/multiprofiles',
-        );
-        return Array.isArray(data?.profiles) ? data.profiles : [];
-      },
-      async select(profileId: string) {
-        state.activeProfileId = profileId;
-        await request(
-          'POST',
-          `/accounts/v1/me/multiprofiles/${encodeURIComponent(profileId)}/activate`,
-        );
-        return { activeProfileId: profileId };
-      },
-      async upsert(profile: ProfileRecord) {
-        if (profile.id) {
-          return request(
-            'PATCH',
-            `/accounts/v1/me/multiprofiles/${encodeURIComponent(profile.id)}`,
-            { body: profile },
-          );
-        }
-        return request('POST', '/accounts/v1/me/multiprofiles', { body: profile });
-      },
-      async remove(profileId: string) {
-        await request(
-          'DELETE',
-          `/accounts/v1/me/multiprofiles/${encodeURIComponent(profileId)}`,
-        );
-        return { removed: profileId };
-      },
-    },
+    profiles: createStreamingOttProfiles({ request, state }),
   };
 }

@@ -1,0 +1,130 @@
+import type { MediaEpisode } from '@openwebclient/backend-contract/types';
+import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+
+/** Season selector tab entry rendered by `SbcContentDetails`. */
+export interface ContentSeasonLike { id: string; title: string; }
+
+/** Episode entry with optional anime episode number, watched state, and resume progress. */
+export interface ContentEpisodeLike extends MediaEpisode {
+  episodeNumber?: number;
+  watched?: boolean;
+  progressPct?: number;
+}
+
+/** Navigation breadcrumb step rendered above the details header. */
+export interface ContentBreadcrumb { label: string; path?: string; }
+
+/** Live broadcast program schedule row rendered for `live` detail pages. */
+export interface ContentLiveScheduleEntry { timeLabel: string; title: string; }
+
+/** Media item card entry rendered inside a `collection` library details page. */
+export interface ContentCollectionItem {
+  id: string;
+  title: string;
+  kind?: string;
+  year?: number | string | null;
+  rating?: string;
+  durationLabel?: string;
+  posterUrl?: string;
+  backdropUrl?: string;
+  [key: string]: unknown;
+}
+
+/** Supported content presentation modes for `<sbc-content-details>`. */
+export type ContentDetailsKind = 'movie' | 'series' | 'live' | 'collection';
+
+/** Title synopsis, artwork, breadcrumbs, seasons, live schedule, or collection items rendered by `SbcContentDetails`. */
+export interface ContentDetailsItem {
+  id?: string;
+  title?: string;
+  contentKind?: ContentDetailsKind;
+  kind?: string;
+  rating?: string;
+  year?: number | string | null;
+  durationLabel?: string;
+  genres?: ReadonlyArray<string>;
+  synopsis?: string;
+  posterUrl?: string;
+  backdropUrl?: string;
+  breadcrumbs?: ReadonlyArray<ContentBreadcrumb>;
+  seasons?: ReadonlyArray<ContentSeasonLike>;
+  activeSeasonId?: string | null;
+  episodes?: ReadonlyArray<ContentEpisodeLike>;
+  liveChannelName?: string;
+  liveSchedule?: ReadonlyArray<ContentLiveScheduleEntry>;
+  collectionItems?: ReadonlyArray<ContentCollectionItem>;
+  inWatchlist?: boolean;
+  [key: string]: unknown;
+}
+
+export function renderBreadcrumbsHtml(crumbs: ReadonlyArray<ContentBreadcrumb>): string {
+  if (crumbs.length === 0) return '';
+  const parts = crumbs.map((crumb, idx) => {
+    const isLast = idx === crumbs.length - 1;
+    const node =
+      crumb.path && !isLast
+        ? `<button type="button" class="crumb-btn" data-crumb-path="${escapeHtml(crumb.path)}">${escapeHtml(crumb.label)}</button>`
+        : `<span class="crumb-current" aria-current="page">${escapeHtml(crumb.label)}</span>`;
+    return `${idx > 0 ? '<span class="crumb-sep" aria-hidden="true">/</span>' : ''}${node}`;
+  });
+  return `<nav class="breadcrumbs" aria-label="Breadcrumb">${parts.join('')}</nav>`;
+}
+
+export function renderCollectionGridHtml(items: ReadonlyArray<ContentCollectionItem>): string {
+  if (items.length === 0) return '<p class="empty-note">No titles available in this collection yet.</p>';
+  return `<div class="collection-grid">${items
+    .map((entry) => {
+      const art = entry.backdropUrl || entry.posterUrl;
+      const thumb = art
+        ? `<img class="col-thumb" src="${escapeHtml(art)}" alt="${escapeHtml(entry.title)}" loading="lazy" />`
+        : `<div class="col-thumb col-fallback">${escapeHtml(entry.kind || 'MEDIA')}</div>`;
+      const meta = [entry.kind, entry.year, entry.durationLabel || entry.rating].filter(Boolean).join(' · ');
+      return `<button type="button" class="collection-card" data-collection-item="${escapeHtml(entry.id)}" data-focusable="true">
+        ${thumb}
+        <span class="col-body"><strong>${escapeHtml(entry.title)}</strong><span class="col-meta">${escapeHtml(meta)}</span></span>
+      </button>`;
+    })
+    .join('')}</div>`;
+}
+
+export function renderDetailsBodySections(
+  resolvedKind: ContentDetailsKind,
+  item: ContentDetailsItem,
+  seasons: ReadonlyArray<ContentSeasonLike>,
+  episodes: ReadonlyArray<ContentEpisodeLike>,
+  schedule: ReadonlyArray<ContentLiveScheduleEntry>,
+  collectionItems: ReadonlyArray<ContentCollectionItem>,
+): string[] {
+  const sections: string[] = [];
+  if (resolvedKind === 'collection') sections.push(renderCollectionGridHtml(collectionItems));
+
+  if (resolvedKind === 'live' && schedule.length > 0) {
+    sections.push(
+      `<div class="schedule-block"><h3 class="sec-title">Up Next &amp; Broadcast Schedule</h3><ul class="ep-list">${schedule
+        .map((row) => `<li class="sched-row"><span class="ep-num">${escapeHtml(row.timeLabel)}</span><span>${escapeHtml(row.title)}</span></li>`)
+        .join('')}</ul></div>`,
+    );
+  }
+
+  if (seasons.length > 0) {
+    sections.push(
+      `<div class="seasons" role="tablist" aria-label="Seasons">${seasons
+        .map((s) => `<button type="button" role="tab" aria-selected="${s.id === item.activeSeasonId ? 'true' : 'false'}" class="${s.id === item.activeSeasonId ? 'season-active' : ''}" data-season="${escapeHtml(s.id)}">${escapeHtml(s.title)}</button>`)
+        .join('')}</div>`,
+    );
+  }
+
+  if (episodes.length > 0) {
+    sections.push(
+      `<ul class="ep-list">${episodes
+        .map((ep, idx) => {
+          const epCode = `E${String(ep.episodeNumber ?? idx + 1).padStart(2, '0')}`;
+          const pct = typeof ep.progressPct === 'number' ? ep.progressPct : 0;
+          const badge = ep.watched ? '✓ Watched' : ep.durationLabel || '24m';
+          return `<li><button type="button" class="ep-btn" data-episode="${escapeHtml(ep.id)}"><span class="ep-num">${epCode}</span><span>${escapeHtml(ep.title)}</span><span class="ep-meta">${escapeHtml(badge)}</span>${pct > 0 ? `<span class="ep-bar"><span class="ep-bar-fill" style="width:${pct}%"></span></span>` : ''}</button></li>`;
+        })
+        .join('')}</ul>`,
+    );
+  }
+  return sections;
+}

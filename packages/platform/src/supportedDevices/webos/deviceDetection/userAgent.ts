@@ -1,4 +1,4 @@
-import { DeviceUserAgent } from '../../../enums.ts';
+import { DeviceUserAgent } from '#src/enums';
 
 export const getIsWebOSUserAgent = (userAgent?: string): boolean => {
   const ua = String(

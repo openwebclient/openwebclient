@@ -1,17 +1,10 @@
-import { computeCdnPathwayScore, parseCmsdHeaders } from './cmsdAndManifestParser.ts';
-import type { CdnPathwayConfig, CdnPathwayHealth, MultiCdnSteeringEngine, MultiCdnSteeringOptions, SteeringManifestResponse } from './types.ts';
-
-interface MutablePathwayState {
-  readonly cfg: CdnPathwayConfig;
-  priorityRank: number;
-  requests: number;
-  errors: number;
-  consecutiveErrors: number;
-  avgTtfbMs: number;
-  ewmaThroughputKbps: number;
-  stallCount: number;
-  penalizedUntilMs: number;
-}
+import { computeCdnPathwayScore, parseCmsdHeaders, parseSteeringManifestJson } from './cmsdAndManifestParser.ts';
+import type {
+  CdnPathwayHealth,
+  MultiCdnSteeringEngine,
+  MultiCdnSteeringOptions,
+  MutablePathwayState,
+} from './types.ts';
 
 const DEFAULT_COOLDOWN_MS = 15_000;
 const DEFAULT_ERROR_RATE_THRESHOLD = 0.25;
@@ -35,13 +28,19 @@ export function createMultiCdnSteeringEngine(options: MultiCdnSteeringOptions): 
   options.pathways.forEach((cfg, idx) => {
     states.set(cfg.id, {
       cfg: Object.freeze({ ...cfg, baseUrl: cfg.baseUrl.replace(/\/+$/, '') }),
-      priorityRank: cfg.priority ?? idx,
-      requests: 0, errors: 0, consecutiveErrors: 0, avgTtfbMs: 120,
-      ewmaThroughputKbps: 8000, stallCount: 0, penalizedUntilMs: 0,
+      priorityRank: cfg.priority ?? idx, requests: 0, errors: 0, consecutiveErrors: 0,
+      avgTtfbMs: 120, ewmaThroughputKbps: 8000, stallCount: 0, penalizedUntilMs: 0,
     });
   });
 
-  let activeId = options.pathways[0]!.id;
+  const firstPathway = options.pathways[0];
+  if (!firstPathway) throw new TypeError('createMultiCdnSteeringEngine requires at least one CDN pathway.');
+  let activeId = firstPathway.id;
+  const resolveActiveState = (): MutablePathwayState => {
+    const active = states.get(activeId) ?? states.values().next().value;
+    if (!active) throw new Error('No active CDN pathway state.');
+    return active;
+  };
   let lastSwitchAtMs = -cooldownMs;
   let steeringUrl = options.steeringServerUrl ?? null;
 
@@ -66,25 +65,23 @@ export function createMultiCdnSteeringEngine(options: MultiCdnSteeringOptions): 
   }) {
     const state = states.get(sample.pathwayId);
     if (!state) return { switched: false, activePathwayId: activeId, reason: null };
-
     state.requests += 1;
+
     if (typeof sample.ttfbMs === 'number' && Number.isFinite(sample.ttfbMs)) {
       state.avgTtfbMs = state.avgTtfbMs * (1 - EWMA_ALPHA) + sample.ttfbMs * EWMA_ALPHA;
     }
 
-    const cmsd = parseCmsdHeaders({ cmsdDynamic: sample.cmsdDynamicHeader });
+    const cmsd = parseCmsdHeaders(sample.cmsdDynamicHeader !== undefined ? { cmsdDynamic: sample.cmsdDynamicHeader } : {});
     if (cmsd.estimatedThroughputKbps) {
       state.ewmaThroughputKbps = state.ewmaThroughputKbps * (1 - EWMA_ALPHA) + cmsd.estimatedThroughputKbps * EWMA_ALPHA;
     } else if (sample.ok && sample.bytes && sample.durationMs && sample.durationMs > 0) {
-      const kbps = (sample.bytes * 8) / sample.durationMs;
-      state.ewmaThroughputKbps = state.ewmaThroughputKbps * (1 - EWMA_ALPHA) + kbps * EWMA_ALPHA;
+      state.ewmaThroughputKbps = state.ewmaThroughputKbps * (1 - EWMA_ALPHA) + ((sample.bytes * 8) / sample.durationMs) * EWMA_ALPHA;
     }
 
     if (!sample.ok || (sample.status && sample.status >= 500) || sample.status === 429) {
       state.errors += 1;
       state.consecutiveErrors += 1;
-      const errRate = state.errors / state.requests;
-      if (state.consecutiveErrors >= consecutiveLimit || (state.requests >= 4 && errRate >= errRateThreshold)) {
+      if (state.consecutiveErrors >= consecutiveLimit || (state.requests >= 4 && state.errors / state.requests >= errRateThreshold)) {
         state.penalizedUntilMs = now() + cooldownMs * 2;
         return maybeSwitchPathway(`http-degradation:${sample.status ?? 'network'}`, true);
       }
@@ -107,19 +104,16 @@ export function createMultiCdnSteeringEngine(options: MultiCdnSteeringOptions): 
   async function refreshSteeringManifest(urlOverride?: string): Promise<boolean> {
     const targetUrl = urlOverride ?? steeringUrl;
     if (!targetUrl || !fetchFn) return false;
+
     const res = await fetchFn(targetUrl);
     if (!res.ok) return false;
+    const parsed = parseSteeringManifestJson(await res.json());
+    if (!parsed) return false;
 
-    const data = (await res.json()) as Partial<SteeringManifestResponse>;
-    if (!Array.isArray(data['PATHWAY-PRIORITY']) || data['PATHWAY-PRIORITY'].length === 0) return false;
-    if (typeof data['RELOAD-URI'] === 'string') steeringUrl = data['RELOAD-URI'];
+    if (parsed.reloadUri) steeringUrl = parsed.reloadUri;
+    parsed.priority.forEach((id, idx) => { const st = states.get(id); if (st) st.priorityRank = idx; });
 
-    data['PATHWAY-PRIORITY'].forEach((id, idx) => {
-      const st = states.get(id);
-      if (st) st.priorityRank = idx;
-    });
-
-    const preferred = data['PATHWAY-PRIORITY'].find((id) => states.has(id));
+    const preferred = parsed.priority.find((id) => states.has(id));
     if (preferred && preferred !== activeId) {
       const prev = activeId;
       activeId = preferred;
@@ -140,8 +134,8 @@ export function createMultiCdnSteeringEngine(options: MultiCdnSteeringOptions): 
   }
 
   return Object.freeze({
-    getActivePathway: () => states.get(activeId)!.cfg,
-    resolveSegmentUrl: (rel: string) => `${states.get(activeId)!.cfg.baseUrl}/${rel.replace(/^\/+/, '')}`,
+    getActivePathway: () => resolveActiveState().cfg,
+    resolveSegmentUrl: (rel: string) => `${resolveActiveState().cfg.baseUrl}/${rel.replace(/^\/+/, '')}`,
     recordSegmentSample, recordStall, refreshSteeringManifest, getHealthSnapshot,
   });
 }

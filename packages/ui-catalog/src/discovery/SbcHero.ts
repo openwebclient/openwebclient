@@ -6,7 +6,7 @@ import {
 } from '@openwebclient/ui-kit';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import { getActiveTheme, subscribeTheme } from '@openwebclient/ui-kit/theme';
-import { HERO_ICONS, HERO_STYLES } from './heroStyles.ts';
+import { HERO_ICONS, HERO_STYLES } from './helpers/heroStyles.ts';
 
 /** Featured showcase title metadata displayed in the `SbcHero` cinema billboard. */
 export interface HeroItemLike {
@@ -45,21 +45,15 @@ export class SbcHero extends BaseElement {
   private _fullBleed = false;
   private _inWatchlist = false;
 
-  get inWatchlist(): boolean {
-    return this._inWatchlist || Boolean(this._item?.inWatchlist);
-  }
-
+  get inWatchlist(): boolean { return this._inWatchlist || Boolean(this._item?.inWatchlist); }
   set inWatchlist(val: boolean) {
     const next = Boolean(val);
-    if (this._inWatchlist === next) return;
-    this._inWatchlist = next;
-    this.render();
+    if (this._inWatchlist !== next) { this._inWatchlist = next; this.render(); }
   }
 
   get previewUrl(): string {
     return this._previewUrl || this.getAttribute?.('preview-url') || (typeof this._item?.previewUrl === 'string' ? this._item.previewUrl : '');
   }
-
   set previewUrl(val: string | null | undefined) {
     this._previewUrl = typeof val === 'string' ? val.trim() : '';
     this._previewActive = Boolean(this._previewUrl && this.isPreviewAllowed());
@@ -88,10 +82,7 @@ export class SbcHero extends BaseElement {
   }
 
   get fullBleed(): boolean { return this._fullBleed; }
-  set fullBleed(val: boolean) {
-    this._fullBleed = Boolean(val);
-    this.toggleAttribute?.('full-bleed', this._fullBleed);
-  }
+  set fullBleed(val: boolean) { this._fullBleed = Boolean(val); this.toggleAttribute?.('full-bleed', this._fullBleed); }
 
   attributeChangedCallback(name: string, _prev: string | null, next: string | null): void {
     if (name === 'full-bleed') this._fullBleed = next !== null;
@@ -105,23 +96,13 @@ export class SbcHero extends BaseElement {
   connectedCallback(): void {
     if (this.hasAttribute?.('full-bleed')) this._fullBleed = true;
     const attrPreview = this.getAttribute?.('preview-url')?.trim() ?? '';
-    if (attrPreview) {
-      this._previewUrl = attrPreview;
-      this._previewActive = this.isPreviewAllowed();
-    }
-
+    if (attrPreview) { this._previewUrl = attrPreview; this._previewActive = this.isPreviewAllowed(); }
     this.registerCleanup(subscribeTheme(() => this.render()));
     this.render();
   }
 
-  override disconnectedCallback(): void {
-    teardownAmbientVideo(this.shadowRoot, 'video');
-    super.disconnectedCallback();
-  }
-
-  private isPreviewAllowed(): boolean {
-    return canPlayAmbientPreview(detectRuntimeAmbientPreviewGate(this._previewGate ?? undefined));
-  }
+  override disconnectedCallback(): void { teardownAmbientVideo(this.shadowRoot, 'video'); super.disconnectedCallback(); }
+  private isPreviewAllowed(): boolean { return canPlayAmbientPreview(detectRuntimeAmbientPreviewGate(this._previewGate ?? undefined)); }
 
   render(): void {
     const root = ensureShadowRoot(this);

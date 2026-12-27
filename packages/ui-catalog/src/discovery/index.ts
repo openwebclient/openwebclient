@@ -24,4 +24,4 @@ export {
   SAFE_SDUI_TAG_PATTERN,
   SDUI_FORWARDED_EVENTS,
   buildSafeSduiTagAllowlist,
-} from './sduiAllowlist.ts';
+} from './helpers/sduiAllowlist.ts';

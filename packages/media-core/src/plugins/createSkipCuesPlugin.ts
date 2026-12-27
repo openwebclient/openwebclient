@@ -22,6 +22,14 @@ export interface SkipCuesPlugin extends PluginDescriptor {
   getSkipCues(): SkipSegment[] | null | undefined;
 }
 
+function isSkipSegment(value: unknown): value is SkipSegment {
+  if (!value || typeof value !== 'object') return false;
+  const start = Reflect.get(value, 'startSec');
+  const end = Reflect.get(value, 'endSec');
+  const label = Reflect.get(value, 'label');
+  return typeof label === 'string' && typeof start === 'number' && Number.isFinite(start) && typeof end === 'number' && Number.isFinite(end);
+}
+
 export function createSkipCuesPlugin(config: SkipCuesPluginConfig): SkipCuesPlugin {
   if (!config || typeof config.fetchSkipCues !== 'function') {
     throw new TypeError(
@@ -46,17 +54,13 @@ export function createSkipCuesPlugin(config: SkipCuesPluginConfig): SkipCuesPlug
 
     try {
       const response = await config.fetchSkipCues(content.id);
-      const duration = Number.isFinite(content.durationSec)
-        ? (content.durationSec as number)
-        : Infinity;
+      const duration =
+        typeof content.durationSec === 'number' && Number.isFinite(content.durationSec)
+          ? content.durationSec
+          : Infinity;
 
       skipCues = Array.isArray(response)
-        ? (response as SkipSegment[]).filter(
-            (cue) =>
-              Number.isFinite(cue?.startSec) &&
-              Number.isFinite(cue?.endSec) &&
-              cue.endSec < duration,
-          )
+        ? response.filter((cue): cue is SkipSegment => isSkipSegment(cue) && cue.endSec < duration)
         : [];
 
       return skipCues;

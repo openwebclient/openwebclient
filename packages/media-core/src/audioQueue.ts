@@ -23,12 +23,12 @@ export interface AudioQueueState {
 }
 
 export function createAudioQueue({ eventBus = null }: { eventBus?: EventBus | null } = {}) {
-  let state = {
-    tracks: [] as AudioTrackItem[],
+  let state: Omit<AudioQueueState, 'currentTrack'> = {
+    tracks: [],
     currentIndex: -1,
     playing: false,
     shuffle: false,
-    repeat: 'off' as RepeatMode,
+    repeat: 'off',
   };
 
   function getState(): AudioQueueState {

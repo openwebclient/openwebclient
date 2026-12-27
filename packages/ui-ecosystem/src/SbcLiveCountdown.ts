@@ -74,7 +74,7 @@ export class SbcLiveCountdown extends BaseElement {
 
     root.innerHTML = `<style>${SBC_INTERACTIVE_CSS}
 .box{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:1.4rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.7rem;max-width:560px}
-.badge{display:inline-block;width:fit-content;padding:.25rem .6rem;border-radius:999px;font:700 .78rem var(--sbc-font-mono,monospace);font-variant-numeric:tabular-nums;background:${status.phase === 'live' ? 'var(--sbc-danger,#e50914)' : 'var(--sbc-surface-alt)'};color:#fff}
+.badge{display:inline-block;width:fit-content;padding:.25rem .6rem;border-radius:999px;font:700 .78rem var(--sbc-font-mono,monospace);font-variant-numeric:tabular-nums;background:${status.phase === 'live' ? 'var(--sbc-danger,#e50914)' : 'var(--sbc-surface-alt)'};color:var(--sbc-on-primary,#fff)}
 .meta{color:var(--sbc-text-muted);font-size:.85rem;margin:0}h3{margin:0}
 .actions{display:flex;gap:.55rem}
 button{padding:.48rem .85rem;border-radius:8px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface-alt);color:var(--sbc-text);cursor:pointer;font-weight:700}

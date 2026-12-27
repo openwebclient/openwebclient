@@ -8,12 +8,12 @@ export {
   lookupGlossaryEntry,
   registerGlossaryDictionary,
 } from './bindGlossaryTooltips.ts';
-export {
-  normalizeGlossaryKey,
-  type GlossaryAuditIssue,
-  type GlossaryAuditReport,
-  type GlossaryBindOptions,
-  type GlossaryDictionary,
-  type GlossaryEntry,
-  type GlossaryQueryRootLike,
+export { normalizeGlossaryKey } from './normalizeGlossaryKey.ts';
+export type {
+  GlossaryAuditIssue,
+  GlossaryAuditReport,
+  GlossaryBindOptions,
+  GlossaryDictionary,
+  GlossaryEntry,
+  GlossaryQueryRootLike,
 } from './types.ts';

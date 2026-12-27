@@ -19,6 +19,19 @@ interface ExternalConsumer {
   readonly range: string;
 }
 
+function isRecord(val: unknown): val is Record<string, unknown> {
+  return typeof val === 'object' && val !== null && !Array.isArray(val);
+}
+
+function readStringMap(val: unknown): Record<string, string> {
+  if (!isRecord(val)) return {};
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(val)) {
+    if (typeof v === 'string') out[k] = v;
+  }
+  return out;
+}
+
 async function loadWorkspacePackages(): Promise<ReadonlyArray<WorkspacePkgInfo>> {
   const entries = await fs.readdir(PACKAGES_DIR, { withFileTypes: true });
   const pkgs: WorkspacePkgInfo[] = [];
@@ -27,15 +40,25 @@ async function loadWorkspacePackages(): Promise<ReadonlyArray<WorkspacePkgInfo>>
     if (!entry.isDirectory()) continue;
 
     const raw = await fs.readFile(path.join(PACKAGES_DIR, entry.name, 'package.json'), 'utf8');
-    const pkg = JSON.parse(raw) as { name: string; dependencies?: Record<string, string> };
-    const internalDeps = Object.keys(pkg.dependencies ?? {})
-      .filter((dep) => dep.startsWith('@openwebclient/'))
-      .sort();
+    const parsed: unknown = JSON.parse(raw);
+    const pkg = isRecord(parsed) ? parsed : null;
+    const pkgName = typeof pkg?.['name'] === 'string' ? pkg['name'] : entry.name;
+    const deps = readStringMap(pkg?.['dependencies']);
+    const internalDeps = Object.keys(deps).filter((dep) => dep.startsWith('@openwebclient/')).sort();
 
-    pkgs.push({ name: pkg.name, dirName: entry.name, internalDeps });
+    pkgs.push({ name: pkgName, dirName: entry.name, internalDeps });
   }
 
   return pkgs;
+}
+
+async function readExampleDirs(sibRoot: string): Promise<ReadonlyArray<string>> {
+  try {
+    const entries = await fs.readdir(path.join(sibRoot, 'examples'), { withFileTypes: true });
+    return entries.filter((e) => e.isDirectory()).map((e) => e.name);
+  } catch {
+    return [];
+  }
 }
 
 async function discoverExternalConsumers(affectedNames: ReadonlySet<string>): Promise<ExternalConsumer[]> {
@@ -50,18 +73,16 @@ async function discoverExternalConsumers(affectedNames: ReadonlySet<string>): Pr
 
   const checkManifest = async (label: string, manifestPath: string): Promise<void> => {
     try {
-      const parsed = JSON.parse(await fs.readFile(manifestPath, 'utf8')) as {
-        dependencies?: Record<string, string>;
-        devDependencies?: Record<string, string>;
-      };
-      const allDeps = { ...(parsed.devDependencies ?? {}), ...(parsed.dependencies ?? {}) };
+      const parsedJson: unknown = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+      const parsed = isRecord(parsedJson) ? parsedJson : null;
+      const allDeps = { ...readStringMap(parsed?.['devDependencies']), ...readStringMap(parsed?.['dependencies']) };
       for (const [dep, range] of Object.entries(allDeps)) {
         if (dep === 'shared-browser-client-components' || affectedNames.has(dep)) {
           out.push({ repo: label, dependency: dep, range });
         }
       }
     } catch {
-      // Ignore sibling dirs without package.json
+      return;
     }
   };
 
@@ -69,30 +90,20 @@ async function discoverExternalConsumers(affectedNames: ReadonlySet<string>): Pr
     if (!sib.isDirectory() || sib.name.startsWith('.') || sib.name === path.basename(REPO_ROOT)) continue;
     const sibRoot = path.join(workspaceParent, sib.name);
     await checkManifest(sib.name, path.join(sibRoot, 'package.json'));
-
-    try {
-      for (const ex of await fs.readdir(path.join(sibRoot, 'examples'), { withFileTypes: true })) {
-        if (ex.isDirectory()) await checkManifest(`${sib.name}/examples/${ex.name}`, path.join(sibRoot, 'examples', ex.name, 'package.json'));
-      }
-    } catch {
-      // No examples/ folder
+    for (const exName of await readExampleDirs(sibRoot)) {
+      await checkManifest(`${sib.name}/examples/${exName}`, path.join(sibRoot, 'examples', exName, 'package.json'));
     }
   }
 
   return out.sort((a, b) => a.repo.localeCompare(b.repo) || a.dependency.localeCompare(b.dependency));
 }
 
-async function findImpact(target: string): Promise<void> {
+/** Resolves upstream/downstream package impact for a workspace package or file path. */
+export async function computePackageImpact(target: string) {
   const specs = await loadWorkspacePackages();
   const clean = target.replace(/\\/g, '/').replace(/^\.\//, '');
-  const owner = specs.find(
-    (s) => s.name === clean || s.dirName === clean || clean.startsWith(`packages/${s.dirName}/`),
-  );
-
-  if (!owner) {
-    console.error(`No @openwebclient package owns "${target}". Pass a package name or packages/<pkg>/... path.`);
-    process.exit(1);
-  }
+  const owner = specs.find((s) => s.name === clean || s.dirName === clean || clean.startsWith(`packages/${s.dirName}/`));
+  if (!owner) return null;
 
   const direct = specs.filter((s) => s.internalDeps.includes(owner.name)).map((s) => s.name);
   const transitive = new Set<string>(direct);
@@ -109,29 +120,28 @@ async function findImpact(target: string): Promise<void> {
   }
 
   const affectedSet = new Set<string>([owner.name, ...transitive]);
-  const externalWorkspaceConsumers = await discoverExternalConsumers(affectedSet);
-
-  console.log(
-    JSON.stringify(
-      {
-        input: path.normalize(target),
-        ownerPackage: owner.name,
-        packageDirectory: `packages/${owner.dirName}`,
-        upstreamInternalDeps: owner.internalDeps,
-        directDownstreamPackages: direct,
-        allAffectedDownstreamPackages: [...transitive],
-        externalWorkspaceConsumers,
-      },
-      null,
-      2,
-    ),
-  );
+  return {
+    input: path.normalize(target), ownerPackage: owner.name, packageDirectory: `packages/${owner.dirName}`,
+    upstreamInternalDeps: owner.internalDeps, directDownstreamPackages: direct,
+    allAffectedDownstreamPackages: [...transitive],
+    externalWorkspaceConsumers: await discoverExternalConsumers(affectedSet),
+  };
 }
 
-const query = process.argv[2];
-if (!query) {
-  console.error('Usage: npm run graph:impact -- <packages/<pkg>/src/file.ts | @openwebclient/pkg>');
-  process.exit(1);
+async function findImpact(target: string): Promise<void> {
+  const report = await computePackageImpact(target);
+  if (!report) {
+    console.error(`No @openwebclient package owns "${target}". Pass a package name or packages/<pkg>/... path.`);
+    process.exit(1);
+  }
+  console.log(JSON.stringify(report, null, 2));
 }
 
-await findImpact(query);
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const query = process.argv[2];
+  if (!query) {
+    console.error('Usage: npm run graph:impact -- <packages/<pkg>/src/file.ts | @openwebclient/pkg>');
+    process.exit(1);
+  }
+  await findImpact(query);
+}

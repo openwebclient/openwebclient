@@ -1,11 +1,18 @@
 {
   "name": "@openwebclient/core",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "EventBus, reactive signals/store, router, i18n, error manager, consent, telemetry, PWA SW generator, SSR & WCAG audit.",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "imports": {
+    "#core/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "exports": {
     ".": {
       "@openclient/source": "./src/index.ts",
@@ -18,29 +25,49 @@
       "import": "./dist/consentManager.js"
     },
     "./telemetry": {
-      "@openclient/source": "./src/telemetry.ts",
-      "types": "./dist/telemetry.d.ts",
-      "import": "./dist/telemetry.js"
+      "@openclient/source": "./src/telemetry/index.ts",
+      "types": "./dist/telemetry/index.d.ts",
+      "import": "./dist/telemetry/index.js"
     },
     "./signals": {
-      "@openclient/source": "./src/opsSignals.ts",
-      "types": "./dist/opsSignals.d.ts",
-      "import": "./dist/opsSignals.js"
+      "@openclient/source": "./src/telemetry/opsSignals/index.ts",
+      "types": "./dist/telemetry/opsSignals/index.d.ts",
+      "import": "./dist/telemetry/opsSignals/index.js"
     },
     "./memory": {
-      "@openclient/source": "./src/viewportReclaimer.ts",
-      "types": "./dist/viewportReclaimer.d.ts",
-      "import": "./dist/viewportReclaimer.js"
+      "@openclient/source": "./src/memory/index.ts",
+      "types": "./dist/memory/index.d.ts",
+      "import": "./dist/memory/index.js"
+    },
+    "./analytics": {
+      "@openclient/source": "./src/telemetry/analytics.ts",
+      "types": "./dist/telemetry/analytics.d.ts",
+      "import": "./dist/telemetry/analytics.js"
+    },
+    "./createAppAnalyticsPlugin": {
+      "@openclient/source": "./src/telemetry/createAppAnalyticsPlugin.ts",
+      "types": "./dist/telemetry/createAppAnalyticsPlugin.d.ts",
+      "import": "./dist/telemetry/createAppAnalyticsPlugin.js"
+    },
+    "./logger": {
+      "@openclient/source": "./src/telemetry/logger.ts",
+      "types": "./dist/telemetry/logger.d.ts",
+      "import": "./dist/telemetry/logger.js"
+    },
+    "./observabilitySinks": {
+      "@openclient/source": "./src/telemetry/observabilitySinks.ts",
+      "types": "./dist/telemetry/observabilitySinks.d.ts",
+      "import": "./dist/telemetry/observabilitySinks.js"
     },
     "./ssr": {
-      "@openclient/source": "./src/ssrRenderer.ts",
-      "types": "./dist/ssrRenderer.d.ts",
-      "import": "./dist/ssrRenderer.js"
+      "@openclient/source": "./src/web/ssrRenderer.ts",
+      "types": "./dist/web/ssrRenderer.d.ts",
+      "import": "./dist/web/ssrRenderer.js"
     },
     "./pwa": {
-      "@openclient/source": "./src/pwaManager.ts",
-      "types": "./dist/pwaManager.d.ts",
-      "import": "./dist/pwaManager.js"
+      "@openclient/source": "./src/web/pwaManager.ts",
+      "types": "./dist/web/pwaManager.d.ts",
+      "import": "./dist/web/pwaManager.js"
     },
     "./i18n": {
       "@openclient/source": "./src/i18n.ts",
@@ -77,7 +104,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@build-once-spa/runtime-base-path": "^0.1.0"
+    "@build-once-spa/runtime-base-path": "^0.1.2"
   },
   "publishConfig": {
     "access": "public"

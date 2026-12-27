@@ -1,17 +1,16 @@
 export type Unsubscribe = () => void;
-
 /** Bounded diagnostic entry recorded whenever an event is emitted on `EventBus`. */
 export interface EventBusHistoryEntry {
   type: string;
   detail: unknown;
   timestamp: number;
 }
-
 export type EventBusHandler<T = unknown> = (detail: T, event: CustomEvent<T>) => void;
 
 /** Namespaced pub/sub event bus supporting wildcard listeners and bounded history. */
 export interface EventBus {
-  emit<T = Record<string, unknown>>(type: string, detail?: T): T;
+  emit(type: string): Record<string, unknown>;
+  emit<T>(type: string, detail: T): T;
   on<T = unknown>(type: string, handler: EventBusHandler<T>): Unsubscribe;
   once<T = unknown>(type: string, handler: EventBusHandler<T>): Unsubscribe;
   getHistory(): EventBusHistoryEntry[];
@@ -82,9 +81,9 @@ export interface PluginRegistry {
 }
 
 /** Declarative route entry pairing a URL pattern with view metadata and auth requirements. */
-export interface RouteDefinition {
+export interface RouteDefinition<TView extends string = string> {
   path: string;
-  view?: string;
+  view?: TView;
   title?: string;
   requiresAuth?: boolean;
   [key: string]: unknown;

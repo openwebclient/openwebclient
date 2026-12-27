@@ -5,13 +5,7 @@ export {
   INPUT_ACTIONS,
   type InputAction,
 } from './constants.ts';
-export {
-  createInputManager,
-  type CreateInputManagerOptions,
-  type DispatchedInputAction,
-  type InputManager,
-  type KeyEventLike,
-} from './createInputManager.ts';
+export { createInputManager } from './createInputManager.ts';
 export {
   createGamepadPoller,
   type GamepadCollectionLike,
@@ -29,6 +23,12 @@ export {
   resolveAxisDirection,
   type ExtractGamepadActionsOptions,
   type ExtractedGamepadAction,
-  type FocusableEntry,
   type GamepadSnapshotLike,
 } from './spatialAndGamepad.ts';
+export type {
+  CreateInputManagerOptions,
+  DispatchedInputAction,
+  FocusableEntry,
+  InputManager,
+  KeyEventLike,
+} from './types.ts';

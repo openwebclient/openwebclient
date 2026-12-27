@@ -1,0 +1,15 @@
+import { DeployedDeviceKey } from '#src/enums';
+import type { DeviceDetectionProbe } from '#src/types';
+import { getIsWebOSAPIPresent } from './deviceAPI.ts';
+import { getIsWebOSUserAgent } from './userAgent.ts';
+
+export const getIsWebOSDevice = ({
+  deployedDeviceKey = '',
+  userAgent = '',
+  runtimeGlobal,
+}: DeviceDetectionProbe = {}): boolean =>
+  Boolean(
+    deployedDeviceKey === DeployedDeviceKey.WEBOS ||
+      getIsWebOSAPIPresent(runtimeGlobal) ||
+      getIsWebOSUserAgent(userAgent),
+  );

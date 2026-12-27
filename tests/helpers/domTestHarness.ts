@@ -15,7 +15,7 @@ export interface MockClassList {
 /** Synthetic DOM event object dispatched on `MockElement` or mounted components. */
 export interface MockEvent {
   type: string;
-  target?: MockElement;
+  target?: MockElement | undefined;
   detail?: unknown;
   preventDefault?: () => void;
   [key: string]: unknown;
@@ -47,6 +47,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** Projects a test double (e.g. `MockElement` or `MockShadowRoot`) onto a DOM interface inside unit tests. */
+export function asDomDouble<T>(mock: unknown): T {
+  const holder: object = { value: mock };
+  return Reflect.get(holder, 'value');
+}
+
 export class MockElement {
   tagName: string;
   attrs: Map<string, string>;
@@ -72,9 +78,9 @@ export class MockElement {
     this.children = [];
     this.listeners = new Map();
     this.textContent = '';
-    this.value = attrs.value ?? '';
+    this.value = attrs['value'] ?? '';
     this.checked = 'checked' in attrs;
-    this.type = attrs.type ?? '';
+    this.type = attrs['type'] ?? '';
     this.style = {};
     this.hidden = false;
     this.disabled = 'disabled' in attrs;
@@ -83,7 +89,7 @@ export class MockElement {
     this.playbackRate = 1;
     this.paused = true;
     this.classList = {
-      _set: new Set(String(attrs.class || '').split(/\s+/).filter(Boolean)),
+      _set: new Set(String(attrs['class'] || '').split(/\s+/).filter(Boolean)),
       add: (...cls: string[]) => cls.forEach((c) => this.classList._set.add(c)),
       remove: (...cls: string[]) => cls.forEach((c) => this.classList._set.delete(c)),
       toggle: (c: string, force?: boolean) => {

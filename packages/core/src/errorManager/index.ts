@@ -1,5 +1,5 @@
 import type { EventBus, ReactiveStore } from '../types.ts';
-import type { ErrorInputLike, NormalizedClientError } from './helpers.ts';
+import type { NormalizedClientError } from './helpers.ts';
 import {
   AppErrorCodes,
   BusinessRestrictionErrorCodes,
@@ -14,6 +14,7 @@ import {
   createBusinessRestrictionError,
   getRouteErrorPrefix,
   isBusinessRestrictionCode,
+  type ErrorInputLike,
 } from './helpers.ts';
 
 export {
@@ -46,6 +47,30 @@ export interface ErrorManager {
   clear(): void;
 }
 
+const errStr = (obj: object | null, k: string): string => {
+  const v = obj ? Reflect.get(obj, k) : undefined;
+  return typeof v === 'string' ? v : '';
+};
+
+function resolveCategory(code: string, message: string, rawCategory: string, isBiz: boolean): string {
+  if (rawCategory !== ERROR_CATEGORIES.UNKNOWN) return rawCategory;
+
+  if (isBiz) {
+    return code === BusinessRestrictionErrorCodes.MATURE_CONTENT
+      ? ERROR_CATEGORIES.MATURITY
+      : code === BusinessRestrictionErrorCodes.STREAM_LIMIT_REACHED
+        ? ERROR_CATEGORIES.CONCURRENCY
+        : ERROR_CATEGORIES.AUTH;
+  }
+
+  if (/401|403|token|session|auth/i.test(`${code} ${message}`)) return ERROR_CATEGORIES.AUTH;
+  if (/drm|widevine|playready|eme|license/i.test(`${code} ${message}`)) return ERROR_CATEGORIES.DRM;
+  if (/concurrent|stream.?limit/i.test(`${code} ${message}`)) return ERROR_CATEGORIES.CONCURRENCY;
+  if (/network|fetch|offline|timeout/i.test(`${code} ${message}`)) return ERROR_CATEGORIES.NETWORK;
+  if (/mse|decode|media|playback|buffer/i.test(`${code} ${message}`)) return ERROR_CATEGORIES.PLAYBACK;
+  return rawCategory;
+}
+
 /**
  * Five-tier cross-client error normalizer & event emitter (RFC-001 §8.3).
  * Explicitly separates business policy restrictions (`BEX-*`) from technical faults.
@@ -60,40 +85,20 @@ export function createErrorManager({
     fallbackCategory: string = ERROR_CATEGORIES.UNKNOWN,
   ): NormalizedClientError | null {
     if (!error) return null;
-    const errObj: ErrorInputLike = typeof error === 'object' ? (error as ErrorInputLike) : {};
-    const code = errObj.code || 'ERR_UNKNOWN';
-    const message = errObj.message || String(error);
-    let category = errObj.category || fallbackCategory;
+
+    const obj = typeof error === 'object' ? error : null;
+    const rawCode = obj ? Reflect.get(obj, 'code') : undefined;
+    const code = error instanceof ClientError ? error.code : typeof rawCode === 'string' && rawCode ? rawCode : 'ERR_UNKNOWN';
+    const message = errStr(obj, 'message') || String(error);
     const isBusinessRestriction =
-      Boolean(errObj.isBusinessRestriction) || isBusinessRestrictionCode(code);
+      Boolean(obj && Reflect.get(obj, 'isBusinessRestriction')) || isBusinessRestrictionCode(code);
 
-    if (category === ERROR_CATEGORIES.UNKNOWN) {
-      if (isBusinessRestriction) {
-        category =
-          code === BusinessRestrictionErrorCodes.MATURE_CONTENT
-            ? ERROR_CATEGORIES.MATURITY
-            : code === BusinessRestrictionErrorCodes.STREAM_LIMIT_REACHED
-              ? ERROR_CATEGORIES.CONCURRENCY
-              : ERROR_CATEGORIES.AUTH;
-      } else if (/401|403|token|session|auth/i.test(`${code} ${message}`)) {
-        category = ERROR_CATEGORIES.AUTH;
-      } else if (/drm|widevine|playready|eme|license/i.test(`${code} ${message}`)) {
-        category = ERROR_CATEGORIES.DRM;
-      } else if (/concurrent|stream.?limit/i.test(`${code} ${message}`)) {
-        category = ERROR_CATEGORIES.CONCURRENCY;
-      } else if (/network|fetch|offline|timeout/i.test(`${code} ${message}`)) {
-        category = ERROR_CATEGORIES.NETWORK;
-      } else if (/mse|decode|media|playback|buffer/i.test(`${code} ${message}`)) {
-        category = ERROR_CATEGORIES.PLAYBACK;
-      }
-    }
-
-    const activeRoute =
-      errObj.routePath || (typeof getCurrentRoute === 'function' ? getCurrentRoute() : '');
-    const routePrefix = errObj.routePrefix || getRouteErrorPrefix(activeRoute);
-    const serviceCode = errObj.serviceCode || ErrorCodesService.GENERIC_ERROR;
-    const appErrorCode = errObj.appErrorCode ?? null;
-    const supportCode = `${routePrefix}-${serviceCode}-${appErrorCode ?? code}`;
+    const category = resolveCategory(code, message, errStr(obj, 'category') || fallbackCategory, isBusinessRestriction);
+    const activeRoute = errStr(obj, 'routePath') || (typeof getCurrentRoute === 'function' ? getCurrentRoute() : '');
+    const routePrefix = errStr(obj, 'routePrefix') || getRouteErrorPrefix(activeRoute);
+    const serviceCode = errStr(obj, 'serviceCode') || ErrorCodesService.GENERIC_ERROR;
+    const rawAppCode = obj ? Reflect.get(obj, 'appErrorCode') : undefined;
+    const appErrorCode = typeof rawAppCode === 'number' ? rawAppCode : null;
 
     return Object.freeze({
       code,
@@ -101,11 +106,11 @@ export function createErrorManager({
       serviceCode,
       appErrorCode,
       routePrefix,
-      supportCode,
+      supportCode: `${routePrefix}-${serviceCode}-${appErrorCode ?? code}`,
       isBusinessRestriction,
       shouldAlertTechnicalOps: !isBusinessRestriction,
       message,
-      recoverable: errObj.recoverable !== false && category !== ERROR_CATEGORIES.AUTH,
+      recoverable: (obj ? Reflect.get(obj, 'recoverable') : undefined) !== false && category !== ERROR_CATEGORIES.AUTH,
       retryable:
         !isBusinessRestriction &&
         (category === ERROR_CATEGORIES.NETWORK || category === ERROR_CATEGORIES.PLAYBACK),
@@ -123,11 +128,8 @@ export function createErrorManager({
         normalized.isBusinessRestriction ? 'error:business-restriction' : 'error:reported',
         normalized,
       );
-      if (normalized.isBusinessRestriction) {
-        eventBus.emit('error:reported', normalized);
-      }
+      if (normalized.isBusinessRestriction) eventBus.emit('error:reported', normalized);
     }
-
     return normalized;
   }
 

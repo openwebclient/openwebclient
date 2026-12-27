@@ -1,7 +1,4 @@
-import {
-  isPackagedAppRuntime,
-  type ResolveBasePathOptions,
-} from '@build-once-spa/runtime-base-path';
+import { isPackagedAppRuntime } from '@build-once-spa/runtime-base-path';
 import { CLIENT_CLASSES, PLATFORM_PROFILES } from './profiles.ts';
 import {
   DEVICE_CONTEXT_GETTERS,
@@ -9,6 +6,7 @@ import {
 } from './supportedDevices/index.ts';
 import type {
   DeviceContext,
+  DeviceContextOptions,
   DeviceDetectionProbe,
   DeviceLifecycleHooks,
   RuntimeGlobalLike,
@@ -16,6 +14,10 @@ import type {
 } from './types.ts';
 
 export { CLIENT_CLASSES, PLATFORM_PROFILES };
+
+function isKnownDeviceTarget(key: string): key is keyof typeof DEVICE_CONTEXT_GETTERS {
+  return Object.prototype.hasOwnProperty.call(DEVICE_CONTEXT_GETTERS, key);
+}
 
 export function detectTargetPlatform({
   userAgent = '',
@@ -27,7 +29,7 @@ export function detectTargetPlatform({
     deployedDeviceKey,
     userAgent,
     maxTouchPoints,
-    runtimeGlobal,
+    ...(runtimeGlobal !== undefined ? { runtimeGlobal } : {}),
   });
 }
 
@@ -59,14 +61,24 @@ export function createDeviceContext({
 }: CreateDeviceContextOptions = {}): DeviceContext {
   const resolvedTarget =
     targetId ||
-    detectTargetPlatform({ userAgent, maxTouchPoints, runtimeGlobal });
-  const getter =
-    DEVICE_CONTEXT_GETTERS[resolvedTarget as keyof typeof DEVICE_CONTEXT_GETTERS] ??
-    DEVICE_CONTEXT_GETTERS['desktop-web'];
-  const baseProfile = getter({ userAgent, runtimeGlobal });
-  const packagedRuntime = isPackagedAppRuntime({
-    runtimeGlobal: (runtimeGlobal ?? undefined) as ResolveBasePathOptions['runtimeGlobal'],
-  });
+    detectTargetPlatform({
+      userAgent,
+      maxTouchPoints,
+      ...(runtimeGlobal !== undefined ? { runtimeGlobal } : {}),
+    });
+
+  const getter = isKnownDeviceTarget(resolvedTarget)
+    ? DEVICE_CONTEXT_GETTERS[resolvedTarget]
+    : DEVICE_CONTEXT_GETTERS['desktop-web'];
+  const ctxOpts: DeviceContextOptions = {
+    userAgent,
+    ...(runtimeGlobal !== undefined ? { runtimeGlobal } : {}),
+  };
+
+  const baseProfile = getter(ctxOpts);
+  const packagedRuntime = isPackagedAppRuntime(
+    runtimeGlobal ? { runtimeGlobal } : {},
+  );
 
   const mergedPlayback: VideoCapabilityProfile = Object.freeze({
     ...(baseProfile.videoCapabilityProfile || baseProfile.playbackProfile),

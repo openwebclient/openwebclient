@@ -104,9 +104,9 @@ export async function createLazyJassubBridge(
       const instance = new ResolvedCtor({
         video,
         subContent: assContent,
-        workerUrl,
-        wasmUrl,
-        fonts,
+        ...(workerUrl !== undefined ? { workerUrl } : {}),
+        ...(wasmUrl !== undefined ? { wasmUrl } : {}),
+        ...(fonts !== undefined ? { fonts } : {}),
       });
       return {
         setTrack: (next: string) => instance.setTrack(next),

@@ -1,55 +1,17 @@
 import type { EventBus } from '@openwebclient/core/types';
+import {
+  buildJellyfinSocketUrl,
+  defaultWebSocketFactory,
+  emitSocketEvent,
+  parseSocketMessage,
+  unrefTimer,
+  type JellyfinSocketClient,
+  type JellyfinSocketMessage,
+  type WebSocketLike,
+} from './socketHelpers.ts';
 
-/** Minimal WebSocket transport interface injected for browser sockets or unit test doubles. */
-export interface WebSocketLike {
-  readyState: number;
-  send(data: string): void;
-  close(code?: number, reason?: string): void;
-  addEventListener(type: string, listener: (ev: { data?: unknown }) => void): void;
-}
-
-/** Parsed JSON envelope exchanged over the Jellyfin `/socket` WebSocket endpoint. */
-export interface JellyfinSocketMessage {
-  MessageType?: string;
-  MessageId?: string;
-  Data?: unknown;
-}
-
-/** Lifecycle handle for managing a persistent Jellyfin WebSocket connection and outbound frames. */
-export interface JellyfinSocketClient {
-  readonly url: string;
-  isConnected(): boolean;
-  connect(): void;
-  disconnect(): void;
-  sendMessage(messageType: string, data?: unknown): boolean;
-  getReconnectCount(): number;
-}
-
-export function buildJellyfinSocketUrl(serverUrl: string, accessToken: string, deviceId: string): string {
-  const parsed = new URL(serverUrl);
-  const wsProto = parsed.protocol === 'https:' ? 'wss:' : 'ws:';
-  const basePath = parsed.pathname.replace(/\/+$/, '');
-  const params = new URLSearchParams({ api_key: accessToken, deviceId });
-  return `${wsProto}//${parsed.host}${basePath}/socket?${params.toString()}`;
-}
-
-function unrefTimer(timer: unknown): void {
-  if (timer && typeof timer === 'object' && 'unref' in timer && typeof timer.unref === 'function') {
-    (timer as { unref: () => void }).unref();
-  }
-}
-
-function defaultWebSocketFactory(u: string): WebSocketLike {
-  const native = new WebSocket(u);
-  return {
-    get readyState() { return native.readyState; },
-    send: (d: string) => native.send(d),
-    close: (c?: number, r?: string) => native.close(c, r),
-    addEventListener: (t: string, fn: (ev: { data?: unknown }) => void) => {
-      native.addEventListener(t, (e) => fn({ data: 'data' in e ? (e as MessageEvent).data : undefined }));
-    },
-  };
-}
+export { buildJellyfinSocketUrl };
+export type { JellyfinSocketClient, JellyfinSocketMessage, WebSocketLike };
 
 /** Persistent Jellyfin `/socket` client with KeepAlive, backoff reconnect, and EventBus routing. */
 export function createJellyfinSocketClient(options: {
@@ -86,25 +48,21 @@ export function createJellyfinSocketClient(options: {
   }
 
   function handleIncoming(raw: unknown): void {
-    if (typeof raw !== 'string') return;
-    let msg: JellyfinSocketMessage;
-    try { msg = JSON.parse(raw) as JellyfinSocketMessage; } catch { return; }
+    const msg = parseSocketMessage(raw);
+    if (!msg) return;
 
     const type = msg.MessageType || '';
     if (type === 'ForceKeepAlive') {
       const intervalSec = Math.max(5, Math.floor(Number(msg.Data || 30) / 2));
       if (keepAliveTimer !== null) clearInterval(keepAliveTimer);
       keepAliveTimer = setInterval(() => { sendMessage('KeepAlive'); }, intervalSec * 1000);
+
       unrefTimer(keepAliveTimer);
       sendMessage('KeepAlive');
       return;
     }
 
-    if (type === 'Playstate') eventBus?.emit('jellyfin:playstate', msg.Data);
-    else if (type === 'GeneralCommand') eventBus?.emit('jellyfin:command', msg.Data);
-    else if (type === 'SyncPlayGroupUpdate' || type === 'SyncPlayCommand') eventBus?.emit('jellyfin:syncplay', { type, data: msg.Data });
-    else if (type === 'LibraryChanged' || type === 'ScheduledTasksInfo') eventBus?.emit('jellyfin:library-changed', { type, data: msg.Data });
-    else if (type === 'Sessions') eventBus?.emit('jellyfin:sessions', msg.Data);
+    emitSocketEvent(eventBus, type, msg.Data);
   }
 
   function connect(): void {
@@ -117,6 +75,7 @@ export function createJellyfinSocketClient(options: {
       reconnectCount = 0;
       eventBus?.emit('jellyfin:socket-open', { url });
     });
+
     ws.addEventListener('message', (ev) => handleIncoming(ev.data));
     ws.addEventListener('close', () => {
       connected = false;

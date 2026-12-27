@@ -4,6 +4,7 @@ import type {
   GuidedTourStorageLike,
   SbcGuidedTour,
 } from '../src/index.ts';
+import { selectTourSnapshot } from './selectors/storeSelectors.ts';
 
 export type { GuidedTourSnapshot, GuidedTourStep, GuidedTourStorageLike };
 
@@ -71,7 +72,7 @@ export function mountGuidedTourBar(
     tourEl.onStepAction = (id) => {
       if (isGuidedTourStepId(id)) options.onStepAction?.(id);
     };
-    tourEl.onDismiss = options.onDismiss;
+    tourEl.onDismiss = options.onDismiss ?? undefined;
     tourEl.steps = GUIDED_TOUR_STEPS;
   }
 
@@ -79,15 +80,6 @@ export function mountGuidedTourBar(
     completeStep: (stepId) => (tourEl ? tourEl.completeStep(stepId) : false),
     dismiss: () => { tourEl?.dismiss(); },
     reopen: () => { tourEl?.reopen(); },
-    getState: () =>
-      tourEl
-        ? tourEl.getState()
-        : Object.freeze({
-            dismissed: false,
-            completedSteps: Object.freeze([]),
-            completedCount: 0,
-            totalCount: GUIDED_TOUR_STEPS.length,
-            allDone: false,
-          }),
+    getState: () => selectTourSnapshot(tourEl, GUIDED_TOUR_STEPS.length),
   };
 }

@@ -1,7 +1,6 @@
 export * from './adBreakManager.ts';
 export * from './audioQueue.ts';
 export * from './bifParser.ts';
-export * from './bifTypes.ts';
 export * from './castController.ts';
 export * from './downloadManager.ts';
 export * from './jellyfin/index.ts';
@@ -12,7 +11,7 @@ export * from './prefetch/index.ts';
 export * from './selectors/index.ts';
 export * from './subtitleParser.ts';
 export * from './syncPlayController.ts';
-export * from './types.ts';
+export * from './types/index.ts';
 export * from './utils/index.ts';
 export * from './watchers/index.ts';
 export * from './__fixtures__/playerContent.fixtures.ts';

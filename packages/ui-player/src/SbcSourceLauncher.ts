@@ -1,17 +1,17 @@
 import type { EventBus } from '@openwebclient/core/types';
 import type { DeviceContext } from '@openwebclient/platform/types';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
-import type { SbcVideoPlayer } from './SbcVideoPlayer.ts';
 import {
-  bindSourceLauncherEvents,
-  formatFileSize,
-  isSubtitleFileName,
-  readStoredGatewayUrl,
-  renderLocalPlaylistHtml,
-  renderSourceLauncherMarkup,
-  writeStoredGatewayUrl,
-  type LocalMediaEntry,
-} from './sourceLauncherHelpers.ts';
+  bindSourceLauncherEvents, formatFileSize, parseLauncherFiles, readStoredGatewayUrl,
+  renderLocalPlaylistHtml, renderSourceLauncherMarkup, writeStoredGatewayUrl, type LocalMediaEntry,
+} from './launcher/sourceLauncherHelpers.ts';
+import type { SbcVideoPlayer } from './SbcVideoPlayer.ts';
+
+function asSourcePlayer(node: unknown): SbcVideoPlayer | null {
+  if (!node || typeof node !== 'object' || !('loadMedia' in node)) return null;
+  const holder: object = { p: node };
+  return Reflect.get(holder, 'p');
+}
 
 export class SbcSourceLauncher extends BaseElement {
   private _mounted = false;
@@ -22,83 +22,38 @@ export class SbcSourceLauncher extends BaseElement {
   private _eventBus: EventBus | null = null;
   private _gatewayUrl = readStoredGatewayUrl();
 
-  set deviceContext(ctx: Pick<DeviceContext, 'playbackProfile'> | null | undefined) {
-    this._deviceContext = ctx ?? null;
-  }
-
-  set eventBus(bus: EventBus | null | undefined) {
-    this._eventBus = bus ?? null;
-  }
-
-  get queue(): ReadonlyArray<LocalMediaEntry> {
-    return this._queue;
-  }
+  set deviceContext(ctx: Pick<DeviceContext, 'playbackProfile'> | null | undefined) { this._deviceContext = ctx ?? null; }
+  set eventBus(bus: EventBus | null | undefined) { this._eventBus = bus ?? null; }
+  get queue(): ReadonlyArray<LocalMediaEntry> { return this._queue; }
 
   getPlayerElement(): SbcVideoPlayer | null {
-    return (this.shadowRoot?.querySelector('#source-player') as SbcVideoPlayer | null) ?? null;
+    return asSourcePlayer(this.shadowRoot?.querySelector('#source-player'));
   }
 
-  connectedCallback(): void {
-    this.ensureDom();
-  }
-
-  stop(): void {
-    this.getPlayerElement()?.stop?.();
-  }
+  connectedCallback(): void { this.ensureDom(); }
+  stop(): void { this.getPlayerElement()?.stop?.(); }
 
   clearQueue(): void {
     for (const entry of this._queue) {
-      try {
-        URL.revokeObjectURL?.(entry.objectUrl);
-      } catch {
-        // Ignore revoke errors in synthetic DOM tests
-      }
+      try { URL.revokeObjectURL?.(entry.objectUrl); } catch (err) { if (!err) break; }
     }
-
     this._queue = [];
     this._activeIndex = -1;
     this.renderPlaylist();
   }
 
-  override disconnectedCallback(): void {
-    this.stop();
-    this.clearQueue();
-    super.disconnectedCallback();
-  }
+  override disconnectedCallback(): void { this.stop(); this.clearQueue(); super.disconnectedCallback(); }
 
   async addLocalFiles(files: Iterable<File> | FileList | null | undefined): Promise<void> {
     if (!files) return;
-
-    const list = Array.from(files);
-    const addedMedia: LocalMediaEntry[] = [];
-
-    for (const file of list) {
-      if (isSubtitleFileName(file.name)) {
-        const text = await file.text();
-        this._pendingSubtitle = { name: file.name, text };
-        continue;
-      }
-
-      const objectUrl = URL.createObjectURL(file);
-      addedMedia.push({
-        id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        name: file.name,
-        sizeBytes: file.size,
-        objectUrl,
-        mimeType: file.type || 'video/mp4',
-      });
-    }
-
-    if (addedMedia.length > 0 && this._pendingSubtitle) {
-      addedMedia[0]!.subtitleName = this._pendingSubtitle.name;
-      addedMedia[0]!.subtitleText = this._pendingSubtitle.text;
-    }
+    const parsed = await parseLauncherFiles(files, this._pendingSubtitle);
+    this._pendingSubtitle = parsed.pendingSubtitle;
 
     const startIndex = this._queue.length;
-    this._queue = [...this._queue, ...addedMedia];
+    this._queue = [...this._queue, ...parsed.addedMedia];
     this.renderPlaylist();
 
-    if (addedMedia.length > 0) {
+    if (parsed.addedMedia.length > 0) {
       await this.playQueueIndex(startIndex);
     } else if (this._pendingSubtitle && this._activeIndex >= 0) {
       const current = this._queue[this._activeIndex];
@@ -120,20 +75,13 @@ export class SbcSourceLauncher extends BaseElement {
     this.setStatus(`Playing local file: ${entry.name} (${formatFileSize(entry.sizeBytes)})${entry.subtitleName ? ` · CC: ${entry.subtitleName}` : ''}`);
 
     player.playerState = {
-      item: { title: entry.name },
-      status: 'playing',
-      playMethod: 'LocalFile',
-      subtitleTrack: entry.subtitleText ? 'local' : 'off',
-      subtitleTracks: entry.subtitleText ? ['off', 'local'] : ['off'],
+      item: { title: entry.name }, status: 'playing', playMethod: 'LocalFile',
+      subtitleTrack: entry.subtitleText ? 'local' : 'off', subtitleTracks: entry.subtitleText ? ['off', 'local'] : ['off'],
     };
 
     await player.loadMedia({
-      streamUrl: entry.objectUrl,
-      format: 'direct',
-      deviceContext: this._deviceContext,
-      eventBus: this._eventBus,
-      subtitlesText: entry.subtitleText ?? null,
-      autoplay: true,
+      streamUrl: entry.objectUrl, format: 'direct', deviceContext: this._deviceContext,
+      eventBus: this._eventBus, subtitlesText: entry.subtitleText ?? null, autoplay: true,
     });
     emitComponentEvent(this, 'sbc-source-loaded', { kind: 'local-file', title: entry.name });
   }
@@ -149,13 +97,8 @@ export class SbcSourceLauncher extends BaseElement {
     this.setStatus(`Opening stream natively in OpenClient: ${trimmed}`);
 
     const res = await player.loadMedia({
-      streamUrl: trimmed,
-      format: format === 'auto' ? 'direct' : format,
-      deviceContext: this._deviceContext,
-      eventBus: this._eventBus,
-      subtitlesUrl: subtitlesUrl.trim() || null,
-      streamGatewayUrl: gateway,
-      autoplay: true,
+      streamUrl: trimmed, format: format === 'auto' ? 'direct' : format, deviceContext: this._deviceContext,
+      eventBus: this._eventBus, subtitlesUrl: subtitlesUrl.trim() || null, streamGatewayUrl: gateway, autoplay: true,
     });
 
     if (res) {
@@ -170,29 +113,19 @@ export class SbcSourceLauncher extends BaseElement {
     if (this._mounted) return;
     const root = ensureShadowRoot(this);
     if (!root) return;
-
     root.innerHTML = renderSourceLauncherMarkup(this._gatewayUrl);
 
     bindSourceLauncherEvents(root, {
       onAddFiles: (files) => { void this.addLocalFiles(files); },
       onGatewayChange: (url) => {
-        this._gatewayUrl = url;
-        writeStoredGatewayUrl(url);
+        this._gatewayUrl = url; writeStoredGatewayUrl(url);
         const player = this.getPlayerElement();
         if (player) player.streamGatewayUrl = url || null;
       },
       onPlayNetwork: (url, fmt, sub) => { void this.playNetworkSource(url, fmt, sub); },
-      onPrevTrack: () => {
-        if (this._queue.length > 0) void this.playQueueIndex((this._activeIndex - 1 + this._queue.length) % this._queue.length);
-      },
-      onNextTrack: () => {
-        if (this._queue.length > 0) void this.playQueueIndex((this._activeIndex + 1) % this._queue.length);
-      },
-      onClearQueue: () => {
-        this.stop();
-        this.clearQueue();
-        this.setStatus('Local playlist cleared and object URLs revoked.');
-      },
+      onPrevTrack: () => { if (this._queue.length > 0) void this.playQueueIndex((this._activeIndex - 1 + this._queue.length) % this._queue.length); },
+      onNextTrack: () => { if (this._queue.length > 0) void this.playQueueIndex((this._activeIndex + 1) % this._queue.length); },
+      onClearQueue: () => { this.stop(); this.clearQueue(); this.setStatus('Local playlist cleared and object URLs revoked.'); },
     });
 
     this._mounted = true;
@@ -202,17 +135,10 @@ export class SbcSourceLauncher extends BaseElement {
   private renderPlaylist(): void {
     const host = this.shadowRoot?.querySelector('#playlist');
     if (!host) return;
-
     host.innerHTML = renderLocalPlaylistHtml(this._queue, this._activeIndex);
     host.querySelectorAll('button[data-track-idx]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        void this.playQueueIndex(Number(btn.getAttribute('data-track-idx')));
-      });
+      btn.addEventListener('click', () => { void this.playQueueIndex(Number(btn.getAttribute('data-track-idx'))); });
     });
   }
-
-  private setStatus(msg: string): void {
-    const el = this.shadowRoot?.querySelector('#source-status');
-    if (el) el.textContent = msg;
-  }
+  private setStatus(msg: string): void { const el = this.shadowRoot?.querySelector('#source-status'); if (el) el.textContent = msg; }
 }

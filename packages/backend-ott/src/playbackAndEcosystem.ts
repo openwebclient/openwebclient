@@ -48,7 +48,7 @@ export function createStreamingOttPlaybackAndEcosystem({
           streamUrl: data.url ?? '',
           format: data.format || 'dash',
           playMethod: 'DirectStream',
-          sessionToken: data.token,
+          ...(data.token !== undefined ? { sessionToken: data.token } : {}),
           drm: data.drm || null,
           audioTracks: data.audio_tracks || ['en-US', 'ja-JP'],
           subtitleTracks: data.subtitle_tracks || ['off', 'en-US', 'es-419'],

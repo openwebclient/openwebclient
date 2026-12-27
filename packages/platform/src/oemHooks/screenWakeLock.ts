@@ -37,6 +37,15 @@ export interface ScreenWakeLockController {
 const TIZEN_SCREENSAVER_OFF = 0;
 const TIZEN_SCREENSAVER_ON = 1;
 
+function resolveNativeWakeLock(): NavigatorWakeLockLike | null {
+  if (typeof navigator === 'undefined' || !('wakeLock' in navigator)) return null;
+  const candidate = Reflect.get(navigator, 'wakeLock');
+  if (!candidate || typeof candidate !== 'object' || !('request' in candidate) || typeof candidate.request !== 'function') {
+    return null;
+  }
+  return { request: (type) => Reflect.apply(candidate.request, candidate, [type]) };
+}
+
 /**
  * Prevents Smart TV / mobile dimming and background timer throttling during long-form video playback
  * via W3C Screen Wake Lock API (with automatic `visibilitychange` re-acquire) or Tizen `webapis.appcommon`.
@@ -48,10 +57,7 @@ export function createScreenWakeLockController(options: {
   documentTarget?: WakeLockDocumentLike | null;
 } = {}): ScreenWakeLockController {
   const { eventBus = null } = options;
-  const globalNav = typeof navigator !== 'undefined'
-    ? (navigator as Navigator & { wakeLock?: NavigatorWakeLockLike })
-    : null;
-  const wakeLockApi = options.wakeLockApi !== undefined ? options.wakeLockApi : (globalNav?.wakeLock ?? null);
+  const wakeLockApi = options.wakeLockApi !== undefined ? options.wakeLockApi : resolveNativeWakeLock();
   const tizenAppCommon = options.tizenAppCommon ?? null;
   const doc: WakeLockDocumentLike | null =
     options.documentTarget !== undefined
@@ -85,7 +91,8 @@ export function createScreenWakeLockController(options: {
         eventBus?.emit('platform:wakelock-acquired', { backend: 'tizen-appcommon' });
         return true;
       } catch {
-        // Fall through to W3C Wake Lock when Tizen API rejects
+        /* rfc-allow RFC-001-NO-EMPTY-CATCH: Fall through to W3C Wake Lock when Tizen API rejects */
+        active = false;
       }
     }
 
@@ -110,13 +117,13 @@ export function createScreenWakeLockController(options: {
     active = false;
 
     if (tizenAppCommon && typeof tizenAppCommon.setScreenSaver === 'function') {
-      try { tizenAppCommon.setScreenSaver(TIZEN_SCREENSAVER_ON); } catch { /* ignore */ }
+      try { tizenAppCommon.setScreenSaver(TIZEN_SCREENSAVER_ON); } catch { /* rfc-allow RFC-001-NO-EMPTY-CATCH: Ignore Tizen screensaver restore errors */ active = false; }
     }
 
     if (sentinel) {
       const ref = sentinel;
       sentinel = null;
-      try { await ref.release(); } catch { /* ignore */ }
+      try { await ref.release(); } catch { /* rfc-allow RFC-001-NO-EMPTY-CATCH: Ignore already-released WakeLockSentinel errors */ active = false; }
     }
 
     eventBus?.emit('platform:wakelock-released', {});

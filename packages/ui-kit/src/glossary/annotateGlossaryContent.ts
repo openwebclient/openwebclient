@@ -1,4 +1,5 @@
-import { normalizeGlossaryKey, type GlossaryBindOptions, type GlossaryDictionary } from './types.ts';
+import { normalizeGlossaryKey } from './normalizeGlossaryKey.ts';
+import type { GlossaryBindOptions, GlossaryDictionary } from './types.ts';
 
 const DEFAULT_EXCLUDE = 'script,style,noscript,template,svg,canvas,code,pre,kbd,samp,a,button,input,select,textarea,label,option,summary,h1,h2,h3,nav,header,sbc-glossary-term,sbc-glossary-panel,sbc-guided-tour,sbc-layout-inspector,sbc-persona-lens,sbc-theme-toggle,.glossary-panel,.sbc-glossary-panel,[data-glossary-skip],[contenteditable="true"]';
 const EXCLUDED_TAGS = new Set(DEFAULT_EXCLUDE.split(',').filter((sel) => /^[a-z0-9-]+$/i.test(sel)).map((sel) => sel.toUpperCase()));
@@ -42,8 +43,29 @@ function buildPhraseRules(dict: GlossaryDictionary): PhraseRule[] {
   return rules.sort((a, b) => b.phrase.length - a.phrase.length);
 }
 
+function isDomNodeLike(value: unknown): value is DomNodeLike {
+  return typeof value === 'object' && value !== null && 'nodeType' in value && 'parentNode' in value;
+}
+
+function isDomDocumentLike(value: unknown): value is DomDocumentLike {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'createElement' in value &&
+    typeof Reflect.get(value, 'createElement') === 'function' &&
+    'createTextNode' in value &&
+    typeof Reflect.get(value, 'createTextNode') === 'function'
+  );
+}
+
 function isExcludedElement(el: DomNodeLike, selector: string): boolean {
-  if (typeof el.matches === 'function') { try { if (el.matches(selector)) return true; } catch { /* fallback to tag check */ } }
+  if (typeof el.matches === 'function') {
+    try {
+      if (el.matches(selector)) return true;
+    } catch (err) {
+      if (!err) return false;
+    }
+  }
   return Boolean(
     (el.tagName && EXCLUDED_TAGS.has(el.tagName.toUpperCase()))
     || (el.getAttribute?.('data-glossary-skip') !== null && el.getAttribute?.('data-glossary-skip') !== undefined)
@@ -53,7 +75,8 @@ function isExcludedElement(el: DomNodeLike, selector: string): boolean {
 
 function collectTextNodes(root: DomNodeLike, selector: string, out: DomNodeLike[]): void {
   if (!root.childNodes) return;
-  for (const child of Array.from(root.childNodes) as DomNodeLike[]) {
+  for (const child of Array.from(root.childNodes)) {
+    if (!isDomNodeLike(child)) continue;
     if (child.nodeType === 3) { if (child.textContent?.trim()) out.push(child); }
     else if (child.nodeType === 1 && !isExcludedElement(child, selector)) collectTextNodes(child, selector, out);
   }
@@ -61,10 +84,9 @@ function collectTextNodes(root: DomNodeLike, selector: string, out: DomNodeLike[
 
 /** Walks prose text nodes under `root` and idempotently wraps dictionary terms in `<sbc-glossary-term>`. */
 export function annotateGlossaryContent(root: unknown, dict: GlossaryDictionary, options: GlossaryBindOptions = {}): number {
-  const container = root as DomNodeLike | null;
-  if (!container?.childNodes) return 0;
-  const doc = (container.ownerDocument ?? (typeof document !== 'undefined' ? document : null)) as DomDocumentLike | null;
-  if (!doc || typeof doc.createElement !== 'function' || typeof doc.createTextNode !== 'function') return 0;
+  if (!isDomNodeLike(root) || !root.childNodes) return 0;
+  const doc: unknown = root.ownerDocument ?? (typeof document !== 'undefined' ? document : null);
+  if (!isDomDocumentLike(doc)) return 0;
 
   const rules = buildPhraseRules(dict);
   if (!rules.length) return 0;
@@ -73,7 +95,7 @@ export function annotateGlossaryContent(root: unknown, dict: GlossaryDictionary,
   const maxPerTerm = options.maxOccurrencesPerTerm ?? Number.POSITIVE_INFINITY;
   const counts = new Map<string, number>();
   const textNodes: DomNodeLike[] = [];
-  collectTextNodes(container, selector, textNodes);
+  collectTextNodes(root, selector, textNodes);
 
   let wrapped = 0;
   for (const textNode of textNodes) {
@@ -113,9 +135,7 @@ export function annotateGlossaryContent(root: unknown, dict: GlossaryDictionary,
     for (const part of parts) {
       if (typeof part === 'string') { parent.insertBefore(doc.createTextNode(part), textNode); continue; }
       const el = doc.createElement('sbc-glossary-term');
-      el.setAttribute('term', part.key);
-      el.setAttribute('label', part.label);
-      el.dictionary = dict;
+      el.setAttribute('term', part.key); el.setAttribute('label', part.label); el.dictionary = dict;
 
       if (options.hoverOpenDelayMs !== undefined) el.hoverOpenDelayMs = options.hoverOpenDelayMs;
       if (options.hoverCloseDelayMs !== undefined) el.hoverCloseDelayMs = options.hoverCloseDelayMs;

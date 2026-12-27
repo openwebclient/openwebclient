@@ -1,0 +1,144 @@
+import {
+  attachOpsBrowserListeners,
+  computeSessionSampled,
+  readJsHeapUsedMb,
+  resolveDefaultBeacon,
+} from './helpers.ts';
+import type {
+  ClientMemoryMetrics,
+  ClientOpsSignal,
+  ClientOpsSignalKind,
+  CreateOpsSignalsClientOptions,
+  OpsSignalsClient,
+  OpsSignalsClientSnapshot,
+} from './types.ts';
+
+/**
+ * Creates a lightweight, zero-dependency, ad-blocker-proof telemetry client targeting
+ * neutral `POST /v1/ops/signals` with a bounded ring buffer and clean `destroy()` teardown.
+ */
+export function createOpsSignalsClient(options: CreateOpsSignalsClientOptions = {}): OpsSignalsClient {
+  const app = options.app ?? 'openclient-spa';
+  const targetId = options.targetId ?? 'desktop-web';
+  const sessionId = options.sessionId ?? `ops-${Date.now().toString(36)}`;
+  const endpointUrl = options.endpointUrl?.trim() || null;
+
+  const maxQueueSize = Math.max(5, options.maxQueueSize ?? 50);
+  const batchSize = Math.max(1, Math.min(maxQueueSize, options.batchSize ?? 15));
+  const sampledIn = computeSessionSampled(sessionId, options.sampleRate ?? 1);
+
+  const queue: ClientOpsSignal[] = [];
+  const recent: ClientOpsSignal[] = [];
+  const cleanups: Array<() => void> = [];
+  let sentCount = 0;
+  let droppedCount = 0;
+  let destroyed = false;
+
+  function canEmit(kind: ClientOpsSignalKind): boolean {
+    if (destroyed || !sampledIn) return false;
+    if (kind === 'runtime_error') return true;
+    return options.consentManager ? options.consentManager.canTrack('analytics') : true;
+  }
+
+  async function flush(preferBeacon = false): Promise<number> {
+    if (queue.length === 0 || !endpointUrl) return 0;
+
+    const batch = queue.splice(0, batchSize);
+    const body = JSON.stringify({ app, targetId, sessionId, events: batch });
+
+    try {
+      const beacon = resolveDefaultBeacon(options.sendBeaconImpl);
+      if (preferBeacon && beacon && beacon(endpointUrl, body)) {
+        sentCount += batch.length;
+        return batch.length;
+      }
+
+      const fetchFn = options.fetchImpl ?? (typeof fetch === 'function' ? fetch : null);
+      if (fetchFn) {
+        await fetchFn(endpointUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true });
+        sentCount += batch.length;
+        return batch.length;
+      }
+    } catch {
+      droppedCount += batch.length;
+    }
+    return 0;
+  }
+
+  function record(
+    kind: ClientOpsSignalKind,
+    name: string,
+    detail: Omit<ClientOpsSignal, 'kind' | 'name' | 'timestamp'> = {},
+  ): void {
+    if (!canEmit(kind)) return;
+
+    const entry: ClientOpsSignal = Object.freeze({
+      kind,
+      name: String(name || kind).slice(0, 120),
+      timestamp: Date.now(),
+      targetId: detail.targetId ?? targetId,
+      sessionId: detail.sessionId ?? sessionId,
+      ...(detail.value !== undefined ? { value: detail.value } : {}),
+      ...(detail.route !== undefined ? { route: detail.route } : {}),
+      ...(detail.attrs !== undefined ? { attrs: detail.attrs } : {}),
+    });
+
+    if (queue.length >= maxQueueSize) {
+      queue.shift();
+      droppedCount += 1;
+    }
+    queue.push(entry);
+
+    if (recent.length >= 20) recent.shift();
+    recent.push(entry);
+
+    if (endpointUrl && queue.length >= batchSize) void flush(false);
+  }
+
+  const intervalMs = options.flushIntervalMs ?? (endpointUrl ? 15_000 : 0);
+  if (intervalMs > 0 && endpointUrl) {
+    const id = setInterval(() => void flush(false), intervalMs);
+    if (typeof id === 'object' && id !== null && 'unref' in id && typeof id.unref === 'function') id.unref();
+    cleanups.push(() => clearInterval(id));
+  }
+
+  if (options.attachBrowserListeners !== false) {
+    cleanups.push(
+      attachOpsBrowserListeners(
+        () => void flush(true),
+        (msg) => record('runtime_error', msg),
+      ),
+    );
+  }
+
+  return Object.freeze({
+    record,
+    recordRouteView: (route: string) => record('route_view', 'navigate', { route }),
+    recordWebVital: (name: string, value: number, route?: string) =>
+      record('web_vital', name, { value, ...(route !== undefined ? { route } : {}) }),
+    recordPlaybackQoe: (name: string, value: number, attrs?: Record<string, unknown>) =>
+      record('playback_qoe', name, { value, ...(attrs !== undefined ? { attrs } : {}) }),
+    recordError: (error: unknown, route?: string) =>
+      record('runtime_error', error instanceof Error ? error.message : String(error ?? 'error'), {
+        ...(route !== undefined ? { route } : {}),
+      }),
+    recordMemorySnapshot: (metrics: ClientMemoryMetrics) =>
+      record('memory_snapshot', 'residency', {
+        attrs: {
+          mountedComponents: metrics.mountedComponents,
+          reclaimedRegions: metrics.reclaimedRegions,
+          jsHeapUsedMb: metrics.jsHeapUsedMb !== undefined ? metrics.jsHeapUsedMb : readJsHeapUsedMb(),
+        },
+      }),
+    flush,
+    getSnapshot: (): OpsSignalsClientSnapshot =>
+      Object.freeze({ sessionId, sampledIn, queuedCount: queue.length, sentCount, droppedCount, recentEvents: recent.slice() }),
+    destroy: () => {
+      if (destroyed) return;
+      void flush(true);
+      destroyed = true;
+      while (cleanups.length > 0) cleanups.pop()?.();
+      queue.length = 0;
+    },
+  });
+}

@@ -1,15 +1,17 @@
 import {
+  asInteractiveElement,
   BaseElement,
   emitComponentEvent,
   ensureShadowRoot,
   escapeHtml,
   trapModalFocusKeyDown,
+  type DomControlLike,
 } from '../domUtils.ts';
 import { SBC_INTERACTIVE_CSS } from '../tokens.ts';
 
 export class SbcModal extends BaseElement {
   private _onKeyDown: ((e: KeyboardEvent) => void) | null = null;
-  private _opener: HTMLElement | null = null;
+  private _opener: (HTMLElement & DomControlLike) | null = null;
 
   static get observedAttributes(): string[] {
     return ['open', 'heading', 'body', 'confirm-label', 'cancel-label'];
@@ -61,7 +63,7 @@ export class SbcModal extends BaseElement {
     }
 
     if (!this._opener && typeof document !== 'undefined') {
-      this._opener = (document.activeElement as HTMLElement | null) ?? null;
+      this._opener = asInteractiveElement(document.activeElement);
     }
     this.attachKeyListener();
     const heading = this.getAttribute('heading') || 'Confirm Action';
@@ -82,7 +84,7 @@ button.confirm{background:var(--sbc-cta-gradient);color:var(--sbc-on-primary,#ff
 button.confirm:hover{background:var(--sbc-primary-hover)}
 </style><div class="backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-body"><div class="dialog"><h3 id="modal-title">${escapeHtml(heading)}</h3><p id="modal-body">${escapeHtml(body)}</p><div class="actions"><button type="button" data-action="cancel">${escapeHtml(cancelLabel)}</button><button type="button" class="confirm" data-action="confirm">${escapeHtml(confirmLabel)}</button></div></div></div>`;
 
-    const confirmBtn = root.querySelector('button.confirm') as HTMLElement | null;
+    const confirmBtn = asInteractiveElement(root.querySelector('button.confirm'));
     confirmBtn?.focus?.();
 
     const backdrop = root.querySelector('.backdrop');

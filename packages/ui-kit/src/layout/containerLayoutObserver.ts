@@ -86,7 +86,9 @@ export function bindContainerDisplayMatrix(
 
   const evalLayout = (emit: boolean, dims?: ContainerDimensions): ResolvedDisplayLayout => {
     const next = resolveDisplayLayout(typeof dev === 'function' ? dev() : dev, dims ?? readDims(containerEl), {
-      strictBinding: strict, overrideMode: mode, overrideScale: scale, overrideDimensions: dimsOverride, querySearch: q, scaleRange: options.scaleRange,
+      overrideMode: mode, overrideScale: scale, overrideDimensions: dimsOverride, querySearch: q,
+      ...(strict !== undefined ? { strictBinding: strict } : {}),
+      ...(options.scaleRange !== undefined ? { scaleRange: options.scaleRange } : {}),
     });
 
     stamp(containerEl, next);

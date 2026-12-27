@@ -19,16 +19,12 @@ export type { CreateInputManagerOptions, DispatchedInputAction, InputManager, Ke
 const DIRECTIONAL_ACTIONS = new Set<InputAction>([INPUT_ACTIONS.UP, INPUT_ACTIONS.DOWN, INPUT_ACTIONS.LEFT, INPUT_ACTIONS.RIGHT]);
 
 export function createInputManager({
-  eventBus = null,
-  deviceContext = null,
-  initialMode = null,
-  gamepad: gamepadOptions,
+  eventBus = null, deviceContext = null, initialMode = null, gamepad: gamepadOptions,
 }: CreateInputManagerOptions = {}): InputManager {
   let activeMode =
     initialMode ||
     (deviceContext?.clientClass === 'console' ? 'gamepad' : deviceContext?.clientClass === 'smart-tv' ? 'spatial' : 'pointer');
   let focusedId: string | null = null;
-
   const focusRegistry = new Map<string, FocusableEntry>();
   const savedPageFocus = new Map<string, string>();
   const gamepadPoller = createGamepadPoller(gamepadOptions);
@@ -94,10 +90,15 @@ export function createInputManager({
 
   function handleKeyEvent(event: KeyEventLike): DispatchedInputAction | null {
     if (event?.isComposing) return null;
-    const ev = event as KeyEventLike & { composedPath?: () => ReadonlyArray<unknown> };
-    const target = (ev.composedPath?.()[0] ?? event?.target) as { tagName?: string; isContentEditable?: boolean } | null | undefined;
-    const targetTag = (target?.tagName || '').toUpperCase();
-    const isTextInput = targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT' || Boolean(target?.isContentEditable);
+
+    const composedFirst =
+      'composedPath' in event && typeof event.composedPath === 'function' ? event.composedPath()[0] : undefined;
+    const rawTarget = composedFirst ?? event?.target;
+    const rawTag = rawTarget && typeof rawTarget === 'object' ? Reflect.get(rawTarget, 'tagName') : undefined;
+    const targetTag = (typeof rawTag === 'string' ? rawTag : '').toUpperCase();
+    const isTextInput =
+      targetTag === 'INPUT' || targetTag === 'TEXTAREA' || targetTag === 'SELECT' ||
+      Boolean(rawTarget && typeof rawTarget === 'object' && Reflect.get(rawTarget, 'isContentEditable'));
 
     const action =
       (event.key ? KEY_TO_ACTION[event.key] : undefined) ??

@@ -34,10 +34,10 @@ export function sanitizeCssUrl(value: unknown): string {
 }
 
 /** Dispatches a composed, bubbling `CustomEvent` from a Web Component host. */
-export function emitComponentEvent<T extends Record<string, unknown>>(
+export function emitComponentEvent<T extends Record<string, unknown> = Record<string, unknown>>(
   host: EventTarget | null | undefined,
   eventName: string,
-  detail: T = {} as T,
+  detail?: T,
 ): void {
   if (!host || typeof host.dispatchEvent !== 'function') return;
 
@@ -45,7 +45,7 @@ export function emitComponentEvent<T extends Record<string, unknown>>(
     new CustomEvent(eventName, {
       bubbles: true,
       composed: true,
-      detail,
+      detail: detail ?? {},
     }),
   );
 }

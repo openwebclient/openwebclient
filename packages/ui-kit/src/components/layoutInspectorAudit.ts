@@ -1,6 +1,6 @@
 import type { ContainerDisplayMatrixController } from '../layout/containerLayoutObserver.ts';
 import { sampleContinuousScaleSteps } from '../layout/displayMatrix.ts';
-import type { DisplayLayoutMode } from '../layout/displayTypes.ts';
+import type { DisplayLayoutMode } from '../layout/types.ts';
 
 /** Bounding-box structure used for pure element containment checks. */
 export interface ContainmentRectLike {

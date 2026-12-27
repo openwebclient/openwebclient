@@ -6,12 +6,7 @@ export {
   createVideoElementDriver,
   type CreateVideoElementDriverOptions,
 } from './createVideoElementDriver.ts';
-export {
-  createTizenAvPlayDriver,
-  type TizenAvPlayApiLike,
-  type TizenAvPlayDriver,
-  type TizenAvPlayListener,
-} from './tizenAvPlayDriver.ts';
+export { createTizenAvPlayDriver } from './tizenAvPlayDriver.ts';
 export {
   NATIVE_HTML5_STREAM_ENGINE,
   createStreamEngineRegistry,
@@ -34,3 +29,8 @@ export {
   type GapJumpGuard,
   type StallWatchdog,
 } from './playbackResilience.ts';
+export type {
+  TizenAvPlayApiLike,
+  TizenAvPlayDriver,
+  TizenAvPlayListener,
+} from './types.ts';

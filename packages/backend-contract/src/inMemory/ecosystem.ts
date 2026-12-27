@@ -21,9 +21,9 @@ export function createInMemoryEcosystem(store: InMemoryStore, getProviderId: () 
       }: { programId?: string; channelId?: string; name?: string }) {
         const timer = {
           id: `timer-${timers.length + 1}`,
-          programId,
-          channelId,
-          name,
+          ...(programId !== undefined ? { programId } : {}),
+          ...(channelId !== undefined ? { channelId } : {}),
+          ...(name !== undefined ? { name } : {}),
           status: 'Scheduled',
         };
         timers.push(timer);

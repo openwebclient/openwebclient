@@ -2,9 +2,9 @@
  * Clean-room Binary `.bif` (Base Index Frame) Trickplay Parser & Builder.
  */
 
-import type { BifBuildFrameInput, BifFrame, BifFrameMeta, ParsedBif } from './bifTypes.ts';
+import type { BifBuildFrameInput, BifFrame, BifFrameMeta, ParsedBif } from './types/index.ts';
 
-export type { BifBuildFrameInput, BifFrame, BifFrameMeta, ParsedBif } from './bifTypes.ts';
+export type { BifBuildFrameInput, BifFrame, BifFrameMeta, ParsedBif } from './types/index.ts';
 
 export const BIF_MAGIC = new Uint8Array([0x89, 0x42, 0x49, 0x46, 0x0d, 0x0a, 0x1a, 0x0a]);
 const BIF_HEADER_SIZE = 64;
@@ -53,10 +53,10 @@ export function parseBif(input: Uint8Array | ArrayBuffer | ArrayBufferView): Par
 
   const frames: BifFrameMeta[] = [];
   for (let i = 0; i < imageCount; i += 1) {
-    const curr = entries[i]!;
-    const next = entries[i + 1]!;
-    if (curr.offset > next.offset || next.offset > bytes.byteLength) {
-      throw new Error(`Invalid BIF frame bounds at index ${i}: [${curr.offset}, ${next.offset}].`);
+    const curr = entries[i];
+    const next = entries[i + 1];
+    if (!curr || !next || curr.offset > next.offset || next.offset > bytes.byteLength) {
+      throw new Error(`Invalid BIF frame bounds at index ${i}.`);
     }
 
     frames.push({
@@ -86,7 +86,8 @@ export function parseBif(input: Uint8Array | ArrayBuffer | ArrayBufferView): Par
       }
     }
 
-    const meta = frames[best]!;
+    const meta = frames[best];
+    if (!meta) return null;
     return { ...meta, data: safeBytes.subarray(meta.offset, meta.offset + meta.length) };
   }
 
@@ -115,8 +116,7 @@ export function buildBifBuffer(
   view.setUint32(16, timestampMultiplierMs, true);
 
   let cursor = dataStart;
-  for (let i = 0; i < frames.length; i += 1) {
-    const frame = frames[i]!;
+  for (const [i, frame] of frames.entries()) {
     const pos = BIF_HEADER_SIZE + i * BIF_INDEX_ENTRY_SIZE;
     view.setUint32(pos, frame.timestampIndex ?? i, true);
     view.setUint32(pos + 4, cursor, true);

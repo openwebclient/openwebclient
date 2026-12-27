@@ -1,3 +1,5 @@
+import type { GlobalRuntimeLike } from '@build-once-spa/runtime-base-path';
+
 export type ClientClass = 'browser' | 'smart-tv' | 'console';
 
 export type DeployedDeviceValue =
@@ -59,18 +61,11 @@ export interface GamepadButtonLabels {
 }
 
 /** Structural subset of `window`/`globalThis` inspected by quarantined platform adapters. */
-export interface RuntimeGlobalLike {
+export interface RuntimeGlobalLike extends GlobalRuntimeLike {
   innerWidth?: number;
   innerHeight?: number;
   screen?: { width?: number; height?: number };
-  location?: {
-    protocol?: string;
-    pathname?: string;
-    search?: string;
-    hash?: string;
-    href?: string;
-    origin?: string;
-  };
+  override?: never;
   tizen?: {
     application?: {
       getCurrentApplication?: () => { exit?: () => void };
@@ -82,7 +77,7 @@ export interface RuntimeGlobalLike {
   Hisense_GetFirmWareVersion?: unknown;
   VIDAA?: unknown;
   VIZIO?: unknown;
-  [key: string]: unknown;
+  __firebolt?: unknown;
 }
 
 /** Probe inputs evaluated to classify the active target platform without global side effects. */

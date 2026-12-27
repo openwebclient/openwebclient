@@ -58,6 +58,19 @@ export interface MultiCdnSteeringOptions {
   readonly now?: () => number;
 }
 
+/** Mutable internal pathway metrics tracked by `createMultiCdnSteeringEngine`. */
+export interface MutablePathwayState {
+  readonly cfg: CdnPathwayConfig;
+  priorityRank: number;
+  requests: number;
+  errors: number;
+  consecutiveErrors: number;
+  avgTtfbMs: number;
+  ewmaThroughputKbps: number;
+  stallCount: number;
+  penalizedUntilMs: number;
+}
+
 /** Multi-CDN real-time traffic steering & mid-stream failover engine. */
 export interface MultiCdnSteeringEngine {
   getActivePathway(): CdnPathwayConfig;

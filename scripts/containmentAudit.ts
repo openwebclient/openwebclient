@@ -1,4 +1,4 @@
-import { sleep, type CdpClient } from './cdpClient.ts';
+import { isRecord, sleep, type CdpClient } from './cdpClient.ts';
 
 /** Single element-level containment or opacity violation captured in headless Chromium. */
 export interface BoxContainmentViolation {
@@ -99,22 +99,49 @@ const CONTAINMENT_EVAL_EXPR = `(() => {
   };
 })()`;
 
+function parseViolationKind(raw: unknown): BoxContainmentViolation['kind'] {
+  if (raw === 'html-overflow' || raw === 'svg-text-overflow' || raw === 'invisible-card' || raw === 'page-overflow') {
+    return raw;
+  }
+  return 'html-overflow';
+}
+
+function asViewportSnapshot(val: unknown): Omit<ViewportContainmentReport, 'viewport' | 'width' | 'height'> | null {
+  if (!isRecord(val)) return null;
+  const rawViolations = Array.isArray(val['violations']) ? val['violations'] : [];
+  const violations: BoxContainmentViolation[] = [];
+  for (const item of rawViolations) {
+    if (!isRecord(item)) continue;
+    violations.push({
+      kind: parseViolationKind(item['kind']),
+      selector: typeof item['selector'] === 'string' ? item['selector'] : '',
+      detail: typeof item['detail'] === 'string' ? item['detail'] : '',
+    });
+  }
+
+  return {
+    layoutMode: typeof val['layoutMode'] === 'string' ? val['layoutMode'] : '',
+    navChrome: typeof val['navChrome'] === 'string' ? val['navChrome'] : '',
+    sideNavLayout: typeof val['sideNavLayout'] === 'string' ? val['sideNavLayout'] : '',
+    pageOverflowPx: typeof val['pageOverflowPx'] === 'number' ? val['pageOverflowPx'] : 0,
+    violations,
+  };
+}
+
 /** Runs multi-viewport Display Matrix & element-level HTML/SVG box-containment checks over CDP. */
 export async function runContainmentAudit(cdp: CdpClient): Promise<ReadonlyArray<ViewportContainmentReport>> {
   const reports: ViewportContainmentReport[] = [];
 
   for (const vp of AUDIT_VIEWPORTS) {
-    await cdp.send('Emulation.setDeviceMetricsOverride', {
-      width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: vp.width < 640,
-    });
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: vp.width < 640 });
     await sleep(300);
 
     const evalRes = await cdp.send('Runtime.evaluate', { returnByValue: true, expression: CONTAINMENT_EVAL_EXPR });
-    const raw = (evalRes.result as { value?: Omit<ViewportContainmentReport, 'viewport' | 'width' | 'height'> } | undefined)?.value;
-    if (!raw) throw new Error(`Containment audit returned empty snapshot at ${vp.name}`);
+    const resultRec = isRecord(evalRes['result']) ? evalRes['result'] : undefined;
+    const raw = asViewportSnapshot(resultRec?.['value']);
 
+    if (!raw) throw new Error(`Containment audit returned empty snapshot at ${vp.name}`);
     reports.push({ viewport: vp.name, width: vp.width, height: vp.height, ...raw });
   }
-
   return reports;
 }

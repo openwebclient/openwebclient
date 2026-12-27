@@ -1,4 +1,4 @@
-import type { DisplayDeviceInput, ResolvedDisplayLayout } from '../layout/displayTypes.ts';
+import type { DisplayDeviceInput, ResolvedDisplayLayout } from '../layout/types.ts';
 
 /** Device preset profile selectable in `<sbc-layout-inspector>`. */
 export interface LayoutInspectorDevicePreset {

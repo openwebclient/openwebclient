@@ -44,9 +44,9 @@ export class SbcGlossaryPanel extends BaseElement {
 
     root.innerHTML = `<style>${GLOSSARY_PANEL_STYLES}</style><details class="panel" data-glossary-skip="true"${this._expanded ? ' open' : ''}><summary class="head"><span class="lead"><strong class="title">${escapeHtml(this.heading)}</strong><span class="meta">${escapeHtml(meta)}</span></span><span class="chip" data-glossary-chip>${this._expanded ? 'Click to Collapse' : 'Click to Expand'}</span></summary><div class="grid">${cards}</div></details>`;
 
-    const details = root.querySelector('details') as HTMLDetailsElement | null;
+    const details = root.querySelector('details');
     details?.addEventListener('toggle', () => {
-      const next = Boolean(details.open);
+      const next = Boolean(Reflect.get(details, 'open'));
       if (next === this._expanded) return;
 
       this._expanded = next;

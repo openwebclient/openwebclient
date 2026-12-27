@@ -3,9 +3,9 @@ import type {
   DisplayHeroDensity, DisplayLayoutMode, DisplayLayoutPreset, DisplayNavChrome,
   DisplayOverrideOptions, DisplayOverrideSource, DisplayScaleRange,
   DisplayScaleSample, ResolvedDisplayLayout,
-} from './displayTypes.ts';
+} from './types.ts';
 
-export type * from './displayTypes.ts';
+export type * from './types.ts';
 
 /** Default `320px -> 1920px` pixel span for continuous `0 -> 1` scale. */
 export const DEFAULT_SCALE_RANGE: DisplayScaleRange = Object.freeze({ minWidth: 320, maxWidth: 1920 });

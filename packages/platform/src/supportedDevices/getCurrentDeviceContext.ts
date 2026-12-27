@@ -74,7 +74,7 @@ export async function getCurrentDeviceContext({
     deployedDeviceKey,
     userAgent,
     maxTouchPoints,
-    runtimeGlobal,
+    ...(runtimeGlobal !== undefined ? { runtimeGlobal } : {}),
   });
 
   if (typeof loadScripts === 'function') {
@@ -88,5 +88,8 @@ export async function getCurrentDeviceContext({
     }
   }
 
-  return fetchContext(contextKey, { userAgent, runtimeGlobal });
+  return fetchContext(contextKey, {
+    userAgent,
+    ...(runtimeGlobal !== undefined ? { runtimeGlobal } : {}),
+  });
 }

@@ -1,4 +1,4 @@
-import { DeviceUserAgent } from '../../../enums.ts';
+import { DeviceUserAgent } from '#src/enums';
 
 function getNormalizedUserAgent(userAgent?: string): string {
   return String(

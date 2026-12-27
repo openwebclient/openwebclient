@@ -1,3 +1,5 @@
+import { appendChildSafe } from '../domGuards.ts';
+import { getMatchMedia } from '../platform/index.ts';
 import type { ThemeDocumentLike, ThemeTargetElementLike } from './types.ts';
 
 /** Supported surface polarity modes for `@openwebclient/ui-kit` display themes. */
@@ -65,8 +67,7 @@ function ensureDisplaySheet(doc: ThemeDocumentLike | null | undefined): void {
   const created = doc.createElement('style');
   created.id = DISPLAY_THEME_STYLE_ID;
   created.textContent = SBC_LIGHT_THEME_CSS;
-  const append = doc.head.appendChild as (node: unknown) => unknown;
-  append.call(doc.head, created);
+  appendChildSafe(doc.head, created);
 }
 
 /** Resolves the initial display theme from persisted storage, falling back to `prefers-color-scheme`. */
@@ -84,9 +85,7 @@ export function resolveInitialTheme(
     }
   }
 
-  const mm = options && 'matchMedia' in options
-    ? options.matchMedia
-    : (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia.bind(window) : null);
+  const mm = options && 'matchMedia' in options ? options.matchMedia : getMatchMedia();
   return mm?.('(prefers-color-scheme: light)')?.matches ? 'light' : 'dark';
 }
 

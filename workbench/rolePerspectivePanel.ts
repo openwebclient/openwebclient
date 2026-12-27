@@ -1,4 +1,4 @@
-import type { SbcPersonaLens } from '../src/index.ts';
+import { getEventDetailRecord, readRecordString, type SbcPersonaLens } from '../src/index.ts';
 import {
   ROLE_PERSPECTIVES,
   type RolePerspectiveEntry,
@@ -42,10 +42,10 @@ export function mountRolePerspectiveSwitcher(
     lensEl.entries = ROLE_PERSPECTIVES;
     lensEl.selectRole(activeId);
     lensEl.addEventListener('sbc-persona-change', (ev: Event) => {
-      const detail = (ev as CustomEvent<{ roleId?: string }>).detail;
-      if (isRolePerspectiveId(detail?.roleId)) {
-        activeId = detail.roleId;
-        options.onSelectRole?.(detail.roleId);
+      const roleId = readRecordString(getEventDetailRecord(ev), 'roleId');
+      if (isRolePerspectiveId(roleId)) {
+        activeId = roleId;
+        options.onSelectRole?.(roleId);
       }
     });
   }

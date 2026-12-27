@@ -35,46 +35,45 @@ export interface CreateClientRouterOptions {
   mountPatterns?: ResolveBasePathOptions['mountPatterns'];
 }
 
+/** Creates a base-path- and packaged-runtime-aware SPA router managing history and listeners. */
 export function createClientRouter({
   routes = [],
   eventBus = null,
   runtimeGlobal,
   mountPatterns,
 }: CreateClientRouterOptions = {}): ClientRouter {
-  const basePathOptions: ResolveBasePathOptions = { runtimeGlobal, mountPatterns };
+  const basePathOptions: ResolveBasePathOptions = {
+    ...(runtimeGlobal !== undefined ? { runtimeGlobal } : {}),
+    ...(mountPatterns !== undefined ? { mountPatterns } : {}),
+  };
   const basePath = resolveBasePath(basePathOptions);
-  const packaged = isPackagedAppRuntime({ runtimeGlobal });
+  const packaged = isPackagedAppRuntime(runtimeGlobal !== undefined ? { runtimeGlobal } : {});
   const publicPath = toPublicPath(basePath, { packagedApp: packaged });
 
   let current: RouteState = { path: '/', params: {}, query: {}, matched: null };
   const listeners = new Set<(state: RouteState) => void>();
 
   function getWin(): RuntimeWindowLike | null {
-    return (runtimeGlobal ?? (typeof window !== 'undefined' ? window : null)) as RuntimeWindowLike | null;
+    if (runtimeGlobal) return runtimeGlobal;
+    return typeof window !== 'undefined' ? window : null;
   }
 
   function readLocationRoute(): { path: string; query: Record<string, string> } {
     const loc = getWin()?.location;
     if (!loc) return { path: '/', query: {} };
-
     if (packaged) {
       const rawHash = (loc.hash || '#/').replace(/^#/, '') || '/';
       const [hPath = '/', hSearch = ''] = rawHash.split('?');
       return { path: hPath || '/', query: parseQuery(hSearch) };
     }
-
     const stripped = stripBasePath(loc.pathname || '/', basePath);
     return { path: stripped, query: parseQuery(loc.search || '') };
   }
 
   function notify(nextState: RouteState): RouteState {
     current = nextState;
-    for (const listener of listeners) {
-      listener(current);
-    }
-    if (eventBus) {
-      eventBus.emit('router:change', current);
-    }
+    for (const listener of listeners) listener(current);
+    eventBus?.emit('router:change', current);
     return current;
   }
 
@@ -106,13 +105,7 @@ export function createClientRouter({
     }
 
     const { matched, params } = matchRoutePattern(routes, appPath);
-    return notify({
-      path: appPath,
-      params,
-      query: nextQuery,
-      matched,
-      href: browserHref,
-    });
+    return notify({ path: appPath, params, query: nextQuery, matched, href: browserHref });
   }
 
   function start(): () => void {
@@ -120,16 +113,11 @@ export function createClientRouter({
     const onChange = (): void => {
       resolveCurrent();
     };
-
-    if (win && typeof win.addEventListener === 'function') {
-      win.addEventListener(packaged ? 'hashchange' : 'popstate', onChange);
-    }
+    const eventType = packaged ? 'hashchange' : 'popstate';
+    win?.addEventListener?.(eventType, onChange);
     resolveCurrent();
-
     return () => {
-      if (win && typeof win.removeEventListener === 'function') {
-        win.removeEventListener(packaged ? 'hashchange' : 'popstate', onChange);
-      }
+      win?.removeEventListener?.(eventType, onChange);
     };
   }
 

@@ -17,12 +17,19 @@ export interface EpisodeSelectorStateLike {
   [key: string]: unknown;
 }
 
-export function createEpisodeSelectors<K extends string = 'currentEpisode'>(
-  episodeKey: K = 'currentEpisode' as K,
-) {
-  const readSlot = (state?: EpisodeSelectorStateLike | null): EpisodeSlotLike | null =>
-    (state?.catalog?.[episodeKey] ?? (state?.[episodeKey] as EpisodeSlotLike | null | undefined)) ??
-    null;
+function isEpisodeSlot(value: unknown): value is EpisodeSlotLike {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+}
+
+export function createEpisodeSelectors(
+  episodeKey = 'currentEpisode',
+): Record<string, (state?: EpisodeSelectorStateLike | null) => unknown> {
+  const readSlot = (state?: EpisodeSelectorStateLike | null): EpisodeSlotLike | null => {
+    const fromCatalog = state?.catalog?.[episodeKey];
+    if (fromCatalog) return fromCatalog;
+    const rawDirect = state?.[episodeKey];
+    return isEpisodeSlot(rawDirect) ? rawDirect : null;
+  };
 
   return {
     // currentEpisode
@@ -82,7 +89,7 @@ export function createEpisodeSelectors<K extends string = 'currentEpisode'>(
     ): string {
       return readSlot(state)?.thumbnailUrl ?? readSlot(state)?.posterUrl ?? '';
     },
-  } as Record<string, (state?: EpisodeSelectorStateLike | null) => unknown>;
+  };
 }
 
 /** Prebuilt selector map reading `currentEpisode*` and `nextEpisode*` fields from state. */

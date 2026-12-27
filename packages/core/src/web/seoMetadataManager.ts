@@ -33,6 +33,26 @@ function escapeAttr(val: string): string {
     .replace(/>/g, '&gt;');
 }
 
+function createNativeHeadDocument(nativeDoc: Document): HeadDocumentLike {
+  return {
+    get title(): string {
+      return nativeDoc.title;
+    },
+    set title(val: string) {
+      nativeDoc.title = val;
+    },
+    head: {
+      querySelector: (selector: string) => nativeDoc.head?.querySelector(selector) ?? null,
+      appendChild: (node: unknown) => {
+        if (typeof Node !== 'undefined' && node instanceof Node) {
+          nativeDoc.head?.appendChild(node);
+        }
+      },
+    },
+    createElement: (tag: string) => nativeDoc.createElement(tag),
+  };
+}
+
 /**
  * SSR & client-side SEO metadata manager updating `<title>`, OpenGraph/Twitter meta tags,
  * canonical links, and JSON-LD structured media schemas cleanly.
@@ -46,7 +66,7 @@ export function createSeoMetadataManager(options: {
     options.doc !== undefined
       ? options.doc
       : typeof document !== 'undefined'
-        ? (document as unknown as HeadDocumentLike)
+        ? createNativeHeadDocument(document)
         : null;
 
   let current: SeoMetadataInput | null = null;

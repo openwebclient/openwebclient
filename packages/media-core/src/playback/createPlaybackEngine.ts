@@ -6,7 +6,7 @@ import type {
   PlaybackEngine,
   PlaybackState,
   SubtitleStyleOptions,
-} from '../types.ts';
+} from '../types/index.ts';
 import { createInitialPlaybackState } from './initialState.ts';
 import { computeSeekState, emitPlaybackEvent } from './playbackHelpers.ts';
 

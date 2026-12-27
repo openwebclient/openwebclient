@@ -15,6 +15,11 @@ export interface BindInputModalityDomOptions {
   eventBus?: EventBus | null;
 }
 
+function readNum(obj: object, key: string): number | undefined {
+  const val = Reflect.get(obj, key);
+  return typeof val === 'number' ? val : undefined;
+}
+
 /** Binds pointer/wheel activity to `inputManager.handlePointerActivity()` and mirrors active modality on `<html>`. */
 export function bindInputModalityDom({
   targetDocument = typeof document !== 'undefined' ? document : null,
@@ -38,17 +43,21 @@ export function bindInputModalityDom({
   };
 
   const onPointerMove = (raw: Event): void => {
-    const ev = raw as { movementX?: number; movementY?: number; clientX?: number; clientY?: number };
-    const deltaMove = Math.abs(ev.movementX ?? 0) + Math.abs(ev.movementY ?? 0);
-    const hasCoords = typeof ev.clientX === 'number' && typeof ev.clientY === 'number';
+    const moveX = readNum(raw, 'movementX') ?? 0;
+    const moveY = readNum(raw, 'movementY') ?? 0;
+    const clientX = readNum(raw, 'clientX');
+    const clientY = readNum(raw, 'clientY');
+
+    const deltaMove = Math.abs(moveX) + Math.abs(moveY);
+    const hasCoords = clientX !== undefined && clientY !== undefined;
     const deltaCoords =
       hasCoords && lastX !== null && lastY !== null
-        ? Math.abs(ev.clientX! - lastX) + Math.abs(ev.clientY! - lastY)
+        ? Math.abs(clientX - lastX) + Math.abs(clientY - lastY)
         : 0;
 
     if (hasCoords) {
-      lastX = ev.clientX!;
-      lastY = ev.clientY!;
+      lastX = clientX;
+      lastY = clientY;
     }
 
     if (deltaMove >= 2 || deltaCoords >= 3) onPointerActivity();
@@ -56,8 +65,8 @@ export function bindInputModalityDom({
 
   const offBus = eventBus
     ? eventBus.on('input:mode-change', (payload: unknown) => {
-        const mode = (payload as { mode?: string } | null)?.mode;
-        syncAttr(mode || inputManager.getMode());
+        const mode = payload && typeof payload === 'object' ? Reflect.get(payload, 'mode') : undefined;
+        syncAttr(typeof mode === 'string' && mode ? mode : inputManager.getMode());
       })
     : () => {};
 

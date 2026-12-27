@@ -72,7 +72,7 @@ export {
   type KeyEventLike,
   type ModalityDocumentLike,
 } from './input/index.ts';
-export * from './spatialDomNavigator.ts';
+export * from './spatialDom/index.ts';
 export {
   createConsoleStoreDriver,
   createIapBillingAdapter,

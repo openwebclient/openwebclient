@@ -37,6 +37,28 @@ export interface PalRequestParams {
   videoHeight?: number;
 }
 
+function isPalSdkLike(value: unknown): value is PalSdkLike {
+  return Boolean(
+    value &&
+      typeof value === 'object' &&
+      'NonceLoader' in value &&
+      typeof value.NonceLoader === 'function' &&
+      'NonceRequest' in value &&
+      typeof value.NonceRequest === 'function',
+  );
+}
+
+function resolveGlobalPalSdk(): PalSdkLike | null {
+  if (typeof globalThis === 'undefined') return null;
+  const google = Reflect.get(globalThis, 'google');
+  if (!google || typeof google !== 'object') return null;
+
+  const ima = Reflect.get(google, 'ima');
+  if (!ima || typeof ima !== 'object') return null;
+  const pal = Reflect.get(ima, 'pal');
+  return isPalSdkLike(pal) ? pal : null;
+}
+
 /**
  * Dependency-injected Google Programmatic Access Library (PAL) nonce adapter
  * with deterministic graceful fallback when the PAL SDK is unavailable.
@@ -51,9 +73,7 @@ export function createPalNonceAdapter({
   let lastNonce: string | null = null;
 
   async function generateNonce(params: PalRequestParams): Promise<{ nonce: string; sdkBacked: boolean }> {
-    const resolvedSdk =
-      palSdk ??
-      ((globalThis as { google?: { ima?: { pal?: PalSdkLike } } }).google?.ima?.pal ?? null);
+    const resolvedSdk = palSdk ?? resolveGlobalPalSdk();
 
     if (resolvedSdk && typeof resolvedSdk.NonceLoader === 'function') {
       const settings =

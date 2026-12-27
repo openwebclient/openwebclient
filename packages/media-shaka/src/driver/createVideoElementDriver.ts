@@ -9,6 +9,7 @@ import {
   createStallWatchdog,
   resetVideoElementPipeline,
   selectNativeVideoTextTrack,
+  type AutoplayAttemptResult,
 } from './playbackResilience.ts';
 import { createQosTracker } from './qosTracker.ts';
 import { attachStreamToVideo, type EngineFactoryFn } from './streamLoader.ts';
@@ -28,6 +29,14 @@ export interface CreateVideoElementDriverOptions {
   stallTimeoutMs?: number;
 }
 
+const DEFAULT_PROFILE = {
+  maxBitrateKbps: 12000,
+  bufferGoalSec: 20,
+  gapJumpToleranceSec: 0.8,
+  lowMemoryMode: false,
+};
+
+/** Creates a resilient HTML5/adaptive video element driver with gap-jump and stall recovery. */
 export function createVideoElementDriver({
   videoElement,
   deviceContext = null,
@@ -41,17 +50,9 @@ export function createVideoElementDriver({
   maxGapJumpsPerWindow = 3,
   stallTimeoutMs = 0,
 }: CreateVideoElementDriverOptions = {}) {
-  if (!videoElement) {
-    throw new Error('createVideoElementDriver requires a videoElement.');
-  }
+  if (!videoElement) throw new Error('createVideoElementDriver requires a videoElement.');
   const video = videoElement;
-
-  const profile = deviceContext?.playbackProfile || {
-    maxBitrateKbps: 12000,
-    bufferGoalSec: 20,
-    gapJumpToleranceSec: 0.8,
-    lowMemoryMode: false,
-  };
+  const profile = deviceContext?.playbackProfile || DEFAULT_PROFILE;
 
   const qosTracker = createQosTracker({ eventBus });
   const gapGuard = createGapJumpGuard({ maxJumps: maxGapJumpsPerWindow });
@@ -63,11 +64,7 @@ export function createVideoElementDriver({
   let lastProgressTime = -1;
 
   function checkAndRecoverGap(): number | null {
-    const target = findBufferedGapJumpTarget(
-      video.buffered,
-      video.currentTime || 0,
-      profile.gapJumpToleranceSec,
-    );
+    const target = findBufferedGapJumpTarget(video.buffered, video.currentTime || 0, profile.gapJumpToleranceSec);
     if (target === null || !gapGuard.allowJump()) return null;
     const from = video.currentTime || 0;
     video.currentTime = target;
@@ -75,45 +72,21 @@ export function createVideoElementDriver({
     return target;
   }
 
-  const onPlaying = (): void => {
-    stallWatchdog.clear();
-    gapGuard.reset();
-    qosTracker.recordPlaying();
-  };
-
-  const onWaiting = (): void => {
-    if ((video as { seeking?: boolean }).seeking) {
-      stallWatchdog.arm(video.currentTime || 0);
-      return;
-    }
-    if (checkAndRecoverGap() === null) {
-      qosTracker.recordWaiting();
-      stallWatchdog.arm(video.currentTime || 0);
-    }
-  };
-
+  const onPlaying = (): void => { stallWatchdog.clear(); gapGuard.reset(); qosTracker.recordPlaying(); };
   const onPause = (): void => stallWatchdog.clear();
-
+  const onWaiting = (): void => {
+    if (Reflect.get(video, 'seeking') === true) { stallWatchdog.arm(video.currentTime || 0); return; }
+    if (checkAndRecoverGap() === null) { qosTracker.recordWaiting(); stallWatchdog.arm(video.currentTime || 0); }
+  };
   const onTimeUpdate = (): void => {
     const nowSec = video.currentTime || 0;
-    if (nowSec !== lastProgressTime) {
-      lastProgressTime = nowSec;
-      stallWatchdog.clear();
-    }
-
-    if (eventBus) {
-      eventBus.emit('video:timeupdate', {
-        currentTime: nowSec,
-        duration: Number.isFinite(video.duration) ? video.duration : 0,
-      });
-    }
+    if (nowSec !== lastProgressTime) { lastProgressTime = nowSec; stallWatchdog.clear(); }
+    eventBus?.emit('video:timeupdate', { currentTime: nowSec, duration: Number.isFinite(video.duration) ? video.duration : 0 });
   };
 
-  video.addEventListener?.('playing', onPlaying);
-  video.addEventListener?.('waiting', onWaiting);
-  video.addEventListener?.('stalled', onWaiting);
-  video.addEventListener?.('pause', onPause);
-  video.addEventListener?.('timeupdate', onTimeUpdate);
+  for (const [ev, fn] of [['playing', onPlaying], ['waiting', onWaiting], ['stalled', onWaiting], ['pause', onPause], ['timeupdate', onTimeUpdate]] as const) {
+    video.addEventListener?.(ev, fn);
+  }
 
   async function loadStream({
     streamUrl = '',
@@ -126,59 +99,36 @@ export function createVideoElementDriver({
       await externalAdapter.destroy();
       externalAdapter = null;
     }
-
     const attached = await attachStreamToVideo({
-      videoElement: video,
-      streamUrl,
-      format,
-      drm,
-      profile,
-      eventBus,
-      shakaModule,
-      shakaFactory,
-      dashFactory,
-      hlsFactory,
-      useShakaByDefault,
+      videoElement: video, streamUrl, format, drm, profile, eventBus,
+      shakaModule, shakaFactory, dashFactory, hlsFactory, useShakaByDefault,
     });
     qosTracker.setActiveEngine(attached.activeEngine);
     externalAdapter = attached.adapter;
 
-    let autoplayResult = { started: false, mutedFallback: false, blockedReason: null as string | null };
-    if (autoplay) {
-      autoplayResult = await attemptAutoplayWithFallback(video, { eventBus, fallbackMutedAutoplay });
-    }
+    let autoplayResult: AutoplayAttemptResult = { started: false, mutedFallback: false, blockedReason: null };
+    if (autoplay) autoplayResult = await attemptAutoplayWithFallback(video, { eventBus, fallbackMutedAutoplay });
     return { activeEngine: attached.activeEngine, streamUrl, adapter: externalAdapter, autoplay: autoplayResult };
   }
 
   function destroy(): void {
     stallWatchdog.clear();
     gapGuard.reset();
-
-    video.removeEventListener?.('playing', onPlaying);
-    video.removeEventListener?.('waiting', onWaiting);
-    video.removeEventListener?.('stalled', onWaiting);
-    video.removeEventListener?.('pause', onPause);
-    video.removeEventListener?.('timeupdate', onTimeUpdate);
-
+    for (const [ev, fn] of [['playing', onPlaying], ['waiting', onWaiting], ['stalled', onWaiting], ['pause', onPause], ['timeupdate', onTimeUpdate]] as const) {
+      video.removeEventListener?.(ev, fn);
+    }
     if (externalAdapter && typeof externalAdapter.destroy === 'function') {
       void externalAdapter.destroy();
       externalAdapter = null;
     }
-
     resetVideoElementPipeline(video);
   }
 
   return Object.freeze({
     loadStream,
     checkAndRecoverGap,
-    setRate: (rate: number) => {
-      video.playbackRate = Math.max(0.5, Math.min(2, Number(rate) || 1));
-      return video.playbackRate;
-    },
-    seekTo: (sec: number) => {
-      video.currentTime = Math.max(0, Number(sec) || 0);
-      return video.currentTime;
-    },
+    setRate: (rate: number) => { video.playbackRate = Math.max(0.5, Math.min(2, Number(rate) || 1)); return video.playbackRate; },
+    seekTo: (sec: number) => { video.currentTime = Math.max(0, Number(sec) || 0); return video.currentTime; },
     selectAudioTrack: (lang: string) => externalAdapter?.selectAudioLanguage?.(lang),
     selectTextTrack: (lang: string) => {
       if (externalAdapter?.selectTextTrack) externalAdapter.selectTextTrack(lang);

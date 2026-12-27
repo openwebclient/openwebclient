@@ -1,12 +1,6 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { fetchTextWithTimeout } from '@openwebclient/backend-contract/httpErrors';
-import { BaseElement, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
-
-interface VersionManifest {
-  releaseId?: string;
-  commitSha?: string;
-  ref?: string;
-}
+import { BaseElement, ensureShadowRoot, escapeHtml, parseJsonRecord, readRecordString } from '../domUtils.ts';
 
 export class SbcAppVersion extends BaseElement {
   connectedCallback(): void {
@@ -23,10 +17,13 @@ export class SbcAppVersion extends BaseElement {
     const raw = await fetchTextWithTimeout(manifestUrl, { timeoutMs: 5000 });
     if (this.isConnected === false) return;
     if (raw) {
-      try {
-        const m = JSON.parse(raw) as VersionManifest;
-        label = `${m.releaseId || 'dev'} · ${String(m.commitSha || '').slice(0, 8)} (${m.ref || 'local'})`;
-      } catch {
+      const m = parseJsonRecord(raw);
+      if (m) {
+        const releaseId = readRecordString(m, 'releaseId') || 'dev';
+        const commitSha = (readRecordString(m, 'commitSha') || '').slice(0, 8);
+        const ref = readRecordString(m, 'ref') || 'local';
+        label = `${releaseId} · ${commitSha} (${ref})`;
+      } else {
         label = 'Local development build';
       }
     } else {

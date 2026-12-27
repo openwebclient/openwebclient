@@ -2,13 +2,13 @@
 
 # Visual Walkthrough & Demo Guide
 
-**`shared-browser-client-components` — Zero-framework Web Components (66 `sbc-*`) authored in maximum-strict TypeScript (consumable by both plain JS and strict TS apps), 3-step Interactive Guided Walkthrough, 6-role stakeholder switcher, RFC-005 Display Matrix & `<sbc-layout-inspector>`, gated ambient previews, dual-backend DI (OTT & Jellyfin), 14 granular `@openwebclient/*` packages & build-once subpath verification**
+**`shared-browser-client-components` — Zero-framework Web Components (72 `sbc-*`) authored in maximum-strict TypeScript (consumable by both plain JS and strict TS apps), 3-step Interactive Guided Walkthrough, 6-role stakeholder switcher, RFC-005 Display Matrix & `<sbc-layout-inspector>`, gated ambient previews, dual-backend DI (OTT & Jellyfin), 14 granular `@openwebclient/*` packages & build-once subpath verification**
 
 [![Library README](https://img.shields.io/badge/Docs-README-0ea5e9.svg)](./README.md)
-[![Web Components: 66](https://img.shields.io/badge/Web%20Components-66%20sbc--*-22c55e.svg)](#demo-1--workbench-spa-on--vs-subpath-pr-preview)
+[![Web Components: 72](https://img.shields.io/badge/Web%20Components-72%20sbc--*-22c55e.svg)](#demo-1--workbench-spa-on--vs-subpath-pr-preview)
 [![Packages: 14](https://img.shields.io/badge/Packages-14%20%40openwebclient%2F*-6366f1.svg)](#demo-3--14-granular-openwebclient-packages--topological-publishing)
-[![RFC v2.41: 78 Rules](https://img.shields.io/badge/RFC%20v2.41-78%20Rules-0ea5e9.svg)](https://github.com/bbcawodu/engineering-rfcs)
-[![Tests: 336 Passing](https://img.shields.io/badge/Tests-336%2F336%20Passing-22c55e.svg)](#optional-live-runbook)
+[![RFC v2.49: 98 Rules](https://img.shields.io/badge/RFC%20v2.49-98%20Rules-0ea5e9.svg)](https://github.com/bbcawodu/engineering-rfcs)
+[![Tests: 390+ Passing](https://img.shields.io/badge/Tests-390%2B%20Suites%20Passing-22c55e.svg)](#optional-live-runbook)
 
 **Jump to:** &nbsp; [**🏠 README →**](./README.md) &nbsp;·&nbsp; [**☁️ Sky-High Boundary Matrix →**](#sky-high-control-plane-overview-boundary-proof-matrix) &nbsp;·&nbsp; [**✅ Coverage Matrix →**](#coverage-matrix-happy-paths--sad-paths) &nbsp;·&nbsp; [**🧩 Demo 1: Workbench →**](#demo-1--workbench-spa-on--vs-subpath-pr-preview) &nbsp;·&nbsp; [**🛠 Live Runbook →**](#optional-live-runbook)
 
@@ -19,7 +19,7 @@
 
 ## Sky-High Control-Plane Overview (Boundary Proof Matrix)
 
-To make architectural boundaries immediately verifiable rather than abstract, inspect all **4 isolation planes** across the 66 `sbc-*` components from a system-wide view first, then isolate any individual boundary via the live Workbench (`https://openwebclient.github.io/openwebclient/`), the 1-click dismissible **3-step Interactive Guided Walkthrough**, the progressive-disclosure **`<sbc-layout-inspector>`** (`Shift+D` / **Inspect Layout**), or automated probes:
+To make architectural boundaries immediately verifiable rather than abstract, inspect all **4 isolation planes** across the 72 `sbc-*` components from a system-wide view first, then isolate any individual boundary via the [live Workbench](https://openwebclient.github.io/openwebclient/), the 1-click dismissible **3-step Interactive Guided Walkthrough**, the progressive-disclosure **`<sbc-layout-inspector>`** (`Shift+D` / **Inspect Layout**), or automated probes:
 
 | Boundary Plane | Stage 1: Sky-High Baseline (All Targets / Roles) | Stage 2: Isolated Scope Projection | Stage 3: Active Adversarial Probe (`ALLOW` vs. `DENY`) | Stage 4: Plain-Language Blast-Radius Contrast |
 | :--- | :--- | :--- | :--- | :--- |
@@ -33,7 +33,7 @@ To make architectural boundaries immediately verifiable rather than abstract, in
 In the live Workbench Home Overview, cold walk-in visitors can complete a sleek, 1-click dismissible **Interactive Guided Walkthrough** (auto-checking `[✓]` on real interactions, [RFC-005 Section 2.5 — Universal Cognitive Accessibility](https://github.com/bbcawodu/engineering-rfcs)):
 1. **Try the Cinema Player** — click any title or *"Open Player"* to verify adaptive playback + live captions (`0` React/Vue).
 2. **Open the Layout Inspector (`Shift+D` or *'Inspect Layout'*) and test Mobile or Smart TV** — test touch Mobile or 10ft D-pad Smart TV with zero reload.
-3. **Switch your Role Perspective (`Product Designer → Researcher`)** — compare all **6 roles** (**Product Designer · Staff Engineer · EM / PM · CTO · Founder / CEO · Academic / CS Researcher**) in one calm segmented panel (`$252k–$396k/yr` / `140–220 eng-hrs/mo` multi-OEM savings, `48.43 KB` gzip `core+platform`, `<= 14` TV DOM nodes, `< 60s` SDUI/kill-switch hotfixes, `$0` MIT SDK tax, and `78` executable RFC `v2.41` rules). See the full before-vs-after assumptions and trade-off table in [`README.md`](./README.md#multi-perspective-deep-dive--cost-benefit-analysis).
+3. **Switch your Role Perspective (`Product Designer → Researcher`)** — compare all **6 roles** (**Product Designer · Staff Engineer · EM / PM · CTO · Founder / CEO · Academic / CS Researcher**) in one calm segmented panel (`$252k–$396k/yr` / `140–220 eng-hrs/mo` multi-OEM savings, `48.43 KB` gzip `core+platform`, `<= 14` TV DOM nodes, `< 60s` SDUI/kill-switch hotfixes, `$0` MIT SDK tax, and `98` executable RFC `v2.49` rules: `43` static / `55` semantic). See the full before-vs-after assumptions and trade-off table in [Stakeholder ROI & Benchmarks](./docs/reference/stakeholder-roi-and-benchmarks.md).
 
 <details>
 <summary><b>Table of Contents</b></summary>
@@ -117,7 +117,7 @@ npm run publish:plan
 
 - **Runtime `dependencies`:** Strictly `@build-once-spa/runtime-base-path` and `shaka-player` (zero build tools, zero CI CLIs, zero React/Vue).
 - **Tooling `devDependencies`:** `@build-once-spa/vite`, `@build-once-spa/deploy-cli`, `@build-once-spa/npm-publisher`, `typescript`, `@types/node`.
-- **Executable RFC PR Compliance Gate (`npm run rfc:score`):** `.github/workflows/rfc-compliance.yml` evaluates PR diffs against the pinned `bbcawodu/engineering-rfcs@v2.41` manifest (`78` executable rules; overrideable via `vars.RFC_REPO` / `--rfc-source`), enforcing deterministic `MUST` rules (`FM-1`..`FM-5`), posting a `0–100` Markdown scorecard with copy-paste fix suggestions, and uploading SARIF (Static Analysis Results Interchange Format) inline PR annotations.
+- **Executable RFC PR Compliance Gate (`npm run rfc:score`):** `.github/workflows/rfc-compliance.yml` evaluates PR diffs against the pinned `bbcawodu/engineering-rfcs@v2.49` manifest (`98` total rules: `43` static mechanical / `55` semantic; overrideable via `vars.RFC_REPO` / `--rfc-source`), enforcing deterministic `MUST` rules (`FM-1`..`FM-5`), posting a `0–100` Markdown scorecard with copy-paste fix suggestions, and uploading SARIF (Static Analysis Results Interchange Format) inline PR annotations.
 - **Dual Exports (`exports`):** Modern ES2022 subpaths (`.`, `./core`, `./platform`, `./backend`, `./media`, `./components`) plus ES2017 `./legacy` (`dist-legacy/index.js`) for Chromium 53–70 Smart TV WebViews, paired with `"sideEffects": false` for clean bundler tree-shaking.
 - **Smart TV Performance & Zero-Leak Gate (`npm run bench:tv`):** Enforces deterministic sorted gzipped unminified size ceilings across `packages/*/dist/` (`core` **29.77 KB** `<= 30 KB`, `platform` **18.66 KB** `<= 25 KB`, `core+platform` **48.43 KB** `<= 55 KB`, all 66 `sbc-*` components **102.97 KB**, full 363-file library **217.39 KB** `<= 230 KB`), caps 10,000-item `computeVirtualWindow` renders at `<= 14` DOM nodes, and asserts `0` leaked BIF/CBZ `ObjectURL`s and `0` leaked `<video>` preview decoders across disconnect and unhover cycles.
 - **Lazy `JASSUB` (`libass`), Binary Book Decoders & Shadow-DOM WCAG:** `createLazyJassubBridge` adds `0 KB` to initial boot (falls back cleanly to `dom-fallback` when WASM/worker assets are absent) and destroys the worker on `SbcVideoPlayer.disconnectedCallback()`. `decodeBookArchive` (`decodeCbzArchive`, `decodeEpubArchive`, `decodePdfDocument`) parses raw `.cbz`/`.epub`/`.pdf` binaries with ZIP-slip rejection, natural page sorting, DI `epubjsAdapter`/`pdfjsAdapter` hooks, and leak-free `SbcBookReader.loadArchive()` teardown. `runA11yAudit` recursively inspects every nested ShadowRoot with per-scope duplicate-ID checks.

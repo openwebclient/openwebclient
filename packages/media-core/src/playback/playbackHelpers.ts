@@ -1,5 +1,5 @@
 import type { EventBus } from '@openwebclient/core/types';
-import type { PlaybackState } from '../types.ts';
+import type { PlaybackState } from '../types/index.ts';
 
 export function computeSeekState(state: PlaybackState, targetSec: number): PlaybackState {
   // Live HLS/DASH presenters report presentation-epoch positions (e.g. 42150s) against a

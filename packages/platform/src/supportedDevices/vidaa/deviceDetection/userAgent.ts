@@ -1,4 +1,4 @@
-import { DeviceUserAgent } from '../../../enums.ts';
+import { DeviceUserAgent } from '#src/enums';
 
 export const getIsVidaaUserAgent = (userAgent?: string): boolean => {
   const ua = String(

@@ -11,5 +11,5 @@ form,.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
 input{flex:1;min-width:170px;padding:.5rem .75rem;border-radius:var(--sbc-radius-sm,6px);border:1px solid var(--sbc-border,rgba(255,255,255,.12));background:var(--sbc-surface,#14161d);color:var(--sbc-text,#f5f7fa);font-size:.85rem}
 button{padding:.48rem .84rem;border-radius:var(--sbc-radius-sm,6px);border:1px solid var(--sbc-border,rgba(255,255,255,.12));background:var(--sbc-surface-alt,#1b1e28);color:var(--sbc-text,#f5f7fa);font-weight:700;font-size:.82rem;cursor:pointer}
 button.primary{background:var(--sbc-cta-gradient,linear-gradient(180deg,#e50914,#c80710));color:var(--sbc-on-primary,#fff);border-color:transparent}
-button.danger{background:var(--sbc-danger,#e50914);color:#fff;border-color:transparent}
+button.danger{background:var(--sbc-danger,#e50914);color:var(--sbc-on-primary,#fff);border-color:transparent}
 `;

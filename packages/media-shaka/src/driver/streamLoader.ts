@@ -68,13 +68,27 @@ export async function attachStreamToVideo({
     registered.push({
       id: 'shaka',
       canHandle: (src) => isAdaptiveManifestUrl(src.streamUrl, src.format),
-      attach: (ctx) => shakaFactory({ videoElement: ctx.videoElement, streamUrl: ctx.streamUrl, profile: ctx.profile, drm: ctx.drm ?? null, eventBus: ctx.eventBus }),
+      attach: (ctx) =>
+        shakaFactory({
+          videoElement: ctx.videoElement,
+          streamUrl: ctx.streamUrl,
+          profile: ctx.profile,
+          drm: ctx.drm ?? null,
+          ...(ctx.eventBus !== undefined ? { eventBus: ctx.eventBus } : {}),
+        }),
     });
   } else if (useShakaByDefault) {
-    registered.push(createShakaStreamEngine({ shakaModule }));
+    registered.push(createShakaStreamEngine(shakaModule !== undefined ? { shakaModule } : {}));
   }
 
   const registry = createStreamEngineRegistry(registered);
 
-  return registry.attachStream({ videoElement, streamUrl, format, drm, profile, eventBus });
+  return registry.attachStream({
+    videoElement,
+    streamUrl,
+    format,
+    drm,
+    profile,
+    ...(eventBus !== undefined ? { eventBus } : {}),
+  });
 }

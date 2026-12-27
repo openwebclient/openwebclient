@@ -2,7 +2,7 @@
 
 # Codebase Tour — `openwebclient` (`shared-browser-client-components`)
 
-**10-minute guided map across all 15 `@openwebclient/*` packages, 65 zero-framework Web Components, spatial LRUD/pointer modality FSM, and playback/DRM/ad stacks.**
+**10-minute guided map across all 14 `@openwebclient/*` packages, 72 zero-framework Web Components, spatial LRUD/pointer modality FSM, and playback/DRM/ad stacks.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Live Workbench](https://img.shields.io/badge/Live-Workbench%20↗-22c55e.svg)](https://openwebclient-workbench.web.app/)
@@ -36,5 +36,5 @@
 
 ## Where to Go Next
 
-- **Status:** You have the 15-package file map and reading spine.
+- **Status:** You have the 14-package file map and reading spine.
 - **Next Logical Steps:** [**🏛️ Layered Architecture →**](./docs/explanation/architecture.md) &nbsp;·&nbsp; [**🤖 AI Operator Playbook →**](./docs/how-to/ai-assisted-development.md) &nbsp;·&nbsp; [**📚 Docs Hub →**](./docs/README.md)

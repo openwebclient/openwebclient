@@ -39,7 +39,8 @@ function buildComicPageSvg(
 ): string {
   const [act, heading, dialogue, sfx] = beat;
   const pageLabel = `${String(pageIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
-  const panels = PANEL_LAYOUTS[pageIdx % PANEL_LAYOUTS.length]!.replaceAll('A', spec.accent);
+  const layoutTemplate = PANEL_LAYOUTS[pageIdx % PANEL_LAYOUTS.length] ?? '';
+  const panels = layoutTemplate.replaceAll('A', spec.accent);
   const motif = pageIdx % 2 === 1
     ? `<g stroke="${spec.accent}" stroke-opacity=".22" stroke-width="2"><line x1="40" y1="88" x2="290" y2="140"/><line x1="600" y1="92" x2="360" y2="155"/><line x1="600" y1="248" x2="410" y2="205"/></g>`
     : `<circle cx="${160 + (pageIdx * 47) % 340}" cy="168" r="64" fill="${spec.accent}" fill-opacity=".14"/>`;
@@ -65,7 +66,8 @@ function buildComicPageSvg(
 
 function buildVolume(spec: ComicVolumeSpec, targetPages: number): OpenComicVolume {
   const pages: OpenComicPage[] = Array.from({ length: targetPages }, (_, idx) => {
-    const base = spec.beats[idx % spec.beats.length]!;
+    const base = spec.beats[idx % spec.beats.length] ?? spec.beats[0];
+    if (!base) throw new RangeError(`Comic volume "${spec.id}" requires at least one story beat.`);
     const part = idx >= spec.beats.length ? ` (Pt. ${Math.floor(idx / spec.beats.length) + 1})` : '';
     const beat: ComicBeatTuple = [base[0], `${base[1]}${part}`, base[2], base[3]];
 

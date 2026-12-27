@@ -108,7 +108,7 @@ h3{margin:0;font-size:1rem;color:var(--sbc-text)}
 
     if (this._reclaimed) return;
 
-    const vp = root.querySelector('.viewport') as HTMLElement | null;
+    const vp = root.querySelector('.viewport');
     if (vp) {
       vp.scrollLeft = this._scrollLeft;
       vp.addEventListener('scroll', () => {

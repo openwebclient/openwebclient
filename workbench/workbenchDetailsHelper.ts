@@ -60,8 +60,8 @@ export function buildWorkbenchItemDetails(
     year: item.year,
     durationLabel: item.durationLabel,
     synopsis: item.synopsis,
-    posterUrl: item.posterUrl,
-    backdropUrl: item.backdropUrl,
+    ...(item.posterUrl !== undefined ? { posterUrl: item.posterUrl } : {}),
+    ...(item.backdropUrl !== undefined ? { backdropUrl: item.backdropUrl } : {}),
     inWatchlist,
     breadcrumbs: [
       { label: 'Home', path: '/' },
@@ -101,8 +101,8 @@ export function buildWorkbenchCollectionDetails(
     title,
     contentKind: 'collection',
     synopsis: `Browse all ${matches.length} curated open-source titles in ${title}. Select any title card to open its full details page or start playback immediately.`,
-    posterUrl: lead?.posterUrl,
-    backdropUrl: lead?.backdropUrl,
+    ...(lead?.posterUrl !== undefined ? { posterUrl: lead.posterUrl } : {}),
+    ...(lead?.backdropUrl !== undefined ? { backdropUrl: lead.backdropUrl } : {}),
     genres: [title],
     breadcrumbs: [
       { label: 'Home', path: '/' },
@@ -116,8 +116,8 @@ export function buildWorkbenchCollectionDetails(
       year: entry.year,
       rating: entry.rating,
       durationLabel: entry.durationLabel,
-      posterUrl: entry.posterUrl,
-      backdropUrl: entry.backdropUrl,
+      ...(entry.posterUrl !== undefined ? { posterUrl: entry.posterUrl } : {}),
+      ...(entry.backdropUrl !== undefined ? { backdropUrl: entry.backdropUrl } : {}),
     })),
   };
 }

@@ -77,15 +77,15 @@ export class SbcPersonaLens extends BaseElement {
 
     root.innerHTML = `<style>${PERSONA_LENS_STYLES}</style><details class="card" data-glossary-skip="true"${isOpen ? ' open' : ''}><summary class="lens-summary"><span class="sum-lead"><span class="eyebrow">${escapeHtml(this._eyebrow)}</span><span class="role-pill">${escapeHtml(active.label)}</span><span class="preview">${escapeHtml(active.headline)}</span></span><span class="chip" data-lens-chip>${isOpen ? 'Click to Collapse' : 'Click to Expand'}</span></summary><div class="panel-inner"><div class="head"><h2 class="heading">${escapeHtml(this._heading)}</h2><div class="tabs" role="tablist" aria-label="Role perspective switcher">${tabs}</div></div><div class="body" role="tabpanel"><h3 class="title">${escapeHtml(active.headline)}</h3><p class="summary">${escapeHtml(active.summary)}</p><div class="metrics">${metrics}</div><ul class="list">${highlights}</ul></div></div></details>`;
 
-    const details = root.querySelector('details') as HTMLDetailsElement | null;
+    const details = root.querySelector('details');
     details?.addEventListener('toggle', () => {
-      if (!this._collapsible) { details.open = true; return; }
-      const next = Boolean(details.open);
-      if (next === this._expanded) return;
+      const isOpenProp = Boolean(Reflect.get(details, 'open'));
+      if (!this._collapsible) { Reflect.set(details, 'open', true); return; }
+      if (isOpenProp === this._expanded) return;
 
-      this._expanded = next;
+      this._expanded = isOpenProp;
       const chip = root.querySelector('[data-lens-chip]');
-      if (chip) chip.textContent = next ? 'Click to Collapse' : 'Click to Expand';
+      if (chip) chip.textContent = isOpenProp ? 'Click to Collapse' : 'Click to Expand';
       emitComponentEvent(this, 'sbc-persona-toggle', { expanded: this._expanded });
     });
 

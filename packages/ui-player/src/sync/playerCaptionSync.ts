@@ -1,0 +1,90 @@
+import { formatSubtitleStyleCss, getActiveCues } from '@openwebclient/media-core/subtitleParser';
+import type { SubtitleCue } from '@openwebclient/media-core/types';
+import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerViewState, type SubtitleDiagnostics } from '../constants.ts';
+import type { PlayerElements } from '../template.ts';
+import { readNativeTrackCaption, type CaptionSyncContext } from './captionHelpers.ts';
+
+export { scheduleSubtitleUnavailableReset, type CaptionSyncContext } from './captionHelpers.ts';
+
+function resolveCaptionDiagnostics(
+  track: string,
+  state: PlayerViewState,
+  cueCount: number,
+  hasShowingNative: boolean,
+  liveCtx?: CaptionSyncContext,
+): SubtitleDiagnostics {
+  const hasStreamTrack = (liveCtx?.streamTextTracks?.length ?? 0) > 0;
+  if (liveCtx?.subtitleLoadError) {
+    const kind = liveCtx.subtitleLoadError.kind;
+    return Object.freeze({
+      status: kind, track,
+      message: `Subtitles (${track}) · ${kind.replace('-', ' ')}: ${liveCtx.subtitleLoadError.message}`,
+      cueCount, sourceKind: 'none',
+    });
+  }
+
+  if (liveCtx?.hasAssBridge) return Object.freeze({ status: 'active-ass', track, message: '', cueCount, sourceKind: 'sidecar-ass' });
+  if (cueCount > 0) return Object.freeze({ status: 'active-cues', track, message: '', cueCount, sourceKind: 'sidecar-vtt' });
+  if (hasShowingNative || hasStreamTrack) return Object.freeze({ status: 'active-native', track, message: '', cueCount: 0, sourceKind: 'embedded-stream' });
+
+  const msg = state.isLive
+    ? `CC (${track}) · Broadcast provides no embedded caption track`
+    : `CC (${track}) · Source provides no subtitle track for this title`;
+  return Object.freeze({ status: 'source-unavailable', track, message: msg, cueCount: 0, sourceKind: 'none' });
+}
+
+/** Synchronizes active WebVTT/native/ASS captions and subtitle status banners into shadow DOM. */
+export function syncCaption(
+  els: PlayerElements,
+  state: PlayerViewState,
+  manualCaption: string,
+  cues: ReadonlyArray<SubtitleCue>,
+  liveCtx?: CaptionSyncContext,
+): SubtitleDiagnostics {
+  const el = els.caption;
+  const statusEl = els.subtitleStatus;
+  const track = state.subtitleTrack || 'off';
+  const enabled = Boolean(track && track !== 'off');
+  els.selSub?.setAttribute?.('data-cc-active', enabled ? 'true' : 'false');
+
+  let text = manualCaption;
+  let diag: SubtitleDiagnostics = DEFAULT_SUBTITLE_DIAGNOSTICS;
+
+  if (enabled) {
+    const pos = state.positionSec || 0;
+    if (!text && cues.length > 0) {
+      let active = getActiveCues(cues, pos);
+      const startOffset = liveCtx?.liveStartPosSec ?? null;
+      if (active.length === 0 && state.isLive && startOffset !== null && startOffset > 0) {
+        active = getActiveCues(cues, Math.max(0, pos - startOffset));
+      }
+      text = active.map((c) => c.text).join('\n');
+    }
+
+    const native = readNativeTrackCaption(els.video?.textTracks, track);
+    if (!text && native.text) text = native.text;
+    diag = resolveCaptionDiagnostics(track, state, cues.length, native.hasShowingNative, liveCtx);
+  }
+
+  if (statusEl) {
+    statusEl.style.display = diag.message ? 'block' : 'none';
+    statusEl.textContent = diag.message;
+    statusEl.setAttribute?.('data-severity', diag.status === 'source-unavailable' ? 'warn' : diag.message ? 'error' : 'ok');
+  }
+
+  if (!text) {
+    el.style.display = 'none';
+    el.textContent = '';
+    return diag;
+  }
+
+  const css = formatSubtitleStyleCss(state.subtitleStyle);
+  el.style.display = 'block';
+  el.style.fontSize = css.fontSize;
+  el.style.backgroundColor = css.backgroundColor;
+
+  el.style.textShadow = css.textShadow;
+  el.style.color = css.color;
+  el.textContent = text;
+  return diag;
+}

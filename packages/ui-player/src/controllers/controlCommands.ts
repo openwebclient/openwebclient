@@ -1,0 +1,78 @@
+import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
+import { writeStoredAutoplayNext, type VideoPlayerHostLike } from '../constants.ts';
+import { formatTimecode, type PlayerElements } from '../template.ts';
+import { isMediaAvailable, resolveSeekBounds, seekPlayerTo } from './playerSeek.ts';
+
+function resolveEffectiveDuration(video: HTMLVideoElement, host: VideoPlayerHostLike): number {
+  if (Number.isFinite(video.duration) && video.duration > 0) return video.duration;
+  if (host._resolvedMediaDurationSec && host._resolvedMediaDurationSec > 0) return host._resolvedMediaDurationSec;
+  return host._state.durationSec > 0 ? host._state.durationSec : 0;
+}
+
+/** Updates the `.bif` trickplay thumbnail preview during timeline scrubbing. */
+export function updatePlayerScrubPreview(host: VideoPlayerHostLike, els: PlayerElements, targetSec: number): void {
+  const frame = host._bif?.getFrameAt(targetSec);
+  if (!frame) return;
+
+  const thumbUrl = host._bifPreview.getFrameUrl(frame);
+  els.scrubPreview.style.display = 'block';
+  if (els.scrubThumb) {
+    els.scrubThumb.hidden = !thumbUrl;
+    els.scrubThumb.style.display = thumbUrl ? 'block' : 'none';
+    if (thumbUrl) els.scrubThumb.src = thumbUrl;
+    else els.scrubThumb.removeAttribute?.('src');
+  }
+
+  const text = `Trickplay Frame #${frame.index} @ ${formatTimecode(frame.timestampSec)} (${frame.length}B)`;
+  if (els.scrubLabel) els.scrubLabel.textContent = text;
+  else els.scrubPreview.textContent = text;
+}
+
+/** Dispatches a single `[data-cmd]` button command on `<sbc-video-player>`. */
+export function executePlayerButtonCommand(
+  host: VideoPlayerHostLike,
+  els: PlayerElements,
+  cmd: string | null,
+): void {
+  const { video } = els;
+  if (cmd === 'toggle-autoplay') {
+    const nextAuto = !Boolean(host._autoplayNext ?? host._state.autoplayNext);
+    host._autoplayNext = nextAuto;
+    writeStoredAutoplayNext(nextAuto);
+
+    host._state = { ...host._state, autoplayNext: nextAuto };
+    host.updateStatusAndButtons();
+    emitComponentEvent(host, 'sbc-autoplay-change', { autoplayNext: nextAuto });
+    return;
+  }
+
+  if (cmd === 'toggle-play' && (video.src || host._driver)) {
+    if (video.paused) void video.play?.().catch(() => false);
+    else video.pause?.();
+  } else if (cmd === 'seek-back' || cmd === 'seek-forward') {
+    if (!isMediaAvailable(video, host)) return;
+    const base = Number.isFinite(video.currentTime) && video.currentTime > 0 ? video.currentTime : host._state.positionSec;
+    seekPlayerTo(host, base + (cmd === 'seek-forward' ? 10 : -10), { command: cmd, markSeeking: true });
+    return;
+  } else if (cmd === 'frame-back' || cmd === 'frame-forward') {
+    if (!isMediaAvailable(video, host)) return;
+    const deltaFrames = cmd === 'frame-forward' ? 1 : -1;
+    const fps = host._frameRate && host._frameRate > 0 ? host._frameRate : 24;
+    const base = Number.isFinite(video.currentTime) && video.currentTime > 0 ? video.currentTime : host._state.positionSec;
+    video.pause?.();
+
+    seekPlayerTo(host, base + deltaFrames / fps, { command: 'frame-step', detail: { deltaFrames }, pause: true, markSeeking: true });
+    return;
+  } else if (cmd === 'jump-live') {
+    if (!isMediaAvailable(video, host)) return;
+    const bounds = resolveSeekBounds(host);
+    const fallbackEdge = host._state.liveEdgeSec ?? (Number.isFinite(video.duration) ? video.duration : resolveEffectiveDuration(video, host));
+    seekPlayerTo(host, bounds?.end ?? fallbackEdge ?? 0, { command: 'jump-live', markSeeking: true });
+    return;
+  } else if (cmd === 'skip' && host._state.activeSkipSegment) {
+    seekPlayerTo(host, host._state.activeSkipSegment.endSec, { command: 'skip', markSeeking: true });
+    return;
+  }
+
+  emitComponentEvent(host, 'sbc-player-action', { command: cmd });
+}

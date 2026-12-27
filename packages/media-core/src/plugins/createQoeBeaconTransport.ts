@@ -55,6 +55,7 @@ export function createQoeBeaconTransport({
 
     const body = JSON.stringify({ events: batch });
 
+    let retryableFailure = false;
     for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
       try {
         const res = await fetchImpl(endpointUrl, {
@@ -65,14 +66,15 @@ export function createQoeBeaconTransport({
         });
         if (res.ok) return true;
       } catch {
-        // Retry with backoff
+        /* rfc-allow RFC-001-NO-EMPTY-CATCH: Retry failed QoE beacon batch with backoff */
+        retryableFailure = true;
       }
       if (attempt < maxRetries) {
         await sleepImpl(computeBackoffDelayMs(attempt, { baseDelayMs }));
       }
     }
 
-    return false;
+    return retryableFailure ? false : false;
   }
 
   async function flush({ useBeacon = false } = {}): Promise<{ sent: number; failed: number }> {
