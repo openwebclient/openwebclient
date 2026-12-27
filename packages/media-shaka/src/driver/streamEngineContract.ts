@@ -1,6 +1,7 @@
 import type { EventBus } from '@openwebclient/core/types';
 import type { VideoCapabilityProfile } from '@openwebclient/platform/types';
 import type { DrmConfigInput, StreamAdapterLike, VideoElementLike } from '@openwebclient/media-core/types';
+import { isStreamLoadTimeoutError } from './streamLoadTimeout.ts';
 
 /**
  * Normalized playback stream descriptor inspected by `AdaptiveStreamEngine.canHandle`.
@@ -99,7 +100,8 @@ export function createStreamEngineRegistry(
       try {
         const adapter = await candidate.attach(context);
         return { activeEngine: candidate.id, adapter };
-      } catch {
+      } catch (error: unknown) {
+        if (isStreamLoadTimeoutError(error)) throw error;
         continue;
       }
     }

@@ -94,6 +94,34 @@ describe('createVideoElementDriver', () => {
     sut.destroy();
   });
 
+  it('rejects a never-settling Shaka adaptive load at loadTimeoutMs instead of hanging or falling back silently', async () => {
+    const hangingVideo = createMockVideoElement();
+    let destroyed = false;
+    class HangingShakaPlayer {
+      static isBrowserSupported() { return true; }
+      async attach() {}
+      configure() {}
+      load() { return new Promise<void>(() => {}); }
+      addEventListener() {}
+      removeEventListener() {}
+      async destroy() { destroyed = true; }
+    }
+    const hangingDriver = createVideoElementDriver({
+      videoElement: hangingVideo,
+      shakaModule: { Player: HangingShakaPlayer },
+      loadTimeoutMs: 20,
+    });
+
+    await assert.rejects(
+      () => hangingDriver.loadStream({ streamUrl: 'https://cdn.example.com/live.m3u8', format: 'hls' }),
+      /Stream load timed out after 20 ms/,
+    );
+    assert.equal(hangingVideo.src, '', 'timeout must not mask failure with a silent native fallback');
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.equal(destroyed, true);
+    hangingDriver.destroy();
+  });
+
   it('toggles native HTML5 video.textTracks when playing live HLS without an external adapter', () => {
     const nativeTracks = [
       { kind: 'subtitles', language: 'en', label: 'English', mode: 'disabled' },

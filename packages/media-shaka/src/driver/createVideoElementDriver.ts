@@ -13,7 +13,7 @@ import {
 } from './playbackResilience.ts';
 import { createQosTracker } from './qosTracker.ts';
 import { attachStreamToVideo, type EngineFactoryFn } from './streamLoader.ts';
-
+import { DEFAULT_STREAM_LOAD_TIMEOUT_MS } from './streamLoadTimeout.ts';
 /** Dependency injection options configuring the HTML5/adaptive video element driver. */
 export interface CreateVideoElementDriverOptions {
   videoElement?: VideoElementLike;
@@ -26,16 +26,10 @@ export interface CreateVideoElementDriverOptions {
   useShakaByDefault?: boolean;
   fallbackMutedAutoplay?: boolean;
   maxGapJumpsPerWindow?: number;
-  stallTimeoutMs?: number;
+  stallTimeoutMs?: number; loadTimeoutMs?: number;
 }
 
-const DEFAULT_PROFILE = {
-  maxBitrateKbps: 12000,
-  bufferGoalSec: 20,
-  gapJumpToleranceSec: 0.8,
-  lowMemoryMode: false,
-};
-
+const DEFAULT_PROFILE = { maxBitrateKbps: 12000, bufferGoalSec: 20, gapJumpToleranceSec: 0.8, lowMemoryMode: false };
 /** Creates a resilient HTML5/adaptive video element driver with gap-jump and stall recovery. */
 export function createVideoElementDriver({
   videoElement,
@@ -49,6 +43,7 @@ export function createVideoElementDriver({
   fallbackMutedAutoplay = false,
   maxGapJumpsPerWindow = 3,
   stallTimeoutMs = 0,
+  loadTimeoutMs: defaultLoadTimeoutMs = DEFAULT_STREAM_LOAD_TIMEOUT_MS,
 }: CreateVideoElementDriverOptions = {}) {
   if (!videoElement) throw new Error('createVideoElementDriver requires a videoElement.');
   const video = videoElement;
@@ -93,7 +88,14 @@ export function createVideoElementDriver({
     format = 'direct',
     drm = null,
     autoplay = true,
-  }: { streamUrl?: string; format?: string; drm?: DrmConfigInput | null; autoplay?: boolean } = {}) {
+    loadTimeoutMs = defaultLoadTimeoutMs,
+  }: {
+    streamUrl?: string;
+    format?: string;
+    drm?: DrmConfigInput | null;
+    autoplay?: boolean;
+    loadTimeoutMs?: number;
+  } = {}) {
     qosTracker.markLoadStart();
     if (externalAdapter && typeof externalAdapter.destroy === 'function') {
       await externalAdapter.destroy();
@@ -101,7 +103,7 @@ export function createVideoElementDriver({
     }
     const attached = await attachStreamToVideo({
       videoElement: video, streamUrl, format, drm, profile, eventBus,
-      shakaModule, shakaFactory, dashFactory, hlsFactory, useShakaByDefault,
+      shakaModule, shakaFactory, dashFactory, hlsFactory, useShakaByDefault, loadTimeoutMs,
     });
     qosTracker.setActiveEngine(attached.activeEngine);
     externalAdapter = attached.adapter;

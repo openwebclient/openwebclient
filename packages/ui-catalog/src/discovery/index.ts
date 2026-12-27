@@ -3,8 +3,13 @@ export { SbcCarousel, type CarouselCardItem } from './SbcCarousel.ts';
 export { SbcCatalogFilterBar, type CatalogFilterState } from './SbcCatalogFilterBar.ts';
 export {
   SbcContentDetails,
+  resolveContentDetailsKind,
+  type ContentBreadcrumb,
+  type ContentCollectionItem,
   type ContentDetailsItem,
+  type ContentDetailsKind,
   type ContentEpisodeLike,
+  type ContentLiveScheduleEntry,
   type ContentSeasonLike,
 } from './SbcContentDetails.ts';
 export { SbcCustomLists, type CustomMediaList } from './SbcCustomLists.ts';

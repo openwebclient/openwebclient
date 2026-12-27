@@ -1,13 +1,15 @@
 import type { StreamAdapterLike, VideoElementLike } from '@openwebclient/media-core/types';
+import type { MediaElementSourceLike } from '@openwebclient/media-shaka/shaka/index';
 import { readRecordNumber } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { extractTextTrackLabels } from '../playerViewSync.ts';
 
 /** Wraps an `HTMLVideoElement` as a structural `VideoElementLike` without unsafe type casts. */
-export function toVideoElementLike(video: HTMLVideoElement): VideoElementLike {
+export function toVideoElementLike(video: HTMLVideoElement): VideoElementLike & MediaElementSourceLike {
   const listenerMap = new WeakMap<(ev: unknown) => void, EventListener>();
 
   return {
+    getMediaElement: () => video,
     get src() { return video.src; },
     set src(val: string) { video.src = val; },
     get currentTime() { return video.currentTime; },

@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/backend-contract",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "description": "Zero-dependency MediaBackendContract, HTTP retry/errors/sanitizer, ServerRegistry & InMemory test adapter.",
   "type": "module",
   "sideEffects": false,

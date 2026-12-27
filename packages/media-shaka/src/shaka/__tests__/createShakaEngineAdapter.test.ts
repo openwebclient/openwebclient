@@ -169,6 +169,111 @@ describe('createShakaEngineAdapter', () => {
     await adapter.destroy?.();
   });
 
+  it('unwraps getMediaElement wrappers so Shaka attach and legacy constructor receive the real media element', async () => {
+    const realElement = createMockVideoElement();
+    const wrapper = {
+      src: '',
+      currentTime: 0,
+      duration: 120,
+      playbackRate: 1,
+      getMediaElement: () => realElement,
+    };
+    const attachTargets: unknown[] = [];
+    const loaded: string[] = [];
+
+    class RecordingShakaPlayer {
+      static isBrowserSupported() { return true; }
+      async attach(video: unknown) { attachTargets.push(video); }
+      configure() {}
+      async load(url: string) { loaded.push(url); }
+      addEventListener() {}
+      removeEventListener() {}
+      async destroy() {}
+    }
+
+    await createShakaEngineAdapter({
+      videoElement: wrapper,
+      streamUrl: 'https://cdn.example.com/live.m3u8',
+      shakaModule: { Player: RecordingShakaPlayer },
+    });
+    assert.equal(attachTargets.length, 1);
+    assert.equal(attachTargets[0], realElement);
+    assert.notEqual(attachTargets[0], wrapper);
+    assert.deepEqual(loaded, ['https://cdn.example.com/live.m3u8']);
+
+    const constructorTargets: unknown[] = [];
+    class LegacyRecordingShakaPlayer {
+      static isBrowserSupported() { return true; }
+      attach?: (video: unknown) => Promise<void>;
+      constructor(video?: unknown) { constructorTargets.push(video); }
+      configure() {}
+      async load() {}
+    }
+    await createShakaEngineAdapter({
+      videoElement: wrapper,
+      streamUrl: 'https://cdn.example.com/live.m3u8',
+      shakaModule: { Player: LegacyRecordingShakaPlayer },
+    });
+    assert.equal(constructorTargets.length, 1);
+    assert.equal(constructorTargets[0], realElement);
+
+    const invalidWrapper = { ...wrapper, getMediaElement: () => ({}) };
+    await assert.rejects(
+      () => createShakaEngineAdapter({
+        videoElement: invalidWrapper,
+        streamUrl: 'https://cdn.example.com/live.m3u8',
+        shakaModule: { Player: RecordingShakaPlayer },
+      }),
+      /must return a media element/,
+    );
+  });
+
+  it('times out never-settling attach/load, destroys the player, and reports a timeout error', async () => {
+    let destroyedLoad = false;
+    class HangingLoadPlayer {
+      static isBrowserSupported() { return true; }
+      async attach() {}
+      configure() {}
+      load() { return new Promise<void>(() => {}); }
+      addEventListener() {}
+      removeEventListener() {}
+      async destroy() { destroyedLoad = true; }
+    }
+
+    await assert.rejects(
+      () => createShakaEngineAdapter({
+        videoElement: createMockVideoElement(),
+        streamUrl: 'https://cdn.example.com/live.m3u8',
+        shakaModule: { Player: HangingLoadPlayer },
+        loadTimeoutMs: 20,
+      }),
+      /Stream load timed out after 20 ms/,
+    );
+    assert.equal(destroyedLoad, true);
+
+    let destroyedAttach = false;
+    class HangingAttachPlayer {
+      static isBrowserSupported() { return true; }
+      attach() { return new Promise<void>(() => {}); }
+      configure() {}
+      async load() {}
+      addEventListener() {}
+      removeEventListener() {}
+      async destroy() { destroyedAttach = true; }
+    }
+
+    await assert.rejects(
+      () => createShakaEngineAdapter({
+        videoElement: createMockVideoElement(),
+        streamUrl: 'https://cdn.example.com/live.m3u8',
+        shakaModule: { Player: HangingAttachPlayer },
+        loadTimeoutMs: 20,
+      }),
+      /Stream load timed out after 20 ms/,
+    );
+    assert.equal(destroyedAttach, true);
+  });
+
   it('validates required options and browser support, and handles legacy constructor', async () => {
     const stubVideo = () => ({ src: '', currentTime: 0, duration: 0, playbackRate: 1 });
     await assert.rejects(() => createShakaEngineAdapter({}), /requires a videoElement/);

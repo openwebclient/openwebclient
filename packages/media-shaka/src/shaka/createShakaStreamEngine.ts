@@ -13,6 +13,7 @@ import { createShakaEngineAdapter } from './createShakaEngineAdapter.ts';
  */
 export interface ShakaStreamEngineOptions {
   shakaModule?: ShakaModuleLike | null;
+  loadTimeoutMs?: number;
 }
 
 /**
@@ -31,6 +32,7 @@ export function createShakaStreamEngine(options: ShakaStreamEngineOptions = {}):
         drm: drm ?? null,
         shakaModule: options.shakaModule ?? null,
         eventBus: eventBus ?? null,
+        ...(options.loadTimeoutMs !== undefined ? { loadTimeoutMs: options.loadTimeoutMs } : {}),
       }),
   };
 

@@ -21,17 +21,60 @@ export type {
   ContentSeasonLike,
 };
 
-/** Resolves the effective details presentation mode when `contentKind` is omitted. */
+const CONTENT_DETAILS_KINDS: ReadonlyArray<ContentDetailsKind> = ['movie', 'series', 'live', 'collection', 'audio'];
+
+function isContentDetailsKind(value: unknown): value is ContentDetailsKind {
+  return CONTENT_DETAILS_KINDS.some((kind) => kind === value);
+}
+
+/**
+ * Resolves the effective details presentation mode.
+ * Recognized `contentKind` values take precedence; unrecognized runtime values are ignored and inferred
+ * from `collectionItems`, audio metadata, seasons/episodes, and live markers. Defaults to `movie`.
+ */
 export function resolveContentDetailsKind(item: ContentDetailsItem): ContentDetailsKind {
-  if (item.contentKind) return item.contentKind;
+  if (isContentDetailsKind(item.contentKind)) return item.contentKind;
   if (Array.isArray(item.collectionItems)) return 'collection';
+
+  const kindUpper = String(item.kind ?? '').toUpperCase();
+  const libraryUpper = String(item.libraryId ?? '').toUpperCase();
   const seasons = Array.isArray(item.seasons) ? item.seasons : [];
   const episodes = Array.isArray(item.episodes) ? item.episodes : [];
-  const kindUpper = String(item.kind ?? '').toUpperCase();
 
+  if (kindUpper.includes('AUDIO') || kindUpper.includes('MUSIC') || libraryUpper.includes('MUSIC')) return 'audio';
   if (seasons.length > 0 || episodes.length > 0 || kindUpper.includes('SERIES')) return 'series';
   if (Boolean(item['isLive']) || kindUpper.includes('LIVE')) return 'live';
   return 'movie';
+}
+
+function resolveBadgeText(kind: ContentDetailsKind, collectionCount: number): string {
+  switch (kind) {
+    case 'audio':
+      return 'MUSIC TRACK';
+    case 'collection':
+      return `LIBRARY COLLECTION · ${collectionCount} TITLES AVAILABLE`;
+    case 'series':
+      return 'SERIES';
+    case 'live':
+      return 'LIVE BROADCAST';
+    case 'movie':
+      return 'FEATURE FILM';
+  }
+}
+
+function resolvePrimaryCta(kind: ContentDetailsKind): string {
+  switch (kind) {
+    case 'audio':
+      return 'Play Track';
+    case 'collection':
+      return 'Play Featured Title';
+    case 'series':
+      return 'Play S1:E1';
+    case 'live':
+      return 'Watch Live Broadcast';
+    case 'movie':
+      return 'Play Movie';
+  }
 }
 
 /** Builds the complete Shadow DOM HTML body for `<sbc-content-details>`. */
@@ -47,15 +90,8 @@ export function renderContentDetailsHtml(item: ContentDetailsItem, inWatchlist: 
     ? `background-image: linear-gradient(120deg, rgba(11, 12, 16, 0.92), rgba(14, 16, 23, 0.82)), url('${safeBackdrop}');`
     : '';
 
-  const badgeText =
-    resolvedKind === 'collection' ? `LIBRARY COLLECTION · ${collectionItems.length} TITLES AVAILABLE`
-      : resolvedKind === 'series' ? 'SERIES'
-        : resolvedKind === 'live' ? 'LIVE BROADCAST' : 'FEATURE FILM';
-
-  const primaryCta =
-    resolvedKind === 'collection' ? 'Play Featured Title'
-      : resolvedKind === 'series' ? 'Play S1:E1'
-        : resolvedKind === 'live' ? 'Watch Live Broadcast' : 'Play Movie';
+  const badgeText = resolveBadgeText(resolvedKind, collectionItems.length);
+  const primaryCta = resolvePrimaryCta(resolvedKind);
 
   const metaParts =
     resolvedKind === 'collection'
