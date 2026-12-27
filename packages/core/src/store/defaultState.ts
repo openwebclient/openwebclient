@@ -29,21 +29,25 @@ export function createDefaultClientState(): ClientState {
   };
 }
 
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' ? (value as Record<string, unknown>) : null;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+}
+
+function isRecordWithId(value: unknown): value is { id: string; [key: string]: unknown } {
+  return isRecord(value) && typeof value['id'] === 'string';
 }
 
 /** Default pure reducers handling auth, watchlist, history, settings, notifications, and playback actions. */
 export const BUILT_IN_REDUCERS: Readonly<Record<string, StoreReducer<ClientState>>> = Object.freeze({
   'STATE/PATCH': (prev, payload) => {
-    const rec = asRecord(payload);
+    const rec = isRecord(payload) ? payload : null;
     return rec ? { ...prev, ...rec } : prev;
   },
   'AUTH/SET_SESSION': (prev, payload) => {
-    const rec = asRecord(payload);
+    const rec = isRecord(payload) ? payload : null;
     if (!rec) return prev;
 
-    const user = asRecord(rec['user']);
+    const user = isRecord(rec['user']) ? rec['user'] : null;
     const authenticated = typeof rec['authenticated'] === 'boolean' ? rec['authenticated'] : rec['status'] === 'authenticated';
     const userId = typeof rec['userId'] === 'string' ? rec['userId'] : typeof user?.['id'] === 'string' ? user['id'] : prev.session.userId;
 
@@ -60,42 +64,36 @@ export const BUILT_IN_REDUCERS: Readonly<Record<string, StoreReducer<ClientState
     };
   },
   'WATCHLIST/TOGGLE': (prev, payload) => {
-    const rec = asRecord(payload);
-    if (!rec || typeof rec['id'] !== 'string') return prev;
-    const item = rec as { id: string; [key: string]: unknown };
-    const exists = prev.watchlist.some((w) => w.id === item.id);
+    if (!isRecordWithId(payload)) return prev;
+    const exists = prev.watchlist.some((w) => w.id === payload.id);
     return {
       ...prev,
       watchlist: exists
-        ? prev.watchlist.filter((w) => w.id !== item.id)
-        : [item, ...prev.watchlist],
+        ? prev.watchlist.filter((w) => w.id !== payload.id)
+        : [payload, ...prev.watchlist],
     };
   },
   'HISTORY/RECORD': (prev, payload) => {
-    const rec = asRecord(payload);
-    if (!rec || typeof rec['id'] !== 'string') return prev;
-    const item = rec as { id: string; [key: string]: unknown };
-    const filtered = prev.watchHistory.filter((h) => h.id !== item.id);
+    if (!isRecordWithId(payload)) return prev;
+    const filtered = prev.watchHistory.filter((h) => h.id !== payload.id);
     return {
       ...prev,
-      watchHistory: [{ ...item, updatedAt: Date.now() }, ...filtered].slice(0, 50),
+      watchHistory: [{ ...payload, updatedAt: Date.now() }, ...filtered].slice(0, 50),
     };
   },
   'HISTORY/CLEAR': (prev) => ({ ...prev, watchHistory: [] }),
   'SETTINGS/UPDATE': (prev, payload) => {
-    const rec = asRecord(payload);
-    return rec ? { ...prev, settings: { ...prev.settings, ...rec } } : prev;
+    return isRecord(payload) ? { ...prev, settings: { ...prev.settings, ...payload } } : prev;
   },
   'PROFILE/SELECT': (prev, payload) => ({
     ...prev,
     profiles: { ...prev.profiles, activeProfileId: typeof payload === 'string' ? payload : null },
   }),
   'NOTIFICATION/PUSH': (prev, payload) => {
-    const rec = asRecord(payload);
-    if (!rec) return prev;
+    if (!isRecord(payload)) return prev;
     const note = {
       id: `n-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      ...rec,
+      ...payload,
     };
     return { ...prev, notifications: [...prev.notifications, note] };
   },
@@ -104,12 +102,10 @@ export const BUILT_IN_REDUCERS: Readonly<Record<string, StoreReducer<ClientState
     notifications: prev.notifications.filter((n) => n.id !== payload),
   }),
   'PLAYHEAD/UPDATE': (prev, payload) => {
-    const rec = asRecord(payload);
-    return rec ? { ...prev, playhead: { ...prev.playhead, ...rec } } : prev;
+    return isRecord(payload) ? { ...prev, playhead: { ...prev.playhead, ...payload } } : prev;
   },
-  'ERROR/SET': (prev, payload) => ({ ...prev, activeError: asRecord(payload) }),
+  'ERROR/SET': (prev, payload) => ({ ...prev, activeError: isRecord(payload) ? payload : null }),
   'FLAGS/SET': (prev, payload) => {
-    const rec = asRecord(payload);
-    return rec ? { ...prev, featureFlags: { ...prev.featureFlags, ...rec } } : prev;
+    return isRecord(payload) ? { ...prev, featureFlags: { ...prev.featureFlags, ...payload } } : prev;
   },
 });

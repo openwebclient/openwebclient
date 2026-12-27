@@ -1,4 +1,10 @@
-/** Shared Shadow-DOM-safe keyboard, focus-trap, and roving LRUD primitives for all `sbc-*` components. */
+import {
+  asInteractiveElement,
+  isElementDisabled,
+  isKeyboardEventLike,
+  readRecordString,
+  type DomControlLike,
+} from './domGuards.ts';
 
 const NON_TEXT_INPUT_TYPES = new Set([
   'button',
@@ -20,10 +26,10 @@ export interface ComposedEventLike {
 }
 
 /** Resolves the true originating element of a DOM event across Shadow DOM boundaries. */
-export function resolveEventOrigin(event: ComposedEventLike | null | undefined): HTMLElement | null {
+export function resolveEventOrigin(event: ComposedEventLike | null | undefined): (HTMLElement & DomControlLike) | null {
   if (!event) return null;
   const path = typeof event.composedPath === 'function' ? event.composedPath() : null;
-  return ((path && path[0]) || event.target || null) as HTMLElement | null;
+  return asInteractiveElement((path && path[0]) || event.target || null);
 }
 
 /** Returns true when a keyboard event originated inside a text-entry control (even inside Shadow DOM). */
@@ -35,7 +41,7 @@ export function isEditableEventTarget(event: ComposedEventLike | null | undefine
   if (tag === 'TEXTAREA') return true;
   if (el.isContentEditable) return true;
   if (tag === 'INPUT') {
-    const inputType = ((el as HTMLInputElement).type || 'text').toLowerCase();
+    const inputType = (readRecordString(el, 'type') || 'text').toLowerCase();
     return !NON_TEXT_INPUT_TYPES.has(inputType);
   }
 
@@ -49,7 +55,7 @@ export function isNativeArrowControl(event: ComposedEventLike | null | undefined
 
   const tag = el.tagName?.toUpperCase() ?? '';
   if (tag === 'SELECT') return true;
-  return tag === 'INPUT' && ((el as HTMLInputElement).type || '').toLowerCase() === 'range';
+  return tag === 'INPUT' && (readRecordString(el, 'type') || '').toLowerCase() === 'range';
 }
 
 /** Options configuring `bindRovingFocusRow` directional keyboard/LRUD navigation. */
@@ -72,35 +78,35 @@ export function bindRovingFocusRow(
   const nextKey = horizontal ? 'ArrowRight' : 'ArrowDown';
 
   const onKeyDown = (e: Event): void => {
-    const kb = e as KeyboardEvent;
-    if (kb.defaultPrevented || kb.ctrlKey || kb.metaKey || kb.altKey) return;
-    if (kb.key !== prevKey && kb.key !== nextKey && kb.key !== 'Home' && kb.key !== 'End') return;
+    if (!isKeyboardEventLike(e)) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key !== prevKey && e.key !== nextKey && e.key !== 'Home' && e.key !== 'End') return;
 
     const items = Array.from(container.querySelectorAll(itemSelector))
-      .map((n) => n as HTMLElement)
-      .filter((el) => !(el as HTMLButtonElement).disabled && el.style?.display !== 'none');
+      .map((n) => asInteractiveElement(n))
+      .filter((el): el is HTMLElement & DomControlLike => Boolean(el && !isElementDisabled(el) && el.style?.display !== 'none'));
     if (items.length === 0) return;
 
-    const origin = resolveEventOrigin(kb);
+    const origin = resolveEventOrigin(e);
     const idx = origin ? items.indexOf(origin) : -1;
     if (idx < 0) return;
 
     let nextIdx = idx;
-    if (kb.key === 'Home') nextIdx = 0;
-    else if (kb.key === 'End') nextIdx = items.length - 1;
-    else if (kb.key === nextKey) nextIdx = idx + 1 < items.length ? idx + 1 : wrap ? 0 : idx;
-    else if (kb.key === prevKey) nextIdx = idx - 1 >= 0 ? idx - 1 : wrap ? items.length - 1 : idx;
+    if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = items.length - 1;
+    else if (e.key === nextKey) nextIdx = idx + 1 < items.length ? idx + 1 : wrap ? 0 : idx;
+    else if (e.key === prevKey) nextIdx = idx - 1 >= 0 ? idx - 1 : wrap ? items.length - 1 : idx;
 
     if (nextIdx === idx) return;
-    kb.preventDefault?.();
-    kb.stopPropagation?.();
+    e.preventDefault?.();
+    e.stopPropagation?.();
 
     const target = items[nextIdx];
     target?.focus?.();
     try {
       target?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
-    } catch {
-      /* ignore non-standard scrollIntoView environments */
+    } catch (err) {
+      if (!err) return;
     }
   };
 
@@ -114,8 +120,8 @@ export function trapModalFocusKeyDown(container: ParentNode | null | undefined, 
   if (event.key !== 'Tab' && event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
 
   const focusables = Array.from(container.querySelectorAll('button, input, select, a'))
-    .map((n) => n as HTMLElement)
-    .filter((el) => !(el as HTMLButtonElement).disabled && el.style?.display !== 'none');
+    .map((n) => asInteractiveElement(n))
+    .filter((el): el is HTMLElement & DomControlLike => Boolean(el && !isElementDisabled(el) && el.style?.display !== 'none'));
   if (focusables.length === 0) return;
 
   const origin = resolveEventOrigin(event);

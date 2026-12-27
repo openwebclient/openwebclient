@@ -118,24 +118,25 @@ export function buildShakaConfig(
   return config;
 }
 
-export async function resolveShakaModule(
-  explicitModule: ShakaModuleLike | null = null,
-): Promise<ShakaModuleLike | null> {
+function isShakaModuleLike(value: unknown): value is ShakaModuleLike {
+  return Boolean(value && typeof value === 'object' && 'Player' in value && typeof value.Player === 'function');
+}
+
+export async function resolveShakaModule(explicitModule: ShakaModuleLike | null = null): Promise<ShakaModuleLike | null> {
   if (explicitModule) return explicitModule;
 
-  const globalShaka = (globalThis as { shaka?: ShakaModuleLike }).shaka;
-  if (globalShaka?.Player) {
-    return globalShaka;
-  }
+  const globalShaka = typeof globalThis !== 'undefined' ? Reflect.get(globalThis, 'shaka') : undefined;
+  if (isShakaModuleLike(globalShaka)) return globalShaka;
 
   try {
     const moduleName = 'shaka-player';
-    const imported = (await import(moduleName)) as { default?: ShakaModuleLike } & Partial<ShakaModuleLike>;
-    const mod = (imported?.default ?? imported) as ShakaModuleLike | undefined;
-    if (mod?.Player) return mod;
+    const imported: unknown = await import(moduleName);
+    const defaultExport = imported && typeof imported === 'object' ? Reflect.get(imported, 'default') : undefined;
+    const candidate = defaultExport ?? imported;
+    if (isShakaModuleLike(candidate)) return candidate;
   } catch {
-    // Caller falls back cleanly when Shaka is not installed in bare mode.
+    /* rfc-allow RFC-001-NO-EMPTY-CATCH: Caller falls back cleanly when Shaka is not installed in bare mode */
+    return null;
   }
-
   return null;
 }

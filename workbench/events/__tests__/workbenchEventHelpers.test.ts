@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { asDomDouble } from '#test-harness';
+import { SAMPLE_ITEMS } from '#workbench-sample-items';
+import {
+  asSampleItem,
+  bindEpisodeAndLiveEvents,
+  normalizeStreamFormat,
+  parsePlayerActionDetail,
+  readClosestDataAttr,
+} from '../workbenchEventHelpers.ts';
+
+describe('workbench/events/workbenchEventHelpers', () => {
+  it('validates sample items, parses player action payloads, and handles live TV tune events', async () => {
+    assert.equal(asSampleItem(null), null);
+    assert.equal(asSampleItem({ id: '1', streamUrl: 'https://a.mp4' })?.id, '1');
+    assert.equal(normalizeStreamFormat('hls'), 'hls');
+    assert.equal(normalizeStreamFormat('unknown'), 'dash');
+
+    const detail = parsePlayerActionDetail(new CustomEvent('sbc-player-action', { detail: { command: 'set-rate', rate: 1.5 } }));
+    assert.deepEqual(detail, { command: 'set-rate', rate: 1.5 });
+
+    const target = asDomDouble<EventTarget>({
+      closest: () => ({ dataset: { category: 'scifi' } }),
+    });
+    assert.equal(readClosestDataAttr(target, 'button[data-category]', 'category'), 'scifi');
+
+    const listeners = new Map<string, (ev: Event) => unknown>();
+    const prevDoc = globalThis.document;
+    Reflect.set(globalThis, 'document', {
+      addEventListener(type: string, fn: (ev: Event) => unknown) {
+        listeners.set(type, fn);
+      },
+    });
+    try {
+      const played: string[] = [];
+      bindEpisodeAndLiveEvents({
+        getActiveItems: () => SAMPLE_ITEMS,
+        playItem: async (item) => { played.push(item.id); },
+      });
+      await listeners.get('sbc-livetv-action')?.(
+        new CustomEvent('sbc-livetv-action', {
+          detail: { action: 'tune', channelId: 'ch-live', streamUrl: 'https://live.example.com/1.m3u8', name: 'News' },
+        }),
+      );
+      assert.deepEqual(played, ['ch-live']);
+    } finally {
+      Reflect.set(globalThis, 'document', prevDoc);
+    }
+  });
+});

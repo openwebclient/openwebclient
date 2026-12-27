@@ -1,4 +1,10 @@
-import type { PersistedStorage } from '@openwebclient/core/web/persistedStorage';
+import {
+  createOfflineLicenseManager,
+  type OfflineLicenseManager,
+  type OfflineLicenseRecord,
+} from './offlineLicenseManager.ts';
+
+export { createOfflineLicenseManager, type OfflineLicenseManager, type OfflineLicenseRecord };
 
 export type HdcpVersion = 'hdcp-2.2' | 'hdcp-1.4' | 'none';
 
@@ -43,6 +49,21 @@ export interface FairPlayController {
 
 const DEFAULT_FAIRPLAY_CERT_TTL_MS = 6 * 60 * 60 * 1000;
 
+function defaultFairPlayFetch(
+  url: string,
+  init?: { method?: string; headers?: Record<string, string>; body?: Uint8Array | string },
+) {
+  const reqBody =
+    init?.body instanceof Uint8Array
+      ? new Blob([new Uint8Array(init.body)])
+      : init?.body;
+  return fetch(url, {
+    ...(init?.method !== undefined ? { method: init.method } : {}),
+    ...(init?.headers !== undefined ? { headers: init.headers } : {}),
+    ...(reqBody !== undefined ? { body: reqBody } : {}),
+  });
+}
+
 /**
  * Safari FairPlay Streaming (FPS) certificate + SPC/CKC license exchange
  * controller with bounded cert TTL/rotation retry and HDCP 2.2 -> 1.4 resolution downgrade enforcement.
@@ -66,9 +87,7 @@ export function createFairPlayController(options: {
   let cachedCert: Uint8Array | null = null;
   let certExpiresAtMs = 0;
 
-  const doFetch: FairPlayFetchLike =
-    fetchImpl ??
-    ((u, init) => fetch(u, init as RequestInit));
+  const doFetch: FairPlayFetchLike = fetchImpl ?? defaultFairPlayFetch;
 
   function clearCertificateCache(): void {
     cachedCert = null;
@@ -111,63 +130,5 @@ export function createFairPlayController(options: {
     clearCertificateCache,
     exchangeSpcForCkc,
     resolveHdcpCap: resolveHdcpResolutionCap,
-  });
-}
-
-/** Persisted EME `persistent-license` session entry tracked with an epoch ms expiry. */
-export interface OfflineLicenseRecord {
-  readonly itemId: string;
-  readonly sessionId: string;
-  readonly keySystem: string;
-  readonly expiresAtMs: number;
-}
-
-/** Store managing offline DRM license persistence, expiry pruning, and revocation. */
-export interface OfflineLicenseManager {
-  saveLicense(record: OfflineLicenseRecord): void;
-  getLicense(itemId: string): OfflineLicenseRecord | null;
-  listActiveLicenses(nowMs?: number): ReadonlyArray<OfflineLicenseRecord>;
-  revokeLicense(itemId: string): boolean;
-}
-
-const STORAGE_KEY = 'drm:offline-licenses';
-
-/** Persists EME `persistent-license` session IDs with expiration pruning. */
-export function createOfflineLicenseManager(options: {
-  storage?: PersistedStorage | null;
-} = {}): OfflineLicenseManager {
-  const { storage = null } = options;
-  const records = new Map<string, OfflineLicenseRecord>();
-  const initial = storage?.get<OfflineLicenseRecord[]>(STORAGE_KEY, []) ?? [];
-  for (const r of initial) {
-    if (r?.itemId && r?.sessionId) records.set(r.itemId, r);
-  }
-
-  function persist(): void {
-    storage?.set(STORAGE_KEY, [...records.values()]);
-  }
-
-  return Object.freeze({
-    saveLicense(record: OfflineLicenseRecord) {
-      records.set(record.itemId, Object.freeze({ ...record }));
-      persist();
-    },
-    getLicense(itemId: string) {
-      const rec = records.get(itemId) ?? null;
-      if (rec && rec.expiresAtMs <= Date.now()) {
-        records.delete(itemId);
-        persist();
-        return null;
-      }
-      return rec;
-    },
-    listActiveLicenses(nowMs = Date.now()) {
-      return Object.freeze([...records.values()].filter((r) => r.expiresAtMs > nowMs));
-    },
-    revokeLicense(itemId: string) {
-      const existed = records.delete(itemId);
-      if (existed) persist();
-      return existed;
-    },
   });
 }

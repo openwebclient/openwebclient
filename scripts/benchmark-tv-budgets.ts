@@ -17,40 +17,7 @@ export interface DirSizeMetrics {
 }
 
 export async function measureJsDirectory(dir: string): Promise<DirSizeMetrics> {
-  const chunks: Buffer[] = [];
-  let rawBytes = 0;
-
-  async function walk(cur: string): Promise<void> {
-    let entries;
-    try {
-      entries = await fs.readdir(cur, { withFileTypes: true });
-    } catch {
-      return;
-    }
-
-    const sorted = [...entries].sort((a, b) => a.name.localeCompare(b.name));
-    for (const entry of sorted) {
-      if (entry.name === '__tests__' || entry.name === '__fixtures__') continue;
-      const full = path.join(cur, entry.name);
-      if (entry.isDirectory()) {
-        await walk(full);
-      } else if (entry.name.endsWith('.js')) {
-        const buf = await fs.readFile(full);
-        chunks.push(buf);
-        rawBytes += buf.length;
-      }
-    }
-  }
-
-  await walk(dir);
-  const gzipBytes = chunks.length > 0 ? zlib.gzipSync(Buffer.concat(chunks), { level: 9 }).length : 0;
-  return Object.freeze({
-    files: chunks.length,
-    rawBytes,
-    gzipBytes,
-    rawKb: Number((rawBytes / 1024).toFixed(2)),
-    gzipKb: Number((gzipBytes / 1024).toFixed(2)),
-  });
+  return measureJsDirectories([dir]);
 }
 
 /** Maximum gzipped bundle budgets (in KiB) enforced for constrained smart-TV targets (72-component suite, ~3.33 KB/component). */

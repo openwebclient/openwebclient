@@ -1,5 +1,9 @@
 import type { ComputedSignal, Signal, SignalListener, Unsubscribe } from '../types.ts';
 
+function isUpdater<T>(nextValue: T | ((prev: T) => T)): nextValue is (prev: T) => T {
+  return typeof nextValue === 'function';
+}
+
 export function createSignal<T>(initialValue: T): Signal<T> {
   let value = initialValue;
   const listeners = new Set<SignalListener<T>>();
@@ -9,10 +13,7 @@ export function createSignal<T>(initialValue: T): Signal<T> {
   }
 
   function set(nextValue: T | ((prev: T) => T)): T {
-    const resolved =
-      typeof nextValue === 'function'
-        ? (nextValue as (prev: T) => T)(value)
-        : nextValue;
+    const resolved = isUpdater(nextValue) ? nextValue(value) : nextValue;
     if (Object.is(resolved, value)) return value;
     const prev = value;
     value = resolved;

@@ -85,7 +85,7 @@ export function createSyncPlayController({
     activeGroup = await backend.syncPlay.sendCommand({
       groupId: activeGroup.id,
       command,
-      positionSec,
+      ...(positionSec !== undefined ? { positionSec } : {}),
     });
     emit('syncplay:command', { command, positionSec, group: activeGroup });
     return activeGroup;

@@ -1,8 +1,13 @@
 import {
+  asInteractiveElement,
   BaseElement,
   emitComponentEvent,
   ensureShadowRoot,
   escapeHtml,
+  getEventDetailRecord,
+  isKeyboardEventLike,
+  readElementValue,
+  readRecordString,
 } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
@@ -31,7 +36,7 @@ input{width:100%;padding:.65rem 2.5rem;border-radius:999px;border:1px solid var(
 .kbd-hint,.clear-btn{position:absolute;inset-inline-end:.6rem;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font:700 .72rem/1 var(--sbc-font-mono,monospace)}
 .kbd-hint{padding:.2rem .4rem;color:var(--sbc-text-muted);background:var(--sbc-tint-subtle, rgba(255,255,255,.06));border:1px solid var(--sbc-border);pointer-events:none}
 .clear-btn{width:24px;height:24px;border:1px solid var(--sbc-border);background:var(--sbc-tint-subtle, rgba(255,255,255,.08));color:var(--sbc-text-secondary);cursor:pointer}
-.clear-btn:hover{background:var(--sbc-tint-hover, rgba(255,255,255,.18));color:#fff}
+.clear-btn:hover{background:var(--sbc-tint-hover, rgba(255,255,255,.18));color:var(--sbc-on-primary,#fff)}
 .meta{font-size:.76rem;font-weight:600;color:var(--sbc-text-muted);font-variant-numeric:tabular-nums}
 .results{display:flex;flex-wrap:wrap;gap:.55rem}
 button.item{padding:.55rem .9rem;border-radius:10px;border:1px solid var(--sbc-border);background:var(--sbc-surface-alt);color:var(--sbc-text);font:600 .86rem/1.2 inherit;cursor:pointer}
@@ -49,7 +54,7 @@ export class SbcSearchView extends BaseElement {
   connectedCallback(): void { this.render(); }
 
   /** Focuses the search input field for instant keyboard navigation (`/` shortcut). */
-  focusInput(): void { (this.shadowRoot?.querySelector('input') as HTMLInputElement | null)?.focus?.(); }
+  focusInput(): void { asInteractiveElement(this.shadowRoot?.querySelector('input'))?.focus?.(); }
 
   private _clear(): void {
     this._query = '';
@@ -62,31 +67,34 @@ export class SbcSearchView extends BaseElement {
     const root = ensureShadowRoot(this);
     if (!root) return;
 
-    const prev = root.querySelector('input') as HTMLInputElement | null;
+    const prev = root.querySelector('input');
     const wasFocused = Boolean(prev && root.activeElement === prev);
-    const caret = prev?.selectionStart ?? null;
+    const rawCaret: unknown = prev ? Reflect.get(prev, 'selectionStart') : null;
+    const caret = typeof rawCaret === 'number' ? rawCaret : null;
     const query = this._query || '';
     const results = this._results || [];
 
     root.innerHTML = `<style>${SEARCH_CSS}</style><div class="wrap"><div class="bar"><span class="ico">${SEARCH_ICO}</span><input type="search" value="${escapeHtml(query)}" placeholder="Search titles, genres, streams..." aria-label="Search catalog" />${query ? '<button type="button" class="clear-btn" data-clear="true" aria-label="Clear search">&times;</button>' : '<kbd class="kbd-hint" aria-hidden="true">/</kbd>'}</div><div class="meta">${results.length} ${results.length === 1 ? 'result' : 'results'}${query ? ` for &ldquo;${escapeHtml(query)}&rdquo;` : ''}</div>${this._showKeyboard ? '<sbc-virtual-keyboard></sbc-virtual-keyboard>' : ''}<div class="results">${results.map((item) => `<button type="button" class="item" data-id="${escapeHtml(item.id)}">${escapeHtml(item.title)}</button>`).join('')}</div></div>`;
 
-    const input = root.querySelector('input') as HTMLInputElement | null;
+    const input = asInteractiveElement(root.querySelector('input'));
     if (wasFocused && input) {
       input.focus?.();
-      if (caret !== null) input.setSelectionRange?.(caret, caret);
+      const setRange: unknown = Reflect.get(input, 'setSelectionRange');
+      if (caret !== null && typeof setRange === 'function') Reflect.apply(setRange, input, [caret, caret]);
     }
 
     input?.addEventListener('input', (e) => {
-      this._query = (e.target as HTMLInputElement | null)?.value || '';
+      this._query = readElementValue(e.target);
       emitComponentEvent(this, 'sbc-search', { query: this._query });
     });
     input?.addEventListener('keydown', (e) => {
-      if ((e as KeyboardEvent).key === 'Escape' && this._query) this._clear();
+      if (isKeyboardEventLike(e) && e.key === 'Escape' && this._query) this._clear();
     });
     root.querySelector('button[data-clear]')?.addEventListener('click', () => this._clear());
 
     root.querySelector('sbc-virtual-keyboard')?.addEventListener('sbc-key-press', (e) => {
-      this._query = applyVirtualKeyToQuery(this._query, (e as CustomEvent<{ key?: string }>).detail?.key);
+      const key = readRecordString(getEventDetailRecord(e), 'key');
+      this._query = applyVirtualKeyToQuery(this._query, key);
       emitComponentEvent(this, 'sbc-search', { query: this._query });
       this.render();
     });

@@ -13,6 +13,10 @@ export interface QuarantineVideosResult {
   allCorrupted: boolean;
 }
 
+function isVideoSourceCandidate(value: unknown): value is VideoSourceCandidate {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+}
+
 export function markCorruptVideos(
   videoSources: ReadonlyArray<VideoSourceCandidate | null | undefined> | unknown,
   episodeId = 'unknown',
@@ -22,10 +26,9 @@ export function markCorruptVideos(
   }
 
   const sources = videoSources.map((source) => {
-    const rec = source && typeof source === 'object' ? (source as VideoSourceCandidate) : {};
+    const rec: VideoSourceCandidate = isVideoSourceCandidate(source) ? source : {};
     const isCorrupt =
-      !source ||
-      typeof source !== 'object' ||
+      !isVideoSourceCandidate(source) ||
       typeof rec.url !== 'string' ||
       !rec.url.trim() ||
       Boolean(rec.errorName);

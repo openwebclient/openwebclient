@@ -7,6 +7,12 @@ import {
   type ShakaModuleLike,
   type ShakaPlayerInstanceLike,
 } from './buildShakaConfig.ts';
+import {
+  emitShakaErrorEvent,
+  readShakaAudioLanguages,
+  selectShakaAudioLanguage,
+  selectShakaTextTrack,
+} from './trackHelpers.ts';
 
 let polyfillsInstalled = false;
 
@@ -58,56 +64,23 @@ export async function createShakaEngineAdapter({
   const shakaConfig = buildShakaConfig(profile, drm);
   if (typeof player.configure === 'function') player.configure(shakaConfig);
 
-  const onError = (ev: unknown): void => {
-    const detail = ((ev as { detail?: Record<string, unknown> })?.detail ?? ev) as Record<string, unknown> | undefined;
-    if (eventBus) {
-      const payload = {
-        code: detail?.['code'] ?? 'SHAKA_ERR',
-        category: detail?.['category'] ?? 'playback',
-        message: String(detail?.['message'] || `Shaka error ${String(detail?.['code'] ?? '')}`).trim(),
-      };
-      eventBus.emit('player:shaka-error', payload);
-      eventBus.emit('playback:error', payload);
-
-      const codeNum = Number(payload.code);
-      if (codeNum === 3016 || /QuotaExceededError/i.test(payload.message)) {
-        eventBus.emit('playback:quota-exceeded', payload);
-      } else if (codeNum === 3015 || /MEDIA_ERR_DECODE/i.test(payload.message)) {
-        eventBus.emit('playback:decode-error', payload);
-      }
-    }
-  };
+  const onError = (ev: unknown): void => emitShakaErrorEvent(eventBus, ev);
 
   const onAdaptation = (): void => {
     if (eventBus && typeof player.getVariantTracks === 'function') {
       const active = player.getVariantTracks().find((t) => t.active);
       if (active) {
-        const payload = {
-          height: active.height,
-          bandwidth: active.bandwidth,
-          videoCodec: active.videoCodec,
-        };
+        const payload = { height: active.height, bandwidth: active.bandwidth, videoCodec: active.videoCodec };
         eventBus.emit('player:abr-switch', payload);
         eventBus.emit('playback:bitrate-changed', payload);
       }
     }
   };
 
-  const readAudioLanguages = (): string[] => {
-    if (typeof player.getAudioTracks === 'function') {
-      const langs = player
-        .getAudioTracks()
-        .map((t) => String((t.language && t.language !== 'und' ? t.language : t.label) || '').trim())
-        .filter(Boolean);
-      if (langs.length > 0) return Array.from(new Set(langs));
-    }
-    return typeof player.getAudioLanguages === 'function' ? player.getAudioLanguages() : [];
-  };
-
   const onTracksChanged = (): void => {
     if (!eventBus) return;
     eventBus.emit('player:tracks-changed', {
-      audioLanguages: readAudioLanguages(),
+      audioLanguages: readShakaAudioLanguages(player),
       textTracks: typeof player.getTextTracks === 'function' ? player.getTextTracks() : [],
     });
   };
@@ -129,45 +102,10 @@ export async function createShakaEngineAdapter({
       if (!range || !Number.isFinite(range.start) || !Number.isFinite(range.end) || range.end <= range.start) return null;
       return { start: Math.max(0, range.start), end: range.end };
     },
-    getAudioLanguages: readAudioLanguages,
-    selectAudioLanguage(lang: string) {
-      if (typeof player.getAudioTracks === 'function' && typeof player.selectAudioTrack === 'function') {
-        const tracks = player.getAudioTracks();
-        const norm = lang.toLowerCase();
-        const base = norm.split('-')[0] || norm;
-        const hit =
-          tracks.find((t) => String(t.language || '').toLowerCase() === norm || String(t.label || '').toLowerCase() === norm) ??
-          tracks.find((t) => String(t.language || '').toLowerCase().split('-')[0] === base) ??
-          tracks[0];
-        if (hit) {
-          player.selectAudioTrack(hit);
-          return;
-        }
-      }
-      player.selectAudioLanguage?.(lang);
-    },
-    getTextTracks: () =>
-      typeof player.getTextTracks === 'function' ? player.getTextTracks() : [],
-    selectTextTrack(lang: string) {
-      if (!lang || lang === 'off') {
-        player.selectTextTrack?.(null);
-        player.setTextTrackVisibility?.(false);
-        return;
-      }
-
-      player.setTextTrackVisibility?.(true);
-      const tracks = player.getTextTracks?.() ?? [];
-      const norm = lang.toLowerCase();
-      const base = norm.split('-')[0] || norm;
-
-      const hit =
-        tracks.find((t) => [t.language, t.originalTextId, t.label].some((v) => String(v || '').toLowerCase() === norm)) ??
-        tracks.find((t) => String(t.language || '').toLowerCase().split('-')[0] === base) ??
-        tracks[0];
-
-      if (hit) player.selectTextTrack?.(hit);
-      player.selectTextLanguage?.(hit?.language || lang);
-    },
+    getAudioLanguages: () => readShakaAudioLanguages(player),
+    selectAudioLanguage: (lang: string) => selectShakaAudioLanguage(player, lang),
+    getTextTracks: () => (typeof player.getTextTracks === 'function' ? player.getTextTracks() : []),
+    selectTextTrack: (lang: string) => selectShakaTextTrack(player, lang),
     getStats: () => (typeof player.getStats === 'function' ? player.getStats() : null),
     async destroy() {
       player.removeEventListener?.('error', onError);

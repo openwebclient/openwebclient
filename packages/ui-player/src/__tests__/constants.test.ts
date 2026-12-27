@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import {
+  AUTOPLAY_NEXT_STORAGE_KEY,
+  DEFAULT_PLAYER_STATE,
+  DEFAULT_SUBTITLE_DIAGNOSTICS,
+  readStoredAutoplayNext,
+  writeStoredAutoplayNext,
+} from '@openwebclient/ui-player/constants';
+
+describe('constants', () => {
+  it('re-exports default player state, subtitle diagnostics, and autoplay storage helpers', () => {
+    assert.equal(AUTOPLAY_NEXT_STORAGE_KEY, 'sbc-player-autoplay-next');
+    assert.equal(DEFAULT_PLAYER_STATE.status, 'idle');
+    assert.equal(DEFAULT_SUBTITLE_DIAGNOSTICS.status, 'off');
+    assert.equal(readStoredAutoplayNext(), false);
+    writeStoredAutoplayNext(true);
+  });
+});

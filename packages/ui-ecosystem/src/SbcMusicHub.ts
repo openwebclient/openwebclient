@@ -73,7 +73,8 @@ export class SbcMusicHub extends BaseElement {
 
     root.querySelectorAll('button[data-tab]').forEach((b) =>
       b.addEventListener('click', () => {
-        this._tab = (b.getAttribute('data-tab') as 'tracks' | 'lyrics' | 'chapters') || 'tracks';
+        const raw = b.getAttribute('data-tab');
+        this._tab = raw === 'lyrics' || raw === 'chapters' ? raw : 'tracks';
         this.render();
       }),
     );

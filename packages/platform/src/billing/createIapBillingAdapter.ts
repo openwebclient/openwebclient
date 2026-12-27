@@ -66,8 +66,8 @@ export function createIapBillingAdapter({
     const trial = evaluateTrialEligibility({
       planId: input.planId,
       trialDays: input.trialDays ?? 0,
-      hasPriorSubscription: input.hasPriorSubscription,
-      hasRedeemedTrial: input.hasRedeemedTrial,
+      ...(input.hasPriorSubscription !== undefined ? { hasPriorSubscription: input.hasPriorSubscription } : {}),
+      ...(input.hasRedeemedTrial !== undefined ? { hasRedeemedTrial: input.hasRedeemedTrial } : {}),
     });
 
     if (!supportsNativeCheckout) {

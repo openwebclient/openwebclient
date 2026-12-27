@@ -1,9 +1,11 @@
 import {
+  asInteractiveElement,
   BaseElement,
   emitComponentEvent,
   ensureShadowRoot,
   escapeHtml,
   isEditableEventTarget,
+  isKeyboardEventLike,
   tComponent,
 } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_DESIGN_TOKENS, SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
@@ -115,17 +117,19 @@ button:disabled{opacity:.42;cursor:not-allowed}
   </div>
 </section>`;
 
-    const viewer = root.querySelector('.viewer') as HTMLElement | null;
+    const viewer = asInteractiveElement(root.querySelector('.viewer'));
     root.querySelector('button[data-action="prev"]')?.addEventListener('click', () => this.step(-1));
     root.querySelector('button[data-action="next"]')?.addEventListener('click', () => this.step(1));
     root.querySelector('button[data-action="slideshow"]')?.addEventListener('click', () => this.toggleSlideshow());
     root.querySelector('button[data-action="fullscreen"]')?.addEventListener('click', () => {
-      if (typeof document !== 'undefined' && document.fullscreenElement) void document.exitFullscreen?.().catch(() => {});
-      else void viewer?.requestFullscreen?.().catch(() => {});
+      if (typeof document !== 'undefined' && document.fullscreenElement) void document.exitFullscreen?.().catch(() => false);
+      else if (viewer && 'requestFullscreen' in viewer && typeof viewer.requestFullscreen === 'function') {
+        void viewer.requestFullscreen().catch(() => false);
+      }
     });
 
-    viewer?.addEventListener('keydown', (e: KeyboardEvent) => {
-      if (e.defaultPrevented || isEditableEventTarget(e)) return;
+    viewer?.addEventListener('keydown', (e: Event) => {
+      if (!isKeyboardEventLike(e) || e.defaultPrevented || isEditableEventTarget(e)) return;
       if (e.key === 'ArrowLeft') { e.preventDefault?.(); this.step(-1); }
       else if (e.key === 'ArrowRight') { e.preventDefault?.(); this.step(1); }
     });

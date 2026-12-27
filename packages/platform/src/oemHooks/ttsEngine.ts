@@ -16,6 +16,19 @@ export interface TtsEngine {
   getHistory(): ReadonlyArray<string>;
 }
 
+function createBrowserSpeechSynthesis(nativeSynth: SpeechSynthesis): SpeechSynthesisLike {
+  return {
+    speak(utterance) {
+      if (typeof SpeechSynthesisUtterance === 'undefined') return;
+      const nativeUtter = new SpeechSynthesisUtterance(utterance.text);
+      if (utterance.lang) nativeUtter.lang = utterance.lang;
+      if (typeof utterance.rate === 'number') nativeUtter.rate = utterance.rate;
+      nativeSynth.speak(nativeUtter);
+    },
+    cancel: () => nativeSynth.cancel(),
+  };
+}
+
 /**
  * Live browser (`window.speechSynthesis`) and OEM screen-reader TTS engine
  * (Tizen / webOS / Firebolt) with queue interruption and EventBus diagnostics.
@@ -37,10 +50,11 @@ export function createTtsEngine(options: {
     eventBus = null,
   } = options;
   const synth =
-    options.speechSynthesis ??
-    (typeof window !== 'undefined' && 'speechSynthesis' in window
-      ? (window.speechSynthesis as unknown as SpeechSynthesisLike)
-      : null);
+    options.speechSynthesis !== undefined
+      ? options.speechSynthesis
+      : typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis
+        ? createBrowserSpeechSynthesis(window.speechSynthesis)
+        : null;
 
   let enabled = options.enabled !== false;
   const history: string[] = [];

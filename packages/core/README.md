@@ -1,13 +1,13 @@
 <div align="center">
 
-# @openwebclient/core
+# `@openwebclient/core`
 
 **EventBus, reactive signals/store, router, i18n, error manager, consent, telemetry, PWA SW generator, SSR & WCAG audit.**
 
-![Version](https://img.shields.io/badge/version-0.1.6-0ea5e9.svg)
+![Version](https://img.shields.io/badge/version-0.1.9-0ea5e9.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
-**Jump to:** &nbsp; [**📦 Install →**](#install) &nbsp;·&nbsp; [**📋 Configuration & Data Contracts →**](#configuration--data-contracts) &nbsp;·&nbsp; [**🏠 Workspace Root →**](../../README.md) &nbsp;·&nbsp; [**🎬 Live Demo →**](../../DEMO.md)
+**Jump to:** &nbsp; [**📦 Install →**](#install) &nbsp;·&nbsp; [**⚡ Reactive Store & Signals →**](#reactive-store--signals-suite) &nbsp;·&nbsp; [**📋 Core Data Contracts →**](#configuration--data-contracts) &nbsp;·&nbsp; [**🧩 SDUI & Telemetry Docs →**](./docs/sdui-and-telemetry.md) &nbsp;·&nbsp; [**🏠 Workspace Root →**](../../README.md)
 
 </div>
 
@@ -24,23 +24,90 @@
 npm install @openwebclient/core
 ```
 
-## Subpath Exports
+## Package & Subpath Exports
 
-- `@openwebclient/core/consent`
-- `@openwebclient/core/telemetry`
-- `@openwebclient/core/signals`
-- `@openwebclient/core/memory`
-- `@openwebclient/core/ssr`
-- `@openwebclient/core/pwa`
-- `@openwebclient/core/i18n`
-- `@openwebclient/core/router`
-- `@openwebclient/core/sdui`
+Per [`package.json`](./package.json), the root entrypoint `@openwebclient/core` ([`src/index.ts`](./src/index.ts)) exports `EventBus`, `createPluginRegistry`, the **Reactive Store & Signals Suite** (`createReactiveStore`, `createSignal`, `createComputed`, `BUILT_IN_REDUCERS`, `createDefaultClientState`, `ClientState`, `CreateReactiveStoreOptions`), `createClientRouter`, `createI18n`, `createErrorManager`, `createFeatureFlags`, `createExperimentEngine`, `createTelemetryPipeline`, `createOpsSignalsClient`, `createConsentManager`, `createViewportReclaimer`, `createLogger`, web/SSR/PWA/theme utilities, and SDUI.
+
+Defined subpath exports in [`package.json`](./package.json):
+
+- `@openwebclient/core/consent` — CMP / TCF v2.2 & CCPA consent manager ([`src/consentManager.ts`](./src/consentManager.ts))
+- `@openwebclient/core/telemetry` — Telemetry re-exports ([`src/telemetry/index.ts`](./src/telemetry/index.ts))
+- `@openwebclient/core/signals` — Operational telemetry collector `createOpsSignalsClient` ([`src/telemetry/opsSignals/index.ts`](./src/telemetry/opsSignals/index.ts)) — **not** reactive state signals
+- `@openwebclient/core/memory` — Viewport memory reclamation ([`src/memory/createViewportReclaimer.ts`](./src/memory/createViewportReclaimer.ts))
+- `@openwebclient/core/ssr` / `@openwebclient/core/pwa` — Declared in `package.json`; in source, SSR and PWA helpers live under [`src/web/`](./src/web/index.ts) and are exported from `@openwebclient/core`
+- `@openwebclient/core/i18n` — Runtime localization ([`src/i18n.ts`](./src/i18n.ts))
+- `@openwebclient/core/router` — Client router, deep links & page state ([`src/router/index.ts`](./src/router/index.ts))
+- `@openwebclient/core/sdui` — Server-Driven UI layout engine ([`src/sdui/index.ts`](./src/sdui/index.ts))
+
+> **Important (`./signals` vs. `./store`):** There is **no** `@openwebclient/core/store` subpath export in [`package.json`](./package.json), and `@openwebclient/core/signals` exports `createOpsSignalsClient` rather than `createSignal`. Always import `createSignal`, `createComputed`, `createReactiveStore`, `BUILT_IN_REDUCERS`, `createDefaultClientState`, and `ClientState` from the root `@openwebclient/core` package.
+
+---
+
+## Reactive Store & Signals Suite
+
+Source modules: [`src/store/index.ts`](./src/store/index.ts) · [`src/store/signals.ts`](./src/store/signals.ts) · [`src/store/createReactiveStore.ts`](./src/store/createReactiveStore.ts) · [`src/store/defaultState.ts`](./src/store/defaultState.ts) · [`src/store/clientState.ts`](./src/store/clientState.ts) · [`src/types.ts`](./src/types.ts)
+
+### Signals & Derived Computeds (`src/store/signals.ts`)
+
+| Export | Signature | Behavior & Defaults |
+| :--- | :--- | :--- |
+| `createSignal<T>` | `(initialValue: T) => Signal<T>` | Returns a frozen `{ get, set, subscribe }` container. `set(next \| prev => next)` short-circuits via `Object.is(resolved, value)` so equal writes emit nothing. `subscribe(listener, { immediate = false })` defaults to non-immediate and returns `Unsubscribe`. |
+| `createComputed<T>` | `(sources: ReadonlyArray<Signal<unknown>>, computeFn: (...values: unknown[]) => T) => ComputedSignal<T>` | Computes initial state synchronously from `sources.map(s => s.get())`, subscribes to every source signal, deduplicates outputs via `createSignal` (`Object.is`), and exposes `get()`, `subscribe()`, and `dispose()` to unsubscribe all sources. |
+
+### `createReactiveStore` (`src/store/createReactiveStore.ts`)
+
+`createReactiveStore<TState extends Record<string, unknown> = ClientState>(options?: CreateReactiveStoreOptions<TState>): ReactiveStore<TState>`
+
+- **Options (`CreateReactiveStoreOptions<TState>`, all optional, defaults to `{}`):**
+  - `initialState`: defaults to `createDefaultClientState()` and is deep-cloned with `structuredClone(initialState)` at creation time.
+  - `reducers`: `Record<string, StoreReducer<TState>>`, defaults to `{}`.
+  - `eventBus`: `EventBus | null`, defaults to `null`. When provided, every `dispatch()` emits `store:${action.type}` with `{ action, state: nextState }`.
+- **Methods (returned on a frozen `ReactiveStore<TState>`):**
+  - `getState(): TState` — returns the current state snapshot from the backing signal.
+  - `dispatch(actionOrType: string | StoreAction, payload?: unknown): TState` — accepts `'ACTION'` + optional `payload`, or `{ type, payload }`. Throws `Error('Action must include a string "type".')` if `action.type` is missing or not a string.
+  - `select<TSelected>(selectorFn: (state: TState) => TSelected, listener: SignalListener<TSelected>, { immediate = true } = {}): Unsubscribe` — invokes `listener(initial, undefined)` immediately by default (`immediate: true`), then notifies `(selected, prev)` only when `!Object.is(selected, lastSelected)`.
+  - `subscribe` — forwards directly to the backing `Signal<TState>['subscribe']` (`{ immediate = false }`).
+- **Reducer Resolution Precedence:** `reducers[action.type]` (custom override) → `BUILT_IN_REDUCERS[action.type]` → identity (`prevState`).
+
+### `createDefaultClientState()` & `ClientState` (`src/store/clientState.ts`, `src/store/defaultState.ts`)
+
+| Slice | Type | Default (`createDefaultClientState()`) |
+| :--- | :--- | :--- |
+| `route` | `{ path: string; params: Record<string, string>; query: Record<string, string> }` | `{ path: '/', params: {}, query: {} }` |
+| `session` | `{ authenticated: boolean; userId: string \| null; accountPlan: string; expired: boolean; user?; token? }` | `{ authenticated: false, userId: null, accountPlan: 'free', expired: false }` |
+| `profiles` | `{ items: Array<Record<string, unknown>>; activeProfileId: string \| null }` | `{ items: [], activeProfileId: null }` |
+| `catalog` | `{ hero, rails, selectedItem, searchResults, query, currentEpisode? }` | `{ hero: null, rails: [], selectedItem: null, searchResults: [], query: '' }` |
+| `watchlist` | `Array<{ id: string; [key: string]: unknown }>` | `[]` |
+| `watchHistory` | `Array<{ id: string; updatedAt?: number; [key: string]: unknown }>` | `[]` |
+| `playhead` | `{ itemId: string \| null; positionSec: number; durationSec: number; state: string }` | `{ itemId: null, positionSec: 0, durationSec: 0, state: 'idle' }` |
+| `upNext` | `{ item: Record<string, unknown> \| null; countdownSec: number; visible: boolean }` | `{ item: null, countdownSec: 0, visible: false }` |
+| `settings` | `{ appLanguage, audioLanguage, subtitleLanguage, closedCaptions, matureContentEnabled, autoplayNext, textDirection, [key: string]: unknown }` | `{ appLanguage: 'en-US', audioLanguage: 'en-US', subtitleLanguage: 'off', closedCaptions: false, matureContentEnabled: false, autoplayNext: true, textDirection: 'ltr' }` |
+| `notifications` | `Array<{ id: string; [key: string]: unknown }>` | `[]` |
+| `activePanel` / `activeError` | `string \| null` / `Record<string, unknown> \| null` | `null` / `null` |
+| `featureFlags` | `Record<string, unknown>` | `{}` |
+
+### `BUILT_IN_REDUCERS` (`src/store/defaultState.ts`)
+
+| Action `type` | Payload | Transition |
+| :--- | :--- | :--- |
+| `STATE/PATCH` | `Record<string, unknown>` | Shallow-merges onto root `ClientState` (no-op if non-object). |
+| `AUTH/SET_SESSION` | `{ authenticated?, status?, userId?, user?, token?, expired? }` | Updates `authenticated` (bool or `status === 'authenticated'`), `userId`, `user`, `token`, `expired: Boolean(expired)`. |
+| `WATCHLIST/TOGGLE` | `{ id: string, ... }` | Removes matching `id` if present, else prepends item (requires string `id`). |
+| `HISTORY/RECORD` | `{ id: string, ... }` | Deduplicates `id`, stamps `updatedAt: Date.now()`, prepends, caps at `50` entries. |
+| `HISTORY/CLEAR` | *(ignored)* | Resets `watchHistory` to `[]`. |
+| `SETTINGS/UPDATE` | `Record<string, unknown>` | Shallow-merges patch into `settings` (no-op if non-object). |
+| `PROFILE/SELECT` | `string \| unknown` | Sets `profiles.activeProfileId` to string payload, else `null`. |
+| `NOTIFICATION/PUSH` | `Record<string, unknown>` | Assigns `id: n-${Date.now()}-${rand}` (overridable via payload) and appends. |
+| `NOTIFICATION/DISMISS` | `unknown` (`id`) | Filters out entries where `n.id === payload`. |
+| `PLAYHEAD/UPDATE` | `Record<string, unknown>` | Shallow-merges patch into `playhead` (no-op if non-object). |
+| `ERROR/SET` | `Record<string, unknown> \| null` | Sets `activeError` to object payload or `null`. |
+| `FLAGS/SET` | `Record<string, unknown>` | Shallow-merges patch into `featureFlags` (no-op if non-object). |
 
 ---
 
 ## Configuration & Data Contracts
 
-> **Plain-Language Key Terms:** **EventBus** = in-memory pub/sub channel for decoupled modules · **BEX (`BEX-*`)** = Business Restriction Exception codes for policy gates (age/geo/tier) separated from technical crashes · **CMP / TCF v2.2** = Consent Management Platform standards gating analytics and ads · **Ring Buffer** = fixed-capacity queue that drops the oldest entry instead of leaking memory on low-RAM TVs.
+> **Key Terms:** **EventBus** = in-memory pub/sub channel · **BEX (`BEX-*`)** = Business Restriction Exception codes separating policy gates from crashes · **CMP / TCF v2.2** = Consent Management Platform standards · **Ring Buffer** = fixed-capacity queue evicting oldest entries to bound TV RAM.
 
 ### Runtime Primitives (`EventBus`, `FeatureFlags`, `I18n`, `ReactiveStore`, `ClientRouter`, `Logger`)
 
@@ -66,80 +133,11 @@ npm install @openwebclient/core
 | `createLogger(options)` | `sinks` | `ReadonlyArray<LogSink>` | `[]` | Fan-out sinks; throwing sinks are caught and isolated from runtime flow. |
 | `createLogger(options)` | `maxHistory` | `number` | `100` | Clamped to `>= 10`; bounded in-memory log ring buffer. |
 
-### Telemetry, Operational Signals & Viewport Memory Reclamation
+### Telemetry, Consent, Web & SDUI Contracts
 
-| Interface | Field | Type | Default | Valid Values / Semantics |
-| :--- | :--- | :--- | :--- | :--- |
-| `CreateTelemetryPipelineOptions` | `deviceContext` | `TelemetryDeviceContextLike \| null` | `null` | Populates `targetId` (default `'unknown'`) and `clientClass` (default `'browser'`). |
-| `CreateTelemetryPipelineOptions` | `sinks` | `ReadonlyArray<(env: TelemetryEnvelope) => void>` | `[]` | Synchronous fan-out listeners receiving frozen envelopes. |
-| `CreateTelemetryPipelineOptions` | `eventBus` | `EventBus \| null` | `null` | Optional bus hook for telemetry diagnostics. |
-| `CreateTelemetryPipelineOptions` | `sessionId` | `string` | `` `sess-${Date.now().toString(36)}` `` | Attached to every emitted `TelemetryEnvelope`. |
-| `CreateTelemetryPipelineOptions` | `initialContext` | `Record<string, unknown>` | `{}` | Baseline context merged under per-event `properties`. |
-| `CreateTelemetryPipelineOptions` | `maxQueueSize` | `number` | `200` | Clamped to `>= 1`; oldest entry evicted when full (`droppedCount++`). |
-| `CreateOpsSignalsClientOptions` | `endpointUrl` | `string \| null` | `null` | Neutral ingest URL (e.g., `/v1/ops/signals`); `null` runs in local-only snapshot mode. |
-| `CreateOpsSignalsClientOptions` | `app` | `string` | `'openclient-spa'` | Application identifier included in posted batch payload. |
-| `CreateOpsSignalsClientOptions` | `targetId` | `string` | `'desktop-web'` | Default device target tag on recorded signals. |
-| `CreateOpsSignalsClientOptions` | `sessionId` | `string` | `` `ops-${Date.now().toString(36)}` `` | Deterministically hashed against `sampleRate` for session sampling. |
-| `CreateOpsSignalsClientOptions` | `sampleRate` | `number` | `1` | `<= 0` disables all emission; `>= 1` samples 100%; `0..1` hashes `sessionId`. |
-| `CreateOpsSignalsClientOptions` | `maxQueueSize` | `number` | `50` | Clamped to `>= 5`; FIFO ring-buffer cap for queued signals. |
-| `CreateOpsSignalsClientOptions` | `batchSize` | `number` | `15` | Clamped to `1..maxQueueSize`; triggers automatic `flush(false)` when reached. |
-| `CreateOpsSignalsClientOptions` | `flushIntervalMs` | `number` | `15000` (if `endpointUrl`) else `0` | Periodic flush interval in ms; timer is `.unref()`'d in Node runtimes. |
-| `CreateOpsSignalsClientOptions` | `consentManager` | `ConsentManager \| null` | `null` | Gates all signal kinds except `'runtime_error'` on `canTrack('analytics')`. |
-| `CreateOpsSignalsClientOptions` | `sendBeaconImpl` / `fetchImpl` | DI functions | `navigator.sendBeacon` / `fetch` | Unload flushes prefer `sendBeaconImpl`, falling back to `fetch(..., { keepalive: true })`. |
-| `CreateOpsSignalsClientOptions` | `attachBrowserListeners` | `boolean` | `true` | Registers `pagehide`, `visibilitychange`, `error`, and `unhandledrejection` handlers; cleaned up on `destroy()`. |
-| `ViewportReclaimerOptions` | `rootMargin` | `string` | `'320px 0px'` | `IntersectionObserver` hysteresis overscan band preventing thrash on micro-scrolls. |
-| `ViewportReclaimerOptions` | `reclaimDelayMs` | `number` | `1200` | Clamped to `>= 0`; eviction cooldown cancelled if target re-enters viewport or `isPinned()` returns `true`. |
-| `ViewportReclaimerOptions` | `observerFactory` | `(cb, init) => ViewportObserverLike` | Browser `IntersectionObserver` | DI seam for deterministic unit tests and SSR environments. |
-
-### Consent, Persistence, PWA, SSR & Display Preferences
-
-| Factory / Interface | Field | Type | Default | Valid Values / Semantics |
-| :--- | :--- | :--- | :--- | :--- |
-| `createConsentManager(options)` | `tcfApi` / `oneTrust` | `TcfApiLike \| null` / `OneTrustLike \| null` | `null` / `null` | DI CMP hooks queried by `syncFromCmp()` (OneTrust groups `C0002`/`C0003`/`C0004`, IAB TCF v2.2 `getTCData`). |
-| `createConsentManager(options)` | `initial` | `Partial<ConsentSnapshot>` | `{ gdprApplies: false, ccpaDoNotSell: false, tcString: '' }` | `necessary` is always `true`; when `gdprApplies` is `true`, non-necessary categories default `false`. |
-| `createPersistedStorage(options)` | `namespace` / `schemaVersion` | `string` / `number` | `'openclient'` / `1` | Keys stored as `${namespace}:${key}`; mismatched `schemaVersion` or expired `ttlMs` auto-evicts and returns `fallback`. |
-| `createPersistedStorage(options)` | `backend` | `StorageBackendLike \| null` | `localStorage` or in-memory `Map` | Quota/security exceptions are caught safely; `set()` returns `boolean`. |
-| `createPwaManager(options)` | `scriptUrl` / `scope` | `string` / `string` | `'./sw.js'` / `'./'` | Base-path-relative Service Worker registration; emits `pwa:registered`, `pwa:update-ready`, `pwa:update-applied`. |
-| `ServiceWorkerConfig` | `cacheVersion` / `precacheUrls` | `string` / `ReadonlyArray<string>` | Required (`'v1'` / `['./', './index.html']` fallback) | Sanitizes `cacheVersion` to `[a-zA-Z0-9._-]`; sets `CACHE_NAME = openclient-shell-${version}`. |
-| `ServiceWorkerConfig` | `apiPathPrefixes` / `offlineFallbackUrl` | `ReadonlyArray<string>` / `string` | `['/api/', '/Items', '/Users', '/Sessions']` / `'./index.html'` | API routes use Network-First; static assets use Cache-First; navigations fall back to `offlineFallbackUrl`. |
-| `SsrDocumentInput` | `lang` / `dir` / `scriptSrc` | `string` / `'ltr' \| 'rtl'` / `string` | `'en-US'` / `'ltr'` / `'./assets/index.js'` | Escapes `<`, `>`, `&`, `\u2028`, `\u2029` in `serializeInitialStateSafe()` to prevent XSS in inline hydration scripts. |
-| `DisplayPreferences` (`createThemeManager`) | `themeId` / `density` / `backdropOpacity` / `customCss` | `BuiltInThemeId` / `'comfortable' \| 'compact'` / `number` / `string` | `'jellyfin-dark'` / `'comfortable'` / `0.35` / `''` | Presets: `'midnight'`, `'jellyfin-dark'`, `'purple-haze'`, `'high-contrast'`, `'light'`; `backdropOpacity` clamped `0..1`; `customCss` strips `</style` and caps at `16,384` chars. |
-| `createExperimentEngine(options)` | `featureFlags` / `eventBus` / `rng` | `Pick<FeatureFlags, 'isEnabled'> \| null` / `EventBus \| null` / `() => number` | `null` / `null` / `Math.random` | Runs `'deterministic-ab'` (FNV-1a), `'thompson-sampling'`, `'ucb1'`, and `'epsilon-greedy'` bandits with `minExplorationFloor` (default `0.05`), `killSwitchFlag` control fallback, deduplicated `experiment:exposure`, and `experiment:reward` telemetry. |
-
-### Server-Driven UI (SDUI) Layout Engine (`@openwebclient/core/sdui`)
-
-> **Plain-Language Key Terms:** **Server-Driven UI (SDUI)** = rendering home/discovery layouts from a versioned JSON document instead of hardcoded client templates so merchandising and hero/rail changes ship without OEM app-store releases · **ETag (`If-None-Match`)** = HTTP fingerprint letting unchanged layout responses return a tiny `304 Not Modified` · **Stale-While-Revalidate (SWR)** = rendering the persisted layout immediately on boot while refreshing in the background · **Forward-Compatible Fallback Registry** = mapping unknown future `componentType` values to a safe `fallbackSection` or clean skip so older Smart TV binaries never crash.
-
-| Interface / Factory | Field | Type | Default | Valid Values / Semantics |
-| :--- | :--- | :--- | :--- | :--- |
-| `SduiPageDocument` | `schemaVersion` | `number` | Required (`1`) | Must match `SUPPORTED_SDUI_SCHEMA_VERSION` (`1`); unknown major versions fail validation cleanly. |
-| `SduiPageDocument` | `layoutId` / `etag` | `string` / `string` | Required | Non-empty layout identifier and cache fingerprint; `ttlSeconds` (`number >= 0`, optional) overrides client `defaultTtlMs`. |
-| `SduiPageDocument` | `sections` | `readonly SduiSectionNode[]` | Required | Ordered layout slots; each requires non-empty `id` and `componentType`, plus optional `props`, `actions`, `visibilityRules`, `killSwitchKey`, `experimentKey`/`variants`, and `fallbackSection` (max nesting depth `4`). |
-| `SduiVisibilityRule` | `clientClasses` / `excludeClientClasses` | `readonly string[]` | `undefined` | Include/exclude device classes (e.g., `'browser'`, `'smart-tv'`, `'console'`). |
-| `SduiVisibilityRule` | `requiredCapabilities` / `disableOnLowMemory` | `readonly string[]` / `boolean` | `undefined` / `false` | Requires all named capabilities (`string[]` or `Record<string, boolean>`); hides heavy slots when `lowMemoryMode` or `videoCapabilityProfile.lowMemoryMode` is `true`. |
-| `SduiResolveOptions` | `capabilityContext` | `SduiCapabilityContext \| null` | `null` | Structural subset compatible with `@openwebclient/platform` `DeviceContext`. |
-| `SduiResolveOptions` | `allowedComponentTypes` | `readonly string[] \| ReadonlySet<string> \| Readonly<Record<string, string>> \| null` | `null` | Allowlist of supported component types; unknown types degrade via `fallbackSection` (bounded by `maxFallbackDepth <= 3`) or skip with structured diagnostics. |
-| `SduiResolveOptions` | `featureFlags` / `killSwitches` | `Pick<FeatureFlags, 'isEnabled'> \| null` / `Record<string, boolean> \| Set<string> \| null` | `null` | `featureFlags` suppresses when `isEnabled(key, true) === false`; `killSwitches` suppresses when `true` or present in `Set`. |
-| `SduiResolveOptions` | `experimentEngine` / `banditArms` / `subjectId` | `Pick<ExperimentEngine, 'assign'> \| null` / `Record<string, string> \| null` / `string` | `null` / `null` / `'anonymous'` | Selects variant arm (`banditArms` takes precedence over `experimentEngine.assign()`) and merges variant `componentType`, `props`, and `actions`. |
-| `SduiClientOptions` | `endpointUrl` / `fetchImpl` / `storage` | `string` / `SduiFetchImpl` / `PersistedStorage \| null` | Required / global `fetch` / `createPersistedStorage()` | Throws `TypeError` on blank `endpointUrl`; sends `If-None-Match` when cached; defaults `defaultTtlMs` to `60000` and `cacheKey` to `'sdui:layout:default'`. |
-| `SduiClientOptions` | `staticFallbackDocument` | `SduiPageDocument \| null` | `null` | Last-resort offline layout returned (`source: 'static-fallback'`) when cold boot fails with no persisted cache. |
-
-#### Before vs. After: Smart TV App-Store Resubmissions vs. JSON SDUI
-
-*Assumptions:* 4 certified TV/console storefronts (Tizen, webOS, PlayStation, Xbox), 2 home/merchandising layout changes per month, 10–14 calendar days OEM review + ~6 eng-hrs/storefront QA/packaging per release, blended `$125/hr` engineering rate.
-
-| Dimension | Baseline (Hardcoded Client Layouts) | Proposed (`@openwebclient/core/sdui` + `<sbc-sdui-page>`) | Delta & Trade-Offs |
-| :--- | :--- | :--- | :--- |
-| **Time to Ship Hero/Rail Reorder** | 10–14 days (storefront cert queue) | `< 60 s` (JSON publish + SWR/ETag refresh) | **99%+ lead-time reduction** for merchandising & seasonal promos |
-| **Engineering & QA Release Effort** | ~48 eng-hrs/mo (`4 stores × 6 hrs × 2/mo`) | ~4–6 eng-hrs/mo (schema validation + JSON rollout) | **~42–44 eng-hrs/mo saved (~$5,250–$5,500/mo; ~$63K–$66K/yr)** |
-| **Legacy TV Binary Resilience** | New component crashes or requires versioned API forks | Allowlist + `fallbackSection` degrades cleanly to known rails | Zero binary rebuilds; bounded fallback depth (`<= 3`) |
-| **Where NOT to Adopt SDUI** | — | Do **not** use SDUI for latency-critical video player HUDs, DRM state machines, or tight 60fps animations—keep those native Web Components and reserve SDUI for page/rail composition. | Preserves strict separation between layout composition and media runtime |
+Full data contract tables for `TelemetryPipeline`, `OpsSignals`, `ViewportReclaimer`, `ConsentManager`, `PersistedStorage`, `PwaManager`, `SsrDocument`, `ThemeManager`, `ExperimentEngine`, and `@openwebclient/core/sdui` (including SDUI precedence, XSS sanitization, offline fallbacks, and ROI delta) live in **[SDUI, Telemetry, Consent & Web Contracts →](./docs/sdui-and-telemetry.md)**.
 
 ### Resolution Precedence & Failure Modes
-
-- **SDUI Resolution Precedence:** `validateSduiDocument()` schema & sanitizer -> `visibilityRules` capability check -> `killSwitchKey` suppression (`fallbackSection` or skip) -> Bandit `experimentKey`/`variants` arm merge -> `allowedComponentTypes` check (`fallbackSection` up to `maxFallbackDepth`, else skip) -> final `sanitizeSduiProps()` pass.
-- **SDUI Security & XSS Invariants:** `sanitizeSduiProps()` recursively strips prototype-pollution keys (`__proto__`, `constructor`, `prototype`), inline event attributes (`on*`), raw HTML sinks (`innerHTML`, `outerHTML`, `srcdoc`, `dangerouslySetInnerHTML`), and obfuscated `javascript:` / `vbscript:` / `data:text/html` URLs.
-- **SDUI Offline & Error Behavior (`createSduiLayoutClient`):** Fresh cache returns `source: 'cache-swr'` (`stale: false`); expired cache returns cached layout immediately (`stale: true`) alongside `revalidationPromise`; HTTP `304` refreshes TTL (`source: 'not-modified'`); HTTP `>= 400`, malformed JSON, or network throws never reject—they degrade cleanly to persisted cache (`source: 'cache-fallback'`) or `staticFallbackDocument` (`source: 'static-fallback'`).
 
 - **Feature Flag Precedence:** `setOverride()` runtime mutations > `runtimeOverrides` > `platformOverrides` > `defaults` > `fallback` argument.
 - **Reducer Precedence (`createReactiveStore`):** Custom `reducers[action.type]` > `BUILT_IN_REDUCERS[action.type]` > identity (`prevState`). Dispatching an action without a string `type` throws `Error`.
@@ -152,7 +150,8 @@ npm install @openwebclient/core
 
 ## Where to Go Next
 
-You now have the complete configuration and data contract reference for `@openwebclient/core`.
+You now have the core store, router, and runtime contracts for `@openwebclient/core`.
 
+- **Deep Contracts:** [**SDUI, Telemetry, Consent & Web Contracts →**](./docs/sdui-and-telemetry.md)
 - **Next Layer:** [`@openwebclient/platform` →](../platform/README.md) (14-target `DeviceContext`, spatial/gamepad input, OEM billing) · [`@openwebclient/backend-contract` →](../backend-contract/README.md) (resilient HTTP client & DI backend contract)
 - **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/explanation/architecture.md) · [Visual Demo →](../../DEMO.md)

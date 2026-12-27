@@ -15,19 +15,45 @@ export interface LgSystemUiBridge {
   setHelperArrowsVisible(visible: boolean): void;
 }
 
+interface LgDocumentTargetLike {
+  addEventListener?(type: string, fn: (ev: { detail?: Record<string, unknown> }) => void): void;
+  removeEventListener?(type: string, fn: (ev: { detail?: Record<string, unknown> }) => void): void;
+}
+
+function createNativeLgDocumentTarget(nativeDoc: Document): LgDocumentTargetLike {
+  const wrappers = new WeakMap<(ev: { detail?: Record<string, unknown> }) => void, EventListener>();
+  return {
+    addEventListener(type, fn) {
+      const wrapped: EventListener = (ev) => {
+        const rawDetail = 'detail' in ev ? Reflect.get(ev, 'detail') : undefined;
+        const detail = rawDetail && typeof rawDetail === 'object' ? Object.fromEntries(Object.entries(rawDetail)) : undefined;
+        fn(detail ? { detail } : {});
+      };
+      wrappers.set(fn, wrapped);
+      nativeDoc.addEventListener(type, wrapped);
+    },
+    removeEventListener(type, fn) {
+      const wrapped = wrappers.get(fn);
+      if (wrapped) nativeDoc.removeEventListener(type, wrapped);
+    },
+  };
+}
+
 /**
  * LG webOS Magic Remote pointer & System UI (`cursorStateChange` + `keyboardStateChange`)
  * bridge with automatic helper-arrow visibility control for leanback rails.
  */
 export function createLgSystemUiBridge(options: {
   eventBus?: EventBus | null;
-  documentTarget?: {
-    addEventListener?(type: string, fn: (ev: { detail?: Record<string, unknown> }) => void): void;
-    removeEventListener?(type: string, fn: (ev: { detail?: Record<string, unknown> }) => void): void;
-  } | null;
+  documentTarget?: LgDocumentTargetLike | null;
 } = {}): LgSystemUiBridge {
   const { eventBus = null, documentTarget } = options;
-  const doc = documentTarget ?? (typeof document !== 'undefined' ? (document as unknown as NonNullable<typeof documentTarget>) : null);
+  const doc =
+    documentTarget !== undefined
+      ? documentTarget
+      : typeof document !== 'undefined'
+        ? createNativeLgDocumentTarget(document)
+        : null;
 
   let state: LgSystemUiState = {
     pointerActive: false,

@@ -18,9 +18,10 @@ export function createWatchHistoryPlugin(config: WatchHistoryPluginConfig): Watc
     throw new TypeError('createWatchHistoryPlugin: config must contain reportProgress function');
   }
 
-  const intervalMs = Number.isFinite(config.intervalMs)
-    ? (config.intervalMs as number)
-    : DEFAULT_CHECKPOINT_INTERVAL_MS;
+  const intervalMs =
+    typeof config.intervalMs === 'number' && Number.isFinite(config.intervalMs)
+      ? config.intervalMs
+      : DEFAULT_CHECKPOINT_INTERVAL_MS;
   const targetWindow = config.windowRef ?? (typeof window !== 'undefined' ? window : null);
 
   let lastReportedSecond = -1;
@@ -34,20 +35,23 @@ export function createWatchHistoryPlugin(config: WatchHistoryPluginConfig): Watc
       console.warn(new TypeError('setPlaybackProgress: action must include payload'));
       return null;
     }
+
     if (!payload.videoId) {
       console.warn(
         new TypeError(`setPlaybackProgress: payload must contain videoId, payload: ${JSON.stringify(payload)}`),
       );
       return null;
     }
-    if (!Number.isFinite(payload.checkpoint)) {
+
+    const checkpoint = payload.checkpoint;
+    if (typeof checkpoint !== 'number' || !Number.isFinite(checkpoint)) {
       console.warn(
         new TypeError(`setPlaybackProgress: checkpoint must be a finite number, payload: ${JSON.stringify(payload)}`),
       );
       return null;
     }
 
-    const flooredSecond = Math.floor(payload.checkpoint as number);
+    const flooredSecond = Math.floor(checkpoint);
     if (flooredSecond <= 0 || flooredSecond === lastReportedSecond) return null;
     lastReportedSecond = flooredSecond;
 
@@ -55,8 +59,8 @@ export function createWatchHistoryPlugin(config: WatchHistoryPluginConfig): Watc
       return await config.reportProgress({
         videoId: payload.videoId,
         checkpointSec: flooredSecond,
-        durationSec: payload.durationSec,
-        audioLocale: payload.audioLocale,
+        ...(payload.durationSec !== undefined ? { durationSec: payload.durationSec } : {}),
+        ...(payload.audioLocale !== undefined ? { audioLocale: payload.audioLocale } : {}),
       });
     } catch (error: unknown) {
       console.warn(`Unable to persist playback progress for video ${payload.videoId}:`, error);
@@ -81,21 +85,25 @@ export function createWatchHistoryPlugin(config: WatchHistoryPluginConfig): Watc
           eventBus.on<{ itemId?: string; videoId?: string; positionSec?: number; currentTime?: number; durationSec?: number; audioLocale?: string }>(
             'playback:timeupdate',
             (ev) => {
+              const videoId = ev?.itemId ?? ev?.videoId;
+              const evCheckpoint = ev?.positionSec ?? ev?.currentTime;
               latestPayload = {
-                videoId: ev?.itemId ?? ev?.videoId,
-                checkpoint: ev?.positionSec ?? ev?.currentTime,
-                durationSec: ev?.durationSec,
-                audioLocale: ev?.audioLocale,
+                ...(videoId !== undefined ? { videoId } : {}),
+                ...(evCheckpoint !== undefined ? { checkpoint: evCheckpoint } : {}),
+                ...(ev?.durationSec !== undefined ? { durationSec: ev.durationSec } : {}),
+                ...(ev?.audioLocale !== undefined ? { audioLocale: ev.audioLocale } : {}),
               };
             },
           ),
           eventBus.on<{ itemId?: string; videoId?: string; durationSec?: number; positionSec?: number }>(
             'playback:ended',
             (ev) => {
+              const videoId = ev?.itemId ?? ev?.videoId;
+              const endCheckpoint = ev?.durationSec ?? ev?.positionSec;
               void submitProgress({
-                videoId: ev?.itemId ?? ev?.videoId,
-                checkpoint: ev?.durationSec ?? ev?.positionSec,
-                durationSec: ev?.durationSec,
+                ...(videoId !== undefined ? { videoId } : {}),
+                ...(endCheckpoint !== undefined ? { checkpoint: endCheckpoint } : {}),
+                ...(ev?.durationSec !== undefined ? { durationSec: ev.durationSec } : {}),
               });
             },
           ),

@@ -9,7 +9,7 @@ export {
   SAMPLE_SOURCE_PRESETS,
   type LocalMediaEntry,
   type SourceLauncherPreset,
-} from './sourceLauncherHelpers.ts';
+} from './launcher/sourceLauncherHelpers.ts';
 export { formatTimecode, type PlayerElements } from './template.ts';
 export type {
   ContentRatingAdvisory,
@@ -18,4 +18,4 @@ export type {
   SubtitleDiagnostics,
   SubtitleStatusKind,
 } from './constants.ts';
-export type { LoadPlayerMediaOptions } from './loadMediaController.ts';
+export type { LoadPlayerMediaOptions } from './controllers/loadMediaController.ts';

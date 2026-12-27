@@ -24,6 +24,11 @@ export interface JellyfinAdminAndMetadataApi {
   };
 }
 
+function toRecordArray(res: unknown): Array<Record<string, unknown>> {
+  if (!Array.isArray(res)) return [];
+  return res.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object' && !Array.isArray(item)));
+}
+
 /**
  * Live Jellyfin Server REST mutations for the 8-tab Admin Console,
  * Metadata/Collections Editor, and 5-step First-Run Setup Wizard.
@@ -37,12 +42,10 @@ export function createJellyfinAdminAndMetadata({
   return Object.freeze({
     adminExtended: {
       async listUsers() {
-        const res = await request<unknown>('GET', '/Users');
-        return Array.isArray(res) ? (res as Array<Record<string, unknown>>) : [];
+        return toRecordArray(await request<unknown>('GET', '/Users'));
       },
       async listScheduledTasks() {
-        const res = await request<unknown>('GET', '/ScheduledTasks');
-        return Array.isArray(res) ? (res as Array<Record<string, unknown>>) : [];
+        return toRecordArray(await request<unknown>('GET', '/ScheduledTasks'));
       },
       async runScheduledTask(taskId: string) {
         await request('POST', `/ScheduledTasks/Running/${encodeURIComponent(taskId)}`);
@@ -61,8 +64,7 @@ export function createJellyfinAdminAndMetadata({
         return { revoked: true, key };
       },
       async listServerLogs() {
-        const res = await request<unknown>('GET', '/System/Logs');
-        return Array.isArray(res) ? (res as Array<Record<string, unknown>>) : [];
+        return toRecordArray(await request<unknown>('GET', '/System/Logs'));
       },
     },
 
@@ -75,7 +77,7 @@ export function createJellyfinAdminAndMetadata({
         const res = await request<unknown>('POST', '/Items/RemoteSearch/Movie', {
           body: { ItemId: itemId, SearchInfo: searchInfo },
         });
-        return Array.isArray(res) ? (res as Array<Record<string, unknown>>) : [];
+        return toRecordArray(res);
       },
       async createCollection(name: string, itemIds: ReadonlyArray<string> = []) {
         return request<Record<string, unknown>>('POST', '/Collections', {

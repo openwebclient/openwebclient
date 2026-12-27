@@ -2,8 +2,8 @@ import type { EventBus } from '../types.ts';
 
 /** Structural subset of `ServiceWorkerRegistration` used to detect and activate SW updates. */
 export interface ServiceWorkerRegistrationLike {
-  waiting?: { postMessage(msg: unknown): void } | null;
-  update?(): Promise<void>;
+  readonly waiting?: { postMessage(msg: unknown): void } | null;
+  update?(): Promise<unknown>;
   addEventListener?(type: string, fn: () => void): void;
 }
 
@@ -43,11 +43,12 @@ export function createPwaManager(options: {
     scope = './',
     eventBus = null,
   } = options;
-  const sw =
-    options.serviceWorker ??
-    (typeof navigator !== 'undefined' && 'serviceWorker' in navigator
-      ? (navigator.serviceWorker as unknown as ServiceWorkerContainerLike)
-      : null);
+  const sw: ServiceWorkerContainerLike | null =
+    options.serviceWorker !== undefined
+      ? options.serviceWorker
+      : typeof navigator !== 'undefined' && 'serviceWorker' in navigator
+        ? navigator.serviceWorker
+        : null;
 
   let registration: ServiceWorkerRegistrationLike | null = null;
 

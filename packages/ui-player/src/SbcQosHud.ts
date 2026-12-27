@@ -17,10 +17,10 @@ export interface QosHudMetrics {
 
 function resolveMethodColor(playMethod: string): string {
   const lowered = playMethod.toLowerCase();
-  if (lowered.includes('transcode')) return '#f59e0b';
-  if (lowered.includes('stream')) return '#38bdf8';
+  if (lowered.includes('transcode')) return 'var(--sbc-warn,#f59e0b)';
+  if (lowered.includes('stream')) return 'var(--sbc-accent,#38bdf8)';
 
-  return '#22c55e';
+  return 'var(--sbc-success,#22c55e)';
 }
 
 export class SbcQosHud extends BaseElement {
@@ -67,7 +67,7 @@ export class SbcQosHud extends BaseElement {
           display: inline-block; padding: 0.08rem 0.42rem; border-radius: 999px;
           background: rgba(15,23,42,0.9); border: 1px solid ${methodColor}; color: ${methodColor}; font-weight: 700;
         }
-        .reason strong { color: #fbbf24; }
+        .reason strong { color: var(--sbc-warn,#fbbf24); }
       </style>
       <div class="hud" role="status" aria-label="${escapeHtml(tComponent('player.qos', 'Playback QoS Metrics'))}">
         <span>Method: <span class="pill">${escapeHtml(playMethod)}</span></span>

@@ -1,6 +1,6 @@
 import { formatSubtitleStyleCss } from '@openwebclient/media-core/subtitleParser';
 import type { SubtitleStyleOptions } from '@openwebclient/media-core/types';
-import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, readElementValue } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 export class SbcSubtitlePreviewer extends BaseElement {
@@ -35,9 +35,8 @@ select{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid 
 
     root.querySelectorAll('select[data-prop]').forEach((el) => {
       el.addEventListener('change', () => {
-        const sel = el as HTMLSelectElement;
-        const prop = sel.getAttribute('data-prop');
-        if (prop) emitComponentEvent(this, 'sbc-subtitle-style-change', { [prop]: sel.value });
+        const prop = el.getAttribute('data-prop');
+        if (prop) emitComponentEvent(this, 'sbc-subtitle-style-change', { [prop]: readElementValue(el) });
       });
     });
   }

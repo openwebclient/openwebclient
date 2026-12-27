@@ -67,7 +67,11 @@ export function createOmidViewabilityAdapter(options: {
     start(contentUrl?: string) {
       active = true;
       events.push('session:start');
-      client?.startSession({ partnerName, partnerVersion, contentUrl });
+      client?.startSession({
+        partnerName,
+        partnerVersion,
+        ...(contentUrl !== undefined ? { contentUrl } : {}),
+      });
     },
     impression() {
       if (!active) return;
@@ -107,7 +111,10 @@ export function createTruexAdAdapter(options: { client?: TruexClientLike | null 
     available: Boolean(client),
     async offerInteractiveOptIn(vastConfigUrl: string, userId?: string) {
       if (!client || !vastConfigUrl.trim()) return { optedIn: false, skipLinearPod: false };
-      const res = await client.requestInteractiveAd({ vastConfigUrl, userId });
+      const res = await client.requestInteractiveAd({
+        vastConfigUrl,
+        ...(userId !== undefined ? { userId } : {}),
+      });
       return { optedIn: Boolean(res.optedIn), skipLinearPod: Boolean(res.optedIn && res.earnedCredit) };
     },
   });

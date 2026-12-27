@@ -1,15 +1,20 @@
-import type { OemStoreBridge } from './types.ts';
 import type {
   ConsoleStoreSdkLike,
+  OemStoreBridge,
   TizenBillingApiLike,
   WebOsLunaServiceLike,
-} from './oemDriverTypes.ts';
+} from './types.ts';
 
 export type {
   ConsoleStoreSdkLike,
   TizenBillingApiLike,
   WebOsLunaServiceLike,
-} from './oemDriverTypes.ts';
+} from './types.ts';
+
+function toRecordList(raw: unknown): Record<string, unknown>[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object' && !Array.isArray(item)));
+}
 
 /** Samsung Tizen `webapis.billing` OEM checkout driver implementing `OemStoreBridge`. */
 export function createTizenBillingDriver(options: {
@@ -27,7 +32,14 @@ export function createTizenBillingDriver(options: {
       new Promise((resolve, reject) => {
         billingApi.getProductsList(
           appId, countryCode, Math.max(10, skus.length), 1, '',
-          (items) => resolve(items.map((i) => ({ sku: i.ItemID, priceDisplay: i.Price, currency: i.CurrencyID }))),
+          (items) =>
+            resolve(
+              items.map((i) => ({
+                sku: i.ItemID,
+                ...(i.Price !== undefined ? { priceDisplay: i.Price } : {}),
+                ...(i.CurrencyID !== undefined ? { currency: i.CurrencyID } : {}),
+              })),
+            ),
           (err) => reject(toErr(err)),
         );
       }),
@@ -35,7 +47,11 @@ export function createTizenBillingDriver(options: {
       new Promise((resolve, reject) => {
         billingApi.buyItem(
           appId, serverType, JSON.stringify({ OrderItemID: sku, OrderCustomID: customId }),
-          (res) => resolve({ transactionId: res.InvoiceID, cancelled: res.PayResult === 'CANCEL' }),
+          (res) =>
+            resolve({
+              ...(res.InvoiceID !== undefined ? { transactionId: res.InvoiceID } : {}),
+              cancelled: res.PayResult === 'CANCEL',
+            }),
           (err) => reject(toErr(err)),
         );
       }),
@@ -73,8 +89,7 @@ export function createWebOsBillingDriver(options: {
   const bridge: OemStoreBridge = {
     async getProducts(skus) {
       const res = await call('getProductList', { productIds: [...skus] });
-      const list = Array.isArray(res['products']) ? (res['products'] as Array<Record<string, unknown>>) : [];
-      return list.map((p) => ({
+      return toRecordList(res['products']).map((p) => ({
         sku: String(p['productId'] ?? ''),
         priceDisplay: String(p['price'] ?? ''),
         currency: String(p['currency'] ?? 'USD'),
@@ -82,15 +97,18 @@ export function createWebOsBillingDriver(options: {
     },
     async purchase(sku) {
       const res = await call('requestPurchase', { productId: sku });
+      const purchaseId = res['purchaseId'];
       return {
-        transactionId: typeof res['purchaseId'] === 'string' ? res['purchaseId'] : undefined,
+        ...(typeof purchaseId === 'string' ? { transactionId: purchaseId } : {}),
         cancelled: Boolean(res['cancelled']),
       };
     },
     async restorePurchases() {
       const res = await call('getPurchaseList', {});
-      const list = Array.isArray(res['purchases']) ? (res['purchases'] as Array<Record<string, unknown>>) : [];
-      return list.map((p) => ({ sku: String(p['productId'] ?? ''), transactionId: String(p['purchaseId'] ?? '') }));
+      return toRecordList(res['purchases']).map((p) => ({
+        sku: String(p['productId'] ?? ''),
+        transactionId: String(p['purchaseId'] ?? ''),
+      }));
     },
   };
 
@@ -104,11 +122,18 @@ export function createConsoleStoreDriver(options: { storeSdk: ConsoleStoreSdkLik
   const bridge: OemStoreBridge = {
     async getProducts(skus) {
       const rows = await storeSdk.queryCatalog(skus);
-      return rows.map((r) => ({ sku: r.sku, priceDisplay: r.formattedPrice, currency: r.currencyCode }));
+      return rows.map((r) => ({
+        sku: r.sku,
+        ...(r.formattedPrice !== undefined ? { priceDisplay: r.formattedPrice } : {}),
+        ...(r.currencyCode !== undefined ? { currency: r.currencyCode } : {}),
+      }));
     },
     async purchase(sku) {
       const res = await storeSdk.checkout(sku);
-      return { transactionId: res.entitlementId, cancelled: Boolean(res.userCancelled) };
+      return {
+        ...(res.entitlementId !== undefined ? { transactionId: res.entitlementId } : {}),
+        cancelled: Boolean(res.userCancelled),
+      };
     },
     async restorePurchases() {
       const rows = await storeSdk.listEntitlements();

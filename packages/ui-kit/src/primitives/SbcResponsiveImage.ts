@@ -98,8 +98,8 @@ export class SbcResponsiveImage extends BaseElement {
 
     root.innerHTML = `<style>
 @keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
-.frame{display:block;width:100%;aspect-ratio:${escapeHtml(ratio)};background:linear-gradient(110deg,#14161e 25%,#1d202b 45%,#14161e 65%);background-size:240% 100%;animation:sh 1.6s linear infinite;border-radius:var(--sbc-radius-md,10px);overflow:hidden}
-.frame.loaded{animation:none;background:#14161e}
+.frame{display:block;width:100%;aspect-ratio:${escapeHtml(ratio)};background:linear-gradient(110deg,var(--sbc-surface,#14161e) 25%,var(--sbc-surface-alt,#1d202b) 45%,var(--sbc-surface,#14161e) 65%);background-size:240% 100%;animation:sh 1.6s linear infinite;border-radius:var(--sbc-radius-md,10px);overflow:hidden}
+.frame.loaded{animation:none;background:var(--sbc-surface,#14161e)}
 picture,img{display:block;width:100%;height:100%;object-fit:cover}
 img{opacity:0;transition:opacity 220ms ease}
 .frame.loaded img{opacity:1}
@@ -107,10 +107,10 @@ img{opacity:0;transition:opacity 220ms ease}
 </style><div class="frame">${src && this._visible ? `<picture>${sourcesHtml}<img src="${escapeHtml(src)}" srcset="${escapeHtml(buildSrcSet(src, widths))}" sizes="${escapeHtml(sizes)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async" /></picture>` : `<div role="img" aria-label="${escapeHtml(alt || 'Loading image')}"></div>`}</div>`;
 
     const frame = root.querySelector('.frame');
-    const img = root.querySelector('img') as HTMLImageElement | null;
+    const img = root.querySelector('img');
     if (frame && img) {
       const markLoaded = () => frame.classList?.add('loaded');
-      if (img.complete) markLoaded();
+      if (Reflect.get(img, 'complete') === true) markLoaded();
       else img.addEventListener?.('load', markLoaded, { once: true });
     }
   }

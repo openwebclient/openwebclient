@@ -4,6 +4,13 @@ export default defineGovernanceConfig({
   presets: ['rfc-001', 'spa-app'],
   lint: {
     noFrameworks: true,
+    emptyDirs: { enabled: true },
+    siblingPaths: { enabled: true },
+    strictHygiene: { mode: 'enforce' },
+    structure: {
+      mode: 'enforce',
+      sourceRoots: ['packages', 'scripts', 'workbench'],
+    },
     allowedCastFiles: [
       'registry.ts',
       'httpClient.ts',
@@ -32,13 +39,64 @@ export default defineGovernanceConfig({
   },
   rfcScore: {
     rfcRepo: 'bbcawodu/engineering-rfcs',
-    rfcRef: 'v2.41',
+    rfcRef: 'v2.49',
     baseRef: 'origin/main',
     failUnder: 85,
     warnUnder: 95,
   },
-  pr: {
-    requireTicket: true,
-    requireConventionalTitle: true,
+  changesetPolicy: {
+    requiredTemplateSections: [
+      'PR Checklist',
+      'Linked Issue / Ticket',
+      'Overview',
+      'Description',
+      'Reviewer Roles',
+      'Testing Instructions',
+      'Before & After Visual Evidence',
+      'Operational Readiness Checklist',
+    ],
+    requiredPrBodySections: [
+      'Linked Issue / Ticket',
+      'Overview',
+      'Description',
+      'Testing Instructions',
+      'Operational Readiness Checklist',
+    ],
+    conventionalTitle: {
+      enabled: true,
+      requireScope: false,
+    },
+    operationalChecklist: {
+      enabled: true,
+      mode: 'error',
+    },
+    previewTesting: {
+      enabled: true,
+    },
+    visualEvidence: {
+      enabled: true,
+    },
+    publishSafety: {
+      enabled: true,
+    },
+    ticketPolicy: {
+      required: true,
+    },
+  },
+  aiContext: {
+    sourceDir: '.ai',
+    coreFile: 'core.md',
+    modulesDir: 'modules',
+    targets: [
+      { kind: 'agents-md', path: 'AGENTS.md' },
+      { kind: 'claude-md', path: 'CLAUDE.md' },
+      { kind: 'gemini-md', path: 'GEMINI.md' },
+    ],
+    budgets: {
+      alwaysLoadedBytes: 16384,
+    },
+    rfc: {
+      ref: 'v2.49',
+    },
   },
 });

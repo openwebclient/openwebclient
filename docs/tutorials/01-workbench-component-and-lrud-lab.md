@@ -2,7 +2,7 @@
 
 # Tutorial 01 — Workbench Component & LRUD Modality Lab
 
-**A 15-minute hands-on lab: compile the 15-package library, boot the Workbench locally, inspect Shadow DOM elements, and verify keyboard/D-pad LRUD navigation.**
+**A 15-minute hands-on lab: compile the 14-package library, boot the Workbench locally, inspect Shadow DOM elements, and verify keyboard/D-pad LRUD navigation.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../../LICENSE)
 [![Time: 15 min](https://img.shields.io/badge/Lab%20Time-15%20min-0ea5e9.svg)](#step-1--install-build-and-run-tests)
@@ -27,7 +27,7 @@ Observe that `dist-lib/` (modern ESM) and `dist-legacy/` (ES2017 for Chromium 53
 ## Step 2 — Boot Workbench and Inspect Modality FSM
 
 ```bash
-npm run dev
+npm run dev:edge
 ```
 
 Open the local Workbench in Chrome, press Arrow keys (D-pad spatial LRUD focus ring activates) and then move your mouse (pointer modality switches cleanly), click any catalog card to inspect `<sbc-content-details>`, and open the Player view to inspect `<sbc-video-player>`.

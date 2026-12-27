@@ -25,11 +25,13 @@ function isVersionPublished(name: string, version: string): boolean {
   return check.status === 0 && check.stdout.trim() === version;
 }
 
-async function resolveTargets(): Promise<readonly InteractivePublishTarget[]> {
-  const rootPkg = JSON.parse(await fs.readFile(path.join(ROOT, 'package.json'), 'utf8')) as {
-    name: string;
-    version: string;
-  };
+export async function resolveTargets(): Promise<readonly InteractivePublishTarget[]> {
+  const parsed: unknown = JSON.parse(await fs.readFile(path.join(ROOT, 'package.json'), 'utf8'));
+  const rootName = typeof parsed === 'object' && parsed !== null ? Reflect.get(parsed, 'name') : undefined;
+  const rootVersion = typeof parsed === 'object' && parsed !== null ? Reflect.get(parsed, 'version') : undefined;
+  if (typeof rootName !== 'string' || typeof rootVersion !== 'string') {
+    throw new Error('Root package.json missing string name/version');
+  }
   const plan = await buildPublishPlan({
     packagesDir: PACKAGES_DIR,
     scope: COMPONENT_PACKAGE_SCOPE,
@@ -46,7 +48,7 @@ async function resolveTargets(): Promise<readonly InteractivePublishTarget[]> {
       version: entry.version,
       dir: entry.dir,
     })),
-    { name: rootPkg.name, version: rootPkg.version, dir: ROOT },
+    { name: rootName, version: rootVersion, dir: ROOT },
   ];
 }
 
@@ -81,7 +83,9 @@ async function main(): Promise<void> {
   console.log(`\nSummary: ok=${published}, skipped=${skipped}, warnings=${warnings}`);
 }
 
-main().catch((err: unknown) => {
-  console.error(err instanceof Error ? err.message : String(err));
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err: unknown) => {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  });
+}

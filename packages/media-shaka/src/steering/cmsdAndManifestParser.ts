@@ -77,6 +77,19 @@ export function parseCmsdHeaders(headers: {
   });
 }
 
+/** Parses a dynamic Content Steering JSON response into priority list and optional reload URI. */
+export function parseSteeringManifestJson(raw: unknown): { priority: string[]; reloadUri?: string } | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const rawPriority = Reflect.get(raw, 'PATHWAY-PRIORITY');
+  const priority = Array.isArray(rawPriority)
+    ? rawPriority.filter((x): x is string => typeof x === 'string')
+    : [];
+  if (priority.length === 0) return null;
+
+  const reloadUri = Reflect.get(raw, 'RELOAD-URI');
+  return typeof reloadUri === 'string' ? { priority, reloadUri } : { priority };
+}
+
 /** Computes a bounded `[0, 100+]` CDN pathway health score from rolling error, latency, throughput, and stall stats. */
 export function computeCdnPathwayScore(
   state: { requests: number; errors: number; avgTtfbMs: number; ewmaThroughputKbps: number; stallCount: number; priorityRank: number; penalizedUntilMs: number },

@@ -1,12 +1,12 @@
 import { annotateGlossaryContent } from './annotateGlossaryContent.ts';
-import {
-  normalizeGlossaryKey,
-  type GlossaryAuditIssue,
-  type GlossaryAuditReport,
-  type GlossaryBindOptions,
-  type GlossaryDictionary,
-  type GlossaryEntry,
-  type GlossaryQueryRootLike,
+import { normalizeGlossaryKey } from './normalizeGlossaryKey.ts';
+import type {
+  GlossaryAuditIssue,
+  GlossaryAuditReport,
+  GlossaryBindOptions,
+  GlossaryDictionary,
+  GlossaryEntry,
+  GlossaryQueryRootLike,
 } from './types.ts';
 
 let activeDictionary: GlossaryDictionary = Object.freeze({});
@@ -55,7 +55,7 @@ function syncGlossaryPanels(root: GlossaryQueryRootLike, dict: GlossaryDictionar
     }
   };
   syncIn(root);
-  if (typeof document !== 'undefined' && (root as unknown) !== document) syncIn(document);
+  if (typeof document !== 'undefined' && !Object.is(root, document)) syncIn(document);
 }
 
 /** Registers `dict`, syncs `<sbc-glossary-panel>`, auto-annotates prose (unless disabled), and binds tooltip nodes. */

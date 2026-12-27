@@ -1,4 +1,4 @@
-import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue, tComponent } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** User-created named playlist referencing ordered catalog item IDs. */
@@ -54,7 +54,7 @@ export class SbcCustomLists extends BaseElement {
       </section>`;
 
     root.querySelector('#btn-create')?.addEventListener('click', () => {
-      const name = (root.querySelector('#new-list-name') as HTMLInputElement | null)?.value?.trim() || '';
+      const name = readElementValue(root.querySelector('#new-list-name')).trim();
       if (!name) return;
       emitComponentEvent(this, 'sbc-custom-list-action', { action: 'create', name });
     });

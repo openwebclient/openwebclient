@@ -1,0 +1,75 @@
+import { clearMediaElementNode } from '@openwebclient/ui-kit/dom-utils';
+import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerViewState, type VideoPlayerHostLike } from '../constants.ts';
+
+/** Merges partial `playerState` patches with resolved duration, stream text tracks, and autoplay defaults. */
+export function mergeVideoPlayerState(
+  current: PlayerViewState,
+  patch: Partial<PlayerViewState> | null | undefined,
+  defaults: { autoplayNext: boolean; frameRate: number; resolvedDurationSec: number; streamTextTracks: ReadonlyArray<string> },
+): PlayerViewState {
+  const merged: PlayerViewState = {
+    ...current,
+    ...(patch || {}),
+    autoplayNext: patch && 'autoplayNext' in patch ? Boolean(patch.autoplayNext) : defaults.autoplayNext,
+    frameRate: patch?.frameRate ?? defaults.frameRate,
+  };
+  if (defaults.resolvedDurationSec > 0 && !merged.isLive) merged.durationSec = defaults.resolvedDurationSec;
+  if (defaults.streamTextTracks.length > 0) {
+    merged.subtitleTracks = Array.from(new Set(['off', ...defaults.streamTextTracks, ...merged.subtitleTracks]));
+  }
+  return merged;
+}
+
+/** Resets media state, timers, adaptive drivers, and preview thumbnails on stop/disconnect. */
+export function resetVideoPlayerHost(
+  host: VideoPlayerHostLike & {
+    _subStatusTimer: ReturnType<typeof setTimeout> | null;
+  },
+): void {
+  if (host._subStatusTimer) {
+    clearTimeout(host._subStatusTimer);
+    host._subStatusTimer = null;
+  }
+  host._bifPreview.revoke();
+  host._assBridge?.destroy();
+  host._assBridge = null;
+  host._unbindTracks?.();
+  host._unbindTracks = null;
+
+  host._cues = [];
+  host._hasMediaSource = false;
+  host._resolvedMediaDurationSec = 0;
+
+  host._liveStartPosSec = null;
+  host._streamTextTracks = [];
+  host._subtitleLoadError = null;
+  host._subtitleDiag = DEFAULT_SUBTITLE_DIAGNOSTICS;
+  host._skipSegments = [];
+
+  host._state = {
+    ...host._state,
+    status: 'idle',
+    positionSec: 0,
+    durationSec: 0,
+    audioTracks: [],
+    subtitleTracks: ['off'],
+    subtitleTrack: 'off',
+    loadingState: 'idle',
+    seekableStartSec: null,
+  };
+
+  if (host._els?.video) {
+    try { clearMediaElementNode(host._els.video); } catch (err) { if (!err) return; }
+  }
+  if (host._els?.scrubPreview) host._els.scrubPreview.style.display = 'none';
+  if (host._els?.scrubThumb) {
+    host._els.scrubThumb.hidden = true;
+    host._els.scrubThumb.style.display = 'none';
+    host._els.scrubThumb.removeAttribute?.('src');
+  }
+
+  if (host._driver) {
+    host._driver.destroy();
+    host._driver = null;
+  }
+}

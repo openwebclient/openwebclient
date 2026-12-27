@@ -1,16 +1,28 @@
 {
   "name": "@openwebclient/backend-contract",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "description": "Zero-dependency MediaBackendContract, HTTP retry/errors/sanitizer, ServerRegistry & InMemory test adapter.",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "imports": {
+    "#contract/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "exports": {
     ".": {
       "@openclient/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./types": {
+      "@openclient/source": "./src/types/index.ts",
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/types/index.js"
     },
     "./*": {
       "@openclient/source": "./src/*.ts",
@@ -32,7 +44,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/core": "^0.1.9"
+    "@openwebclient/core": "^0.1.10"
   },
   "publishConfig": {
     "access": "public"

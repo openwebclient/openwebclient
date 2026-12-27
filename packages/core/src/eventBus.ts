@@ -21,7 +21,9 @@ export function createEventBus({ maxHistory = 100 }: CreateEventBusOptions = {})
     }
   }
 
-  function emit<T = Record<string, unknown>>(type: string, detail: T = {} as T): T {
+  function emit(type: string): Record<string, unknown>;
+  function emit<T>(type: string, detail: T): T;
+  function emit(type: string, detail: unknown = {}): unknown {
     if (!type || typeof type !== 'string') {
       throw new Error('Event type must be a non-empty string.');
     }
@@ -35,8 +37,8 @@ export function createEventBus({ maxHistory = 100 }: CreateEventBusOptions = {})
 
   function on<T = unknown>(type: string, handler: EventBusHandler<T>): Unsubscribe {
     const wrapped = (event: Event): void => {
-      const customEvent = event as CustomEvent<T>;
-      handler(customEvent.detail, customEvent);
+      if (!(event instanceof CustomEvent)) return;
+      handler(event.detail, event);
     };
     target.addEventListener(type, wrapped);
     return () => target.removeEventListener(type, wrapped);

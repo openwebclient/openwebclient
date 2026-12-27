@@ -36,13 +36,14 @@ export class HttpApiError extends Error {
 export function extractErrorStatus(error: unknown): number | null {
   if (!error || typeof error !== 'object') return null;
 
-  const rec = error as { status?: unknown; cause?: unknown };
-  if (typeof rec.status === 'number' && Number.isFinite(rec.status)) {
-    return rec.status;
+  const status = Reflect.get(error, 'status');
+  if (typeof status === 'number' && Number.isFinite(status)) {
+    return status;
   }
 
-  if (rec.cause && typeof rec.cause === 'object') {
-    const causeStatus = (rec.cause as { status?: unknown }).status;
+  const cause = Reflect.get(error, 'cause');
+  if (cause && typeof cause === 'object') {
+    const causeStatus = Reflect.get(cause, 'status');
     if (typeof causeStatus === 'number' && Number.isFinite(causeStatus)) {
       return causeStatus;
     }

@@ -123,7 +123,7 @@ export function buildSampleWebVtt(
 
   for (let start = 0; start < total; start += 12) {
     const end = Math.min(total, start + 11);
-    const body = lines[Math.floor(start / 12) % lines.length] ?? lines[0]!;
+    const body = lines[Math.floor(start / 12) % lines.length] ?? lines[0] ?? '';
     const stamp = formatVttTimestamp(start).slice(0, 8);
     blocks.push(`${formatVttTimestamp(start)} --> ${formatVttTimestamp(end)}\n[${stamp}] ${body}`);
   }

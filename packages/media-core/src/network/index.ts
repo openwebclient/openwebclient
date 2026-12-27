@@ -8,6 +8,6 @@ export type {
   VlcNetworkProtocol,
   YouTubeEmbedAdapter,
   YouTubeEmbedDescriptor,
-} from './networkStreamTypes.ts';
+} from './types.ts';
 export { parseYouTubeTimeParam, parseYouTubeUrl } from './parseYouTubeUrl.ts';
 export { resolveNetworkStream, SUPPORTED_VLC_PROTOCOLS } from './resolveNetworkStream.ts';

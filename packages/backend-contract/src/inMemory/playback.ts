@@ -1,0 +1,64 @@
+import { OPEN_REFERENCE_STREAMS, buildSampleWebVtt } from '../seedData.ts';
+import type { PlaybackInfoResult } from '../types/index.ts';
+import type { InMemoryStore } from './authAndProfiles.ts';
+import { resolveInMemoryItem } from './catalog.ts';
+
+/** Creates the in-memory playback domain slice for test and reference adapters. */
+export function createInMemoryPlayback(store: InMemoryStore) {
+  const { catalogItems, watchHistory, isJellyfin } = store;
+
+  return {
+    async resolvePlaybackInfo(
+      itemId: string,
+      { lowMemoryMode = false }: { lowMemoryMode?: boolean } = {},
+    ): Promise<PlaybackInfoResult> {
+      const item = resolveInMemoryItem(store, itemId) ?? catalogItems[0];
+      const resolvedId = item?.id ?? itemId;
+      const resolvedTitle = item?.title ?? 'Reference Media';
+
+      const customUrl = typeof item?.['streamUrl'] === 'string' ? item['streamUrl'] : null;
+      const customFmt = typeof item?.['streamFormat'] === 'string' ? item['streamFormat'] : null;
+      const isLive = Boolean(item?.isLive);
+      const hasEmbeddedSubs = Boolean(item?.['hasEmbeddedSubtitles']);
+
+      const streamUrl = customUrl ?? (isJellyfin ? OPEN_REFERENCE_STREAMS.hls : OPEN_REFERENCE_STREAMS.dash);
+      const format = customFmt ?? (isJellyfin ? 'hls' : 'dash');
+      const subtitleTracks = isLive ? ['off'] : hasEmbeddedSubs ? ['off', 'en'] : ['off', 'en-US'];
+      const sampleSubtitlesVtt =
+        isLive || hasEmbeddedSubs
+          ? undefined
+          : buildSampleWebVtt(resolvedTitle, format.toUpperCase(), item?.durationSec || 600, item?.synopsis || '');
+
+      return {
+        itemId: resolvedId,
+        streamUrl,
+        format,
+        playMethod: isJellyfin ? (lowMemoryMode ? 'Transcode' : 'DirectPlay') : 'DirectStream',
+        audioTracks: hasEmbeddedSubs ? ['en-US'] : ['Default'],
+        subtitleTracks,
+        ...(sampleSubtitlesVtt ? { sampleSubtitlesVtt } : {}),
+        skipSegments: item?.skipSegments ?? [],
+        trickplayCues: [
+          { startSec: 0, endSec: 60, spriteUrl: `./trickplay/${resolvedId}/0.jpg` },
+          { startSec: 60, endSec: 120, spriteUrl: `./trickplay/${resolvedId}/1.jpg` },
+        ],
+        adBreaks: isJellyfin || isLive ? [] : [{ id: 'ad-midroll', startSec: 600, remainingSec: 15 }],
+        maxConcurrentStreams: 4,
+        activeStreams: 1,
+      };
+    },
+    async reportProgress({ itemId, positionSec }: { itemId: string; positionSec: number }) {
+      const item = catalogItems.find((i) => i.id === itemId);
+      if (item) {
+        item.resumeSec = positionSec;
+        const idx = watchHistory.findIndex((h) => h.id === itemId);
+        if (idx >= 0) watchHistory.splice(idx, 1);
+        watchHistory.unshift({ ...item, resumeSec: positionSec });
+      }
+      return { recorded: true, positionSec };
+    },
+    async stopPlayback({ itemId, positionSec }: { itemId: string; positionSec: number }) {
+      return { stopped: true, itemId, positionSec };
+    },
+  };
+}

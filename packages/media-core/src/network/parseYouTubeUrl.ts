@@ -1,4 +1,4 @@
-import type { YouTubeEmbedDescriptor } from './networkStreamTypes.ts';
+import type { YouTubeEmbedDescriptor } from './types.ts';
 
 const YOUTUBE_HOSTS = new Set([
   'youtube.com',

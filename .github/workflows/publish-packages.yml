@@ -21,86 +21,24 @@ concurrency:
 permissions:
   contents: read
   id-token: write
+  issues: write
 
 jobs:
   publish-npm:
-    name: Publish @openwebclient/* & umbrella to npmjs.org
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-
-      - name: Install, verify, and build workspace packages
-        run: |
-          npm ci
-          npm run typecheck
-          npm run lint
-          npm run build:legacy:run
-
-      - name: Publish 14 granular @openwebclient/* packages and root umbrella to npmjs.org
-        env:
-          DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          node --input-type=module <<'EOF'
-          import { spawnSync } from 'node:child_process';
-          import fs from 'node:fs/promises';
-          import os from 'node:os';
-          import path from 'node:path';
-          import { buildPublishPlan } from '@build-once-spa/npm-publisher';
-
-          const dryRun = process.env.DRY_RUN === 'true';
-          const token = (process.env.NPM_TOKEN || '').trim();
-          const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'npm-auth-'));
-          const userConfig = path.join(tmpDir, '.npmrc');
-
-          try {
-            const env = { ...process.env };
-            if (token) {
-              await fs.writeFile(
-                userConfig,
-                `registry=https://registry.npmjs.org/\n//registry.npmjs.org/:_authToken=${token}\n`,
-                { mode: 0o600 },
-              );
-              env.NPM_CONFIG_USERCONFIG = userConfig;
-            }
-
-            const rootPkg = JSON.parse(await fs.readFile('package.json', 'utf8'));
-            const plan = await buildPublishPlan({
-              packagesDir: path.resolve('packages'),
-              scope: '@openwebclient',
-              registryUrl: 'https://registry.npmjs.org/',
-              skipRegistryCheck: true,
-            });
-            if (!plan.ok) throw new Error('Invalid publish plan');
-
-            const targets = [
-              ...plan.entries.map((e) => ({ name: e.name, version: e.version, dir: e.dir })),
-              { name: rootPkg.name, version: rootPkg.version, dir: process.cwd() },
-            ];
-
-            for (const t of targets) {
-              const exists = spawnSync('npm', ['view', `${t.name}@${t.version}`, 'version', '--prefer-online'], {
-                encoding: 'utf8',
-                env,
-              });
-              if (!dryRun && exists.status === 0 && exists.stdout.trim() === t.version) {
-                console.log(`[skip] ${t.name}@${t.version} already live`);
-                continue;
-              }
-              const args = ['publish', '--registry', 'https://registry.npmjs.org/', '--access', 'public', '--provenance'];
-              if (dryRun) args.push('--dry-run');
-              console.log(`==> Publishing ${t.name}@${t.version}`);
-              const res = spawnSync('npm', args, { cwd: t.dir, env, stdio: 'inherit' });
-              if (res.status !== 0) {
-                process.exit(res.status ?? 1);
-              }
-            }
-          } finally {
-            await fs.rm(tmpDir, { recursive: true, force: true });
-          }
-          EOF
+    uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-npm-publish.yml@main
+    with:
+      scope: '@openwebclient'
+      packages-dir: packages
+      include-root: true
+      dry-run: ${{ inputs.dry_run == true }}
+      build-command: 'npm run build:lib && npm run build:legacy:run'
+      parallel-verify-scripts: 'lint quality:check'
+      verify-command: 'npm run test:run'
+      publisher-cli: 'npx --yes @build-once-spa/npm-publisher@0.1.5'
+      track-delivery-tickets: true
+      gov-cli: 'npx --yes @build-once-spa/governance@0.21.1'
+    secrets:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+      GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+      SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}

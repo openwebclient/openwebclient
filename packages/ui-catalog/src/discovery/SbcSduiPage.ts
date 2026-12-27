@@ -9,8 +9,8 @@ import {
   type SduiResolveResult,
 } from '@openwebclient/core';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
-import { buildSafeSduiTagAllowlist } from './sduiAllowlist.ts';
-import { mountSduiShadowRoot } from './sduiDomMount.ts';
+import { buildSafeSduiTagAllowlist } from './helpers/sduiAllowlist.ts';
+import { mountSduiShadowRoot } from './helpers/sduiDomMount.ts';
 
 /** Detail payload emitted by `<sbc-sdui-page>` via `sbc-sdui-rendered`. */
 export interface SduiPageRenderedDetail {

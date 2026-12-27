@@ -1,10 +1,5 @@
-export {
-  parseVastTimecodeSec,
-  parseVastXml,
-  type ParsedVastResponse,
-  type VastMediaFile,
-  type VastParsedAd,
-} from './vastParser.ts';
+export type { ParsedVastResponse, VastMediaFile, VastParsedAd } from './types.ts';
+export { parseVastTimecodeSec, parseVastXml } from './vastParser.ts';
 export {
   createSsaiTimeline,
   type SsaiAdRange,

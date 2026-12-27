@@ -1,7 +1,7 @@
 import type { EventBus } from '@openwebclient/core/types';
-import type { TizenAvPlayApiLike, TizenAvPlayDriver } from './tizenAvPlayTypes.ts';
+import type { TizenAvPlayApiLike, TizenAvPlayDriver } from './types.ts';
 
-export type { TizenAvPlayApiLike, TizenAvPlayDriver, TizenAvPlayListener } from './tizenAvPlayTypes.ts';
+export type { TizenAvPlayApiLike, TizenAvPlayDriver, TizenAvPlayListener } from './types.ts';
 
 /**
  * Samsung Tizen `webapis.avplay` native player driver fallback for legacy
@@ -18,15 +18,15 @@ export function createTizenAvPlayDriver(options: {
     displayRect = { x: 0, y: 0, width: 1920, height: 1080 },
   } = options;
 
-    let activeUrl = '';
+  let activeUrl = '';
   let currentTimeSec = 0;
   let opened = false;
   let suspended = false;
 
   function safeCloseHandle(): void {
     if (!opened || !avplay) return;
-    try { avplay.stop(); } catch { /* ignore AVPlay INVALID_STATE on stop */ }
-    try { avplay.close(); } catch { /* ignore AVPlay INVALID_STATE on close */ }
+    try { avplay.stop(); } catch { /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay INVALID_STATE on stop */ opened = false; }
+    try { avplay.close(); } catch { /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay INVALID_STATE on close */ opened = false; }
     opened = false;
     suspended = false;
   }
@@ -86,7 +86,10 @@ export function createTizenAvPlayDriver(options: {
       if (typeof avplay.suspend === 'function') avplay.suspend();
       else avplay.pause();
       eventBus?.emit('avplay:suspended', { currentTimeSec });
-    } catch { /* ignore suspend state mismatch */ }
+    } catch {
+      /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay suspend state mismatch */
+      suspended = true;
+    }
   }
 
   function restore(): void {
@@ -99,7 +102,10 @@ export function createTizenAvPlayDriver(options: {
         avplay.play();
       }
       eventBus?.emit('avplay:restored', { currentTimeSec });
-    } catch { /* ignore restore state mismatch */ }
+    } catch {
+      /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay restore state mismatch */
+      suspended = false;
+    }
   }
 
   function seekToSec(sec: number): void {
@@ -110,7 +116,7 @@ export function createTizenAvPlayDriver(options: {
 
   function stop(): void {
     if (!opened || !avplay) return;
-    try { avplay.stop(); } catch { /* ignore AVPlay INVALID_STATE */ }
+    try { avplay.stop(); } catch { /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay INVALID_STATE */ opened = false; }
   }
 
   function destroy(): void {

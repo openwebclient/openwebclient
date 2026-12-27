@@ -1,5 +1,5 @@
-import { initialDeviceInfoState } from '../../state/initialState.ts';
-import type { DeviceContext, DeviceContextOptions } from '../../types.ts';
+import { initialDeviceInfoState } from '#src/state/initialState';
+import type { DeviceContext, DeviceContextOptions } from '#src/types';
 import { getScreenSize } from './getScreenSize.ts';
 import { loadDeviceScripts } from './loadDeviceScripts.ts';
 

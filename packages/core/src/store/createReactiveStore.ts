@@ -18,13 +18,12 @@ export interface CreateReactiveStoreOptions<
   eventBus?: EventBus | null;
 }
 
-export function createReactiveStore<
-  TState extends Record<string, unknown> = ClientState,
->({
-  initialState = createDefaultClientState() as unknown as TState,
-  reducers = {},
-  eventBus = null,
-}: CreateReactiveStoreOptions<TState> = {}): ReactiveStore<TState> {
+function buildReactiveStore<TState extends Record<string, unknown>>(
+  initialState: TState,
+  reducers: Record<string, StoreReducer<TState>>,
+  eventBus: EventBus | null,
+  builtInReducers?: Readonly<Record<string, StoreReducer<TState>>>,
+): ReactiveStore<TState> {
   const stateSignal = createSignal<TState>(structuredClone(initialState));
 
   function getState(): TState {
@@ -43,7 +42,7 @@ export function createReactiveStore<
 
     const prevState = stateSignal.get();
     const customReducer = reducers[action.type];
-    const builtInReducer = BUILT_IN_REDUCERS[action.type] as StoreReducer<TState> | undefined;
+    const builtInReducer = builtInReducers?.[action.type];
     const reducer = customReducer ?? builtInReducer;
     const nextState =
       typeof reducer === 'function'
@@ -80,4 +79,52 @@ export function createReactiveStore<
     select,
     subscribe: stateSignal.subscribe,
   });
+}
+
+function isClientState(value: Record<string, unknown>): value is ClientState {
+  return (
+    'route' in value &&
+    'session' in value &&
+    'profiles' in value &&
+    'catalog' in value &&
+    'watchlist' in value &&
+    'watchHistory' in value
+  );
+}
+
+function isClientStoreOptions<TState extends Record<string, unknown>>(
+  options:
+    | CreateReactiveStoreOptions<ClientState>
+    | (CreateReactiveStoreOptions<TState> & { initialState: TState }),
+): options is CreateReactiveStoreOptions<ClientState> {
+  return options.initialState === undefined || isClientState(options.initialState);
+}
+
+/** Creates a signal-backed reactive store defaulting to `ClientState` when `initialState` is omitted. */
+export function createReactiveStore(
+  options?: CreateReactiveStoreOptions<ClientState>,
+): ReactiveStore<ClientState>;
+export function createReactiveStore<TState extends Record<string, unknown>>(
+  options: CreateReactiveStoreOptions<TState> & { initialState: TState },
+): ReactiveStore<TState>;
+export function createReactiveStore<
+  TState extends Record<string, unknown> = ClientState,
+>(
+  options:
+    | CreateReactiveStoreOptions<ClientState>
+    | (CreateReactiveStoreOptions<TState> & { initialState: TState }) = {},
+): ReactiveStore<ClientState> | ReactiveStore<TState> {
+  if (isClientStoreOptions(options)) {
+    return buildReactiveStore<ClientState>(
+      options.initialState ?? createDefaultClientState(),
+      options.reducers ?? {},
+      options.eventBus ?? null,
+      BUILT_IN_REDUCERS,
+    );
+  }
+  return buildReactiveStore<TState>(
+    options.initialState,
+    options.reducers ?? {},
+    options.eventBus ?? null,
+  );
 }

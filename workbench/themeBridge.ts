@@ -3,6 +3,8 @@ import {
   applyTheme,
   DEFAULT_DISPLAY_THEME_STORAGE_KEY,
   DEFAULT_THEME_ID,
+  getEventDetailRecord,
+  readRecordString,
   resolveInitialTheme,
   type SbcThemeMode,
   type SbcThemeToggle,
@@ -36,8 +38,8 @@ export function bindWorkbenchThemeToggle(
   toggleEl.storageKey = DEFAULT_DISPLAY_THEME_STORAGE_KEY;
   if (onChange) {
     toggleEl.addEventListener('sbc-theme-change', (ev: Event) => {
-      const detail = (ev as CustomEvent<{ mode?: SbcThemeMode }>).detail;
-      if (detail?.mode) onChange(detail.mode);
+      const mode = readRecordString(getEventDetailRecord(ev), 'mode');
+      if (mode === 'light' || mode === 'dark') onChange(mode);
     });
   }
 }

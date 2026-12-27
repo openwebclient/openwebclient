@@ -12,7 +12,7 @@
 </div>
 
 > [!NOTE]
-> `shared-browser-client-components` ships with a zero-dependency internationalization engine (`src/core/i18n.ts`), 7 built-in dictionaries (`src/core/locales.ts`), and dependency-injected component localization (`setComponentTranslator` / `tComponent`).
+> `shared-browser-client-components` ships with a zero-dependency internationalization engine (`packages/core/src/i18n.ts`), 7 built-in dictionaries (`packages/core/src/locales.ts`), and dependency-injected component localization (`setComponentTranslator` / `tComponent`).
 
 ---
 
@@ -48,7 +48,14 @@ i18n.t('nav.home');  // localized string with automatic fallback to en-US
 
 ## Adding or Updating Translations
 
-1. Add or update canonical English strings in `en-US` inside `src/core/locales.ts` first.
+1. Add or update canonical English strings in `en-US` inside `packages/core/src/locales.ts` first.
 2. Keep all placeholder tokens (e.g., `{count}`, `{title}`, `{seconds}`) identical across translations.
 3. Never concatenate translated fragments when word order differs across languages (especially `ja-JP` and `ar-SA`).
-4. Run `npm test` to verify `src/core/__tests__/` i18n and RTL assertions pass.
+4. Run `npm test` to verify `packages/core/src/__tests__/` i18n and RTL assertions pass.
+
+---
+
+## Where to Go Next
+
+- **Status:** You have the i18n and RTL localization workflow for `openwebclient/`.
+- **Next Logical Steps:** [**✅ Testing & CI Guide →**](./testing-and-ci.md) &nbsp;·&nbsp; [**← How-To Guides**](./README.md) &nbsp;·&nbsp; [**📚 Docs Hub →**](../README.md)

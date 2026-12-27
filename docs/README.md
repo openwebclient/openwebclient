@@ -2,7 +2,7 @@
 
 # OpenWebClient — Documentation Hub (Diataxis)
 
-**Find the exact zero-framework Web Component guide, Smart TV lab, or AI operator playbook across all 15 `@openwebclient/*` packages and 65 Custom Elements.**
+**Find the exact zero-framework Web Component guide, Smart TV lab, or AI operator playbook across all 14 `@openwebclient/*` packages and 72 Custom Elements.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../LICENSE)
 [![Live Workbench](https://img.shields.io/badge/Live-Workbench%20↗-22c55e.svg)](https://openwebclient-workbench.web.app/)
@@ -31,16 +31,16 @@
 
 ## The 4 Diataxis Quadrants
 
-| Quadrant | Guides |
-| :--- | :--- |
-| **Tutorials** | [**01 — Workbench Component & LRUD Modality Lab**](./tutorials/01-workbench-component-and-lrud-lab.md) · [**Visual Demo (`DEMO.md`)**](../DEMO.md) |
-| **How-To Guides** | [**AI Operator Playbook (Single-Entrypoint & Teardown)**](./how-to/ai-assisted-development.md) · [**Agent Setup (`agent-setup.md`)**](./agent-setup.md) · [**Device Installation (LG webOS / Samsung Tizen)**](./how-to/device-installation-guide.md) · [**Testing & CI**](./how-to/testing-and-ci.md) · [**Localization & RTL**](./how-to/localization.md) |
-| **Reference** | [**Directory & Package Structure**](./reference/directory-structure.md) · [**Machine Index (`llms.txt`)**](../llms.txt) |
-| **Explanation** | [**Layered Architecture & Pipelines**](./explanation/architecture.md) |
+| Quadrant | Landing Page | Guides |
+| :--- | :--- | :--- |
+| **Tutorials** | [**Tutorials Home →**](./tutorials/README.md) | [**01 — Workbench Component & LRUD Modality Lab**](./tutorials/01-workbench-component-and-lrud-lab.md) · [**Visual Demo (`DEMO.md`)**](../DEMO.md) |
+| **How-To Guides** | [**How-To Home →**](./how-to/README.md) | [**AI Operator Playbook**](./how-to/ai-assisted-development.md) · [**Agent Setup (`agent-setup.md`)**](./agent-setup.md) · [**Device Installation (LG webOS / Samsung Tizen)**](./how-to/device-installation-guide.md) · [**Testing & CI**](./how-to/testing-and-ci.md) · [**Localization & RTL**](./how-to/localization.md) |
+| **Reference** | [**Reference Home →**](./reference/README.md) | [**Directory & Package Structure**](./reference/directory-structure.md) · [**Backend DI, Media Stack & 14 Packages**](./reference/backend-and-media-stack.md) · [**Stakeholder ROI & TV Benchmarks**](./reference/stakeholder-roi-and-benchmarks.md) · [**Machine Index (`llms.txt`)**](../llms.txt) |
+| **Explanation** | [**Explanation Home →**](./explanation/README.md) | [**Layered Architecture & Pipelines**](./explanation/architecture.md) |
 
 ---
 
 ## Where to Go Next
 
-- **Status:** You have the complete Diataxis map for `openwebclient`.
+- **Status:** You have the complete Diataxis map for `openwebclient/`.
 - **Next Logical Steps:** [**🧭 Codebase Tour →**](../CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🤖 AI Playbook →**](./how-to/ai-assisted-development.md) &nbsp;·&nbsp; [**🚀 Live Workbench ↗**](https://openwebclient-workbench.web.app/)

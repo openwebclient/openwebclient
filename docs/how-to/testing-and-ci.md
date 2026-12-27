@@ -59,15 +59,15 @@ After #99/#101 optimized the merge gate, the remaining workflows were audited fo
 ## Test Pyramid
 
 ### 1. Domain Unit Suites (`src/**/__tests__/*.test.ts`)
-- **Core (`src/core/__tests__/`):** EventBus, reactive signals/store, selectors, 7-locale i18n + RTL, QR SVG generator, error manager, plugin registry.
-- **Platform (`src/platform/__tests__/`):** All 10 `DeviceContext` capability profiles, TV remote/gamepad `InputManager`, DOM spatial navigation, modal focus traps.
-- **Backend (`src/backend/__tests__/`):** Contract conformance across `streamingOtt`, `jellyfin`, and `inMemory` adapters.
-- **Media & P0 Production Suites (`src/media/__tests__/`):**
+- **Core (`packages/core/src/__tests__/`):** EventBus, reactive signals/store, selectors, 7-locale i18n + RTL, QR SVG generator, error manager, plugin registry.
+- **Platform (`packages/platform/src/__tests__/`):** All 14 `DeviceContext` capability profiles, TV remote/gamepad `InputManager`, DOM spatial navigation, modal focus traps.
+- **Backend (`packages/backend-*/src/__tests__/`):** Contract conformance across `streamingOtt`, `jellyfin`, and `inMemory` adapters.
+- **Media & P0 Production Suites (`packages/media-*/src/__tests__/`):**
   - Shaka DASH/HLS/DRM configuration, MSE gap recovery, EME/HDCP errors, binary BIF parsing, WebVTT/SRT/ASS XSS sanitization, audio/SyncPlay/download/cast controllers.
   - `p0ProductionGaps.test.ts`: single-flight 401 refresh + retry/backoff + `Retry-After`, online/offline `NetworkMonitor`, batched QoE beacon flushing + `sendBeacon` unload, VAST XML parser, SSAI bidirectional timeline + mid-roll seek-lock, PAL nonce DI, concurrent-stream lease keep-alive + `409` eviction, BIF JPEG `ObjectURL` scrubbing + leak revocation, `SbcEndSlate`, and `SbcLiveCountdown`.
-  - `tvBenchmarksAndJassub.test.ts`: Smart TV gzipped bundle-size budgets (`core` 20.54 KB, `platform` 14.07 KB, 60 components 42.45 KB, full library 123.83 KB), 10,000-item virtual window `<= 14` DOM cap, 50-cycle `0` leaked BIF ObjectURLs, and lazy `createLazyJassubBridge` + `SbcVideoPlayer` disconnect teardown.
+  - `tvBenchmarksAndJassub.test.ts`: Smart TV gzipped bundle-size budgets (`core` 29.77 KB `<= 30 KB`, `platform` 18.66 KB `<= 25 KB`, `core+platform` 48.43 KB `<= 55 KB`, full library 217.39 KB `<= 230 KB`), 10,000-item virtual window `<= 14` DOM cap, 50-cycle `0` leaked BIF ObjectURLs, and lazy `createLazyJassubBridge` + `SbcVideoPlayer` disconnect teardown.
   - `bookDecodersAndShadowA11y.test.ts`: Binary `.cbz` / `.epub` / `.pdf` decoding (`parseZipArchive`, ZIP-slip rejection, natural numeric page sort, OPF spine parsing, `%PDF-` text extraction, DI `epubjsAdapter`/`pdfjsAdapter`, `SbcBookReader.loadArchive()` ObjectURL teardown) and recursive Shadow-DOM `runA11yAudit()`.
-- **Components (`src/components/__tests__/`):** Custom Element registries, rendering, events, and virtualized recycler bounds.
+- **Components (`packages/ui-*/src/__tests__/`):** Custom Element registries, rendering, events, and virtualized recycler bounds.
 
 ### 2. Integration & Live Browser Smoke Suite (`tests/*.test.ts`)
 - Enforces zero-React / zero-Vue invariants, 60 registered Web Components, 14 publishable `@openwebclient/*` packages, 14 device targets, and `build-once-spa-platform` delegation.
@@ -79,7 +79,7 @@ After #99/#101 optimized the merge gate, the remaining workflows were audited fo
 
 - **Reusable GitHub Actions Workflow:** `.github/workflows/preview-release.yml` delegates PR preview hosting, live verification, and release promotion directly to `build-once-spa/Build-Once-SPA-Platform/.github/workflows/spa-preview-release.yml@main`.
 - **PR & `main` Merge Gate:** `.github/workflows/pr-merge-gate.yml` + `.github/rulesets/main-branch-protection.json` + `.github/CODEOWNERS` reject PRs and merges to `main` if strict TS, RFC-001 §7.5 AST lint, `test:coverage:gate` (`80/75/80`), `publish:plan`, or PR template quality sections fail.
-- **RFC-001 Static Audit:** Enforces `<= 150 LOC` per non-test source file, `<= 1` exported class/file, barrel `index.ts` in every source directory, zero sibling shims, zero `: any` / `@ts-*` escape hatches, §7.5 contract JSDoc + semantic spacing, selector-only store reads, and zero `navigator.userAgent` leaks outside `src/platform/`.
+- **RFC-001 `v2.49` Static & Structural Audit (`98` rules: `43` static / `55` semantic):** Enforces `<= 150 LOC` soft / `<= 250 LOC` hard per non-test source file, `<= 1` exported class/file, barrel `index.ts` in every source directory, zero `: any` / `@ts-*` escape hatches, 1:1 behavioral `__tests__/<module>.test.ts` mirroring (`#358`), Node `"imports"` `#...` + max relative depth 1 (`#359`), composition-root defaults (`#152`), living package docs sync (`#150`), selector-only store reads, and zero `navigator.userAgent` leaks outside `packages/platform/`.
 
 ---
 
@@ -115,3 +115,10 @@ After #99/#101 optimized the merge gate, the remaining workflows were audited fo
 **Deferred options (evaluated, not adopted here):** TypeScript project references/composite `tsc -b` and bounded parallel package builds were not added because cold CI runs have no `.tsbuildinfo` cache, composite changes emit/declaration layout across 14 packages, and stale-cache handling would need lockfile + tsconfig + source hash isolation. Deduplication alone exceeds the 30–40% target with zero compiler-semantics risk; either can be revisited as a follow-up with cache-key and published-package parity tests.
 
 **Rollback path:** Revert `.github/workflows/pr-merge-gate.yml` to the previous convenience commands (`build`, `build:legacy`, `npm test`, `test:coverage:gate`, `bench:tv`, `publish:plan`) and restore the `npm run typecheck --workspaces --if-present` segment in `package.json`. The `:run` / `build:ci` / `verify:ci` scripts are additive. No cache or incremental state needs purging; artifacts are rebuilt on every run.
+
+---
+
+## Where to Go Next
+
+- **Status:** You have the full verification commands, test pyramid, and `v2.49` build-once merge-gate contract.
+- **Next Logical Steps:** [**← How-To Guides**](./README.md) &nbsp;·&nbsp; [**🤝 Contributing Guide →**](../../CONTRIBUTING.md) &nbsp;·&nbsp; [**📚 Docs Hub →**](../README.md)

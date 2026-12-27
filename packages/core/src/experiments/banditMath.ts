@@ -26,6 +26,9 @@ export function selectDeterministicArm(
   subjectId: string,
   arms: readonly MutableArmState[],
 ): MutableArmState {
+  const fallback = arms[arms.length - 1];
+  if (!fallback) throw new RangeError('selectDeterministicArm requires at least one arm.');
+
   const weights = arms.map((a) => (typeof a.config.weight === 'number' && a.config.weight > 0 ? a.config.weight : 1));
   const total = weights.reduce((sum, w) => sum + w, 0);
   const bucket = (fnv1aHash(`${experimentId}:${subjectId}`) / 0x100000000) * total;
@@ -33,10 +36,11 @@ export function selectDeterministicArm(
   let cursor = 0;
   for (let i = 0; i < arms.length; i += 1) {
     cursor += weights[i] ?? 1;
-    if (bucket < cursor) return arms[i]!;
+    const candidate = arms[i];
+    if (bucket < cursor && candidate) return candidate;
   }
 
-  return arms[arms.length - 1]!;
+  return fallback;
 }
 
 function sampleStandardNormal(rng: () => number): number {
@@ -81,18 +85,24 @@ export function selectBanditArm(
   arms: readonly MutableArmState[],
   rng: () => number,
 ): MutableArmState {
+  const firstArm = arms[0];
+  if (!firstArm) throw new RangeError('selectBanditArm requires at least one arm.');
+
   if (arms.length === 1 || def.algorithm === 'deterministic-ab') {
     return selectDeterministicArm(def.id, subjectId, arms);
   }
 
+  const pickRandomArm = (): MutableArmState =>
+    arms[Math.floor(rng() * arms.length) % arms.length] ?? firstArm;
+
   const floor = Math.max(0, Math.min(0.5, def.minExplorationFloor ?? 0.05));
   if (floor > 0 && rng() < floor) {
-    return arms[Math.floor(rng() * arms.length) % arms.length]!;
+    return pickRandomArm();
   }
 
   if (def.algorithm === 'epsilon-greedy') {
     const eps = Math.max(0, Math.min(1, def.epsilon ?? 0.1));
-    if (rng() < eps) return arms[Math.floor(rng() * arms.length) % arms.length]!;
+    if (rng() < eps) return pickRandomArm();
 
     return arms.reduce((best, cur) => {
       const bestMean = best.impressions > 0 ? best.rewards / best.impressions : 0;
@@ -115,7 +125,7 @@ export function selectBanditArm(
   }
 
   // Default: Beta-Bernoulli Thompson Sampling
-  let bestArm = arms[0]!;
+  let bestArm = firstArm;
   let bestDraw = -1;
   for (const arm of arms) {
     const draw = sampleBeta(arm.alpha, arm.beta, rng);

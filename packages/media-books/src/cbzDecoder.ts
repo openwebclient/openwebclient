@@ -73,8 +73,7 @@ export async function decodeCbzArchive(
   const createdUrls: string[] = [];
   const pages: DecodedBookPage[] = [];
 
-  for (let i = 0; i < imageEntries.length; i += 1) {
-    const entry = imageEntries[i]!;
+  for (const [i, entry] of imageEntries.entries()) {
     const mime = getImageMime(entry.name) ?? 'image/jpeg';
     const raw = await entry.readBytes();
 

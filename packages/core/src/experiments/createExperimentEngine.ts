@@ -48,8 +48,10 @@ export function createExperimentEngine(options: ExperimentEngineOptions = {}): E
 
     const killFlag = entry.def.killSwitchFlag;
     const killed = Boolean(killFlag && featureFlags && !featureFlags.isEnabled(killFlag, true));
+    const fallbackArm = entry.arms[0];
+    if (!fallbackArm) return null;
     const chosen = killed
-      ? entry.arms[0]!
+      ? fallbackArm
       : selectBanditArm(entry.def, subjectId, entry.arms, rng);
 
     if (!killed) chosen.impressions += 1;

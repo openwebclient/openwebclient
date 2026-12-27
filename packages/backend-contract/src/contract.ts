@@ -1,7 +1,10 @@
-import type { RawMediaItemInput } from './mediaTypes.ts';
-import type { BackendCapabilities, MediaItem } from './types.ts';
+import type {
+  BackendCapabilities,
+  MediaItem,
+  RawMediaItemInput,
+} from './types/index.ts';
 
-export type { RawMediaItemInput } from './mediaTypes.ts';
+export type { RawMediaItemInput } from './types/index.ts';
 
 export const REQUIRED_BACKEND_DOMAINS = Object.freeze([
   'auth',
@@ -51,17 +54,19 @@ export function assertMediaBackendContract<T extends object>(adapter: T): T {
     throw new Error('Injected media backend adapter must be an object.');
   }
 
-  const rec = adapter as Record<string, unknown>;
-  if (!rec['id'] || typeof rec['id'] !== 'string') {
+  const id = Reflect.get(adapter, 'id');
+  if (!id || typeof id !== 'string') {
     throw new Error('Injected media backend adapter must define a string "id".');
   }
-  if (!rec['capabilities'] || typeof rec['capabilities'] !== 'object') {
-    throw new Error(`Backend "${rec['id']}" must expose a "capabilities" map.`);
+  const capabilities = Reflect.get(adapter, 'capabilities');
+  if (!capabilities || typeof capabilities !== 'object') {
+    throw new Error(`Backend "${id}" must expose a "capabilities" map.`);
   }
 
   for (const domain of REQUIRED_BACKEND_DOMAINS) {
-    if (!rec[domain] || typeof rec[domain] !== 'object') {
-      throw new Error(`Backend "${rec['id']}" is missing required domain "${domain}".`);
+    const slice = Reflect.get(adapter, domain);
+    if (!slice || typeof slice !== 'object') {
+      throw new Error(`Backend "${id}" is missing required domain "${domain}".`);
     }
   }
 

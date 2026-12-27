@@ -103,7 +103,7 @@ export function registerAllComponents(
   const registered: string[] = [];
   for (const [tag, ctor] of Object.entries(COMPONENT_REGISTRY)) {
     if (!registry.get(tag)) {
-      registry.define(tag, ctor as unknown as CustomElementConstructor);
+      registry.define(tag, ctor);
       registered.push(tag);
     }
   }

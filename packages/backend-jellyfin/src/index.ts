@@ -108,8 +108,8 @@ export function createJellyfinBackendAdapter({
         serverUrl: origin,
         accessToken: opts.accessToken ?? state.accessToken ?? '',
         deviceId,
-        eventBus: opts.eventBus,
-        webSocketFactory: opts.webSocketFactory,
+        ...(opts.eventBus !== undefined ? { eventBus: opts.eventBus } : {}),
+        ...(opts.webSocketFactory !== undefined ? { webSocketFactory: opts.webSocketFactory } : {}),
       });
     },
   };

@@ -1,9 +1,22 @@
 {
   "name": "@openwebclient/ui-kit",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "description": "BaseElement/Shadow DOM utilities, granular theme/brand engine, design tokens, glossary tooltips & panel, shared chrome, and 25 <sbc-*> Web Components.",
   "type": "module",
   "sideEffects": false,
+  "imports": {
+    "#domUtils": {
+      "@openclient/source": "./src/domUtils.ts",
+      "types": "./dist/domUtils.d.ts",
+      "default": "./dist/domUtils.js"
+    },
+    "#layout/*": {
+      "@openclient/source": "./src/layout/*.ts",
+      "types": "./dist/layout/*.d.ts",
+      "default": "./dist/layout/*.js"
+    },
+    "#test-harness": "./src/__tests__/helpers/domTestHarness.ts"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -62,9 +75,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@build-once-spa/runtime-base-path": "^0.1.0",
-    "@openwebclient/backend-contract": "^0.1.11",
-    "@openwebclient/core": "^0.1.9"
+    "@build-once-spa/runtime-base-path": "^0.1.2",
+    "@openwebclient/backend-contract": "^0.1.12",
+    "@openwebclient/core": "^0.1.10"
   },
   "publishConfig": {
     "access": "public"

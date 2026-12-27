@@ -2,7 +2,7 @@ import type {
   IframeElementLike,
   YouTubeEmbedAdapter,
   YouTubeEmbedDescriptor,
-} from './networkStreamTypes.ts';
+} from './types.ts';
 
 const YOUTUBE_POST_ORIGIN = 'https://www.youtube-nocookie.com';
 

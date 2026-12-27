@@ -1,47 +1,6 @@
-import { PLAYER_STYLES } from './styles.ts';
+import { PLAYER_STYLES } from './sync/styles.ts';
 
-/** Queried shadow DOM element handles backing `SbcVideoPlayer` integrated HUD controls and overlays. */
-export interface PlayerElements {
-  stage: HTMLElement;
-  viewport: HTMLElement;
-  title: HTMLElement;
-  pill: HTMLElement;
-  video: HTMLVideoElement;
-  loadingOverlay: HTMLElement | null;
-  loadingLabel: HTMLElement | null;
-  btnToggleUrl: HTMLButtonElement | null;
-  btnToggleQos: HTMLButtonElement | null;
-  networkUrlForm: HTMLFormElement | null;
-  networkUrlInput: HTMLInputElement | null;
-  ratingOverlay: HTMLElement | null;
-  subtitleStatus: HTMLElement | null;
-  actionToast: HTMLElement | null;
-  caption: HTMLElement;
-  scrubPreview: HTMLElement;
-  scrubThumb: HTMLImageElement | null;
-  scrubLabel: HTMLElement | null;
-  timeCurrent: HTMLElement;
-  scrubber: HTMLInputElement;
-  timeDuration: HTMLElement;
-  btnPlay: HTMLButtonElement;
-  btnFrameBack: HTMLButtonElement | null;
-  btnFrameFwd: HTMLButtonElement | null;
-  btnAutoplay: HTMLButtonElement | null;
-  btnJumpLive: HTMLButtonElement | null;
-  btnMute: HTMLButtonElement;
-  volSlider: HTMLInputElement;
-  selRate: HTMLSelectElement;
-  selAudio: HTMLSelectElement;
-  selSub: HTMLSelectElement;
-  btnSkip: HTMLButtonElement;
-  btnPip: HTMLButtonElement;
-  btnFs: HTMLButtonElement;
-  adBanner: HTMLElement;
-  upNextBanner: HTMLElement;
-  upNextText: HTMLElement;
-  errBanner: HTMLElement;
-  qosBar: HTMLElement;
-}
+export { queryPlayerElements, type PlayerElements } from './sync/playerElements.ts';
 
 export function formatTimecode(seconds: number): string {
   const num = Number(seconds);
@@ -115,48 +74,4 @@ export function renderPlayerMarkup(): string {
     </div>
   </div>
 </div>`;
-}
-
-export function queryPlayerElements(root: ShadowRoot): PlayerElements {
-  return {
-    stage: root.querySelector('.stage') as HTMLElement,
-    viewport: (root.querySelector('.viewport') ?? root.querySelector('.stage')) as HTMLElement,
-    title: root.querySelector('#title') as HTMLElement,
-    pill: root.querySelector('#status-pill') as HTMLElement,
-    video: root.querySelector('#video') as HTMLVideoElement,
-    loadingOverlay: root.querySelector('#loading-overlay') as HTMLElement | null,
-    loadingLabel: root.querySelector('#loading-label') as HTMLElement | null,
-    btnToggleUrl: root.querySelector('#btn-toggle-url') as HTMLButtonElement | null,
-    btnToggleQos: root.querySelector('#btn-toggle-qos') as HTMLButtonElement | null,
-    networkUrlForm: root.querySelector('#network-url-form') as HTMLFormElement | null,
-    networkUrlInput: root.querySelector('#network-url-input') as HTMLInputElement | null,
-    ratingOverlay: root.querySelector('#rating-overlay') as HTMLElement | null,
-    subtitleStatus: root.querySelector('#subtitle-status') as HTMLElement | null,
-    actionToast: root.querySelector('#action-toast') as HTMLElement | null,
-    caption: root.querySelector('#caption') as HTMLElement,
-    scrubPreview: root.querySelector('#scrub-preview') as HTMLElement,
-    scrubThumb: root.querySelector('#scrub-thumb') as HTMLImageElement | null,
-    scrubLabel: root.querySelector('#scrub-label') as HTMLElement | null,
-    timeCurrent: root.querySelector('#time-current') as HTMLElement,
-    scrubber: root.querySelector('#scrubber') as HTMLInputElement,
-    timeDuration: root.querySelector('#time-duration') as HTMLElement,
-    btnPlay: root.querySelector('#btn-play') as HTMLButtonElement,
-    btnFrameBack: root.querySelector('#btn-frame-back') as HTMLButtonElement | null,
-    btnFrameFwd: root.querySelector('#btn-frame-fwd') as HTMLButtonElement | null,
-    btnAutoplay: root.querySelector('#btn-autoplay') as HTMLButtonElement | null,
-    btnJumpLive: root.querySelector('#btn-jump-live') as HTMLButtonElement | null,
-    btnMute: root.querySelector('#btn-mute') as HTMLButtonElement,
-    volSlider: root.querySelector('#vol-slider') as HTMLInputElement,
-    selRate: root.querySelector('#sel-rate') as HTMLSelectElement,
-    selAudio: root.querySelector('#sel-audio') as HTMLSelectElement,
-    selSub: root.querySelector('#sel-sub') as HTMLSelectElement,
-    btnSkip: root.querySelector('#btn-skip') as HTMLButtonElement,
-    btnPip: root.querySelector('#btn-pip') as HTMLButtonElement,
-    btnFs: root.querySelector('#btn-fs') as HTMLButtonElement,
-    adBanner: root.querySelector('#ad-banner') as HTMLElement,
-    upNextBanner: root.querySelector('#upnext-banner') as HTMLElement,
-    upNextText: root.querySelector('#upnext-text') as HTMLElement,
-    errBanner: root.querySelector('#err-banner') as HTMLElement,
-    qosBar: root.querySelector('#qos-bar') as HTMLElement,
-  };
 }

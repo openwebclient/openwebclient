@@ -1,4 +1,4 @@
-import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue, tComponent } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 export type AccountMigrationMode = 'migrate' | 'soft-register' | 'sso';
@@ -71,20 +71,21 @@ export class SbcAccountMigration extends BaseElement {
 
     root.querySelectorAll<HTMLElement>('[data-mode]').forEach((btn: HTMLElement) => {
       btn.addEventListener('click', () => {
-        this.#mode = (btn.getAttribute('data-mode') as AccountMigrationMode) || 'migrate';
+        const raw = btn.getAttribute('data-mode');
+        this.#mode = raw === 'soft-register' || raw === 'sso' ? raw : 'migrate';
         this.render();
       });
     });
 
     root.querySelector('#btn-migrate')?.addEventListener('click', () => {
-      const email = (root.querySelector('#mig-email') as HTMLInputElement | null)?.value?.trim() || '';
-      const password = (root.querySelector('#mig-pass') as HTMLInputElement | null)?.value || '';
+      const email = readElementValue(root.querySelector('#mig-email')).trim();
+      const password = readElementValue(root.querySelector('#mig-pass'));
       emitComponentEvent(this, 'sbc-account-migration', { action: 'migrate', email, hasPassword: Boolean(password) });
     });
 
     root.querySelector('#btn-soft')?.addEventListener('click', () => {
-      const email = (root.querySelector('#soft-email') as HTMLInputElement | null)?.value?.trim() || '';
-      const password = (root.querySelector('#soft-pass') as HTMLInputElement | null)?.value || '';
+      const email = readElementValue(root.querySelector('#soft-email')).trim();
+      const password = readElementValue(root.querySelector('#soft-pass'));
       emitComponentEvent(this, 'sbc-account-migration', { action: 'soft-register', email, hasPassword: Boolean(password) });
     });
 

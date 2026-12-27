@@ -1,4 +1,4 @@
-import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementChecked, readElementValue, tComponent } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** Viewer comment or review entry with optional star rating and spoiler masking. */
@@ -70,10 +70,10 @@ export class SbcCommunityPanel extends BaseElement {
       </section>`;
 
     root.querySelector('#btn-post')?.addEventListener('click', () => {
-      const body = (root.querySelector('#comment-body') as HTMLTextAreaElement | null)?.value?.trim() || '';
+      const body = readElementValue(root.querySelector('#comment-body')).trim();
       if (!body) return;
-      const rating = Number((root.querySelector('#comment-rating') as HTMLSelectElement | null)?.value || 5);
-      const spoiler = Boolean((root.querySelector('#comment-spoiler') as HTMLInputElement | null)?.checked);
+      const rating = Number(readElementValue(root.querySelector('#comment-rating'), '5') || 5);
+      const spoiler = readElementChecked(root.querySelector('#comment-spoiler'));
       emitComponentEvent(this, 'sbc-community-action', {
         action: 'post',
         itemId: this.#itemId,

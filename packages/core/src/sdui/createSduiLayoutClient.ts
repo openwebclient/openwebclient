@@ -17,13 +17,18 @@ interface CachedSduiRecord {
   readonly ttlMs: number;
 }
 
+function hasHeaderGetter(headers: SduiFetchResponseLike['headers']): headers is { get(name: string): string | null } {
+  return Boolean(headers && typeof headers === 'object' && 'get' in headers && typeof headers.get === 'function');
+}
+
 function readHeader(headers: SduiFetchResponseLike['headers'], name: string): string | null {
   if (!headers) return null;
-  if (typeof (headers as { get?: unknown }).get === 'function') return (headers as { get(k: string): string | null }).get(name);
+  if (hasHeaderGetter(headers)) return headers.get(name);
 
-  const map = headers as Readonly<Record<string, string>>;
-  const k = Object.keys(map).find((x) => x.toLowerCase() === name.toLowerCase());
-  return k ? (map[k] ?? null) : null;
+  for (const [k, v] of Object.entries(headers)) {
+    if (k.toLowerCase() === name.toLowerCase()) return typeof v === 'string' ? v : null;
+  }
+  return null;
 }
 
 const makeResult = (

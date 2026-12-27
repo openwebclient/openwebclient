@@ -1,3 +1,5 @@
+import { isObjectLike, readRecordString } from './domGuards.ts';
+
 /** Structural feature-flag subset used by `BaseElement` real-time kill-switches. */
 export interface ComponentFeatureFlagsLike {
   isEnabled(flagName: string, fallback?: boolean): boolean;
@@ -42,8 +44,8 @@ export function bindComponentKillSwitch(
   if (!activeComponentFlagBus) return () => {};
 
   return activeComponentFlagBus.on('flags:updated', (payload) => {
-    const ev = payload as { flagName?: string } | null | undefined;
-    if (ev?.flagName && ev.flagName !== killSwitchKey) return;
+    const flagName = isObjectLike(payload) ? readRecordString(payload, 'flagName') : undefined;
+    if (flagName && flagName !== killSwitchKey) return;
 
     const nextKilled = isComponentKilled(killSwitchKey);
     if (nextKilled === lastKilled) return;

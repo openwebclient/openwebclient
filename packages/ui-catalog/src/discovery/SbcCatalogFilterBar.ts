@@ -1,4 +1,4 @@
-import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue, tComponent } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 /** Active faceted catalog filter selection emitted on `sbc-catalog-filter`. */
@@ -63,13 +63,18 @@ export class SbcCatalogFilterBar extends BaseElement {
         <button id="btn-reset" type="button">Reset</button>
       </section>`;
 
+    const pickAudio = (v: string): CatalogFilterState['audio'] => v === 'sub' || v === 'dub' ? v : 'all';
+    const pickType = (v: string): CatalogFilterState['mediaType'] => v === 'series' || v === 'movie' || v === 'music' ? v : 'all';
+    const pickSeason = (v: string): CatalogFilterState['season'] => v === 'winter' || v === 'spring' || v === 'summer' || v === 'fall' ? v : 'all';
+    const pickSort = (v: string): CatalogFilterState['sort'] => v === 'newest' || v === 'alphabetical' ? v : 'popular';
+
     const emitChange = () => {
       this.#filters = {
-        audio: ((root.querySelector('#f-audio') as HTMLSelectElement | null)?.value as CatalogFilterState['audio']) || 'all',
-        mediaType: ((root.querySelector('#f-type') as HTMLSelectElement | null)?.value as CatalogFilterState['mediaType']) || 'all',
-        season: ((root.querySelector('#f-season') as HTMLSelectElement | null)?.value as CatalogFilterState['season']) || 'all',
-        genre: (root.querySelector('#f-genre') as HTMLSelectElement | null)?.value || 'all',
-        sort: ((root.querySelector('#f-sort') as HTMLSelectElement | null)?.value as CatalogFilterState['sort']) || 'popular',
+        audio: pickAudio(readElementValue(root.querySelector('#f-audio'), 'all')),
+        mediaType: pickType(readElementValue(root.querySelector('#f-type'), 'all')),
+        season: pickSeason(readElementValue(root.querySelector('#f-season'), 'all')),
+        genre: readElementValue(root.querySelector('#f-genre'), 'all') || 'all',
+        sort: pickSort(readElementValue(root.querySelector('#f-sort'), 'popular')),
       };
       emitComponentEvent(this, 'sbc-catalog-filter', { ...this.#filters });
     };

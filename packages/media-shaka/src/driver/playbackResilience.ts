@@ -1,6 +1,8 @@
 import type { EventBus } from '@openwebclient/core/types';
 import type { VideoElementLike } from '@openwebclient/media-core/types';
 
+export { resetVideoElementPipeline, selectNativeVideoTextTrack } from './nativeTextTracks.ts';
+
 /** Result returned by `attemptAutoplayWithFallback` describing playback start or policy block. */
 export interface AutoplayAttemptResult {
   readonly started: boolean;
@@ -34,7 +36,7 @@ export async function attemptAutoplayWithFallback(
         options.eventBus?.emit('video:autoplay-muted-fallback', { reason });
         return { started: true, mutedFallback: true, blockedReason: reason };
       } catch {
-        // Muted fallback also blocked; surface blocked result cleanly.
+        return { started: false, mutedFallback: false, blockedReason: reason };
       }
     }
 
@@ -104,38 +106,4 @@ export function createStallWatchdog(options: {
     },
     clear,
   });
-}
-
-/** Selects matching native `<video>` `TextTrack` by language/label, disabling all non-selected tracks. */
-export function selectNativeVideoTextTrack(video: VideoElementLike, lang: string): void {
-  const raw = (video as { textTracks?: ArrayLike<{ kind?: string; language?: string; label?: string; mode: string }> }).textTracks;
-  const list = Array.from(raw ?? []).filter((t) => !t.kind || t.kind === 'subtitles' || t.kind === 'captions');
-  if (!list.length) return;
-
-  const norm = (lang || '').toLowerCase();
-  const target = !norm || norm === 'off' ? null
-    : list.find((t) => String(t.language || '').toLowerCase() === norm || String(t.label || '').toLowerCase() === norm) ??
-      list.find((t) => String(t.language || '').toLowerCase().split('-')[0] === norm.split('-')[0]) ?? list[0];
-
-  for (const t of list) t.mode = t === target ? 'showing' : 'disabled';
-}
-
-/** Releases `<video>` media pipeline (`TextTrack` cues, `pause`, `src=''`, `removeAttribute('src')`, `load()`) safely. */
-export function resetVideoElementPipeline(video: VideoElementLike): void {
-  try {
-    const rawTracks = (video as { textTracks?: ArrayLike<{ mode: string; cues?: ArrayLike<unknown> | null; removeCue?(c: unknown): void }> }).textTracks;
-    for (const track of Array.from(rawTracks ?? [])) {
-      track.mode = 'disabled';
-      if (track.cues && typeof track.removeCue === 'function') {
-        for (const cue of Array.from(track.cues)) track.removeCue(cue);
-      }
-    }
-  } catch { /* ignore synthetic textTrack cleanup errors */ }
-
-  try { video.pause?.(); } catch { /* ignore synthetic mock pause errors */ }
-  try {
-    if ('src' in video) video.src = '';
-    (video as { removeAttribute?(name: string): void }).removeAttribute?.('src');
-    (video as { load?(): void }).load?.();
-  } catch { /* ignore synthetic mock reset errors */ }
 }

@@ -31,7 +31,12 @@ export function createOemNetworkListener(options: {
 } = {}): OemNetworkListener {
   const { samsungNetworkApi = null, eventBus = null, onChange, runtimeGlobal } = options;
   const useSamsung = Boolean(samsungNetworkApi?.addNetworkStateChangeListener);
-  const win = runtimeGlobal ?? (typeof window !== 'undefined' ? (window as unknown as NonNullable<typeof runtimeGlobal>) : null);
+  const win: NonNullable<typeof runtimeGlobal> | null =
+    runtimeGlobal !== undefined
+      ? runtimeGlobal
+      : typeof window !== 'undefined'
+        ? window
+        : null;
 
   let online = useSamsung
     ? Boolean(samsungNetworkApi?.isConnectedToGateway?.() ?? true)

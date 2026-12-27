@@ -1,4 +1,4 @@
-import { BaseElement, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
+import { asInteractiveElement, BaseElement, ensureShadowRoot, escapeHtml, isKeyboardEventLike, setElementHidden } from '../domUtils.ts';
 import { lookupGlossaryEntry } from './bindGlossaryTooltips.ts';
 import type { GlossaryDictionary, GlossaryEntry } from './types.ts';
 
@@ -85,11 +85,11 @@ export class SbcGlossaryTerm extends BaseElement {
   private positionTooltip(): void {
     const root = this.shadowRoot;
     if (!root || typeof window === 'undefined') return;
-    const trigger = root.querySelector('[data-glossary-trigger]') as HTMLElement | null;
-    const tip = root.querySelector('[data-glossary-tooltip]') as HTMLElement | null;
+    const trigger = asInteractiveElement(root.querySelector('[data-glossary-trigger]'));
+    const tip = asInteractiveElement(root.querySelector('[data-glossary-tooltip]'));
     if (!trigger || !tip || typeof trigger.getBoundingClientRect !== 'function') return;
 
-    tip.style.visibility = 'hidden';
+    tip.style['visibility'] = 'hidden';
     const tr = trigger.getBoundingClientRect();
     const measured = typeof tip.getBoundingClientRect === 'function' ? tip.getBoundingClientRect() : null;
     const vw = window.innerWidth || 1280;
@@ -98,9 +98,9 @@ export class SbcGlossaryTerm extends BaseElement {
     const tipW = measured && measured.width > 0 ? measured.width : Math.min(320, Math.max(160, vw - 16));
     const tipH = measured && measured.height > 0 ? measured.height : 96;
     const placeBelow = tr.bottom + 10 + tipH <= vh - 8 || tr.top < tipH + 18;
-    tip.style.left = `${Math.round(Math.max(8, Math.min(tr.left, vw - tipW - 8)))}px`;
-    tip.style.top = `${Math.round(placeBelow ? tr.bottom + 10 : Math.max(8, tr.top - tipH - 10))}px`;
-    tip.style.visibility = 'visible';
+    tip.style['left'] = `${Math.round(Math.max(8, Math.min(tr.left, vw - tipW - 8)))}px`;
+    tip.style['top'] = `${Math.round(placeBelow ? tr.bottom + 10 : Math.max(8, tr.top - tipH - 10))}px`;
+    tip.style['visibility'] = 'visible';
   }
 
   private syncOpenState(): void {
@@ -110,13 +110,12 @@ export class SbcGlossaryTerm extends BaseElement {
     const root = this.shadowRoot;
     if (!root) return;
     const trigger = root.querySelector('[data-glossary-trigger]');
-    const tip = root.querySelector('[data-glossary-tooltip]') as HTMLElement | null;
+    const tip = root.querySelector('[data-glossary-tooltip]');
     if (trigger) trigger.setAttribute('aria-expanded', this._open ? 'true' : 'false');
     if (tip) {
-      tip.hidden = !this._open;
+      setElementHidden(tip, !this._open);
       tip.setAttribute?.('data-pinned', this._pinned ? 'true' : 'false');
-      if (this._open) { tip.removeAttribute?.('hidden'); this.positionTooltip(); }
-      else tip.setAttribute?.('hidden', '');
+      if (this._open) this.positionTooltip();
     }
   }
 
@@ -144,6 +143,6 @@ export class SbcGlossaryTerm extends BaseElement {
     trigger?.addEventListener('blur', () => { this.clearTimers(); if (!this._pinned) { this._open = false; this.syncOpenState(); } });
 
     trigger?.addEventListener('click', (ev) => { ev.stopPropagation?.(); this.clearTimers(); this._pinned = !this._pinned; this._open = this._pinned; this.syncOpenState(); });
-    trigger?.addEventListener('keydown', (ev) => { if ((ev as KeyboardEvent).key === 'Escape') this.closeNow(); });
+    trigger?.addEventListener('keydown', (ev) => { if (isKeyboardEventLike(ev) && ev.key === 'Escape') this.closeNow(); });
   }
 }

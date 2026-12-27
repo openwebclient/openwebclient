@@ -1,5 +1,5 @@
-export { DRM_KEY_SYSTEMS, detectClockSkewMs, type DrmFetchLike, type DrmKeySessionLike } from './licenseExchange.ts';
-export { createDrmController, type DrmNavigatorLike } from './createDrmController.ts';
+export { DRM_KEY_SYSTEMS, detectClockSkewMs } from './licenseExchange.ts';
+export { createDrmController } from './createDrmController.ts';
 export {
   createFairPlayController,
   createOfflineLicenseManager,
@@ -12,3 +12,11 @@ export {
   type OfflineLicenseManager,
   type OfflineLicenseRecord,
 } from './fairPlayController.ts';
+export type {
+  CodedError,
+  DrmFetchLike,
+  DrmKeySessionLike,
+  DrmNavigatorLike,
+  MediaKeysLike,
+  MediaKeySystemAccessLike,
+} from './types.ts';

@@ -2,6 +2,22 @@ import { normalizeMediaItem, type RawMediaItemInput } from '@openwebclient/backe
 import type { JsonHttpRequest } from '@openwebclient/backend-contract/types';
 import type { JellyfinAdapterState } from './authAndProfiles.ts';
 
+function normalizeSyncPlayGroup(v: unknown): { id: string; name?: string; [key: string]: unknown } | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const rawId = Reflect.get(v, 'id') ?? Reflect.get(v, 'GroupId') ?? Reflect.get(v, 'Id');
+  if (typeof rawId !== 'string') return null;
+  return { ...v, id: rawId };
+}
+
+function normalizeRemoteSession(
+  v: unknown,
+): { id: string; deviceName?: string; nowPlaying?: string | null; [key: string]: unknown } | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const rawId = Reflect.get(v, 'id') ?? Reflect.get(v, 'Id');
+  if (typeof rawId !== 'string') return null;
+  return { ...v, id: rawId };
+}
+
 export function createJellyfinEcosystem({
   request,
   state,
@@ -51,7 +67,9 @@ export function createJellyfinEcosystem({
     syncPlay: {
       async listGroups(): Promise<Array<{ id: string; name?: string; [key: string]: unknown }>> {
         const data = await request<unknown>('GET', '/SyncPlay/List');
-        return Array.isArray(data) ? (data as Array<{ id: string; name?: string; [key: string]: unknown }>) : [];
+        return Array.isArray(data)
+          ? data.map(normalizeSyncPlayGroup).filter((item): item is { id: string; name?: string; [key: string]: unknown } => item !== null)
+          : [];
       },
       async createGroup({ name }: { name: string }): Promise<{ id: string; name?: string; [key: string]: unknown }> {
         const res = await request<Record<string, unknown>>('POST', '/SyncPlay/New', { body: { GroupName: name } });
@@ -83,25 +101,21 @@ export function createJellyfinEcosystem({
       async listRemoteSessions(): Promise<Array<{ id: string; deviceName?: string; nowPlaying?: string | null; [key: string]: unknown }>> {
         const data = await request<unknown>('GET', '/Sessions');
         return Array.isArray(data)
-          ? (data as Array<{ id: string; deviceName?: string; nowPlaying?: string | null; [key: string]: unknown }>)
+          ? data
+              .map(normalizeRemoteSession)
+              .filter(
+                (item): item is { id: string; deviceName?: string; nowPlaying?: string | null; [key: string]: unknown } =>
+                  item !== null,
+              )
           : [];
       },
-      async sendRemoteCommand({
-        sessionId,
-        command,
-        itemId,
-      }: { sessionId: string; command: string; itemId?: string }) {
+      async sendRemoteCommand({ sessionId, command, itemId }: { sessionId: string; command: string; itemId?: string }) {
         if (command === 'playItem' && itemId) {
-          return request(
-            'POST',
-            `/Sessions/${encodeURIComponent(sessionId)}/Playing`,
-            { query: { ItemIds: itemId, PlayCommand: 'PlayNow' } },
-          );
+          return request('POST', `/Sessions/${encodeURIComponent(sessionId)}/Playing`, {
+            query: { ItemIds: itemId, PlayCommand: 'PlayNow' },
+          });
         }
-        return request(
-          'POST',
-          `/Sessions/${encodeURIComponent(sessionId)}/Playing/${encodeURIComponent(command)}`,
-        );
+        return request('POST', `/Sessions/${encodeURIComponent(sessionId)}/Playing/${encodeURIComponent(command)}`);
       },
     },
 

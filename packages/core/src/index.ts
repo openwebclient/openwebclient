@@ -79,27 +79,10 @@ export {
   type ExperimentEngineOptions,
 } from './experiments/index.ts';
 export {
-  createAccessibilityAnnouncer,
-  createTelemetryPipeline,
-  type CreateAccessibilityAnnouncerOptions,
-  type CreateTelemetryPipelineOptions,
-} from './analytics.ts';
-export {
-  createAppAnalyticsPlugin,
-  type AppAnalyticsPluginConfig,
-} from './createAppAnalyticsPlugin.ts';
-export {
   createNetworkMonitor,
   type CreateNetworkMonitorOptions,
   type NetworkMonitor,
 } from './networkMonitor.ts';
-export {
-  createLogger,
-  type LogEntry,
-  type LogLevel,
-  type LogSink,
-  type StructuredLogger,
-} from './logger.ts';
 export {
   compareSemver,
   evaluateComplianceGate,
@@ -115,33 +98,8 @@ export {
   type OneTrustLike,
   type TcfApiLike,
 } from './consentManager.ts';
-export {
-  createOpsSignalsClient,
-  type ClientMemoryMetrics,
-  type ClientOpsSignal,
-  type ClientOpsSignalKind,
-  type CreateOpsSignalsClientOptions,
-  type OpsSignalsClient,
-  type OpsSignalsClientSnapshot,
-} from './opsSignals.ts';
-export {
-  createViewportReclaimer,
-  getDefaultViewportReclaimer,
-  resetDefaultViewportReclaimer,
-  type ViewportObserverLike,
-  type ViewportReclaimHandlers,
-  type ViewportReclaimer,
-  type ViewportReclaimerOptions,
-  type ViewportReclaimerStats,
-} from './viewportReclaimer.ts';
-export {
-  createObservabilitySinks,
-  type DatadogRumLike,
-  type MuxDataLike,
-  type ObservabilitySinks,
-  type SegmentLike,
-  type SentryLike,
-} from './observabilitySinks.ts';
+export * from './telemetry/index.ts';
+export * from './memory/index.ts';
 export {
   BUILT_IN_THEMES,
   computeContrastRatio,

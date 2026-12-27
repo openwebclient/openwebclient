@@ -1,4 +1,4 @@
-import type { SubtitleCue } from '../types.ts';
+import type { SubtitleCue } from '../types/index.ts';
 
 /** Player-ready skip segment normalized from server ticks to whole seconds. */
 export interface NormalizedMediaSegment {

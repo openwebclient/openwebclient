@@ -11,6 +11,21 @@ interface StoredEnvelope<T> {
   data: T;
 }
 
+function isStoredEnvelope<T>(value: unknown, fallback: T): value is StoredEnvelope<T> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const v: unknown = Reflect.get(value, 'v');
+  const expiresAt: unknown = Reflect.get(value, 'expiresAt');
+  if (typeof v !== 'number' || (expiresAt !== null && typeof expiresAt !== 'number') || !('data' in value)) {
+    return false;
+  }
+
+  const data: unknown = Reflect.get(value, 'data');
+  if (fallback === null || fallback === undefined) return true;
+  if (Array.isArray(fallback)) return Array.isArray(data);
+  if (typeof fallback === 'object') return Boolean(data && typeof data === 'object' && !Array.isArray(data));
+  return typeof data === typeof fallback;
+}
+
 /** Namespaced, schema-versioned, TTL-aware key-value persistence helper. */
 export interface PersistedStorage {
   get<T>(key: string, fallback: T): T;
@@ -65,8 +80,8 @@ export function createPersistedStorage(options: {
       const raw = backend.getItem(qualify(key));
       if (!raw) return fallback;
 
-      const parsed = JSON.parse(raw) as StoredEnvelope<T>;
-      if (!parsed || parsed.v !== schemaVersion) {
+      const parsed: unknown = JSON.parse(raw);
+      if (!isStoredEnvelope<T>(parsed, fallback) || parsed.v !== schemaVersion) {
         backend.removeItem(qualify(key));
         return fallback;
       }
@@ -100,7 +115,8 @@ export function createPersistedStorage(options: {
     try {
       backend.removeItem(qualify(key));
     } catch {
-      // Ignore storage access errors in locked-down browsers
+      /* rfc-allow RFC-001-NO-EMPTY-CATCH: Ignore storage access errors in locked-down browsers */
+      return;
     }
   }
 

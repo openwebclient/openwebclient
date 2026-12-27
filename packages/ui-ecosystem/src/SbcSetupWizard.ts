@@ -1,4 +1,4 @@
-import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementChecked, readElementValue, readRecordString, tComponent } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_DESIGN_TOKENS } from '@openwebclient/ui-kit/tokens';
 
 const WIZARD_STEPS = ['language', 'admin-account', 'libraries', 'remote-access', 'complete'] as const;
@@ -41,7 +41,7 @@ export class SbcSetupWizard extends BaseElement {
         .meta { color:${SBC_DESIGN_TOKENS.accent}; font-size:0.78rem; font-weight:700; text-transform:uppercase; }
         input[type="text"], input[type="password"], input:not([type]), select { width:100%; box-sizing:border-box; padding:0.5rem; margin:0.25rem 0; border-radius:${SBC_DESIGN_TOKENS.radiusSm}; border:1px solid ${SBC_DESIGN_TOKENS.borderStrong}; background:${SBC_DESIGN_TOKENS.surfaceAlt}; color:${SBC_DESIGN_TOKENS.text}; }
         .actions { display:flex; gap:0.55rem; }
-        button { padding:0.45rem 0.9rem; border-radius:${SBC_DESIGN_TOKENS.radiusSm}; border:none; background:${SBC_DESIGN_TOKENS.primary}; color:#fff; font-weight:600; cursor:pointer; }
+        button { padding:0.45rem 0.9rem; border-radius:${SBC_DESIGN_TOKENS.radiusSm}; border:none; background:${SBC_DESIGN_TOKENS.primary}; color:${SBC_DESIGN_TOKENS.onPrimary}; font-weight:600; cursor:pointer; }
         button.sec { background:${SBC_DESIGN_TOKENS.surfaceAlt}; border:1px solid ${SBC_DESIGN_TOKENS.borderStrong}; }
       </style>
       <section class="wizard" aria-label="${escapeHtml(tComponent('wizard.title', 'Server First-Run Setup Wizard'))}">
@@ -56,9 +56,9 @@ export class SbcSetupWizard extends BaseElement {
 
     const captureInputs = (): void => {
       root.querySelectorAll('input, select').forEach((el) => {
-        const inp = el as HTMLInputElement;
-        if (!inp.name) return;
-        this._values[inp.name] = inp.type === 'checkbox' ? inp.checked : inp.value;
+        const name = readRecordString(el, 'name') || el.getAttribute('name') || '';
+        if (!name) return;
+        this._values[name] = readRecordString(el, 'type') === 'checkbox' ? readElementChecked(el) : readElementValue(el);
       });
     };
 

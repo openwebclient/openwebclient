@@ -1,4 +1,5 @@
 import type { PlaybackEngine, PlaybackState } from '../src/index.ts';
+import { selectPlayerState } from './selectors/storeSelectors.ts';
 
 /** Merges updated engine state without stomping live playhead position or adaptive stream tracks. */
 export function mergeWorkbenchPlayerState(
@@ -33,7 +34,7 @@ export async function dispatchWorkbenchPlayerAction(
   const cmd = detail?.command;
   if (!cmd) return;
 
-  const cur = player.getState();
+  const cur = selectPlayerState(player);
 
   if (cmd === 'toggle-play') {
     if (!isStreamLoaded()) await startDemoStream('OpenClient Workbench — Live Shaka Player Stream');

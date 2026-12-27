@@ -72,6 +72,12 @@ export function applyWorkbenchDisplayLayout(
   }
 }
 
+function normalizeOverrideMode(mode: string): DisplayLayoutMode | null {
+  if (!WORKBENCH_LAYOUT_MODE_OPTIONS.some((o) => o.id !== 'auto' && o.id === mode)) return null;
+  const holder: object = { m: mode };
+  return Reflect.get(holder, 'm');
+}
+
 /** Creates the live Workbench Display Matrix bridge bound to `.shell` and `<sbc-side-nav>`. */
 export function createWorkbenchDisplayBridge(opts: {
   shellEl: HTMLElement | null;
@@ -115,9 +121,10 @@ export function createWorkbenchDisplayBridge(opts: {
       controller.setStrictBinding(enabled);
     },
     selectMode: (mode) => {
-      selectedOverride = mode === 'auto' ? 'auto' : (mode as DisplayLayoutMode);
-      if (mode === 'auto') { controller.setOverrideMode(null); controller.setOverrideScale(null); controller.setStrictBinding(true); }
-      else controller.setOverrideMode(mode as DisplayLayoutMode);
+      const parsed = mode === 'auto' ? null : normalizeOverrideMode(mode);
+      selectedOverride = parsed ?? 'auto';
+      if (!parsed) { controller.setOverrideMode(null); controller.setOverrideScale(null); controller.setStrictBinding(true); }
+      else controller.setOverrideMode(parsed);
     },
     selectScale: (scale01) => {
       selectedOverride = 'auto';

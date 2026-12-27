@@ -1,13 +1,12 @@
-import { BaseElement, emitComponentEvent, ensureShadowRoot } from '../domUtils.ts';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, readElementChecked, readElementValue } from '../domUtils.ts';
 import type { ContainerDisplayMatrixController } from '../layout/containerLayoutObserver.ts';
 import { resolveDisplayLayout } from '../layout/displayMatrix.ts';
-import type { ResolvedDisplayLayout } from '../layout/displayTypes.ts';
+import type { ResolvedDisplayLayout } from '../layout/types.ts';
 import { measureElementBoxLeaks, runContinuousSweepAudit, type ContainmentNodeLike, type LayoutSweepAuditReport } from './layoutInspectorAudit.ts';
 import { buildLayoutInspectorQuery, findLayoutInspectorPreset, syncLayoutInspectorUrl } from './layoutInspectorPresets.ts';
 import { patchLayoutInspectorReadouts, renderLayoutInspectorMarkup } from './layoutInspectorStyles.ts';
 
-const readNum = (n: unknown): number => (n && typeof n === 'object' ? Number(Reflect.get(n, 'value')) : Number.NaN);
-const readChecked = (n: unknown): boolean => Boolean(n && typeof n === 'object' && Reflect.get(n, 'checked'));
+const readNum = (n: unknown): number => { const raw = readElementValue(n, ''); return raw ? Number(raw) : Number.NaN; };
 
 /** Progressive-disclosure DevTools inspector bound to `bindContainerDisplayMatrix` (`<sbc-layout-inspector>`). */
 export class SbcLayoutInspector extends BaseElement {
@@ -128,13 +127,12 @@ export class SbcLayoutInspector extends BaseElement {
       open: this._open, layout: this.currentLayout(), activePresetId: this._activePresetId,
       boxLeaks: this._boxLeaks, shareableQuery: this._shareableQuery, lastAudit: this._lastAudit,
     });
-
     root.querySelector('button[data-action="toggle"]')?.addEventListener('click', () => this.setOpenState(!this._open));
     root.querySelector('button[data-action="close"]')?.addEventListener('click', () => this.setOpenState(false));
     if (!this._open) return;
 
     const strictInput = root.querySelector('input[data-control="strict"]');
-    strictInput?.addEventListener('change', () => this.setStrictBinding(readChecked(strictInput)));
+    strictInput?.addEventListener('change', () => this.setStrictBinding(readElementChecked(strictInput)));
     root.querySelectorAll('button[data-preset]').forEach((btn) => btn.addEventListener('click', () => { const id = btn.getAttribute('data-preset') || ''; if (id) this.applyPreset(id); }));
 
     const wInput = root.querySelector('input[data-control="width"]'), hInput = root.querySelector('input[data-control="height"]');

@@ -1,6 +1,6 @@
-import type { RuntimeGlobalLike } from '../../../types.ts';
+import type { RuntimeGlobalLike } from '#src/types';
 
 export const getIsVidaaAPIPresent = (
   runtimeGlobal: RuntimeGlobalLike | null | undefined =
-    typeof window !== 'undefined' ? (window as unknown as RuntimeGlobalLike) : null,
+    typeof window !== 'undefined' ? window : null,
 ): boolean => Boolean(runtimeGlobal?.Hisense_GetFirmWareVersion || runtimeGlobal?.VIDAA);

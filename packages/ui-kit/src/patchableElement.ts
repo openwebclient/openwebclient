@@ -1,3 +1,4 @@
+import { isObjectLike, readElementValue, writeElementValue } from './domGuards.ts';
 import { BaseElement, ensureShadowRoot } from './domUtils.ts';
 
 interface ConstructableSheetLike {
@@ -7,18 +8,22 @@ interface ConstructableSheetLike {
 const sheetCache = new Map<string, ConstructableSheetLike>();
 
 function getOrCreateSheet(cssText: string): ConstructableSheetLike | null {
-  const Ctor = Reflect.get(globalThis, 'CSSStyleSheet') as (new () => ConstructableSheetLike) | undefined;
+  const Ctor: unknown = Reflect.get(globalThis, 'CSSStyleSheet');
   if (typeof Ctor !== 'function') return null;
 
   const cached = sheetCache.get(cssText);
   if (cached) return cached;
 
   try {
-    const sheet = new Ctor();
-    if (typeof sheet.replaceSync !== 'function') return null;
-    sheet.replaceSync(cssText);
-    sheetCache.set(cssText, sheet);
-    return sheet;
+    const sheet: unknown = Reflect.construct(Ctor, []);
+    if (!isObjectLike(sheet)) return null;
+    const replaceSync: unknown = Reflect.get(sheet, 'replaceSync');
+    if (typeof replaceSync !== 'function') return null;
+
+    Reflect.apply(replaceSync, sheet, [cssText]);
+    const typed: ConstructableSheetLike = { replaceSync: (text) => Reflect.apply(replaceSync, sheet, [text]) };
+    sheetCache.set(cssText, typed);
+    return typed;
   } catch {
     return null;
   }
@@ -27,10 +32,10 @@ function getOrCreateSheet(cssText: string): ConstructableSheetLike | null {
 /** Attaches cached constructable CSSStyleSheet to a ShadowRoot with safe inline `<style>` fallback for SSR/legacy runtimes. */
 export function applyConstructableStyle(root: ShadowRoot, cssText: string): void {
   const sheet = getOrCreateSheet(cssText);
-  if (sheet && Array.isArray(Reflect.get(root, 'adoptedStyleSheets'))) {
-    const current = Reflect.get(root, 'adoptedStyleSheets') as ReadonlyArray<unknown>;
-    if (!current.includes(sheet)) {
-      Reflect.set(root, 'adoptedStyleSheets', [...current, sheet]);
+  const adopted: unknown = Reflect.get(root, 'adoptedStyleSheets');
+  if (sheet && Array.isArray(adopted)) {
+    if (!adopted.includes(sheet)) {
+      Reflect.set(root, 'adoptedStyleSheets', [...adopted, sheet]);
     }
     return;
   }
@@ -100,13 +105,13 @@ export class PatchableElement extends BaseElement {
   /** Updates an `<input>` value in-place ONLY when the user is not actively focused/dragging it. */
   protected patchInputValue(selector: string, nextValue: string, force = false): void {
     const root = this.shadowRoot;
-    const input = root?.querySelector(selector) as HTMLInputElement | null;
+    const input = root?.querySelector(selector);
     if (!input) return;
 
-    const activeEl = root ? Reflect.get(root, 'activeElement') : null;
+    const activeEl: unknown = root ? Reflect.get(root, 'activeElement') : null;
     if (!force && activeEl === input) return;
 
-    if (input.value !== nextValue) input.value = nextValue;
+    if (readElementValue(input) !== nextValue) writeElementValue(input, nextValue);
   }
 
   override disconnectedCallback(): void {

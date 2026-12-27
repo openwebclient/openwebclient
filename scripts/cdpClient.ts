@@ -1,11 +1,12 @@
 import net from 'node:net';
 
-interface CdpResponseMessage {
-  readonly id?: number;
-  readonly method?: string;
-  readonly params?: Record<string, unknown>;
-  readonly result?: Record<string, unknown>;
-  readonly error?: { readonly message?: string };
+/** Type guard checking that a parsed JSON value is a non-null plain object record. */
+export function isRecord(val: unknown): val is Record<string, unknown> {
+  return typeof val === 'object' && val !== null && !Array.isArray(val);
+}
+
+function asRecord(val: unknown): Record<string, unknown> | undefined {
+  return isRecord(val) ? val : undefined;
 }
 
 /** Minimal zero-dependency Chrome DevTools Protocol client over Node 22 native WebSocket. */
@@ -31,14 +32,24 @@ export function getFreePort(): Promise<number> {
   });
 }
 
+function extractPageDebuggerUrl(rawTargets: unknown): string {
+  if (!Array.isArray(rawTargets)) return '';
+  for (const item of rawTargets) {
+    if (!isRecord(item)) continue;
+    if (item['type'] === 'page' && typeof item['webSocketDebuggerUrl'] === 'string') {
+      return item['webSocketDebuggerUrl'];
+    }
+  }
+  return '';
+}
+
 /** Waits for Chromium's DevTools HTTP target list and connects a typed CDP WebSocket session. */
 export async function connectCdp(port: number): Promise<CdpClient> {
   let wsUrl = '';
   for (let i = 0; i < 40 && !wsUrl; i += 1) {
     try {
       const res = await fetch(`http://127.0.0.1:${port}/json/list`);
-      const targets = (await res.json()) as Array<{ type?: string; webSocketDebuggerUrl?: string }>;
-      wsUrl = targets.find((t) => t.type === 'page' && t.webSocketDebuggerUrl)?.webSocketDebuggerUrl ?? '';
+      wsUrl = extractPageDebuggerUrl(await res.json());
     } catch {
       wsUrl = '';
     }
@@ -57,17 +68,28 @@ export async function connectCdp(port: number): Promise<CdpClient> {
   });
 
   ws.addEventListener('message', (event) => {
-    const msg = JSON.parse(String(event.data)) as CdpResponseMessage;
-    if (msg.id && pending.has(msg.id)) {
-      const entry = pending.get(msg.id)!;
-      pending.delete(msg.id);
-      if (msg.error) entry.reject(new Error(msg.error.message ?? 'CDP error'));
-      else entry.resolve(msg.result ?? {});
+    const parsed: unknown = JSON.parse(String(event.data));
+    if (!isRecord(parsed)) return;
+    const msgId = typeof parsed['id'] === 'number' ? parsed['id'] : undefined;
+    const entry = msgId !== undefined ? pending.get(msgId) : undefined;
+
+    if (msgId !== undefined && entry) {
+      pending.delete(msgId);
+      const errRec = asRecord(parsed['error']);
+
+      if (errRec) {
+        const msg = typeof errRec['message'] === 'string' ? errRec['message'] : 'CDP error';
+        entry.reject(new Error(msg));
+      } else {
+        entry.resolve(asRecord(parsed['result']) ?? {});
+      }
       return;
     }
 
-    if (msg.method) {
-      for (const fn of listeners.get(msg.method) ?? []) fn(msg.params ?? {});
+    const method = typeof parsed['method'] === 'string' ? parsed['method'] : undefined;
+    if (method) {
+      const params = asRecord(parsed['params']) ?? {};
+      for (const fn of listeners.get(method) ?? []) fn(params);
     }
   });
 

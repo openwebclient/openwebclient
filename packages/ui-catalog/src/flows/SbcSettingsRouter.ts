@@ -1,4 +1,4 @@
-import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementChecked, readElementValue, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 const SETTINGS_TABS = [
@@ -82,10 +82,9 @@ pre{margin:0;background:var(--sbc-surface-deep);border:1px solid var(--sbc-borde
 
     root.querySelectorAll('[data-setting]').forEach((el) => {
       el.addEventListener('change', () => {
-        const input = el as HTMLInputElement | HTMLSelectElement;
         emitComponentEvent(this, 'sbc-setting-change', {
-          key: input.getAttribute('data-setting'),
-          value: input.type === 'checkbox' ? (input as HTMLInputElement).checked : input.value,
+          key: el.getAttribute('data-setting'),
+          value: readRecordString(el, 'type') === 'checkbox' ? readElementChecked(el) : readElementValue(el),
         });
       });
     });

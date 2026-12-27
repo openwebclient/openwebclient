@@ -1,0 +1,108 @@
+import { asInteractiveElement, emitComponentEvent, isElementDisabled, type DomControlLike } from '@openwebclient/ui-kit/dom-utils';
+import type { VideoPlayerHostLike } from '../constants.ts';
+import type { PlayerElements } from '../template.ts';
+import { resolveSeekBounds, seekPlayerTo } from './playerSeek.ts';
+
+function isVisibleControl(el: DomControlLike): boolean {
+  if (isElementDisabled(el) || el.style?.display === 'none') return false;
+  if (typeof getComputedStyle === 'function' && typeof Element !== 'undefined' && el instanceof Element) {
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+  }
+  return true;
+}
+
+export function getPlayerControlRow(els: PlayerElements): Array<HTMLElement & DomControlLike> {
+  const ordered: unknown[] = [
+    els.btnPlay,
+    els.stage.querySelector('button[data-cmd="seek-back"]'),
+    els.stage.querySelector('button[data-cmd="seek-forward"]'),
+    els.btnFrameBack, els.btnFrameFwd, els.btnJumpLive, els.btnMute, els.volSlider,
+    els.btnAutoplay, els.selRate, els.selAudio, els.selSub,
+    els.stage.querySelector('button[data-cmd="download"]'),
+    els.btnPip, els.btnFs,
+  ];
+  return ordered
+    .map((n) => asInteractiveElement(n))
+    .filter((el): el is HTMLElement & DomControlLike => Boolean(el && isVisibleControl(el)));
+}
+
+export function seekPlayerBy(
+  host: VideoPlayerHostLike,
+  els: PlayerElements,
+  showToast: (label: string) => void,
+  deltaSec: number,
+): void {
+  if (host._state.status === 'ad-break') return;
+  const base = Number.isFinite(els.video.currentTime) && els.video.currentTime > 0
+    ? els.video.currentTime
+    : host._state.positionSec || 0;
+  seekPlayerTo(host, base + deltaSec, { command: 'seek', markSeeking: true });
+  showToast(deltaSec > 0 ? `+${Math.round(deltaSec)}s` : `${Math.round(deltaSec)}s`);
+}
+
+export function adjustPlayerVolume(els: PlayerElements, showToast: (label: string) => void, delta: number): void {
+  const cur = els.video.muted ? 0 : (Number.isFinite(els.video.volume) ? els.video.volume : 1);
+  const next = Math.max(0, Math.min(1, Number((cur + delta).toFixed(2))));
+
+  els.video.volume = next;
+  els.video.muted = next === 0;
+  els.volSlider.value = String(next);
+  els.btnMute.textContent = els.video.muted ? 'Unmute' : 'Mute';
+  els.btnMute.setAttribute?.('data-muted', els.video.muted ? 'true' : 'false');
+  showToast(els.video.muted ? 'Muted' : `Volume ${Math.round(next * 100)}%`);
+}
+
+export function handlePlayerShortcutKey(
+  host: VideoPlayerHostLike,
+  els: PlayerElements,
+  showToast: (label: string) => void,
+  key: string,
+  tag: string,
+  target: DomControlLike | null,
+): boolean {
+  const lower = key.toLowerCase();
+  if ((key === ' ' && (tag !== 'BUTTON' || Object.is(target, els.btnPlay))) || lower === 'k' || key === 'MediaPlayPause') {
+    els.btnPlay.click();
+    showToast(els.video.paused ? 'Paused' : 'Playing');
+    return true;
+  }
+  if (lower === 'm') { els.btnMute.click(); showToast(els.video.muted ? 'Muted' : 'Unmuted'); return true; }
+  if (lower === 'f') { els.btnFs.click(); return true; }
+  if (lower === 'i') { els.btnToggleQos?.click(); return true; }
+  if (lower === 'j' || lower === 'l') { seekPlayerBy(host, els, showToast, lower === 'j' ? -10 : 10); return true; }
+
+  if (key === ',' || key === '.') {
+    const btn = key === ',' ? els.btnFrameBack : els.btnFrameFwd;
+    if (btn && !btn.disabled) { btn.click(); showToast(key === ',' ? 'Frame -1' : 'Frame +1'); }
+    return true;
+  }
+
+  if (lower === 'c') {
+    const tracks = host._state.subtitleTracks.filter((t) => t && t !== 'off');
+    const next = host._state.subtitleTrack === 'off' ? (tracks[0] ?? 'en-US') : 'off';
+    els.selSub.value = next;
+    host._driver?.selectTextTrack(next);
+    host._state = { ...host._state, subtitleTrack: next };
+
+    host.updateCaption();
+    emitComponentEvent(host, 'sbc-player-action', { command: 'set-subtitle', subtitleTrack: next });
+    showToast(next === 'off' ? 'Captions Off' : `CC: ${next}`);
+    return true;
+  }
+
+  if (key === 'Escape' && els.stage.getAttribute?.('data-url-open') === 'true') {
+    els.stage.setAttribute?.('data-url-open', 'false');
+    return true;
+  }
+
+  if (/^[0-9]$/.test(key)) {
+    const bounds = resolveSeekBounds(host);
+    if (bounds && bounds.end > bounds.start) {
+      const targetSec = bounds.start + (bounds.end - bounds.start) * (Number(key) / 10);
+      seekPlayerTo(host, targetSec, { command: 'seek', markSeeking: true });
+      return true;
+    }
+  }
+  return false;
+}

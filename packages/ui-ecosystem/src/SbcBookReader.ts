@@ -1,27 +1,29 @@
 import { decodeBookArchive, type DecodeBookArchiveOptions } from '@openwebclient/media-books';
-import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
+import {
+  BaseElement,
+  emitComponentEvent,
+  ensureShadowRoot,
+  escapeHtml,
+  readElementValue,
+  tComponent,
+} from '@openwebclient/ui-kit/dom-utils';
 import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
+import { handleBookReaderKeyDown, restoreBookReaderFocus } from './helpers/bookReaderEvents.ts';
 import {
   computeReaderStep,
   renderReaderPagesHtml,
-  resolveStageKeyCommand,
   type BookReaderState,
-} from './bookReaderHelpers.ts';
+} from './helpers/bookReaderHelpers.ts';
 
-export type { BookReaderPage, BookReaderState } from './bookReaderHelpers.ts';
+export type { BookReaderPage, BookReaderState } from './helpers/bookReaderHelpers.ts';
 
 export class SbcBookReader extends BaseElement {
   private _state: BookReaderState = {
-    title: 'Document',
-    pages: [],
-    currentPage: 0,
-    zoomPct: 100,
-    readingMode: 'single',
-    readingDirection: 'ltr',
+    title: 'Document', pages: [], currentPage: 0, zoomPct: 100, readingMode: 'single', readingDirection: 'ltr',
   };
   private _revokeArchive: (() => void) | null = null;
   private _pendingFocusSelector: string | null = null;
-  private _onHostKeyDown: ((e: KeyboardEvent) => void) | null = null;
+  private _onHostKeyDown: ((e: Event) => void) | null = null;
 
   set bookState(val: BookReaderState | null | undefined) {
     this._state = val
@@ -29,38 +31,39 @@ export class SbcBookReader extends BaseElement {
       : { title: 'Document', pages: [], currentPage: 0, readingDirection: 'ltr' };
     this.render();
   }
-
-  get bookState(): BookReaderState {
-    return this._state;
-  }
+  get bookState(): BookReaderState { return this._state; }
 
   async loadArchive(input: Uint8Array | ArrayBuffer, options?: DecodeBookArchiveOptions): Promise<BookReaderState> {
     this._revokeArchive?.();
     this._revokeArchive = null;
-
     const decoded = await decodeBookArchive(input, options);
     this._revokeArchive = decoded.revoke;
     this.bookState = decoded.state;
 
     emitComponentEvent(this, 'sbc-reader-loaded', {
-      title: decoded.state.title,
-      format: decoded.state.format,
-      totalPages: decoded.state.pages.length,
+      title: decoded.state.title, format: decoded.state.format, totalPages: decoded.state.pages.length,
     });
     return this._state;
   }
 
   connectedCallback(): void {
     if (!this._onHostKeyDown) {
-      this._onHostKeyDown = (e: KeyboardEvent) => this._handleKeyDown(e);
-      this.addEventListener?.('keydown', this._onHostKeyDown as EventListener);
+      this._onHostKeyDown = (e: Event) => handleBookReaderKeyDown(this, this.shadowRoot, e, this._state, {
+        navigate: (nextPage, focusSelector) => this._navigate(nextPage, focusSelector),
+        setZoom: (zoomPct, focusSelector) => {
+          this._pendingFocusSelector = focusSelector;
+          this._state = { ...this._state, zoomPct };
+          this.render();
+        },
+      });
+      this.addEventListener?.('keydown', this._onHostKeyDown);
     }
     this.render();
   }
 
   override disconnectedCallback(): void {
     if (this._onHostKeyDown) {
-      this.removeEventListener?.('keydown', this._onHostKeyDown as EventListener);
+      this.removeEventListener?.('keydown', this._onHostKeyDown);
       this._onHostKeyDown = null;
     }
     this._revokeArchive?.();
@@ -71,96 +74,10 @@ export class SbcBookReader extends BaseElement {
   private _navigate(nextPage: number, focusSelector?: string): void {
     const total = Math.max(1, this._state.pages.length);
     const clamped = Math.max(0, Math.min(total - 1, nextPage));
-
     this._pendingFocusSelector = focusSelector ?? null;
     this._state = { ...this._state, currentPage: clamped };
     this.render();
-
-    emitComponentEvent(this, 'sbc-reader-progress', {
-      page: clamped,
-      totalPages: total,
-      pct: Math.round(((clamped + 1) / total) * 100),
-    });
-  }
-
-  private _handleKeyDown(e: KeyboardEvent): void {
-    const root = this.shadowRoot;
-    const active = root?.activeElement as HTMLElement | null;
-    if (!root || !active) return;
-
-    const total = Math.max(1, this._state.pages.length);
-    const pageIdx = Math.max(0, Math.min(total - 1, this._state.currentPage ?? 0));
-
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
-      emitComponentEvent(this, 'sbc-reader-close', { page: pageIdx });
-      return;
-    }
-
-    const isStage = active.dataset?.['readerStage'] === 'true' || active.getAttribute?.('data-reader-stage') === 'true';
-    if (isStage) {
-      if (e.key === 'ArrowUp') {
-        const firstTool = Array.from(root.querySelectorAll<HTMLElement>('[data-action]')).find(
-          (el) => !el.hasAttribute?.('disabled') && !(el as HTMLButtonElement).disabled,
-        );
-        if (firstTool) {
-          e.preventDefault();
-          e.stopPropagation();
-          firstTool.focus?.();
-        }
-        return;
-      }
-
-      const cmd = resolveStageKeyCommand(e.key, this._state);
-      if (!cmd) return;
-
-      e.preventDefault();
-      e.stopPropagation();
-
-      if (cmd.kind === 'page') {
-        this._navigate(cmd.nextPage, '[data-reader-stage="true"]');
-      } else if (cmd.kind === 'zoom') {
-        this._pendingFocusSelector = '[data-reader-stage="true"]';
-        this._state = { ...this._state, zoomPct: cmd.zoomPct };
-        this.render();
-      }
-      return;
-    }
-
-    const toolbarControls = Array.from(
-      root.querySelectorAll<HTMLElement>('[data-action]'),
-    ).filter((el) => !el.hasAttribute?.('disabled') && !(el as HTMLButtonElement).disabled);
-    const idx = toolbarControls.indexOf(active);
-    if (idx < 0) return;
-
-    if (e.key === 'ArrowDown' && active.tagName !== 'SELECT') {
-      e.preventDefault();
-      e.stopPropagation();
-      root.querySelector<HTMLElement>('[data-reader-stage="true"]')?.focus?.();
-      return;
-    }
-
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      e.preventDefault();
-      e.stopPropagation();
-      const delta = e.key === 'ArrowRight' ? 1 : -1;
-      const next = toolbarControls[(idx + delta + toolbarControls.length) % toolbarControls.length];
-      next?.focus?.();
-    }
-  }
-
-  private _restoreFocus(root: ShadowRoot): void {
-    const selector = this._pendingFocusSelector;
-    this._pendingFocusSelector = null;
-    if (!selector) return;
-
-    let target = root.querySelector<HTMLElement>(selector);
-    if (target && 'disabled' in target && (target as HTMLButtonElement).disabled) {
-      const fallback = selector.includes('prev') ? 'button[data-action="next"]' : 'button[data-action="prev"]';
-      target = root.querySelector<HTMLElement>(fallback) ?? root.querySelector<HTMLElement>('[data-reader-stage="true"]');
-    }
-    target?.focus?.();
+    emitComponentEvent(this, 'sbc-reader-progress', { page: clamped, totalPages: total, pct: Math.round(((clamped + 1) / total) * 100) });
   }
 
   render(): void {
@@ -170,8 +87,8 @@ export class SbcBookReader extends BaseElement {
     const st = this._state;
     const total = Math.max(1, st.pages.length);
     const pageIdx = Math.max(0, Math.min(total - 1, st.currentPage ?? 0));
-
     const zoom = Math.max(50, Math.min(250, st.zoomPct ?? 100));
+
     const dir = st.readingDirection === 'rtl' ? 'rtl' : 'ltr';
     const mode = st.readingMode ?? 'single';
     const pageOptions = Array.from({ length: total }, (_, idx) =>
@@ -192,8 +109,8 @@ button:hover:not(:disabled),select:hover{background:var(--sbc-surface-elevated)}
 button:disabled{opacity:.42;cursor:not-allowed}
 </style><section class="reader" aria-label="${escapeHtml(tComponent('reader.title', 'Book & Comic Reader'))}"><div class="bar"><div><strong>${escapeHtml(st.title)}</strong><span class="meta"> · ${escapeHtml((st.format || 'epub').toUpperCase())} · ${dir.toUpperCase()} · Page ${pageIdx + 1}/${total} · ${zoom}%</span></div><div class="bar"><button type="button" data-action="prev" data-focusable="true" ${pageIdx === 0 ? 'disabled' : ''}>Prev</button><button type="button" data-action="next" data-focusable="true" ${pageIdx >= total - 1 ? 'disabled' : ''}>Next</button><select data-action="jump" data-focusable="true" aria-label="Jump to page">${pageOptions}</select><button type="button" data-action="mode" data-focusable="true">${mode === 'spread' ? 'Single' : 'Spread'}</button><button type="button" data-action="dir" data-focusable="true">${dir.toUpperCase()}</button><button type="button" data-action="zoom-out" data-focusable="true" aria-label="Zoom out">-</button><button type="button" data-action="zoom-in" data-focusable="true" aria-label="Zoom in">+</button><button type="button" data-action="close" data-focusable="true">Close</button></div></div><article class="page" tabindex="0" data-focusable="true" data-reader-stage="true" role="region" aria-label="Comic reading stage: Left and Right arrows turn pages, Up returns to toolbar">${renderReaderPagesHtml(st.pages, pageIdx, mode, dir)}</article><div class="hint">LRUD Controls: Focus page stage → ${dir === 'rtl' ? '← Next / → Prev (RTL Manga)' : '→ Next / ← Prev (LTR)'} · Enter Next · ↑ Toolbar</div></section>`;
 
-    root.querySelector<HTMLSelectElement>('select[data-action="jump"]')?.addEventListener('change', (ev) => {
-      const val = Number((ev.target as HTMLSelectElement).value);
+    root.querySelector('select[data-action="jump"]')?.addEventListener('change', (ev) => {
+      const val = Number(readElementValue(ev.target));
       if (Number.isFinite(val)) this._navigate(val, 'select[data-action="jump"]');
     });
 
@@ -215,6 +132,8 @@ button:disabled{opacity:.42;cursor:not-allowed}
       });
     });
 
-    this._restoreFocus(root);
+    const pending = this._pendingFocusSelector;
+    this._pendingFocusSelector = null;
+    restoreBookReaderFocus(root, pending);
   }
 }

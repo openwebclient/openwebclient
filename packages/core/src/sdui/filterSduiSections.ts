@@ -11,6 +11,11 @@ import type {
   SduiVisibilityRule,
 } from './types.ts';
 
+function hasTrueFlag(map: unknown, key: string): boolean {
+  if (!map || typeof map !== 'object') return false;
+  return Reflect.get(map, key) === true;
+}
+
 function isVisible(rules: SduiVisibilityRule | undefined, ctx: SduiCapabilityContext | null | undefined): boolean {
   if (!rules) return true;
 
@@ -20,7 +25,7 @@ function isVisible(rules: SduiVisibilityRule | undefined, ctx: SduiCapabilityCon
 
   const caps = ctx?.capabilities;
   return !rules.requiredCapabilities?.length || rules.requiredCapabilities.every((c) =>
-    Array.isArray(caps) ? caps.includes(c) : Boolean(caps && (caps as Readonly<Record<string, boolean>>)[c] === true),
+    Array.isArray(caps) ? caps.includes(c) : hasTrueFlag(caps, c),
   );
 }
 
@@ -29,7 +34,7 @@ function isKilled(key: string | undefined, opts: SduiResolveOptions): boolean {
   if (opts.featureFlags && !opts.featureFlags.isEnabled(key, true)) return true;
 
   const sw = opts.killSwitches;
-  return Boolean(sw && (sw instanceof Set ? sw.has(key) : (sw as Readonly<Record<string, boolean>>)[key] === true));
+  return Boolean(sw && (sw instanceof Set ? sw.has(key) : hasTrueFlag(sw, key)));
 }
 
 function isAllowed(type: string, allowed: SduiResolveOptions['allowedComponentTypes']): boolean {

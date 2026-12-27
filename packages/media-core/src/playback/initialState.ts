@@ -1,5 +1,5 @@
 import type { DeviceContext } from '@openwebclient/platform/types';
-import type { PlaybackState, TrickplayCue } from '../types.ts';
+import type { PlaybackState, TrickplayCue } from '../types/index.ts';
 
 export function createTrickplayIndex(cues: ReadonlyArray<TrickplayCue> = []) {
   const sorted = [...cues].sort((a, b) => a.startSec - b.startSec);

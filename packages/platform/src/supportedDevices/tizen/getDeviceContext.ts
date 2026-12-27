@@ -1,15 +1,15 @@
 import {
   LOW_SPEC_VIDEO_CAPABILITY_PROFILE,
   SMART_TV_VIDEO_CAPABILITY_PROFILE,
-} from '../../constants/device.ts';
+} from '#src/constants/device';
 import {
   CLIENT_CLASSES,
   DRM,
   DeployedDevice,
   WebAPIEnum,
-} from '../../enums.ts';
-import { initialDeviceInfoState } from '../../state/initialState.ts';
-import type { DeviceContext, DeviceContextOptions } from '../../types.ts';
+} from '#src/enums';
+import { initialDeviceInfoState } from '#src/state/initialState';
+import type { DeviceContext, DeviceContextOptions } from '#src/types';
 import { getScreenSize } from '../default/getScreenSize.ts';
 import {
   getIsTizen3UserAgent,

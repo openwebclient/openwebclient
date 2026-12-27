@@ -1,7 +1,7 @@
 import type { AdPod } from '@openwebclient/media-core/adBreakManager';
-import type { ParsedVastResponse, VastMediaFile, VastParsedAd } from './vastTypes.ts';
+import type { ParsedVastResponse, VastMediaFile, VastParsedAd } from './types.ts';
 
-export type { ParsedVastResponse, VastMediaFile, VastParsedAd } from './vastTypes.ts';
+export type { ParsedVastResponse, VastMediaFile, VastParsedAd } from './types.ts';
 
 function unwrapCdata(raw: string): string {
   return raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').trim();
@@ -54,8 +54,7 @@ export function parseVastXml(xml: string): ParsedVastResponse {
   }
 
   const ads: VastParsedAd[] = [];
-  for (let i = 0; i < adBlocks.length; i += 1) {
-    const block = adBlocks[i]!;
+  for (const [i, block] of adBlocks.entries()) {
     const id = parseAttr(block.attrs, 'id') || `vast-ad-${i + 1}`;
     const title = extractTagValues(block.body, 'AdTitle')[0] ?? `Ad ${i + 1}`;
     const impressions = extractTagValues(block.body, 'Impression');
@@ -125,7 +124,7 @@ export function parseVastXml(xml: string): ParsedVastResponse {
         ads: ads.map((a) => ({
           id: a.id,
           durationSec: a.durationSec,
-          skippableAfterSec: a.skippableAfterSec,
+          ...(a.skippableAfterSec !== undefined ? { skippableAfterSec: a.skippableAfterSec } : {}),
         })),
       };
     },

@@ -86,14 +86,19 @@ export function createServerRegistry(options: {
       try {
         const res = await fetchFn(`${cleanUrl}/System/Info/Public`, { method: 'GET' });
         if (!res.ok) return { ok: false, url: cleanUrl };
-        const info = (await res.json()) as Record<string, unknown>;
+
+        const rawInfo = await res.json();
+        const info = rawInfo && typeof rawInfo === 'object' ? rawInfo : {};
+        const serverName = Reflect.get(info, 'ServerName');
+        const version = Reflect.get(info, 'Version');
+        const wizardCompleted = Reflect.get(info, 'StartupWizardCompleted');
+
         return {
           ok: true,
           url: cleanUrl,
-          serverName: typeof info['ServerName'] === 'string' ? info['ServerName'] : undefined,
-          version: typeof info['Version'] === 'string' ? info['Version'] : undefined,
-          startupWizardCompleted:
-            typeof info['StartupWizardCompleted'] === 'boolean' ? info['StartupWizardCompleted'] : undefined,
+          ...(typeof serverName === 'string' ? { serverName } : {}),
+          ...(typeof version === 'string' ? { version } : {}),
+          ...(typeof wizardCompleted === 'boolean' ? { startupWizardCompleted: wizardCompleted } : {}),
         };
       } catch {
         return { ok: false, url: cleanUrl };

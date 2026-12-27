@@ -1,4 +1,4 @@
-import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue, tComponent } from '@openwebclient/ui-kit/dom-utils';
 import { SERVER_SWITCHER_STYLES } from './serverSwitcherStyles.ts';
 
 /** Persisted media server connection record displayed by `SbcServerSwitcher`. */
@@ -115,14 +115,14 @@ export class SbcServerSwitcher extends BaseElement {
 
     root.querySelector('#add-server-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const url = (root.querySelector('input[name="serverUrl"]') as HTMLInputElement | null)?.value?.trim() || '';
+      const url = readElementValue(root.querySelector('input[name="serverUrl"]')).trim();
       if (url) emitComponentEvent(this, 'sbc-server-action', { action: 'add', url });
     });
 
     root.querySelector('#password-auth-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const username = (root.querySelector('input[name="username"]') as HTMLInputElement | null)?.value?.trim() || '';
-      const password = (root.querySelector('input[name="password"]') as HTMLInputElement | null)?.value || '';
+      const username = readElementValue(root.querySelector('input[name="username"]')).trim();
+      const password = readElementValue(root.querySelector('input[name="password"]'));
       if (username) {
         emitComponentEvent(this, 'sbc-server-auth', { mode: 'password', serverUrl: activeUrl, username, password });
       }

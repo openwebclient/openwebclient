@@ -1,0 +1,18 @@
+import { buildWorkbenchItemDetails } from '../workbenchDetailsHelper.ts';
+import type { WorkbenchViewRenderContext } from './types.ts';
+
+/** Hydrates `<sbc-content-details>` for `/details/:id` item pages. */
+export function renderDetailsView(ctx: WorkbenchViewRenderContext): void {
+  const detailsEl = ctx.els.detailsEl;
+  if (!detailsEl) return;
+
+  const id =
+    ctx.params['id'] ??
+    (ctx.route.startsWith('/details/') ? decodeURIComponent(ctx.route.slice('/details/'.length)) : '');
+  const target = ctx.activeItems.find((e) => e.id === id) ?? ctx.activeItems[0];
+  if (!target) return;
+
+  const isSaved = ctx.savedWatchlist.some((e) => e.id === target.id);
+  detailsEl.inWatchlist = isSaved;
+  detailsEl.item = buildWorkbenchItemDetails(target, isSaved);
+}

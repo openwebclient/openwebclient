@@ -1,4 +1,4 @@
-import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue, tComponent } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_DESIGN_TOKENS } from '@openwebclient/ui-kit/tokens';
 
 export type AdminConsoleTab = 'overview' | 'users' | 'streams' | 'transcoding' | 'plugins' | 'tasks' | 'apikeys' | 'logs';
@@ -17,6 +17,7 @@ export interface ServerAdminConsoleState {
 }
 
 const TABS: ReadonlyArray<AdminConsoleTab> = ['overview', 'users', 'streams', 'transcoding', 'plugins', 'tasks', 'apikeys', 'logs'];
+const isAdminTab = (value: string | null): value is AdminConsoleTab => TABS.some((t) => t === value);
 
 export class SbcServerAdminConsole extends BaseElement {
   private _state: ServerAdminConsoleState = {};
@@ -84,7 +85,8 @@ export class SbcServerAdminConsole extends BaseElement {
 
     root.querySelectorAll('button[data-tab]').forEach((b) =>
       b.addEventListener('click', () => {
-        this._tab = (b.getAttribute('data-tab') as AdminConsoleTab) || 'overview';
+        const raw = b.getAttribute('data-tab');
+        this._tab = isAdminTab(raw) ? raw : 'overview';
         this.render();
       }),
     );
@@ -98,7 +100,7 @@ export class SbcServerAdminConsole extends BaseElement {
       }),
     );
     root.querySelector('#hw-accel')?.addEventListener('change', (e) => {
-      const value = (e.target as HTMLSelectElement | null)?.value || 'none';
+      const value = readElementValue(e.target, 'none') || 'none';
       emitComponentEvent(this, 'sbc-admin-console-action', { action: 'set-hw-accel', value, tab: 'transcoding' });
     });
   }

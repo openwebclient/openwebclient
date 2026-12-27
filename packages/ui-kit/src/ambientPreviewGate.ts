@@ -1,3 +1,5 @@
+import { detectReducedMotion, detectSaveData } from './platform/index.ts';
+
 /** Capability and user-preference flags gating ambient muted video previews. */
 export interface AmbientPreviewGateInput {
   readonly reducedMotion?: boolean;
@@ -32,29 +34,16 @@ export function canPlayAmbientPreview(input: AmbientPreviewGateInput = {}): bool
 export function detectRuntimeAmbientPreviewGate(
   overrides: AmbientPreviewGateInput = {},
 ): AmbientPreviewGateInput {
-  const reducedMotion =
-    overrides.reducedMotion ??
-    Boolean(
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    );
-
-  let detectedSaveData = false;
-  if (typeof navigator !== 'undefined' && navigator) {
-    const conn: unknown = Reflect.get(navigator, 'connection');
-    if (conn && typeof conn === 'object') {
-      detectedSaveData = Boolean(Reflect.get(conn, 'saveData'));
-    }
-  }
+  const reducedMotion = overrides.reducedMotion ?? detectReducedMotion();
+  const saveData = overrides.saveData ?? detectSaveData();
 
   return Object.freeze({
     reducedMotion,
-    lowMemoryMode: overrides.lowMemoryMode,
-    saveData: overrides.saveData ?? detectedSaveData,
-    clientClass: overrides.clientClass,
-    targetId: overrides.targetId,
-    maxMemoryMb: overrides.maxMemoryMb,
+    saveData,
+    ...(overrides.lowMemoryMode !== undefined ? { lowMemoryMode: overrides.lowMemoryMode } : {}),
+    ...(overrides.clientClass !== undefined ? { clientClass: overrides.clientClass } : {}),
+    ...(overrides.targetId !== undefined ? { targetId: overrides.targetId } : {}),
+    ...(overrides.maxMemoryMb !== undefined ? { maxMemoryMb: overrides.maxMemoryMb } : {}),
   });
 }
 

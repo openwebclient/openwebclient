@@ -64,12 +64,14 @@ export function parseM3uPlaylist(
 
     const idx = channels.length + 1;
     const title = pendingTitle || pendingAttrs['tvg-name'] || `IPTV Channel ${idx}`;
+    const group = pendingAttrs['group-title'];
+    const logoUrl = pendingAttrs['tvg-logo'];
     channels.push({
       id: pendingAttrs['tvg-id'] || `iptv-${idx}`,
       title,
       streamUrl: line,
-      group: pendingAttrs['group-title'] || undefined,
-      logoUrl: pendingAttrs['tvg-logo'] || undefined,
+      ...(group ? { group } : {}),
+      ...(logoUrl ? { logoUrl } : {}),
     });
 
     pendingTitle = '';

@@ -1,4 +1,4 @@
-import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementChecked, readElementValue, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_INTERACTIVE_CSS } from '@openwebclient/ui-kit/tokens';
 
 export class SbcSettingsPanel extends BaseElement {
@@ -25,9 +25,8 @@ pre{margin:0;background:var(--sbc-surface-deep);border:1px solid var(--sbc-borde
 
     root.querySelectorAll('[data-key]').forEach((el) => {
       el.addEventListener('change', () => {
-        const input = el as HTMLInputElement | HTMLSelectElement;
-        const key = input.getAttribute('data-key');
-        const value = input.type === 'checkbox' ? (input as HTMLInputElement).checked : input.value;
+        const key = el.getAttribute('data-key');
+        const value = readRecordString(el, 'type') === 'checkbox' ? readElementChecked(el) : readElementValue(el);
         emitComponentEvent(this, 'sbc-setting-change', { key, value });
       });
     });

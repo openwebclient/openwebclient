@@ -1,8 +1,8 @@
-import type { RuntimeGlobalLike } from '../../types.ts';
+import type { RuntimeGlobalLike } from '#src/types';
 
 export function getScreenSize(
   runtimeGlobal: RuntimeGlobalLike | null | undefined =
-    typeof window !== 'undefined' ? (window as unknown as RuntimeGlobalLike) : null,
+    typeof window !== 'undefined' ? window : null,
 ): { width: number; height: number } {
   return {
     width: runtimeGlobal?.innerWidth || runtimeGlobal?.screen?.width || 1920,

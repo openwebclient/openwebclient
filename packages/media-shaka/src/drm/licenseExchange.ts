@@ -1,4 +1,10 @@
 import type { EventBus } from '@openwebclient/core/types';
+import type {
+  CodedError,
+  DrmFetchLike,
+  DrmKeySessionLike,
+  DrmNavigatorLike,
+} from './types.ts';
 
 /** Standard EME key system identifiers supported across desktop, mobile, and CTV clients. */
 export const DRM_KEY_SYSTEMS = Object.freeze({
@@ -7,38 +13,36 @@ export const DRM_KEY_SYSTEMS = Object.freeze({
   FAIRPLAY: 'com.apple.fps.1_0',
 } as const);
 
-/** Minimal EME `MediaKeySession` contract for license challenge and status updates. */
-export interface DrmKeySessionLike {
-  keyStatuses?: { forEach?(cb: (status: string) => void): void };
-  addEventListener?(type: string, listener: (ev: { message?: ArrayBuffer }) => void): void;
-  generateRequest(initDataType: string, initData: BufferSource): Promise<void>;
-  update(response: BufferSource): Promise<void>;
-  close?(): Promise<void>;
+export type {
+  CodedError,
+  DrmFetchLike,
+  DrmKeySessionLike,
+  DrmNavigatorLike,
+  MediaKeysLike,
+  MediaKeySystemAccessLike,
+} from './types.ts';
+
+/** Resolves default browser EME navigator API when available. */
+export function resolveDefaultDrmNavigator(): DrmNavigatorLike | null {
+  if (typeof navigator === 'undefined' || typeof navigator.requestMediaKeySystemAccess !== 'function') return null;
+  return navigator;
 }
 
-/** Minimal EME `MediaKeys` factory creating individual license key sessions. */
-export interface MediaKeysLike {
-  createSession(): DrmKeySessionLike;
+/** Resolves default browser fetch API for binary DRM license challenges. */
+export function resolveDefaultDrmFetch(): DrmFetchLike | null {
+  return typeof fetch !== 'undefined' ? (u, init) => fetch(u, init) : null;
 }
 
-/** Minimal EME `MediaKeySystemAccess` handle resolving a `MediaKeys` instance. */
-export interface MediaKeySystemAccessLike {
-  createMediaKeys(): Promise<MediaKeysLike>;
+/** Extracts a machine-readable error code and message from an unknown exception. */
+export function readDrmErrorDetail(err: unknown, fallbackCode: string): { code: string; message: string } {
+  const rawCode = err && typeof err === 'object' ? Reflect.get(err, 'code') : undefined;
+  const code = typeof rawCode === 'string' && rawCode ? rawCode : fallbackCode;
+  return { code, message: err instanceof Error ? err.message : String(err) };
 }
 
-/** Structural subset of `navigator` exposing EME key-system capability probing. */
-export interface DrmNavigatorLike {
-  requestMediaKeySystemAccess?(
-    keySystem: string,
-    supportedConfigurations: unknown[],
-  ): Promise<MediaKeySystemAccessLike>;
-}
-
-/** Fetch signature used to POST binary EME license challenges and read raw responses. */
-export interface DrmFetchLike {
-  (url: string, init?: { method?: string; headers?: Record<string, string>; body?: ArrayBuffer }): Promise<{
-    ok: boolean; status: number; headers?: { get?(name: string): string | null }; arrayBuffer(): Promise<ArrayBuffer>;
-  }>;
+/** Type guard verifying an ArrayBuffer or ArrayBufferView initData payload. */
+export function isDrmBufferSource(value: unknown): value is BufferSource {
+  return value instanceof ArrayBuffer || ArrayBuffer.isView(value);
 }
 
 /** Detects Smart TV cold-boot RTC clock skew (> thresholdMs) from an HTTP `Date` response header. */
@@ -50,14 +54,13 @@ export function detectClockSkewMs(
   if (!serverDateHeader) return { skewed: false, skewMs: 0 };
   const serverMs = Date.parse(serverDateHeader);
   if (!Number.isFinite(serverMs)) return { skewed: false, skewMs: 0 };
-
   const skewMs = serverMs - localNowMs;
   return { skewed: Math.abs(skewMs) > thresholdMs, skewMs };
 }
 
-/** Error subtype carrying a machine-readable DRM fault code (e.g. `DRM_UNSUPPORTED`). */
-export interface CodedError extends Error {
-  code?: string;
+/** Creates an Error carrying a machine-readable `code` without unsafe casts. */
+export function createCodedError(message: string, code: string): CodedError {
+  return Object.assign(new Error(message), { code });
 }
 
 export async function exchangeDrmLicense({
@@ -84,23 +87,18 @@ export async function exchangeDrmLicense({
   const res = await fetchImpl(licenseUrl, {
     method: 'POST',
     headers: { 'content-type': 'application/octet-stream', ...licenseHeaders },
-    body: messagePayload,
+    ...(messagePayload !== undefined ? { body: messagePayload } : {}),
   });
 
   const skew = detectClockSkewMs(res.headers?.get?.('date'));
   if (skew.skewed) {
     eventBus?.emit('drm:clock-skew-detected', { keySystem: activeKeySystem, skewMs: skew.skewMs });
   }
-
-  if (!res.ok) {
-    const err = new Error(`DRM license request failed (${res.status})`) as CodedError;
-    err.code = `DRM_LICENSE_HTTP_${res.status}`;
-    throw err;
-  }
+  if (!res.ok) throw createCodedError(`DRM license request failed (${res.status})`, `DRM_LICENSE_HTTP_${res.status}`);
 
   const licenseBuf = await res.arrayBuffer();
   await session.update(licenseBuf);
-  if (eventBus) eventBus.emit('drm:license-updated', { keySystem: activeKeySystem });
+  eventBus?.emit('drm:license-updated', { keySystem: activeKeySystem });
 }
 
 export function emitDrmKeyStatuses({
@@ -119,15 +117,9 @@ export function emitDrmKeyStatuses({
   if (!eventBus) return;
 
   if (statuses.includes('output-restricted')) {
-    eventBus.emit('drm:error', {
-      code: 'DRM_OUTPUT_RESTRICTED',
-      message: 'HDCP output restriction blocked protected playback.',
-    });
+    eventBus.emit('drm:error', { code: 'DRM_OUTPUT_RESTRICTED', message: 'HDCP output restriction blocked protected playback.' });
   } else if (statuses.includes('expired')) {
-    eventBus.emit('drm:error', {
-      code: 'DRM_LICENSE_EXPIRED',
-      message: 'DRM license expired; re-acquisition required.',
-    });
+    eventBus.emit('drm:error', { code: 'DRM_LICENSE_EXPIRED', message: 'DRM license expired; re-acquisition required.' });
   } else {
     eventBus.emit('drm:key-status', { keySystem: activeKeySystem, statuses });
   }
