@@ -4,10 +4,20 @@ import {
   readRecordBoolean as bool,
   readRecordNumber as num,
 } from '@openwebclient/ui-kit/dom-utils';
-import type { Rail } from './controller.ts';
 
 /** Logical focus target preserved across virtualized rail re-renders. */
 export type Focus = { readonly k: 'c' | 'n'; readonly i: number };
+
+interface RailView {
+  readonly it: ReadonlyArray<unknown>;
+  readonly w: number;
+  x: number;
+  vw(): number;
+  at(): number;
+  to(root: ShadowRoot, next: number, vw: number, focus?: Focus): boolean;
+  foc(root: ShadowRoot, index: number, vw: number): void;
+  p(id: string | null): void;
+}
 
 const KEYS = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
 
@@ -20,7 +30,7 @@ export function focus(root: ShadowRoot, t: Focus | null): void {
   el(node)?.focus?.();
 }
 
-function wheel(r: ShadowRoot, c: Rail, e: Event): void {
+function wheel(r: ShadowRoot, c: RailView, e: Event): void {
   const w = c.vw();
   const m = num(e, 'deltaMode') ?? 0;
   const f = m === 1 ? 16 : m === 2 ? Math.max(1, w) : 1;
@@ -33,7 +43,7 @@ function wheel(r: ShadowRoot, c: Rail, e: Event): void {
   e.stopPropagation?.();
 }
 
-function key(r: ShadowRoot, c: Rail, e: Event): void {
+function key(r: ShadowRoot, c: RailView, e: Event): void {
   const ev: unknown = e;
   if (!kb(ev)) return;
   const k = ev.key;
@@ -55,7 +65,7 @@ function key(r: ShadowRoot, c: Rail, e: Event): void {
 }
 
 /** Binds delegated scroll, wheel, keyboard, control, and card interaction listeners. */
-export function bind(root: ShadowRoot, rail: Rail): void {
+export function bind(root: ShadowRoot, rail: RailView): void {
   const onKey = (e: Event): void => key(root, rail, e);
   const onWheel = (e: Event): void => wheel(root, rail, e);
   const opts = { passive: false };
