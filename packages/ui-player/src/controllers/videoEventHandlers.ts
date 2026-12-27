@@ -2,6 +2,8 @@ import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { setPlayerLoadingState } from '../sync/playerLoading.ts';
 import { syncLiveSeekBounds } from './playerSeek.ts';
+import { handleSkipTimeUpdate } from './skipSegmentController.ts';
+import { skipSegmentKey } from '../sync/skipSegments.ts';
 
 /** Handles `timeupdate` skip-segment matching and position sync for `<video>`. */
 export function handleVideoTimeUpdate(
@@ -14,36 +16,19 @@ export function handleVideoTimeUpdate(
   if (host._state.isLive && pos > 0 && (host._liveStartPosSec === null || host._liveStartPosSec === undefined)) {
     host._liveStartPosSec = pos;
   }
-  const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : host._state.durationSec;
+  const skip = handleSkipTimeUpdate(host, video, skippedSegmentKeys);
+  if (skip.autoSkipped) return;
 
-  const segments = host._skipSegments ?? [];
-  const activeSeg = segments.find((s) => pos >= s.startSec && pos < s.endSec) ?? null;
-  const segKey = activeSeg ? `${activeSeg.label}:${activeSeg.startSec}:${activeSeg.endSec}` : '';
-
-  if (
-    activeSeg &&
-    host._autoSkipIntros &&
-    activeSeg.label.toLowerCase().includes('intro') &&
-    !skippedSegmentKeys.has(segKey)
-  ) {
-    skippedSegmentKeys.add(segKey);
-    video.currentTime = activeSeg.endSec;
-    host._state = { ...host._state, positionSec: activeSeg.endSec, durationSec: dur, activeSkipSegment: null };
-
-    host.updateTimeline();
-    host.updateStatusAndButtons();
-    emitComponentEvent(host, 'sbc-auto-skip', { segment: activeSeg });
-    return;
-  }
-
+  const activeSeg = skip.activeSkipSegment;
   const prevSeg = host._state.activeSkipSegment;
-  host._state = { ...host._state, positionSec: pos, durationSec: dur, activeSkipSegment: activeSeg };
+  host._state = { ...host._state, positionSec: skip.positionSec, durationSec: skip.durationSec, activeSkipSegment: activeSeg };
   host.updateTimeline();
   host.updateCaption();
-  if (prevSeg?.label !== activeSeg?.label || prevSeg?.startSec !== activeSeg?.startSec) {
-    host.updateStatusAndButtons();
-  }
-  emitComponentEvent(host, 'sbc-player-timeupdate', { positionSec: pos, durationSec: dur });
+
+  const activeChanged = Boolean(prevSeg) !== Boolean(activeSeg)
+    || Boolean(prevSeg && activeSeg && skipSegmentKey(prevSeg) !== skipSegmentKey(activeSeg));
+  if (activeChanged) host.updateStatusAndButtons();
+  emitComponentEvent(host, 'sbc-player-timeupdate', { positionSec: skip.positionSec, durationSec: skip.durationSec });
 }
 
 /** Syncs authoritative `<video>.duration` and live DVR bounds into host state. */

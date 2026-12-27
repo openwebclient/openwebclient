@@ -3,6 +3,7 @@ import type { VideoPlayerHostLike } from '../constants.ts';
 import { updatePlayerPreferences } from '../sync/playerPreferences.ts';
 import { formatTimecode, type PlayerElements } from '../template.ts';
 import { isMediaAvailable, resolveSeekBounds, seekPlayerTo } from './playerSeek.ts';
+import { skipActiveSegmentManually, togglePlayerSkipMode, undoLastPlayerSkip } from './skipSegmentController.ts';
 
 function resolveEffectiveDuration(video: HTMLVideoElement, host: VideoPlayerHostLike): number {
   if (Number.isFinite(video.duration) && video.duration > 0) return video.duration;
@@ -36,6 +37,7 @@ export function executePlayerButtonCommand(
   cmd: string | null,
 ): void {
   const { video } = els;
+
   if (cmd === 'toggle-autoplay') {
     const nextAuto = !Boolean(host._autoplayNext ?? host._state.autoplayNext);
     host._autoplayNext = nextAuto;
@@ -46,6 +48,11 @@ export function executePlayerButtonCommand(
     emitComponentEvent(host, 'sbc-autoplay-change', { autoplayNext: nextAuto });
     return;
   }
+  if (cmd === 'toggle-skip-mode') {
+    togglePlayerSkipMode(host);
+    return;
+  }
+  if (cmd === 'undo-skip' && undoLastPlayerSkip(host)) return;
 
   if (cmd === 'toggle-play' && (video.src || host._driver)) {
     if (video.paused) void video.play?.().catch(() => false);
@@ -70,8 +77,7 @@ export function executePlayerButtonCommand(
     const fallbackEdge = host._state.liveEdgeSec ?? (Number.isFinite(video.duration) ? video.duration : resolveEffectiveDuration(video, host));
     seekPlayerTo(host, bounds?.end ?? fallbackEdge ?? 0, { command: 'jump-live', markSeeking: true });
     return;
-  } else if (cmd === 'skip' && host._state.activeSkipSegment) {
-    seekPlayerTo(host, host._state.activeSkipSegment.endSec, { command: 'skip', markSeeking: true });
+  } else if (cmd === 'skip' && host._state.activeSkipSegment && skipActiveSegmentManually(host, video)) {
     return;
   }
 

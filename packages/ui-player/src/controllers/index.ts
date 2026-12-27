@@ -37,6 +37,25 @@ export {
   type SeekBounds,
 } from './playerSeekBounds.ts';
 export {
+  bindPlayerSkipPreferences,
+  clearSkipTracking,
+  getSkipUiState,
+  handleSkipTimeUpdate,
+  resetSkipForMediaLoad,
+  setPlayerSkipMode,
+  skipActiveSegmentManually,
+  togglePlayerSkipMode,
+  undoLastPlayerSkip,
+} from './skipSegmentController.ts';
+export {
+  emitSkipOutcome,
+  recordSkipUndo,
+  resolveSkipDuration,
+  resolveSkipTarget,
+  syncSkipItemContext,
+  type SkipResolution,
+} from './skipSegmentState.ts';
+export {
   bindNativeTextTrackListeners,
   loadPlayerSubtitles,
   type LoadSubtitlesInput,

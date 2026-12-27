@@ -1,6 +1,7 @@
 import type { QosMetrics } from '@openwebclient/media-core/types';
 import { readRecordNumber } from '@openwebclient/ui-kit/dom-utils';
-import type { LoadingState, PlayerDriverLike, PlayerViewState } from '../constants.ts';
+import type { LoadingState, PlayerDriverLike, PlayerViewState, SkipUiState } from '../constants.ts';
+import { syncSkipControls } from './skipStatusSync.ts';
 import { formatTimecode, type PlayerElements } from '../template.ts';
 
 function setBtn(btn: HTMLButtonElement | null, ok: boolean, busy: boolean, label: string, title: string, aria = title): void {
@@ -43,6 +44,7 @@ export function syncStatusAndButtons(
   els: PlayerElements,
   state: PlayerViewState,
   busyCommand?: string | null,
+  skipUi?: SkipUiState,
 ): void {
   els.title.textContent = state.item?.title || 'Media Player';
   const liveEdge = state.liveEdgeSec ?? (state.durationSec > 0 ? state.durationSec : null);
@@ -89,8 +91,7 @@ export function syncStatusAndButtons(
     els.btnJumpLive.textContent = `Jump to Live (-${formatTimecode(behindLiveSec)})`;
   }
   els.selRate.value = String(state.playbackRate || 1);
-  els.btnSkip.style.display = state.activeSkipSegment ? 'inline-block' : 'none';
-  if (state.activeSkipSegment) els.btnSkip.textContent = `Skip ${state.activeSkipSegment.label || 'Segment'}`;
+  syncSkipControls(els, state, skipUi);
 
   if (els.ratingOverlay) {
     const ratingCode = state.contentRating?.rating || state.item?.rating || '';

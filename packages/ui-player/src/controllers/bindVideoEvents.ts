@@ -17,13 +17,13 @@ export function bindVideoEvents({
   host: VideoPlayerHostLike;
   video: HTMLVideoElement;
 }): () => void {
-  const skippedSegmentKeys = new Set<string>();
-  let lastItemId = host._state.item?.id ?? null;
+  const skippedSegmentKeys = (): Set<string> => {
+    host._skippedSegmentKeys ??= new Set<string>();
+    return host._skippedSegmentKeys;
+  };
 
   const onTimeUpdate = (): void => {
-    const currentItemId = host._state.item?.id ?? null;
-    if (currentItemId !== lastItemId) { skippedSegmentKeys.clear(); lastItemId = currentItemId; }
-    handleVideoTimeUpdate(host, video, skippedSegmentKeys);
+    handleVideoTimeUpdate(host, video, skippedSegmentKeys());
   };
   const onDuration = (): void => syncAuthoritativeDuration(host, video);
   const onCanPlay = (): void => { if ((host._state.loadingState ?? 'idle') !== 'seeking') setPlayerLoadingState(host, 'idle'); };
