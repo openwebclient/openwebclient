@@ -11,10 +11,7 @@ export type { VideoPlayerHostLike } from '../constants.ts';
 
 const SCRUB_COMMIT_DELAY_MS = 140;
 
-export function bindControlEvents({
-  host,
-  els,
-}: {
+export function bindControlEvents({ host, els }: {
   host: VideoPlayerHostLike;
   els: PlayerElements;
 }): () => void {
@@ -39,7 +36,10 @@ export function bindControlEvents({
   };
 
   els.stage.querySelectorAll('button[data-cmd]').forEach((btn) => {
-    btn.addEventListener('click', () => executePlayerButtonCommand(host, els, btn.getAttribute('data-cmd')));
+    btn.addEventListener('click', () => {
+      if (btn.getAttribute?.('aria-disabled') === 'true') return;
+      executePlayerButtonCommand(host, els, btn.getAttribute('data-cmd'));
+    });
   });
 
   video.addEventListener('click', () => { els.btnPlay.click(); });

@@ -28,6 +28,11 @@ describe('controlCommands', () => {
     executePlayerButtonCommand(el, els, 'skip');
     assert.equal(els.video.currentTime, 35);
     assert.ok(dispatched.some((e) => e.type === 'sbc-player-action' && e.detail['command'] === 'skip'));
+
+    executePlayerButtonCommand(el, els, 'download');
+    executePlayerButtonCommand(el, els, 'play-next');
+    assert.ok(dispatched.some((e) => e.type === 'sbc-player-action' && e.detail['command'] === 'download'));
+    assert.ok(dispatched.some((e) => e.type === 'sbc-player-action' && e.detail['command'] === 'play-next'));
     el.disconnectedCallback();
   });
 });

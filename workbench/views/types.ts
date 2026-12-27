@@ -49,6 +49,7 @@ export interface WorkbenchViewRenderContext {
   readonly activeComicId: string;
   readonly searchQuery: string;
   readonly streamLoaded: boolean;
+  readonly getActiveSeasonId: (itemId: string) => string | undefined;
   readonly requiresVirtualKeyboard: boolean;
   readonly ensurePlayerMounted: () => SbcVideoPlayer | null;
 }

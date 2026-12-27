@@ -34,14 +34,17 @@ export function renderDevToolsPillGroup(
   activeId: string | undefined,
   options: ReadonlyArray<DevToolsOptionItem> | undefined,
   disabled = false,
+  pid?: string | null,
+  plabel?: string,
 ): string {
   if (!options || options.length === 0) return '';
 
-  const disabledAttrs = disabled ? ' disabled aria-disabled="true"' : '';
   const buttons = options
     .map((opt) => {
-      const active = opt.id === activeId;
-      return `<button type="button" class="pill" role="radio" aria-checked="${active ? 'true' : 'false'}" data-focusable="true" data-${kind}="${escapeHtml(opt.id)}"${disabledAttrs}>${escapeHtml(opt.label)}</button>`;
+      const p = pid === opt.id;
+      const attrs = p || disabled ? ` aria-disabled="true"${p ? ' aria-busy="true"' : ' disabled'}` : '';
+      const label = p ? plabel || opt.label : opt.label;
+      return `<button type="button" class="pill" role="radio" aria-checked="${opt.id === activeId ? 'true' : 'false'}" data-focusable="true" data-${kind}="${escapeHtml(opt.id)}"${attrs}>${escapeHtml(label)}</button>`;
     })
     .join('');
 

@@ -20,6 +20,7 @@ button.play:hover{background:var(--sbc-highlight,#e5e7eb);transform:translateY(-
 button.secondary{background:var(--sbc-hud-hover, rgba(255,255,255,.12));color:var(--sbc-on-primary,#fff);border-color:var(--sbc-hud-border, rgba(255,255,255,.16));backdrop-filter:blur(12px)}
 button.secondary:hover{background:var(--sbc-hud-track, rgba(255,255,255,.2));border-color:var(--sbc-hud-border-strong, rgba(255,255,255,.32));transform:translateY(-1px)}
 button.cta:active,.icon-btn:active{transform:scale(.975)}
+button[aria-disabled=true]{opacity:.7}
 .preview-controls{position:absolute;z-index:3;inset-inline-end:clamp(1rem,3vw,2rem);bottom:clamp(1rem,3vw,2rem);display:flex;align-items:center;gap:.5rem}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;height:36px;padding:0 .75rem;border-radius:999px;border:1px solid var(--sbc-hud-border, rgba(255,255,255,.22));background:rgba(11,12,16,.64);backdrop-filter:blur(12px);color:var(--sbc-text,#f5f7fa);font-family:inherit;font-size:.76rem;font-weight:600;cursor:pointer;transition:background 140ms ease,border-color 140ms ease,transform 140ms ease}
 .icon-btn:hover{background:var(--sbc-hud-hover, rgba(255,255,255,.16));border-color:var(--sbc-hud-border-strong, rgba(255,255,255,.45))}

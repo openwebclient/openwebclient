@@ -1,11 +1,4 @@
-import {
-  BaseElement,
-  emitComponentEvent,
-  ensureShadowRoot,
-  escapeHtml,
-  readElementChecked,
-  readElementValue,
-} from '../domUtils.ts';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, keepShadowFocus, readElementChecked, readElementValue } from '../domUtils.ts';
 import {
   DEVTOOLS_OVERLAY_STYLES,
   DEVTOOLS_SLIDERS_SVG,
@@ -27,6 +20,7 @@ export interface DevToolsSnapshot {
   backendId?: string;
   backendFlavor?: string;
   backendOptions?: ReadonlyArray<DevToolsOptionItem>;
+  sourceBusyFlavor?: string | null;
   capabilitySummary?: string;
   route?: string;
   basePath?: string;
@@ -91,10 +85,11 @@ export class SbcDevToolsOverlay extends BaseElement {
     const s = this._snapshot;
     const flags = Object.entries(s.flags || {});
     const events = (s.recentEvents || []).slice(-10);
+    const restoreFocus = keepShadowFocus(root, ['data-source', 'data-target', 'data-theme', 'data-layout', 'data-flag', 'data-action']);
 
     const themeGroup = renderDevToolsPillGroup('theme', 'Theme Preset', s.themeId, s.themeOptions);
     const targetGroup = renderDevToolsPillGroup('target', 'Device Target', s.targetId, s.targetOptions);
-    const sourceGroup = renderDevToolsPillGroup('source', 'Backend Source', s.backendFlavor, s.backendOptions);
+    const sourceGroup = renderDevToolsPillGroup('source', 'Backend Source', s.backendFlavor, s.backendOptions, false, s.sourceBusyFlavor, 'Switching…');
     const layoutSection = renderDevToolsLayoutSection(s.layoutControl);
 
     const triggerInner = this._compact
@@ -113,6 +108,7 @@ export class SbcDevToolsOverlay extends BaseElement {
 
     for (const [attr, eventName, field] of selectors) {
       root.querySelectorAll(`button[data-${attr}]`).forEach((btn) => btn.addEventListener('click', () => {
+        if (btn.getAttribute('aria-disabled') === 'true') return;
         const val = btn.getAttribute(`data-${attr}`) || '';
         if (val) emitComponentEvent(this, eventName, { [field]: val });
       }));
@@ -141,5 +137,7 @@ export class SbcDevToolsOverlay extends BaseElement {
         emitComponentEvent(this, 'sbc-devtools-flag-toggle', { key, value: !currentVal });
       });
     });
+
+    restoreFocus?.();
   }
 }

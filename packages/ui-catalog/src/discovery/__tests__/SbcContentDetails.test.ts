@@ -60,4 +60,45 @@ describe('SbcContentDetails', () => {
     assert.equal(dispatched[0]?.detail['item'], audioItem);
     el.disconnectedCallback();
   });
+
+  it('renders busy action state with guarded activation and updates seasons in place', () => {
+    const seasonsItem = {
+      ...sampleItem,
+      seasons: [
+        { id: 's1', title: 'Season 1' },
+        { id: 's2', title: 'Season 2' },
+      ],
+      activeSeasonId: 's1',
+      episodes: [
+        { id: 'ep-1', seasonId: 's1', title: 'Episode 1', durationLabel: '24m' },
+        { id: 'ep-2', seasonId: 's2', title: 'Episode 2', durationLabel: '24m' },
+      ],
+    };
+    const { el, root, dispatched } = mountComponent(SbcContentDetails, {
+      props: { item: seasonsItem },
+    });
+
+    el.busyAction = 'download';
+    assert.match(root.innerHTML, /data-action="download"[^>]*aria-busy="true"/);
+    assert.match(root.innerHTML, /Downloading…/);
+    root.querySelector('button[data-action="download"]')?.click();
+    assert.equal(dispatched.length, 0, 'busy action buttons must guard activation');
+
+    el.busyEpisodeId = 'ep-1';
+    assert.match(root.innerHTML, /data-episode="ep-1"[^>]*aria-busy="true"/);
+    root.querySelector('button[data-episode="ep-1"]')?.click();
+    assert.equal(dispatched.length, 0, 'busy episode buttons must guard activation');
+
+    el.busyAction = null;
+    el.busyEpisodeId = null;
+    assert.equal(el.selectSeason('missing'), false);
+    assert.equal(el.selectSeason('s2'), true);
+    const s1 = root.querySelector('button[data-season="s1"]');
+    const s2 = root.querySelector('button[data-season="s2"]');
+    assert.equal(s1?.getAttribute('aria-selected'), 'false');
+    assert.equal(s2?.getAttribute('aria-selected'), 'true');
+    assert.equal(s2?.classList.contains('season-active'), true);
+    assert.equal(s1?.classList.contains('season-active'), false);
+    el.disconnectedCallback();
+  });
 });

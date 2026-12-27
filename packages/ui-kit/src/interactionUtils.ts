@@ -6,18 +6,7 @@ import {
   type DomControlLike,
 } from './domGuards.ts';
 
-const NON_TEXT_INPUT_TYPES = new Set([
-  'button',
-  'checkbox',
-  'color',
-  'file',
-  'hidden',
-  'image',
-  'radio',
-  'range',
-  'reset',
-  'submit',
-]);
+const NON_TEXT_INPUT_TYPES = new Set(['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit']);
 
 /** Structural event input accepted by Shadow-DOM-safe target inspection helpers. */
 export interface ComposedEventLike {
@@ -132,4 +121,18 @@ export function trapModalFocusKeyDown(container: ParentNode | null | undefined, 
   event.preventDefault?.();
   event.stopPropagation?.();
   focusables[nextIdx]?.focus?.();
+}
+
+/** Captures the focused element and returns a callback that restores it after a shadow DOM update. */
+export function keepShadowFocus(root: ShadowRoot | null | undefined, attrs: ReadonlyArray<string>): (() => void) | null {
+  const a = asInteractiveElement(root && Reflect.get(root, 'activeElement'));
+  if (!a) return null;
+  for (const k of attrs) {
+    const v = a.getAttribute(k);
+    if (v) return () => {
+      const n = root?.querySelector(`[${k}="${v.replace(/"/g, '\\"')}"]`);
+      if (n) asInteractiveElement(n)?.focus?.();
+    };
+  }
+  return null;
 }

@@ -1,5 +1,6 @@
 import type { PlaybackEngine, PlaybackState } from '../src/index.ts';
-import { selectPlayerState } from './selectors/storeSelectors.ts';
+import { selectPlayerState, selectPlayerUpNext } from './selectors/storeSelectors.ts';
+import type { WorkbenchSampleItem } from './sampleItems.ts';
 
 /** Merges updated engine state without stomping live playhead position or adaptive stream tracks. */
 export function mergeWorkbenchPlayerState(
@@ -25,11 +26,20 @@ export interface WorkbenchPlayerActionDetail {
   rate?: number;
 }
 
+/** Host callbacks that turn player `download` and `play-next` commands into real workbench outcomes. */
+export interface WorkbenchPlayerActionOptions {
+  resolveItem?: (id: string) => WorkbenchSampleItem | null;
+  playNext?: (item: WorkbenchSampleItem) => Promise<void> | void;
+  download?: (item: WorkbenchSampleItem) => Promise<void> | void;
+  notify?: (message: string) => void;
+}
+
 export async function dispatchWorkbenchPlayerAction(
   player: PlaybackEngine,
   detail: WorkbenchPlayerActionDetail | undefined,
   isStreamLoaded: () => boolean,
   startDemoStream: (subtitleLine: string) => Promise<void>,
+  options: WorkbenchPlayerActionOptions = {},
 ): Promise<void> {
   const cmd = detail?.command;
   if (!cmd) return;
@@ -40,6 +50,37 @@ export async function dispatchWorkbenchPlayerAction(
     if (!isStreamLoaded()) await startDemoStream('OpenClient Workbench — Live Shaka Player Stream');
     else if (cur.status === 'playing') player.pause();
     else player.play();
+    return;
+  }
+
+  if (cmd === 'download') {
+    const currentId = cur.item?.id;
+    const item = currentId && options.resolveItem ? options.resolveItem(currentId) : null;
+    if (!item) {
+      options.notify?.('No active title to download.');
+      return;
+    }
+    if (!options.download) {
+      options.notify?.('Offline downloads are not supported in this host.');
+      return;
+    }
+
+    await options.download(item);
+    return;
+  }
+
+  if (cmd === 'play-next') {
+    const upNext = selectPlayerUpNext(player);
+    if (!upNext) {
+      options.notify?.('No next item is queued.');
+      return;
+    }
+    if (!options.playNext) {
+      options.notify?.('Play Next is not supported in this host.');
+      return;
+    }
+
+    await options.playNext(upNext);
     return;
   }
 

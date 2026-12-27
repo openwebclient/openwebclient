@@ -95,37 +95,32 @@ export function renderDetailsBodySections(
   episodes: ReadonlyArray<ContentEpisodeLike>,
   schedule: ReadonlyArray<ContentLiveScheduleEntry>,
   collectionItems: ReadonlyArray<ContentCollectionItem>,
+  busyEpisodeId?: string | null,
 ): string[] {
   const sections: string[] = [];
   if (resolvedKind === 'collection') sections.push(renderCollectionGridHtml(collectionItems));
 
   if (resolvedKind === 'live' && schedule.length > 0) {
-    sections.push(
-      `<div class="schedule-block"><h3 class="sec-title">Up Next &amp; Broadcast Schedule</h3><ul class="ep-list">${schedule
-        .map((row) => `<li class="sched-row"><span class="ep-num">${escapeHtml(row.timeLabel)}</span><span>${escapeHtml(row.title)}</span></li>`)
-        .join('')}</ul></div>`,
-    );
+    sections.push(`<div class="schedule-block"><h3 class="sec-title">Up Next &amp; Broadcast Schedule</h3><ul class="ep-list">${schedule
+      .map((row) => `<li class="sched-row"><span class="ep-num">${escapeHtml(row.timeLabel)}</span><span>${escapeHtml(row.title)}</span></li>`).join('')}</ul></div>`);
   }
 
   if (seasons.length > 0) {
-    sections.push(
-      `<div class="seasons" role="tablist" aria-label="Seasons">${seasons
-        .map((s) => `<button type="button" role="tab" aria-selected="${s.id === item.activeSeasonId ? 'true' : 'false'}" class="${s.id === item.activeSeasonId ? 'season-active' : ''}" data-season="${escapeHtml(s.id)}">${escapeHtml(s.title)}</button>`)
-        .join('')}</div>`,
-    );
+    sections.push(`<div class="seasons" role="tablist" aria-label="Seasons">${seasons
+      .map((s) => `<button type="button" role="tab" aria-selected="${s.id === item.activeSeasonId ? 'true' : 'false'}" class="${s.id === item.activeSeasonId ? 'season-active' : ''}" data-season="${escapeHtml(s.id)}">${escapeHtml(s.title)}</button>`).join('')}</div>`);
   }
 
   if (episodes.length > 0) {
-    sections.push(
-      `<ul class="ep-list">${episodes
-        .map((ep, idx) => {
-          const epCode = `E${String(ep.episodeNumber ?? idx + 1).padStart(2, '0')}`;
-          const pct = typeof ep.progressPct === 'number' ? ep.progressPct : 0;
-          const badge = ep.watched ? '✓ Watched' : ep.durationLabel || '24m';
-          return `<li><button type="button" class="ep-btn" data-episode="${escapeHtml(ep.id)}"><span class="ep-num">${epCode}</span><span>${escapeHtml(ep.title)}</span><span class="ep-meta">${escapeHtml(badge)}</span>${pct > 0 ? `<span class="ep-bar"><span class="ep-bar-fill" style="width:${pct}%"></span></span>` : ''}</button></li>`;
-        })
-        .join('')}</ul>`,
-    );
+    const visible = item.activeSeasonId && episodes.some((ep) => ep.seasonId) ? episodes.filter((ep) => ep.seasonId === item.activeSeasonId) : episodes;
+    sections.push(`<ul class="ep-list">${visible.map((ep, idx) => {
+      const pct = typeof ep.progressPct === 'number' ? ep.progressPct : 0;
+      const busy = busyEpisodeId === ep.id;
+
+      const code = `E${String(ep.episodeNumber ?? idx + 1).padStart(2, '0')}`;
+      const badge = busy ? 'Loading…' : ep.watched ? '✓ Watched' : ep.durationLabel || '24m';
+
+      return `<li><button type="button" class="ep-btn" data-episode="${escapeHtml(ep.id)}"${busy ? ' aria-disabled="true" aria-busy="true"' : ''}><span class="ep-num">${code}</span><span>${escapeHtml(ep.title)}</span><span class="ep-meta">${escapeHtml(badge)}</span>${pct > 0 ? `<span class="ep-bar"><span class="ep-bar-fill" style="width:${pct}%"></span></span>` : ''}</button></li>`;
+    }).join('')}</ul>`);
   }
   return sections;
 }

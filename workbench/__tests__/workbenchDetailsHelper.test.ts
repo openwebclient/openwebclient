@@ -38,4 +38,32 @@ describe('workbench/workbenchDetailsHelper', () => {
     assert.equal(collection.contentKind, 'collection');
     assert.equal(collection.collectionItems?.length, SAMPLE_ITEMS.length);
   });
+
+  it('uses backend seasons/episodes when present and applies the requested active season', () => {
+    const series = SAMPLE_ITEMS.find((entry) => entry.id === 'series-002');
+    assert.ok(series);
+    const details = buildWorkbenchItemDetails(series, false);
+    assert.equal(details.activeSeasonId, 's-201');
+    assert.equal(details.seasons?.[0]?.title, 'Golden Age Shorts (1941–1942)');
+    assert.equal(details.episodes?.length, 4);
+    assert.equal(details.episodes?.[0]?.seasonId, 's-201');
+
+    const twoSeasonItem: WorkbenchSampleItem = {
+      ...series,
+      id: 'series-multi',
+      seasons: [
+        { id: 'season-1', title: 'Season 1' },
+        { id: 'season-2', title: 'Season 2' },
+      ],
+      episodes: [
+        { id: 'ep-1', seasonId: 'season-1', title: 'One', streamUrl: 'https://cdn.example.com/1.mp4' },
+        { id: 'ep-2', seasonId: 'season-2', title: 'Two', streamUrl: 'https://cdn.example.com/2.mp4' },
+      ],
+    };
+    const multi = buildWorkbenchItemDetails(twoSeasonItem, false, 'season-2');
+    assert.equal(multi.activeSeasonId, 'season-2');
+    assert.equal(multi.seasons?.length, 2);
+    const fallback = buildWorkbenchItemDetails(twoSeasonItem, false, 'missing-season');
+    assert.equal(fallback.activeSeasonId, 'season-1');
+  });
 });

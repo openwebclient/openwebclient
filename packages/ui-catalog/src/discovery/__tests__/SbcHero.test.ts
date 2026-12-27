@@ -36,6 +36,18 @@ describe('SbcHero', () => {
     root.querySelector('button[data-preview-mute="true"]')?.click();
     assert.match(root.innerHTML, /Sound/);
 
+    const beforeBusy = dispatched.length;
+    el.busyAction = 'play';
+    assert.match(root.innerHTML, /data-action="play"[^>]*aria-busy="true"/);
+    assert.match(root.innerHTML, /Loading…/);
+    root.querySelector('button[data-action="play"]')?.click();
+    assert.equal(dispatched.length, beforeBusy, 'busy hero action must guard duplicate activation');
+    el.busyAction = 'watchlist';
+    assert.match(root.innerHTML, /Updating…/);
+    el.busyAction = null;
+    root.querySelector('button[data-action="play"]')?.click();
+    assert.equal(dispatched.length, beforeBusy + 1);
+
     el.disconnectedCallback();
   });
 });

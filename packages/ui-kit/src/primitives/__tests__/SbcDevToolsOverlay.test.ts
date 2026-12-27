@@ -58,4 +58,30 @@ describe('SbcDevToolsOverlay', () => {
     assert.ok(eventTypes.includes('sbc-devtools-layout-scale-change'));
     dev.el.disconnectedCallback();
   });
+
+  it('renders pending backend source state with disabled reason and polite status, guarding activation', () => {
+    const dev = mountComponent(SbcDevToolsOverlay, {
+      props: {
+        open: true,
+        snapshot: {
+          backendFlavor: 'jellyfin',
+          backendOptions: [
+            { id: 'jellyfin', label: 'Jellyfin Server' },
+            { id: 'ott', label: 'Streaming OTT' },
+          ],
+          sourceBusyFlavor: 'ott',
+        },
+      },
+    });
+
+    const html = dev.root.innerHTML;
+    assert.ok(html.includes('data-source="ott" aria-disabled="true" aria-busy="true"'));
+    assert.ok(html.includes('Switching…'));
+
+    dev.root.querySelector('button[data-source="ott"]')?.click();
+    assert.equal(dev.dispatched.some((event) => event.type === 'sbc-devtools-source-change'), false);
+    dev.root.querySelector('button[data-source="jellyfin"]')?.click();
+    assert.ok(dev.dispatched.some((event) => event.type === 'sbc-devtools-source-change'));
+    dev.el.disconnectedCallback();
+  });
 });

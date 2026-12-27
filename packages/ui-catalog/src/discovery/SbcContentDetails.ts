@@ -1,102 +1,77 @@
-import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, keepShadowFocus } from '@openwebclient/ui-kit/dom-utils';
 import {
-  renderContentDetailsHtml,
-  resolveContentDetailsKind,
-  type ContentBreadcrumb,
-  type ContentCollectionItem,
-  type ContentDetailsItem,
-  type ContentDetailsKind,
-  type ContentEpisodeLike,
-  type ContentLiveScheduleEntry,
-  type ContentSeasonLike,
+  renderContentDetailsHtml, resolveContentDetailsKind,
+  type ContentBreadcrumb, type ContentCollectionItem, type ContentDetailsBusyState, type ContentDetailsItem,
+  type ContentDetailsKind, type ContentEpisodeLike, type ContentLiveScheduleEntry, type ContentSeasonLike,
 } from './helpers/contentDetailsMarkup.ts';
 import { CONTENT_DETAILS_STYLES } from './helpers/contentDetailsStyles.ts';
 
 export {
   resolveContentDetailsKind,
-  type ContentBreadcrumb,
-  type ContentCollectionItem,
-  type ContentDetailsItem,
-  type ContentDetailsKind,
-  type ContentEpisodeLike,
-  type ContentLiveScheduleEntry,
-  type ContentSeasonLike,
+  type ContentBreadcrumb, type ContentCollectionItem, type ContentDetailsBusyState, type ContentDetailsItem,
+  type ContentDetailsKind, type ContentEpisodeLike, type ContentLiveScheduleEntry, type ContentSeasonLike,
 };
+
+type BusyAction = NonNullable<ContentDetailsBusyState['action']>;
+const FOCUS_ATTRS = ['data-action', 'data-season', 'data-episode', 'data-crumb-path', 'data-collection-item'] as const;
+const off = (btn: Element): boolean => btn.hasAttribute('disabled') || btn.getAttribute('aria-disabled') === 'true';
 
 export class SbcContentDetails extends BaseElement {
   private _item: ContentDetailsItem | null = null;
   private _inWatchlist = false;
+  private _busyAction: BusyAction | null = null;
+  private _busyEpisodeId: string | null = null;
 
-  get inWatchlist(): boolean {
-    return this._inWatchlist || Boolean(this._item?.inWatchlist);
-  }
+  get inWatchlist(): boolean { return this._inWatchlist || Boolean(this._item?.inWatchlist); }
+  set inWatchlist(v: boolean) { const n = Boolean(v); if (n !== this._inWatchlist) { this._inWatchlist = n; this.render(); } }
+  set busyAction(v: BusyAction | null | undefined) { const n = v ?? null; if (n !== this._busyAction) { this._busyAction = n; this.render(); } }
+  set busyEpisodeId(v: string | null | undefined) { const n = v ?? null; if (n !== this._busyEpisodeId) { this._busyEpisodeId = n; this.render(); } }
+  set item(v: ContentDetailsItem | null | undefined) { this._item = v || null; this.render(); }
+  connectedCallback(): void { this.render(); }
 
-  set inWatchlist(val: boolean) {
-    const next = Boolean(val);
-    if (this._inWatchlist === next) return;
-
-    this._inWatchlist = next;
+  /** Updates the active season and re-renders only this details component. */
+  selectSeason(seasonId: string): boolean {
+    const item = this._item;
+    if (!item || !item.seasons?.some((s) => s.id === seasonId)) return false;
+    this._item = { ...item, activeSeasonId: seasonId };
     this.render();
-  }
-
-  set item(val: ContentDetailsItem | null | undefined) {
-    this._item = val || null;
-    this.render();
-  }
-
-  connectedCallback(): void {
-    this.render();
+    return true;
   }
 
   render(): void {
     const root = ensureShadowRoot(this);
     if (!root) return;
-
     const item = this._item;
-    if (!item) {
-      root.innerHTML = '';
-      return;
-    }
+    if (!item) { root.innerHTML = ''; return; }
 
-    const episodes = Array.isArray(item.episodes) ? item.episodes : [];
-    const collectionItems = Array.isArray(item.collectionItems) ? item.collectionItems : [];
+    const rf = keepShadowFocus(root, FOCUS_ATTRS);
+    root.innerHTML = `<style>${CONTENT_DETAILS_STYLES}</style>${renderContentDetailsHtml(item, this.inWatchlist, { action: this._busyAction, episodeId: this._busyEpisodeId })}`;
+    this.bindEvents(root, item);
+    rf?.();
+  }
 
-    root.innerHTML = `<style>${CONTENT_DETAILS_STYLES}</style>${renderContentDetailsHtml(item, this.inWatchlist)}`;
+  private on(root: ParentNode, selector: string, fn: (btn: Element) => void): void {
+    root.querySelectorAll(selector).forEach((btn) => btn.addEventListener('click', () => fn(btn)));
+  }
 
-    root.querySelectorAll('button[data-crumb-path]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const path = btn.getAttribute('data-crumb-path');
-        if (path) emitComponentEvent(this, 'sbc-navigate', { path });
-      });
+  private bindEvents(root: ShadowRoot, item: ContentDetailsItem): void {
+    const eps = Array.isArray(item.episodes) ? item.episodes : [];
+    const col = Array.isArray(item.collectionItems) ? item.collectionItems : [];
+
+    this.on(root, 'button[data-crumb-path]', (btn) => { const path = btn.getAttribute('data-crumb-path'); if (path) emitComponentEvent(this, 'sbc-navigate', { path }); });
+    this.on(root, 'button[data-action]', (btn) => { if (!off(btn)) emitComponentEvent(this, 'sbc-details-action', { action: btn.getAttribute('data-action'), item }); });
+
+    this.on(root, 'button[data-season]', (btn) => { const seasonId = btn.getAttribute('data-season'); if (seasonId) emitComponentEvent(this, 'sbc-select-season', { item, seasonId }); });
+    this.on(root, 'button[data-episode]', (btn) => {
+      if (off(btn)) return;
+      const episode = eps.find((entry) => entry.id === btn.getAttribute('data-episode'));
+      emitComponentEvent(this, 'sbc-select-episode', { item: this._item, episode });
     });
 
-    root.querySelectorAll('button[data-action]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        emitComponentEvent(this, 'sbc-details-action', { action: btn.getAttribute('data-action'), item });
-      });
-    });
-
-    root.querySelectorAll('button[data-season]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const seasonId = btn.getAttribute('data-season');
-        emitComponentEvent(this, 'sbc-select-season', { item, seasonId });
-      });
-    });
-
-    root.querySelectorAll('button[data-episode]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const epId = btn.getAttribute('data-episode');
-        const episode = episodes.find((e) => e.id === epId);
-        emitComponentEvent(this, 'sbc-select-episode', { item, episode });
-      });
-    });
-
-    root.querySelectorAll('button[data-collection-item]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-collection-item');
-        const selected = collectionItems.find((entry) => entry.id === id);
-        if (selected) emitComponentEvent(this, 'sbc-select-item', { id: selected.id, item: selected });
-      });
+    this.on(root, 'button[data-collection-item]', (btn) => {
+      const selected = col.find((entry) => entry.id === btn.getAttribute('data-collection-item'));
+      if (selected) emitComponentEvent(this, 'sbc-select-item', { id: selected.id, item: selected });
     });
   }
+
 }

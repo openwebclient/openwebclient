@@ -66,6 +66,7 @@ export function createViewTestContext(overrides: ViewTestContextOverrides = {}):
     activeComicId: '',
     searchQuery: '',
     streamLoaded: false,
+    getActiveSeasonId: () => undefined,
     requiresVirtualKeyboard: false,
     ensurePlayerMounted: () => null,
     ...overrides,

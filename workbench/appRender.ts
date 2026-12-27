@@ -11,6 +11,7 @@ import {
   type PlaybackEngine,
   type ReactiveStore,
   type SbcVideoPlayer,
+  type DownloadEntry,
 } from '../src/index.ts';
 import type { WorkbenchDomElements } from './appElements.ts';
 import type { WorkbenchBackendSnapshot } from './bridges/backendBridge.ts';
@@ -43,6 +44,8 @@ export interface WorkbenchRenderContext {
   readonly getActiveComicId: () => string;
   readonly getSearchQuery: () => string;
   readonly getStreamLoaded: () => boolean;
+  readonly getDownloads: () => ReadonlyArray<DownloadEntry>;
+  readonly getActiveSeasonId: (itemId: string) => string | undefined;
   readonly ensurePlayerMounted: () => SbcVideoPlayer | null;
   readonly unmountPlayer: () => void;
 }
@@ -103,12 +106,17 @@ export function renderWorkbenchState(ctx: WorkbenchRenderContext): void {
     activeComicId: ctx.getActiveComicId(),
     searchQuery: ctx.getSearchQuery(),
     streamLoaded: ctx.getStreamLoaded(),
+    getActiveSeasonId: ctx.getActiveSeasonId,
     requiresVirtualKeyboard: pres.requiresVirtualKeyboard,
     ensurePlayerMounted: ctx.ensurePlayerMounted,
   };
   matchedRoute.render(viewCtx);
 
   if (els.notifEl) els.notifEl.notifications = selectNotifications(store);
+
+  const downloads = ctx.getDownloads();
+  if (els.downloadsSlotEl) els.downloadsSlotEl.hidden = downloads.length === 0;
+  if (els.downloadsPanelEl) els.downloadsPanelEl.downloads = [...downloads];
 
   const memStats = getComponentMemoryStats();
   const reclaimStats = getDefaultViewportReclaimer().getStats();

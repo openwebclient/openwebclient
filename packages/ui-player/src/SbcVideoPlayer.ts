@@ -4,19 +4,14 @@ import type { LibassSubtitleBridge } from '@openwebclient/media-core/jellyfin/as
 import type { QosMetrics, SubtitleCue } from '@openwebclient/media-core/types';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { createBifThumbPreview } from './bifThumbPreview.ts';
-import {
-  DEFAULT_SUBTITLE_DIAGNOSTICS,
-  type PlayerDriverLike, type PlayerViewState, type SubtitleDiagnostics,
-} from './constants.ts';
+import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerDriverLike, type PlayerViewState, type SubtitleDiagnostics } from './constants.ts';
 import { createInitialPlayerViewState } from './sync/playerDefaults.ts';
 import { getPlayerPreferences, updatePlayerPreferences } from './sync/playerPreferences.ts';
 import { bindControlEvents } from './controllers/bindControlEvents.ts';
 import { bindVideoEvents } from './controllers/bindVideoEvents.ts';
 import { loadPlayerMedia, type LoadPlayerMediaOptions } from './controllers/loadMediaController.ts';
 import { syncLiveSeekBounds } from './controllers/playerSeek.ts';
-import {
-  scheduleSubtitleUnavailableReset, syncBanners, syncCaption, syncQos, syncStatusAndButtons, syncTimeline, syncTrackSelectors,
-} from './playerViewSync.ts';
+import { scheduleSubtitleUnavailableReset, syncBanners, syncCaption, syncQos, syncStatusAndButtons, syncTimeline, syncTrackSelectors } from './playerViewSync.ts';
 import { mergeVideoPlayerState, resetVideoPlayerHost } from './sync/playerLifecycle.ts';
 import { queryPlayerElements, renderPlayerMarkup, type PlayerElements } from './template.ts';
 
@@ -48,6 +43,7 @@ export class SbcVideoPlayer extends BaseElement {
   _qos: QosMetrics | null = null;
   _errorMessage = '';
   _showQos = false;
+  _busyCommand: string | null = null;
 
   set playerState(val: Partial<PlayerViewState> | null | undefined) {
     this._state = mergeVideoPlayerState(this._state, val, {
@@ -87,10 +83,11 @@ export class SbcVideoPlayer extends BaseElement {
     updatePlayerPreferences({ skipMode: this._autoSkipIntros ? 'auto' : 'manual' });
   }
   get autoSkipIntros(): boolean { return this._autoSkipIntros; }
+  set busyCommand(val: string | null | undefined) { this._busyCommand = typeof val === 'string' && val.length > 0 ? val : null; this.updateView(); }
   get subtitleDiagnostics(): SubtitleDiagnostics { return this._subtitleDiag; }
 
   connectedCallback(): void { this.ensureDom(); this.updateView(); }
-  stop(): void { resetVideoPlayerHost(this); }
+  stop(): void { this._busyCommand = null; resetVideoPlayerHost(this); }
 
   override disconnectedCallback(): void {
     this.stop();
@@ -135,15 +132,17 @@ export class SbcVideoPlayer extends BaseElement {
       emitComponentEvent(this, 'sbc-subtitle-status', { ...next });
     }
   }
-  updateStatusAndButtons(): void { if (this._els) { syncLiveSeekBounds(this); syncStatusAndButtons(this._els, this._state); } }
+  updateStatusAndButtons(): void { if (this._els) { syncLiveSeekBounds(this); syncStatusAndButtons(this._els, this._state, this._busyCommand); } }
   updateTrackSelectors(): void { if (this._els) syncTrackSelectors(this._els, this._state); }
-  updateBanners(): void { if (this._els) syncBanners(this._els, this._state, this._errorMessage); }
+  updateBanners(): void { if (this._els) syncBanners(this._els, this._state, this._errorMessage, this._busyCommand); }
   updateQos(): void { if (this._els) syncQos(this._els, this._state, this._qos, this._driver, this._showQos); }
   updateView(): void {
     this.ensureDom();
     if (!this._els) return;
-    this.updateStatusAndButtons(); this.updateTimeline(); this.updateTrackSelectors();
 
-    this.updateCaption(); this.updateBanners(); this.updateQos();
+    this.updateStatusAndButtons(); this.updateTimeline(); this.updateTrackSelectors();
+    this.updateCaption();
+
+    this.updateBanners(); this.updateQos();
   }
 }

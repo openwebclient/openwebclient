@@ -14,6 +14,7 @@ export const LIVE_TV_GUIDE_STYLES = `
 .prog{background:var(--sbc-surface-alt,#1b1e28);border:1px solid var(--sbc-border,rgba(255,255,255,.08));border-radius:8px;padding:.42rem .68rem;font-size:.81rem;display:flex;gap:.5rem;align-items:center}
 button{padding:.42rem .78rem;border-radius:var(--sbc-radius-sm,6px);border:1px solid var(--sbc-border,rgba(255,255,255,.12));background:var(--sbc-surface-alt,#1b1e28);color:var(--sbc-text,#f5f7fa);cursor:pointer;font-weight:700;font-size:.8rem}
 button:hover,button:focus-visible{border-color:var(--sbc-border-accent,#fff);box-shadow:var(--sbc-focus-glow,0 0 0 2px var(--sbc-border-hover, rgba(255,255,255,.8)));outline:none}
+button[aria-disabled=true]{opacity:.7}
 button.tune{background:var(--sbc-cta-gradient,linear-gradient(180deg,#e50914,#c80710));color:var(--sbc-on-primary,#fff);border-color:transparent}
 .file-input{display:none}
 `;

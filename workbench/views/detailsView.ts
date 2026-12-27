@@ -14,5 +14,5 @@ export function renderDetailsView(ctx: WorkbenchViewRenderContext): void {
 
   const isSaved = ctx.savedWatchlist.some((e) => e.id === target.id);
   detailsEl.inWatchlist = isSaved;
-  detailsEl.item = buildWorkbenchItemDetails(target, isSaved);
+  detailsEl.item = buildWorkbenchItemDetails(target, isSaved, ctx.getActiveSeasonId(target.id));
 }
