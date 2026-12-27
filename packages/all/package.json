@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/all",
-  "version": "0.1.22",
+  "version": "0.1.23",
   "description": "Single convenience umbrella re-exporting all @openwebclient/* core, platform, backend, media & UI packages plus COMPONENT_REGISTRY.",
   "type": "module",
   "sideEffects": false,
