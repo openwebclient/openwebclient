@@ -137,6 +137,36 @@ describe('loadMediaController', () => {
     el.disconnectedCallback();
   });
 
+  it('should pass the real video element (not the structural wrapper) to Shaka attach/load for HLS playback', async () => {
+    const { el } = mountComponent(SbcVideoPlayer);
+    const videoEl = el._els?.video;
+    assert.ok(videoEl);
+
+    const attachTargets: unknown[] = [];
+    const loadedUrls: string[] = [];
+    class RecordingShakaPlayer {
+      static isBrowserSupported() { return true; }
+      async attach(video: unknown) { attachTargets.push(video); }
+      configure() {}
+      async load(url: string) { loadedUrls.push(url); }
+      addEventListener() {}
+      removeEventListener() {}
+      async destroy() {}
+    }
+
+    const res = await el.loadMedia({
+      streamUrl: 'https://cdn.example.com/live.m3u8',
+      format: 'hls',
+      shakaModule: { Player: RecordingShakaPlayer },
+    });
+    assert.ok(res);
+    assert.equal(Reflect.get(res, 'activeEngine'), 'shaka');
+    assert.equal(attachTargets.length, 1);
+    assert.equal(attachTargets[0], videoEl);
+    assert.deepEqual(loadedUrls, ['https://cdn.example.com/live.m3u8']);
+    el.disconnectedCallback();
+  });
+
   it('should never render third-party iframes, require streamGatewayUrl for YouTube/RTSP, and play natively via gateway or blob URL', async () => {
     const { el, root } = mountComponent(SbcVideoPlayer);
     assert.equal(root.querySelector('iframe'), null);

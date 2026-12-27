@@ -169,6 +169,65 @@ describe('createShakaEngineAdapter', () => {
     await adapter.destroy?.();
   });
 
+  it('unwraps getMediaElement wrappers so Shaka attach and legacy constructor receive the real media element', async () => {
+    const realElement = createMockVideoElement();
+    const wrapper = {
+      src: '',
+      currentTime: 0,
+      duration: 120,
+      playbackRate: 1,
+      getMediaElement: () => realElement,
+    };
+    const attachTargets: unknown[] = [];
+    const loaded: string[] = [];
+
+    class RecordingShakaPlayer {
+      static isBrowserSupported() { return true; }
+      async attach(video: unknown) { attachTargets.push(video); }
+      configure() {}
+      async load(url: string) { loaded.push(url); }
+      addEventListener() {}
+      removeEventListener() {}
+      async destroy() {}
+    }
+
+    await createShakaEngineAdapter({
+      videoElement: wrapper,
+      streamUrl: 'https://cdn.example.com/live.m3u8',
+      shakaModule: { Player: RecordingShakaPlayer },
+    });
+    assert.equal(attachTargets.length, 1);
+    assert.equal(attachTargets[0], realElement);
+    assert.notEqual(attachTargets[0], wrapper);
+    assert.deepEqual(loaded, ['https://cdn.example.com/live.m3u8']);
+
+    const constructorTargets: unknown[] = [];
+    class LegacyRecordingShakaPlayer {
+      static isBrowserSupported() { return true; }
+      attach?: (video: unknown) => Promise<void>;
+      constructor(video?: unknown) { constructorTargets.push(video); }
+      configure() {}
+      async load() {}
+    }
+    await createShakaEngineAdapter({
+      videoElement: wrapper,
+      streamUrl: 'https://cdn.example.com/live.m3u8',
+      shakaModule: { Player: LegacyRecordingShakaPlayer },
+    });
+    assert.equal(constructorTargets.length, 1);
+    assert.equal(constructorTargets[0], realElement);
+
+    const invalidWrapper = { ...wrapper, getMediaElement: () => ({}) };
+    await assert.rejects(
+      () => createShakaEngineAdapter({
+        videoElement: invalidWrapper,
+        streamUrl: 'https://cdn.example.com/live.m3u8',
+        shakaModule: { Player: RecordingShakaPlayer },
+      }),
+      /must return a media element/,
+    );
+  });
+
   it('validates required options and browser support, and handles legacy constructor', async () => {
     const stubVideo = () => ({ src: '', currentTime: 0, duration: 0, playbackRate: 1 });
     await assert.rejects(() => createShakaEngineAdapter({}), /requires a videoElement/);

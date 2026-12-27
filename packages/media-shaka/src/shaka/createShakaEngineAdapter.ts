@@ -7,6 +7,7 @@ import {
   type ShakaModuleLike,
   type ShakaPlayerInstanceLike,
 } from './buildShakaConfig.ts';
+import { resolveMediaElementSource } from './mediaElementSource.ts';
 import {
   emitShakaErrorEvent,
   readShakaAudioLanguages,
@@ -53,12 +54,13 @@ export async function createShakaEngineAdapter({
     throw new Error('Shaka Player MSE is not supported in this browser.');
   }
 
+  const mediaElement = resolveMediaElementSource(videoElement);
   let player: ShakaPlayerInstanceLike;
   if (typeof shaka.Player.prototype?.attach === 'function') {
     player = new shaka.Player();
-    await player.attach?.(videoElement);
+    await player.attach?.(mediaElement);
   } else {
-    player = new shaka.Player(videoElement);
+    player = new shaka.Player(mediaElement);
   }
 
   const shakaConfig = buildShakaConfig(profile, drm);

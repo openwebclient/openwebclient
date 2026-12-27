@@ -12,6 +12,7 @@ describe('mediaDriverAdapter', () => {
     assert.equal(readVideoReadyState(null), 0);
 
     const videoLike = toVideoElementLike(asDomDouble<HTMLVideoElement>(mockEl));
+    assert.equal(videoLike.getMediaElement(), mockEl);
     videoLike.src = 'https://cdn.example.com/a.mp4';
     videoLike.currentTime = 12;
     assert.equal(mockEl.currentTime, 12);
