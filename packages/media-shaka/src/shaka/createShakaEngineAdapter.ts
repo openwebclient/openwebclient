@@ -7,6 +7,7 @@ import {
   type ShakaModuleLike,
   type ShakaPlayerInstanceLike,
 } from './buildShakaConfig.ts';
+import { DEFAULT_STREAM_LOAD_TIMEOUT_MS, withStreamLoadTimeout } from '../driver/streamLoadTimeout.ts';
 import { resolveMediaElementSource } from './mediaElementSource.ts';
 import {
   emitShakaErrorEvent,
@@ -25,6 +26,16 @@ export interface CreateShakaAdapterOptions {
   drm?: DrmConfigInput | null;
   shakaModule?: ShakaModuleLike | null;
   eventBus?: EventBus | null;
+  loadTimeoutMs?: number;
+}
+
+async function destroyPlayerQuietly(player: ShakaPlayerInstanceLike): Promise<void> {
+  if (typeof player.destroy !== 'function') return;
+  try {
+    await player.destroy();
+  } catch {
+    /* rfc-allow RFC-001-NO-EMPTY-CATCH: cleanup must preserve the original attach/load failure */
+  }
 }
 
 export async function createShakaEngineAdapter({
@@ -34,6 +45,7 @@ export async function createShakaEngineAdapter({
   drm = null,
   shakaModule = null,
   eventBus = null,
+  loadTimeoutMs = DEFAULT_STREAM_LOAD_TIMEOUT_MS,
 }: CreateShakaAdapterOptions = {}): Promise<
   StreamAdapterLike & { engine: 'shaka'; player: ShakaPlayerInstanceLike; config: Record<string, unknown> }
 > {
@@ -57,8 +69,14 @@ export async function createShakaEngineAdapter({
   const mediaElement = resolveMediaElementSource(videoElement);
   let player: ShakaPlayerInstanceLike;
   if (typeof shaka.Player.prototype?.attach === 'function') {
-    player = new shaka.Player();
-    await player.attach?.(mediaElement);
+    const candidate = new shaka.Player();
+    try {
+      await withStreamLoadTimeout(Promise.resolve(candidate.attach?.(mediaElement)), loadTimeoutMs);
+    } catch (error: unknown) {
+      void destroyPlayerQuietly(candidate);
+      throw error;
+    }
+    player = candidate;
   } else {
     player = new shaka.Player(mediaElement);
   }
@@ -91,7 +109,12 @@ export async function createShakaEngineAdapter({
   player.addEventListener?.('adaptation', onAdaptation);
   player.addEventListener?.('trackschanged', onTracksChanged);
   player.addEventListener?.('textchanged', onTracksChanged);
-  await player.load(streamUrl);
+  try {
+    await withStreamLoadTimeout(player.load(streamUrl), loadTimeoutMs);
+  } catch (error: unknown) {
+    void destroyPlayerQuietly(player);
+    throw error;
+  }
 
   return Object.freeze({
     engine: 'shaka' as const,

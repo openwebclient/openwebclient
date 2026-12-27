@@ -29,6 +29,12 @@ export {
   type GapJumpGuard,
   type StallWatchdog,
 } from './playbackResilience.ts';
+export {
+  DEFAULT_STREAM_LOAD_TIMEOUT_MS,
+  StreamLoadTimeoutError,
+  isStreamLoadTimeoutError,
+  withStreamLoadTimeout,
+} from './streamLoadTimeout.ts';
 export type {
   TizenAvPlayApiLike,
   TizenAvPlayDriver,

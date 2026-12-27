@@ -4,7 +4,11 @@ import { parseBif } from '@openwebclient/media-core/bifParser';
 import type { JassubConstructorLike } from '@openwebclient/media-core/jellyfin/lazyJassubLoader';
 import { resolveNetworkStream, type ParsedNetworkStream } from '@openwebclient/media-core/network/index';
 import type { DrmConfigInput } from '@openwebclient/media-core/types';
-import { createVideoElementDriver } from '@openwebclient/media-shaka/driver/index';
+import {
+  createVideoElementDriver,
+  DEFAULT_STREAM_LOAD_TIMEOUT_MS,
+  withStreamLoadTimeout,
+} from '@openwebclient/media-shaka/driver/index';
 import type { ShakaModuleLike } from '@openwebclient/media-shaka/shaka/index';
 import type { DeviceContext } from '@openwebclient/platform/types';
 import type { VideoPlayerHostLike } from '../constants.ts';
@@ -31,6 +35,15 @@ export interface LoadPlayerMediaOptions {
   bifBuffer?: Uint8Array | ArrayBuffer | ArrayBufferView | null;
   autoplay?: boolean;
   streamGatewayUrl?: string | null;
+  /** Bounded startup timeout for driver/adaptive attach/load; non-positive disables it. */
+  loadTimeoutMs?: number;
+}
+
+function failMediaLoad(host: VideoPlayerHostLike, message: string): null {
+  host._errorMessage = message;
+  host._state = { ...host._state, loadingState: 'idle' };
+  host.updateView();
+  return null;
 }
 
 function resolveOptionalNetworkSource(
@@ -76,7 +89,7 @@ export async function loadPlayerMedia(
   const {
     streamUrl, format = 'direct', drm = null, deviceContext = null, eventBus = null,
     shakaModule = null, skipSegments = [], autoSkipIntros, bifBuffer = null,
-    autoplay = false, streamGatewayUrl = null,
+    autoplay = false, streamGatewayUrl = null, loadTimeoutMs = DEFAULT_STREAM_LOAD_TIMEOUT_MS,
   } = opts;
 
   host.ensureDom();
@@ -88,17 +101,11 @@ export async function loadPlayerMedia(
   try {
     resolved = resolveOptionalNetworkSource(streamUrl, { streamGatewayUrl: effectiveGateway, autoplay });
   } catch (err: unknown) {
-    host._errorMessage = err instanceof Error ? err.message : String(err);
-    host._state = { ...host._state, loadingState: 'idle' };
-    host.updateView();
-    return null;
+    return failMediaLoad(host, err instanceof Error ? err.message : String(err));
   }
 
   if (resolved?.requiresGateway) {
-    host._errorMessage = resolved.gatewayGuidance || 'Stream requires an HTTP remux gateway.';
-    host._state = { ...host._state, loadingState: 'idle' };
-    host.updateView();
-    return null;
+    return failMediaLoad(host, resolved.gatewayGuidance || 'Stream requires an HTTP remux gateway.');
   }
 
   await loadPlayerSubtitles(host, opts);
@@ -112,6 +119,7 @@ export async function loadPlayerMedia(
       deviceContext,
       eventBus,
       shakaModule,
+      loadTimeoutMs,
     });
   }
 
@@ -119,7 +127,10 @@ export async function loadPlayerMedia(
   const effectiveFormat = format !== 'direct' ? format : (resolved?.format ?? format);
 
   try {
-    const result = await host._driver.loadStream({ streamUrl: effectiveUrl, format: effectiveFormat, drm, autoplay });
+    const result = await withStreamLoadTimeout(
+      host._driver.loadStream({ streamUrl: effectiveUrl, format: effectiveFormat, drm, autoplay, loadTimeoutMs }),
+      loadTimeoutMs,
+    );
     host._qos = host._driver.getQos();
 
     const syncTracks = (): void => syncDiscoveredMediaTracks(host, result.adapter, Boolean(opts.subtitlesUrl));
@@ -134,9 +145,6 @@ export async function loadPlayerMedia(
     host.updateView();
     return resolved ? { ...result, resolved } : result;
   } catch (err: unknown) {
-    host._errorMessage = err instanceof Error ? err.message : String(err);
-    host._state = { ...host._state, loadingState: 'idle' };
-    host.updateView();
-    return null;
+    return failMediaLoad(host, err instanceof Error ? err.message : String(err));
   }
 }

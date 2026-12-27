@@ -7,6 +7,7 @@ import {
   isAdaptiveManifestUrl,
   type AdaptiveStreamEngine,
 } from './streamEngineContract.ts';
+import { DEFAULT_STREAM_LOAD_TIMEOUT_MS, withStreamLoadTimeout } from './streamLoadTimeout.ts';
 
 export type EngineFactoryFn = (args: {
   videoElement: VideoElementLike;
@@ -30,6 +31,7 @@ export interface AttachStreamOptions {
   dashFactory?: EngineFactoryFn | null;
   hlsFactory?: EngineFactoryFn | null;
   useShakaByDefault?: boolean;
+  loadTimeoutMs?: number;
 }
 
 export async function attachStreamToVideo({
@@ -45,6 +47,7 @@ export async function attachStreamToVideo({
   dashFactory,
   hlsFactory,
   useShakaByDefault,
+  loadTimeoutMs = DEFAULT_STREAM_LOAD_TIMEOUT_MS,
 }: AttachStreamOptions): Promise<{ activeEngine: string; adapter: StreamAdapterLike | null }> {
   const registered: AdaptiveStreamEngine[] = engines ? [...engines] : [];
 
@@ -78,17 +81,20 @@ export async function attachStreamToVideo({
         }),
     });
   } else if (useShakaByDefault) {
-    registered.push(createShakaStreamEngine(shakaModule !== undefined ? { shakaModule } : {}));
+    registered.push(createShakaStreamEngine({
+      ...(shakaModule !== undefined ? { shakaModule } : {}),
+      loadTimeoutMs,
+    }));
   }
 
   const registry = createStreamEngineRegistry(registered);
 
-  return registry.attachStream({
+  return withStreamLoadTimeout(registry.attachStream({
     videoElement,
     streamUrl,
     format,
     drm,
     profile,
     ...(eventBus !== undefined ? { eventBus } : {}),
-  });
+  }), loadTimeoutMs);
 }

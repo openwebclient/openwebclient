@@ -167,6 +167,64 @@ describe('loadMediaController', () => {
     el.disconnectedCallback();
   });
 
+  it('should clear loading and surface an error when a driver loadStream never resolves within loadTimeoutMs', async () => {
+    const { el } = mountComponent(SbcVideoPlayer);
+    assert.ok(el._els);
+    const overlay = asMockElement(el._els.loadingOverlay);
+    const errBanner = asMockElement(el._els.errBanner);
+    Reflect.set(el, '_driver', {
+      loadStream: () => new Promise(() => {}),
+      getQos: () => null,
+      setRate() {},
+      selectAudioTrack() {},
+      selectTextTrack() {},
+      requestPictureInPicture: async () => false,
+      destroy() {},
+    });
+
+    const res = await el.loadMedia({
+      streamUrl: 'https://cdn.example.com/live.m3u8',
+      format: 'hls',
+      loadTimeoutMs: 20,
+    });
+    assert.equal(res, null);
+    assert.equal(el._state.loadingState, 'idle');
+    assert.ok(el._errorMessage.includes('Stream load timed out after 20 ms'));
+    assert.equal(overlay.style['display'], 'none');
+    assert.equal(errBanner.style['display'], 'flex');
+    assert.ok(errBanner.textContent.includes('Stream load timed out after 20 ms'));
+    el.disconnectedCallback();
+  });
+
+  it('should time out a never-settling Shaka HLS load through the real driver and report the error', async () => {
+    const { el } = mountComponent(SbcVideoPlayer);
+    assert.ok(el._els);
+    const overlay = asMockElement(el._els.loadingOverlay);
+    const errBanner = asMockElement(el._els.errBanner);
+    class HangingShakaPlayer {
+      static isBrowserSupported() { return true; }
+      async attach() {}
+      configure() {}
+      load() { return new Promise<void>(() => {}); }
+      addEventListener() {}
+      removeEventListener() {}
+      async destroy() {}
+    }
+
+    const res = await el.loadMedia({
+      streamUrl: 'https://cdn.example.com/live.m3u8',
+      format: 'hls',
+      shakaModule: { Player: HangingShakaPlayer },
+      loadTimeoutMs: 20,
+    });
+    assert.equal(res, null);
+    assert.equal(el._state.loadingState, 'idle');
+    assert.ok(el._errorMessage.includes('Stream load timed out after 20 ms'));
+    assert.equal(overlay.style['display'], 'none');
+    assert.equal(errBanner.style['display'], 'flex');
+    el.disconnectedCallback();
+  });
+
   it('should never render third-party iframes, require streamGatewayUrl for YouTube/RTSP, and play natively via gateway or blob URL', async () => {
     const { el, root } = mountComponent(SbcVideoPlayer);
     assert.equal(root.querySelector('iframe'), null);
