@@ -14,7 +14,7 @@ export {
   type DevToolsSnapshot,
 } from './SbcDevToolsOverlay.ts';
 export { SbcModal } from './SbcModal.ts';
-export { SbcNotificationCenter, type NotificationItem } from './SbcNotificationCenter.ts';
+export { SbcNotificationCenter, DEFAULT_NOTIFICATION_AUTO_DISMISS_MS, NOTIFICATION_AUTO_DISMISS_ATTR, type NotificationItem } from './SbcNotificationCenter.ts';
 export {
   SbcResponsiveImage,
   buildSrcSet,

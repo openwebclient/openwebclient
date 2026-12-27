@@ -6,22 +6,62 @@ import {
 } from '../domUtils.ts';
 import { SBC_INTERACTIVE_CSS } from '../tokens.ts';
 
+/** Default time in milliseconds before a toast auto-dismisses. */
+export const DEFAULT_NOTIFICATION_AUTO_DISMISS_MS = 5000;
+/** Attribute configuring the auto-dismiss timeout in milliseconds; `0` disables it. */
+export const NOTIFICATION_AUTO_DISMISS_ATTR = 'auto-dismiss-ms';
+
 /** Dismissible toast notification entry displayed by `SbcNotificationCenter`. */
 export interface NotificationItem {
   id: string;
   message?: string;
 }
 
+function normalizeAutoDismissMs(raw: string | null): number | null {
+  if (raw === null || raw.trim() === '') return null;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? Math.max(0, Math.floor(parsed)) : null;
+}
+
 export class SbcNotificationCenter extends BaseElement {
+  static get observedAttributes(): string[] {
+    return [NOTIFICATION_AUTO_DISMISS_ATTR];
+  }
+
   private _list: ReadonlyArray<NotificationItem> = [];
+  private readonly _timers = new Map<string, ReturnType<typeof setTimeout>>();
+
+  /** Auto-dismiss delay in milliseconds; reflects `auto-dismiss-ms` with the shared constant default. */
+  get autoDismissMs(): number {
+    return normalizeAutoDismissMs(this.getAttribute(NOTIFICATION_AUTO_DISMISS_ATTR)) ?? DEFAULT_NOTIFICATION_AUTO_DISMISS_MS;
+  }
+
+  set autoDismissMs(value: number) {
+    if (!Number.isFinite(value)) return;
+    this.setAttribute(NOTIFICATION_AUTO_DISMISS_ATTR, String(Math.max(0, Math.floor(value))));
+  }
 
   set notifications(list: ReadonlyArray<NotificationItem> | null | undefined) {
     this._list = Array.isArray(list) ? list : [];
+    this.syncAutoDismissTimers();
     this.render();
   }
 
+  attributeChangedCallback(name: string): void {
+    if (name === NOTIFICATION_AUTO_DISMISS_ATTR) {
+      this.clearAutoDismissTimers();
+      this.syncAutoDismissTimers();
+    }
+  }
+
   connectedCallback(): void {
+    this.syncAutoDismissTimers();
     this.render();
+  }
+
+  override disconnectedCallback(): void {
+    this.clearAutoDismissTimers();
+    super.disconnectedCallback();
   }
 
   render(): void {
@@ -39,10 +79,54 @@ button:hover{background:var(--sbc-tint-hover, rgba(255,255,255,.14));color:#fff}
 
     root.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {
-        emitComponentEvent(this, 'sbc-dismiss-notification', {
-          id: btn.getAttribute('data-id'),
-        });
+        const id = btn.getAttribute('data-id');
+        if (id) this.clearTimer(id);
+        emitComponentEvent(this, 'sbc-dismiss-notification', { id });
       });
     });
+  }
+
+  private clearTimer(id: string): void {
+    const timer = this._timers.get(id);
+    if (timer === undefined) return;
+    clearTimeout(timer);
+    this._timers.delete(id);
+  }
+
+  private clearAutoDismissTimers(): void {
+    for (const timer of this._timers.values()) clearTimeout(timer);
+    this._timers.clear();
+  }
+
+  private dismissItem(id: string): void {
+    const present = this._list.some((entry) => entry.id === id);
+    if (!present) return;
+
+    this._list = this._list.filter((entry) => entry.id !== id);
+    this.render();
+    emitComponentEvent(this, 'sbc-dismiss-notification', { id });
+  }
+
+  private syncAutoDismissTimers(): void {
+    const activeIds = new Set(this._list.map((item) => item.id));
+    for (const id of Array.from(this._timers.keys())) {
+      if (!activeIds.has(id)) this.clearTimer(id);
+    }
+
+    const delay = this.autoDismissMs;
+    if (delay <= 0) {
+      this.clearAutoDismissTimers();
+      return;
+    }
+
+    for (const item of this._list) {
+      if (this._timers.has(item.id)) continue;
+
+      const timer = setTimeout(() => {
+        this._timers.delete(item.id);
+        this.dismissItem(item.id);
+      }, delay);
+      this._timers.set(item.id, timer);
+    }
   }
 }
