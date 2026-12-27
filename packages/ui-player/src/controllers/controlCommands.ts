@@ -1,5 +1,6 @@
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
-import { writeStoredAutoplayNext, type VideoPlayerHostLike } from '../constants.ts';
+import type { VideoPlayerHostLike } from '../constants.ts';
+import { updatePlayerPreferences } from '../sync/playerPreferences.ts';
 import { formatTimecode, type PlayerElements } from '../template.ts';
 import { isMediaAvailable, resolveSeekBounds, seekPlayerTo } from './playerSeek.ts';
 
@@ -38,7 +39,7 @@ export function executePlayerButtonCommand(
   if (cmd === 'toggle-autoplay') {
     const nextAuto = !Boolean(host._autoplayNext ?? host._state.autoplayNext);
     host._autoplayNext = nextAuto;
-    writeStoredAutoplayNext(nextAuto);
+    updatePlayerPreferences({ autoplayNext: nextAuto });
 
     host._state = { ...host._state, autoplayNext: nextAuto };
     host.updateStatusAndButtons();

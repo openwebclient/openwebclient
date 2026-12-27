@@ -1,5 +1,6 @@
 import { asInteractiveElement, emitComponentEvent, isElementDisabled, type DomControlLike } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
+import { updatePlayerPreferences } from '../sync/playerPreferences.ts';
 import type { PlayerElements } from '../template.ts';
 import { resolveSeekBounds, seekPlayerTo } from './playerSeek.ts';
 
@@ -84,6 +85,7 @@ export function handlePlayerShortcutKey(
     els.selSub.value = next;
     host._driver?.selectTextTrack(next);
     host._state = { ...host._state, subtitleTrack: next };
+    updatePlayerPreferences({ subtitleLanguage: next });
 
     host.updateCaption();
     emitComponentEvent(host, 'sbc-player-action', { command: 'set-subtitle', subtitleTrack: next });

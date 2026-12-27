@@ -1,5 +1,6 @@
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
+import { updatePlayerPreferences } from '../sync/playerPreferences.ts';
 import type { PlayerElements } from '../template.ts';
 import { executePlayerButtonCommand, updatePlayerScrubPreview } from './controlCommands.ts';
 import { bindPlayerKeyboardAndHud } from './playerKeyboardController.ts';
@@ -92,6 +93,7 @@ export function bindControlEvents({
     video.playbackRate = rate;
     host._driver?.setRate(rate);
     host._state = { ...host._state, playbackRate: rate };
+    updatePlayerPreferences({ playbackSpeed: rate });
     emitComponentEvent(host, 'sbc-player-action', { command: 'set-rate', rate });
   });
 
@@ -99,6 +101,7 @@ export function bindControlEvents({
     const lang = els.selAudio.value;
     host._driver?.selectAudioTrack(lang);
     host._state = { ...host._state, audioTrack: lang };
+    updatePlayerPreferences({ preferredAudioTrack: lang });
     emitComponentEvent(host, 'sbc-player-action', { command: 'set-audio', audioTrack: lang });
   });
 
@@ -106,6 +109,7 @@ export function bindControlEvents({
     const lang = els.selSub.value;
     host._driver?.selectTextTrack(lang);
     host._state = { ...host._state, subtitleTrack: lang };
+    updatePlayerPreferences({ subtitleLanguage: lang });
     host.updateCaption();
     emitComponentEvent(host, 'sbc-player-action', { command: 'set-subtitle', subtitleTrack: lang });
   });

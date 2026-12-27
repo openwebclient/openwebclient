@@ -1,6 +1,13 @@
 import type { SubtitleStyleOptions } from '@openwebclient/media-core/types';
 import type { ContentRatingAdvisory, LoadingState } from '../constants.ts';
 import type { SkipSegment } from '@openwebclient/backend-contract/types';
+import {
+  getPlayerPreferences,
+  updatePlayerPreferences,
+  type PlayerPreferences,
+} from './playerPreferences.ts';
+
+export { AUTOPLAY_NEXT_STORAGE_KEY } from './playerPreferences.ts';
 
 /** Diagnostic classification distinguishing missing subtitle sources from fetch, parse, or render failures. */
 export type SubtitleStatusKind =
@@ -57,27 +64,14 @@ export interface PlayerViewState {
   frameRate?: number;
 }
 
-/** LocalStorage key persisting the user's opt-in autoplay-next preference across sessions. */
-export const AUTOPLAY_NEXT_STORAGE_KEY = 'sbc-player-autoplay-next';
-
-/** Reads persisted autoplay-next preference (defaults to `false` to prevent unintended auto-advance). */
+/** Reads persisted autoplay-next preference through the shared preferences store (defaults `false`). */
 export function readStoredAutoplayNext(): boolean {
-  try {
-    return typeof localStorage !== 'undefined' && localStorage.getItem(AUTOPLAY_NEXT_STORAGE_KEY) === 'true';
-  } catch {
-    return false;
-  }
+  return getPlayerPreferences().autoplayNext;
 }
 
-/** Persists the user's autoplay-next toggle preference safely in `localStorage`. */
+/** Persists the user's autoplay-next toggle via the shared preferences store without throwing. */
 export function writeStoredAutoplayNext(enabled: boolean): void {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(AUTOPLAY_NEXT_STORAGE_KEY, enabled ? 'true' : 'false');
-    }
-  } catch (err) {
-    if (!err) return;
-  }
+  updatePlayerPreferences({ autoplayNext: Boolean(enabled) });
 }
 
 /** Initial idle `PlayerViewState` defaults applied before any media stream is loaded. */
@@ -109,3 +103,17 @@ export const DEFAULT_PLAYER_STATE: PlayerViewState = Object.freeze({
   autoplayNext: false,
   frameRate: 24,
 });
+
+/**
+ * Builds the initial view state from persisted player preferences.
+ * Precedence: sanitized persisted values > explicit `DEFAULT_PLAYER_PREFERENCES` defaults.
+ */
+export function createInitialPlayerViewState(p: PlayerPreferences = getPlayerPreferences()): PlayerViewState {
+  return {
+    ...DEFAULT_PLAYER_STATE,
+    playbackRate: p.playbackSpeed,
+    audioTrack: p.preferredAudioTrack,
+    subtitleTrack: p.subtitleLanguage,
+    autoplayNext: p.autoplayNext,
+  };
+}
