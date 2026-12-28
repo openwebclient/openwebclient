@@ -140,3 +140,4 @@ export {
   type DebugInspectorOptions,
   type DebugStateListener,
 } from './debug/index.ts';
+export * from './testing/index.ts';

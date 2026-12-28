@@ -26,6 +26,7 @@
 1. [**Agent Setup (`agent-setup.md`) →**](./agent-setup.md) — 1-block MCP governance wiring and zero-framework rules.
 2. [**AI Operator Playbook →**](./how-to/ai-assisted-development.md) — Single-entrypoint (`agy`), `$0` `OpenCode`/`Gemini CLI` offload, teardown, and Smart TV guardrails.
 3. [**Testing & CI Guide →**](./how-to/testing-and-ci.md) — Coverage gate, headless Chromium smoke checks, and `2×N` visual evidence.
+4. [**4-Tier UI Verification Gate Runbook →**](./ui-verification-gate.md) — Boundary (`320px`, `0`, `min/max`, `reduced-motion`, `forced-colors`), cross-feature matrix, CDP drags, and WCAG contrast gate.
 
 ---
 

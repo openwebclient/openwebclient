@@ -25,8 +25,8 @@ export const TV_BUDGETS_GZIP_KB = Object.freeze({
   core: 30,
   platform: 25,
   corePlusPlatform: 55,
-  // +5 KB headroom for accessible toast auto-dismiss lifecycle (#124) on top of shared prefs/router runtime.
-  fullLibrary60Components: 245,
+  // +5 KB headroom for accessible toast auto-dismiss lifecycle (#124); +3 KB for 4-tier UI verification gate (#48).
+  fullLibrary60Components: 248,
 });
 
 async function measureJsDirectories(dirs: ReadonlyArray<string>): Promise<DirSizeMetrics> {

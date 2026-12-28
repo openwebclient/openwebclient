@@ -4,7 +4,7 @@
 
 **14-target DeviceContext, LRUD/Gamepad input, spatial nav, OEM hooks/TTS, Tizen/webOS/Console IAP billing & automation.**
 
-![Version](https://img.shields.io/badge/version-0.1.11-0ea5e9.svg)
+![Version](https://img.shields.io/badge/version-0.1.14-0ea5e9.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 **Jump to:** &nbsp; [**📦 Install →**](#install) &nbsp;·&nbsp; [**📋 Configuration & Data Contracts →**](#configuration--data-contracts) &nbsp;·&nbsp; [**🏠 Workspace Root →**](../../README.md) &nbsp;·&nbsp; [**🎬 Live Demo →**](../../DEMO.md)
@@ -76,6 +76,7 @@ npm install @openwebclient/platform
 | `createAppLifecycleGuard(options)` | `documentTarget` / `windowTarget` / `eventBus` | `LifecycleDocumentLike` / `LifecycleWindowLike` / `EventBus \| null` | Global `document`/`window` / `null` | Deduplicates `visibilitychange`, `webkitvisibilitychange`, `pagehide`, and `window.focus` into `platform:suspend` / `platform:resume` + `onSuspend` / `onResume` callbacks. |
 | `createScreenWakeLockController(options)` | `wakeLockApi` / `tizenAppCommon` / `documentTarget` | `NavigatorWakeLockLike` / `TizenAppCommonLike` / `WakeLockDocumentLike` | `navigator.wakeLock` / `null` / `document` | Acquires W3C Screen Wake Lock or Samsung Tizen `webapis.appcommon.setScreenSaver(0)` during active playback, auto-reacquires on `visibilitychange` visible, and releases cleanly on `destroy()`. |
 | `createSpatialDomNavigator(options)` | `scrollBehavior` | `'auto' \| 'smooth'` | `'auto'` | Uses `'auto'` by default on TV profiles to prevent Chromium 53–68 mid-scroll rect drift; wraps `scrollIntoView` in `try/catch` with `scrollIntoView(false)` fallback and exposes `recoverFocus()` for post-OS-overlay recovery. |
+| `runFourTierUiVerificationGate(spec, runner)` | `spec` / `runner` | `FourTierUiGateSpec` / `FourTierUiGateRunner` | **Required** | Runs the 4-tier UI verification gate (Tier 1 happy path, Tier 2 `320px`/`0`/`minMax`/`reduced-motion`/`forced-colors` boundaries, Tier 3 cross-feature matrix, Tier 4 real CDP pointer drags & Light/Dark WCAG contrast); also exported at `@openwebclient/platform/ui-verification-gate`. |
 
 ### Resolution Precedence & Failure Modes
 
@@ -96,4 +97,4 @@ npm install @openwebclient/platform
 You now have the complete configuration and data contract reference for `@openwebclient/platform`.
 
 - **Previous / Next Layers:** [← `@openwebclient/core`](../core/README.md) · [`@openwebclient/backend-contract` →](../backend-contract/README.md) · [`@openwebclient/ui-kit` →](../ui-kit/README.md)
-- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Device Installation Guide →](../../docs/how-to/device-installation-guide.md) · [Visual Demo →](../../DEMO.md)
+- **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [4-Tier UI Verification Gate Runbook →](../../docs/ui-verification-gate.md) · [Device Installation Guide →](../../docs/how-to/device-installation-guide.md) · [Visual Demo →](../../DEMO.md)
