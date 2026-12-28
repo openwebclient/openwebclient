@@ -99,6 +99,7 @@ export function createHttpProxyHandler(deps: HttpProxyDeps): http.RequestListene
           void readBoundedText(proxyRes).then((text) => {
             const rewriteCtx = { gatewayBaseUrl: resolveGatewayBaseUrl(req, deps.getFallbackBaseUrl()), upstreamUrl: resolved.targetUrl.toString(), targetOrigin: resolved.targetOrigin };
             const rewritten = shouldRewriteHls ? rewriteHlsManifest(text, rewriteCtx) : rewriteDashMpd(text, rewriteCtx);
+            delete outHeaders['content-encoding'];
             outHeaders['content-length'] = String(Buffer.byteLength(rewritten, 'utf8'));
             res.writeHead(status, outHeaders);
             res.end(rewritten);
