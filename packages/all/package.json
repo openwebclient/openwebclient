@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/all",
-  "version": "0.1.30",
+  "version": "0.1.31",
   "description": "Single convenience umbrella re-exporting all @openwebclient/* core, platform, backend, media & UI packages plus COMPONENT_REGISTRY.",
   "type": "module",
   "sideEffects": false,
@@ -85,18 +85,18 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/backend-contract": "^0.1.12",
-    "@openwebclient/backend-jellyfin": "^0.1.9",
-    "@openwebclient/backend-ott": "^0.1.9",
-    "@openwebclient/client-env-config": "^0.1.0",
+    "@openwebclient/backend-contract": "^0.1.14",
+    "@openwebclient/backend-jellyfin": "^0.1.10",
+    "@openwebclient/backend-ott": "^0.1.10",
+    "@openwebclient/client-env-config": "^0.1.1",
     "@openwebclient/core": "^0.1.12",
     "@openwebclient/media-ads": "^0.1.9",
     "@openwebclient/media-books": "^0.1.9",
     "@openwebclient/media-core": "^0.1.11",
     "@openwebclient/media-shaka": "^0.1.14",
     "@openwebclient/platform": "^0.1.11",
-    "@openwebclient/ui-catalog": "^0.1.19",
-    "@openwebclient/ui-ecosystem": "^0.1.17",
+    "@openwebclient/ui-catalog": "^0.1.20",
+    "@openwebclient/ui-ecosystem": "^0.1.18",
     "@openwebclient/ui-kit": "^0.1.22",
     "@openwebclient/ui-player": "^0.1.21"
   },

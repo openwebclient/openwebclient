@@ -1,4 +1,4 @@
-name: Build-Once SPA Verify & Multi-Target Delivery
+name: CI & Deploy
 
 on:
   push:
@@ -31,7 +31,7 @@ jobs:
       typecheck-command: 'npm run typecheck'
       lint-command: 'npm run lint'
       build-command: 'npm run build:ci'
-      test-command: 'npm run test:run && npm run test:coverage:gate:run'
+      test-command: 'npm run test:coverage:gate:run'
       extra-command: 'npm run bench:tv:run && npm run publish:plan:run && npm run context:check'
       run-quality-check: true
       upload-artifact-name: openwebclient-dist-${{ github.sha }}

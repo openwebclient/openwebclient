@@ -1,6 +1,6 @@
 {
   "name": "shared-browser-client-components",
-  "version": "0.1.30",
+  "version": "0.1.31",
   "description": "Framework-agnostic, strictly typed TypeScript event-based/reactive Web Components, spatial/pointer/gamepad input, DeviceContext contracts, and media playback primitives for Smart TVs, desktop/mobile browsers, and game consoles.",
   "type": "module",
   "workspaces": [
@@ -94,7 +94,7 @@
     "build:legacy:run": "tsc -p tsconfig.legacy.json",
     "build:workbench:bundle": "node scripts/build-workbench.mjs",
     "build:workbench:run": "tsc -p tsconfig.workbench.json && node scripts/build-workbench.mjs",
-    "verify:ci": "npm run typecheck && npm run lint && npm run build:ci && npm run test:run && npm run test:coverage:gate:run && npm run bench:tv:run && npm run publish:plan:run && npm run quality:check",
+    "verify:ci": "npm run typecheck && npm run lint && npm run build:ci && npm run test:coverage:gate:run && npm run bench:tv:run && npm run publish:plan:run && npm run quality:check",
     "quality:check": "npx build-once-gov check-quality --root .",
     "deploy:plan": "npx build-once-spa plan --mode preview --dist dist --bucket example-workbench-bucket --pr 1 --site-url https://workbench.example.com",
     "dev:edge": "npx vite preview --outDir dist --port 4173",
@@ -110,7 +110,7 @@
   "dependencies": {
     "@build-once-spa/client-router": "^0.1.0",
     "@build-once-spa/runtime-base-path": "^0.1.2",
-    "@openwebclient/all": "^0.1.30",
+    "@openwebclient/all": "^0.1.31",
     "shaka-player": "^5.3.8"
   },
   "devDependencies": {
