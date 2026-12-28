@@ -16,6 +16,7 @@ import {
   createClientRouter,
   registerAllComponents,
 } from '../dist-lib/index.js';
+import { runWorkbenchFourTierGate } from '../scripts/fourTierUiGate.ts';
 import { createLocalEdgeServer } from './localEdgeServer.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -444,7 +445,15 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           };
         })()`);
 
+        const uiGate = await runWorkbenchFourTierGate(
+          { send: sendMobileCdp, on() {}, close() { wsMobile.close(); } },
+          baseUrl,
+        );
         wsMobile.close();
+
+        assert.equal(uiGate.report.ok, true, uiGate.markdown);
+        assert.equal(uiGate.report.summary.passed, 9);
+        assert.ok(uiGate.markdown.includes('## 4-Tier UI Verification Gate: PASS (exit 0)'));
 
         assert.equal(mobileHome.navChrome, 'bottom-bar', 'Mobile 390x844 must resolve bottom-bar navChrome');
         assert.ok(mobileHome.scrollWidth <= mobileHome.innerWidth, `Mobile Home must have 0px overflow (${mobileHome.scrollWidth} > ${mobileHome.innerWidth})`);
