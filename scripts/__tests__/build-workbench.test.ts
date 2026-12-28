@@ -22,7 +22,8 @@ describe('build-workbench (#427)', () => {
     assert.ok(output.includes('data-boot-shell'));
     assert.ok(output.includes('--boot-shell-accent:#e50914;'));
     assert.ok(output.includes('>OpenClient Workbench</span>'));
-    assert.ok(output.includes(`<link rel="modulepreload" href="${hashedRel}" />`));
+    assert.ok(output.includes("preload.rel = 'modulepreload'"));
+    assert.ok(!output.includes('<link rel="modulepreload" href="assets/'));
     assert.ok(output.includes(`window.__BUILD_ONCE_RESOLVE_ASSET__('${hashedRel}')`));
     assert.ok(output.includes('__BUILD_ONCE_BASE_PATH__'));
 

@@ -32,7 +32,6 @@ export function buildWorkbenchHtml(rawHtml, hashedRel) {
     delayMs: 180,
     accentColor: '#e50914',
     styleId: 'workbench-app-shell-css',
-    modulePreloads: [hashedRel],
     criticalCss: '#workbench-boot-shell { position: fixed; inset: 0; z-index: 90; pointer-events: none; }',
   });
 }

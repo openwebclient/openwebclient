@@ -35,10 +35,14 @@ export function assertZeroFlashBootHtml(html: string): void {
     'Expected @media (prefers-reduced-motion: reduce) guard',
   );
   assert.ok(
-    /<link\b[^>]*rel\s*=\s*['"]modulepreload['"][^>]*href\s*=\s*['"]assets\/workbench-app\.[a-f0-9]+\.js['"]/i.test(
+    /window\.__BUILD_ONCE_RESOLVE_ASSET__\(['"]assets\/workbench-app\.[a-f0-9]+\.js['"]\)[\s\S]*preload\.rel\s*=\s*['"]modulepreload['"]/i.test(
       html,
     ),
-    'Expected declarative <link rel="modulepreload"> for hashed workbench-app bundle',
+    'Expected runtime base-path-resolved modulepreload for hashed workbench-app bundle',
+  );
+  assert.ok(
+    !/<link\b[^>]*rel\s*=\s*['"]modulepreload['"][^>]*href\s*=\s*['"]assets\//i.test(html),
+    'Must not emit static relative <link rel="modulepreload" href="assets/..."> that 404s on nested deep links',
   );
 }
 
@@ -56,7 +60,6 @@ describe('Workbench Zero-Flash Boot & FOUC Regression (#421, #427)', () => {
       delayMs: 180,
       accentColor: '#e50914',
       styleId: 'workbench-app-shell-css',
-      modulePreloads: ['assets/workbench-app.deadbeef.js'],
     });
     assertZeroFlashBootHtml(builtHtml);
   });

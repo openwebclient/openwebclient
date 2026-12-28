@@ -370,9 +370,17 @@
     </div>
     <script>
       (function () {
+        var appUrl = window.__BUILD_ONCE_RESOLVE_ASSET__('assets/workbench-app.js');
+        if (document.head) {
+          var preload = document.createElement('link');
+          preload.rel = 'modulepreload';
+          preload.href = appUrl;
+          document.head.appendChild(preload);
+        }
+
         var appScript = document.createElement('script');
         appScript.type = 'module';
-        appScript.src = window.__BUILD_ONCE_RESOLVE_ASSET__('assets/workbench-app.js');
+        appScript.src = appUrl;
         document.body.appendChild(appScript);
 
         var shakaScript = document.createElement('script');
