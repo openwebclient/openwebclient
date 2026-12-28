@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { describe, it } from 'node:test';
+import zlib from 'node:zlib';
 import { startGatewayServer } from '../createGatewayServer.ts';
 
 async function startUpstreamStub(handler: http.RequestListener): Promise<{
@@ -141,6 +142,96 @@ describe('middleware/gateway/httpProxy', () => {
       assert.equal(third.status, 503);
       const envelope = await third.json();
       assert.equal(envelope.error.code, 'CIRCUIT_OPEN');
+    } finally {
+      await gateway.close();
+      await upstream.close();
+    }
+  });
+
+  it('preserves Content-Encoding on proxied JSON and decompresses gzipped rewritten manifests', async () => {
+    const infoPayload = { ServerName: 'LAN Jellyfin', Version: '10.10.7' };
+    const upstream = await startUpstreamStub((req, res) => {
+      if (req.url === '/System/Info/Public') {
+        const acceptEncoding = String(req.headers['accept-encoding'] ?? '');
+        assert.ok(acceptEncoding.includes('gzip'));
+        const compressed = zlib.gzipSync(JSON.stringify(infoPayload));
+        res.writeHead(200, {
+          'content-type': 'application/json; charset=utf-8',
+          'content-encoding': 'gzip',
+          vary: 'Accept-Encoding',
+          'content-length': String(compressed.length),
+        });
+        res.end(compressed);
+        return;
+      }
+
+      if (req.url === '/Videos/demo/manifest') {
+        const compressed = zlib.gzipSync('#EXTM3U\n#EXTINF:2.0,\nseg-0.ts\n');
+        res.writeHead(200, {
+          'content-type': 'application/vnd.apple.mpegurl',
+          'content-encoding': 'gzip',
+          vary: 'Accept-Encoding',
+          'content-length': String(compressed.length),
+        });
+        res.end(compressed);
+        return;
+      }
+
+      res.writeHead(404);
+      res.end('not found');
+    });
+
+    const gateway = await startGatewayServer({
+      targetOrigin: upstream.origin,
+      allowedOrigins: ['https://workbench.example.invalid'],
+      port: 0,
+      host: '127.0.0.1',
+    });
+
+    try {
+      const jsonRes = await fetch(`${gateway.baseUrl}/System/Info/Public`, {
+        headers: {
+          Origin: 'https://workbench.example.invalid',
+          'Accept-Encoding': 'gzip, br',
+        },
+      });
+      assert.equal(jsonRes.status, 200);
+      assert.deepEqual(await jsonRes.json(), infoPayload);
+
+      const rawHeaders = await new Promise<http.IncomingHttpHeaders>((resolve, reject) => {
+        const rawReq = http.get(
+          `${gateway.baseUrl}/System/Info/Public`,
+          { headers: { 'Accept-Encoding': 'gzip, br' } },
+          (rawRes) => {
+            rawRes.resume();
+            rawRes.on('end', () => resolve(rawRes.headers));
+          },
+        );
+        rawReq.on('error', reject);
+      });
+      assert.equal(rawHeaders['content-encoding'], 'gzip');
+      assert.equal(rawHeaders.vary, 'Accept-Encoding');
+
+      const manifestRes = await fetch(`${gateway.baseUrl}/Videos/demo/manifest`, {
+        headers: { 'Accept-Encoding': 'gzip' },
+      });
+      assert.equal(manifestRes.status, 200);
+      const rawManifestHeaders = await new Promise<http.IncomingHttpHeaders>((resolve, reject) => {
+        const rawReq = http.get(
+          `${gateway.baseUrl}/Videos/demo/manifest`,
+          { headers: { 'Accept-Encoding': 'gzip' } },
+          (rawRes) => {
+            rawRes.resume();
+            rawRes.on('end', () => resolve(rawRes.headers));
+          },
+        );
+        rawReq.on('error', reject);
+      });
+      assert.equal(rawManifestHeaders['content-encoding'], undefined);
+      const manifestBody = await manifestRes.text();
+      assert.ok(
+        manifestBody.includes(`${gateway.baseUrl}/proxy/t/${encodeURIComponent(upstream.origin)}/Videos/demo/seg-0.ts`),
+      );
     } finally {
       await gateway.close();
       await upstream.close();

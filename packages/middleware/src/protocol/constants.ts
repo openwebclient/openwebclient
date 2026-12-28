@@ -31,9 +31,11 @@ export const GATEWAY_FORWARDED_AUTH_HEADERS: readonly string[] = Object.freeze([
 /** Response headers preserved verbatim across streaming HTTP and `206` Range replies. */
 export const GATEWAY_PASSTHROUGH_RESPONSE_HEADERS: readonly string[] = Object.freeze([
   'content-type',
+  'content-encoding',
   'content-length',
   'content-range',
   'accept-ranges',
+  'vary',
   'etag',
   'last-modified',
   'cache-control',

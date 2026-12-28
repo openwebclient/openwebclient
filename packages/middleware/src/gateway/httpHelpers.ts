@@ -1,4 +1,5 @@
 import type http from 'node:http';
+import zlib from 'node:zlib';
 import {
   GATEWAY_FORWARDED_AUTH_HEADERS,
   GATEWAY_PASSTHROUGH_RESPONSE_HEADERS,
@@ -41,23 +42,40 @@ export function sendGatewayError(
 
 const MAX_MANIFEST_BYTES = 2 * 1024 * 1024;
 
-/** Buffers a bounded UTF-8 manifest reply for HLS/DASH URL rewriting. */
+function createDecodedStream(
+  proxyRes: http.IncomingMessage,
+): http.IncomingMessage | zlib.Gunzip | zlib.BrotliDecompress | zlib.Inflate {
+  const enc = String(proxyRes.headers['content-encoding'] ?? '').trim().toLowerCase();
+  const decoder = enc === 'gzip'
+    ? zlib.createGunzip()
+    : enc === 'br'
+      ? zlib.createBrotliDecompress()
+      : enc === 'deflate'
+        ? zlib.createInflate()
+        : null;
+  if (!decoder) return proxyRes;
+  proxyRes.on('error', (err) => decoder.destroy(err));
+  return proxyRes.pipe(decoder);
+}
+
+/** Buffers a bounded UTF-8 manifest reply (decoding gzip/br/deflate if needed) for HLS/DASH rewriting. */
 export function readBoundedText(proxyRes: http.IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
+    const stream = createDecodedStream(proxyRes);
     const chunks: Buffer[] = [];
     let total = 0;
 
-    proxyRes.on('data', (chunk: Buffer) => {
+    stream.on('data', (chunk: Buffer) => {
       total += chunk.length;
       if (total > MAX_MANIFEST_BYTES) {
-        proxyRes.destroy(new Error('Manifest exceeds maximum rewrite buffer size'));
+        stream.destroy(new Error('Manifest exceeds maximum rewrite buffer size'));
         return;
       }
       chunks.push(chunk);
     });
 
-    proxyRes.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
-    proxyRes.on('error', reject);
+    stream.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    stream.on('error', reject);
   });
 }
 
