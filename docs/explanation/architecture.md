@@ -45,7 +45,7 @@ flowchart TD
     Platform["packages/platform/src (14 Device Profiles, Input, SpatialNav, OEM Hooks/TTS, Tizen/webOS/Console IAP, Automation)"]
     Backend["packages/backend-contract + backend-ott + backend-jellyfin (MediaBackendContract, HttpClient + Retry/401, REST + WebSocket, InMemory)"]
     Media["packages/media-core + media-shaka + media-ads + media-books (Shaka, DRM, AVPlay, VAST/VMAP/IMA/OMID/TrueX/SSAI/PAL, Trickplay, QoE)"]
-    Components["packages/ui-kit + ui-catalog + ui-player + ui-ecosystem (Modular sbc-* Custom Elements across 14 Packages)"]
+    Components["packages/ui-kit + ui-catalog + ui-player + ui-live + ui-books + ui-music + ui-admin (Modular sbc-* Custom Elements)"]
 
     BOSP --> Core
     BOSP --> Platform
@@ -88,7 +88,7 @@ flowchart TD
   - `createPalNonceAdapter` (`palNonce.ts`): Dependency-injected Google Programmatic Access Library (PAL) nonce loader with graceful fallback when blocked or unavailable.
 - **Concurrent-Stream Keep-Alive (`packages/media-core/src/plugins/createStreamKeepAlivePlugin.ts`):** Listens to `playback:start`, `playback:stop`, and `playback:ended` on the EventBus; renews backend leases on a configurable interval, emits `BEX-STREAM-LIMIT-REACHED` on HTTP `409` / concurrency eviction, and releases leases on stop or page unload.
 - **Batched QoE Beacon Transport (`packages/media-core/src/plugins/createQoeBeaconTransport.ts`):** Batches QoE playback events into Mux/OTel-style payloads, flushes on threshold/timer/terminal events (`playback:ended`, `playback:error`), retries transient delivery failures with bounded queue retention, and uses `navigator.sendBeacon` on `pagehide`/`visibilitychange`.
-- **Visual BIF Scrubbing & Live Lifecycle (`packages/ui-player/src/`, `packages/ui-catalog/src/flows/`, `packages/ui-ecosystem/src/`):**
+- **Visual BIF Scrubbing & Live Lifecycle (`packages/ui-player/src/`, `packages/ui-catalog/src/flows/`, `packages/ui-live/src/`):**
   - `createBifThumbPreview` (`packages/ui-player/src/bifThumbPreview.ts`) extracts JPEG frame slices via `parseBif` (`packages/media-core/src/bifParser.ts`), creates `Blob` ObjectURLs for `<img id="scrub-thumb">`, and revokes previous URLs on frame change and `disconnectedCallback` to prevent Smart TV memory leaks.
   - `SbcVideoPlayer` (`packages/ui-player/src/SbcVideoPlayer.ts`) displays timed content-rating overlays (`#rating-overlay`), live DVR behind-edge Catch-Up / `#btn-jump-live` controls, and emits `sbc-live-ended` when live broadcasts conclude.
-  - `SbcEndSlate` (`packages/ui-catalog/src/flows/SbcEndSlate.ts`) drives post-play Up Next countdowns and Similar title transitions; `SbcLiveCountdown` (`packages/ui-ecosystem/src/SbcLiveCountdown.ts`) renders live event scheduling states (`upcoming`, `live`, `ended`).
+  - `SbcEndSlate` (`packages/ui-catalog/src/flows/SbcEndSlate.ts`) drives post-play Up Next countdowns and Similar title transitions; `SbcLiveCountdown` (`packages/ui-live/src/SbcLiveCountdown.ts`) renders live event scheduling states (`upcoming`, `live`, `ended`).

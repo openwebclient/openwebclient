@@ -1,3 +1,4 @@
+import { directionalDistance } from '@openwebclient/math/geometry';
 import {
   DEFAULT_GAMEPAD_DEADZONE,
   GAMEPAD_BUTTON_TO_ACTION,
@@ -41,29 +42,9 @@ export function findBestSpatialTarget(
   for (const candidate of focusRegistry.values()) {
     if (candidate.id === current.id || candidate.disabled) continue;
 
-    const dx = candidate.x - current.x;
-    const dy = candidate.y - current.y;
-
-    let primary = 0;
-    let orthogonal = 0;
-
-    if (direction === INPUT_ACTIONS.RIGHT && dx > 0) {
-      primary = dx;
-      orthogonal = Math.abs(dy);
-    } else if (direction === INPUT_ACTIONS.LEFT && dx < 0) {
-      primary = -dx;
-      orthogonal = Math.abs(dy);
-    } else if (direction === INPUT_ACTIONS.DOWN && dy > 0) {
-      primary = dy;
-      orthogonal = Math.abs(dx);
-    } else if (direction === INPUT_ACTIONS.UP && dy < 0) {
-      primary = -dy;
-      orthogonal = Math.abs(dx);
-    } else {
-      continue;
-    }
-
-    const score = primary + orthogonal * ORTHOGONAL_AXIS_PENALTY;
+    const score = directionalDistance(current, candidate, direction, {
+      orthogonalPenalty: ORTHOGONAL_AXIS_PENALTY,
+    });
     if (score < bestScore) {
       bestScore = score;
       best = candidate;

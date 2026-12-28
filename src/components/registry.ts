@@ -1,12 +1,18 @@
 import * as Account from '@openwebclient/ui-catalog/account/index';
+import * as Admin from '@openwebclient/ui-admin';
 import * as Atoms from '@openwebclient/ui-kit/atoms/index';
+import * as Books from '@openwebclient/ui-books';
 import * as Chrome from '@openwebclient/ui-chrome/chrome';
+import * as Community from '@openwebclient/ui-catalog/community';
 import * as DevTools from '@openwebclient/ui-chrome/devtools';
 import * as Discovery from '@openwebclient/ui-catalog/discovery/index';
-import * as Ecosystem from '@openwebclient/ui-ecosystem';
+import * as Downloads from '@openwebclient/ui-catalog/downloads';
 import * as Flows from '@openwebclient/ui-catalog/flows/index';
 import * as Glossary from '@openwebclient/ui-chrome/glossary';
 import * as Inspector from '@openwebclient/ui-chrome/inspector';
+import * as Live from '@openwebclient/ui-live';
+import * as Music from '@openwebclient/ui-music';
+import * as Photos from '@openwebclient/ui-catalog/photos';
 import * as Primitives from '@openwebclient/ui-kit/primitives/index';
 import * as Recycler from '@openwebclient/ui-catalog/recycler/index';
 import * as Player from '@openwebclient/ui-player';
@@ -75,20 +81,20 @@ export const COMPONENT_REGISTRY = /*#__PURE__*/ Object.freeze({
   'sbc-live-badge': Player.SbcLiveBadge,
   'sbc-skip-button': Player.SbcSkipButton,
   'sbc-qos-hud': Player.SbcQosHud,
-  'sbc-live-countdown': Ecosystem.SbcLiveCountdown,
-  'sbc-live-tv-guide': Ecosystem.SbcLiveTvGuide,
-  'sbc-syncplay-panel': Ecosystem.SbcSyncPlayPanel,
-  'sbc-audio-mini-player': Ecosystem.SbcAudioMiniPlayer,
-  'sbc-downloads-panel': Ecosystem.SbcDownloadsPanel,
-  'sbc-cast-picker': Ecosystem.SbcCastPicker,
-  'sbc-community-panel': Ecosystem.SbcCommunityPanel,
-  'sbc-subtitle-previewer': Ecosystem.SbcSubtitlePreviewer,
-  'sbc-admin-dashboard': Ecosystem.SbcAdminDashboard,
-  'sbc-server-admin-console': Ecosystem.SbcServerAdminConsole,
-  'sbc-setup-wizard': Ecosystem.SbcSetupWizard,
-  'sbc-book-reader': Ecosystem.SbcBookReader,
-  'sbc-photo-viewer': Ecosystem.SbcPhotoViewer,
-  'sbc-music-hub': Ecosystem.SbcMusicHub,
+  'sbc-live-countdown': Live.SbcLiveCountdown,
+  'sbc-live-tv-guide': Live.SbcLiveTvGuide,
+  'sbc-syncplay-panel': Live.SbcSyncPlayPanel,
+  'sbc-audio-mini-player': Music.SbcAudioMiniPlayer,
+  'sbc-downloads-panel': Downloads.SbcDownloadsPanel,
+  'sbc-cast-picker': Player.SbcCastPicker,
+  'sbc-community-panel': Community.SbcCommunityPanel,
+  'sbc-subtitle-previewer': Player.SbcSubtitlePreviewer,
+  'sbc-admin-dashboard': Admin.SbcAdminDashboard,
+  'sbc-server-admin-console': Admin.SbcServerAdminConsole,
+  'sbc-setup-wizard': Admin.SbcSetupWizard,
+  'sbc-book-reader': Books.SbcBookReader,
+  'sbc-photo-viewer': Photos.SbcPhotoViewer,
+  'sbc-music-hub': Music.SbcMusicHub,
 });
 
 export function registerAllComponents(

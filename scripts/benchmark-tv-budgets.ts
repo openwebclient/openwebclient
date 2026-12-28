@@ -68,48 +68,24 @@ async function measureJsDirectories(dirs: ReadonlyArray<string>): Promise<DirSiz
 
 export async function runTvBudgetBenchmark(rootDir = ROOT) {
   const pkgs = path.join(rootDir, 'packages');
+  const distDirs = (names: ReadonlyArray<string>): string[] =>
+    names.map((name) => path.join(pkgs, name, 'dist'));
+
   const [core, platform, backend, media, components, chrome, fullLibrary] = await Promise.all([
     measureJsDirectory(path.join(pkgs, 'core', 'dist')),
     measureJsDirectory(path.join(pkgs, 'platform', 'dist')),
-    measureJsDirectories([
-      path.join(pkgs, 'backend-contract', 'dist'),
-      path.join(pkgs, 'backend-jellyfin', 'dist'),
-      path.join(pkgs, 'backend-ott', 'dist'),
-      path.join(pkgs, 'client-env-config', 'dist'),
-    ]),
-    measureJsDirectories([
-      path.join(pkgs, 'media-core', 'dist'),
-      path.join(pkgs, 'media-shaka', 'dist'),
-      path.join(pkgs, 'media-ads', 'dist'),
-      path.join(pkgs, 'media-books', 'dist'),
-    ]),
-    measureJsDirectories([
-      path.join(pkgs, 'ui-tokens', 'dist'),
-      path.join(pkgs, 'ui-kit', 'dist'),
-      path.join(pkgs, 'ui-player', 'dist'),
-      path.join(pkgs, 'ui-catalog', 'dist'),
-      path.join(pkgs, 'ui-ecosystem', 'dist'),
-    ]),
+    measureJsDirectories(distDirs(['backend-contract', 'backend-jellyfin', 'backend-ott', 'client-env-config'])),
+    measureJsDirectories(distDirs(['media-core', 'media-shaka', 'media-ads', 'media-books'])),
+    measureJsDirectories(distDirs(['ui-tokens', 'ui-kit', 'ui-player', 'ui-catalog', 'ui-admin', 'ui-live', 'ui-books', 'ui-music'])),
     measureJsDirectory(path.join(pkgs, 'ui-chrome', 'dist')),
-    measureJsDirectories([
-      path.join(pkgs, 'data-types', 'dist'),
-      path.join(pkgs, 'primitives', 'dist'),
-      path.join(pkgs, 'ui-tokens', 'dist'),
-      path.join(pkgs, 'core', 'dist'),
-      path.join(pkgs, 'platform', 'dist'),
-      path.join(pkgs, 'backend-contract', 'dist'),
-      path.join(pkgs, 'backend-jellyfin', 'dist'),
-      path.join(pkgs, 'backend-ott', 'dist'),
-      path.join(pkgs, 'client-env-config', 'dist'),
-      path.join(pkgs, 'media-core', 'dist'),
-      path.join(pkgs, 'media-shaka', 'dist'),
-      path.join(pkgs, 'media-ads', 'dist'),
-      path.join(pkgs, 'media-books', 'dist'),
-      path.join(pkgs, 'ui-kit', 'dist'),
-      path.join(pkgs, 'ui-player', 'dist'),
-      path.join(pkgs, 'ui-catalog', 'dist'),
-      path.join(pkgs, 'ui-ecosystem', 'dist'),
-    ]),
+    measureJsDirectories(
+      distDirs([
+        'data-types', 'primitives', 'math', 'ui-tokens', 'core', 'platform',
+        'backend-contract', 'backend-jellyfin', 'backend-ott', 'client-env-config',
+        'media-core', 'media-shaka', 'media-ads', 'media-books',
+        'ui-kit', 'ui-player', 'ui-catalog', 'ui-admin', 'ui-live', 'ui-books', 'ui-music',
+      ]),
+    ),
   ]);
 
   const corePlusPlatformGzipKb = Number((core.gzipKb + platform.gzipKb).toFixed(2));

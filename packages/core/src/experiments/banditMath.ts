@@ -1,7 +1,8 @@
+import { sampleBeta, ucb1Score } from '@openwebclient/math/stats';
 import { fnv1aHash } from '@openwebclient/primitives/hash';
 import type { ExperimentArmConfig, ExperimentDefinition } from './types.ts';
 
-export { fnv1aHash };
+export { fnv1aHash, sampleBeta };
 
 /** Mutable per-arm posterior/reward state tracked internally by the bandit allocator. */
 export interface MutableArmState {
@@ -33,41 +34,6 @@ export function selectDeterministicArm(
   }
 
   return fallback;
-}
-
-function sampleStandardNormal(rng: () => number): number {
-  const u1 = Math.max(1e-12, rng());
-  const u2 = rng();
-  return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-}
-
-function sampleGamma(shape: number, rng: () => number): number {
-  if (shape < 1) {
-    const u = Math.max(1e-12, rng());
-    return sampleGamma(shape + 1, rng) * Math.pow(u, 1 / shape);
-  }
-
-  const d = shape - 1 / 3;
-  const c = 1 / Math.sqrt(9 * d);
-
-  for (let attempt = 0; attempt < 32; attempt += 1) {
-    const x = sampleStandardNormal(rng);
-    const v = Math.pow(1 + c * x, 3);
-    if (v <= 0) continue;
-
-    const u = Math.max(1e-12, rng());
-    if (u < 1 - 0.0331 * Math.pow(x, 4)) return d * v;
-    if (Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v;
-  }
-
-  return Math.max(1e-6, shape);
-}
-
-/** Draws a sample from `Beta(alpha, beta)` via Marsaglia-Tsang Gamma ratio for Thompson Sampling. */
-export function sampleBeta(alpha: number, beta: number, rng: () => number): number {
-  const x = sampleGamma(Math.max(0.01, alpha), rng);
-  const y = sampleGamma(Math.max(0.01, beta), rng);
-  return x / (x + y);
 }
 
 /** Chooses an experiment arm according to the configured A/B or multi-armed bandit strategy. */
@@ -109,11 +75,12 @@ export function selectBanditArm(
     if (unplayed) return unplayed;
 
     const c = def.ucbExplorationC ?? Math.SQRT2;
-    return arms.reduce((best, cur) => {
-      const score = (a: MutableArmState) =>
-        a.rewards / a.impressions + c * Math.sqrt(Math.log(totalImpressions + 1) / a.impressions);
-      return score(cur) > score(best) ? cur : best;
-    });
+    return arms.reduce((best, cur) =>
+      ucb1Score(cur.rewards, cur.impressions, totalImpressions, c) >
+      ucb1Score(best.rewards, best.impressions, totalImpressions, c)
+        ? cur
+        : best,
+    );
   }
 
   // Default: Beta-Bernoulli Thompson Sampling

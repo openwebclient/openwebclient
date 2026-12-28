@@ -1,0 +1,55 @@
+{
+  "name": "@openwebclient/ui-books",
+  "version": "0.1.0",
+  "description": "Opt-in CBZ/EPUB/PDF book and RTL manga reader Web Component (<sbc-book-reader>) with LRUD stage navigation.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "imports": {
+    "#test-harness": "./src/__tests__/helpers/domTestHarness.ts"
+  },
+  "exports": {
+    ".": {
+      "@openclient/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./reader": {
+      "@openclient/source": "./src/SbcBookReader.ts",
+      "types": "./dist/SbcBookReader.d.ts",
+      "import": "./dist/SbcBookReader.js"
+    },
+    "./helpers/*": {
+      "@openclient/source": "./src/helpers/*.ts",
+      "types": "./dist/helpers/*.d.ts",
+      "import": "./dist/helpers/*.js"
+    },
+    "./*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openwebclient/openwebclient.git",
+    "directory": "packages/ui-books"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@openwebclient/media-books": "^0.1.9",
+    "@openwebclient/ui-kit": "^0.1.22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

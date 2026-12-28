@@ -1,6 +1,8 @@
+import { UI_COMPONENT_PACKAGE_SPECS } from './uiPackageSpecs.ts';
+
 export type PackageSourceKind =
   | { type: 'domain'; subdir: 'core' | 'platform' }
-  | { type: 'domain-slice'; domain: 'backend' | 'media' | 'primitives' | 'data-types' | 'ui-tokens' | 'ui-chrome'; files?: ReadonlyArray<string>; subdirs: ReadonlyArray<string> }
+  | { type: 'domain-slice'; domain: 'backend' | 'media' | 'primitives' | 'data-types' | 'math' | 'ui-tokens' | 'ui-chrome'; files?: ReadonlyArray<string>; subdirs: ReadonlyArray<string> }
   | { type: 'ui-kit'; subdirs: ReadonlyArray<string> }
   | { type: 'component-family'; subdirs: ReadonlyArray<string> };
 
@@ -34,9 +36,9 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
     source: { type: 'domain-slice', domain: 'primitives', subdirs: [] }, internalDeps: [], externalDeps: NO_DEPS,
   },
   {
-    id: 'ui-tokens', name: '@openwebclient/ui-tokens', dirName: 'ui-tokens',
-    description: 'Wave-0 zero-backend design tokens, constructable stylesheet adopter, theme presets & display polarity.',
-    source: { type: 'domain-slice', domain: 'ui-tokens', subdirs: ['styles', 'theme'] }, internalDeps: [], externalDeps: NO_DEPS,
+    id: 'math', name: '@openwebclient/math', dirName: 'math',
+    description: 'Zero-dependency Wave-0 deterministic math primitives (scalar, 2D spatial geometry, virtualized scroll, and bandit/telemetry statistics).',
+    source: { type: 'domain-slice', domain: 'math', subdirs: [] }, internalDeps: [], externalDeps: NO_DEPS,
   },
   {
     id: 'media-books', name: '@openwebclient/media-books', dirName: 'media-books',
@@ -52,32 +54,20 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
     id: 'core', name: '@openwebclient/core', dirName: 'core',
     description: 'EventBus, reactive signals/store, router, i18n, error manager, consent, telemetry, PWA SW generator, SSR & WCAG audit.',
     source: { type: 'domain', subdir: 'core' },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives'],
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/math', '@openwebclient/primitives'],
     externalDeps: { ...BOSP_RUNTIME_DEP, '@build-once-spa/client-router': '^0.1.0' },
   },
   {
     id: 'platform', name: '@openwebclient/platform', dirName: 'platform',
     description: '14-target DeviceContext, LRUD/Gamepad input, spatial nav, OEM hooks/TTS, Tizen/webOS/Console IAP billing & automation.',
     source: { type: 'domain', subdir: 'platform' },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives'], externalDeps: BOSP_RUNTIME_DEP,
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/math', '@openwebclient/primitives'], externalDeps: BOSP_RUNTIME_DEP,
   },
   {
     id: 'backend-contract', name: '@openwebclient/backend-contract', dirName: 'backend-contract',
     description: 'MediaBackendContract, HTTP client/sanitizer, L0/L1 protocols, ServerRegistry & InMemory test adapter.',
     source: { type: 'domain-slice', domain: 'backend', subdirs: ['inMemory', 'l0', 'l1', 'conformance'] },
     internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives'], externalDeps: NO_DEPS,
-  },
-  {
-    id: 'ui-kit', name: '@openwebclient/ui-kit', dirName: 'ui-kit',
-    description: 'BaseElement/Shadow DOM utilities, lazyComponentRegistry, and lean atomic/primitive <sbc-*> Web Components.',
-    source: { type: 'ui-kit', subdirs: ['atoms', 'primitives'] },
-    internalDeps: ['@openwebclient/primitives', '@openwebclient/ui-tokens'], externalDeps: BOSP_RUNTIME_DEP,
-  },
-  {
-    id: 'ui-chrome', name: '@openwebclient/ui-chrome', dirName: 'ui-chrome',
-    description: 'Opt-in walk-in SPA chrome, display-matrix layout orchestration, inspector, DevTools overlay, guided tour, persona lens & glossary.',
-    source: { type: 'domain-slice', domain: 'ui-chrome', subdirs: ['layout', 'inspector', 'devtools', 'chrome', 'glossary'] },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives', '@openwebclient/ui-tokens', '@openwebclient/ui-kit'], externalDeps: NO_DEPS,
   },
   {
     id: 'media-core', name: '@openwebclient/media-core', dirName: 'media-core',
@@ -115,30 +105,7 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
     source: { type: 'domain-slice', domain: 'media', subdirs: ['shaka', 'drm', 'driver'] },
     internalDeps: ['@openwebclient/data-types', '@openwebclient/core', '@openwebclient/platform', '@openwebclient/media-core'], externalDeps: SHAKA_DEP,
   },
-  {
-    id: 'ui-catalog', name: '@openwebclient/ui-catalog', dirName: 'ui-catalog',
-    description: 'Catalog discovery rails, virtualized recycler, account/auth/server pickers & compliance/paywall flows.',
-    source: { type: 'component-family', subdirs: ['discovery', 'recycler', 'account', 'flows'] },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/ui-tokens', '@openwebclient/core', '@openwebclient/platform', '@openwebclient/primitives', '@openwebclient/ui-kit'], externalDeps: NO_DEPS,
-  },
-  {
-    id: 'ui-player', name: '@openwebclient/ui-player', dirName: 'ui-player',
-    description: 'Composable <sbc-video-player> shell, content-rating bug, live badge, skip button, QoS HUD & BIF preview.',
-    source: { type: 'component-family', subdirs: ['video-player'] },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives', '@openwebclient/ui-tokens', '@openwebclient/core', '@openwebclient/platform', '@openwebclient/media-core', '@openwebclient/ui-kit'], externalDeps: NO_DEPS,
-  },
-  {
-    id: 'ui-ecosystem', name: '@openwebclient/ui-ecosystem', dirName: 'ui-ecosystem',
-    description: 'Opt-in streaming ecosystem Web Components with per-vertical subpaths (Live TV, SyncPlay, Music, Books, Admin).',
-    source: { type: 'component-family', subdirs: ['ecosystem'] },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives', '@openwebclient/ui-tokens', '@openwebclient/ui-kit', '@openwebclient/media-core', '@openwebclient/media-books'], externalDeps: NO_DEPS,
-  },
-  {
-    id: 'app-kit', name: '@openwebclient/app-kit', dirName: 'app-kit',
-    description: 'Composable SPA application-shell helpers (devtools mount, TV lifecycle, security plane clients, display bridges).',
-    source: { type: 'component-family', subdirs: ['shell', 'devtools', 'security'] },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives', '@openwebclient/core', '@openwebclient/platform', '@openwebclient/middleware', '@openwebclient/ui-chrome', '@openwebclient/ui-kit'], externalDeps: NO_DEPS,
-  },
+  ...UI_COMPONENT_PACKAGE_SPECS,
 ];
 
 export const COMPONENT_PACKAGE_SPECS: ReadonlyArray<ComponentPackageSpec> = Object.freeze(RAW_SPECS);
