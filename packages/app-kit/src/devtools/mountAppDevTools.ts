@@ -1,15 +1,14 @@
-import { isRecord } from '@openwebclient/core';
+import { isRecord } from '@openwebclient/primitives/guards';
 import {
   installAutomationBridge,
   installDebugInspector,
 } from '@openwebclient/platform';
+import type { DevToolsOptionItem, SbcDevToolsOverlay } from '@openwebclient/ui-chrome';
 import {
   DEVICE_TARGET_OPTIONS,
   getActiveTheme,
   listThemePresets,
   readRecordString,
-  type DevToolsOptionItem,
-  type SbcDevToolsOverlay,
 } from '@openwebclient/ui-kit';
 import { bindAppDevToolsEvents } from './devToolsEvents.ts';
 import type { AppDevToolsContext, AppDevToolsHandle } from './types.ts';

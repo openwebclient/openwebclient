@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SbcDevToolsOverlay } from '@openwebclient/ui-kit';
+import { SbcDevToolsOverlay } from '@openwebclient/ui-chrome';
 import { bindAppDevToolsEvents } from '../devToolsEvents.ts';
 
 describe('app-kit/devtools/devToolsEvents', () => {

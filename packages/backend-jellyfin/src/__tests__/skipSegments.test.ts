@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createJsonHttpClient } from '@openwebclient/backend-contract/httpClient';
-import { fetchJellyfinSkipSegments } from '#jellyfin/skipSegments';
+import { fetchJellyfinSkipSegments, fetchMediaSegments } from '#jellyfin/skipSegments';
 
 describe('fetchJellyfinSkipSegments', () => {
   it('should normalize native /MediaSegments ticks for Intro, Recap, Outro, Ad, and Preview', async () => {
@@ -27,6 +27,11 @@ describe('fetchJellyfinSkipSegments', () => {
       { label: 'Skip Recap', startSec: 0, endSec: 30 },
       { label: 'Skip Credits', startSec: 1320, endSec: 1410 },
     ]);
+
+    const normalized = await fetchMediaSegments(request, 'ep-1');
+    assert.equal(normalized[0]?.type, 'intro');
+    assert.equal(normalized[1]?.type, 'recap');
+    assert.equal(normalized[2]?.type, 'outro');
   });
 
   it('should fall back to /Episode/{id}/IntroTimestamps when /MediaSegments returns 404', async () => {

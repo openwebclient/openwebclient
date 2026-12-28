@@ -1,4 +1,4 @@
-import { isRecord, safeJsonParse } from '@openwebclient/core';
+import { isRecord, safeJsonParse } from '@openwebclient/primitives/guards';
 import type {
   SecurityPlaneApproveRequest,
   SecurityPlaneClient,

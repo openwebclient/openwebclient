@@ -31,9 +31,9 @@
 - `notify(level)` invokes registered reclaimers deterministically with isolated error handling (`options.onError`).
 - `destroy()` clears all subscribers cleanly.
 
-## Lazy Route & Component Registry (`@openwebclient/all/lazy-registry`)
+## Lazy Route & Component Registry (`src/components/lazyRegistry.ts`)
 
-For Smart TVs and large SPAs sharing `COMPONENT_REGISTRY` (73 `<sbc-*>` elements), `@openwebclient/all/lazy-registry` partitions tags into 5 dynamic `import()` groups (`shell`, `discovery`, `player`, `account`, `ecosystem`) mapped to canonical views via `COMPONENT_VIEW_GROUPS`, reducing initial boot parse memory (`registerComponentGroup`, `ensureComponentsForView`, `ensureComponentsForTags`, `getLoadedComponentGroups`).
+For Smart TVs and large SPAs sharing `COMPONENT_REGISTRY` (73 `<sbc-*>` elements), `src/components/lazyRegistry.ts` partitions tags into 5 dynamic `import()` groups (`shell`, `discovery`, `player`, `account`, `ecosystem`) targeting granular `@openwebclient/ui-*` subpaths and mapped to canonical views via `COMPONENT_VIEW_GROUPS`, reducing initial boot parse memory (`registerComponentGroup`, `ensureComponentsForView`, `ensureComponentsForTags`, `getLoadedComponentGroups`).
 
 ## Shared Guards & HTML Escaping (`@openwebclient/core`)
 

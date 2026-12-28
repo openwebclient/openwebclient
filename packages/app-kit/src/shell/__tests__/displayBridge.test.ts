@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createDeviceContext } from '@openwebclient/platform';
-import type { ResolvedDisplayLayout, SbcSideNav } from '@openwebclient/ui-kit';
+import type { ResolvedDisplayLayout } from '@openwebclient/ui-chrome';
+import type { SbcSideNav } from '@openwebclient/ui-kit';
 import {
   SHELL_BRIDGE_LAYOUT_MODE_OPTIONS,
   applyShellDisplayLayout,

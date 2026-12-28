@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/client-env-config",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Zero-side-effect finite-state runtime environment evaluator, cross-SPA deployment config contract, schema validator, and signed overlay loader.",
   "type": "module",
   "sideEffects": false,
@@ -42,6 +42,16 @@
       "types": "./dist/bootConfig.d.ts",
       "import": "./dist/bootConfig.js"
     },
+    "./runtime-profiles": {
+      "@openclient/source": "./src/runtimeProfiles.ts",
+      "types": "./dist/runtimeProfiles.d.ts",
+      "import": "./dist/runtimeProfiles.js"
+    },
+    "./reactive-config": {
+      "@openclient/source": "./src/reactiveConfig.ts",
+      "types": "./dist/reactiveConfig.d.ts",
+      "import": "./dist/reactiveConfig.js"
+    },
     "./*": {
       "@openclient/source": "./src/*.ts",
       "types": "./dist/*.d.ts",
@@ -62,8 +72,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/backend-contract": "^0.1.14",
-    "@openwebclient/core": "^0.1.12"
+    "@openwebclient/backend-contract": "^0.1.15",
+    "@openwebclient/core": "^0.1.13",
+    "@openwebclient/data-types": "^0.1.0",
+    "@openwebclient/primitives": "^0.1.0"
   },
   "publishConfig": {
     "access": "public"

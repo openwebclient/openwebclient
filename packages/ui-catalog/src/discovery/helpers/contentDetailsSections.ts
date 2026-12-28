@@ -1,4 +1,4 @@
-import type { MediaEpisode } from '@openwebclient/backend-contract/types';
+import type { MediaEpisode } from '@openwebclient/data-types';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 
 /** Season selector tab entry rendered by `SbcContentDetails`. */

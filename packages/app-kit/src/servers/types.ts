@@ -1,0 +1,54 @@
+/** Minimal storage interface decoupled from `localStorage` for SSR and unit tests. */
+export interface ServerConnectionStorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
+/** Provider flavor supported by multi-server stores across OpenClient apps. */
+export type ServerProviderFlavor = 'jellyfin' | 'ott' | 'peertube' | 'custom';
+
+/** Unified runtime server profile persisted without exposing credential secrets in summaries. */
+export interface ManagedServerProfile {
+  readonly id: string;
+  readonly name: string;
+  readonly targetUrl: string;
+  readonly gatewayUrl?: string;
+  readonly mode: 'direct' | 'gateway';
+  readonly flavor: ServerProviderFlavor;
+  readonly userId?: string | null;
+  readonly username?: string | null;
+  readonly accessToken?: string | null;
+  readonly serverVersion?: string;
+  readonly connectedAt?: number;
+}
+
+/** Secret-free server connection summary safe for UI status badges, devtools, and telemetry. */
+export interface RedactedServerSummary {
+  readonly connected: boolean;
+  readonly activeId: string | null;
+  readonly serverUrl: string | null;
+  readonly serverName: string | null;
+  readonly mode: 'direct' | 'gateway' | null;
+  readonly flavor: ServerProviderFlavor | null;
+  readonly userId: string | null;
+  readonly username: string | null;
+}
+
+/** Diagnostic error codes classified when probing an upstream media server or gateway. */
+export type ServerProbeErrorCode =
+  | 'INVALID_URL'
+  | 'MIXED_CONTENT'
+  | 'CORS_OR_PNA_BLOCKED'
+  | 'TIMEOUT'
+  | 'HTTP_ERROR';
+
+/** Structured health/discovery result returned by `probeServerHealth`. */
+export interface ServerProbeResult {
+  readonly ok: boolean;
+  readonly serverUrl: string;
+  readonly serverName?: string;
+  readonly version?: string;
+  readonly latencyMs: number;
+  readonly errorCode?: ServerProbeErrorCode;
+  readonly message: string;
+}

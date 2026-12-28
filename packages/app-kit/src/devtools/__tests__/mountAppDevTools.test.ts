@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { createEventBus } from '@openwebclient/core';
 import { createClientRouter } from '@openwebclient/core/router';
 import { createDeviceContext, createInputManager } from '@openwebclient/platform';
-import { SbcDevToolsOverlay } from '@openwebclient/ui-kit';
+import { SbcDevToolsOverlay } from '@openwebclient/ui-chrome';
 import { mountAppDevTools } from '../mountAppDevTools.ts';
 
 describe('app-kit/devtools/mountAppDevTools', () => {

@@ -14,6 +14,7 @@ export {
   createSignal,
   type ClientState,
   type CreateReactiveStoreOptions,
+  type RuntimeConfigSnapshotLike,
 } from './store/index.ts';
 export {
   createClientRouter,

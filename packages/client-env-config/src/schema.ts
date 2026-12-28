@@ -3,7 +3,7 @@ import {
   CLIENT_ENV_CONFIG_SCHEMA_VERSION,
 } from '@openwebclient/backend-contract/envDefaults';
 import type { OpenClientEnvConfig, ResolvedClientEnvConfig } from '@openwebclient/backend-contract/types';
-import { isRecord } from '@openwebclient/core';
+import { isRecord } from '@openwebclient/primitives/guards';
 import { assertNoEmbeddedSecrets, redactSensitiveFields } from './envAllowlist.ts';
 import { ClientEnvConfigError } from './validators.ts';
 

@@ -1,5 +1,5 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
-import { fetchTextWithTimeout } from '@openwebclient/backend-contract/httpErrors';
+import { fetchTextWithTimeout } from '@openwebclient/primitives/http';
 import { BaseElement, ensureShadowRoot, escapeHtml, parseJsonRecord, readRecordString } from '../domUtils.ts';
 
 export class SbcAppVersion extends BaseElement {

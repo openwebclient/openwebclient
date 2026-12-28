@@ -1,4 +1,4 @@
-import { getDefaultViewportReclaimer } from '@openwebclient/core/memory';
+import { getDefaultViewportReclaimer } from '@openwebclient/primitives/memory';
 import { BaseElement, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 
 /** Responsive image descriptor specifying base URL, breakpoint widths, sizes, and formats. */

@@ -1,4 +1,4 @@
-import { getDefaultViewportReclaimer } from '@openwebclient/core/memory';
+import { getDefaultViewportReclaimer } from '@openwebclient/primitives/memory';
 import {
   asInteractiveElement,
   BaseElement,

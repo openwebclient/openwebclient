@@ -1,6 +1,6 @@
 {
   "name": "shared-browser-client-components",
-  "version": "0.1.31",
+  "version": "0.1.32",
   "description": "Framework-agnostic, strictly typed TypeScript event-based/reactive Web Components, spatial/pointer/gamepad input, DeviceContext contracts, and media playback primitives for Smart TVs, desktop/mobile browsers, and game consoles.",
   "type": "module",
   "workspaces": [
@@ -74,7 +74,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "build:packages": "rm -rf packages/*/dist && npm run build -w @openwebclient/core -w @openwebclient/media-books && npm run build -w @openwebclient/platform -w @openwebclient/backend-contract && npm run build -w @openwebclient/client-env-config -w @openwebclient/backend-jellyfin -w @openwebclient/backend-ott -w @openwebclient/media-core -w @openwebclient/ui-kit && npm run build -w @openwebclient/media-shaka -w @openwebclient/media-ads -w @openwebclient/ui-catalog && npm run build -w @openwebclient/ui-player && npm run build -w @openwebclient/ui-ecosystem -w @openwebclient/app-kit && npm run build -w @openwebclient/all && node scripts/strip-dist-comments.ts",
+    "build:packages": "rm -rf packages/*/dist && npm run build -w @openwebclient/data-types -w @openwebclient/primitives -w @openwebclient/ui-tokens -w @openwebclient/media-books -w @openwebclient/middleware && npm run build -w @openwebclient/core -w @openwebclient/platform -w @openwebclient/backend-contract -w @openwebclient/ui-kit && npm run build -w @openwebclient/ui-chrome -w @openwebclient/ui-catalog -w @openwebclient/media-core -w @openwebclient/backend-ott -w @openwebclient/backend-jellyfin -w @openwebclient/client-env-config && npm run build -w @openwebclient/media-ads -w @openwebclient/media-shaka -w @openwebclient/ui-player -w @openwebclient/ui-ecosystem -w @openwebclient/app-kit && node scripts/strip-dist-comments.ts",
     "typecheck": "npm run build:packages && tsc && tsc -p tsconfig.workbench.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "lint": "npx build-once-gov lint --no-frameworks --root .",
     "rfc:score": "npx build-once-gov rfc-score --root . --ref v2.49 --base origin/main --format markdown",
@@ -100,17 +100,16 @@
     "dev:edge": "npx vite preview --outDir dist --port 4173",
     "bench:tv": "npm run build:lib && node scripts/benchmark-tv-budgets.ts",
     "bench:tv:run": "node scripts/benchmark-tv-budgets.ts",
-    "test:coverage": "npm run build:lib && node --test --experimental-test-coverage '--test-coverage-include=packages/*/dist/**' 'packages/*/src/**/__tests__/*.test.ts' 'apps/workbench/src/**/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'",
-    "test:coverage:run": "node --test --experimental-test-coverage '--test-coverage-include=packages/*/dist/**' 'packages/*/src/**/__tests__/*.test.ts' 'apps/workbench/src/**/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'",
-    "test:coverage:gate": "npm run build:lib && npx build-once-spa coverage-gate --root . --min-lines 80 --min-branches 75 --min-funcs 80 --include 'packages/*/dist/**' --tests 'packages/*/src/__tests__/*.test.ts,packages/*/src/*/__tests__/*.test.ts,packages/*/src/*/*/__tests__/*.test.ts,packages/*/src/*/*/*/__tests__/*.test.ts,apps/workbench/src/__tests__/*.test.ts,apps/workbench/src/*/__tests__/*.test.ts,apps/workbench/src/*/*/__tests__/*.test.ts,apps/workbench/src/*/*/*/__tests__/*.test.ts,scripts/__tests__/*.test.ts,scripts/*/__tests__/*.test.ts,tests/*.test.ts'",
-    "test:coverage:gate:run": "npx build-once-spa coverage-gate --root . --min-lines 80 --min-branches 75 --min-funcs 80 --include 'packages/*/dist/**' --tests 'packages/*/src/__tests__/*.test.ts,packages/*/src/*/__tests__/*.test.ts,packages/*/src/*/*/__tests__/*.test.ts,packages/*/src/*/*/*/__tests__/*.test.ts,apps/workbench/src/__tests__/*.test.ts,apps/workbench/src/*/__tests__/*.test.ts,apps/workbench/src/*/*/__tests__/*.test.ts,apps/workbench/src/*/*/*/__tests__/*.test.ts,scripts/__tests__/*.test.ts,scripts/*/__tests__/*.test.ts,tests/*.test.ts'",
-    "test": "npm run build:lib && node --test --test-reporter=spec 'packages/*/src/**/__tests__/*.test.ts' 'apps/workbench/src/**/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'",
-    "test:run": "node --test --test-reporter=spec 'packages/*/src/**/__tests__/*.test.ts' 'apps/workbench/src/**/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'"
+    "test:coverage": "npm run build:lib && node --test --experimental-test-coverage '--test-coverage-include=packages/*/dist/**' 'packages/*/src/**/__tests__/*.test.ts' 'src/**/__tests__/*.test.ts' 'apps/workbench/src/**/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'",
+    "test:coverage:run": "node --test --experimental-test-coverage '--test-coverage-include=packages/*/dist/**' 'packages/*/src/**/__tests__/*.test.ts' 'src/**/__tests__/*.test.ts' 'apps/workbench/src/**/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'",
+    "test:coverage:gate": "npm run build:lib && npx build-once-spa coverage-gate --root . --min-lines 80 --min-branches 75 --min-funcs 80 --include 'packages/*/dist/**' --tests 'packages/*/src/__tests__/*.test.ts,packages/*/src/*/__tests__/*.test.ts,packages/*/src/*/*/__tests__/*.test.ts,packages/*/src/*/*/*/__tests__/*.test.ts,src/*/__tests__/*.test.ts,apps/workbench/src/__tests__/*.test.ts,apps/workbench/src/*/__tests__/*.test.ts,apps/workbench/src/*/*/__tests__/*.test.ts,apps/workbench/src/*/*/*/__tests__/*.test.ts,scripts/__tests__/*.test.ts,scripts/*/__tests__/*.test.ts,tests/*.test.ts'",
+    "test:coverage:gate:run": "npx build-once-spa coverage-gate --root . --min-lines 80 --min-branches 75 --min-funcs 80 --include 'packages/*/dist/**' --tests 'packages/*/src/__tests__/*.test.ts,packages/*/src/*/__tests__/*.test.ts,packages/*/src/*/*/__tests__/*.test.ts,packages/*/src/*/*/*/__tests__/*.test.ts,src/*/__tests__/*.test.ts,apps/workbench/src/__tests__/*.test.ts,apps/workbench/src/*/__tests__/*.test.ts,apps/workbench/src/*/*/__tests__/*.test.ts,apps/workbench/src/*/*/*/__tests__/*.test.ts,scripts/__tests__/*.test.ts,scripts/*/__tests__/*.test.ts,tests/*.test.ts'",
+    "test": "npm run build:lib && node --test --test-reporter=spec 'packages/*/src/**/__tests__/*.test.ts' 'src/**/__tests__/*.test.ts' 'apps/workbench/src/**/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'",
+    "test:run": "node --test --test-reporter=spec 'packages/*/src/**/__tests__/*.test.ts' 'src/**/__tests__/*.test.ts' 'apps/workbench/src/**/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'"
   },
   "dependencies": {
     "@build-once-spa/client-router": "^0.1.0",
     "@build-once-spa/runtime-base-path": "^0.2.0",
-    "@openwebclient/all": "^0.1.31",
     "shaka-player": "^5.3.8"
   },
   "devDependencies": {

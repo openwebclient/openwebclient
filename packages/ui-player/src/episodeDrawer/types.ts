@@ -1,21 +1,6 @@
-/** Single playable episode entry displayed inside `<sbc-episode-drawer>`. */
-export interface EpisodeDrawerItem {
-  id: string;
-  title: string;
-  seasonNumber: number;
-  episodeNumber: number;
-  durationLabel?: string | undefined;
-  summary?: string | undefined;
-  thumbnailUrl?: string | undefined;
-  progressPercent?: number | undefined;
-}
+import type { EpisodeDrawerItem, EpisodeDrawerSeason } from '@openwebclient/data-types/player-ui';
 
-/** Season grouping containing ordered episode entries for `<sbc-episode-drawer>`. */
-export interface EpisodeDrawerSeason {
-  seasonNumber: number;
-  label: string;
-  episodes: ReadonlyArray<EpisodeDrawerItem>;
-}
+export type { EpisodeDrawerItem, EpisodeDrawerSeason };
 
 /** Full controlled state snapshot for `<sbc-episode-drawer>`. */
 export interface EpisodeDrawerState {

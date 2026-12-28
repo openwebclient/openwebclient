@@ -9,6 +9,7 @@ export function createJellyfinUserDataAndPlayback(options: {
   state: JellyfinAdapterState;
   origin: string;
   buildDeviceProfile: () => Record<string, unknown>;
+  getAuthHeader?: () => string;
 }) {
   return {
     userData: createJellyfinUserData(options),

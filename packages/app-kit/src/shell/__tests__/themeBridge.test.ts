@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SbcThemeToggle } from '@openwebclient/ui-kit';
+import { SbcThemeToggle } from '@openwebclient/ui-chrome';
 import { bindThemeToggle, initOpenClientTheme } from '../themeBridge.ts';
 
 describe('app-kit/shell/themeBridge', () => {

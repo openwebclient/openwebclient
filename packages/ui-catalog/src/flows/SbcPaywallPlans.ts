@@ -1,4 +1,4 @@
-import { renderQrSvg } from '@openwebclient/core/qrSvg';
+import { renderQrSvg } from '@openwebclient/primitives/qr';
 import type { BillingProviderKind } from '@openwebclient/platform/billing/index';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 

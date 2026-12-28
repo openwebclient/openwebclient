@@ -1,4 +1,4 @@
-import type { EventBus } from '@openwebclient/core/types';
+import type { EventBus } from '@openwebclient/data-types/runtime';
 
 /** Minimal WebSocket transport interface injected for browser sockets or unit test doubles. */
 export interface WebSocketLike {
@@ -15,6 +15,12 @@ export interface JellyfinSocketMessage {
   Data?: unknown;
 }
 
+/** Outbound subscription message replayed automatically on `jellyfin:socket-open` after reconnect. */
+export interface SocketSubscriptionFrame {
+  readonly MessageType: string;
+  readonly Data?: unknown;
+}
+
 /** Lifecycle handle for managing a persistent Jellyfin WebSocket connection and outbound frames. */
 export interface JellyfinSocketClient {
   readonly url: string;
@@ -23,6 +29,28 @@ export interface JellyfinSocketClient {
   disconnect(): void;
   sendMessage(messageType: string, data?: unknown): boolean;
   getReconnectCount(): number;
+}
+
+export const DEFAULT_RECONNECT_MAX_DELAY_MS = 30_000;
+export const DEFAULT_JITTER_RATIO = 0.25;
+
+/** Computes exponential reconnect delay capped at `maxDelayMs` with bounded symmetric jitter. */
+export function computeReconnectDelayMs(
+  attempt: number,
+  {
+    baseMs = 1000,
+    maxDelayMs = DEFAULT_RECONNECT_MAX_DELAY_MS,
+    jitterRatio = DEFAULT_JITTER_RATIO,
+    rng = Math.random,
+  }: { baseMs?: number; maxDelayMs?: number; jitterRatio?: number; rng?: () => number } = {},
+): number {
+  const safeBase = Math.max(0, baseMs);
+  const safeCap = Math.max(safeBase, maxDelayMs);
+  const exp = Math.min(safeCap, safeBase * Math.pow(2, Math.max(0, attempt)));
+  const clampedRatio = Math.min(1, Math.max(0, jitterRatio));
+  const offset = (Math.min(1, Math.max(0, rng())) * 2 - 1) * (exp * clampedRatio);
+
+  return Math.max(0, Math.min(safeCap, Math.round(exp + offset)));
 }
 
 export function buildJellyfinSocketUrl(serverUrl: string, accessToken: string, deviceId: string): string {
@@ -59,6 +87,7 @@ export function parseSocketMessage(raw: unknown): JellyfinSocketMessage | null {
   } catch {
     return null;
   }
+
   if (!parsed || typeof parsed !== 'object') return null;
   const rawType = Reflect.get(parsed, 'MessageType');
   const rawData = Reflect.get(parsed, 'Data');

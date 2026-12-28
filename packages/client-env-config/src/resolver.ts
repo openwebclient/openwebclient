@@ -1,4 +1,5 @@
 import {
+  CANONICAL_CLIENT_ENVS,
   DEFAULT_CLIENT_ENV_TO_BACKEND_ENV_MAP,
   DEFAULT_ROOT_CONFIG,
   DEFAULT_URL_TO_CLIENT_ENV_MAP,
@@ -46,7 +47,7 @@ export function getClientEnvForUrl(
   } = {},
 ): ClientEnvId {
   const href = options.href !== undefined ? options.href : readDefaultBrowserHref();
-  const fallback: ClientEnvId = options.fallbackClientEnv ?? 'stg';
+  const fallback: ClientEnvId = options.fallbackClientEnv ?? CANONICAL_CLIENT_ENVS.STG;
   const matched = findMatchingClientEnv(href, urlToClientEnvMap);
   if (matched !== null) return matched;
 

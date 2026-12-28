@@ -1,4 +1,4 @@
-import { escapeHtml } from '@openwebclient/core';
+import { escapeHtml } from '@openwebclient/primitives/html';
 
 /** DI translation callback resolved by `tComponent`. */
 export type ComponentTranslator = (key: string, params?: Record<string, string | number>) => string;

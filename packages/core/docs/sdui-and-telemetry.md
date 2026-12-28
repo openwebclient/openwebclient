@@ -15,7 +15,7 @@
 
 ## Telemetry, Operational Signals & Viewport Memory Reclamation
 
-Source modules: [`src/telemetry/index.ts`](../src/telemetry/index.ts) · [`src/telemetry/opsSignals/index.ts`](../src/telemetry/opsSignals/index.ts) · [`src/memory/createViewportReclaimer.ts`](../src/memory/createViewportReclaimer.ts)
+Source modules: [`src/telemetry/index.ts`](../src/telemetry/index.ts) · [`src/telemetry/opsSignals/index.ts`](../src/telemetry/opsSignals/index.ts) · [`src/memory/index.ts`](../src/memory/index.ts)
 
 | Interface | Field | Type | Default | Valid Values / Semantics |
 | :--- | :--- | :--- | :--- | :--- |

@@ -35,20 +35,25 @@
       "types": "./dist/theme/index.d.ts",
       "import": "./dist/theme/index.js"
     },
-    "./layout": {
-      "@openclient/source": "./src/layout/index.ts",
-      "types": "./dist/layout/index.d.ts",
-      "import": "./dist/layout/index.js"
+    "./atoms/index": {
+      "@openclient/source": "./src/atoms/index.ts",
+      "types": "./dist/atoms/index.d.ts",
+      "import": "./dist/atoms/index.js"
     },
-    "./glossary": {
-      "@openclient/source": "./src/glossary/index.ts",
-      "types": "./dist/glossary/index.d.ts",
-      "import": "./dist/glossary/index.js"
+    "./primitives/index": {
+      "@openclient/source": "./src/primitives/index.ts",
+      "types": "./dist/primitives/index.d.ts",
+      "import": "./dist/primitives/index.js"
     },
-    "./chrome": {
-      "@openclient/source": "./src/chrome/index.ts",
-      "types": "./dist/chrome/index.d.ts",
-      "import": "./dist/chrome/index.js"
+    "./lazy-registry": {
+      "@openclient/source": "./src/lazyComponentRegistry.ts",
+      "types": "./dist/lazyComponentRegistry.d.ts",
+      "import": "./dist/lazyComponentRegistry.js"
+    },
+    "./platform": {
+      "@openclient/source": "./src/platform/index.ts",
+      "types": "./dist/platform/index.d.ts",
+      "import": "./dist/platform/index.js"
     },
     "./dom-utils": {
       "@openclient/source": "./src/domUtils.ts",
@@ -81,8 +86,8 @@
   },
   "dependencies": {
     "@build-once-spa/runtime-base-path": "^0.1.2",
-    "@openwebclient/backend-contract": "^0.1.12",
-    "@openwebclient/core": "^0.1.12"
+    "@openwebclient/primitives": "^0.1.0",
+    "@openwebclient/ui-tokens": "^0.1.0"
   },
   "publishConfig": {
     "access": "public"

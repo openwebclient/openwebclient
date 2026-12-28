@@ -1,4 +1,4 @@
-import { areComponentsLoadedForView, ensureComponentsForView } from '@openwebclient/all/lazy-registry';
+import { areComponentsLoadedForView, ensureComponentsForView } from '#src/components/lazyRegistry.js';
 import {
   applyDeviceTargetPresentation, getComponentMemoryStats, getDefaultViewportReclaimer,
   type ClientRouter, type ClientState, type DeviceContext, type DownloadEntry, type EventBus,
@@ -38,6 +38,7 @@ export interface WorkbenchRenderContext {
   readonly getActiveSeasonId: (itemId: string) => string | undefined;
   readonly ensurePlayerMounted: () => SbcVideoPlayer | null;
   readonly unmountPlayer: () => void;
+  readonly renderServerSwitcher?: ((host: HTMLElement) => void) | null;
 }
 
 /** Renders the active 1:1 Workbench route panel and syncs shared navigation, notifications, and diagnostics. */
@@ -95,6 +96,7 @@ export function renderWorkbenchState(ctx: WorkbenchRenderContext): void {
     getActiveSeasonId: ctx.getActiveSeasonId,
     requiresVirtualKeyboard: deviceCap.requiresVirtualKeyboard,
     ensurePlayerMounted: ctx.ensurePlayerMounted,
+    renderServerSwitcher: ctx.renderServerSwitcher ?? null,
   };
   const cachedRenderer = matchedRoute.render ?? getCachedWorkbenchRouteRenderer(activePanel);
   if (areComponentsLoadedForView(activePanel) && cachedRenderer) {

@@ -1,4 +1,4 @@
-import type { EventBus, Unsubscribe } from '@openwebclient/core/types';
+import type { EventBus, Unsubscribe } from '@openwebclient/data-types/runtime';
 import type { DeviceContext } from '../types.ts';
 import type { InputAction } from './constants.ts';
 

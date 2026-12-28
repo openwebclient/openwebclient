@@ -7,12 +7,6 @@ export {
   type ColdStartStep,
   type PlainGlossaryTerm,
 } from './SbcColdStartBanner.ts';
-export {
-  SbcDevToolsOverlay,
-  type DevToolsLayoutControl,
-  type DevToolsOptionItem,
-  type DevToolsSnapshot,
-} from './SbcDevToolsOverlay.ts';
 export { SbcModal } from './SbcModal.ts';
 export { SbcNotificationCenter, DEFAULT_NOTIFICATION_AUTO_DISMISS_MS, NOTIFICATION_AUTO_DISMISS_ATTR, type NotificationItem } from './SbcNotificationCenter.ts';
 export {

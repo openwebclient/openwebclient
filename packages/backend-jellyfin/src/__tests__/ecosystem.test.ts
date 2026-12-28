@@ -55,6 +55,13 @@ describe('createJellyfinEcosystem', () => {
     assert.ok(dl.downloadUrl.includes('api_key=tok-eco'));
 
     await eco.admin.getServerInfo();
+    await eco.admin.getPublicServerInfo();
     assert.deepEqual(await eco.admin.triggerLibraryRefresh(), { refreshStarted: true });
+    assert.deepEqual(await eco.admin.triggerLibraryScan('lib-movies'), { refreshStarted: true, libraryId: 'lib-movies' });
+    assert.equal((await eco.admin.listVirtualFolders()).length, 0);
+    assert.equal((await eco.admin.listScheduledTasks()).length, 0);
+    assert.deepEqual(await eco.admin.runScheduledTask('t-1'), { started: true, taskId: 't-1' });
+    assert.deepEqual(await eco.admin.stopScheduledTask('t-1'), { stopped: true, taskId: 't-1' });
+    assert.equal((await eco.admin.getActivityLog(10)).length, 1);
   });
 });

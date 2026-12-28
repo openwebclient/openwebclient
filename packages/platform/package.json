@@ -45,7 +45,8 @@
   },
   "dependencies": {
     "@build-once-spa/runtime-base-path": "^0.1.2",
-    "@openwebclient/core": "^0.1.12"
+    "@openwebclient/data-types": "^0.1.0",
+    "@openwebclient/primitives": "^0.1.0"
   },
   "publishConfig": {
     "access": "public"

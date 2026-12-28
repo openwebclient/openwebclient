@@ -1,4 +1,4 @@
-import { fetchTextWithTimeout } from '@openwebclient/backend-contract/httpErrors';
+import { fetchTextWithTimeout } from '@openwebclient/primitives/http';
 import { parseM3uPlaylist } from '@openwebclient/media-core/network/index';
 import { BaseElement, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import { bindLiveTvGuideEvents } from './helpers/liveTvEvents.ts';

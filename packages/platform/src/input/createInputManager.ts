@@ -1,4 +1,4 @@
-import type { Unsubscribe } from '@openwebclient/core/types';
+import type { Unsubscribe } from '@openwebclient/data-types/runtime';
 import { INPUT_ACTIONS, KEYCODE_TO_ACTION, KEY_TO_ACTION, type InputAction } from './constants.ts';
 import { createGamepadPoller, type GamepadCollectionLike } from './gamepadPoller.ts';
 import {

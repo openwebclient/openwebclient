@@ -1,15 +1,15 @@
-import type { SkipSegment } from '@openwebclient/backend-contract/types';
-import type { EventBus } from '@openwebclient/core/types';
+import type { ShakaModuleLike, SkipSegment } from '@openwebclient/data-types';
+import type { EventBus } from '@openwebclient/data-types/runtime';
 import { parseBif } from '@openwebclient/media-core/bifParser';
+import {
+  DEFAULT_STREAM_LOAD_TIMEOUT_MS,
+  getDefaultVideoDriver,
+  withStreamLoadTimeout,
+  type RegisteredVideoDriverFactory,
+} from '@openwebclient/media-core/driverRegistry';
 import type { JassubConstructorLike } from '@openwebclient/media-core/jellyfin/lazyJassubLoader';
 import { resolveNetworkStream, type ParsedNetworkStream } from '@openwebclient/media-core/network/index';
 import type { DrmConfigInput } from '@openwebclient/media-core/types';
-import {
-  createVideoElementDriver,
-  DEFAULT_STREAM_LOAD_TIMEOUT_MS,
-  withStreamLoadTimeout,
-} from '@openwebclient/media-shaka/driver/index';
-import type { ShakaModuleLike } from '@openwebclient/media-shaka/shaka/index';
 import type { DeviceContext } from '@openwebclient/platform/types';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { readStoredGatewayUrl } from '../launcher/sourceLauncherHelpers.ts';
@@ -26,6 +26,7 @@ export interface LoadPlayerMediaOptions {
   deviceContext?: Pick<DeviceContext, 'playbackProfile'> | null;
   eventBus?: EventBus | null;
   shakaModule?: ShakaModuleLike | null;
+  driverFactory?: RegisteredVideoDriverFactory | null;
   subtitlesText?: string | null;
   subtitlesUrl?: string | null;
   assSubtitleUrl?: string | null;
@@ -57,7 +58,7 @@ export async function loadPlayerMedia(
 ) {
   const {
     streamUrl, format = 'direct', drm = null, deviceContext = null, eventBus = null,
-    shakaModule = null, skipSegments = [], autoSkipIntros, bifBuffer = null,
+    shakaModule = null, driverFactory = null, skipSegments = [], autoSkipIntros, bifBuffer = null,
     autoplay = false, streamGatewayUrl = null, loadTimeoutMs = DEFAULT_STREAM_LOAD_TIMEOUT_MS,
   } = opts;
 
@@ -83,7 +84,8 @@ export async function loadPlayerMedia(
   }
 
   if (!host._driver) {
-    host._driver = createVideoElementDriver({
+    const createDriver = driverFactory ?? getDefaultVideoDriver();
+    host._driver = createDriver({
       videoElement: toVideoElementLike(host._els.video),
       deviceContext,
       eventBus,

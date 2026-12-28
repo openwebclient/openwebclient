@@ -1,4 +1,4 @@
-import type { EventBus, Unsubscribe } from '@openwebclient/core/types';
+import type { EventBus, Unsubscribe } from '@openwebclient/data-types/runtime';
 import type { InputManager } from './types.ts';
 
 /** Minimal DOM document contract required by `bindInputModalityDom` for browser and test environments. */

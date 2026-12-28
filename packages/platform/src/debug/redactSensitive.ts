@@ -1,1 +1,1 @@
-export { isSensitiveKey, redactSensitiveValue } from '@openwebclient/core/security';
+export { isSensitiveKey, redactSensitiveValue } from '@openwebclient/primitives/redact';

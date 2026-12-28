@@ -7,10 +7,6 @@ export {
   type PackageSourceKind,
 } from './packageSpecs.ts';
 
-function resolveSourceDirectory(spec: ComponentPackageSpec): string {
-  return `packages/${spec.dirName}`;
-}
-
 export function buildComponentPackageManifest(
   spec: ComponentPackageSpec,
   version: string,
@@ -21,7 +17,6 @@ export function buildComponentPackageManifest(
     dependencies[dep] = `^${version}`;
   }
 
-  const isUmbrella = spec.source.type === 'umbrella';
   const exportsField: Record<string, unknown> = {
     '.': {
       '@openclient/source': './src/index.ts',
@@ -35,14 +30,7 @@ export function buildComponentPackageManifest(
       exportsField[subpath] = { types: `${target}.d.ts`, import: `${target}.js` };
     }
   }
-
-  if (isUmbrella) {
-    for (const sub of ['core', 'platform', 'backend', 'media', 'ui', 'components']) {
-      exportsField[`./${sub}`] = { types: `./dist/${sub}.d.ts`, import: `./dist/${sub}.js` };
-    }
-  } else {
-    exportsField['./*'] = { types: './dist/*.d.ts', import: './dist/*.js' };
-  }
+  exportsField['./*'] = { types: './dist/*.d.ts', import: './dist/*.js' };
 
   return {
     name: spec.name,
@@ -53,11 +41,11 @@ export function buildComponentPackageManifest(
     main: './dist/index.js',
     types: './dist/index.d.ts',
     exports: exportsField,
-    files: isUmbrella ? ['dist'] : ['dist', 'src'],
+    files: ['dist', 'src'],
     repository: {
       type: 'git',
       url: 'https://github.com/openwebclient/openwebclient.git',
-      directory: resolveSourceDirectory(spec),
+      directory: `packages/${spec.dirName}`,
     },
     dependencies,
     publishConfig: {

@@ -37,7 +37,7 @@ export function createViewTestContext(overrides: ViewTestContextOverrides = {}):
     browseScaleEl: null, comicPickerEl: null, bookReaderEl: null, watchlistEl: null, watchlistEmptyEl: null,
     searchViewEl: null, profilesEl: null, detailsEl: null, libraryDetailsEl: null, playerHeadingEl: null,
     playerSubEl: null, playerSlot: null, sourceLauncherEl: null, liveTvGuideEl: null, settingsEl: null,
-    notifEl: null, devToolsEl: null, layoutInspectorEl: null, rolePanelEl: null, guidedTourEl: null,
+    serverSwitcherEl: null, notifEl: null, devToolsEl: null, layoutInspectorEl: null, rolePanelEl: null, guidedTourEl: null,
     diagEl: null, deviceCapEl: null, backendCapEl: null, panels: [],
     ...overrides.els,
   });

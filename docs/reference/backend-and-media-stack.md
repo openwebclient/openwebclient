@@ -59,7 +59,7 @@ Every workspace package under `packages/` ships its own standalone `README.md` w
 | **`@openwebclient/ui-player`** | 6 player elements (`sbc-video-player`, `sbc-content-rating-bug`, `sbc-live-badge`, `sbc-skip-button`, `sbc-qos-hud`, `sbc-source-launcher`) with one-shot intro skip | [README](../../packages/ui-player/README.md) |
 | **`@openwebclient/ui-catalog`** | 26 discovery, gated ambient hero previews (`sbc-hero`), SDUI page renderer (`sbc-sdui-page`), account/auth, multi-server, profile, paywall, compliance & virtualized 10,000-item `sbc-recycler-rail` elements | [README](../../packages/ui-catalog/README.md) |
 | **`@openwebclient/ui-ecosystem`** | 14 ecosystem vertical elements (Live TV EPG/DVR, SyncPlay, Music Hub, Book/Manga Reader, Photo Viewer, Downloads, Cast, 8-Tab Admin & Setup Wizard) | [README](../../packages/ui-ecosystem/README.md) |
-| **`@openwebclient/all`** | Convenience umbrella re-exporting all 13 packages + `registerAllComponents()` / 72-tag `COMPONENT_REGISTRY` | [README](../../packages/all/README.md) |
+| **`@openwebclient/data-types` / `primitives` / `ui-tokens`** | Wave-0 zero-dependency contracts, runtime primitives & design tokens | [data-types](../../packages/data-types/README.md) |
 
 ---
 

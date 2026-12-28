@@ -1,4 +1,4 @@
-import type { SkipSegment } from '@openwebclient/backend-contract/types';
+import type { SkipSegment } from '@openwebclient/data-types/media';
 import type {
   PluginDescriptor,
   PluginInstallContext,

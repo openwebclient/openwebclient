@@ -53,7 +53,10 @@ describe('createJellyfinAuthAndProfiles', () => {
     const qc = await jf.auth.initiateQuickConnect();
     assert.equal(qc.code, '111222');
     assert.equal((await jf.auth.pollQuickConnect(qc.secret)).authenticated, false);
-    const qcAuthed = await jf.auth.pollQuickConnect(qc.secret);
+    const qcPending = await jf.auth.pollQuickConnect(qc.secret, { autoAuthenticate: false });
+    assert.equal(qcPending.authenticated, true);
+    assert.equal(qcPending.secret, 'sec-1');
+    const qcAuthed = await jf.auth.authenticateWithQuickConnect(qc.secret);
     assert.equal(qcAuthed.authenticated, true);
     assert.equal(qcAuthed.accessToken, 'tok-qc');
 

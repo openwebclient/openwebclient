@@ -1,12 +1,6 @@
-import type { VideoElementLike } from '@openwebclient/media-core/types';
+import type { MediaElementSourceLike, VideoElementLike } from '@openwebclient/data-types';
 
-/**
- * Structural contract for `VideoElementLike` wrappers that hide a real DOM media element.
- * Adaptive engines unwrap this accessor so third-party SDKs receive the native element.
- */
-export interface MediaElementSourceLike {
-  getMediaElement(): unknown;
-}
+export type { MediaElementSourceLike };
 
 function isVideoElementLike(value: unknown): value is VideoElementLike {
   if (!value || typeof value !== 'object') return false;

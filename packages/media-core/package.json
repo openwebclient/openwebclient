@@ -17,6 +17,11 @@
       "types": "./dist/types/index.d.ts",
       "import": "./dist/types/index.js"
     },
+    "./driverRegistry": {
+      "@openclient/source": "./src/playback/driverRegistry.ts",
+      "types": "./dist/playback/driverRegistry.d.ts",
+      "import": "./dist/playback/driverRegistry.js"
+    },
     "./*": {
       "@openclient/source": "./src/*.ts",
       "types": "./dist/*.d.ts",
@@ -44,9 +49,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/backend-contract": "^0.1.12",
-    "@openwebclient/core": "^0.1.10",
-    "@openwebclient/platform": "^0.1.10"
+    "@openwebclient/core": "^0.1.13",
+    "@openwebclient/data-types": "^0.1.0",
+    "@openwebclient/platform": "^0.1.11",
+    "@openwebclient/primitives": "^0.1.0"
   },
   "publishConfig": {
     "access": "public"

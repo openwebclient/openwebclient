@@ -1,3 +1,4 @@
+import type { SbcThemeToggle } from '@openwebclient/ui-chrome';
 import {
   applyDisplayTheme,
   applyTheme,
@@ -7,7 +8,6 @@ import {
   readRecordString,
   resolveInitialTheme,
   type SbcThemeMode,
-  type SbcThemeToggle,
   type ThemeDefinition,
 } from '@openwebclient/ui-kit';
 

@@ -1,9 +1,6 @@
-/** Synchronous Web Storage subset (`localStorage`/`sessionStorage`) injected for persistence or tests. */
-export interface StorageBackendLike {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-  removeItem(key: string): void;
-}
+import type { PersistedStorage, StorageBackendLike } from '@openwebclient/data-types/runtime';
+
+export type { PersistedStorage, StorageBackendLike };
 
 interface StoredEnvelope<T> {
   v: number;
@@ -24,14 +21,6 @@ function isStoredEnvelope<T>(value: unknown, fallback: T): value is StoredEnvelo
   if (Array.isArray(fallback)) return Array.isArray(data);
   if (typeof fallback === 'object') return Boolean(data && typeof data === 'object' && !Array.isArray(data));
   return typeof data === typeof fallback;
-}
-
-/** Namespaced, schema-versioned, TTL-aware key-value persistence helper. */
-export interface PersistedStorage {
-  get<T>(key: string, fallback: T): T;
-  set<T>(key: string, value: T, opts?: { ttlMs?: number }): boolean;
-  remove(key: string): void;
-  hydrateSlice<T extends Record<string, unknown>>(key: string, defaults: T): T;
 }
 
 /**

@@ -33,7 +33,7 @@ Defined subpath exports in [`package.json`](./package.json):
 - `@openwebclient/core/consent` — CMP / TCF v2.2 & CCPA consent manager ([`src/consentManager.ts`](./src/consentManager.ts))
 - `@openwebclient/core/telemetry` — Telemetry re-exports ([`src/telemetry/index.ts`](./src/telemetry/index.ts))
 - `@openwebclient/core/signals` — Operational telemetry collector `createOpsSignalsClient` ([`src/telemetry/opsSignals/index.ts`](./src/telemetry/opsSignals/index.ts)) — **not** reactive state signals
-- `@openwebclient/core/memory` — Viewport memory reclamation ([`src/memory/createViewportReclaimer.ts`](./src/memory/createViewportReclaimer.ts))
+- `@openwebclient/core/memory` — Viewport memory reclamation ([`src/memory/index.ts`](./src/memory/index.ts))
 - `@openwebclient/core/ssr` / `@openwebclient/core/pwa` — Declared in `package.json`; in source, SSR and PWA helpers live under [`src/web/`](./src/web/index.ts) and are exported from `@openwebclient/core`
 - `@openwebclient/core/i18n` — Runtime localization ([`src/i18n.ts`](./src/i18n.ts))
 - `@openwebclient/core/router` — Client router, deep links & page state ([`src/router/index.ts`](./src/router/index.ts))

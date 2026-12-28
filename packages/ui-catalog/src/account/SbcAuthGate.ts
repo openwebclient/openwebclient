@@ -1,4 +1,4 @@
-import { renderQrSvg } from '@openwebclient/core/qrSvg';
+import { renderQrSvg } from '@openwebclient/primitives/qr';
 import {
   BaseElement,
   emitComponentEvent,

@@ -3,6 +3,7 @@ export {
   BUILT_IN_REDUCERS,
   createDefaultClientState,
   type ClientState,
+  type RuntimeConfigSnapshotLike,
 } from './defaultState.ts';
 export {
   createReactiveStore,
