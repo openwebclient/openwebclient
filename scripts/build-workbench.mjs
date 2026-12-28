@@ -7,12 +7,34 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 import { stampVersionManifest } from '@build-once-spa/deploy-cli';
+import { transformAppShellHtml } from '@build-once-spa/runtime-base-path';
 import { createViteRuntimeBootstrapScript } from '@build-once-spa/vite';
 
 const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
+
+/**
+ * Injects `@build-once-spa/vite` runtime base-path bootstrap, hashed entry path,
+ * and declarative `mode: 'delayed'` zero-flash app-shell CSS/markup + modulepreload.
+ */
+export function buildWorkbenchHtml(rawHtml, hashedRel) {
+  const bootstrapScript = `<script>${createViteRuntimeBootstrapScript()}</script>`;
+  const hydratedHtml = rawHtml
+    .replace('<!-- __BUILD_ONCE_BOOTSTRAP__ -->', bootstrapScript)
+    .replace('assets/workbench-app.js', hashedRel);
+
+  return transformAppShellHtml(hydratedHtml, {
+    mode: 'delayed',
+    rootSelector: '#workbench-boot-shell',
+    label: 'OpenClient Workbench',
+    delayMs: 180,
+    accentColor: '#e50914',
+    styleId: 'workbench-app-shell-css',
+    criticalCss: '#workbench-boot-shell { position: fixed; inset: 0; z-index: 90; pointer-events: none; }',
+  });
+}
 
 async function main() {
   await fs.rm(DIST, { recursive: true, force: true });
@@ -50,12 +72,9 @@ async function main() {
     }
   }
 
-  // Inject @build-once-spa/vite runtime base-path bootstrap & content-hashed asset path into index.html
+  // Inject @build-once-spa/vite runtime base-path bootstrap, content-hashed asset path, and delayed app shell
   const rawHtml = await fs.readFile(path.join(ROOT, 'apps', 'workbench', 'index.html'), 'utf8');
-  const bootstrapScript = `<script>${createViteRuntimeBootstrapScript()}</script>`;
-  const html = rawHtml
-    .replace('<!-- __BUILD_ONCE_BOOTSTRAP__ -->', bootstrapScript)
-    .replace('assets/workbench-app.js', hashedRel);
+  const html = buildWorkbenchHtml(rawHtml, hashedRel);
   await fs.writeFile(path.join(DIST, 'index.html'), html, 'utf8');
 
   // Bundle Google Shaka Player locally (zero external CDN dependency)
@@ -85,7 +104,9 @@ async function main() {
   console.log(`Built content-hashed workbench (${hashedRel}) into`, DIST);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

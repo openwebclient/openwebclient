@@ -115,6 +115,7 @@ const devTools = mountWorkbenchDevTools({
 
 const initialView = resolveWorkbenchRoute(router.getCurrent().path).matched.view;
 await Promise.all([ensureComponentsForView(initialView), loadWorkbenchRouteRenderer(initialView)]);
+document.getElementById('workbench-boot-shell')?.remove();
 router.start();
 router.subscribe((route) => {
   const view = route.matched?.view;
