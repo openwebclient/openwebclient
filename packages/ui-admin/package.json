@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-admin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Opt-in server administration Web Components (<sbc-admin-dashboard>, <sbc-server-admin-console>, <sbc-setup-wizard>).",
   "type": "module",
   "sideEffects": false,

@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-music",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Opt-in music hub, synced lyrics/audiobook chapter browser, and audio mini-player Web Components.",
   "type": "module",
   "sideEffects": false,

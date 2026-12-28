@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-books",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Opt-in CBZ/EPUB/PDF book and RTL manga reader Web Component (<sbc-book-reader>) with LRUD stage navigation.",
   "type": "module",
   "sideEffects": false,

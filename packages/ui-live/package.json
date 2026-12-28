@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-live",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Opt-in Live TV EPG/IPTV tuner, broadcast countdown, and SyncPlay watch-party Web Components.",
   "type": "module",
   "sideEffects": false,

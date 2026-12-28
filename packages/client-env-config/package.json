@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/client-env-config",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Zero-side-effect finite-state runtime environment evaluator, cross-SPA deployment config contract, schema validator, and signed overlay loader.",
   "type": "module",
   "sideEffects": false,
