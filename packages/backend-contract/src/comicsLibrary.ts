@@ -2,7 +2,7 @@ import {
   DEMO_COMIC_VOLUME_SPECS,
   type ComicBeatTuple,
   type ComicVolumeSpec,
-} from './__fixtures__/demoComicsData.ts';
+} from './seed/demoComicsData.ts';
 
 /** Single illustrated or text comic/manga page compatible with `<sbc-book-reader>`. */
 export interface OpenComicPage {

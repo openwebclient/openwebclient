@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_PLAYER_STATE } from '@openwebclient/ui-player/constants';
+import { DEFAULT_PLAYER_STATE } from '#player/constants';
 import {
   normalizeBounds,
   readAdapterSeekBounds,
@@ -8,7 +8,7 @@ import {
   readVideoSeekableBounds,
   resolveStateSeekBounds,
   toFinitePositive,
-} from '@openwebclient/ui-player/controllers/playerSeekBounds';
+} from '#player/controllers/playerSeekBounds';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { mountComponent } from '#test-harness';
 

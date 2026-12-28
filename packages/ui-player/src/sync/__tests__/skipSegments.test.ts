@@ -7,7 +7,7 @@ import {
   formatSkipPrompt,
   normalizeSkipSegments,
   skipSegmentKey,
-} from '@openwebclient/ui-player/sync/skipSegments';
+} from '#player/sync/skipSegments';
 
 describe('skipSegments', () => {
   it('classifies intro, recap, outro/credits, and generic prompts', () => {

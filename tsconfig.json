@@ -4,6 +4,14 @@
     "rootDir": "src",
     "outDir": "dist-lib"
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["src/**/__tests__/**", "node_modules", "dist", "packages"]
+  "include": [
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "src/**/__tests__/**",
+    "node_modules",
+    "dist",
+    "packages",
+    "src/**/__fixtures__/**"
+  ]
 }

@@ -34,18 +34,19 @@
       "@openclient/source": "./src/cli/index.ts",
       "types": "./dist/cli/index.d.ts",
       "import": "./dist/cli/index.js"
-    },
-    "./*": {
-      "@openclient/source": "./src/*.ts",
-      "types": "./dist/*.d.ts",
-      "import": "./dist/*.js"
     }
   },
   "files": [
     "bin",
     "dist",
     "docker",
-    "src"
+    "README.md",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
   ],
   "repository": {
     "type": "git",

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { DEFAULT_SEED_ITEMS } from '#contract/seedData';
-import { buildLoadTestCatalog } from '../__fixtures__/expandedDemoCatalog.ts';
+import { buildLoadTestCatalog } from '../seed/expandedDemoCatalog.ts';
 
 describe('DEFAULT_SEED_ITEMS & buildLoadTestCatalog', () => {
   it('should seed >= 25 authentic titles with 100% unique stream URLs and scale load-test clones honestly', () => {

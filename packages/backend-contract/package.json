@@ -39,15 +39,46 @@
       "types": "./dist/conformance/index.d.ts",
       "import": "./dist/conformance/index.js"
     },
-    "./*": {
-      "@openclient/source": "./src/*.ts",
-      "types": "./dist/*.d.ts",
-      "import": "./dist/*.js"
+    "./contract": {
+      "@openclient/source": "./src/contract.ts",
+      "types": "./dist/contract.d.ts",
+      "import": "./dist/contract.js"
+    },
+    "./envDefaults": {
+      "@openclient/source": "./src/envDefaults.ts",
+      "types": "./dist/envDefaults.d.ts",
+      "import": "./dist/envDefaults.js"
+    },
+    "./httpClient": {
+      "@openclient/source": "./src/httpClient.ts",
+      "types": "./dist/httpClient.d.ts",
+      "import": "./dist/httpClient.js"
+    },
+    "./httpErrors": {
+      "@openclient/source": "./src/httpErrors.ts",
+      "types": "./dist/httpErrors.d.ts",
+      "import": "./dist/httpErrors.js"
+    },
+    "./providerCapabilities": {
+      "@openclient/source": "./src/providerCapabilities.ts",
+      "types": "./dist/providerCapabilities.d.ts",
+      "import": "./dist/providerCapabilities.js"
+    },
+    "./seedData": {
+      "@openclient/source": "./src/seedData.ts",
+      "types": "./dist/seedData.d.ts",
+      "import": "./dist/seedData.js"
     }
   },
   "files": [
     "dist",
-    "src"
+    "README.md",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
   ],
   "repository": {
     "type": "git",

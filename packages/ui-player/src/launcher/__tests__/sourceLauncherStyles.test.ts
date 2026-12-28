@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SOURCE_LAUNCHER_STYLES } from '@openwebclient/ui-player/launcher/sourceLauncherStyles';
+import { SOURCE_LAUNCHER_STYLES } from '#player/launcher/sourceLauncherStyles';
 
 describe('sourceLauncherStyles', () => {
   it('exports non-empty stylesheet rules for SbcSourceLauncher', () => {

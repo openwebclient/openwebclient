@@ -5,7 +5,7 @@ import {
   getPlayerControlRow,
   handlePlayerShortcutKey,
   seekPlayerBy,
-} from '@openwebclient/ui-player/controllers/keyboardShortcuts';
+} from '#player/controllers/keyboardShortcuts';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { mountComponent } from '#test-harness';
 

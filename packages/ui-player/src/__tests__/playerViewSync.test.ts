@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_PLAYER_STATE } from '@openwebclient/ui-player/constants';
-import { extractTextTrackLabels, syncTimeline } from '@openwebclient/ui-player/playerViewSync';
+import { DEFAULT_PLAYER_STATE } from '#player/constants';
+import { extractTextTrackLabels, syncTimeline } from '#player/playerViewSync';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { mountComponent } from '#test-harness';
 

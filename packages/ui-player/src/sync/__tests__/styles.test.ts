@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { PLAYER_STYLES } from '@openwebclient/ui-player/sync/styles';
+import { PLAYER_STYLES } from '#player/sync/styles';
 
 describe('styles', () => {
   it('exports cinema-grade player CSS rules with HUD and reduced-motion styles', () => {

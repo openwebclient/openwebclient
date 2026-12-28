@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_PLAYER_PREFERENCES, updatePlayerPreferences } from '@openwebclient/ui-player/sync/playerPreferences';
+import { DEFAULT_PLAYER_PREFERENCES, updatePlayerPreferences } from '#player/sync/playerPreferences';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import {
   clearSkipTracking,
@@ -11,7 +11,7 @@ import {
   resolveSkipDuration,
   resolveSkipTarget,
   syncSkipItemContext,
-} from '@openwebclient/ui-player/controllers/skipSegmentState';
+} from '#player/controllers/skipSegmentState';
 import { mountComponent } from '#test-harness';
 
 describe('skipSegmentState', () => {

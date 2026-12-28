@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SbcContentRatingBug } from '@openwebclient/ui-player/SbcContentRatingBug';
+import { SbcContentRatingBug } from '#player/SbcContentRatingBug';
 import { mountComponent } from '#test-harness';
 
 describe('SbcContentRatingBug', () => {

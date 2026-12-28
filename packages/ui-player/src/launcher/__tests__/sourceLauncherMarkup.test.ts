@@ -5,7 +5,7 @@ import {
   renderLocalPlaylistHtml,
   renderSourceLauncherMarkup,
   SAMPLE_SOURCE_PRESETS,
-} from '@openwebclient/ui-player/launcher/sourceLauncherMarkup';
+} from '#player/launcher/sourceLauncherMarkup';
 
 describe('sourceLauncherMarkup', () => {
   it('formats file sizes, renders local playlist items, and includes verified presets', () => {

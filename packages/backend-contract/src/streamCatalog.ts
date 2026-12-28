@@ -1,5 +1,5 @@
 import type { RawMediaItemInput } from './contract.ts';
-import { OPEN_REFERENCE_STREAM_CATALOG, type ReferenceStreamDescriptor } from './__fixtures__/publicDomainStreams.ts';
+import { OPEN_REFERENCE_STREAM_CATALOG, type ReferenceStreamDescriptor } from './seed/publicDomainStreams.ts';
 import { buildCinemaArtworkDataUri } from './seedArtwork.ts';
 
 export { OPEN_REFERENCE_STREAM_CATALOG, type ReferenceStreamDescriptor };

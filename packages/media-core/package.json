@@ -22,10 +22,45 @@
       "types": "./dist/playback/driverRegistry.d.ts",
       "import": "./dist/playback/driverRegistry.js"
     },
-    "./*": {
-      "@openclient/source": "./src/*.ts",
-      "types": "./dist/*.d.ts",
-      "import": "./dist/*.js"
+    "./adBreakManager": {
+      "@openclient/source": "./src/adBreakManager.ts",
+      "types": "./dist/adBreakManager.d.ts",
+      "import": "./dist/adBreakManager.js"
+    },
+    "./audioQueue": {
+      "@openclient/source": "./src/audioQueue.ts",
+      "types": "./dist/audioQueue.d.ts",
+      "import": "./dist/audioQueue.js"
+    },
+    "./bifParser": {
+      "@openclient/source": "./src/bifParser.ts",
+      "types": "./dist/bifParser.d.ts",
+      "import": "./dist/bifParser.js"
+    },
+    "./jellyfin/assRendererBridge": {
+      "@openclient/source": "./src/jellyfin/assRendererBridge.ts",
+      "types": "./dist/jellyfin/assRendererBridge.d.ts",
+      "import": "./dist/jellyfin/assRendererBridge.js"
+    },
+    "./jellyfin/lazyJassubLoader": {
+      "@openclient/source": "./src/jellyfin/lazyJassubLoader.ts",
+      "types": "./dist/jellyfin/lazyJassubLoader.d.ts",
+      "import": "./dist/jellyfin/lazyJassubLoader.js"
+    },
+    "./network/index": {
+      "@openclient/source": "./src/network/index.ts",
+      "types": "./dist/network/index.d.ts",
+      "import": "./dist/network/index.js"
+    },
+    "./subtitleParser": {
+      "@openclient/source": "./src/subtitleParser.ts",
+      "types": "./dist/subtitleParser.d.ts",
+      "import": "./dist/subtitleParser.js"
+    },
+    "./syncPlayController": {
+      "@openclient/source": "./src/syncPlayController.ts",
+      "types": "./dist/syncPlayController.d.ts",
+      "import": "./dist/syncPlayController.js"
     }
   },
   "imports": {
@@ -37,7 +72,13 @@
   },
   "files": [
     "dist",
-    "src"
+    "README.md",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
   ],
   "repository": {
     "type": "git",

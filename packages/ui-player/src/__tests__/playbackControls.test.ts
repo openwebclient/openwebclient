@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { StreamAdapterLike, VideoQualityLevel } from '@openwebclient/media-core/types';
-import type { PlayerDriverLike } from '@openwebclient/ui-player/constants';
-import { applyStoredPlaybackControls } from '@openwebclient/ui-player/controllers/playback/playbackPreferencesController';
+import type { PlayerDriverLike } from '#player/constants';
+import { applyStoredPlaybackControls } from '#player/controllers/playback/playbackPreferencesController';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import {
   DEFAULT_PLAYER_PREFERENCES,
@@ -10,13 +10,13 @@ import {
   createPlayerPreferencesStore,
   getPlayerPreferences,
   updatePlayerPreferences,
-} from '@openwebclient/ui-player/sync/playerPreferences';
+} from '#player/sync/playerPreferences';
 import {
   formatPlaybackSpeed,
   normalizePlaybackSpeed,
   qualityCeilingHeight,
   resolveQualityAvailability,
-} from '@openwebclient/ui-player/sync/playback/playbackControls';
+} from '#player/sync/playback/playbackControls';
 import { MockElement, mountComponent, type DispatchedEvent } from '#test-harness';
 
 function asMock(node: unknown): MockElement {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { bindPlayerKeyboardAndHud } from '@openwebclient/ui-player/controllers/playerKeyboardController';
+import { bindPlayerKeyboardAndHud } from '#player/controllers/playerKeyboardController';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { MockElement, mountComponent } from '#test-harness';
 

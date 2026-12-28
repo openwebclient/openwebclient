@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { queryPlayerElements } from '@openwebclient/ui-player/sync/playerElements';
-import { renderPlayerMarkup } from '@openwebclient/ui-player/template';
+import { queryPlayerElements } from '#player/sync/playerElements';
+import { renderPlayerMarkup } from '#player/template';
 import { asDomDouble, MockShadowRoot } from '#test-harness';
 
 describe('playerElements', () => {

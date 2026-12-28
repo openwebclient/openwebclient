@@ -6,7 +6,7 @@ import {
   DEFAULT_SUBTITLE_DIAGNOSTICS,
   readStoredAutoplayNext,
   writeStoredAutoplayNext,
-} from '@openwebclient/ui-player/sync/playerDefaults';
+} from '#player/sync/playerDefaults';
 
 describe('playerDefaults', () => {
   it('provides frozen idle defaults and SSR-safe autoplay persistence', () => {

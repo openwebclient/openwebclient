@@ -4,7 +4,7 @@ import {
   createPlayerHudController,
   syncFullscreenAttributes,
   togglePlayerFullscreen,
-} from '@openwebclient/ui-player/controllers/playerHudController';
+} from '#player/controllers/playerHudController';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { mountComponent } from '#test-harness';
 

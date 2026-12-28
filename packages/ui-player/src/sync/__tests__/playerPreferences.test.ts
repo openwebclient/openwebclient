@@ -12,12 +12,12 @@ import {
   updatePlayerPreferences,
   type PlayerPreferences,
   type PlayerPreferencesStorageLike,
-} from '@openwebclient/ui-player/sync/playerPreferences';
+} from '#player/sync/playerPreferences';
 import {
   createInitialPlayerViewState,
   readStoredAutoplayNext,
   writeStoredAutoplayNext,
-} from '@openwebclient/ui-player/sync/playerDefaults';
+} from '#player/sync/playerDefaults';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { mountComponent } from '#test-harness';
 

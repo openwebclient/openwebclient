@@ -6,7 +6,7 @@ import {
   DEFAULT_SUBTITLE_DIAGNOSTICS,
   readStoredAutoplayNext,
   writeStoredAutoplayNext,
-} from '@openwebclient/ui-player/constants';
+} from '#player/constants';
 
 describe('constants', () => {
   it('re-exports default player state, subtitle diagnostics, and autoplay storage helpers', () => {

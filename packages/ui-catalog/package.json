@@ -30,15 +30,41 @@
       "types": "./dist/downloads/index.d.ts",
       "import": "./dist/downloads/index.js"
     },
-    "./*": {
-      "@openclient/source": "./src/*.ts",
-      "types": "./dist/*.d.ts",
-      "import": "./dist/*.js"
+    "./account/index": {
+      "@openclient/source": "./src/account/index.ts",
+      "types": "./dist/account/index.d.ts",
+      "import": "./dist/account/index.js"
+    },
+    "./discovery/index": {
+      "@openclient/source": "./src/discovery/index.ts",
+      "types": "./dist/discovery/index.d.ts",
+      "import": "./dist/discovery/index.js"
+    },
+    "./flows/index": {
+      "@openclient/source": "./src/flows/index.ts",
+      "types": "./dist/flows/index.d.ts",
+      "import": "./dist/flows/index.js"
+    },
+    "./recycler/index": {
+      "@openclient/source": "./src/recycler/index.ts",
+      "types": "./dist/recycler/index.d.ts",
+      "import": "./dist/recycler/index.js"
+    },
+    "./recycler/computeVirtualWindow": {
+      "@openclient/source": "./src/recycler/computeVirtualWindow.ts",
+      "types": "./dist/recycler/computeVirtualWindow.d.ts",
+      "import": "./dist/recycler/computeVirtualWindow.js"
     }
   },
   "files": [
     "dist",
-    "src"
+    "README.md",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
   ],
   "repository": {
     "type": "git",

@@ -1,6 +1,9 @@
 import type { RawMediaItemInput } from './contract.ts';
-import { ANCHOR_SEED_ITEMS } from './__fixtures__/anchorSeedItems.ts';
-import { EXPANDED_DEMO_CATALOG } from './__fixtures__/expandedDemoCatalog.ts';
+import { SCIFI_008_SERIES_ITEM } from './seed/anchorScifiSeries.ts';
+import { ANCHOR_SEED_ITEMS } from './seed/anchorSeedItems.ts';
+import { EXPANDED_DEMO_CATALOG } from './seed/expandedDemoCatalog.ts';
+
+export { SCIFI_008_SERIES_ITEM };
 
 export {
   DEFAULT_EPG,

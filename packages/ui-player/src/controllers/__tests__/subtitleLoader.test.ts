@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { bindNativeTextTrackListeners, loadPlayerSubtitles } from '@openwebclient/ui-player/controllers/subtitleLoader';
+import { bindNativeTextTrackListeners, loadPlayerSubtitles } from '#player/controllers/subtitleLoader';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { mountComponent } from '#test-harness';
 

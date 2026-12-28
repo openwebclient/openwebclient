@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_PLAYER_STATE } from '@openwebclient/ui-player/constants';
+import { DEFAULT_PLAYER_STATE } from '#player/constants';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
-import { syncSelectOptions, syncTrackSelectors } from '@openwebclient/ui-player/sync/playerTrackSelectors';
+import { syncSelectOptions, syncTrackSelectors } from '#player/sync/playerTrackSelectors';
 import { mountComponent } from '#test-harness';
 
 describe('playerTrackSelectors', () => {

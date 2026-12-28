@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { PLAYER_ICON_MASKS } from '@openwebclient/ui-player/sync/playerIcons';
+import { PLAYER_ICON_MASKS } from '#player/sync/playerIcons';
 
 describe('playerIcons', () => {
   it('exports encoded SVG data-URI mask icons for player transport and utility controls', () => {

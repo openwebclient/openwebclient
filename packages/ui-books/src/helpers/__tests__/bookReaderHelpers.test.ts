@@ -5,7 +5,7 @@ import {
   renderReaderPagesHtml,
   resolveStageKeyCommand,
   type BookReaderState,
-} from '@openwebclient/ui-books/helpers/bookReaderHelpers';
+} from '#books/helpers/bookReaderHelpers';
 
 function makeState(overrides: Partial<BookReaderState> = {}): BookReaderState {
   return {
