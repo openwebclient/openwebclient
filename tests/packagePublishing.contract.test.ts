@@ -15,7 +15,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const PACKAGES_DIR = path.join(REPO_ROOT, 'packages');
 
 describe('Workspace Package Structure & Injectable Registry Publishing', () => {
-  it('mirrors all 24 granular @openwebclient/* packages directly under packages/ and publishes topologically', async () => {
+  it('mirrors all 23 granular @openwebclient/* packages directly under packages/ and publishes topologically', async () => {
     const published = new Map<string, Record<string, unknown>>();
     const server = http.createServer((req, res) => {
       const pkgName = decodeURIComponent((req.url || '/').slice(1));
@@ -40,13 +40,11 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(plan.ok, true, JSON.stringify(plan.entries, null, 2));
-      assert.equal(plan.counts.total, 24);
-      assert.equal(plan.counts.publish, 24);
+      assert.equal(plan.counts.total, 23);
+      assert.equal(plan.counts.publish, 23);
 
       const order = plan.entries.map((e) => e.name);
       assert.ok(order.indexOf('@openwebclient/data-types') < order.indexOf('@openwebclient/core'));
-      assert.ok(order.indexOf('@openwebclient/math') < order.indexOf('@openwebclient/core'));
-      assert.ok(order.indexOf('@openwebclient/math') < order.indexOf('@openwebclient/platform'));
       assert.ok(order.indexOf('@openwebclient/primitives') < order.indexOf('@openwebclient/ui-kit'));
       assert.ok(order.indexOf('@openwebclient/ui-tokens') < order.indexOf('@openwebclient/ui-kit'));
       assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-chrome'));
@@ -68,7 +66,6 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
       assert.ok(mediaShakaPkg.dependencies['shaka-player']);
 
       const corePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'core', 'package.json'), 'utf8'));
-      const mathPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'math', 'package.json'), 'utf8'));
       const tokensPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-tokens', 'package.json'), 'utf8'));
       const livePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-live', 'package.json'), 'utf8'));
       const booksPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-books', 'package.json'), 'utf8'));
@@ -76,8 +73,8 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
       const catalogPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-catalog', 'package.json'), 'utf8'));
       const appKitPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'app-kit', 'package.json'), 'utf8'));
       assert.ok(corePkg.dependencies['@build-once-spa/client-router']);
+      assert.ok(corePkg.dependencies['@build-once-spa/math']);
       assert.ok(corePkg.exports['./consent'] && corePkg.exports['./ssr']);
-      assert.ok(mathPkg.exports['./scalar'] && mathPkg.exports['./geometry'] && mathPkg.exports['./scroll'] && mathPkg.exports['./stats']);
       assert.ok(tokensPkg.exports['./motion'] && tokensPkg.exports['./surfaces']);
       assert.ok(livePkg.exports['./live-tv'] && livePkg.exports['./syncplay']);
       assert.ok(livePkg.exports['./syncplay'].import.endsWith('SbcSyncPlayPanel.js'));
@@ -110,7 +107,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         },
       });
       assert.equal(report.ok, true);
-      assert.equal(report.results.filter((r) => r.status === 'published').length, 24);
+      assert.equal(report.results.filter((r) => r.status === 'published').length, 23);
 
       const secondPlan = await buildPublishPlan({
         packagesDir: PACKAGES_DIR,
@@ -118,14 +115,14 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(secondPlan.ok, true);
-      assert.equal(secondPlan.counts.skipExisting, 24);
+      assert.equal(secondPlan.counts.skipExisting, 23);
       assert.equal(secondPlan.counts.publish, 0);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
   });
 
-  it('hardens tarball files, tsconfig __fixtures__ exclusions, and eliminates wildcard exports across all 24 packages', async () => {
+  it('hardens tarball files, tsconfig __fixtures__ exclusions, and eliminates wildcard exports across all 23 packages', async () => {
     const requiredPkgExclusions = [
       '!dist/**/__tests__/**',
       '!dist/**/__fixtures__/**',
@@ -136,7 +133,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
     ];
     const dirEntries = await fs.readdir(PACKAGES_DIR, { withFileTypes: true });
     const pkgDirs = dirEntries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
-    assert.equal(pkgDirs.length, 24);
+    assert.equal(pkgDirs.length, 23);
 
     for (const dir of pkgDirs) {
       const pkgRaw: unknown = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, dir, 'package.json'), 'utf8'));

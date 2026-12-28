@@ -1,4 +1,4 @@
-import { findNearestRectCandidate } from '@openwebclient/math/geometry';
+import { findNearestRectCandidate } from '@build-once-spa/math/geometry';
 import type {
   SpatialCandidate,
   SpatialDirection,

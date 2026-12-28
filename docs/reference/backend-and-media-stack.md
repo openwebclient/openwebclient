@@ -59,7 +59,7 @@ Every workspace package under `packages/` ships its own standalone `README.md` w
 | **`@openwebclient/ui-player`** | Player elements (`sbc-video-player`, `sbc-cast-picker`, `sbc-subtitle-previewer`, `sbc-content-rating-bug`, `sbc-live-badge`, `sbc-skip-button`, `sbc-qos-hud`, `sbc-source-launcher`) with one-shot intro skip | [README](../../packages/ui-player/README.md) |
 | **`@openwebclient/ui-catalog`** | Discovery, gated ambient hero previews (`sbc-hero`), SDUI (`sbc-sdui-page`), photo viewer, community, downloads, account/auth, multi-server, profile, paywall, compliance & virtualized 10,000-item `sbc-recycler-rail` | [README](../../packages/ui-catalog/README.md) |
 | **`@openwebclient/ui-live` / `ui-books` / `ui-music` / `ui-admin`** | Focused opt-in vertical packages (Live TV EPG/DVR & SyncPlay, CBZ/EPUB/PDF Book Reader, Music Hub & Mini Player, 8-Tab Admin & Setup Wizard) | [ui-live](../../packages/ui-live/README.md) · [ui-books](../../packages/ui-books/README.md) · [ui-music](../../packages/ui-music/README.md) · [ui-admin](../../packages/ui-admin/README.md) |
-| **`@openwebclient/data-types` / `primitives` / `math` / `ui-tokens`** | Wave-0 zero-dependency contracts, runtime primitives, deterministic math & design/motion/surface tokens | [data-types](../../packages/data-types/README.md) · [math](../../packages/math/README.md) · [ui-tokens](../../packages/ui-tokens/README.md) |
+| **`@openwebclient/data-types` / `primitives` / `ui-tokens`** | Wave-0 zero-dependency contracts, runtime primitives & design/motion/surface tokens (deterministic math via `@build-once-spa/math`) | [data-types](../../packages/data-types/README.md) · [ui-tokens](../../packages/ui-tokens/README.md) |
 
 ---
 

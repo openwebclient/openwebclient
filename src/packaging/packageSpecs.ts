@@ -2,7 +2,7 @@ import { UI_COMPONENT_PACKAGE_SPECS } from './uiPackageSpecs.ts';
 
 export type PackageSourceKind =
   | { type: 'domain'; subdir: 'core' | 'platform' }
-  | { type: 'domain-slice'; domain: 'backend' | 'media' | 'primitives' | 'data-types' | 'math' | 'ui-tokens' | 'ui-chrome'; files?: ReadonlyArray<string>; subdirs: ReadonlyArray<string> }
+  | { type: 'domain-slice'; domain: 'backend' | 'media' | 'primitives' | 'data-types' | 'ui-tokens' | 'ui-chrome'; files?: ReadonlyArray<string>; subdirs: ReadonlyArray<string> }
   | { type: 'ui-kit'; subdirs: ReadonlyArray<string> }
   | { type: 'component-family'; subdirs: ReadonlyArray<string> };
 
@@ -21,6 +21,7 @@ export interface ComponentPackageSpec {
 export const COMPONENT_PACKAGE_SCOPE = '@openwebclient';
 
 const BOSP_RUNTIME_DEP: Readonly<Record<string, string>> = { '@build-once-spa/runtime-base-path': '^0.1.2' };
+const BOSP_MATH_DEP: Readonly<Record<string, string>> = { '@build-once-spa/math': '^0.2.0' };
 const SHAKA_DEP: Readonly<Record<string, string>> = { 'shaka-player': '^5.3.8' };
 const NO_DEPS: Readonly<Record<string, string>> = {};
 
@@ -36,11 +37,6 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
     source: { type: 'domain-slice', domain: 'primitives', subdirs: [] }, internalDeps: [], externalDeps: NO_DEPS,
   },
   {
-    id: 'math', name: '@openwebclient/math', dirName: 'math',
-    description: 'Zero-dependency Wave-0 deterministic math primitives (scalar, 2D spatial geometry, virtualized scroll, and bandit/telemetry statistics).',
-    source: { type: 'domain-slice', domain: 'math', subdirs: [] }, internalDeps: [], externalDeps: NO_DEPS,
-  },
-  {
     id: 'media-books', name: '@openwebclient/media-books', dirName: 'media-books',
     description: 'Opt-in zero-dependency binary CBZ/EPUB/PDF archive decoders with ZIP-slip guards.',
     source: { type: 'domain-slice', domain: 'media', subdirs: ['books'] }, internalDeps: [], externalDeps: NO_DEPS,
@@ -54,14 +50,14 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
     id: 'core', name: '@openwebclient/core', dirName: 'core',
     description: 'EventBus, reactive signals/store, router, i18n, error manager, consent, telemetry, PWA SW generator, SSR & WCAG audit.',
     source: { type: 'domain', subdir: 'core' },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/math', '@openwebclient/primitives'],
-    externalDeps: { ...BOSP_RUNTIME_DEP, '@build-once-spa/client-router': '^0.1.0' },
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives'],
+    externalDeps: { ...BOSP_RUNTIME_DEP, ...BOSP_MATH_DEP, '@build-once-spa/client-router': '^0.1.0' },
   },
   {
     id: 'platform', name: '@openwebclient/platform', dirName: 'platform',
     description: '14-target DeviceContext, LRUD/Gamepad input, spatial nav, OEM hooks/TTS, Tizen/webOS/Console IAP billing & automation.',
     source: { type: 'domain', subdir: 'platform' },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/math', '@openwebclient/primitives'], externalDeps: BOSP_RUNTIME_DEP,
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives'], externalDeps: { ...BOSP_RUNTIME_DEP, ...BOSP_MATH_DEP },
   },
   {
     id: 'backend-contract', name: '@openwebclient/backend-contract', dirName: 'backend-contract',

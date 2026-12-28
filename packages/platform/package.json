@@ -55,9 +55,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@build-once-spa/math": "^0.2.0",
     "@build-once-spa/runtime-base-path": "^0.1.2",
     "@openwebclient/data-types": "^0.1.0",
-    "@openwebclient/math": "^0.1.0",
     "@openwebclient/primitives": "^0.1.0"
   },
   "publishConfig": {
