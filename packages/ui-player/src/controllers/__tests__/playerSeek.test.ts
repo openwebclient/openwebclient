@@ -6,7 +6,7 @@ import {
   resolveSeekBounds,
   seekPlayerTo,
   syncLiveSeekBounds,
-} from '@openwebclient/ui-player/controllers/playerSeek';
+} from '#player/controllers/playerSeek';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { mountComponent } from '#test-harness';
 

@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/data-types",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-dependency Wave-0 TypeScript data contracts for OpenClient media, backends, environments, reactive config, L0/L1 protocols, and player ports.",
   "type": "module",
   "sideEffects": false,
@@ -56,16 +56,17 @@
       "@openclient/source": "./src/playerUi.ts",
       "types": "./dist/playerUi.d.ts",
       "import": "./dist/playerUi.js"
-    },
-    "./*": {
-      "@openclient/source": "./src/*.ts",
-      "types": "./dist/*.d.ts",
-      "import": "./dist/*.js"
     }
   },
   "files": [
     "dist",
-    "src"
+    "README.md",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
   ],
   "repository": {
     "type": "git",

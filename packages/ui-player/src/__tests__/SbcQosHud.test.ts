@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SbcQosHud } from '@openwebclient/ui-player/SbcQosHud';
+import { SbcQosHud } from '#player/SbcQosHud';
 import { mountComponent } from '#test-harness';
 
 describe('SbcQosHud', () => {

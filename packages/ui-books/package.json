@@ -1,13 +1,18 @@
 {
   "name": "@openwebclient/ui-books",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Opt-in CBZ/EPUB/PDF book and RTL manga reader Web Component (<sbc-book-reader>) with LRUD stage navigation.",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "imports": {
-    "#test-harness": "./src/__tests__/helpers/domTestHarness.ts"
+    "#test-harness": "./src/__tests__/helpers/domTestHarness.ts",
+    "#books/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
   },
   "exports": {
     ".": {
@@ -19,21 +24,17 @@
       "@openclient/source": "./src/SbcBookReader.ts",
       "types": "./dist/SbcBookReader.d.ts",
       "import": "./dist/SbcBookReader.js"
-    },
-    "./helpers/*": {
-      "@openclient/source": "./src/helpers/*.ts",
-      "types": "./dist/helpers/*.d.ts",
-      "import": "./dist/helpers/*.js"
-    },
-    "./*": {
-      "@openclient/source": "./src/*.ts",
-      "types": "./dist/*.d.ts",
-      "import": "./dist/*.js"
     }
   },
   "files": [
     "dist",
-    "src"
+    "README.md",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
   ],
   "repository": {
     "type": "git",

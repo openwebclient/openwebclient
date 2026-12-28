@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/core",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "description": "EventBus, reactive signals/store, router, i18n, error manager, consent, telemetry, PWA SW generator, SSR & WCAG audit.",
   "type": "module",
   "sideEffects": false,
@@ -89,15 +89,61 @@
       "types": "./dist/security/index.d.ts",
       "import": "./dist/security/index.js"
     },
-    "./*": {
-      "@openclient/source": "./src/*.ts",
-      "types": "./dist/*.d.ts",
-      "import": "./dist/*.js"
+    "./complianceGate": {
+      "@openclient/source": "./src/complianceGate.ts",
+      "types": "./dist/complianceGate.d.ts",
+      "import": "./dist/complianceGate.js"
+    },
+    "./errorManager/index": {
+      "@openclient/source": "./src/errorManager/index.ts",
+      "types": "./dist/errorManager/index.d.ts",
+      "import": "./dist/errorManager/index.js"
+    },
+    "./eventBus": {
+      "@openclient/source": "./src/eventBus.ts",
+      "types": "./dist/eventBus.d.ts",
+      "import": "./dist/eventBus.js"
+    },
+    "./featureFlags": {
+      "@openclient/source": "./src/featureFlags.ts",
+      "types": "./dist/featureFlags.d.ts",
+      "import": "./dist/featureFlags.js"
+    },
+    "./mockFactory": {
+      "@openclient/source": "./src/mockFactory.ts",
+      "types": "./dist/mockFactory.d.ts",
+      "import": "./dist/mockFactory.js"
+    },
+    "./pluginRegistry": {
+      "@openclient/source": "./src/pluginRegistry.ts",
+      "types": "./dist/pluginRegistry.d.ts",
+      "import": "./dist/pluginRegistry.js"
+    },
+    "./store/index": {
+      "@openclient/source": "./src/store/index.ts",
+      "types": "./dist/store/index.d.ts",
+      "import": "./dist/store/index.js"
+    },
+    "./types": {
+      "@openclient/source": "./src/types.ts",
+      "types": "./dist/types.d.ts",
+      "import": "./dist/types.js"
+    },
+    "./web/persistedStorage": {
+      "@openclient/source": "./src/web/persistedStorage.ts",
+      "types": "./dist/web/persistedStorage.d.ts",
+      "import": "./dist/web/persistedStorage.js"
     }
   },
   "files": [
     "dist",
-    "src"
+    "README.md",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
   ],
   "repository": {
     "type": "git",

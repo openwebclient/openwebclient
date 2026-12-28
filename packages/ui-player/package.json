@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-player",
-  "version": "0.1.22",
+  "version": "0.1.23",
   "description": "Composable <sbc-video-player> shell, content-rating bug, live badge, skip button, QoS HUD & BIF preview.",
   "type": "module",
   "sideEffects": false,
@@ -9,7 +9,12 @@
   "imports": {
     "#src/*": "./src/*",
     "#dist/*": "./dist/*",
-    "#test-harness": "./src/__tests__/helpers/domTestHarness.ts"
+    "#test-harness": "./src/__tests__/helpers/domTestHarness.ts",
+    "#player/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
   },
   "exports": {
     ".": {
@@ -27,15 +32,26 @@
       "types": "./dist/subtitlePreviewer/index.d.ts",
       "import": "./dist/subtitlePreviewer/index.js"
     },
-    "./*": {
-      "@openclient/source": "./src/*.ts",
-      "types": "./dist/*.d.ts",
-      "import": "./dist/*.js"
+    "./SbcVideoPlayer": {
+      "@openclient/source": "./src/SbcVideoPlayer.ts",
+      "types": "./dist/SbcVideoPlayer.d.ts",
+      "import": "./dist/SbcVideoPlayer.js"
+    },
+    "./bifThumbPreview": {
+      "@openclient/source": "./src/bifThumbPreview.ts",
+      "types": "./dist/bifThumbPreview.d.ts",
+      "import": "./dist/bifThumbPreview.js"
     }
   },
   "files": [
     "dist",
-    "src"
+    "README.md",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
   ],
   "repository": {
     "type": "git",
@@ -49,7 +65,7 @@
   "dependencies": {
     "@openwebclient/core": "^0.1.13",
     "@openwebclient/data-types": "^0.1.0",
-    "@openwebclient/media-core": "^0.1.11",
+    "@openwebclient/media-core": "^0.1.12",
     "@openwebclient/platform": "^0.1.11",
     "@openwebclient/primitives": "^0.1.0",
     "@openwebclient/ui-kit": "^0.1.22",

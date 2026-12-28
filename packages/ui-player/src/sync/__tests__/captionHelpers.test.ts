@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_PLAYER_STATE, DEFAULT_SUBTITLE_DIAGNOSTICS } from '@openwebclient/ui-player/constants';
-import { readNativeTrackCaption, scheduleSubtitleUnavailableReset } from '@openwebclient/ui-player/sync/captionHelpers';
+import { DEFAULT_PLAYER_STATE, DEFAULT_SUBTITLE_DIAGNOSTICS } from '#player/constants';
+import { readNativeTrackCaption, scheduleSubtitleUnavailableReset } from '#player/sync/captionHelpers';
 import { asDomDouble, MockElement } from '#test-harness';
 
 describe('captionHelpers', () => {

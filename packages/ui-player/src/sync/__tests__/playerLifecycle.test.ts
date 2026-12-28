@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_PLAYER_STATE } from '@openwebclient/ui-player/constants';
+import { DEFAULT_PLAYER_STATE } from '#player/constants';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
-import { mergeVideoPlayerState, resetVideoPlayerHost } from '@openwebclient/ui-player/sync/playerLifecycle';
+import { mergeVideoPlayerState, resetVideoPlayerHost } from '#player/sync/playerLifecycle';
 import { mountComponent } from '#test-harness';
 
 describe('playerLifecycle', () => {

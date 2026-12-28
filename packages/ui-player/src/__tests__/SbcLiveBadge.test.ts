@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SbcLiveBadge } from '@openwebclient/ui-player/SbcLiveBadge';
+import { SbcLiveBadge } from '#player/SbcLiveBadge';
 import { mountComponent } from '#test-harness';
 
 describe('SbcLiveBadge', () => {

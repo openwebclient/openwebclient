@@ -124,4 +124,50 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
   });
+
+  it('hardens tarball files, tsconfig __fixtures__ exclusions, and eliminates wildcard exports across all 24 packages', async () => {
+    const requiredPkgExclusions = [
+      '!dist/**/__tests__/**',
+      '!dist/**/__fixtures__/**',
+      '!dist/**/*.test.*',
+      '!dist/**/*.spec.*',
+      '!dist/**/*.tsbuildinfo',
+      '!dist/**/*.map',
+    ];
+    const dirEntries = await fs.readdir(PACKAGES_DIR, { withFileTypes: true });
+    const pkgDirs = dirEntries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
+    assert.equal(pkgDirs.length, 24);
+
+    for (const dir of pkgDirs) {
+      const pkgRaw: unknown = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, dir, 'package.json'), 'utf8'));
+      assert.ok(pkgRaw && typeof pkgRaw === 'object');
+      const files = 'files' in pkgRaw && Array.isArray(pkgRaw.files) ? pkgRaw.files : [];
+      const exportsMap = 'exports' in pkgRaw && pkgRaw.exports && typeof pkgRaw.exports === 'object' ? pkgRaw.exports : {};
+
+      assert.equal(files.includes('src'), false, `${dir}/package.json must not pack src/`);
+      for (const excl of requiredPkgExclusions) {
+        assert.ok(files.includes(excl), `${dir}/package.json missing defensive exclusion ${excl}`);
+      }
+      for (const key of Object.keys(exportsMap)) {
+        assert.equal(key.includes('*'), false, `${dir}/package.json must not declare wildcard export "${key}"`);
+      }
+
+      const tcRaw: unknown = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, dir, 'tsconfig.json'), 'utf8'));
+      assert.ok(tcRaw && typeof tcRaw === 'object');
+      const exclude = 'exclude' in tcRaw && Array.isArray(tcRaw.exclude) ? tcRaw.exclude : [];
+      assert.ok(
+        exclude.some((item) => typeof item === 'string' && item.includes('__fixtures__')),
+        `${dir}/tsconfig.json must exclude __fixtures__`,
+      );
+    }
+
+    const rootPkgRaw: unknown = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'package.json'), 'utf8'));
+    assert.ok(rootPkgRaw && typeof rootPkgRaw === 'object');
+    const rootFiles = 'files' in rootPkgRaw && Array.isArray(rootPkgRaw.files) ? rootPkgRaw.files : [];
+    assert.equal(rootFiles.includes('src'), false, 'root package.json must not pack src/');
+    assert.equal('private' in rootPkgRaw, false, 'root package.json must remain publishable until companion PR merges');
+    for (const excl of ['!dist-lib/**/__tests__/**', '!dist-lib/**/__fixtures__/**', '!dist-lib/**/*.test.*', '!dist-lib/**/*.spec.*', '!dist-lib/**/*.map']) {
+      assert.ok(rootFiles.includes(excl), `root package.json missing defensive exclusion ${excl}`);
+    }
+  });
 });

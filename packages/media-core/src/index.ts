@@ -14,4 +14,3 @@ export * from './syncPlayController.ts';
 export * from './types/index.ts';
 export * from './utils/index.ts';
 export * from './watchers/index.ts';
-export * from './__fixtures__/playerContent.fixtures.ts';

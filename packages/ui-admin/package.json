@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-admin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Opt-in server administration Web Components (<sbc-admin-dashboard>, <sbc-server-admin-console>, <sbc-setup-wizard>).",
   "type": "module",
   "sideEffects": false,
@@ -29,16 +29,17 @@
       "@openclient/source": "./src/SbcSetupWizard.ts",
       "types": "./dist/SbcSetupWizard.d.ts",
       "import": "./dist/SbcSetupWizard.js"
-    },
-    "./*": {
-      "@openclient/source": "./src/*.ts",
-      "types": "./dist/*.d.ts",
-      "import": "./dist/*.js"
     }
   },
   "files": [
     "dist",
-    "src"
+    "README.md",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
   ],
   "repository": {
     "type": "git",

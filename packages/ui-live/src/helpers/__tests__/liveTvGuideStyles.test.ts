@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { LIVE_TV_GUIDE_STYLES } from '@openwebclient/ui-live/helpers/liveTvGuideStyles';
+import { LIVE_TV_GUIDE_STYLES } from '#live/helpers/liveTvGuideStyles';
 
 describe('liveTvGuideStyles', () => {
   it('exports non-empty CSS rules for the live TV guide component', () => {

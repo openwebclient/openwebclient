@@ -7,7 +7,7 @@ import {
   handleVideoPlayState,
   handleVideoTimeUpdate,
   syncAuthoritativeDuration,
-} from '@openwebclient/ui-player/controllers/videoEventHandlers';
+} from '#player/controllers/videoEventHandlers';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { mountComponent } from '#test-harness';
 

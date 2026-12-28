@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
-import { setPlayerLoadingState } from '@openwebclient/ui-player/sync/playerLoading';
+import { setPlayerLoadingState } from '#player/sync/playerLoading';
 import { mountComponent } from '#test-harness';
 
 describe('playerLoading', () => {

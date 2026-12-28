@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_PLAYER_PREFERENCES, getPlayerPreferences, updatePlayerPreferences } from '@openwebclient/ui-player/sync/playerPreferences';
+import { DEFAULT_PLAYER_PREFERENCES, getPlayerPreferences, updatePlayerPreferences } from '#player/sync/playerPreferences';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
-import { getPlayerControlRow, handlePlayerShortcutKey } from '@openwebclient/ui-player/controllers/keyboardShortcuts';
+import { getPlayerControlRow, handlePlayerShortcutKey } from '#player/controllers/keyboardShortcuts';
 import { MockElement, mountComponent, type DispatchedEvent } from '#test-harness';
 
 function asMock(node: unknown): MockElement {

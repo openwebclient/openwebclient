@@ -6,7 +6,7 @@ import {
   parseLauncherFiles,
   readStoredGatewayUrl,
   writeStoredGatewayUrl,
-} from '@openwebclient/ui-player/launcher/sourceLauncherHelpers';
+} from '#player/launcher/sourceLauncherHelpers';
 import { asDomDouble, MockShadowRoot } from '#test-harness';
 
 describe('sourceLauncherHelpers', () => {

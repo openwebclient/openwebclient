@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { bindLiveTvGuideEvents } from '@openwebclient/ui-live/helpers/liveTvEvents';
+import { bindLiveTvGuideEvents } from '#live/helpers/liveTvEvents';
 import { asDomDouble, MockElement } from '#test-harness';
 
 describe('liveTvEvents', () => {

@@ -64,7 +64,13 @@
   "files": [
     "dist-lib",
     "dist-legacy",
-    "src"
+    "README.md",
+    "!dist-lib/**/__tests__/**",
+    "!dist-lib/**/__fixtures__/**",
+    "!dist-lib/**/*.test.*",
+    "!dist-lib/**/*.spec.*",
+    "!dist-lib/**/*.tsbuildinfo",
+    "!dist-lib/**/*.map"
   ],
   "repository": {
     "type": "git",

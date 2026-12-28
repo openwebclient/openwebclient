@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-kit",
-  "version": "0.1.23",
+  "version": "0.1.24",
   "description": "BaseElement/Shadow DOM utilities, granular theme/brand engine, design tokens, glossary tooltips & panel, shared chrome, and 25 <sbc-*> Web Components.",
   "type": "module",
   "sideEffects": false,
@@ -64,16 +64,17 @@
       "@openclient/source": "./src/styles/index.ts",
       "types": "./dist/styles/index.d.ts",
       "import": "./dist/styles/index.js"
-    },
-    "./*": {
-      "@openclient/source": "./src/*.ts",
-      "types": "./dist/*.d.ts",
-      "import": "./dist/*.js"
     }
   },
   "files": [
     "dist",
-    "src"
+    "README.md",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
   ],
   "repository": {
     "type": "git",

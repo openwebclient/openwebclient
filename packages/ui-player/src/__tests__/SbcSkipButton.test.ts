@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SbcSkipButton } from '@openwebclient/ui-player/SbcSkipButton';
+import { SbcSkipButton } from '#player/SbcSkipButton';
 import { mountComponent } from '#test-harness';
 
 describe('SbcSkipButton', () => {

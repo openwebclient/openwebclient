@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SCIFI_008_SERIES_ITEM } from '@openwebclient/backend-contract/__fixtures__/anchorScifiSeries';
+import { SCIFI_008_SERIES_ITEM } from '@openwebclient/backend-contract';
 import { getComponentMemoryStats, resetComponentMemoryStats } from '@openwebclient/ui-kit/dom-utils';
 import {
   EPISODE_DRAWER_STYLES,
@@ -8,7 +8,7 @@ import {
   renderEpisodeDrawerMarkup,
   type EpisodeDrawerItem,
   type EpisodeDrawerSeason,
-} from '@openwebclient/ui-player/episodeDrawer/index';
+} from '#player/episodeDrawer/index';
 import { MockElement, mountComponent } from '#test-harness';
 
 function buildScifiSeasons(): EpisodeDrawerSeason[] {

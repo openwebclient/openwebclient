@@ -1,5 +1,5 @@
 import { escapeHtml, isKeyboardEventLike } from '@openwebclient/ui-kit/dom-utils';
-import { detectReducedMotion } from '@openwebclient/ui-kit/platform/index';
+import { detectReducedMotion } from '@openwebclient/ui-kit/platform';
 import type {
   ShortcutBinding, ShortcutGroup, ShortcutOverlayContainerLike, ShortcutOverlayOptions, ShortcutOverlayRow, ShortcutTargetLike,
 } from './types.ts';

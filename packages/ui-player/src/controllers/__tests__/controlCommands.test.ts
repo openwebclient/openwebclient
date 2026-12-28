@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { executePlayerButtonCommand, updatePlayerScrubPreview } from '@openwebclient/ui-player/controllers/controlCommands';
+import { executePlayerButtonCommand, updatePlayerScrubPreview } from '#player/controllers/controlCommands';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { mountComponent } from '#test-harness';
 

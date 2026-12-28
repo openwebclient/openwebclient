@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { readVideoReadyState, syncDiscoveredMediaTracks, toVideoElementLike } from '@openwebclient/ui-player/controllers/mediaDriverAdapter';
+import { readVideoReadyState, syncDiscoveredMediaTracks, toVideoElementLike } from '#player/controllers/mediaDriverAdapter';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { asDomDouble, MockElement, mountComponent } from '#test-harness';
 

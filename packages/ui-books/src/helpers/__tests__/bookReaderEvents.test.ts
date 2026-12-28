@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { handleBookReaderKeyDown, restoreBookReaderFocus } from '@openwebclient/ui-books/helpers/bookReaderEvents';
-import type { BookReaderState } from '@openwebclient/ui-books/helpers/bookReaderHelpers';
+import { handleBookReaderKeyDown, restoreBookReaderFocus } from '#books/helpers/bookReaderEvents';
+import type { BookReaderState } from '#books/helpers/bookReaderHelpers';
 import { asDomDouble, MockElement } from '#test-harness';
 
 describe('bookReaderEvents', () => {

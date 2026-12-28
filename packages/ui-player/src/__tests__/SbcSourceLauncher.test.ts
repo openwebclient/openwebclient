@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SbcSourceLauncher } from '@openwebclient/ui-player/SbcSourceLauncher';
+import { SbcSourceLauncher } from '#player/SbcSourceLauncher';
 import { mountComponent } from '#test-harness';
 
 describe('SbcSourceLauncher', () => {
