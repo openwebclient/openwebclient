@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { FetchLike } from '@openwebclient/backend-contract/httpClient';
+import { hasL1Capability } from '@openwebclient/backend-contract/l1';
+import { isContractError, isL0ResourceEnvelope } from '@openwebclient/backend-contract/l0';
 import { createJellyfinBackendAdapter } from '#jellyfin/index';
 
 describe('createJellyfinBackendAdapter', () => {
@@ -28,6 +30,12 @@ describe('createJellyfinBackendAdapter', () => {
     const jf = createJellyfinBackendAdapter({ serverUrl: 'https://jf.local/', fetchImpl });
     assert.equal(jf.id, 'jellyfin');
     assert.equal(jf.capabilities.quickConnect, true);
+    assert.equal(jf.describeL0Capabilities().providerId, 'jellyfin');
+    assert.equal(hasL1Capability(jf, 'vodLibrary'), true);
+    assert.equal(hasL1Capability(jf, 'liveBroadcast'), true);
+    assert.equal(hasL1Capability(jf, 'richMedia'), true);
+    assert.equal(isL0ResourceEnvelope(jf.toL0MediaEnvelope({ Id: 'm-1', Name: 'Movie 1', Type: 'Movie' })), true);
+    assert.equal(isContractError(jf.toContractError(new Error('boom'))), true);
 
     assert.deepEqual(await jf.auth.discoverServer(), { ServerName: 'HomeJF', Version: '10.10.3' });
     const session = await jf.auth.signInWithPassword({ username: 'brad', password: 'pw' });

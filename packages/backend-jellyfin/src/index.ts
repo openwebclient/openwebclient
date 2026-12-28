@@ -1,43 +1,45 @@
-import type { EventBus } from '@openwebclient/core/types';
-import type { DeviceContext } from '@openwebclient/platform/types';
 import { assertMediaBackendContract } from '@openwebclient/backend-contract/contract';
 import { createJsonHttpClient, type FetchLike } from '@openwebclient/backend-contract/httpClient';
+import type { L1ExtensionRegistry } from '@openwebclient/backend-contract/l1';
+import type { EventBus } from '@openwebclient/data-types/runtime';
+import type { DeviceContext } from '@openwebclient/platform/types';
 import { createJellyfinAdminAndMetadata } from './adminAndMetadata.ts';
-export type { JellyfinAdminAndMetadataApi } from './adminAndMetadata.ts';
 import { createJellyfinAuthAndProfiles, type JellyfinAdapterState } from './authAndProfiles.ts';
-import {
-  JELLYFIN_CAPABILITIES,
-  buildJellyfinDeviceProfile,
-} from './capabilities.ts';
+import { JELLYFIN_CAPABILITIES, buildJellyfinDeviceProfile } from './capabilities.ts';
 import { createJellyfinCatalog } from './catalog.ts';
-export { enrichJellyfinItem } from './catalog.ts';
+import { createJellyfinRichMedia } from './domains/richMedia.ts';
 import { createJellyfinEcosystem } from './ecosystem.ts';
+import { describeJellyfinL0Capabilities, toJellyfinContractError, toL0MediaEnvelope } from './l0l1/l0Bridge.ts';
+import { createJellyfinLiveBroadcastL1 } from './l0l1/liveBroadcastL1.ts';
+import { createJellyfinRichMediaL1 } from './l0l1/richMediaL1.ts';
+import { createJellyfinVodLibraryExtension } from './l0l1/vodLibrary.ts';
 import {
   createJellyfinSocketClient,
+  type CreateJellyfinSocketClientOptions,
   type JellyfinSocketClient,
   type WebSocketLike,
 } from './socketClient.ts';
 import { createJellyfinUserDataAndPlayback } from './userDataAndPlayback.ts';
 
-export {
-  buildJellyfinSocketUrl,
-  createJellyfinSocketClient,
-  type JellyfinSocketClient,
-  type WebSocketLike,
-} from './socketClient.ts';
-export {
-  JELLYFIN_CAPABILITIES,
-  buildJellyfinDeviceProfile,
-} from './capabilities.ts';
-export {
-  extractDirectPlayDiagnostics,
-  extractJellyfinSubtitleAssets,
-  fetchJellyfinSkipSegments,
-  type DirectPlayDiagnostics,
-  type JellyfinMediaSource,
-  type JellyfinMediaStream,
-  type JellyfinSubtitleAssets,
-} from './playbackMetadata.ts';
+export type { JellyfinAdminAndMetadataApi } from './adminAndMetadata.ts';
+export type { JellyfinAdapterState, JellyfinAuthResult, JellyfinQuickConnectPollResult } from './authAndProfiles.ts';
+export { JELLYFIN_CAPABILITIES, buildJellyfinDeviceProfile } from './capabilities.ts';
+export { enrichJellyfinItem } from './catalog.ts';
+export { createJellyfinAdminSlice } from './domains/admin.ts';
+export { createJellyfinLiveTv, normalizeEpgProgram, type NormalizedEpgProgram } from './domains/liveBroadcast.ts';
+export { createJellyfinRichMedia, type AudioQueueTrack, type BookReadingProgress } from './domains/richMedia.ts';
+export { describeJellyfinL0Capabilities, toJellyfinContractError, toL0MediaEnvelope, type JellyfinL0CapabilitiesDescriptor, type JellyfinL0MediaPayload } from './l0l1/l0Bridge.ts';
+export { createJellyfinLiveBroadcastL1 } from './l0l1/liveBroadcastL1.ts';
+export { createJellyfinRichMediaL1 } from './l0l1/richMediaL1.ts';
+export { createJellyfinVodLibraryExtension } from './l0l1/vodLibrary.ts';
+export { selectPlaybackStrategy, type PlaybackStrategyResult, type PlaybackTrackDescriptor, type SelectPlaybackStrategyInput } from './streaming/strategy.ts';
+export { createJellyfinPlayStateReporter, type PlaybackProgressInput, type PlaybackStartInput, type PlaybackStoppedInput } from './streaming/playState.ts';
+export { fetchTrickplayInfo } from './streaming/trickplay.ts';
+export { normalizeTrickplayMetadata, toL0TrickplayDescriptor, type JellyfinTrickplayCue, type JellyfinTrickplayMap, type JellyfinTrickplaySpec, type TrickplayInfoResult } from './streaming/trickplayNormalize.ts';
+export { extractDirectPlayDiagnostics, extractJellyfinSubtitleAssets, fetchJellyfinSkipSegments, type DirectPlayDiagnostics, type JellyfinMediaSource, type JellyfinMediaStream, type JellyfinSubtitleAssets } from './playbackMetadata.ts';
+export { fetchMediaSegments, type MediaSegmentKind, type NormalizedMediaSegment } from './skipSegments.ts';
+export { buildJellyfinSocketUrl, computeReconnectDelayMs, createJellyfinSocketClient, type CreateJellyfinSocketClientOptions, type JellyfinSocketClient, type SocketSubscriptionFrame, type WebSocketLike } from './socketClient.ts';
+export { bindSyncPlaySocket, computeExpectedPositionSec, createSyncPlayReconciler, parseSyncPlaySocketPayload, reconcileSyncPlayState, type SyncPlayClockSnapshot, type SyncPlayEventKind, type SyncPlayIncomingEvent, type SyncPlayReconcileConfig, type SyncPlayReconcilePlan, type SyncPlayRoomState, type SyncPlayTransportState } from './syncPlayReconcile.ts';
 
 /** Connection, client-header, and transport DI options for `createJellyfinBackendAdapter`. */
 export interface CreateJellyfinBackendOptions {
@@ -50,6 +52,7 @@ export interface CreateJellyfinBackendOptions {
   deviceContext?: Pick<DeviceContext, 'label' | 'playbackProfile'> | null;
 }
 
+/** Instantiates a contract-validated Jellyfin REST + WebSocket DI backend adapter. */
 export function createJellyfinBackendAdapter({
   serverUrl = 'http://localhost:8096',
   clientName = 'OpenClient Media',
@@ -70,9 +73,7 @@ export function createJellyfinBackendAdapter({
       `DeviceId="${safe(deviceId)}"`,
       `Version="${safe(version)}"`,
     ];
-    if (state.accessToken) {
-      parts.push(`Token="${safe(state.accessToken)}"`);
-    }
+    if (state.accessToken) parts.push(`Token="${safe(state.accessToken)}"`);
     return `MediaBrowser ${parts.join(', ')}`;
   }
 
@@ -83,26 +84,49 @@ export function createJellyfinBackendAdapter({
     getHeaders: () => ({ authorization: buildMediaBrowserAuthHeader() }),
   });
 
+  const catalog = createJellyfinCatalog({ request, state, origin });
+  const { userData, playback } = createJellyfinUserDataAndPlayback({
+    request,
+    state,
+    origin,
+    buildDeviceProfile: () => buildJellyfinDeviceProfile({ deviceContext, deviceName }),
+    getAuthHeader: buildMediaBrowserAuthHeader,
+  });
+  const ecosystem = createJellyfinEcosystem({ request, state, origin });
+  const richMedia = createJellyfinRichMedia({ request, state, origin });
+
+  const l1: L1ExtensionRegistry = Object.freeze({
+    vodLibrary: createJellyfinVodLibraryExtension({ catalog, playback, userData }),
+    liveBroadcast: createJellyfinLiveBroadcastL1(ecosystem.liveTv),
+    richMedia: createJellyfinRichMediaL1({ request, state, origin, userData, richMedia }),
+  });
+
   const adapter = {
     id: 'jellyfin',
     label: 'Jellyfin Media Server API',
     buildAuthHeader: buildMediaBrowserAuthHeader,
     capabilities: JELLYFIN_CAPABILITIES,
+    describeL0Capabilities: describeJellyfinL0Capabilities,
+    toL0MediaEnvelope: (raw: Parameters<typeof toL0MediaEnvelope>[1]) =>
+      toL0MediaEnvelope(origin, raw, { accessToken: state.accessToken, authHeader: buildMediaBrowserAuthHeader() }),
+    toContractError: toJellyfinContractError,
+    l1,
     ...createJellyfinAuthAndProfiles({ request, state, origin }),
-    catalog: createJellyfinCatalog({ request, state, origin }),
-    ...createJellyfinUserDataAndPlayback({
-      request,
-      state,
-      origin,
-      buildDeviceProfile: () =>
-        buildJellyfinDeviceProfile({ deviceContext, deviceName }),
-    }),
-    ...createJellyfinEcosystem({ request, state, origin }),
+    catalog,
+    userData,
+    playback,
+    ...ecosystem,
+    richMedia,
     ...createJellyfinAdminAndMetadata({ request, state }),
     connectSocket(opts: {
       eventBus?: EventBus | null;
       webSocketFactory?: (url: string) => WebSocketLike;
       accessToken?: string;
+      reconnectBaseMs?: number;
+      reconnectMaxDelayMs?: number;
+      jitterRatio?: number;
+      maxReconnectAttempts?: number;
+      onReconnect?: CreateJellyfinSocketClientOptions['onReconnect'];
     } = {}): JellyfinSocketClient {
       return createJellyfinSocketClient({
         serverUrl: origin,
@@ -110,6 +134,11 @@ export function createJellyfinBackendAdapter({
         deviceId,
         ...(opts.eventBus !== undefined ? { eventBus: opts.eventBus } : {}),
         ...(opts.webSocketFactory !== undefined ? { webSocketFactory: opts.webSocketFactory } : {}),
+        ...(opts.reconnectBaseMs !== undefined ? { reconnectBaseMs: opts.reconnectBaseMs } : {}),
+        ...(opts.reconnectMaxDelayMs !== undefined ? { reconnectMaxDelayMs: opts.reconnectMaxDelayMs } : {}),
+        ...(opts.jitterRatio !== undefined ? { jitterRatio: opts.jitterRatio } : {}),
+        ...(opts.maxReconnectAttempts !== undefined ? { maxReconnectAttempts: opts.maxReconnectAttempts } : {}),
+        ...(opts.onReconnect !== undefined ? { onReconnect: opts.onReconnect } : {}),
       });
     },
   };

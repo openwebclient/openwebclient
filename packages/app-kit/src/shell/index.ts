@@ -6,6 +6,10 @@ export {
   resolveSideNavBinding,
 } from './displayBridge.ts';
 export {
+  createRouteOpsSignalsBridge,
+  type RouteOpsSignalsSinkLike,
+} from './routeOpsSignalsBridge.ts';
+export {
   TV_BACK_KEY_CODES,
   bindAppVisibilityLifecycle,
   createTvExitConfirmationGuard,

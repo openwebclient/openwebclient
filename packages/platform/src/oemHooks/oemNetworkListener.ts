@@ -1,4 +1,4 @@
-import type { EventBus } from '@openwebclient/core/types';
+import type { EventBus } from '@openwebclient/data-types/runtime';
 
 /** Structural subset of Samsung Tizen `webapis.network` gateway connectivity listener API. */
 export interface SamsungNetworkApiLike {

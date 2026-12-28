@@ -1,6 +1,6 @@
 import type { ClientRouter, EventBus } from '@openwebclient/core';
 import type { DeviceContext, InputManager } from '@openwebclient/platform';
-import type { DevToolsLayoutControl, DevToolsOptionItem, SbcDevToolsOverlay } from '@openwebclient/ui-kit';
+import type { DevToolsLayoutControl, DevToolsOptionItem, SbcDevToolsOverlay } from '@openwebclient/ui-chrome';
 
 /** Structural player slice inspected by `mountAppDevTools` without coupling to a concrete engine class. */
 export interface DevToolsPlayerLike {

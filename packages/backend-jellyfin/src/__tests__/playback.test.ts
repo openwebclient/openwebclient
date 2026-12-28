@@ -146,8 +146,16 @@ describe('createJellyfinPlayback', () => {
     assert.equal(ds.playMethod, 'DirectStream');
     assert.ok(ds.streamUrl.includes('api_key=tok-pb'));
 
-    await playback.reportProgress({ itemId: 'it-1', positionSec: 42, state: 'paused', playSessionId: 'ps-1' });
+    const strat = await playback.selectPlaybackStrategy('anime-ep-1');
+    assert.equal(strat.playMethod, 'DirectPlay');
+    assert.equal(strat.sourceDescriptor.protocol, 'mkv');
+    assert.equal((await playback.fetchMediaSegments('anime-ep-1'))[0]?.type, 'intro');
+    assert.equal((await playback.fetchTrickplayInfo('anime-ep-1')).available, false);
+
+    await playback.reportPlaybackStart({ itemId: 'it-1', positionSec: 0, playSessionId: 'ps-1', playMethod: 'DirectStream' });
+    await playback.reportPlaybackProgress({ itemId: 'it-1', positionSec: 42, state: 'paused', playSessionId: 'ps-1' });
     await playback.stopPlayback({ itemId: 'it-1', positionSec: 42, playSessionId: 'ps-1' });
+    assert.ok(calls.some((c) => c.path === '/Sessions/Playing'));
     assert.ok(calls.some((c) => c.path === '/Sessions/Playing/Progress'));
     assert.ok(calls.some((c) => c.path === '/Sessions/Playing/Stopped'));
   });

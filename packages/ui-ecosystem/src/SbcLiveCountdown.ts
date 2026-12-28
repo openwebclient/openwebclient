@@ -1,5 +1,5 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { formatTimecode } from '@openwebclient/ui-player/template';
+import { formatTimecode } from '@openwebclient/primitives/timecode';
 
 /** Scheduled live broadcast window defined by ISO-8601 start and optional end timestamps. */
 export interface LiveEventInfo {

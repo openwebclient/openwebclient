@@ -2,7 +2,7 @@ import { isRecord } from '../guards.ts';
 import type { StoreReducer } from '../types.ts';
 import type { ClientState } from './clientState.ts';
 
-export type { ClientState } from './clientState.ts';
+export type { ClientState, RuntimeConfigSnapshotLike } from './clientState.ts';
 
 export function createDefaultClientState(): ClientState {
   return {

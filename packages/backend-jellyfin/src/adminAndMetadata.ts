@@ -7,6 +7,7 @@ export interface JellyfinAdminAndMetadataApi {
     listUsers(): Promise<ReadonlyArray<Record<string, unknown>>>;
     listScheduledTasks(): Promise<ReadonlyArray<Record<string, unknown>>>;
     runScheduledTask(taskId: string): Promise<{ started: boolean; taskId: string }>;
+    stopScheduledTask(taskId: string): Promise<{ stopped: boolean; taskId: string }>;
     listApiKeys(): Promise<ReadonlyArray<Record<string, unknown>>>;
     createApiKey(appName: string): Promise<{ created: boolean; appName: string }>;
     revokeApiKey(key: string): Promise<{ revoked: boolean; key: string }>;
@@ -50,6 +51,10 @@ export function createJellyfinAdminAndMetadata({
       async runScheduledTask(taskId: string) {
         await request('POST', `/ScheduledTasks/Running/${encodeURIComponent(taskId)}`);
         return { started: true, taskId };
+      },
+      async stopScheduledTask(taskId: string) {
+        await request('DELETE', `/ScheduledTasks/Running/${encodeURIComponent(taskId)}`);
+        return { stopped: true, taskId };
       },
       async listApiKeys() {
         const res = await request<{ Items?: Array<Record<string, unknown>> }>('GET', '/Auth/Keys');

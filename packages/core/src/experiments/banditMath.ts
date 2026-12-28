@@ -1,4 +1,7 @@
+import { fnv1aHash } from '@openwebclient/primitives/hash';
 import type { ExperimentArmConfig, ExperimentDefinition } from './types.ts';
+
+export { fnv1aHash };
 
 /** Mutable per-arm posterior/reward state tracked internally by the bandit allocator. */
 export interface MutableArmState {
@@ -7,17 +10,6 @@ export interface MutableArmState {
   rewards: number;
   alpha: number;
   beta: number;
-}
-
-/** Deterministic 32-bit FNV-1a hash used for sticky A/B bucketing across sessions. */
-export function fnv1aHash(input: string): number {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < input.length; i += 1) {
-    hash ^= input.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-
-  return hash >>> 0;
 }
 
 /** Selects an arm deterministically by normalized weight using FNV-1a bucketing. */

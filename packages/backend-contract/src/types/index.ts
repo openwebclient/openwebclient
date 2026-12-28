@@ -42,3 +42,12 @@ export type {
   RuntimeEnvSignals,
   SignedRuntimeConfigOverlay,
 } from './envRuntimeConfig.ts';
+export type {
+  BackendEnvironmentLevel,
+  EnvBackendRouteResult,
+  ReactiveRuntimeConfigSlice,
+  RuntimeConfigStateHolder,
+  RuntimeConfigTransitionReason,
+  RuntimeConfigUpdatedDetail,
+  ServerConnectionProfile,
+} from './reactiveRuntimeConfig.ts';

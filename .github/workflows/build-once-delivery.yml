@@ -28,8 +28,9 @@ jobs:
       config-path: build-once-spa.config.ts
       node-version-file: .nvmrc
       run-install: true
-      typecheck-command: 'npm run typecheck'
-      lint-command: 'npm run lint'
+      typecheck-command: ''
+      lint-command: ''
+      parallel-check-scripts: 'typecheck lint'
       build-command: 'npm run build:ci'
       test-command: 'npm run test:coverage:gate:run'
       extra-command: 'npm run bench:tv:run && npm run publish:plan:run && npm run context:check'

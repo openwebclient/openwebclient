@@ -1,17 +1,8 @@
+import { formatTimecode } from '@openwebclient/primitives/timecode';
 import { PLAYER_STYLES } from './sync/styles.ts';
 
+export { formatTimecode };
 export { queryPlayerElements, type PlayerElements } from './sync/playerElements.ts';
-
-export function formatTimecode(seconds: number): string {
-  const num = Number(seconds);
-  const safe = Number.isFinite(num) ? Math.max(0, Math.floor(num)) : 0;
-
-  const hrs = Math.floor(safe / 3600);
-  const mins = Math.floor((safe % 3600) / 60);
-  const secs = safe % 60;
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
-}
 
 export function renderPlayerMarkup(): string {
   return `<style>${PLAYER_STYLES}</style>

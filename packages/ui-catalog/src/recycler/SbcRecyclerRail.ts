@@ -1,4 +1,4 @@
-import { getDefaultViewportReclaimer } from '@openwebclient/core/memory';
+import { getDefaultViewportReclaimer } from '@openwebclient/primitives/memory';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { Rail } from './helpers/controller.ts';
 import type { RecyclerRailItem } from './helpers/types.ts';

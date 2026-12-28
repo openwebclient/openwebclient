@@ -1,0 +1,99 @@
+{
+  "name": "@openwebclient/primitives",
+  "version": "0.1.0",
+  "description": "Wave-0 zero-dependency isomorphic TypeScript primitives: type guards, HTML escaping, semver comparison, FNV-1a/constant-time comparison, and canonical JSON serialization.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@openclient/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./guards": {
+      "@openclient/source": "./src/guards.ts",
+      "types": "./dist/guards.d.ts",
+      "import": "./dist/guards.js"
+    },
+    "./html": {
+      "@openclient/source": "./src/html.ts",
+      "types": "./dist/html.d.ts",
+      "import": "./dist/html.js"
+    },
+    "./semver": {
+      "@openclient/source": "./src/semver.ts",
+      "types": "./dist/semver.d.ts",
+      "import": "./dist/semver.js"
+    },
+    "./hash": {
+      "@openclient/source": "./src/hash.ts",
+      "types": "./dist/hash.d.ts",
+      "import": "./dist/hash.js"
+    },
+    "./json": {
+      "@openclient/source": "./src/canonicalJson.ts",
+      "types": "./dist/canonicalJson.d.ts",
+      "import": "./dist/canonicalJson.js"
+    },
+    "./http": {
+      "@openclient/source": "./src/httpPrimitives.ts",
+      "types": "./dist/httpPrimitives.d.ts",
+      "import": "./dist/httpPrimitives.js"
+    },
+    "./redact": {
+      "@openclient/source": "./src/redactSensitive.ts",
+      "types": "./dist/redactSensitive.d.ts",
+      "import": "./dist/redactSensitive.js"
+    },
+    "./mock": {
+      "@openclient/source": "./src/mockFactory.ts",
+      "types": "./dist/mockFactory.d.ts",
+      "import": "./dist/mockFactory.js"
+    },
+    "./timecode": {
+      "@openclient/source": "./src/timecode.ts",
+      "types": "./dist/timecode.d.ts",
+      "import": "./dist/timecode.js"
+    },
+    "./env": {
+      "@openclient/source": "./src/envConstants.ts",
+      "types": "./dist/envConstants.d.ts",
+      "import": "./dist/envConstants.js"
+    },
+    "./qr": {
+      "@openclient/source": "./src/qrSvg.ts",
+      "types": "./dist/qrSvg.d.ts",
+      "import": "./dist/qrSvg.js"
+    },
+    "./memory": {
+      "@openclient/source": "./src/memory/index.ts",
+      "types": "./dist/memory/index.d.ts",
+      "import": "./dist/memory/index.js"
+    },
+    "./*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openwebclient/openwebclient.git",
+    "directory": "packages/primitives"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {},
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

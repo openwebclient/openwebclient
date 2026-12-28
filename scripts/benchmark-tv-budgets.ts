@@ -68,7 +68,7 @@ async function measureJsDirectories(dirs: ReadonlyArray<string>): Promise<DirSiz
 
 export async function runTvBudgetBenchmark(rootDir = ROOT) {
   const pkgs = path.join(rootDir, 'packages');
-  const [core, platform, backend, media, components, fullLibrary] = await Promise.all([
+  const [core, platform, backend, media, components, chrome, fullLibrary] = await Promise.all([
     measureJsDirectory(path.join(pkgs, 'core', 'dist')),
     measureJsDirectory(path.join(pkgs, 'platform', 'dist')),
     measureJsDirectories([
@@ -84,13 +84,17 @@ export async function runTvBudgetBenchmark(rootDir = ROOT) {
       path.join(pkgs, 'media-books', 'dist'),
     ]),
     measureJsDirectories([
+      path.join(pkgs, 'ui-tokens', 'dist'),
       path.join(pkgs, 'ui-kit', 'dist'),
       path.join(pkgs, 'ui-player', 'dist'),
       path.join(pkgs, 'ui-catalog', 'dist'),
       path.join(pkgs, 'ui-ecosystem', 'dist'),
-      path.join(pkgs, 'all', 'dist'),
     ]),
+    measureJsDirectory(path.join(pkgs, 'ui-chrome', 'dist')),
     measureJsDirectories([
+      path.join(pkgs, 'data-types', 'dist'),
+      path.join(pkgs, 'primitives', 'dist'),
+      path.join(pkgs, 'ui-tokens', 'dist'),
       path.join(pkgs, 'core', 'dist'),
       path.join(pkgs, 'platform', 'dist'),
       path.join(pkgs, 'backend-contract', 'dist'),
@@ -105,7 +109,6 @@ export async function runTvBudgetBenchmark(rootDir = ROOT) {
       path.join(pkgs, 'ui-player', 'dist'),
       path.join(pkgs, 'ui-catalog', 'dist'),
       path.join(pkgs, 'ui-ecosystem', 'dist'),
-      path.join(pkgs, 'all', 'dist'),
     ]),
   ]);
 
@@ -129,7 +132,7 @@ export async function runTvBudgetBenchmark(rootDir = ROOT) {
   return Object.freeze({
     ok: violations.length === 0,
     budgetsGzipKb: TV_BUDGETS_GZIP_KB,
-    domains: { core, platform, backend, media, components },
+    domains: { core, platform, backend, media, components, chrome },
     corePlusPlatformGzipKb,
     fullLibrary,
     violations,

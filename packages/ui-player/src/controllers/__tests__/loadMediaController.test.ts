@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { createVideoElementDriver } from '@openwebclient/media-shaka/driver/index';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { MockElement, mountComponent } from '#test-harness';
 
@@ -157,6 +158,7 @@ describe('loadMediaController', () => {
     const res = await el.loadMedia({
       streamUrl: 'https://cdn.example.com/live.m3u8',
       format: 'hls',
+      driverFactory: createVideoElementDriver,
       shakaModule: { Player: RecordingShakaPlayer },
     });
     assert.ok(res);
@@ -214,6 +216,7 @@ describe('loadMediaController', () => {
     const res = await el.loadMedia({
       streamUrl: 'https://cdn.example.com/live.m3u8',
       format: 'hls',
+      driverFactory: createVideoElementDriver,
       shakaModule: { Player: HangingShakaPlayer },
       loadTimeoutMs: 20,
     });

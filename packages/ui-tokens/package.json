@@ -1,0 +1,59 @@
+{
+  "name": "@openwebclient/ui-tokens",
+  "version": "0.1.0",
+  "description": "Wave-0 zero-backend design tokens, theme presets, display-polarity manager, and constructable stylesheet helpers for OpenClient Web Components.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@openclient/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tokens": {
+      "@openclient/source": "./src/tokens.ts",
+      "types": "./dist/tokens.d.ts",
+      "import": "./dist/tokens.js"
+    },
+    "./styles": {
+      "@openclient/source": "./src/styles/index.ts",
+      "types": "./dist/styles/index.d.ts",
+      "import": "./dist/styles/index.js"
+    },
+    "./adopt": {
+      "@openclient/source": "./src/adoptSharedStyles.ts",
+      "types": "./dist/adoptSharedStyles.d.ts",
+      "import": "./dist/adoptSharedStyles.js"
+    },
+    "./theme": {
+      "@openclient/source": "./src/theme/index.ts",
+      "types": "./dist/theme/index.d.ts",
+      "import": "./dist/theme/index.js"
+    },
+    "./*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openwebclient/openwebclient.git",
+    "directory": "packages/ui-tokens"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {},
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

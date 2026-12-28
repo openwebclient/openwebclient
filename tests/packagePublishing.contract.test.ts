@@ -40,20 +40,20 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(plan.ok, true, JSON.stringify(plan.entries, null, 2));
-      assert.equal(plan.counts.total, 16);
-      assert.equal(plan.counts.publish, 16);
+      assert.equal(plan.counts.total, 20);
+      assert.equal(plan.counts.publish, 20);
 
       const order = plan.entries.map((e) => e.name);
-      assert.ok(order.indexOf('@openwebclient/core') < order.indexOf('@openwebclient/ui-kit'));
+      assert.ok(order.indexOf('@openwebclient/data-types') < order.indexOf('@openwebclient/core'));
+      assert.ok(order.indexOf('@openwebclient/primitives') < order.indexOf('@openwebclient/ui-kit'));
+      assert.ok(order.indexOf('@openwebclient/ui-tokens') < order.indexOf('@openwebclient/ui-kit'));
+      assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-chrome'));
       assert.ok(order.indexOf('@openwebclient/backend-contract') < order.indexOf('@openwebclient/backend-jellyfin'));
       assert.ok(order.indexOf('@openwebclient/backend-contract') < order.indexOf('@openwebclient/client-env-config'));
-      assert.ok(order.indexOf('@openwebclient/client-env-config') < order.indexOf('@openwebclient/all'));
       assert.ok(order.indexOf('@openwebclient/media-core') < order.indexOf('@openwebclient/media-shaka'));
-      assert.ok(order.indexOf('@openwebclient/media-shaka') < order.indexOf('@openwebclient/ui-player'));
-      assert.ok(order.indexOf('@openwebclient/ui-player') < order.indexOf('@openwebclient/app-kit'));
-      assert.ok(order.indexOf('@openwebclient/backend-contract') < order.indexOf('@openwebclient/app-kit'));
+      assert.ok(order.indexOf('@openwebclient/media-core') < order.indexOf('@openwebclient/ui-player'));
       assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-catalog'));
-      assert.ok(order.includes('@openwebclient/all'));
+      assert.equal(order.includes('@openwebclient/all'), false);
 
       const mediaCorePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'media-core', 'package.json'), 'utf8'));
       const mediaShakaPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'media-shaka', 'package.json'), 'utf8'));
@@ -73,14 +73,14 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         path.join(PACKAGES_DIR, 'ui-catalog', 'src', 'account', 'SbcAuthGate.ts'),
         'utf8',
       );
-      assert.ok(authGateSrc.includes('@openwebclient/core/qrSvg'));
+      assert.ok(authGateSrc.includes('@openwebclient/primitives/qr'));
       assert.ok(authGateSrc.includes('@openwebclient/ui-kit/dom-utils'));
 
       const authGateJs = await fs.readFile(
         path.join(PACKAGES_DIR, 'ui-catalog', 'dist', 'account', 'SbcAuthGate.js'),
         'utf8',
       );
-      assert.ok(authGateJs.includes('@openwebclient/core/qrSvg'));
+      assert.ok(authGateJs.includes('@openwebclient/primitives/qr'));
       assert.ok(authGateJs.includes('@openwebclient/ui-kit/dom-utils'));
 
       const report = await executePublishPlan(plan, {
@@ -92,7 +92,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         },
       });
       assert.equal(report.ok, true);
-      assert.equal(report.results.filter((r) => r.status === 'published').length, 16);
+      assert.equal(report.results.filter((r) => r.status === 'published').length, 20);
 
       const secondPlan = await buildPublishPlan({
         packagesDir: PACKAGES_DIR,
@@ -100,7 +100,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(secondPlan.ok, true);
-      assert.equal(secondPlan.counts.skipExisting, 16);
+      assert.equal(secondPlan.counts.skipExisting, 20);
       assert.equal(secondPlan.counts.publish, 0);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));

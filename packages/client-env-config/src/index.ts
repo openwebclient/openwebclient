@@ -6,6 +6,10 @@ export {
   type ResolveRuntimeBootConfigInput,
 } from './bootConfig.ts';
 export {
+  BACKEND_ENV_LEVELS,
+  CANONICAL_BACKEND_ENVS,
+  CANONICAL_CLIENT_ENVS,
+  SERVER_PROVIDER_FLAVORS,
   buildDefaultDeployments,
   DEFAULT_CLIENT_ENV_TO_BACKEND_ENV_MAP,
   DEFAULT_JELLYFIN_ENV_CAPABILITIES,
@@ -24,6 +28,32 @@ export {
   chooseClientEnvConfig,
   getClientEnvForUrl,
 } from './resolver.ts';
+export {
+  createReactiveRuntimeConfig,
+  RUNTIME_CONFIG_EVENTS,
+  selectActiveBackendRoute,
+  selectActiveServerProfile,
+  selectResolvedEnvConfig,
+  selectRuntimeConfig,
+  selectRuntimeConfigFromStore,
+  selectRuntimeConfigRevision,
+  type CreateReactiveRuntimeConfigOptions,
+  type ReactiveRuntimeConfigController,
+  type ReactiveRuntimeConfigSlice,
+  type RuntimeConfigStateHolder,
+  type RuntimeConfigTransitionReason,
+  type RuntimeConfigUpdatedDetail,
+} from './reactiveConfig.ts';
+export {
+  createRuntimeServerProfileStore,
+  selectEnvBackendRoute,
+  type BackendEnvironmentLevel,
+  type CreateRuntimeServerProfileStoreOptions,
+  type EnvBackendRouteResult,
+  type RuntimeServerProfileStore,
+  type SelectEnvBackendRouteOptions,
+  type ServerConnectionProfile,
+} from './runtimeProfiles.ts';
 export {
   assertValidEnvConfigSchema,
   CLIENT_ENV_CONFIG_JSON_SCHEMA,

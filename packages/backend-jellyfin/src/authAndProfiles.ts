@@ -12,6 +12,38 @@ interface JellyfinAuthResponse {
   User?: { Id?: string; Name?: string; Policy?: { IsAdministrator?: boolean } };
 }
 
+/** Result returned by password or Quick Connect authentication calls. */
+export interface JellyfinAuthResult {
+  readonly authenticated: true;
+  readonly user: BackendUser;
+  readonly accessToken: string | null;
+}
+
+/** Result returned by `pollQuickConnect` (preserving optional fields across pending/authed states). */
+export interface JellyfinQuickConnectPollResult {
+  readonly authenticated: boolean;
+  readonly user?: BackendUser;
+  readonly accessToken?: string | null;
+  readonly secret?: string;
+}
+
+function applyAuthResponse(
+  state: JellyfinAdapterState,
+  data: JellyfinAuthResponse,
+  fallbackName: string,
+): JellyfinAuthResult {
+  state.accessToken = data.AccessToken ?? null;
+  state.userId = data.User?.Id || 'jf-user-1';
+  state.currentUser = {
+    id: state.userId,
+    name: data.User?.Name || fallbackName,
+    isAdmin: Boolean(data.User?.Policy?.IsAdministrator),
+  };
+
+  return { authenticated: true, user: state.currentUser, accessToken: state.accessToken };
+}
+
+/** Creates the Jellyfin `auth` (password + Quick Connect lifecycle) and `profiles` domain slices. */
 export function createJellyfinAuthAndProfiles({
   request,
   state,
@@ -21,6 +53,13 @@ export function createJellyfinAuthAndProfiles({
   state: JellyfinAdapterState;
   origin: string;
 }) {
+  async function authenticateWithQuickConnect(secret: string): Promise<JellyfinAuthResult> {
+    const data = await request<JellyfinAuthResponse>('POST', '/Users/AuthenticateWithQuickConnect', {
+      body: { Secret: secret },
+    });
+    return applyAuthResponse(state, data, 'QuickConnect User');
+  }
+
   const auth = {
     getSession: () => ({
       authenticated: Boolean(state.accessToken),
@@ -32,61 +71,22 @@ export function createJellyfinAuthAndProfiles({
     async discoverServer() {
       return request('GET', '/System/Info/Public');
     },
-    async signInWithPassword({
-      username,
-      email,
-      password,
-    }: { username?: string; email?: string; password?: string }) {
+    async signInWithPassword({ username, email, password }: { username?: string; email?: string; password?: string }) {
       const data = await request<JellyfinAuthResponse>('POST', '/Users/AuthenticateByName', {
         body: { Username: username || email, Pw: password },
       });
-
-      state.accessToken = data.AccessToken ?? null;
-      state.userId = data.User?.Id || 'jf-user-1';
-      state.currentUser = {
-        id: state.userId,
-        name: data.User?.Name || username || email || 'User',
-        isAdmin: Boolean(data.User?.Policy?.IsAdministrator),
-      };
-
-      return {
-        authenticated: true,
-        user: state.currentUser,
-        accessToken: state.accessToken,
-      };
+      return applyAuthResponse(state, data, username || email || 'User');
     },
     async initiateQuickConnect() {
-      const data = await request<{ Code?: string; Secret?: string }>(
-        'POST',
-        '/QuickConnect/Initiate',
-      );
-      return { code: data.Code ?? '', secret: data.Secret ?? '' };
+      const data = await request<{ Code?: string; Secret?: string; Authenticated?: boolean }>('POST', '/QuickConnect/Initiate');
+      return { code: data.Code ?? '', secret: data.Secret ?? '', authenticated: Boolean(data.Authenticated) };
     },
-    async pollQuickConnect(secret: string) {
-      const status = await request<{ Authenticated?: boolean }>('GET', '/QuickConnect/Connect', {
-        query: { secret },
-      });
+    authenticateWithQuickConnect,
+    async pollQuickConnect(secret: string, { autoAuthenticate = true }: { autoAuthenticate?: boolean } = {}): Promise<JellyfinQuickConnectPollResult> {
+      const status = await request<{ Authenticated?: boolean }>('GET', '/QuickConnect/Connect', { query: { secret } });
       if (!status?.Authenticated) return { authenticated: false };
-
-      const data = await request<JellyfinAuthResponse>(
-        'POST',
-        '/Users/AuthenticateWithQuickConnect',
-        { body: { Secret: secret } },
-      );
-
-      state.accessToken = data.AccessToken ?? null;
-      state.userId = data.User?.Id || 'jf-user-1';
-      state.currentUser = {
-        id: state.userId,
-        name: data.User?.Name || 'QuickConnect User',
-        isAdmin: Boolean(data.User?.Policy?.IsAdministrator),
-      };
-
-      return {
-        authenticated: true,
-        user: state.currentUser,
-        accessToken: state.accessToken,
-      };
+      if (!autoAuthenticate) return { authenticated: true, secret };
+      return authenticateWithQuickConnect(secret);
     },
     async signOut() {
       let revokedUpstream = true;
@@ -108,25 +108,13 @@ export function createJellyfinAuthAndProfiles({
   const profiles = {
     async list(): Promise<ProfileRecord[]> {
       return state.currentUser
-        ? [
-            {
-              id: state.currentUser.id,
-              ...(state.currentUser.name !== undefined ? { name: state.currentUser.name } : {}),
-              maturity: 'Server Policy',
-            },
-          ]
+        ? [{ id: state.currentUser.id, ...(state.currentUser.name !== undefined ? { name: state.currentUser.name } : {}), maturity: 'Server Policy' }]
         : [];
     },
-    async select(profileId: string) {
-      return { activeProfileId: profileId };
-    },
-    async upsert(profile: ProfileRecord) {
-      return profile;
-    },
+    async select(profileId: string) { return { activeProfileId: profileId }; },
+    async upsert(profile: ProfileRecord) { return profile; },
     async remove(_profileId?: string) {
-      throw new Error(
-        'Jellyfin manages users via server accounts rather than sub-profiles.',
-      );
+      throw new Error('Jellyfin manages users via server accounts rather than sub-profiles.');
     },
   };
 

@@ -16,7 +16,7 @@
 **Problem Solved:** Building multi-platform UI libraries without React or Vue requires SSR-safe `BaseElement` teardown (so `<video>`, `<img>`, timers, and observers never leak on low-RAM TVs), Shadow-DOM-piercing CSS custom properties, deterministic container-aware Display Matrix inspection, and responsive navigation chrome across Desktop Web, 10-foot Smart TV, and Mobile. `@openwebclient/ui-kit` supplies the foundational DOM layer, theme engine, Display Matrix, ambient preview gate, and 20 reusable `<sbc-*>` components.
 
 - **Package Directory:** `packages/ui-kit/`
-- **Dependencies:** `@openwebclient/backend-contract`, `@openwebclient/core`, `@build-once-spa/runtime-base-path`
+- **Dependencies:** `@openwebclient/primitives`, `@openwebclient/ui-tokens`, `@build-once-spa/runtime-base-path`
 
 ## Install
 
@@ -28,10 +28,10 @@ npm install @openwebclient/ui-kit
 
 - `@openwebclient/ui-kit/tokens`
 - `@openwebclient/ui-kit/theme`
-- `@openwebclient/ui-kit/layout`
-- `@openwebclient/ui-kit/glossary`
-- `@openwebclient/ui-kit/chrome`
+- `@openwebclient/ui-kit/lazy-registry`
+- `@openwebclient/ui-kit/platform`
 - `@openwebclient/ui-kit/dom-utils`
+- Walk-in chrome (`layout`, `glossary`, `chrome`, `inspector`, `devtools`): moved to [`@openwebclient/ui-chrome`](../ui-chrome/README.md)
 
 ---
 

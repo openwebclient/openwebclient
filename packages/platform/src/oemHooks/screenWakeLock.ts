@@ -1,4 +1,4 @@
-import type { EventBus } from '@openwebclient/core/types';
+import type { EventBus } from '@openwebclient/data-types/runtime';
 
 /** Structural W3C `WakeLockSentinel` subset returned by `navigator.wakeLock.request('screen')`. */
 export interface WakeLockSentinelLike {

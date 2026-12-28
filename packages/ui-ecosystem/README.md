@@ -77,5 +77,5 @@ npm install @openwebclient/ui-ecosystem
 
 You now have the complete configuration and data contract reference for `@openwebclient/ui-ecosystem`.
 
-- **Related Packages:** [← `@openwebclient/ui-catalog`](../ui-catalog/README.md) · [`@openwebclient/media-books` →](../media-books/README.md) · [`@openwebclient/all` →](../all/README.md)
+- **Related Packages:** [← `@openwebclient/ui-catalog`](../ui-catalog/README.md) · [`@openwebclient/media-books` →](../media-books/README.md) · [`@openwebclient/ui-tokens` →](../ui-tokens/README.md)
 - **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/explanation/architecture.md) · [Visual Demo →](../../DEMO.md)

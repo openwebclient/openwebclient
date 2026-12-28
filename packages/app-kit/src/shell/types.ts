@@ -3,9 +3,9 @@ import type {
   ContainerDisplayMatrixController,
   DevToolsLayoutControl,
   ResolvedDisplayLayout,
-  SbcSideNav,
   ShellContainerElementLike,
-} from '@openwebclient/ui-kit';
+} from '@openwebclient/ui-chrome';
+import type { SbcSideNav } from '@openwebclient/ui-kit';
 
 /** Structural host accepted by `createShellDisplayBridge`. */
 export type ShellHostElementLike = ShellContainerElementLike & {

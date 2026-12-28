@@ -1,0 +1,13 @@
+export {
+  createMockConformanceAdapter,
+  type CreateMockConformanceOptions,
+  type MockConformanceAdapter,
+} from './mockProvider.ts';
+export {
+  runBackendContractConformance,
+  type ConformanceAdapterFactory,
+  type ConformanceCheckResult,
+  type ConformanceMode,
+  type ConformanceOptions,
+  type ConformanceRunReport,
+} from './runConformance.ts';

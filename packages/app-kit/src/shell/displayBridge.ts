@@ -6,9 +6,9 @@ import {
   type DevToolsOptionItem,
   type DisplayLayoutMode,
   type ResolvedDisplayLayout,
-  type SbcSideNav,
   type ShellContainerElementLike,
-} from '@openwebclient/ui-kit';
+} from '@openwebclient/ui-chrome';
+import type { SbcSideNav } from '@openwebclient/ui-kit';
 import type { ShellDisplayBridge, ShellDisplayBridgeOptions } from './types.ts';
 
 /** Selectable Display Matrix modes surfaced inside shared DevTools overlays. */

@@ -1,5 +1,4 @@
-import type { StreamAdapterLike, VideoElementLike } from '@openwebclient/media-core/types';
-import type { MediaElementSourceLike } from '@openwebclient/media-shaka/shaka/index';
+import type { MediaElementSourceLike, StreamAdapterLike, VideoElementLike } from '@openwebclient/data-types';
 import { readRecordNumber } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { extractTextTrackLabels } from '../playerViewSync.ts';

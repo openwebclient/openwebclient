@@ -1,106 +1,114 @@
 import type { JsonHttpRequest, PlaybackInfoResult } from '@openwebclient/backend-contract/types';
 import type { JellyfinAdapterState } from './authAndProfiles.ts';
-import {
-  extractDirectPlayDiagnostics,
-  extractJellyfinSubtitleAssets,
-  fetchJellyfinSkipSegments,
-  type JellyfinMediaSource,
-} from './playbackMetadata.ts';
+import type { JellyfinMediaSource } from './playbackMetadata.ts';
+import { createJellyfinPlayStateReporter } from './streaming/playState.ts';
+import { selectPlaybackStrategy, type PlaybackStrategyResult } from './streaming/strategy.ts';
+import { fetchTrickplayInfo } from './streaming/trickplay.ts';
+import { normalizeTrickplayMetadata } from './streaming/trickplayNormalize.ts';
+import { fetchJellyfinSkipSegments, fetchMediaSegments } from './skipSegments.ts';
 
 interface JellyfinPlaybackInfoResponse {
-  MediaSources?: Array<JellyfinMediaSource>;
+  MediaSources?: Array<JellyfinMediaSource & { Trickplay?: unknown }>;
   PlaySessionId?: string;
+  Trickplay?: unknown;
 }
 
-/** Creates the Jellyfin `playback` resolution and progress reporting slice. */
+/** Options accepted by `resolvePlaybackInfo` and `selectPlaybackStrategy`. */
+export interface ResolvePlaybackOptions {
+  audioStreamIndex?: number;
+  subtitleStreamIndex?: number;
+  lowMemoryMode?: boolean;
+  mediaSourceId?: string;
+  includeTrickplay?: boolean;
+}
+
+/** Creates the Jellyfin `playback` resolution, Trickplay, MediaSegments, and PlayState reporting slice. */
 export function createJellyfinPlayback({
   request,
   state,
   origin,
   buildDeviceProfile,
+  getAuthHeader,
 }: {
   request: JsonHttpRequest;
   state: JellyfinAdapterState;
   origin: string;
   buildDeviceProfile: () => Record<string, unknown>;
+  getAuthHeader?: () => string;
 }) {
+  async function requestPlaybackInfo(itemId: string, opts: ResolvePlaybackOptions = {}) {
+    return request<JellyfinPlaybackInfoResponse>('POST', `/Items/${encodeURIComponent(itemId)}/PlaybackInfo`, {
+      query: { UserId: state.userId },
+      body: {
+        DeviceProfile: buildDeviceProfile(),
+        AudioStreamIndex: opts.audioStreamIndex,
+        SubtitleStreamIndex: opts.subtitleStreamIndex,
+        ...(opts.mediaSourceId ? { MediaSourceId: opts.mediaSourceId } : {}),
+      },
+    });
+  }
+
+  function negotiateStrategy(itemId: string, data: JellyfinPlaybackInfoResponse, opts: ResolvePlaybackOptions): PlaybackStrategyResult {
+    const authHeader = getAuthHeader?.();
+    return selectPlaybackStrategy({
+      origin,
+      itemId,
+      mediaSources: data.MediaSources ?? [],
+      ...(opts.mediaSourceId !== undefined ? { preferredMediaSourceId: opts.mediaSourceId } : {}),
+      playSessionId: data.PlaySessionId ?? null,
+      accessToken: state.accessToken,
+      ...(authHeader ? { authHeader } : {}),
+      ...(opts.subtitleStreamIndex !== undefined ? { subtitleStreamIndex: opts.subtitleStreamIndex } : {}),
+    });
+  }
+
   return {
-    async resolvePlaybackInfo(
-      itemId: string,
-      { audioStreamIndex, subtitleStreamIndex }: { audioStreamIndex?: number; subtitleStreamIndex?: number; lowMemoryMode?: boolean } = {},
-    ): Promise<PlaybackInfoResult> {
-      const data = await request<JellyfinPlaybackInfoResponse>(
-        'POST',
-        `/Items/${encodeURIComponent(itemId)}/PlaybackInfo`,
-        {
-          query: { UserId: state.userId },
-          body: {
-            DeviceProfile: buildDeviceProfile(),
-            AudioStreamIndex: audioStreamIndex,
-            SubtitleStreamIndex: subtitleStreamIndex,
-          },
-        },
-      );
-
-      const source = data.MediaSources?.[0] ?? {};
-      const streams = Array.isArray(source.MediaStreams) ? source.MediaStreams : [];
-      const mediaSourceId = source.Id || itemId;
-      const diagnostics = extractDirectPlayDiagnostics(source, streams);
-
-      const subtitleAssets = extractJellyfinSubtitleAssets(
-        origin,
-        itemId,
-        mediaSourceId,
-        streams,
-        subtitleStreamIndex,
-      );
-
+    async selectPlaybackStrategy(itemId: string, opts: ResolvePlaybackOptions = {}) {
+      return negotiateStrategy(itemId, await requestPlaybackInfo(itemId, opts), opts);
+    },
+    async resolvePlaybackInfo(itemId: string, opts: ResolvePlaybackOptions = {}): Promise<PlaybackInfoResult> {
+      const data = await requestPlaybackInfo(itemId, opts);
+      const strategy = negotiateStrategy(itemId, data, opts);
       const skipSegments = await fetchJellyfinSkipSegments(request, itemId);
-      const apiKeyParam = state.accessToken ? `&api_key=${encodeURIComponent(state.accessToken)}` : '';
-      const streamUrl =
-        diagnostics.playMethod === 'Transcode' && source.TranscodingUrl
-          ? `${origin}${source.TranscodingUrl}`
-          : `${origin}/Videos/${encodeURIComponent(itemId)}/stream?Static=true&MediaSourceId=${encodeURIComponent(mediaSourceId)}${apiKeyParam}`;
+      const inlineTrickplay = data.MediaSources?.[0]?.Trickplay ?? data.Trickplay;
+
+      const trickplay = inlineTrickplay !== undefined
+        ? normalizeTrickplayMetadata({ origin, itemId, mediaSourceId: strategy.mediaSourceId, trickplayMap: inlineTrickplay, accessToken: state.accessToken })
+        : opts.includeTrickplay
+          ? await fetchTrickplayInfo(request, { origin, itemId, userId: state.userId, mediaSourceId: strategy.mediaSourceId, accessToken: state.accessToken })
+          : null;
 
       return {
         itemId,
-        mediaSourceId,
-        playSessionId: data.PlaySessionId || null,
-        streamUrl,
-        format: diagnostics.playMethod === 'Transcode' ? 'hls' : 'direct',
-        playMethod: diagnostics.playMethod,
-        transcodeReasons: diagnostics.transcodeReasons,
-        ...(diagnostics.container !== undefined ? { container: diagnostics.container } : {}),
-        ...(diagnostics.videoCodec !== undefined ? { videoCodec: diagnostics.videoCodec } : {}),
-        ...(diagnostics.audioCodec !== undefined ? { audioCodec: diagnostics.audioCodec } : {}),
-        assSubtitleUrl: subtitleAssets.assSubtitleUrl,
-        fontAttachmentUrls: subtitleAssets.fontAttachmentUrls,
-        audioTracks: streams
-          .filter((s) => s.Type === 'Audio')
-          .map((s) => s.Language || s.DisplayTitle || `audio-${String(s.Index ?? 0)}`),
-        subtitleTracks: [
-          'off',
-          ...streams
-            .filter((s) => s.Type === 'Subtitle')
-            .map((s) => s.Language || s.DisplayTitle || `sub-${String(s.Index ?? 0)}`),
-        ],
+        mediaSourceId: strategy.mediaSourceId,
+        playSessionId: strategy.playSessionId,
+        streamUrl: strategy.streamUrl,
+        format: strategy.format,
+        playMethod: strategy.playMethod,
+        transcodeReasons: strategy.transcodeReasons,
+        ...(strategy.container !== undefined ? { container: strategy.container } : {}),
+        ...(strategy.videoCodec !== undefined ? { videoCodec: strategy.videoCodec } : {}),
+        ...(strategy.audioCodec !== undefined ? { audioCodec: strategy.audioCodec } : {}),
+        assSubtitleUrl: strategy.assSubtitleUrl,
+        fontAttachmentUrls: strategy.fontAttachmentUrls,
+        audioTracks: strategy.audioTracks.map((t) => t.label),
+        subtitleTracks: ['off', ...strategy.subtitleTracks.map((t) => t.label)],
         skipSegments,
-        trickplayCues: [],
+        trickplayCues: trickplay ? trickplay.cues.map((c) => ({ ...c })) : [],
         adBreaks: [],
       };
     },
-    async getMediaSegments(itemId: string) {
-      return fetchJellyfinSkipSegments(request, itemId);
-    },
-    async reportProgress({ itemId, positionSec, state: playState, playSessionId }: { itemId: string; positionSec?: number; state?: string; playSessionId?: string | null }) {
-      return request('POST', '/Sessions/Playing/Progress', {
-        body: { ItemId: itemId, PlaySessionId: playSessionId, PositionTicks: Math.round((positionSec || 0) * 10_000_000), IsPaused: playState === 'paused' },
-      });
-    },
-    async stopPlayback({ itemId, positionSec, playSessionId }: { itemId: string; positionSec?: number; playSessionId?: string | null }) {
-      return request('POST', '/Sessions/Playing/Stopped', {
-        body: { ItemId: itemId, PlaySessionId: playSessionId, PositionTicks: Math.round((positionSec || 0) * 10_000_000) },
-      });
-    },
+    fetchTrickplayInfo: (itemId: string, opts: { mediaSourceId?: string; preferredWidth?: number } = {}) =>
+      fetchTrickplayInfo(request, {
+        origin,
+        itemId,
+        userId: state.userId,
+        ...(opts.mediaSourceId !== undefined ? { mediaSourceId: opts.mediaSourceId } : {}),
+        ...(opts.preferredWidth !== undefined ? { preferredWidth: opts.preferredWidth } : {}),
+        accessToken: state.accessToken,
+      }),
+    fetchMediaSegments: (itemId: string) => fetchMediaSegments(request, itemId),
+    getMediaSegments: (itemId: string) => fetchJellyfinSkipSegments(request, itemId),
+    ...createJellyfinPlayStateReporter(request),
   };
 }

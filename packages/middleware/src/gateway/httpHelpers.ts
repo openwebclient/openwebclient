@@ -1,0 +1,129 @@
+import type http from 'node:http';
+import {
+  GATEWAY_FORWARDED_AUTH_HEADERS,
+  GATEWAY_PASSTHROUGH_RESPONSE_HEADERS,
+  type GatewayErrorEnvelope,
+  type GatewayRouteErrorCode,
+} from '../protocol/index.ts';
+
+/** Writes a structured JSON error envelope with CORS/PNA headers. */
+export function sendGatewayError(
+  res: http.ServerResponse,
+  corsHeaders: Record<string, string>,
+  status: number,
+  code: GatewayRouteErrorCode,
+  message: string,
+  retryable: boolean,
+  targetOrigin?: string,
+): void {
+  if (res.headersSent) return;
+
+  const payload: GatewayErrorEnvelope = {
+    ok: false,
+    error: {
+      code,
+      message,
+      status,
+      retryable,
+      ...(targetOrigin !== undefined ? { targetOrigin } : {}),
+    },
+  };
+
+  const body = JSON.stringify(payload);
+  res.writeHead(status, {
+    ...corsHeaders,
+    'content-type': 'application/json; charset=utf-8',
+    'content-length': String(Buffer.byteLength(body)),
+    'cache-control': 'no-store',
+  });
+  res.end(body);
+}
+
+const MAX_MANIFEST_BYTES = 2 * 1024 * 1024;
+
+/** Buffers a bounded UTF-8 manifest reply for HLS/DASH URL rewriting. */
+export function readBoundedText(proxyRes: http.IncomingMessage): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let total = 0;
+
+    proxyRes.on('data', (chunk: Buffer) => {
+      total += chunk.length;
+      if (total > MAX_MANIFEST_BYTES) {
+        proxyRes.destroy(new Error('Manifest exceeds maximum rewrite buffer size'));
+        return;
+      }
+      chunks.push(chunk);
+    });
+
+    proxyRes.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    proxyRes.on('error', reject);
+  });
+}
+
+/** Collects forwardable upstream request headers including auth and `Range`. */
+export function buildUpstreamRequestHeaders(
+  reqHeaders: http.IncomingHttpHeaders,
+  targetUrl: URL,
+  tokenHeaderName: string | null | undefined,
+  forceIdentityEncoding: boolean,
+): Record<string, string> {
+  const out: Record<string, string> = { host: targetUrl.host };
+  const passNames = new Set([
+    'accept',
+    'accept-language',
+    'content-type',
+    'content-length',
+    'range',
+    'if-range',
+    'if-none-match',
+    'if-modified-since',
+    'user-agent',
+    ...GATEWAY_FORWARDED_AUTH_HEADERS,
+    ...(tokenHeaderName ? [tokenHeaderName.toLowerCase()] : []),
+  ]);
+
+  for (const name of passNames) {
+    const val = reqHeaders[name];
+    if (typeof val === 'string' && val.length > 0) {
+      out[name] = val;
+    } else if (Array.isArray(val) && val.length > 0) {
+      out[name] = val.join(', ');
+    }
+  }
+
+  if (forceIdentityEncoding) {
+    out['accept-encoding'] = 'identity';
+  } else if (typeof reqHeaders['accept-encoding'] === 'string') {
+    out['accept-encoding'] = reqHeaders['accept-encoding'];
+  }
+  return out;
+}
+
+/** Copies streaming media, range, and cache headers from upstream to client response. */
+export function buildClientResponseHeaders(
+  upstreamHeaders: http.IncomingHttpHeaders,
+  corsHeaders: Record<string, string>,
+): Record<string, string> {
+  const out: Record<string, string> = { ...corsHeaders };
+  for (const name of GATEWAY_PASSTHROUGH_RESPONSE_HEADERS) {
+    const val = upstreamHeaders[name];
+    if (typeof val === 'string') out[name] = val;
+    else if (Array.isArray(val)) out[name] = val.join(', ');
+  }
+  return out;
+}
+
+/** Resolves the public-facing base URL of the gateway from forwarded headers or socket metadata. */
+export function resolveGatewayBaseUrl(req: http.IncomingMessage, fallbackBaseUrl: string): string {
+  const fwdProto = typeof req.headers['x-forwarded-proto'] === 'string'
+    ? req.headers['x-forwarded-proto'].split(',')[0]?.trim()
+    : undefined;
+  const fwdHost = typeof req.headers['x-forwarded-host'] === 'string'
+    ? req.headers['x-forwarded-host'].split(',')[0]?.trim()
+    : undefined;
+  const host = fwdHost || req.headers.host;
+  if (!host) return fallbackBaseUrl;
+  const proto = fwdProto === 'https' || fwdProto === 'http' ? fwdProto : 'http';
+  return `${proto}://${host}`;
+}

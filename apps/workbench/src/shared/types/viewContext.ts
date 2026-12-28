@@ -52,6 +52,7 @@ export interface WorkbenchViewRenderContext {
   readonly getActiveSeasonId: (itemId: string) => string | undefined;
   readonly requiresVirtualKeyboard: boolean;
   readonly ensurePlayerMounted: () => SbcVideoPlayer | null;
+  readonly renderServerSwitcher?: ((host: HTMLElement) => void) | null;
 }
 
 /** Strict 1-file-per-route view renderer contract for Workbench panels. */

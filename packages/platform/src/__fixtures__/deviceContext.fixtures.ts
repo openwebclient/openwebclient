@@ -1,4 +1,4 @@
-import { mockFactory } from '@openwebclient/core/mockFactory';
+import { mockFactory } from '@openwebclient/primitives/mock';
 import { initialDeviceInfoState } from '../state/initialState.ts';
 import type { DeviceContext, VideoCapabilityProfile } from '../types.ts';
 

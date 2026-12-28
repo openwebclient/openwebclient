@@ -1,9 +1,9 @@
+import type { SbcDevToolsOverlay } from '@openwebclient/ui-chrome';
 import {
   getEventDetailRecord,
   readRecordBoolean,
   readRecordNumber,
   readRecordString,
-  type SbcDevToolsOverlay,
 } from '@openwebclient/ui-kit';
 
 /** Callbacks wired by `bindAppDevToolsEvents`. */

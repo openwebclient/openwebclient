@@ -1,4 +1,4 @@
-import { pickStrings, toStringRecord } from '@openwebclient/core';
+import { pickStrings, toStringRecord } from '@openwebclient/primitives/guards';
 import type {
   BexErrorCode,
   BexGateAction,

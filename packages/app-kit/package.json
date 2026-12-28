@@ -37,6 +37,11 @@
       "types": "./dist/security/index.d.ts",
       "import": "./dist/security/index.js"
     },
+    "./servers": {
+      "@openclient/source": "./src/servers/index.ts",
+      "types": "./dist/servers/index.d.ts",
+      "import": "./dist/servers/index.js"
+    },
     "./*": {
       "@openclient/source": "./src/*.ts",
       "types": "./dist/*.d.ts",
@@ -57,11 +62,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/backend-contract": "^0.1.13",
-    "@openwebclient/core": "^0.1.12",
+    "@openwebclient/core": "^0.1.13",
+    "@openwebclient/data-types": "^0.1.0",
+    "@openwebclient/middleware": "^0.1.0",
     "@openwebclient/platform": "^0.1.11",
-    "@openwebclient/ui-kit": "^0.1.22",
-    "@openwebclient/ui-player": "^0.1.21"
+    "@openwebclient/primitives": "^0.1.0",
+    "@openwebclient/ui-chrome": "^0.1.0",
+    "@openwebclient/ui-kit": "^0.1.22"
   },
   "publishConfig": {
     "access": "public"

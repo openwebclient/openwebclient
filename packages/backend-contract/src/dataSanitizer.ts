@@ -1,4 +1,4 @@
-import type { StructuredLogger } from '@openwebclient/core/logger';
+import type { StructuredLogger } from '@openwebclient/data-types/runtime';
 import { normalizeMediaItem, type RawMediaItemInput } from './contract.ts';
 import type { MediaItem } from './types/index.ts';
 

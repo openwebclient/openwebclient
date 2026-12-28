@@ -1,4 +1,4 @@
-import { COMPONENT_GROUP_MAP } from '@openwebclient/all/lazy-registry';
+import { COMPONENT_GROUP_MAP } from '#src/components/lazyRegistry.js';
 import { mountAppDevTools, type AppDevToolsHandle } from '@openwebclient/app-kit/devtools';
 import type { WorkbenchDevToolsContext } from './types.ts';
 

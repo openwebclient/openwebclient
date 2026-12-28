@@ -128,7 +128,7 @@ Every package under `packages/` ships its own `README.md` with Configuration & D
 | **`@openwebclient/ui-player`** | 6 player elements (`sbc-video-player`, `sbc-content-rating-bug`, `sbc-live-badge`, `sbc-skip-button`, `sbc-qos-hud`, `sbc-source-launcher`) | [README](./packages/ui-player/README.md) |
 | **`@openwebclient/ui-catalog`** | 26 discovery, gated hero (`sbc-hero`), SDUI (`sbc-sdui-page`), account, paywall & 10,000-item `sbc-recycler-rail` elements | [README](./packages/ui-catalog/README.md) |
 | **`@openwebclient/ui-ecosystem`** | 14 ecosystem vertical elements (Live TV EPG/DVR, SyncPlay, Music Hub, Book/Photo viewers, Downloads, Cast, Admin & Setup Wizard) | [README](./packages/ui-ecosystem/README.md) |
-| **`@openwebclient/all`** | Convenience umbrella re-exporting all 13 packages + `registerAllComponents()` / 72-tag `COMPONENT_REGISTRY` | [README](./packages/all/README.md) |
+| **`@openwebclient/data-types` / `primitives` / `ui-tokens`** | Wave-0 zero-dependency contracts, runtime primitives & design tokens | [data-types](./packages/data-types/README.md) · [primitives](./packages/primitives/README.md) · [ui-tokens](./packages/ui-tokens/README.md) |
 
 > **Deep Dive:** See [Backend DI, Production Media Stack & 14 Packages](./docs/reference/backend-and-media-stack.md) for adapter capabilities, retry/backoff contracts, and full media/ad/telemetry module coverage.
 

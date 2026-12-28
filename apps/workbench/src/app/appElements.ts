@@ -76,6 +76,7 @@ export function queryWorkbenchElements(): WorkbenchDomElements {
     sourceLauncherEl: byId<SbcSourceLauncher>('source-launcher'),
     liveTvGuideEl: byId<SbcLiveTvGuide>('live-tv-guide'),
     settingsEl: byId<SbcSettingsPanel>('settings'),
+    serverSwitcherEl: byId<HTMLElement>('server-switcher-host'),
     notifEl: byId<SbcNotificationCenter>('notifications'),
     devToolsEl: byId<SbcDevToolsOverlay>('devtools-overlay'),
     layoutInspectorEl: byId<SbcLayoutInspector>('layout-inspector'),

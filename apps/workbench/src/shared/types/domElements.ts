@@ -47,6 +47,7 @@ export interface WorkbenchDomElements {
   sourceLauncherEl: SbcSourceLauncher | null;
   liveTvGuideEl: SbcLiveTvGuide | null;
   settingsEl: SbcSettingsPanel | null;
+  serverSwitcherEl?: HTMLElement | null;
   notifEl: SbcNotificationCenter | null;
   devToolsEl: SbcDevToolsOverlay | null;
   layoutInspectorEl: SbcLayoutInspector | null;

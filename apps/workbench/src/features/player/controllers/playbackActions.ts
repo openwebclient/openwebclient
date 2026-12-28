@@ -1,4 +1,4 @@
-import { ensureComponentsForView } from '@openwebclient/all/lazy-registry';
+import { ensureComponentsForView } from '#src/components/lazyRegistry.js';
 import {
   buildSampleWebVtt,
   type ClientRouter,

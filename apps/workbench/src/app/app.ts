@@ -1,14 +1,14 @@
 import { parseQuery } from '@build-once-spa/client-router';
-import { ensureComponentsForView, registerComponentGroup } from '@openwebclient/all/lazy-registry';
-import { createClientEnvEvaluator } from '@openwebclient/client-env-config';
+import { ensureComponentsForView, registerComponentGroup } from '#src/components/lazyRegistry.js';
 import {
   applyDeviceTargetPresentation, applyDisplayTheme, applyTheme, bindGlossaryTooltips, bindInputModalityDom,
   createClientRouter, createDeviceContext, createEventBus, createInputManager, createOpsSignalsClient,
   createPlaybackEngine, createReactiveStore, createSpatialDomNavigator, DEFAULT_DISPLAY_THEME_STORAGE_KEY,
-  getComponentMemoryStats, getDefaultViewportReclaimer, registerGlossaryDictionary, type SbcVideoPlayer,
+  getComponentMemoryStats, getDefaultViewportReclaimer, registerGlossaryDictionary, registerShakaVideoDriver, type SbcVideoPlayer,
 } from '#src/index.js';
 import { handleWorkbenchKeyDown, mountWorkbenchDevTools } from '../components/index.ts';
 import { SAMPLE_ITEMS } from '../features/catalog/index.ts';
+import { createServerSwitchController, renderServerSwitcherCard } from '../features/servers/index.ts';
 import { createWorkbenchActionFeedback, selectStoreSnapshot, WORKBENCH_GLOSSARY, type WorkbenchBackendSnapshot, type WorkbenchSampleItem } from '../shared/index.ts';
 import { mountPlayerInSlot, queryWorkbenchElements, unmountPlayerFromSlot } from './appElements.ts';
 import { renderWorkbenchState } from './appRender.ts';
@@ -18,10 +18,12 @@ import { loadWorkbenchRouteRenderer } from './lazyRouteLoaders.ts';
 import { resolveWorkbenchRoute, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES } from './routes.ts';
 import { initWorkbenchTheme } from './themeBridge.ts';
 import { createWorkbenchActions } from './workbenchActions.ts';
+import { initWorkbenchRuntimeConfig } from './workbenchRuntimeConfig.ts';
 import { initWorkbenchTourAndRole } from './workbenchTourAndRole.ts';
 
 /** Initializes and mounts the OpenClient Component Workbench SPA in browser environments. */
 export async function bootWorkbench(): Promise<void> {
+registerShakaVideoDriver();
 await registerComponentGroup('shell');
 registerGlossaryDictionary(WORKBENCH_GLOSSARY);
 bindGlossaryTooltips(document.getElementById('main-content'), WORKBENCH_GLOSSARY);
@@ -51,8 +53,10 @@ let searchQuery = '';
 const router = createClientRouter({ eventBus, routes: WORKBENCH_ROUTES });
 const spatialNav = createSpatialDomNavigator({ rootContainer: els.shellEl, eventBus });
 const signalsMeta = document.querySelector<HTMLMetaElement>('meta[name="ops-signals-url"]')?.content?.trim();
-const envSnapshot = createClientEnvEvaluator().evaluate({ href: window.location.href });
-const resolvedSignalsUrl = signalsMeta || envSnapshot.config.deployments.workbench.opsSignalsEndpointUrl;
+const runtimeConfigBridge = initWorkbenchRuntimeConfig({
+  store, eventBus, href: window.location.href, deviceTargetId: deviceContext.targetId, eventTarget: window,
+});
+const resolvedSignalsUrl = runtimeConfigBridge.getOpsSignalsEndpointUrl(signalsMeta);
 
 const opsSignals = createOpsSignalsClient({
   app: 'openclient-workbench', targetId: deviceContext.targetId, batchSize: 5, flushIntervalMs: 8000,
@@ -69,19 +73,15 @@ function ensurePlayerMounted(): SbcVideoPlayer | null { playerEl = mountPlayerIn
 
 const actions = createWorkbenchActions({
   router, store, eventBus, feedback: actionFeedback, els,
-  getDeviceContext: () => deviceContext,
-  getActiveItems: () => activeItems,
-  setActiveItems: (items) => { activeItems = items; },
-  setActiveBackend: (backend) => { activeBackend = backend; },
-  setActivePlayingItem: (item) => { activePlayingItem = item; },
-  getPlayer: () => player,
-  setStreamLoaded: (loaded) => { streamLoaded = loaded; },
-  ensurePlayerMounted,
-  renderState: () => renderState(),
-  syncDevTools: () => devTools.sync(),
+  getDeviceContext: () => deviceContext, getActiveItems: () => activeItems,
+  setActiveItems: (items) => { activeItems = items; }, setActiveBackend: (backend) => { activeBackend = backend; },
+  setActivePlayingItem: (item) => { activePlayingItem = item; }, getPlayer: () => player,
+  setStreamLoaded: (loaded) => { streamLoaded = loaded; }, ensurePlayerMounted,
+  renderState: () => renderState(), syncDevTools: () => devTools.sync(),
 });
 
-const renderState = (): void => renderWorkbenchState({ els, router, store, eventBus, opsSignals, displayBridge, guidedTour, devTools, getDeviceContext: () => deviceContext, getInputManager: () => inputManager, getPlayer: () => player, getActiveItems: () => activeItems, getActiveBackend: () => activeBackend, getActivePlayingItem: () => activePlayingItem, getActiveCategory: () => activeCategory, getActiveScale: () => activeScale, getActiveComicId: () => activeComicId, getSearchQuery: () => searchQuery, getStreamLoaded: () => streamLoaded, getDownloads: actions.getDownloads, getActiveSeasonId: actions.getActiveSeasonId, ensurePlayerMounted, unmountPlayer });
+const renderState = (): void => renderWorkbenchState({ els, router, store, eventBus, opsSignals, displayBridge, guidedTour, devTools, getDeviceContext: () => deviceContext, getInputManager: () => inputManager, getPlayer: () => player, getActiveItems: () => activeItems, getActiveBackend: () => activeBackend, getActivePlayingItem: () => activePlayingItem, getActiveCategory: () => activeCategory, getActiveScale: () => activeScale, getActiveComicId: () => activeComicId, getSearchQuery: () => searchQuery, getStreamLoaded: () => streamLoaded, getDownloads: actions.getDownloads, getActiveSeasonId: actions.getActiveSeasonId, ensurePlayerMounted, unmountPlayer, renderServerSwitcher: (host) => renderServerSwitcherCard(host, serverController) });
+const serverController = createServerSwitchController({ pageOrigin: window.location.origin, eventTarget: window, onNotify: (message) => store.dispatch('NOTIFICATION/PUSH', { message }), onFlavorSwitch: (flavor) => actions.applyBackendFlavor(flavor, true), onStateChange: () => renderState() });
 
 const guidedTour = initWorkbenchTourAndRole({ guidedTourEl: els.guidedTourEl, rolePanelEl: els.rolePanelEl, layoutInspectorEl: els.layoutInspectorEl, onPlayFirstItem: () => { if (activeItems[0]) void actions.playItem(activeItems[0], 'tour'); else { router.navigate('/player'); renderState(); } } });
 document.addEventListener('sbc-layout-inspector-change', () => { guidedTour.completeStep('layout'); displayBridge.applyCurrent(); devTools.sync(); });
@@ -90,7 +90,7 @@ const devTools = mountWorkbenchDevTools({
   overlayEl: els.devToolsEl, getDeviceContext: () => deviceContext, getInputManager: () => inputManager, getPlayer: () => player,
   getStoreState: () => ({ ...selectStoreSnapshot(store) }),
   getBackendFlavor: () => activeBackend?.flavor ?? 'jellyfin', getBackendId: () => activeBackend?.backendId ?? 'local',
-  getCapabilitySummary: () => `${applyDeviceTargetPresentation(deviceContext).summary} · ${activeBackend?.label ?? 'Jellyfin'}`,
+  getCapabilitySummary: () => `${applyDeviceTargetPresentation(deviceContext).summary} · ${activeBackend?.label ?? 'Jellyfin'} · ${serverController.getSummary()}`,
   getPendingBackendFlavor: actions.getPendingBackendFlavor,
   getLayoutControl: () => displayBridge.getLayoutControl(),
   getTelemetrySnapshot: () => ({ layout: displayBridge.controller.getLayout(), memory: { ...getComponentMemoryStats(), ...getDefaultViewportReclaimer().getStats() }, opsSignals: opsSignals.getSnapshot() }),
@@ -101,6 +101,7 @@ const devTools = mountWorkbenchDevTools({
     cleanupModality = bindInputModalityDom({ targetDocument: document, inputManager, eventBus });
 
     player = createPlaybackEngine({ deviceContext, eventBus, store }); displayBridge.setDeviceContext(deviceContext);
+    runtimeConfigBridge.notifyDeviceTarget(targetId);
     if (activeItems[0]) player.load(activeItems[0], { upNextItem: activeItems[1] ?? null });
     store.dispatch('NOTIFICATION/PUSH', { message: `Device target: ${applyDeviceTargetPresentation(deviceContext).summary}` });
     renderState();
@@ -118,6 +119,7 @@ await Promise.all([ensureComponentsForView(initialView), loadWorkbenchRouteRende
 document.getElementById('workbench-boot-shell')?.remove();
 router.start();
 router.subscribe((route) => {
+  runtimeConfigBridge.notifyLocation(window.location.href);
   const view = route.matched?.view;
   if (view) void Promise.all([ensureComponentsForView(view), loadWorkbenchRouteRenderer(view)]);
   renderState();
@@ -137,7 +139,7 @@ bindWorkbenchEvents({
   },
   onSelectCategory: (cat) => { activeCategory = cat; renderState(); }, onSelectScale: (scale) => { activeScale = scale; renderState(); }, onSelectComic: (id) => { activeComicId = id; renderState(); },
   onKeyDown: (e) => handleWorkbenchKeyDown(e, { getInputManager: () => inputManager, spatialNav, router, devTools, layoutInspectorEl: els.layoutInspectorEl, navEl: els.navEl, searchViewEl: els.searchViewEl }),
-  onPageHide: () => { cleanupModality(); displayBridge.disconnect(); unmountPlayer(); els.sourceLauncherEl?.stop?.(); },
+  onPageHide: () => { cleanupModality(); runtimeConfigBridge.dispose(); displayBridge.disconnect(); unmountPlayer(); els.sourceLauncherEl?.stop?.(); },
 });
 
 void actions.applyBackendFlavor(urlQuery['backend'] || 'jellyfin');

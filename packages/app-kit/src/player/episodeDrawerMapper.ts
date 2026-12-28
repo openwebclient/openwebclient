@@ -1,4 +1,4 @@
-import type { EpisodeDrawerItem, EpisodeDrawerSeason } from '@openwebclient/ui-player';
+import type { EpisodeDrawerItem, EpisodeDrawerSeason } from '@openwebclient/data-types/player-ui';
 import type { RawEpisodeLike, RawSeasonLike } from './types.ts';
 
 /** Groups flat raw seasons and episodes into sorted `<sbc-episode-drawer>` season sections. */

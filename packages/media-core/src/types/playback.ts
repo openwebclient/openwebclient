@@ -1,4 +1,4 @@
-import type { MediaItem, PlaybackInfoResult, SkipSegment } from '@openwebclient/backend-contract/types';
+import type { MediaItem, PlaybackInfoResult, SkipSegment } from '@openwebclient/data-types';
 
 /** Timed subtitle cue interval in playback seconds (`startSec < endSec`). */
 export interface SubtitleCue {

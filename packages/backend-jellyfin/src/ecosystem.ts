@@ -1,12 +1,18 @@
-import { normalizeMediaItem, type RawMediaItemInput } from '@openwebclient/backend-contract/contract';
 import type { JsonHttpRequest } from '@openwebclient/backend-contract/types';
 import type { JellyfinAdapterState } from './authAndProfiles.ts';
+import { createJellyfinAdminSlice } from './domains/admin.ts';
+import { createJellyfinLiveTv } from './domains/liveBroadcast.ts';
+import {
+  createSyncPlayReconciler,
+  reconcileSyncPlayState,
+  type SyncPlayClockSnapshot,
+  type SyncPlayReconcileConfig,
+} from './syncPlayReconcile.ts';
 
 function normalizeSyncPlayGroup(v: unknown): { id: string; name?: string; [key: string]: unknown } | null {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   const rawId = Reflect.get(v, 'id') ?? Reflect.get(v, 'GroupId') ?? Reflect.get(v, 'Id');
-  if (typeof rawId !== 'string') return null;
-  return { ...v, id: rawId };
+  return typeof rawId === 'string' ? { ...v, id: rawId } : null;
 }
 
 function normalizeRemoteSession(
@@ -14,10 +20,10 @@ function normalizeRemoteSession(
 ): { id: string; deviceName?: string; nowPlaying?: string | null; [key: string]: unknown } | null {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   const rawId = Reflect.get(v, 'id') ?? Reflect.get(v, 'Id');
-  if (typeof rawId !== 'string') return null;
-  return { ...v, id: rawId };
+  return typeof rawId === 'string' ? { ...v, id: rawId } : null;
 }
 
+/** Creates Jellyfin `liveTv`, `syncPlay` (REST + reconciliation), `sessions`, `downloads`, and `admin` slices. */
 export function createJellyfinEcosystem({
   request,
   state,
@@ -27,86 +33,61 @@ export function createJellyfinEcosystem({
   state: JellyfinAdapterState;
   origin: string;
 }) {
+  const syncPlay = {
+    async listGroups(): Promise<Array<{ id: string; name?: string; [key: string]: unknown }>> {
+      const data = await request<unknown>('GET', '/SyncPlay/List');
+      return Array.isArray(data)
+        ? data.map(normalizeSyncPlayGroup).filter((item): item is { id: string; name?: string; [key: string]: unknown } => item !== null)
+        : [];
+    },
+    async createGroup({ name }: { name: string }): Promise<{ id: string; name?: string; [key: string]: unknown }> {
+      const res = await request<Record<string, unknown>>('POST', '/SyncPlay/New', { body: { GroupName: name } });
+      return { id: String(res['GroupId'] ?? res['id'] ?? ''), name: String(res['GroupName'] ?? name), ...res };
+    },
+    async joinGroup({ groupId }: { groupId: string }): Promise<{ id: string; name?: string; [key: string]: unknown }> {
+      const res = await request<Record<string, unknown>>('POST', '/SyncPlay/Join', { body: { GroupId: groupId } });
+      return { id: String(res?.['GroupId'] ?? res?.['id'] ?? groupId), ...(res || {}) };
+    },
+    async leaveGroup() {
+      return request('POST', '/SyncPlay/Leave');
+    },
+    async sendCommand({ groupId, command, positionSec }: { groupId?: string; command: string; positionSec?: number }): Promise<{ id: string; name?: string; [key: string]: unknown }> {
+      let res: Record<string, unknown> | null = null;
+      if (command === 'play') res = await request<Record<string, unknown>>('POST', '/SyncPlay/Unpause');
+      else if (command === 'pause') res = await request<Record<string, unknown>>('POST', '/SyncPlay/Pause');
+      else if (command === 'seek') {
+        res = await request<Record<string, unknown>>('POST', '/SyncPlay/Seek', {
+          body: { PositionTicks: Math.round((positionSec || 0) * 10_000_000) },
+        });
+      } else {
+        throw new Error(`Unsupported SyncPlay command: ${command}`);
+      }
+      return { id: String(res?.['GroupId'] ?? res?.['id'] ?? groupId ?? ''), state: command, ...(res || {}) };
+    },
+    createReconciler: createSyncPlayReconciler,
+    reconcileState: reconcileSyncPlayState,
+    async recoverSession({
+      groupId,
+      clock,
+      config,
+    }: { groupId?: string | null; clock: SyncPlayClockSnapshot; config?: SyncPlayReconcileConfig }) {
+      const groups = await syncPlay.listGroups();
+      const reconciler = createSyncPlayReconciler({
+        ...(groupId !== undefined ? { groupId } : {}),
+        ...(config !== undefined ? { config } : {}),
+      });
+      return reconciler.syncFromGroupList(groups, clock);
+    },
+  };
+
   return {
-    liveTv: {
-      async getChannels() {
-        const data = await request<{ Items?: RawMediaItemInput[] }>('GET', '/LiveTv/Channels', {
-          query: { UserId: state.userId },
-        });
-        return (data.Items || []).map(normalizeMediaItem);
-      },
-      async getGuide({ startIso, endIso }: { startIso?: string; endIso?: string } = {}) {
-        const data = await request<{ Items?: unknown[] }>('GET', '/LiveTv/Programs', {
-          query: {
-            UserId: state.userId,
-            MinStartDate: startIso,
-            MaxEndDate: endIso,
-          },
-        });
-        return data.Items || [];
-      },
-      async listTimers() {
-        const data = await request<{ Items?: unknown[] }>('GET', '/LiveTv/Timers');
-        return data.Items || [];
-      },
-      async scheduleTimer({
-        programId,
-        channelId,
-        name,
-      }: { programId?: string; channelId?: string; name?: string }) {
-        return request('POST', '/LiveTv/Timers', {
-          body: { ProgramId: programId, ChannelId: channelId, Name: name },
-        });
-      },
-      async cancelTimer(timerId: string) {
-        await request('DELETE', `/LiveTv/Timers/${encodeURIComponent(timerId)}`);
-        return { cancelled: timerId };
-      },
-    },
-
-    syncPlay: {
-      async listGroups(): Promise<Array<{ id: string; name?: string; [key: string]: unknown }>> {
-        const data = await request<unknown>('GET', '/SyncPlay/List');
-        return Array.isArray(data)
-          ? data.map(normalizeSyncPlayGroup).filter((item): item is { id: string; name?: string; [key: string]: unknown } => item !== null)
-          : [];
-      },
-      async createGroup({ name }: { name: string }): Promise<{ id: string; name?: string; [key: string]: unknown }> {
-        const res = await request<Record<string, unknown>>('POST', '/SyncPlay/New', { body: { GroupName: name } });
-        return { id: String(res['GroupId'] ?? res['id'] ?? ''), name: String(res['GroupName'] ?? name), ...res };
-      },
-      async joinGroup({ groupId }: { groupId: string }): Promise<{ id: string; name?: string; [key: string]: unknown }> {
-        const res = await request<Record<string, unknown>>('POST', '/SyncPlay/Join', { body: { GroupId: groupId } });
-        return { id: String(res?.['GroupId'] ?? res?.['id'] ?? groupId), ...(res || {}) };
-      },
-      async leaveGroup() {
-        return request('POST', '/SyncPlay/Leave');
-      },
-      async sendCommand({ groupId, command, positionSec }: { groupId?: string; command: string; positionSec?: number }): Promise<{ id: string; name?: string; [key: string]: unknown }> {
-        let res: Record<string, unknown> | null = null;
-        if (command === 'play') res = await request<Record<string, unknown>>('POST', '/SyncPlay/Unpause');
-        else if (command === 'pause') res = await request<Record<string, unknown>>('POST', '/SyncPlay/Pause');
-        else if (command === 'seek') {
-          res = await request<Record<string, unknown>>('POST', '/SyncPlay/Seek', {
-            body: { PositionTicks: Math.round((positionSec || 0) * 10_000_000) },
-          });
-        } else {
-          throw new Error(`Unsupported SyncPlay command: ${command}`);
-        }
-        return { id: String(res?.['GroupId'] ?? res?.['id'] ?? groupId ?? ''), state: command, ...(res || {}) };
-      },
-    },
-
+    liveTv: createJellyfinLiveTv({ request, state, origin }),
+    syncPlay,
     sessions: {
       async listRemoteSessions(): Promise<Array<{ id: string; deviceName?: string; nowPlaying?: string | null; [key: string]: unknown }>> {
         const data = await request<unknown>('GET', '/Sessions');
         return Array.isArray(data)
-          ? data
-              .map(normalizeRemoteSession)
-              .filter(
-                (item): item is { id: string; deviceName?: string; nowPlaying?: string | null; [key: string]: unknown } =>
-                  item !== null,
-              )
+          ? data.map(normalizeRemoteSession).filter((item): item is { id: string; deviceName?: string; nowPlaying?: string | null; [key: string]: unknown } => item !== null)
           : [];
       },
       async sendRemoteCommand({ sessionId, command, itemId }: { sessionId: string; command: string; itemId?: string }) {
@@ -118,7 +99,6 @@ export function createJellyfinEcosystem({
         return request('POST', `/Sessions/${encodeURIComponent(sessionId)}/Playing/${encodeURIComponent(command)}`);
       },
     },
-
     downloads: {
       async requestOfflineEntitlement(itemId: string) {
         return {
@@ -127,15 +107,6 @@ export function createJellyfinEcosystem({
         };
       },
     },
-
-    admin: {
-      async getServerInfo() {
-        return request('GET', '/System/Info');
-      },
-      async triggerLibraryRefresh() {
-        await request('POST', '/Library/Refresh');
-        return { refreshStarted: true };
-      },
-    },
+    admin: createJellyfinAdminSlice(request),
   };
 }

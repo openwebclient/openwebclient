@@ -1,4 +1,4 @@
-import type { EventBus } from '@openwebclient/core/types';
+import type { EventBus } from '@openwebclient/data-types/runtime';
 
 /** Live Magic Remote pointer, rail helper-arrow, and on-screen keyboard visibility state. */
 export interface LgSystemUiState {

@@ -1,4 +1,4 @@
-import { fetchTextWithTimeout } from '@openwebclient/backend-contract/httpErrors';
+import { fetchTextWithTimeout } from '@openwebclient/primitives/http';
 import {
   createLazyJassubBridge,
   type JassubConstructorLike,

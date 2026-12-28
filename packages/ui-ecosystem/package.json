@@ -62,11 +62,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/backend-contract": "^0.1.14",
+    "@openwebclient/data-types": "^0.1.0",
     "@openwebclient/media-books": "^0.1.9",
-    "@openwebclient/media-core": "^0.1.10",
+    "@openwebclient/media-core": "^0.1.11",
+    "@openwebclient/primitives": "^0.1.0",
     "@openwebclient/ui-kit": "^0.1.22",
-    "@openwebclient/ui-player": "^0.1.18"
+    "@openwebclient/ui-tokens": "^0.1.0"
   },
   "publishConfig": {
     "access": "public"

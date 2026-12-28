@@ -21,7 +21,7 @@ describe('Design tokens & theme token guard', () => {
     }
 
     const packagesDir = path.resolve(import.meta.dirname, '..', '..', '..');
-    const uiDirs = ['ui-kit', 'ui-player', 'ui-catalog', 'ui-ecosystem'];
+    const uiDirs = ['ui-kit', 'ui-chrome', 'ui-player', 'ui-catalog', 'ui-ecosystem'];
     const offenders: string[] = [];
 
     const walk = (dir: string): void => {

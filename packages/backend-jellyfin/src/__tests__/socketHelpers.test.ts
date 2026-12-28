@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import { createEventBus } from '@openwebclient/core/eventBus';
 import {
   buildJellyfinSocketUrl,
+  computeReconnectDelayMs,
   emitSocketEvent,
   parseSocketMessage,
   unrefTimer,
@@ -46,5 +47,20 @@ describe('socketHelpers', () => {
     let unrefCalled = false;
     unrefTimer({ unref: () => { unrefCalled = true; } });
     assert.equal(unrefCalled, true);
+  });
+
+  it('should cap exponential reconnect backoff and apply bounded jitter', () => {
+    assert.equal(
+      computeReconnectDelayMs(0, { baseMs: 1000, maxDelayMs: 5000, jitterRatio: 0.25, rng: () => 0.5 }),
+      1000,
+    );
+    assert.equal(
+      computeReconnectDelayMs(10, { baseMs: 1000, maxDelayMs: 5000, jitterRatio: 0.25, rng: () => 1 }),
+      5000,
+    );
+    assert.equal(
+      computeReconnectDelayMs(2, { baseMs: 1000, maxDelayMs: 10000, jitterRatio: 0.25, rng: () => 0 }),
+      3000,
+    );
   });
 });

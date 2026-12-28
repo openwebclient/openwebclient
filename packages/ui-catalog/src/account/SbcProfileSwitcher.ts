@@ -1,4 +1,4 @@
-import type { ProfileRecord } from '@openwebclient/backend-contract/types';
+import type { ProfileRecord } from '@openwebclient/data-types';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 
 const DEFAULT_PROFILES: ReadonlyArray<ProfileRecord> = Object.freeze([

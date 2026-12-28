@@ -1,3 +1,6 @@
+import { registerDefaultVideoDriver } from '@openwebclient/media-core/driverRegistry';
+import { createVideoElementDriver } from './createVideoElementDriver.ts';
+
 export {
   findBufferedGapJumpTarget,
   type BufferedTimeRangesLike,
@@ -7,6 +10,11 @@ export {
   type CreateVideoElementDriverOptions,
 } from './createVideoElementDriver.ts';
 export { createTizenAvPlayDriver } from './tizenAvPlayDriver.ts';
+
+/** Registers `createVideoElementDriver` as the active playback driver for `<sbc-video-player>`. */
+export function registerShakaVideoDriver(): void {
+  registerDefaultVideoDriver(createVideoElementDriver);
+}
 export {
   NATIVE_HTML5_STREAM_ENGINE,
   createStreamEngineRegistry,

@@ -39,6 +39,7 @@ describe('createJellyfinAdminAndMetadata', () => {
     assert.equal((await sut.adminExtended.listUsers()).length, 1);
     assert.equal((await sut.adminExtended.listScheduledTasks()).length, 1);
     assert.deepEqual(await sut.adminExtended.runScheduledTask('task-1'), { started: true, taskId: 'task-1' });
+    assert.deepEqual(await sut.adminExtended.stopScheduledTask('task-1'), { stopped: true, taskId: 'task-1' });
     assert.equal((await sut.adminExtended.listApiKeys()).length, 1);
     assert.deepEqual(await sut.adminExtended.createApiKey('OpenClient'), { created: true, appName: 'OpenClient' });
     assert.deepEqual(await sut.adminExtended.revokeApiKey('k-1'), { revoked: true, key: 'k-1' });

@@ -1,4 +1,4 @@
-import { isRecord } from '@openwebclient/core';
+import { isRecord } from '@openwebclient/primitives/guards';
 import type {
   AppVisibilityLifecycleHandle,
   AppVisibilityLifecycleOptions,

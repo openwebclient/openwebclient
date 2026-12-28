@@ -1,4 +1,4 @@
-import type { EventBus, FeatureFlags } from '@openwebclient/core/types';
+import type { EventBus, FeatureFlags } from '@openwebclient/data-types/runtime';
 
 /** Payload returned by a remote feature-flag fetcher with optional conditional ETag metadata. */
 export interface RemoteFlagFetchResult {
