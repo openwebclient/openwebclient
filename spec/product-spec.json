@@ -30,9 +30,9 @@
     {
       "id": "SPEC-LAY-001",
       "category": "layout",
-      "surface": "ui-kit / workbench",
+      "surface": "ui-chrome / workbench",
       "promise": "Deterministic container-aware Display Matrix (DeviceContext x ContainerDimensions) drives live bidirectional chrome transitions (top-bar <-> drawer <-> bottom-bar <-> rail), continuous 0->1 dogfood scale, and toggleable strictBinding/query/API overrides with zero ResizeObserver leaks.",
-      "testFile": "packages/ui-kit/src/layout/__tests__/displayMatrix.test.ts",
+      "testFile": "packages/ui-chrome/src/layout/__tests__/displayMatrix.test.ts",
       "testTag": "[SPEC-LAY-001]"
     },
     {
