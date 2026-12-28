@@ -15,7 +15,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const PACKAGES_DIR = path.join(REPO_ROOT, 'packages');
 
 describe('Workspace Package Structure & Injectable Registry Publishing', () => {
-  it('mirrors all 16 granular @openwebclient/* packages directly under packages/ and publishes topologically', async () => {
+  it('mirrors all 24 granular @openwebclient/* packages directly under packages/ and publishes topologically', async () => {
     const published = new Map<string, Record<string, unknown>>();
     const server = http.createServer((req, res) => {
       const pkgName = decodeURIComponent((req.url || '/').slice(1));
@@ -40,11 +40,13 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(plan.ok, true, JSON.stringify(plan.entries, null, 2));
-      assert.equal(plan.counts.total, 20);
-      assert.equal(plan.counts.publish, 20);
+      assert.equal(plan.counts.total, 24);
+      assert.equal(plan.counts.publish, 24);
 
       const order = plan.entries.map((e) => e.name);
       assert.ok(order.indexOf('@openwebclient/data-types') < order.indexOf('@openwebclient/core'));
+      assert.ok(order.indexOf('@openwebclient/math') < order.indexOf('@openwebclient/core'));
+      assert.ok(order.indexOf('@openwebclient/math') < order.indexOf('@openwebclient/platform'));
       assert.ok(order.indexOf('@openwebclient/primitives') < order.indexOf('@openwebclient/ui-kit'));
       assert.ok(order.indexOf('@openwebclient/ui-tokens') < order.indexOf('@openwebclient/ui-kit'));
       assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-chrome'));
@@ -53,7 +55,12 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
       assert.ok(order.indexOf('@openwebclient/media-core') < order.indexOf('@openwebclient/media-shaka'));
       assert.ok(order.indexOf('@openwebclient/media-core') < order.indexOf('@openwebclient/ui-player'));
       assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-catalog'));
+      assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-admin'));
+      assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-live'));
+      assert.ok(order.indexOf('@openwebclient/media-books') < order.indexOf('@openwebclient/ui-books'));
+      assert.ok(order.indexOf('@openwebclient/media-core') < order.indexOf('@openwebclient/ui-music'));
       assert.equal(order.includes('@openwebclient/all'), false);
+      assert.equal(order.includes('@openwebclient/ui-ecosystem'), false);
 
       const mediaCorePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'media-core', 'package.json'), 'utf8'));
       const mediaShakaPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'media-shaka', 'package.json'), 'utf8'));
@@ -61,11 +68,22 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
       assert.ok(mediaShakaPkg.dependencies['shaka-player']);
 
       const corePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'core', 'package.json'), 'utf8'));
-      const ecoPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-ecosystem', 'package.json'), 'utf8'));
+      const mathPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'math', 'package.json'), 'utf8'));
+      const tokensPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-tokens', 'package.json'), 'utf8'));
+      const livePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-live', 'package.json'), 'utf8'));
+      const booksPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-books', 'package.json'), 'utf8'));
+      const playerPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-player', 'package.json'), 'utf8'));
+      const catalogPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-catalog', 'package.json'), 'utf8'));
       const appKitPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'app-kit', 'package.json'), 'utf8'));
       assert.ok(corePkg.dependencies['@build-once-spa/client-router']);
       assert.ok(corePkg.exports['./consent'] && corePkg.exports['./ssr']);
-      assert.ok(ecoPkg.exports['./live-tv'] && ecoPkg.exports['./books']);
+      assert.ok(mathPkg.exports['./scalar'] && mathPkg.exports['./geometry'] && mathPkg.exports['./scroll'] && mathPkg.exports['./stats']);
+      assert.ok(tokensPkg.exports['./motion'] && tokensPkg.exports['./surfaces']);
+      assert.ok(livePkg.exports['./live-tv'] && livePkg.exports['./syncplay']);
+      assert.ok(livePkg.exports['./syncplay'].import.endsWith('SbcSyncPlayPanel.js'));
+      assert.ok(booksPkg.exports['./reader']);
+      assert.ok(playerPkg.exports['./cast'] && playerPkg.exports['./subtitle-previewer']);
+      assert.ok(catalogPkg.exports['./photos'] && catalogPkg.exports['./community'] && catalogPkg.exports['./downloads']);
       assert.ok(appKitPkg.exports['./shell'] && appKitPkg.exports['./devtools'] && appKitPkg.exports['./security']);
 
       // Filesystem-to-package bijection: SbcAuthGate lives directly in packages/ui-catalog/src/account/
@@ -92,7 +110,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         },
       });
       assert.equal(report.ok, true);
-      assert.equal(report.results.filter((r) => r.status === 'published').length, 20);
+      assert.equal(report.results.filter((r) => r.status === 'published').length, 24);
 
       const secondPlan = await buildPublishPlan({
         packagesDir: PACKAGES_DIR,
@@ -100,7 +118,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(secondPlan.ok, true);
-      assert.equal(secondPlan.counts.skipExisting, 20);
+      assert.equal(secondPlan.counts.skipExisting, 24);
       assert.equal(secondPlan.counts.publish, 0);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));

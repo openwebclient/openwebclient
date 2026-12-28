@@ -21,7 +21,10 @@ describe('components/lazyRegistry (#155)', () => {
     }
     assert.equal(COMPONENT_GROUP_MAP['sbc-episode-drawer'], 'player');
     assert.equal(COMPONENT_GROUP_MAP['sbc-hero'], 'discovery');
-    assert.equal(COMPONENT_GROUP_MAP['sbc-book-reader'], 'ecosystem');
+    assert.equal(COMPONENT_GROUP_MAP['sbc-book-reader'], 'books');
+    assert.equal(COMPONENT_GROUP_MAP['sbc-live-tv-guide'], 'live');
+    assert.equal(COMPONENT_GROUP_MAP['sbc-music-hub'], 'music');
+    assert.equal(COMPONENT_GROUP_MAP['sbc-admin-dashboard'], 'admin');
     assert.deepEqual(COMPONENT_VIEW_GROUPS['player'], ['shell', 'player']);
     assert.deepEqual(COMPONENT_VIEW_GROUPS['home'], ['shell', 'discovery']);
   });

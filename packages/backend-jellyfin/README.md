@@ -73,5 +73,5 @@ npm install @openwebclient/backend-jellyfin
 
 You now have the complete configuration and data contract reference for `@openwebclient/backend-jellyfin`.
 
-- **Related Packages:** [← `@openwebclient/backend-contract`](../backend-contract/README.md) · [`@openwebclient/backend-ott` →](../backend-ott/README.md) · [`@openwebclient/ui-ecosystem` →](../ui-ecosystem/README.md)
+- **Related Packages:** [← `@openwebclient/backend-contract`](../backend-contract/README.md) · [`@openwebclient/backend-ott` →](../backend-ott/README.md) · [`@openwebclient/ui-live` →](../ui-live/README.md) · [`@openwebclient/ui-admin` →](../ui-admin/README.md)
 - **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/explanation/architecture.md) · [Visual Demo →](../../DEMO.md)

@@ -36,11 +36,15 @@ openwebclient/                              # Repository root (publishes shared-
 │   ├── media-shaka/src/                    # Shaka DASH/HLS adapter, EME DRM, FairPlay/HDCP, Tizen AVPlay
 │   ├── media-ads/src/                      # VAST/VMAP, SSAI timeline, Google IMA, OMID, TrueX, PAL nonce
 │   ├── media-books/src/                    # Zero-dependency ZIP/CBZ/EPUB/PDF archive decoders
-│   ├── ui-kit/src/                         # BaseElement, Display Matrix, Layout Inspector, Tokens, 26 primitives/atoms
-│   ├── ui-player/src/                      # 6 player elements (sbc-video-player, BIF preview, QoS HUD, Skip, Launcher)
-│   ├── ui-catalog/src/                     # 26 discovery, hero, SDUI, account, paywall & 10k-item recycler elements
-│   ├── ui-ecosystem/src/                   # 14 ecosystem elements (Live TV, SyncPlay, Music, Books, Photos, Admin)
-│   └── all/src/                            # Umbrella barrel + registerAllComponents() / 72-tag registry
+│   ├── math/src/                           # Wave-0 scalar, geometry, scroll & stats math primitives
+│   ├── ui-tokens/src/                      # Wave-0 design, motion, surface tokens & theme presets
+│   ├── ui-kit/src/                         # BaseElement, Display Matrix, Tokens, primitives/atoms
+│   ├── ui-player/src/                      # Player elements (sbc-video-player, cast, subtitle-previewer, BIF, QoS, Skip)
+│   ├── ui-catalog/src/                     # Discovery, photos, community, downloads, account, paywall & 10k recycler
+│   ├── ui-live/src/                        # Live TV EPG/IPTV tuner, countdown & SyncPlay elements
+│   ├── ui-books/src/                       # CBZ/EPUB/PDF book & RTL manga reader
+│   ├── ui-music/src/                       # Music hub & audio mini-player
+│   ├── ui-admin/src/                       # Admin dashboard, 8-tab console & setup wizard
 ├── tests/                                  # Cross-domain integration & live Workbench Chromium smoke tests
 ├── workbench/                              # Standalone TypeScript demo/QA Workbench SPA
 ├── tsconfig.json                           # Strict library compilation -> dist-lib/

@@ -125,6 +125,6 @@ Derives layout chrome, grid columns, spacing density, hero height clamping, and 
 
 You now have the complete configuration and data contract reference for `@openwebclient/ui-kit`.
 
-- **Higher-Level UI Packages:** [`@openwebclient/ui-player` →](../ui-player/README.md) · [`@openwebclient/ui-catalog` →](../ui-catalog/README.md) · [`@openwebclient/ui-ecosystem` →](../ui-ecosystem/README.md)
+- **Higher-Level UI Packages:** [`@openwebclient/ui-player` →](../ui-player/README.md) · [`@openwebclient/ui-catalog` →](../ui-catalog/README.md) · [`@openwebclient/ui-live` →](../ui-live/README.md) · [`@openwebclient/ui-books` →](../ui-books/README.md) · [`@openwebclient/ui-music` →](../ui-music/README.md) · [`@openwebclient/ui-admin` →](../ui-admin/README.md)
 - **Deep Contracts:** [**Shared Constructable Stylesheets →**](./docs/shared-styles.md)
 - **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/explanation/architecture.md) · [Visual Demo →](../../DEMO.md)

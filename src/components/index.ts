@@ -5,4 +5,7 @@ export * from '@openwebclient/ui-kit';
 export * from '@openwebclient/ui-chrome';
 export * from '@openwebclient/ui-player';
 export * from '@openwebclient/ui-catalog';
-export * from '@openwebclient/ui-ecosystem';
+export * from '@openwebclient/ui-admin';
+export * from '@openwebclient/ui-live';
+export * from '@openwebclient/ui-books';
+export * from '@openwebclient/ui-music';

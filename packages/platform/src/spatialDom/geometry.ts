@@ -1,3 +1,4 @@
+import { findNearestRectCandidate } from '@openwebclient/math/geometry';
 import type {
   SpatialCandidate,
   SpatialDirection,
@@ -65,34 +66,8 @@ export function findNearestRectInDirection(
   direction: SpatialDirection | string,
 ): SpatialCandidate | null {
   if (!currentRect || !Array.isArray(candidates) || candidates.length === 0) return null;
-
-  const cx = currentRect.left + currentRect.width / 2;
-  const cy = currentRect.top + currentRect.height / 2;
-  let best: SpatialCandidate | null = null;
-  let bestScore = Infinity;
-
-  for (const item of candidates) {
-    const r = item.rect;
-    if (!r || (r.width === 0 && r.height === 0)) continue;
-
-    const dx = r.left + r.width / 2 - cx;
-    const dy = r.top + r.height / 2 - cy;
-
-    let primary = 0;
-    let orthogonal = 0;
-
-    if (direction === 'right' && dx > 1) { primary = dx; orthogonal = Math.abs(dy); }
-    else if (direction === 'left' && dx < -1) { primary = -dx; orthogonal = Math.abs(dy); }
-    else if (direction === 'down' && dy > 1) { primary = dy; orthogonal = Math.abs(dx); }
-    else if (direction === 'up' && dy < -1) { primary = -dy; orthogonal = Math.abs(dx); }
-    else continue;
-
-    const score = primary + orthogonal * DOM_ORTHOGONAL_PENALTY;
-    if (score < bestScore) {
-      bestScore = score;
-      best = item;
-    }
-  }
-
-  return best;
+  return findNearestRectCandidate(currentRect, candidates, direction, {
+    orthogonalPenalty: DOM_ORTHOGONAL_PENALTY,
+    minPrimaryDelta: 1,
+  });
 }

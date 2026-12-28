@@ -1,6 +1,6 @@
 {
   "name": "shared-browser-client-components",
-  "version": "0.1.32",
+  "version": "0.1.33",
   "description": "Framework-agnostic, strictly typed TypeScript event-based/reactive Web Components, spatial/pointer/gamepad input, DeviceContext contracts, and media playback primitives for Smart TVs, desktop/mobile browsers, and game consoles.",
   "type": "module",
   "workspaces": [
@@ -74,7 +74,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "build:packages": "rm -rf packages/*/dist && npm run build -w @openwebclient/data-types -w @openwebclient/primitives -w @openwebclient/ui-tokens -w @openwebclient/media-books -w @openwebclient/middleware && npm run build -w @openwebclient/core -w @openwebclient/platform -w @openwebclient/backend-contract -w @openwebclient/ui-kit && npm run build -w @openwebclient/ui-chrome -w @openwebclient/ui-catalog -w @openwebclient/media-core -w @openwebclient/backend-ott -w @openwebclient/backend-jellyfin -w @openwebclient/client-env-config && npm run build -w @openwebclient/media-ads -w @openwebclient/media-shaka -w @openwebclient/ui-player -w @openwebclient/ui-ecosystem -w @openwebclient/app-kit && node scripts/strip-dist-comments.ts",
+    "build:packages": "rm -rf packages/*/dist && npm run build -w @openwebclient/data-types -w @openwebclient/primitives -w @openwebclient/math -w @openwebclient/ui-tokens -w @openwebclient/media-books -w @openwebclient/middleware && npm run build -w @openwebclient/core -w @openwebclient/platform -w @openwebclient/backend-contract -w @openwebclient/ui-kit && npm run build -w @openwebclient/ui-chrome -w @openwebclient/ui-catalog -w @openwebclient/media-core -w @openwebclient/backend-ott -w @openwebclient/backend-jellyfin -w @openwebclient/client-env-config && npm run build -w @openwebclient/media-ads -w @openwebclient/media-shaka -w @openwebclient/ui-player -w @openwebclient/ui-admin -w @openwebclient/ui-live -w @openwebclient/ui-books -w @openwebclient/ui-music -w @openwebclient/app-kit && node scripts/strip-dist-comments.ts",
     "typecheck": "npm run build:packages && tsc && tsc -p tsconfig.workbench.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "lint": "npx build-once-gov lint --no-frameworks --root .",
     "rfc:score": "npx build-once-gov rfc-score --root . --ref v2.49 --base origin/main --format markdown",

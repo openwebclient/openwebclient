@@ -65,5 +65,5 @@ npm install @openwebclient/media-books
 
 You now have the complete configuration and data contract reference for `@openwebclient/media-books`.
 
-- **Reader UI Component:** [`@openwebclient/ui-ecosystem` (`<sbc-book-reader>`) →](../ui-ecosystem/README.md)
+- **Reader UI Component:** [`@openwebclient/ui-books` (`<sbc-book-reader>`) →](../ui-books/README.md)
 - **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/explanation/architecture.md) · [Visual Demo →](../../DEMO.md)

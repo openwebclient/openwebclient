@@ -8,6 +8,8 @@ export * from './episodeDrawer/index.ts';
 export * from './nextEpisode/index.ts';
 export * from './shortcuts/index.ts';
 export * from './theater/index.ts';
+export * from './cast/index.ts';
+export * from './subtitlePreviewer/index.ts';
 export { createBifThumbPreview, type BifThumbPreviewController } from './bifThumbPreview.ts';
 export {
   SAMPLE_SOURCE_PRESETS,

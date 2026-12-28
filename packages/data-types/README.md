@@ -3,7 +3,7 @@
 Wave-0 zero-dependency TypeScript contracts shared across all OpenClient packages (media metadata, backend contracts, finite-state environment config, reactive config, L0/L1 protocols, runtime interfaces, and player DI ports).
 
 - **Dependencies:** none (`Wave 0`)
-- **Consumers:** `@openwebclient/primitives`, `@openwebclient/core`, `@openwebclient/platform`, `@openwebclient/backend-contract`, `@openwebclient/media-core`, `@openwebclient/media-shaka`, `@openwebclient/ui-catalog`, `@openwebclient/ui-player`, `@openwebclient/ui-ecosystem`, `@openwebclient/app-kit`
+- **Consumers:** `@openwebclient/primitives`, `@openwebclient/core`, `@openwebclient/platform`, `@openwebclient/backend-contract`, `@openwebclient/media-core`, `@openwebclient/media-shaka`, `@openwebclient/ui-catalog`, `@openwebclient/ui-player`, `@openwebclient/app-kit`
 
 ## Subpath Exports
 

@@ -86,5 +86,5 @@ npm install @openwebclient/ui-player
 You now have the complete configuration and data contract reference for `@openwebclient/ui-player`.
 
 - **Deep Player Parity Reference:** [**Player Parity & Interactive Controls (`docs/reference/player-parity-behavior.md`) →**](../../docs/reference/player-parity-behavior.md) (Mermaid architecture/state diagrams, speed/quality ceilings, next-episode countdown, `<sbc-episode-drawer>`, theater mode, and complete shortcut table).
-- **Underlying Media & Sibling UI:** [← `@openwebclient/media-shaka`](../media-shaka/README.md) · [`@openwebclient/ui-catalog` →](../ui-catalog/README.md) · [`@openwebclient/ui-ecosystem` →](../ui-ecosystem/README.md)
+- **Underlying Media & Sibling UI:** [← `@openwebclient/media-shaka`](../media-shaka/README.md) · [`@openwebclient/ui-catalog` →](../ui-catalog/README.md) · [`@openwebclient/ui-live` →](../ui-live/README.md)
 - **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md) · [Architecture Overview →](../../docs/explanation/architecture.md) · [Visual Demo →](../../DEMO.md)

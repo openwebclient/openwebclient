@@ -7,7 +7,12 @@ describe('publish-interactive', () => {
     const targets = await resolveTargets();
     assert.ok(targets.length >= 14);
     assert.equal(targets.at(-1)?.name, 'shared-browser-client-components');
+    assert.ok(targets.some((t) => t.name === '@openwebclient/math'));
     assert.ok(targets.some((t) => t.name === '@openwebclient/ui-player'));
-    assert.ok(targets.some((t) => t.name === '@openwebclient/ui-ecosystem'));
+    assert.ok(targets.some((t) => t.name === '@openwebclient/ui-admin'));
+    assert.ok(targets.some((t) => t.name === '@openwebclient/ui-live'));
+    assert.ok(targets.some((t) => t.name === '@openwebclient/ui-books'));
+    assert.ok(targets.some((t) => t.name === '@openwebclient/ui-music'));
+    assert.equal(targets.some((t) => t.name === '@openwebclient/ui-ecosystem'), false);
   });
 });

@@ -6,7 +6,7 @@ type ComponentGroupEntry = readonly [tag: string, ctor: CustomElementConstructor
 /** Async factory returning component definitions for one domain group. */
 type ComponentGroupLoader = () => Promise<readonly ComponentGroupEntry[]>;
 
-/** Dynamic `import()` loader table partitioning all 73 `sbc-*` components across 5 domain chunks. */
+/** Dynamic `import()` loader table partitioning all 73 `sbc-*` components across 8 domain chunks. */
 export const COMPONENT_GROUP_LOADERS: Readonly<Record<ComponentGroupId, ComponentGroupLoader>> = {
   shell: async () => {
     const [Atoms, Primitives, Inspector, DevTools, Glossary, Chrome] = await Promise.all([
@@ -32,15 +32,20 @@ export const COMPONENT_GROUP_LOADERS: Readonly<Record<ComponentGroupId, Componen
     ];
   },
   discovery: async () => {
-    const [Discovery, Recycler] = await Promise.all([
+    const [Discovery, Recycler, Photos, Community, Downloads] = await Promise.all([
       import('@openwebclient/ui-catalog/discovery/index'),
       import('@openwebclient/ui-catalog/recycler/index'),
+      import('@openwebclient/ui-catalog/photos'),
+      import('@openwebclient/ui-catalog/community'),
+      import('@openwebclient/ui-catalog/downloads'),
     ]);
     return [
       ['sbc-hero', Discovery.SbcHero], ['sbc-carousel', Discovery.SbcCarousel], ['sbc-catalog-filter-bar', Discovery.SbcCatalogFilterBar],
       ['sbc-custom-lists', Discovery.SbcCustomLists], ['sbc-release-calendar', Discovery.SbcReleaseCalendar],
       ['sbc-trailer-preview', Discovery.SbcTrailerPreview], ['sbc-recycler-rail', Recycler.SbcRecyclerRail],
       ['sbc-content-details', Discovery.SbcContentDetails], ['sbc-search-view', Discovery.SbcSearchView], ['sbc-sdui-page', Discovery.SbcSduiPage],
+      ['sbc-photo-viewer', Photos.SbcPhotoViewer], ['sbc-community-panel', Community.SbcCommunityPanel],
+      ['sbc-downloads-panel', Downloads.SbcDownloadsPanel],
     ];
   },
   account: async () => {
@@ -59,23 +64,43 @@ export const COMPONENT_GROUP_LOADERS: Readonly<Record<ComponentGroupId, Componen
     ];
   },
   player: async () => {
-    const Player = await import('@openwebclient/ui-player');
+    const [Player, Cast, SubtitlePreviewer] = await Promise.all([
+      import('@openwebclient/ui-player'),
+      import('@openwebclient/ui-player/cast'),
+      import('@openwebclient/ui-player/subtitle-previewer'),
+    ]);
     return [
       ['sbc-video-player', Player.SbcVideoPlayer], ['sbc-episode-drawer', Player.SbcEpisodeDrawer],
       ['sbc-source-launcher', Player.SbcSourceLauncher], ['sbc-content-rating-bug', Player.SbcContentRatingBug],
       ['sbc-live-badge', Player.SbcLiveBadge], ['sbc-skip-button', Player.SbcSkipButton], ['sbc-qos-hud', Player.SbcQosHud],
+      ['sbc-cast-picker', Cast.SbcCastPicker], ['sbc-subtitle-previewer', SubtitlePreviewer.SbcSubtitlePreviewer],
     ];
   },
-  ecosystem: async () => {
-    const Ecosystem = await import('@openwebclient/ui-ecosystem');
+  live: async () => {
+    const Live = await import('@openwebclient/ui-live');
     return [
-      ['sbc-live-countdown', Ecosystem.SbcLiveCountdown], ['sbc-live-tv-guide', Ecosystem.SbcLiveTvGuide],
-      ['sbc-syncplay-panel', Ecosystem.SbcSyncPlayPanel], ['sbc-audio-mini-player', Ecosystem.SbcAudioMiniPlayer],
-      ['sbc-downloads-panel', Ecosystem.SbcDownloadsPanel], ['sbc-cast-picker', Ecosystem.SbcCastPicker],
-      ['sbc-community-panel', Ecosystem.SbcCommunityPanel], ['sbc-subtitle-previewer', Ecosystem.SbcSubtitlePreviewer],
-      ['sbc-admin-dashboard', Ecosystem.SbcAdminDashboard], ['sbc-server-admin-console', Ecosystem.SbcServerAdminConsole],
-      ['sbc-setup-wizard', Ecosystem.SbcSetupWizard], ['sbc-book-reader', Ecosystem.SbcBookReader],
-      ['sbc-photo-viewer', Ecosystem.SbcPhotoViewer], ['sbc-music-hub', Ecosystem.SbcMusicHub],
+      ['sbc-live-countdown', Live.SbcLiveCountdown],
+      ['sbc-live-tv-guide', Live.SbcLiveTvGuide],
+      ['sbc-syncplay-panel', Live.SbcSyncPlayPanel],
+    ];
+  },
+  books: async () => {
+    const Books = await import('@openwebclient/ui-books');
+    return [['sbc-book-reader', Books.SbcBookReader]];
+  },
+  music: async () => {
+    const Music = await import('@openwebclient/ui-music');
+    return [
+      ['sbc-audio-mini-player', Music.SbcAudioMiniPlayer],
+      ['sbc-music-hub', Music.SbcMusicHub],
+    ];
+  },
+  admin: async () => {
+    const Admin = await import('@openwebclient/ui-admin');
+    return [
+      ['sbc-admin-dashboard', Admin.SbcAdminDashboard],
+      ['sbc-server-admin-console', Admin.SbcServerAdminConsole],
+      ['sbc-setup-wizard', Admin.SbcSetupWizard],
     ];
   },
 };

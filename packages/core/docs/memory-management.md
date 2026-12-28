@@ -33,7 +33,7 @@
 
 ## Lazy Route & Component Registry (`src/components/lazyRegistry.ts`)
 
-For Smart TVs and large SPAs sharing `COMPONENT_REGISTRY` (73 `<sbc-*>` elements), `src/components/lazyRegistry.ts` partitions tags into 5 dynamic `import()` groups (`shell`, `discovery`, `player`, `account`, `ecosystem`) targeting granular `@openwebclient/ui-*` subpaths and mapped to canonical views via `COMPONENT_VIEW_GROUPS`, reducing initial boot parse memory (`registerComponentGroup`, `ensureComponentsForView`, `ensureComponentsForTags`, `getLoadedComponentGroups`).
+For Smart TVs and large SPAs sharing `COMPONENT_REGISTRY` (73 `<sbc-*>` elements), `src/components/lazyRegistry.ts` partitions tags into 8 dynamic `import()` groups (`shell`, `discovery`, `player`, `account`, `live`, `books`, `music`, `admin`) targeting granular `@openwebclient/ui-*` subpaths and mapped to canonical views via `COMPONENT_VIEW_GROUPS`, reducing initial boot parse memory (`registerComponentGroup`, `ensureComponentsForView`, `ensureComponentsForTags`, `getLoadedComponentGroups`).
 
 ## Shared Guards & HTML Escaping (`@openwebclient/core`)
 
