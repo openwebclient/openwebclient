@@ -80,7 +80,7 @@ export async function runTvBudgetBenchmark(rootDir = ROOT) {
     measureJsDirectory(path.join(pkgs, 'ui-chrome', 'dist')),
     measureJsDirectories(
       distDirs([
-        'data-types', 'primitives', 'math', 'ui-tokens', 'core', 'platform',
+        'data-types', 'primitives', 'ui-tokens', 'core', 'platform',
         'backend-contract', 'backend-jellyfin', 'backend-ott', 'client-env-config',
         'media-core', 'media-shaka', 'media-ads', 'media-books',
         'ui-kit', 'ui-player', 'ui-catalog', 'ui-admin', 'ui-live', 'ui-books', 'ui-music',

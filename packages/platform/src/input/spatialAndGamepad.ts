@@ -1,4 +1,4 @@
-import { directionalDistance } from '@openwebclient/math/geometry';
+import { directionalDistance } from '@build-once-spa/math/geometry';
 import {
   DEFAULT_GAMEPAD_DEADZONE,
   GAMEPAD_BUTTON_TO_ACTION,

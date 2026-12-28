@@ -36,7 +36,6 @@ openwebclient/                              # Repository root (publishes shared-
 │   ├── media-shaka/src/                    # Shaka DASH/HLS adapter, EME DRM, FairPlay/HDCP, Tizen AVPlay
 │   ├── media-ads/src/                      # VAST/VMAP, SSAI timeline, Google IMA, OMID, TrueX, PAL nonce
 │   ├── media-books/src/                    # Zero-dependency ZIP/CBZ/EPUB/PDF archive decoders
-│   ├── math/src/                           # Wave-0 scalar, geometry, scroll & stats math primitives
 │   ├── ui-tokens/src/                      # Wave-0 design, motion, surface tokens & theme presets
 │   ├── ui-kit/src/                         # BaseElement, Display Matrix, Tokens, primitives/atoms
 │   ├── ui-player/src/                      # Player elements (sbc-video-player, cast, subtitle-previewer, BIF, QoS, Skip)

@@ -1,4 +1,4 @@
-import { sampleBeta, ucb1Score } from '@openwebclient/math/stats';
+import { sampleBeta, ucb1Score } from '@build-once-spa/math/stats';
 import { fnv1aHash } from '@openwebclient/primitives/hash';
 import type { ExperimentArmConfig, ExperimentDefinition } from './types.ts';
 

@@ -1,4 +1,4 @@
-import { computeVirtualWindowRange } from '@openwebclient/math/scroll';
+import { computeVirtualWindowRange } from '@build-once-spa/math/scroll';
 
 /** Viewport geometry and scroll offset inputs (in pixels) for virtual rail windowing. */
 export interface ComputeVirtualWindowOptions {

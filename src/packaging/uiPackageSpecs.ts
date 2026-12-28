@@ -26,7 +26,8 @@ export const UI_COMPONENT_PACKAGE_SPECS: ReadonlyArray<ComponentPackageSpec> = O
     id: 'ui-catalog', name: '@openwebclient/ui-catalog', dirName: 'ui-catalog',
     description: 'Catalog discovery rails, virtualized recycler, photo viewer, community, downloads, account pickers & compliance flows.',
     source: { type: 'component-family', subdirs: ['discovery', 'recycler', 'account', 'flows', 'photos', 'community', 'downloads'] },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/ui-tokens', '@openwebclient/math', '@openwebclient/core', '@openwebclient/platform', '@openwebclient/primitives', '@openwebclient/ui-kit'], externalDeps: NO_DEPS,
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/ui-tokens', '@openwebclient/core', '@openwebclient/platform', '@openwebclient/primitives', '@openwebclient/ui-kit'],
+    externalDeps: { '@build-once-spa/math': '^0.2.0' },
   },
   {
     id: 'ui-player', name: '@openwebclient/ui-player', dirName: 'ui-player',
