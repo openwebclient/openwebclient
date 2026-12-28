@@ -79,8 +79,7 @@ jobs:
       SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
 
   pr-policy-gate:
-    needs: [build-and-verify, deploy-firebase]
-    if: ${{ always() && github.event_name == 'pull_request' && github.event.action != 'closed' && needs.build-and-verify.result == 'success' && (needs.deploy-firebase.result == 'success' || needs.deploy-firebase.result == 'skipped') }}
+    if: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
     uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-pr-merge-gate.yml@main
     with:
       config-path: build-once-spa.config.ts
