@@ -141,3 +141,9 @@ export {
   type SharedWatchlistViewOptions,
   type WatchlistStorageLike,
 } from './views/index.ts';
+export {
+  renderSharedComicsHub, renderSharedComicsView, renderSharedReaderView,
+  type SharedBookReaderChapterOption, type SharedBookReaderElementLike, type SharedBookReaderState,
+  type SharedComicsHubOptions, type SharedComicsViewContext, type SharedReaderRouterLike,
+  type SharedReaderViewContext,
+} from './reader/index.ts';
