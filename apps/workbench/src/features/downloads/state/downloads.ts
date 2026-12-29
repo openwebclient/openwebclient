@@ -2,7 +2,7 @@ import {
   createDownloadManager,
   type DownloadBackendLike,
   type DownloadEntry,
-} from '#src/index.js';
+} from '@openwebclient/media-core';
 
 /** Result of removing an offline download, preserving the title for settled feedback. */
 export interface WorkbenchDownloadRemoval {

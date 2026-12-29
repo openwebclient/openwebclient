@@ -1,10 +1,12 @@
-import type { ClientState, DownloadEntry, ReactiveStore, SbcContentDetails } from '#src/index.js';
+import type { ClientState, ReactiveStore } from '@openwebclient/core';
+import type { DownloadEntry } from '@openwebclient/media-core';
+import type { SbcContentDetails } from '@openwebclient/ui-catalog';
 import type {
   DownloadItemSource,
   WorkbenchActionFeedback,
   WorkbenchSampleItem,
 } from '../../../shared/index.ts';
-import { createWorkbenchDownloads, type WorkbenchDownloads } from '../state/downloads.ts';
+import type { WorkbenchDownloads } from '../state/downloads.ts';
 
 /** Runtime dependencies for in-memory offline download queue actions. */
 export interface DownloadActionDeps {
@@ -24,7 +26,16 @@ export interface DownloadActions {
 /** Creates download and removal actions backed by the shared in-memory download manager. */
 export const createDownloadActions = (deps: DownloadActionDeps): DownloadActions => {
   const { feedback, store, detailsEl } = deps;
-  const downloads: WorkbenchDownloads = createWorkbenchDownloads();
+  let downloads: WorkbenchDownloads | null = null;
+
+  const ensureDownloads = async (): Promise<WorkbenchDownloads> => {
+    if (!downloads) {
+      const { createWorkbenchDownloads } = await import('../state/downloads.ts');
+      downloads = createWorkbenchDownloads();
+    }
+    return downloads;
+  };
+
   const pushToast = (message: string): void => {
     store.dispatch('NOTIFICATION/PUSH', { message });
   };
@@ -35,10 +46,11 @@ export const createDownloadActions = (deps: DownloadActionDeps): DownloadActions
 
     if (source === 'details' && detailsEl) detailsEl.busyAction = 'download';
     try {
-      const existed = downloads.list().some((entry) => entry.id === item.id);
-      const entry = await downloads.queue({ id: item.id, title: item.title });
+      const mgr = await ensureDownloads();
+      const existed = mgr.list().some((entry) => entry.id === item.id);
+      const entry = await mgr.queue({ id: item.id, title: item.title });
       const message = existed ? `Updated offline download: ${entry.title}` : `Offline download ready: ${entry.title}`;
-      feedback.settle(key, `${message} · ${downloads.list().length} saved`);
+      feedback.settle(key, `${message} · ${mgr.list().length} saved`);
       pushToast(message);
     } catch (err) {
       const message = `Download failed: ${item.title}`;
@@ -51,7 +63,7 @@ export const createDownloadActions = (deps: DownloadActionDeps): DownloadActions
   };
 
   const removeDownload = (itemId: string): void => {
-    const removal = downloads.remove(itemId);
+    const removal = downloads ? downloads.remove(itemId) : { removed: false, title: null };
     const message = removal.removed
       ? `Removed download: ${removal.title ?? itemId}`
       : `No download found for: ${itemId}`;
@@ -63,6 +75,6 @@ export const createDownloadActions = (deps: DownloadActionDeps): DownloadActions
   return {
     downloadItem,
     removeDownload,
-    getDownloads: () => downloads.list(),
+    getDownloads: () => (downloads ? downloads.list() : []),
   };
 };

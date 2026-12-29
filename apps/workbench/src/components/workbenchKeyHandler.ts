@@ -1,10 +1,6 @@
-import {
-  isEditableEventTarget,
-  isNativeArrowControl,
-  type ClientRouter,
-  type InputManager,
-  type SpatialDomNavigator,
-} from '#src/index.js';
+import type { ClientRouter } from '@build-once-spa/client-router';
+import type { InputManager, SpatialDomNavigator } from '@openwebclient/platform';
+import { isEditableEventTarget, isNativeArrowControl } from '@openwebclient/ui-kit/dom-utils';
 
 /** Handles global LRUD arrow navigation, `/` search jump, DevTools (`Shift+D`/`F2`), and Escape/Back closing. */
 export const handleWorkbenchKeyDown = (

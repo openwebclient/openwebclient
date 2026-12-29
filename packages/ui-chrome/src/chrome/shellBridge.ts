@@ -1,6 +1,8 @@
 import type { DisplayNavChrome, ResolvedDisplayLayout } from '../layout/types.ts';
-import { DEFAULT_NOTIFICATION_AUTO_DISMISS_MS, type SbcSideNav, type SideNavLayout } from '@openwebclient/ui-kit/primitives/index';
+import type { SbcSideNav, SideNavLayout } from '@openwebclient/ui-kit/primitives/index';
 import type { DevToolsOptionItem } from '../devtools/SbcDevToolsOverlay.ts';
+
+const DEFAULT_NOTIFICATION_AUTO_DISMISS_MS = 5000;
 
 /** Canonical Display Matrix mode options shared by Workbench and composer DevTools drawers. */
 export const SHELL_LAYOUT_MODE_OPTIONS: ReadonlyArray<DevToolsOptionItem> = Object.freeze([

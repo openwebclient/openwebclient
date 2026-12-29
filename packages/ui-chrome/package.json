@@ -26,6 +26,11 @@
       "types": "./dist/chrome/index.d.ts",
       "import": "./dist/chrome/index.js"
     },
+    "./action-feedback": {
+      "@openclient/source": "./src/chrome/actionFeedback.ts",
+      "types": "./dist/chrome/actionFeedback.d.ts",
+      "import": "./dist/chrome/actionFeedback.js"
+    },
     "./glossary": {
       "@openclient/source": "./src/glossary/index.ts",
       "types": "./dist/glossary/index.d.ts",

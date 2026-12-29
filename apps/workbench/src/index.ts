@@ -25,9 +25,9 @@ export {
   type WorkbenchRouteDefinition,
   type WorkbenchRouteMatch,
 } from './app/routes.ts';
+export { loadWorkbenchBackendSnapshot } from './features/catalog/api/backendBridge.ts';
 export {
   buildWorkbenchLoadItems,
-  loadWorkbenchBackendSnapshot,
   SAMPLE_ITEMS,
   WORKBENCH_DEMO_STREAM,
 } from './features/catalog/index.ts';

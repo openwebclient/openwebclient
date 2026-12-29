@@ -1,4 +1,9 @@
-import { getEventDetailRecord, isObjectLike, readRecordString, type ClientRouter, type ClientState, type PlaybackEngine, type ReactiveStore, type SbcContentDetails, type SbcHero, type SbcVideoPlayer } from '#src/index.js';
+import type { ClientRouter } from '@build-once-spa/client-router';
+import type { ClientState, ReactiveStore } from '@openwebclient/core';
+import type { PlaybackEngine } from '@openwebclient/media-core';
+import type { SbcContentDetails, SbcHero } from '@openwebclient/ui-catalog';
+import { getEventDetailRecord, isObjectLike, readRecordString } from '@openwebclient/ui-kit/dom-utils';
+import type { SbcVideoPlayer } from '@openwebclient/ui-player';
 import { bindPlayerEvents } from '../../features/player/index.ts';
 import { createToggleWatchlist } from '../../features/watchlist/index.ts';
 import {

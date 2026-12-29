@@ -1,4 +1,6 @@
-import { isObjectLike, readRecordString, type ClientRouter, type SbcContentDetails } from '#src/index.js';
+import type { ClientRouter } from '@build-once-spa/client-router';
+import type { SbcContentDetails } from '@openwebclient/ui-catalog';
+import { isObjectLike, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 import type { WorkbenchActionFeedback, WorkbenchSampleItem } from '../../../shared/index.ts';
 
 /** Runtime dependencies for active-season selection in details views. */

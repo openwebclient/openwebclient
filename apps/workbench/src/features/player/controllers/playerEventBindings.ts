@@ -1,11 +1,7 @@
-import {
-  getEventDetailRecord,
-  readRecordBoolean,
-  type ClientState,
-  type PlaybackEngine,
-  type ReactiveStore,
-  type SbcVideoPlayer,
-} from '#src/index.js';
+import type { ClientState, ReactiveStore } from '@openwebclient/core';
+import type { PlaybackEngine } from '@openwebclient/media-core';
+import { getEventDetailRecord, readRecordBoolean } from '@openwebclient/ui-kit/dom-utils';
+import type { SbcVideoPlayer } from '@openwebclient/ui-player';
 import {
   parsePlayerActionDetail,
   selectPlayerUpNext,

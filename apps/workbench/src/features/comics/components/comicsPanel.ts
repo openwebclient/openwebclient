@@ -1,4 +1,5 @@
-import { OPEN_COMICS_AND_MANGA_LIBRARY, type SbcBookReader } from '#src/index.js';
+import { OPEN_COMICS_AND_MANGA_LIBRARY } from '@openwebclient/backend-mock';
+import type { SbcBookReader } from '@openwebclient/ui-reader';
 
 let lastRenderedComicId: string | null = null;
 

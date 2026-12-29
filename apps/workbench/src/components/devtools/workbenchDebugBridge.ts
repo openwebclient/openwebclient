@@ -1,4 +1,4 @@
-import { installDebugInspector, type DebugInspectorHandle } from '#src/index.js';
+import { installDebugInspector, type DebugInspectorHandle } from '@openwebclient/platform';
 import { selectPlayerState } from '../../shared/index.ts';
 import type { WorkbenchDevToolsContext } from './types.ts';
 
