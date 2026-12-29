@@ -12,7 +12,7 @@ import {
   getSharedStyleCacheSize,
   installDebugInspector,
 } from '#src/index.js';
-import { SCIFI_008_SERIES_ITEM } from '@openwebclient/backend-contract';
+import { SCIFI_008_SERIES_ITEM } from '@openwebclient/backend-mock';
 import { DEFAULT_PLAYER_STATE } from '../packages/ui-player/src/constants.ts';
 import { mountComponent } from '#test-harness';
 

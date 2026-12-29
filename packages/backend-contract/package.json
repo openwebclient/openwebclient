@@ -1,7 +1,7 @@
 {
   "name": "@openwebclient/backend-contract",
   "version": "0.1.16",
-  "description": "Zero-dependency MediaBackendContract, HTTP retry/errors/sanitizer, ServerRegistry & InMemory test adapter.",
+  "description": "Zero-dependency MediaBackendContract, HTTP retry/errors/sanitizer, L0/L1 protocols & ServerRegistry.",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
@@ -29,11 +29,6 @@
       "types": "./dist/l1/index.d.ts",
       "import": "./dist/l1/index.js"
     },
-    "./conformance": {
-      "@openclient/source": "./src/conformance/index.ts",
-      "types": "./dist/conformance/index.d.ts",
-      "import": "./dist/conformance/index.js"
-    },
     "./contract": {
       "@openclient/source": "./src/contract.ts",
       "types": "./dist/contract.d.ts",
@@ -53,11 +48,6 @@
       "@openclient/source": "./src/providerCapabilities.ts",
       "types": "./dist/providerCapabilities.d.ts",
       "import": "./dist/providerCapabilities.js"
-    },
-    "./seedData": {
-      "@openclient/source": "./src/seedData.ts",
-      "types": "./dist/seedData.d.ts",
-      "import": "./dist/seedData.js"
     }
   },
   "files": [

@@ -4,11 +4,6 @@ export {
   type TrickplaySpriteFrame,
 } from './trickplaySprite.ts';
 export {
-  probeBrowserDeviceProfile,
-  type JellyfinProbedDeviceProfile,
-  type MediaCapabilitiesLike,
-} from './deviceProfileProber.ts';
-export {
   applySubtitleDelayOffset,
   buildExternalPlayerUrl,
   createAssSubtitleRenderer,

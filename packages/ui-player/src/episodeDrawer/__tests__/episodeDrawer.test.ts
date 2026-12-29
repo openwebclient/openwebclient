@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SCIFI_008_SERIES_ITEM } from '@openwebclient/backend-contract';
+import { SCIFI_008_SERIES_ITEM } from '@openwebclient/backend-mock';
 import { getComponentMemoryStats, resetComponentMemoryStats } from '@openwebclient/ui-kit/dom-utils';
 import {
   EPISODE_DRAWER_STYLES,
