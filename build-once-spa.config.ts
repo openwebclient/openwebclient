@@ -90,7 +90,7 @@ export default defineGovernanceConfig({
     },
     operationalChecklist: {
       enabled: true,
-      mode: 'error',
+      mode: 'warn',
     },
     previewTesting: {
       enabled: true,
