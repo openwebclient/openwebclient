@@ -32,6 +32,11 @@ export {
   type CatalogWatcherContext,
   type CatalogWatcherStateLike,
 } from './catalogWatchers.ts';
+export {
+  resolveNextPlayableItem,
+  resolvePlayableCatalogItem,
+  type PlayableCatalogItemLike,
+} from './resolvePlayableItem.ts';
 export type {
   CatalogCategoryId,
   CatalogCollectionDetailsOptions,

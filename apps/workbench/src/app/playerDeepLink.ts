@@ -1,3 +1,4 @@
+import { resolvePlayableCatalogItem } from '@openwebclient/app-kit/catalog';
 import type { WorkbenchSampleItem } from '../shared/index.ts';
 import { resolveWorkbenchRoute } from './routes.ts';
 
@@ -16,7 +17,7 @@ export const syncPlayerDeepLink = (deps: PlayerDeepLinkDeps): Promise<void> | nu
   const routeId = params['id'];
   if (matched.view !== 'player' || !routeId) return null;
 
-  const item = deps.activeItems.find((entry) => entry.id === routeId);
+  const item = resolvePlayableCatalogItem(deps.activeItems, routeId);
   if (!item) return null;
   if (deps.streamLoaded && deps.activePlayingItem?.id === item.id) return null;
 

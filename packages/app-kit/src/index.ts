@@ -20,13 +20,13 @@ export {
   buildSeriesEpisodes, createEpisodeSelectors, episodeSelectors,
   episodeSlugRequiredStateValidate, episodeVideosRequiredStateValidate, formatCatalogDurationLabel,
   inferCatalogCategory, normalizeStreamFormat, readClosestDataAttr,
-  readRawEpisodes, readRawSeasons, setCatalogWatchers,
+  readRawEpisodes, readRawSeasons, resolveNextPlayableItem, resolvePlayableCatalogItem, setCatalogWatchers,
   type CatalogCategoryId, type CatalogCollectionDetailsOptions, type CatalogEpisodeLike,
   type CatalogFilterOption, type CatalogItemDetailsOptions, type CatalogItemDetailsPayload,
   type CatalogItemInput, type CatalogSeasonLike, type CatalogSeriesSourceLike,
   type CatalogStreamFormat, type CatalogWatcherContext, type CatalogWatcherStateLike,
   type CollectionCardPayload, type CollectionDetailsInput, type CollectionDetailsPayload,
-  type EpisodeSelectorStateLike, type EpisodeSlotLike,
+  type EpisodeSelectorStateLike, type EpisodeSlotLike, type PlayableCatalogItemLike,
 } from './catalog/index.ts';
 export {
   buildEpisodeDrawerSeasons, createPlaybackActionController, evaluateMediaSegmentSkip,

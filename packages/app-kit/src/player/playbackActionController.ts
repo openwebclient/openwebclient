@@ -1,3 +1,4 @@
+import { resolveNextPlayableItem, resolvePlayableCatalogItem } from '../catalog/resolvePlayableItem.ts';
 import type {
   PlaybackActionControllerOptions,
   PlaybackActionItemLike,
@@ -22,12 +23,12 @@ export const createPlaybackActionController = <
     if (source !== undefined) deps.setBusy?.(source, item.id, true);
     try {
       const activeItems = deps.getActiveItems();
-      const fullItem = activeItems.find((entry) => entry.id === item.id) ?? item;
-      const idx = activeItems.findIndex((entry) => entry.id === fullItem.id);
+      const fullItem = resolvePlayableCatalogItem(activeItems, item.id) ?? item;
+      const upNextItem = resolveNextPlayableItem(activeItems, fullItem);
       deps.setActivePlayingItem(fullItem);
 
       deps.getPlayer().load(fullItem, {
-        upNextItem: activeItems[(idx + 1) % activeItems.length] ?? null,
+        upNextItem,
         playbackInfo: {
           itemId: fullItem.id,
           streamUrl: fullItem.streamUrl,
