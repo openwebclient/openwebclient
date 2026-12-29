@@ -1,21 +1,59 @@
 import { registerDefaultVideoDriver } from '@openwebclient/media-core/driverRegistry';
-import { createVideoElementDriver } from './createVideoElementDriver.ts';
+import {
+  createVideoElementDriver as createNativeVideoElementDriver,
+  type CreateVideoElementDriverOptions as NativeDriverOptions,
+} from '@openwebclient/playback-driver-native';
+import {
+  createShakaStreamEngine,
+  type ShakaModuleLike,
+} from '@openwebclient/playback-driver-shaka';
 
-export {
-  findBufferedGapJumpTarget,
-  type BufferedTimeRangesLike,
-} from './gapRecovery.ts';
-export {
-  createVideoElementDriver,
-  type CreateVideoElementDriverOptions,
-} from './createVideoElementDriver.ts';
-export { createTizenAvPlayDriver } from './tizenAvPlayDriver.ts';
+/** Legacy `media-shaka` driver options preserving `shakaModule` and `useShakaByDefault`. */
+export interface CreateVideoElementDriverOptions extends NativeDriverOptions {
+  shakaModule?: ShakaModuleLike | null;
+  useShakaByDefault?: boolean;
+}
+
+/** Creates a video element driver with optional default Shaka engine injection. */
+export function createVideoElementDriver({
+  shakaModule = null,
+  useShakaByDefault = true,
+  engines,
+  shakaFactory = null,
+  loadTimeoutMs,
+  ...rest
+}: CreateVideoElementDriverOptions = {}) {
+  const resolvedEngines = engines ?? (
+    useShakaByDefault && typeof shakaFactory !== 'function'
+      ? [createShakaStreamEngine({
+          ...(shakaModule !== null ? { shakaModule } : {}),
+          ...(loadTimeoutMs !== undefined ? { loadTimeoutMs } : {}),
+        })]
+      : undefined
+  );
+  return createNativeVideoElementDriver({
+    ...rest,
+    shakaFactory,
+    ...(loadTimeoutMs !== undefined ? { loadTimeoutMs } : {}),
+    ...(resolvedEngines !== undefined ? { engines: resolvedEngines } : {}),
+  });
+}
 
 /** Registers `createVideoElementDriver` as the active playback driver for `<sbc-video-player>`. */
 export function registerShakaVideoDriver(): void {
   registerDefaultVideoDriver(createVideoElementDriver);
 }
+
 export {
+  createTizenAvPlayDriver,
+  type TizenAvPlayApiLike,
+  type TizenAvPlayDriver,
+  type TizenAvPlayListener,
+} from '@openwebclient/playback-driver-native';
+
+export {
+  findBufferedGapJumpTarget,
+  type BufferedTimeRangesLike,
   NATIVE_HTML5_STREAM_ENGINE,
   createStreamEngineRegistry,
   isAdaptiveManifestUrl,
@@ -23,28 +61,17 @@ export {
   type StreamEngineAttachContext,
   type StreamEngineRegistry,
   type StreamSourceDescriptor,
-} from './streamEngineContract.ts';
-export {
   attachStreamToVideo,
   type AttachStreamOptions,
   type EngineFactoryFn,
-} from './streamLoader.ts';
-export {
   attemptAutoplayWithFallback,
   createGapJumpGuard,
   createStallWatchdog,
   type AutoplayAttemptResult,
   type GapJumpGuard,
   type StallWatchdog,
-} from './playbackResilience.ts';
-export {
   DEFAULT_STREAM_LOAD_TIMEOUT_MS,
   StreamLoadTimeoutError,
   isStreamLoadTimeoutError,
   withStreamLoadTimeout,
-} from './streamLoadTimeout.ts';
-export type {
-  TizenAvPlayApiLike,
-  TizenAvPlayDriver,
-  TizenAvPlayListener,
-} from './types.ts';
+} from '@openwebclient/playback-core';
