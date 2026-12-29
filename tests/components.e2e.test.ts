@@ -798,6 +798,148 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         wsEpDeepLink.close();
         assert.deepEqual(epPageErrors, [], `Expected zero page errors on cold /player/ep-201: ${epPageErrors.join('; ')}`);
         assert.deepEqual(epConsoleErrors, [], `Expected zero console errors on cold /player/ep-201: ${epConsoleErrors.join('; ')}`);
+
+        // Verify Settings union-ceiling, watchlist reload persistence, invalid /details Not-Found, and mobile 390x844 nav access
+        const wsQa = new WebSocket(pageWsUrl);
+        await new Promise<void>((resolve, reject) => {
+          wsQa.addEventListener('open', () => resolve(), { once: true });
+          wsQa.addEventListener('error', () => reject(new Error('QA CDP WebSocket error')), { once: true });
+        });
+        let qaCdpId = 0;
+        const sendQaCdp = (method: string, params: Record<string, unknown> = {}): Promise<Record<string, unknown>> =>
+          new Promise((resolve, reject) => {
+            const id = ++qaCdpId;
+            const onMsg = (ev: MessageEvent) => {
+              const msg = JSON.parse(String(ev.data)) as { id?: number; result?: Record<string, unknown>; error?: { message?: string } };
+              if (msg.id !== id) return;
+              wsQa.removeEventListener('message', onMsg);
+              if (msg.error) reject(new Error(msg.error.message || 'CDP error'));
+              else resolve(msg.result ?? {});
+            };
+            wsQa.addEventListener('message', onMsg);
+            wsQa.send(JSON.stringify({ id, method, params }));
+          });
+
+        await sendQaCdp('Page.enable');
+        await sendQaCdp('Runtime.enable');
+        await sendQaCdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 820, deviceScaleFactor: 1, mobile: false });
+
+        // 1. /settings renders <sbc-settings-router> + <sbc-subtitle-previewer>
+        await sendQaCdp('Page.navigate', { url: `${baseUrl}/settings` });
+        let settingsOk = false;
+        const settingsDeadline = Date.now() + 8000;
+        while (Date.now() < settingsDeadline) {
+          await new Promise((r) => setTimeout(r, 120));
+          const evalRes = await sendQaCdp('Runtime.evaluate', {
+            expression: `(() => {
+              const panel = document.querySelector('[data-panel="settings"]');
+              return Boolean(panel?.querySelector('sbc-settings-router') && panel?.querySelector('sbc-subtitle-previewer'));
+            })()`,
+            returnByValue: true,
+          });
+          if ((evalRes['result'] as { value?: boolean } | undefined)?.value === true) {
+            settingsOk = true;
+            break;
+          }
+        }
+        assert.equal(settingsOk, true, '/settings must mount <sbc-settings-router> and <sbc-subtitle-previewer>');
+
+        // 2. /details/nonexistent shows Title not found
+        await sendQaCdp('Page.navigate', { url: `${baseUrl}/details/nonexistent` });
+        let notFoundOk = false;
+        const notFoundDeadline = Date.now() + 6000;
+        while (Date.now() < notFoundDeadline) {
+          await new Promise((r) => setTimeout(r, 120));
+          const evalRes = await sendQaCdp('Runtime.evaluate', {
+            expression: `(() => {
+              const el = document.querySelector('[data-details-not-found="true"]');
+              return Boolean(el && !el.hidden && el.textContent?.includes('Title not found'));
+            })()`,
+            returnByValue: true,
+          });
+          if ((evalRes['result'] as { value?: boolean } | undefined)?.value === true) {
+            notFoundOk = true;
+            break;
+          }
+        }
+        assert.equal(notFoundOk, true, '/details/nonexistent must show Title not found state');
+
+        // 3. Watchlist persists across reload
+        await sendQaCdp('Page.navigate', { url: `${baseUrl}/` });
+        const clickDeadline = Date.now() + 6000;
+        let clickedWatchlist = false;
+        while (Date.now() < clickDeadline) {
+          await new Promise((r) => setTimeout(r, 120));
+          const res = await sendQaCdp('Runtime.evaluate', {
+            expression: `(() => {
+              const btn = document.getElementById('hero')?.shadowRoot?.querySelector('button[data-action="watchlist"]');
+              if (!btn) return false;
+              btn.click();
+              return true;
+            })()`,
+            returnByValue: true,
+          });
+          if ((res['result'] as { value?: boolean } | undefined)?.value === true) {
+            clickedWatchlist = true;
+            break;
+          }
+        }
+        assert.equal(clickedWatchlist, true, 'Hero watchlist button must be clickable');
+
+        const lsDeadline = Date.now() + 4000;
+        while (Date.now() < lsDeadline) {
+          await new Promise((r) => setTimeout(r, 100));
+          const lsRes = await sendQaCdp('Runtime.evaluate', {
+            expression: `Boolean(localStorage.getItem('openwebclient.watchlist.v1')?.includes('feature-001'))`,
+            returnByValue: true,
+          });
+          if ((lsRes['result'] as { value?: boolean } | undefined)?.value === true) break;
+        }
+
+        await sendQaCdp('Page.navigate', { url: `${baseUrl}/watchlist` });
+        let watchlistPersisted = false;
+        const wlDeadline = Date.now() + 6000;
+        while (Date.now() < wlDeadline) {
+          await new Promise((r) => setTimeout(r, 120));
+          const evalRes = await sendQaCdp('Runtime.evaluate', {
+            expression: `(() => {
+              const wl = document.getElementById('watchlist-carousel');
+              return Boolean(wl && !wl.hidden && (wl.shadowRoot?.querySelectorAll('.card').length ?? 0) > 0);
+            })()`,
+            returnByValue: true,
+          });
+          if ((evalRes['result'] as { value?: boolean } | undefined)?.value === true) {
+            watchlistPersisted = true;
+            break;
+          }
+        }
+        assert.equal(watchlistPersisted, true, 'Watchlist must persist across page reload');
+
+        // 4. Mobile 390x844 can open Menu and reach Settings/Search
+        await sendQaCdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+        await sendQaCdp('Page.navigate', { url: `${baseUrl}/` });
+        await new Promise((r) => setTimeout(r, 400));
+        const mobileNavCheck = await sendQaCdp('Runtime.evaluate', {
+          expression: `(() => {
+            const nav = document.getElementById('nav');
+            const toggle = nav?.shadowRoot?.querySelector('[data-nav-toggle="true"]');
+            toggle?.click();
+            const settingsBtn = nav?.shadowRoot?.querySelector('button[data-path="/settings"]');
+            const searchBtn = nav?.shadowRoot?.querySelector('button[data-path="/search"]');
+            return {
+              hasToggle: Boolean(toggle),
+              hasSettings: Boolean(settingsBtn),
+              hasSearch: Boolean(searchBtn),
+            };
+          })()`,
+          returnByValue: true,
+        });
+        const mobileNav = (mobileNavCheck['result'] as { value?: { hasToggle: boolean; hasSettings: boolean; hasSearch: boolean } } | undefined)?.value;
+        assert.equal(mobileNav?.hasToggle, true, 'Mobile 390x844 must render Menu toggle');
+        assert.equal(mobileNav?.hasSettings, true, 'Mobile 390x844 Menu drawer must expose Settings');
+        assert.equal(mobileNav?.hasSearch, true, 'Mobile 390x844 Menu drawer must expose Search');
+
+        wsQa.close();
       } finally {
         chrome.kill('SIGKILL');
       }

@@ -9,7 +9,7 @@ h3{margin:0;font-family:var(--sbc-font-display,system-ui,sans-serif);font-size:1
 .rail-nav{width:36px;height:36px;border-radius:999px;border:1px solid var(--sbc-border);background:var(--sbc-tint-subtle);color:var(--sbc-text-secondary,#cbd2dc);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background 140ms ease,color 140ms ease,border-color 140ms ease}
 .rail-nav:hover,.rail-nav:focus-visible{background:var(--sbc-tint-hover);color:var(--sbc-on-primary,#fff);border-color:var(--sbc-border-hover);outline:none}
 .rail-nav:disabled{opacity:.34;cursor:default}
-.viewport{overflow-x:auto;height:224px;scrollbar-width:thin;touch-action:pan-x pan-y;padding-block:4px}
+.viewport{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;overscroll-behavior-y:auto;height:224px;scrollbar-width:thin;touch-action:pan-x pan-y;padding-block:4px}
 .viewport::-webkit-scrollbar{height:8px}
 .viewport::-webkit-scrollbar-thumb{background:var(--sbc-border-hover);border-radius:999px}
 .track{position:relative;height:100%}

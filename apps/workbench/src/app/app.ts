@@ -3,6 +3,7 @@ import { createEventBus, createReactiveStore } from '@openwebclient/core';
 import { bindInputModalityDom, createDeviceContext, createInputManager, createSpatialDomNavigator } from '@openwebclient/platform';
 import { applyDeviceTargetPresentation, applyDisplayTheme, DEFAULT_DISPLAY_THEME_STORAGE_KEY } from '@openwebclient/ui-tokens';
 import type { SbcVideoPlayer } from '@openwebclient/ui-player';
+import { bindWatchlistPersistence } from '@openwebclient/app-kit/views';
 import { ensureComponentsForView, registerComponentGroup } from '#src/components/lazyRegistry.js';
 import { handleWorkbenchKeyDown } from '../components/workbenchKeyHandler.ts';
 import { createWorkbenchActionFeedback, type WorkbenchBackendSnapshot, type WorkbenchSampleItem } from '../shared/index.ts';
@@ -36,6 +37,8 @@ const els = queryWorkbenchElements();
 const urlQuery = parseQuery(window.location.search);
 const eventBus = createEventBus();
 const store = createReactiveStore({ eventBus });
+
+const stopWatchlistPersistence = bindWatchlistPersistence(store);
 const actionFeedback = createWorkbenchActionFeedback({ statusEl: els.actionStatusEl });
 
 let deviceContext = createDeviceContext({ targetId: urlQuery['target'] || 'desktop-web' });
@@ -138,7 +141,7 @@ bindWorkbenchEvents({
   },
   onSelectCategory: (cat) => { activeCategory = cat; renderState(); }, onSelectScale: (scale) => { activeScale = scale; renderState(); }, onSelectComic: (id) => { activeComicId = id; renderState(); },
   onKeyDown: (e) => handleWorkbenchKeyDown(e, { getInputManager: () => inputManager, spatialNav, router, devTools, layoutInspectorEl: els.layoutInspectorEl, navEl: els.navEl, searchViewEl: els.searchViewEl }),
-  onPageHide: () => { cleanupModality(); telemetryBridge.dispose(); displayBridge.disconnect(); unmountPlayer(); els.sourceLauncherEl?.stop?.(); },
+  onPageHide: () => { stopWatchlistPersistence(); cleanupModality(); telemetryBridge.dispose(); displayBridge.disconnect(); unmountPlayer(); els.sourceLauncherEl?.stop?.(); },
 });
 await actions.applyBackendFlavor(urlQuery['backend'] || 'jellyfin');
 await syncDeepLink();

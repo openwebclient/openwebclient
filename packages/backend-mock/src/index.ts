@@ -1,6 +1,12 @@
 export { OPEN_COMICS_AND_MANGA_LIBRARY, type OpenComicPage, type OpenComicVolume } from './comicsLibrary.ts';
 export { createInMemoryBackendAdapter, type CreateInMemoryBackendOptions } from './inMemory/index.ts';
-export { buildCinemaArtworkDataUri, type CinemaArtworkScene } from './seedArtwork.ts';
+export {
+  ANCHOR_SEED_ARTWORK_SLUGS,
+  KNOWN_SEED_ARTWORK_SLUGS,
+  buildCinemaArtworkDataUri,
+  resolveSeedArtworkFile,
+  type CinemaArtworkScene,
+} from './seedArtwork.ts';
 export { EXPANDED_DEMO_CATALOG, buildLoadTestCatalog } from './seed/expandedDemoCatalog.ts';
 export {
   DEFAULT_EPG,
