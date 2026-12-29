@@ -15,6 +15,7 @@ import { renderWorkbenchState } from './appRender.ts';
 import { bindWorkbenchEvents } from './controllers/index.ts';
 import { createWorkbenchDisplayBridge } from './displayMatrixBridge.ts';
 import { loadWorkbenchRouteRenderer } from './lazyRouteLoaders.ts';
+import { syncPlayerDeepLink } from './playerDeepLink.ts';
 import { resolveWorkbenchRoute, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES } from './routes.ts';
 import { initWorkbenchTheme } from './themeBridge.ts';
 import { createWorkbenchActions } from './workbenchActions.ts';
@@ -54,15 +55,10 @@ let searchQuery = '';
 const router = createClientRouter({ eventBus, routes: WORKBENCH_ROUTES });
 const spatialNav = createSpatialDomNavigator({ rootContainer: els.shellEl, eventBus });
 const signalsMeta = document.querySelector<HTMLMetaElement>('meta[name="ops-signals-url"]')?.content?.trim();
-const runtimeConfigBridge = initWorkbenchRuntimeConfig({
-  store, eventBus, href: window.location.href, deviceTargetId: deviceContext.targetId, eventTarget: window,
-});
+const runtimeConfigBridge = initWorkbenchRuntimeConfig({ store, eventBus, href: window.location.href, deviceTargetId: deviceContext.targetId, eventTarget: window });
 const resolvedSignalsUrl = runtimeConfigBridge.getOpsSignalsEndpointUrl(signalsMeta);
+const opsSignals = createOpsSignalsClient({ app: 'openclient-workbench', targetId: deviceContext.targetId, batchSize: 5, flushIntervalMs: 8000, endpointUrl: window.location.protocol === 'https:' && resolvedSignalsUrl ? resolvedSignalsUrl : null });
 
-const opsSignals = createOpsSignalsClient({
-  app: 'openclient-workbench', targetId: deviceContext.targetId, batchSize: 5, flushIntervalMs: 8000,
-  endpointUrl: window.location.protocol === 'https:' && resolvedSignalsUrl ? resolvedSignalsUrl : null,
-});
 let cleanupModality = bindInputModalityDom({ targetDocument: document, inputManager, eventBus });
 if (els.navEl) els.navEl.items = [...WORKBENCH_NAV_ITEMS];
 
@@ -115,15 +111,18 @@ const devTools = mountWorkbenchDevTools({
   router, eventBus,
 });
 
+const syncDeepLink = (path = router.getCurrent().path): Promise<void> | null => syncPlayerDeepLink({ path, activeItems, activePlayingItem, streamLoaded, playItem: actions.playItem });
 const initialView = resolveWorkbenchRoute(router.getCurrent().path).matched.view;
 await Promise.all([ensureComponentsForView(initialView), loadWorkbenchRouteRenderer(initialView)]);
 document.getElementById('workbench-boot-shell')?.remove();
 router.start();
+
 router.subscribe((route) => {
   runtimeConfigBridge.notifyLocation(window.location.href);
   const view = route.matched?.view;
   if (view) void Promise.all([ensureComponentsForView(view), loadWorkbenchRouteRenderer(view)]);
   renderState();
+  void syncDeepLink(route.path);
 });
 
 bindWorkbenchEvents({
@@ -142,6 +141,6 @@ bindWorkbenchEvents({
   onKeyDown: (e) => handleWorkbenchKeyDown(e, { getInputManager: () => inputManager, spatialNav, router, devTools, layoutInspectorEl: els.layoutInspectorEl, navEl: els.navEl, searchViewEl: els.searchViewEl }),
   onPageHide: () => { cleanupModality(); runtimeConfigBridge.dispose(); displayBridge.disconnect(); unmountPlayer(); els.sourceLauncherEl?.stop?.(); },
 });
-
-void actions.applyBackendFlavor(urlQuery['backend'] || 'jellyfin');
+await actions.applyBackendFlavor(urlQuery['backend'] || 'jellyfin');
+await syncDeepLink();
 };
