@@ -37,8 +37,8 @@ export {
 } from '@openwebclient/ui-kit';
 export {
   DEFAULT_SCALE_RANGE, DEVTOOLS_OVERLAY_STYLES, DEVTOOLS_SLIDERS_SVG, DISPLAY_LAYOUT_MATRIX, LAYOUT_BREAKPOINT_TICKS,
-  LAYOUT_INSPECTOR_PRESETS, LAYOUT_INSPECTOR_STYLES, SHELL_LAYOUT_MODE_OPTIONS, SbcDevToolsOverlay, SbcGlossaryPanel, SbcGlossaryTerm,
-  SbcGuidedTour, SbcLayoutInspector, SbcPersonaLens, SbcThemeToggle, annotateGlossaryContent, auditGlossaryBindings,
+  LAYOUT_INSPECTOR_PRESETS, LAYOUT_INSPECTOR_STYLES, SHELL_LAYOUT_MODE_OPTIONS, SbcDevToolsOverlay, SbcErrorScreen, SbcGlossaryPanel,
+  SbcGlossaryTerm, SbcGuidedTour, SbcLayoutInspector, SbcPersonaLens, SbcThemeToggle, annotateGlossaryContent, auditGlossaryBindings,
   bindContainerDisplayMatrix, bindGlossaryTooltips, buildLayoutInspectorQuery, containerWidthToScale, createActionFeedback,
   createNotificationAutoDismiss, findLayoutInspectorPreset, formatClockTime, formatSettledStatus, getGlossaryDictionary,
   handleShellNavUtilityAction, lookupGlossaryEntry, measureElementBoxLeaks, mountElement, normalizeGlossaryKey, parseLayoutDimensionsQuery,
@@ -50,56 +50,57 @@ export {
   type ContainerLayoutTarget, type ContainmentNodeLike, type ContainmentRectLike, type DevToolsLayoutControl, type DevToolsOptionItem,
   type DevToolsSnapshot, type DisplayDensity, type DisplayDeviceInput, type DisplayDiagramMode, type DisplayHeroDensity,
   type DisplayLayoutMode, type DisplayLayoutPreset, type DisplayNavChrome, type DisplayOverrideOptions, type DisplayOverrideSource,
-  type DisplayScaleRange, type DisplayScaleSample, type GlossaryAuditIssue, type GlossaryAuditReport, type GlossaryBindOptions,
-  type GlossaryDictionary, type GlossaryEntry, type GlossaryQueryRootLike, type GuidedTourSnapshot, type GuidedTourStep,
-  type GuidedTourStorageLike, type LayoutInspectorDevicePreset, type LayoutInspectorRenderState, type LayoutSweepAuditReport,
-  type LayoutSweepStepResult, type MountHostElementLike, type NotificationAutoDismissController, type NotificationAutoDismissOptions,
-  type PersonaLensEntry, type PersonaLensMetric, type ResolvedDisplayLayout, type ShellContainerElementLike, type ShellUtilityActionDeps,
-  type SideNavBinding
+  type DisplayScaleRange, type DisplayScaleSample, type ErrorScreenInfo, type GlossaryAuditIssue, type GlossaryAuditReport,
+  type GlossaryBindOptions, type GlossaryDictionary, type GlossaryEntry, type GlossaryQueryRootLike, type GuidedTourSnapshot,
+  type GuidedTourStep, type GuidedTourStorageLike, type LayoutInspectorDevicePreset, type LayoutInspectorRenderState,
+  type LayoutSweepAuditReport, type LayoutSweepStepResult, type MountHostElementLike, type NotificationAutoDismissController,
+  type NotificationAutoDismissOptions, type PersonaLensEntry, type PersonaLensMetric, type ResolvedDisplayLayout,
+  type ShellContainerElementLike, type ShellUtilityActionDeps, type SideNavBinding
 } from '@openwebclient/ui-chrome';
 export {
-  DEFAULT_PLAYER_SHORTCUTS, EPISODE_DRAWER_STYLES, PLAYBACK_SPEED_OPTIONS, QUALITY_CEILING_OPTIONS, SAMPLE_SOURCE_PRESETS, SbcCastPicker,
-  SbcContentRatingBug, SbcEpisodeDrawer, SbcLiveBadge, SbcQosHud, SbcSkipButton, SbcSourceLauncher, SbcSubtitlePreviewer, SbcVideoPlayer,
-  ShortcutOverlayController, ShortcutRegistry, TheaterController, bindNextEpisodeView, createBifThumbPreview, createNextEpisodeController,
-  focusNextEpisodePrimaryAction, formatEpisodeBadge, formatNextEpisodeCountdown, formatPlaybackSpeed, formatTimecode,
-  groupShortcutsByCategory, normalizePlaybackSpeed, prefersReducedMotion, qualityCeilingHeight, renderEpisodeDrawerMarkup,
-  renderNextEpisodeCardMarkup, renderShortcutOverlayHtml, resolveActiveSeason, resolveQualityAvailability, updateNextEpisodeView,
-  type BifThumbPreviewController, type CastPickerState, type ContentRatingAdvisory, type CorePlayerShortcutAction,
-  type EpisodeDrawerCloseDetail, type EpisodeDrawerItem, type EpisodeDrawerSeason, type EpisodeDrawerState, type EpisodeSelectEventDetail,
-  type LoadPlayerMediaOptions, type LoadingState, type LocalMediaEntry, type NextEpisodeController, type NextEpisodeControllerOptions,
-  type NextEpisodeItem, type NextEpisodePlaybackSnapshot, type NextEpisodeState, type NextEpisodeTimerAdapter,
-  type NextEpisodeTriggerSource, type NextEpisodeViewActions, type NormalizedModifiers, type PlayerElements, type PlayerPreferences,
-  type PlayerQualityCeiling, type PlayerShortcutAction, type PlayerSkipMode, type PlayerViewState, type QosHudMetrics,
-  type QualityAvailability, type SeasonChangeEventDetail, type ShortcutBinding, type ShortcutConflict, type ShortcutConflictPolicy,
-  type ShortcutGroup, type ShortcutInvokeContext, type ShortcutModifiers, type ShortcutOverlayContainerLike, type ShortcutOverlayOptions,
-  type ShortcutOverlayRow, type ShortcutRegistryOptions, type ShortcutTargetLike, type SkipSegmentKind, type SkipTrigger, type SkipUiState,
-  type SkipUndoState, type SourceLauncherPreset, type SubtitleDiagnostics, type SubtitleStatusKind, type TheaterActionDetail,
-  type TheaterButtonLike, type TheaterControllerOptions, type TheaterStageLike
+  PLAYBACK_SPEED_OPTIONS, QUALITY_CEILING_OPTIONS, SbcContentRatingBug, SbcLiveBadge, SbcSkipButton, SbcVideoPlayer,
+  createBifThumbPreview, formatPlaybackSpeed, formatTimecode, normalizePlaybackSpeed, qualityCeilingHeight, resolveQualityAvailability,
+  type BifThumbPreviewController, type ContentRatingAdvisory, type LoadPlayerMediaOptions, type LoadingState, type PlayerElements,
+  type PlayerPreferences, type PlayerQualityCeiling, type PlayerSkipMode, type PlayerViewState, type QualityAvailability,
+  type SkipSegmentKind, type SkipTrigger, type SkipUiState, type SkipUndoState, type SubtitleDiagnostics, type SubtitleStatusKind
 } from '@openwebclient/ui-player';
 export {
-  DEFAULT_SDUI_TAG_ALLOWLIST, PROFILE_AVATARS, PROFILE_BACKDROPS, SAFE_SDUI_TAG_PATTERN, SDUI_FORWARDED_EVENTS, SbcAccountMigration,
-  SbcAuthGate, SbcAvatarPicker, SbcBackdropPicker, SbcCarousel, SbcCatalogFilterBar, SbcCommunityPanel, SbcComplianceGate,
-  SbcContentDetails, SbcCustomLists, SbcDownloadsPanel, SbcEndSlate, SbcErrorScreen, SbcHero, SbcMetadataEditor, SbcOnboardingSplash,
-  SbcPaywallPlans, SbcPhotoViewer, SbcProfileCustomization, SbcProfileManager, SbcProfileSwitcher, SbcRecyclerRail, SbcReleaseCalendar,
-  SbcSduiPage, SbcSearchView, SbcServerSwitcher, SbcSettingsPanel, SbcSettingsRouter, SbcTrailerPreview, applyVirtualKeyToQuery,
-  buildSafeSduiTagAllowlist, computeProfileDowngradePlan, computeVirtualWindow, resolveContentDetailsKind, type AccountMigrationMode,
-  type CarouselCardItem, type CatalogFilterState, type CommunityComment, type ComplianceGateConfig, type ComputeVirtualWindowOptions,
-  type ContentBreadcrumb, type ContentCollectionItem, type ContentDetailsItem, type ContentDetailsKind, type ContentEpisodeLike,
-  type ContentLiveScheduleEntry, type ContentSeasonLike, type CustomMediaList, type DownloadPanelItem, type EditableMetadataItem,
-  type EndSlateConfig, type EndSlateItem, type ErrorScreenInfo, type HeroItemLike, type OnboardingStep, type PhotoItem,
-  type ProfileAvatarAsset, type ProfileBackdropAsset, type ProfileCustomizationConfig, type ProfileDowngradeSummary,
-  type QuickConnectUiState, type RecyclerRailItem, type ReleaseCalendarEntry, type SavedServerRecord, type SduiPageRenderedDetail,
-  type SearchResultItem, type SubscriptionPlan, type TrailerPreviewInput, type VirtualWindow
+  DEFAULT_PLAYER_SHORTCUTS, EPISODE_DRAWER_STYLES, LIVE_TV_GUIDE_STYLES, SAMPLE_SOURCE_PRESETS, SbcAudioMiniPlayer, SbcCastPicker,
+  SbcEndSlate, SbcEpisodeDrawer, SbcLiveCountdown, SbcLiveTvGuide, SbcQosHud, SbcSourceLauncher, SbcSubtitlePreviewer, SbcSyncPlayPanel,
+  ShortcutOverlayController, ShortcutRegistry, TheaterController, bindLiveTvGuideEvents, bindNextEpisodeView, computeLiveEventStatus,
+  createNextEpisodeController, focusNextEpisodePrimaryAction, formatEpisodeBadge, formatNextEpisodeCountdown, groupShortcutsByCategory,
+  prefersReducedMotion, renderEpisodeDrawerMarkup, renderNextEpisodeCardMarkup, renderShortcutOverlayHtml, resolveActiveSeason,
+  updateNextEpisodeView, type CastPickerState, type CorePlayerShortcutAction, type EndSlateConfig, type EndSlateItem,
+  type EpisodeDrawerCloseDetail, type EpisodeDrawerItem, type EpisodeDrawerSeason, type EpisodeDrawerState, type EpisodeSelectEventDetail,
+  type LiveChannelLike, type LiveEventInfo, type LiveProgramLike, type LiveTimerLike, type LocalMediaEntry, type NextEpisodeController,
+  type NextEpisodeControllerOptions, type NextEpisodeItem, type NextEpisodePlaybackSnapshot, type NextEpisodeState,
+  type NextEpisodeTimerAdapter, type NextEpisodeTriggerSource, type NextEpisodeViewActions, type NormalizedModifiers,
+  type PlayerShortcutAction, type QosHudMetrics, type SeasonChangeEventDetail, type ShortcutBinding, type ShortcutConflict,
+  type ShortcutConflictPolicy, type ShortcutGroup, type ShortcutInvokeContext, type ShortcutModifiers, type ShortcutOverlayContainerLike,
+  type ShortcutOverlayOptions, type ShortcutOverlayRow, type ShortcutRegistryOptions, type ShortcutTargetLike, type SourceLauncherPreset,
+  type SyncPlayPanelState, type TheaterActionDetail, type TheaterButtonLike, type TheaterControllerOptions, type TheaterStageLike
+} from '@openwebclient/ui-player-chrome';
+export {
+  DEFAULT_SDUI_TAG_ALLOWLIST, SAFE_SDUI_TAG_PATTERN, SDUI_FORWARDED_EVENTS, SbcCarousel, SbcCatalogFilterBar, SbcCommunityPanel,
+  SbcContentDetails, SbcCustomLists, SbcDownloadsPanel, SbcHero, SbcMusicHub, SbcReleaseCalendar, SbcSduiPage, SbcSearchView,
+  SbcTrailerPreview, applyVirtualKeyToQuery, buildSafeSduiTagAllowlist, resolveContentDetailsKind, type CarouselCardItem,
+  type CatalogFilterState, type CommunityComment, type ContentBreadcrumb, type ContentCollectionItem, type ContentDetailsItem,
+  type ContentDetailsKind, type ContentEpisodeLike, type ContentLiveScheduleEntry, type ContentSeasonLike, type CustomMediaList,
+  type DownloadPanelItem, type HeroItemLike, type MusicHubState, type ReleaseCalendarEntry, type SduiPageRenderedDetail, type SearchResultItem,
+  type TrailerPreviewInput
 } from '@openwebclient/ui-catalog';
 export {
-  SbcAdminDashboard, SbcServerAdminConsole, SbcSetupWizard, type AdminConsoleTab, type ServerAdminConsoleState
-} from '@openwebclient/ui-admin';
+  PROFILE_AVATARS, PROFILE_BACKDROPS, SbcAccountMigration, SbcAdminDashboard, SbcAuthGate, SbcAvatarPicker, SbcBackdropPicker,
+  SbcComplianceGate, SbcMetadataEditor, SbcOnboardingSplash, SbcPaywallPlans, SbcProfileCustomization, SbcProfileManager,
+  SbcProfileSwitcher, SbcServerAdminConsole, SbcServerSwitcher, SbcSettingsPanel, SbcSettingsRouter, SbcSetupWizard,
+  computeProfileDowngradePlan, type AccountMigrationMode, type AdminConsoleTab, type ComplianceGateConfig, type EditableMetadataItem,
+  type OnboardingStep, type ProfileAvatarAsset, type ProfileBackdropAsset, type ProfileCustomizationConfig, type ProfileDowngradeSummary,
+  type QuickConnectUiState, type SavedServerRecord, type ServerAdminConsoleState, type SubscriptionPlan
+} from '@openwebclient/ui-account';
 export {
-  LIVE_TV_GUIDE_STYLES, SbcLiveCountdown, SbcLiveTvGuide, SbcSyncPlayPanel, bindLiveTvGuideEvents, computeLiveEventStatus,
-  type LiveChannelLike, type LiveEventInfo, type LiveProgramLike, type LiveTimerLike, type SyncPlayPanelState
-} from '@openwebclient/ui-live';
+  SbcRecyclerRail, computeVirtualWindow, type ComputeVirtualWindowOptions, type RecyclerRailItem, type VirtualWindow
+} from '@openwebclient/ui-recycler';
 export {
-  SbcBookReader, computeReaderStep, handleBookReaderKeyDown, renderReaderPagesHtml, resolveStageKeyCommand, restoreBookReaderFocus,
-  type BookReaderPage, type BookReaderState, type ReaderStageCommand
-} from '@openwebclient/ui-books';
-export { SbcAudioMiniPlayer, SbcMusicHub, type MusicHubState } from '@openwebclient/ui-music';
+  SbcBookReader, SbcPhotoViewer, computeReaderStep, handleBookReaderKeyDown, renderReaderPagesHtml, resolveStageKeyCommand,
+  restoreBookReaderFocus, type BookReaderPage, type BookReaderState, type PhotoItem, type ReaderStageCommand
+} from '@openwebclient/ui-reader';

@@ -1,4 +1,4 @@
-import type { EventBus } from '@openwebclient/core/types';
+import type { EventBus } from '@openwebclient/data-types/runtime';
 
 /** Structural contract for an active Google PAL nonce manager instance. */
 export interface PalNonceManagerLike {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { CLIENT_CLASSES, FetchDeviceInfoStatus } from '#src/enums';
+import { CLIENT_CLASSES, FetchDeviceInfoStatus, initialDeviceInfoState } from '@openwebclient/device-profiles';
 import {
   selectClientClass,
   selectDRMs,
@@ -20,7 +20,6 @@ import {
   selectTargetId,
   selectVideoCapabilityProfile,
 } from '#src/selectors/deviceSelectors';
-import { initialDeviceInfoState } from '#src/state/initialState';
 
 describe('selectors/deviceSelectors', () => {
   it('evaluates every deviceInfo selector with safe fallbacks and normalized state reads', () => {

@@ -1,4 +1,4 @@
-import { extractErrorStatus } from '../httpErrors.ts';
+import { extractErrorStatus } from '@openwebclient/primitives/http';
 
 /** Canonical L0 normalized error codes shared across adapters and middleware. */
 export type L0ErrorCode =

@@ -72,6 +72,11 @@
       "types": "./dist/memory/index.d.ts",
       "import": "./dist/memory/index.js"
     },
+    "./timeout": {
+      "@openclient/source": "./src/timeoutPrimitives.ts",
+      "types": "./dist/timeoutPrimitives.d.ts",
+      "import": "./dist/timeoutPrimitives.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

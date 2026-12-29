@@ -1,0 +1,88 @@
+{
+  "name": "@openwebclient/device-profiles",
+  "version": "0.1.0",
+  "description": "14-target Smart TV, console, and browser DeviceContext capability profiles, OEM hardware hooks, and TTS bridges.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "imports": {
+    "#device-profiles/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "exports": {
+    ".": {
+      "@openclient/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./profiles": {
+      "@openclient/source": "./src/profiles.ts",
+      "types": "./dist/profiles.d.ts",
+      "import": "./dist/profiles.js"
+    },
+    "./oem-hooks": {
+      "@openclient/source": "./src/oemHooks/index.ts",
+      "types": "./dist/oemHooks/index.d.ts",
+      "import": "./dist/oemHooks/index.js"
+    },
+    "./tizen": {
+      "@openclient/source": "./src/supportedDevices/tizen/index.ts",
+      "types": "./dist/supportedDevices/tizen/index.d.ts",
+      "import": "./dist/supportedDevices/tizen/index.js"
+    },
+    "./webos": {
+      "@openclient/source": "./src/supportedDevices/webos/index.ts",
+      "types": "./dist/supportedDevices/webos/index.d.ts",
+      "import": "./dist/supportedDevices/webos/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openwebclient/openwebclient.git",
+    "directory": "packages/device-profiles"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@build-once-spa/runtime-base-path": "^0.1.2",
+    "@openwebclient/data-types": "^0.1.1",
+    "@openwebclient/primitives": "^0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/device-profiles#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "smart-tv",
+    "tizen",
+    "webos",
+    "device-profiles"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

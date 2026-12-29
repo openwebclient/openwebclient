@@ -1,4 +1,4 @@
-import type { EventBus } from '@openwebclient/core/types';
+import type { EventBus } from '@openwebclient/data-types/runtime';
 
 /** Synchronized watch-party room metadata and shared playhead position in seconds. */
 export interface SyncPlayGroup {

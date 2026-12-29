@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createVideoElementDriver } from '@openwebclient/media-shaka/driver/index';
+import { createVideoElementDriver } from '@openwebclient/playback-driver-html';
+import { createShakaStreamEngine } from '@openwebclient/playback-driver-shaka';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { MockElement, mountComponent } from '#test-harness';
 
@@ -158,8 +159,10 @@ describe('loadMediaController', () => {
     const res = await el.loadMedia({
       streamUrl: 'https://cdn.example.com/live.m3u8',
       format: 'hls',
-      driverFactory: createVideoElementDriver,
-      shakaModule: { Player: RecordingShakaPlayer },
+      driverFactory: (opts) => createVideoElementDriver({
+        ...opts,
+        engines: [createShakaStreamEngine({ shakaModule: { Player: RecordingShakaPlayer } })],
+      }),
     });
     assert.ok(res);
     assert.equal(Reflect.get(res, 'activeEngine'), 'shaka');
@@ -216,8 +219,10 @@ describe('loadMediaController', () => {
     const res = await el.loadMedia({
       streamUrl: 'https://cdn.example.com/live.m3u8',
       format: 'hls',
-      driverFactory: createVideoElementDriver,
-      shakaModule: { Player: HangingShakaPlayer },
+      driverFactory: (opts) => createVideoElementDriver({
+        ...opts,
+        engines: [createShakaStreamEngine({ shakaModule: { Player: HangingShakaPlayer }, loadTimeoutMs: 20 })],
+      }),
       loadTimeoutMs: 20,
     });
     assert.equal(res, null);

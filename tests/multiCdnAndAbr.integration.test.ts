@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createEventBus } from '@openwebclient/core';
+import { createCustomAbrController } from '@openwebclient/playback-core';
 import {
-  createCustomAbrController,
   createMultiCdnSteeringEngine,
   parseCmsdHeaders,
   parseContentSteeringManifest,
-} from '@openwebclient/media-shaka';
+} from '@openwebclient/playback-steering';
 
 describe('Multi-CDN Traffic Steering & Scale-Hardened Custom ABR (#26)', () => {
   describe('HLS/DASH Content Steering & CTA-5006 CMSD Parsers', () => {

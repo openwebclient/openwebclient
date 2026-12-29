@@ -1,8 +1,8 @@
 import { assertMediaBackendContract } from '@openwebclient/backend-contract/contract';
 import { createJsonHttpClient, type FetchLike } from '@openwebclient/transport/http';
-import type { L1ExtensionRegistry } from '@openwebclient/backend-contract/l1';
+import type { L1ExtensionRegistry } from '@openwebclient/data-types/l1';
 import type { EventBus } from '@openwebclient/data-types/runtime';
-import type { DeviceContext } from '@openwebclient/platform/types';
+import type { DeviceContext } from '@openwebclient/data-types/device';
 import { createJellyfinAdminAndMetadata } from './adminAndMetadata.ts';
 import { createJellyfinAuthAndProfiles, type JellyfinAdapterState } from './authAndProfiles.ts';
 import { JELLYFIN_CAPABILITIES, buildJellyfinDeviceProfile } from './capabilities.ts';
@@ -23,6 +23,11 @@ import { createJellyfinUserDataAndPlayback } from './userDataAndPlayback.ts';
 
 export type { JellyfinAdminAndMetadataApi } from './adminAndMetadata.ts';
 export type { JellyfinAdapterState, JellyfinAuthResult, JellyfinQuickConnectPollResult } from './authAndProfiles.ts';
+export {
+  resolveTrickplaySpritePosition,
+  type JellyfinTrickplayInfo,
+  type TrickplaySpriteFrame,
+} from './trickplaySprite.ts';
 export { JELLYFIN_CAPABILITIES, buildJellyfinDeviceProfile } from './capabilities.ts';
 export { probeBrowserDeviceProfile, type JellyfinProbedDeviceProfile, type MediaCapabilitiesLike } from './deviceProfileProber.ts';
 export { enrichJellyfinItem } from './catalog.ts';
@@ -120,19 +125,12 @@ export const createJellyfinBackendAdapter = ({
     richMedia,
     ...createJellyfinAdminAndMetadata({ request, state }),
     connectSocket(opts: {
-      eventBus?: EventBus | null;
-      webSocketFactory?: (url: string) => WebSocketLike;
-      accessToken?: string;
-      reconnectBaseMs?: number;
-      reconnectMaxDelayMs?: number;
-      jitterRatio?: number;
-      maxReconnectAttempts?: number;
-      onReconnect?: CreateJellyfinSocketClientOptions['onReconnect'];
+      eventBus?: EventBus | null; webSocketFactory?: (url: string) => WebSocketLike; accessToken?: string;
+      reconnectBaseMs?: number; reconnectMaxDelayMs?: number; jitterRatio?: number;
+      maxReconnectAttempts?: number; onReconnect?: CreateJellyfinSocketClientOptions['onReconnect'];
     } = {}): JellyfinSocketClient {
       return createJellyfinSocketClient({
-        serverUrl: origin,
-        accessToken: opts.accessToken ?? state.accessToken ?? '',
-        deviceId,
+        serverUrl: origin, accessToken: opts.accessToken ?? state.accessToken ?? '', deviceId,
         ...(opts.eventBus !== undefined ? { eventBus: opts.eventBus } : {}),
         ...(opts.webSocketFactory !== undefined ? { webSocketFactory: opts.webSocketFactory } : {}),
         ...(opts.reconnectBaseMs !== undefined ? { reconnectBaseMs: opts.reconnectBaseMs } : {}),

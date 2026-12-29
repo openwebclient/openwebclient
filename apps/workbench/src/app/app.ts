@@ -3,8 +3,8 @@ import { ensureComponentsForView, registerComponentGroup } from '#src/components
 import {
   applyDeviceTargetPresentation, applyDisplayTheme, applyTheme, bindGlossaryTooltips, bindInputModalityDom,
   createClientRouter, createDeviceContext, createEventBus, createInputManager, createOpsSignalsClient,
-  createPlaybackEngine, createReactiveStore, createSpatialDomNavigator, DEFAULT_DISPLAY_THEME_STORAGE_KEY,
-  getComponentMemoryStats, getDefaultViewportReclaimer, registerGlossaryDictionary, registerShakaVideoDriver, type SbcVideoPlayer,
+  createPlaybackEngine, createReactiveStore, createShakaStreamEngine, createSpatialDomNavigator, createVideoElementDriver, DEFAULT_DISPLAY_THEME_STORAGE_KEY,
+  getComponentMemoryStats, getDefaultViewportReclaimer, registerDefaultVideoDriver, registerGlossaryDictionary, type SbcVideoPlayer,
 } from '#src/index.js';
 import { handleWorkbenchKeyDown, mountWorkbenchDevTools } from '../components/index.ts';
 import { SAMPLE_ITEMS } from '../features/catalog/index.ts';
@@ -23,7 +23,8 @@ import { initWorkbenchTourAndRole } from './workbenchTourAndRole.ts';
 
 /** Initializes and mounts the OpenClient Component Workbench SPA in browser environments. */
 export const bootWorkbench = async (): Promise<void> => {
-registerShakaVideoDriver();
+const shakaEngine = createShakaStreamEngine();
+registerDefaultVideoDriver((opts) => createVideoElementDriver({ ...opts, engines: [shakaEngine] }));
 await registerComponentGroup('shell');
 registerGlossaryDictionary(WORKBENCH_GLOSSARY);
 bindGlossaryTooltips(document.getElementById('main-content'), WORKBENCH_GLOSSARY);

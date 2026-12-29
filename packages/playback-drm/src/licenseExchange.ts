@@ -1,4 +1,4 @@
-import type { EventBus } from '@openwebclient/core/types';
+import type { EventBus } from '@openwebclient/data-types/runtime';
 import type {
   CodedError,
   DrmFetchLike,

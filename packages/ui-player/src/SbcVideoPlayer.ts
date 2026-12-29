@@ -1,7 +1,7 @@
 import type { SkipSegment } from '@openwebclient/data-types';
 import type { ParsedBif } from '@openwebclient/media-parsers/bif';
 import type { LibassSubtitleBridge } from '@openwebclient/subtitle-ass/assRendererBridge';
-import type { QosMetrics, SubtitleCue } from '@openwebclient/media-core/types';
+import type { QosMetrics, SubtitleCue } from '@openwebclient/data-types/player';
 import { BaseElement, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { createBifThumbPreview } from './bifThumbPreview.ts';
 import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerDriverLike, type PlayerViewState, type SkipUndoState, type SubtitleDiagnostics } from './constants.ts';
@@ -12,7 +12,7 @@ import { clearSkipTracking, getSkipUiState } from './controllers/skipSegmentCont
 import { loadPlayerMedia, type LoadPlayerMediaOptions } from './controllers/loadMediaController.ts';
 import { mountPlayerControllers, teardownPlayerControllers, type PlayerParityControllers } from './controllers/playerParityIntegration.ts';
 import { syncLiveSeekBounds } from './controllers/playerSeek.ts';
-import type { NextEpisodeItem } from './nextEpisode/types.ts';
+import type { NextEpisodeItem } from '@openwebclient/ui-player-chrome/next-episode';
 import { syncBanners, syncPlaybackControls, syncQos, syncStatusAndButtons, syncTimeline, syncTrackSelectors, updatePlayerCaption } from './playerViewSync.ts';
 import { mergeVideoPlayerState, resetVideoPlayerHost } from './sync/playerLifecycle.ts';
 import { queryPlayerElements, renderPlayerMarkup, type PlayerElements } from './template.ts';

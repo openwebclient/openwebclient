@@ -42,8 +42,7 @@
   },
   "dependencies": {
     "@openwebclient/backend-contract": "^0.1.14",
-    "@openwebclient/data-types": "^0.1.0",
-    "@openwebclient/platform": "^0.1.10",
+    "@openwebclient/data-types": "^0.1.1",
     "@openwebclient/transport": "^0.1.0"
   },
   "publishConfig": {

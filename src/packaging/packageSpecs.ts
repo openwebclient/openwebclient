@@ -38,15 +38,10 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
   },
   {
     id: 'media-parsers', name: '@openwebclient/media-parsers', dirName: 'media-parsers',
-    description: 'Wave-0 zero-DOM media parsers for WebVTT/SRT/ASS subtitles, binary BIF trickplay archives, M3U IPTV playlists, and YouTube URLs.',
-    source: { type: 'domain-slice', domain: 'media', subdirs: [] },
+    description: 'Wave-1 zero-DOM media parsers for WebVTT/SRT/ASS subtitles, binary BIF trickplay archives, M3U IPTV playlists, YouTube URLs, and CBZ/EPUB/PDF/ZIP books.',
+    source: { type: 'domain-slice', domain: 'media', subdirs: ['books'] },
     internalDeps: ['@openwebclient/data-types'], externalDeps: NO_DEPS,
-    subpathExports: { './subtitles': './dist/subtitleParser', './bif': './dist/bifParser', './m3u': './dist/parseM3uPlaylist', './youtube': './dist/parseYouTubeUrl' },
-  },
-  {
-    id: 'media-books', name: '@openwebclient/media-books', dirName: 'media-books',
-    description: 'Opt-in zero-dependency binary CBZ/EPUB/PDF archive decoders with ZIP-slip guards.',
-    source: { type: 'domain-slice', domain: 'media', subdirs: ['books'] }, internalDeps: [], externalDeps: NO_DEPS,
+    subpathExports: { './subtitles': './dist/subtitleParser', './bif': './dist/bifParser', './m3u': './dist/parseM3uPlaylist', './youtube': './dist/parseYouTubeUrl', './cbz': './dist/books/cbzDecoder', './epub': './dist/books/epubPdfDecoders', './zip': './dist/books/zipReader' },
   },
   {
     id: 'middleware', name: '@openwebclient/middleware', dirName: 'middleware',
@@ -61,10 +56,22 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
     externalDeps: { ...BOSP_RUNTIME_DEP, ...BOSP_MATH_DEP, '@build-once-spa/client-router': '^0.1.0' },
   },
   {
-    id: 'platform', name: '@openwebclient/platform', dirName: 'platform',
-    description: '14-target DeviceContext, LRUD/Gamepad input, spatial nav, OEM hooks/TTS, Tizen/webOS/Console IAP billing & automation.',
+    id: 'device-profiles', name: '@openwebclient/device-profiles', dirName: 'device-profiles',
+    description: '14-target Smart TV, console, and browser DeviceContext capability profiles, OEM hardware hooks, and TTS bridges.',
     source: { type: 'domain', subdir: 'platform' },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives'], externalDeps: { ...BOSP_RUNTIME_DEP, ...BOSP_MATH_DEP },
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives'], externalDeps: BOSP_RUNTIME_DEP,
+  },
+  {
+    id: 'platform-billing', name: '@openwebclient/platform-billing', dirName: 'platform-billing',
+    description: 'Opt-in Tizen, webOS, Play, and Console IAP store billing adapters behind a unified IapBillingAdapter port.',
+    source: { type: 'domain', subdir: 'platform' },
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives'], externalDeps: NO_DEPS,
+  },
+  {
+    id: 'platform', name: '@openwebclient/platform', dirName: 'platform',
+    description: 'Slim platform runtime: DeviceContext composition, LRUD/Gamepad input, spatial DOM nav, selectors, debug & automation.',
+    source: { type: 'domain', subdir: 'platform' },
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/device-profiles', '@openwebclient/primitives'], externalDeps: { ...BOSP_RUNTIME_DEP, ...BOSP_MATH_DEP },
   },
   {
     id: 'transport', name: '@openwebclient/transport', dirName: 'transport',
@@ -75,9 +82,9 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
   },
   {
     id: 'backend-contract', name: '@openwebclient/backend-contract', dirName: 'backend-contract',
-    description: 'MediaBackendContract, HTTP client/sanitizer, L0/L1 protocols & ServerRegistry.',
+    description: 'MediaBackendContract, HTTP retry/sanitizer, L0/L1 protocols & ServerRegistry.',
     source: { type: 'domain-slice', domain: 'backend', subdirs: ['l0', 'l1'] },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives', '@openwebclient/transport'], externalDeps: NO_DEPS,
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives'], externalDeps: NO_DEPS,
   },
   {
     id: 'backend-mock', name: '@openwebclient/backend-mock', dirName: 'backend-mock',
@@ -89,25 +96,25 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
     id: 'backend-conformance', name: '@openwebclient/backend-conformance', dirName: 'backend-conformance',
     description: 'Backend contract conformance test runner and deterministic mock conformance provider.',
     source: { type: 'domain-slice', domain: 'backend', subdirs: ['conformance'] },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives', '@openwebclient/backend-contract', '@openwebclient/backend-mock'], externalDeps: NO_DEPS,
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives', '@openwebclient/transport', '@openwebclient/backend-contract', '@openwebclient/backend-mock'], externalDeps: NO_DEPS,
   },
   {
     id: 'media-core', name: '@openwebclient/media-core', dirName: 'media-core',
-    description: 'Zero-Shaka playback controller, driver registry, BIF/Trickplay, subtitles, QoE beacons, stream keep-alive, plugins & watchers.',
-    source: { type: 'domain-slice', domain: 'media', subdirs: ['playback', 'plugins', 'selectors', 'utils', 'watchers', 'jellyfin', 'network'] },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives', '@openwebclient/core', '@openwebclient/platform', '@openwebclient/media-parsers'], externalDeps: NO_DEPS,
+    description: 'Zero-Shaka playback controller, driver registry, BIF/Trickplay, subtitles, QoE beacons, stream keep-alive & plugins.',
+    source: { type: 'domain-slice', domain: 'media', subdirs: ['playback', 'plugins', 'utils', 'network'] },
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives', '@openwebclient/core', '@openwebclient/media-parsers'], externalDeps: NO_DEPS,
   },
   {
     id: 'backend-ott', name: '@openwebclient/backend-ott', dirName: 'backend-ott',
     description: 'Opt-in Streaming OTT / SVOD backend DI adapter with 401 single-flight refresh, catalog & profile APIs.',
     source: { type: 'domain-slice', domain: 'backend', subdirs: ['streamingOtt'] },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/transport', '@openwebclient/backend-contract', '@openwebclient/platform'], externalDeps: NO_DEPS,
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/transport', '@openwebclient/backend-contract'], externalDeps: NO_DEPS,
   },
   {
     id: 'backend-jellyfin', name: '@openwebclient/backend-jellyfin', dirName: 'backend-jellyfin',
     description: 'Opt-in Jellyfin REST + WebSocket /socket backend DI adapter with QuickConnect, Live TV, SyncPlay & admin endpoints.',
     source: { type: 'domain-slice', domain: 'backend', subdirs: ['jellyfin', 'l0l1', 'syncplay', 'streaming'] },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/transport', '@openwebclient/backend-contract', '@openwebclient/platform'], externalDeps: NO_DEPS,
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/transport', '@openwebclient/backend-contract'], externalDeps: NO_DEPS,
   },
   {
     id: 'client-env-config', name: '@openwebclient/client-env-config', dirName: 'client-env-config',

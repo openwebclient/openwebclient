@@ -3,4 +3,4 @@ export {
   StreamLoadTimeoutError,
   isStreamLoadTimeoutError,
   withStreamLoadTimeout,
-} from '@openwebclient/media-core/driverRegistry';
+} from '@openwebclient/primitives/timeout';

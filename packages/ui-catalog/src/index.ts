@@ -5,26 +5,6 @@ export {
   type AmbientPreviewGateInput,
 } from '@openwebclient/ui-kit';
 export {
-  PROFILE_AVATARS,
-  PROFILE_BACKDROPS,
-  SbcAuthGate,
-  SbcAvatarPicker,
-  SbcBackdropPicker,
-  SbcMetadataEditor,
-  SbcProfileCustomization,
-  SbcProfileSwitcher,
-  SbcServerSwitcher,
-  SbcSettingsPanel,
-  computeProfileDowngradePlan,
-  type EditableMetadataItem,
-  type ProfileAvatarAsset,
-  type ProfileBackdropAsset,
-  type ProfileCustomizationConfig,
-  type ProfileDowngradeSummary,
-  type QuickConnectUiState,
-  type SavedServerRecord,
-} from './account/index.ts';
-export {
   DEFAULT_SDUI_TAG_ALLOWLIST,
   SAFE_SDUI_TAG_PATTERN,
   SDUI_FORWARDED_EVENTS,
@@ -56,30 +36,6 @@ export {
   type SearchResultItem,
   type TrailerPreviewInput,
 } from './discovery/index.ts';
-export {
-  SbcAccountMigration,
-  SbcComplianceGate,
-  SbcEndSlate,
-  SbcErrorScreen,
-  SbcOnboardingSplash,
-  SbcPaywallPlans,
-  SbcProfileManager,
-  SbcSettingsRouter,
-  type AccountMigrationMode,
-  type ComplianceGateConfig,
-  type EndSlateConfig,
-  type EndSlateItem,
-  type ErrorScreenInfo,
-  type OnboardingStep,
-  type SubscriptionPlan,
-} from './flows/index.ts';
-export {
-  SbcRecyclerRail,
-  computeVirtualWindow,
-  type ComputeVirtualWindowOptions,
-  type RecyclerRailItem,
-  type VirtualWindow,
-} from './recycler/index.ts';
-export { SbcPhotoViewer, type PhotoItem } from './photos/index.ts';
 export { SbcCommunityPanel, type CommunityComment } from './community/index.ts';
 export { SbcDownloadsPanel, type DownloadPanelItem } from './downloads/index.ts';
+export { SbcMusicHub, type MusicHubState } from './music/SbcMusicHub.ts';

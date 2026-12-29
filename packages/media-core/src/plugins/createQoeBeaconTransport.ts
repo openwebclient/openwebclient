@@ -1,5 +1,5 @@
 import { computeBackoffDelayMs, defaultSleep } from '@openwebclient/primitives/http';
-import type { PluginInstallContext, Unsubscribe } from '@openwebclient/core/types';
+import type { PluginInstallContext, Unsubscribe } from '@openwebclient/data-types/runtime';
 import type {
   CreateQoeBeaconTransportOptions,
   QoeBeaconRecord,

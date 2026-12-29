@@ -7,6 +7,19 @@ export {
   readClosestDataAttr,
 } from './catalogGenres.ts';
 export { buildCollectionDetailsPayload, formatCatalogDurationLabel } from './detailsMapper.ts';
+export {
+  createEpisodeSelectors,
+  episodeSelectors,
+  type EpisodeSelectorStateLike,
+  type EpisodeSlotLike,
+} from './createEpisodeSelectors.ts';
+export {
+  episodeSlugRequiredStateValidate,
+  episodeVideosRequiredStateValidate,
+  setCatalogWatchers,
+  type CatalogWatcherContext,
+  type CatalogWatcherStateLike,
+} from './catalogWatchers.ts';
 export type {
   CatalogCategoryId,
   CatalogFilterOption,

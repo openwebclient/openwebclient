@@ -1,5 +1,5 @@
 import type { SkipSegment } from '@openwebclient/data-types/media';
-import { isRecord } from '@openwebclient/core';
+import { isRecord } from '@openwebclient/primitives/guards';
 
 /** Semantic classification inferred from a {@link SkipSegment} label. */
 export type SkipSegmentKind = 'intro' | 'recap' | 'outro' | 'segment';

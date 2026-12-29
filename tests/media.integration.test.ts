@@ -14,6 +14,7 @@ import {
   createEventBus,
   createInMemoryBackendAdapter,
   createPlaybackEngine,
+  createShakaStreamEngine,
   createSyncPlayController,
   createTrickplayIndex,
   createVideoElementDriver,
@@ -373,7 +374,7 @@ Dialogue: 0,0:00:05.00,0:00:08.50,Default,,0,0,0,,{\\pos(320,240)\\i1}Line One\\
     videoElement: mockVideo,
     deviceContext: createDeviceContext({ targetId: 'tizen' }),
     eventBus: bus,
-    shakaModule: fakeShaka,
+    engines: [createShakaStreamEngine({ shakaModule: fakeShaka })],
   });
 
   const res = await driver.loadStream({

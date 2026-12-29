@@ -1,4 +1,4 @@
-import type { VideoElementLike } from '@openwebclient/media-core/types';
+import type { VideoElementLike } from '@openwebclient/data-types/player';
 
 interface NativeTextTrackLike {
   kind?: string;

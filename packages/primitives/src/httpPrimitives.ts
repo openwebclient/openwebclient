@@ -90,3 +90,23 @@ export const fetchTextWithTimeout = async (
     if (signal && controller) signal.removeEventListener('abort', onExternalAbort);
   }
 };
+
+/** Extracts an HTTP status code from either the root error object or its nested `cause`. */
+export const extractErrorStatus = (error: unknown): number | null => {
+  if (!error || typeof error !== 'object') return null;
+
+  const status = Reflect.get(error, 'status');
+  if (typeof status === 'number' && Number.isFinite(status)) {
+    return status;
+  }
+
+  const cause = Reflect.get(error, 'cause');
+  if (cause && typeof cause === 'object') {
+    const causeStatus = Reflect.get(cause, 'status');
+    if (typeof causeStatus === 'number' && Number.isFinite(causeStatus)) {
+      return causeStatus;
+    }
+  }
+
+  return null;
+};

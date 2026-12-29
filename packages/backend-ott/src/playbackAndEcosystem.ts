@@ -1,4 +1,4 @@
-import type { DeviceContext } from '@openwebclient/platform/types';
+import type { DeviceContext } from '@openwebclient/data-types/device';
 import { normalizeMediaItem, type RawMediaItemInput } from '@openwebclient/backend-contract/contract';
 import type { JsonHttpRequest, PlaybackInfoResult, SkipSegment } from '@openwebclient/data-types';
 

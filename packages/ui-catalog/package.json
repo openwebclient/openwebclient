@@ -15,11 +15,6 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./photos": {
-      "@openclient/source": "./src/photos/index.ts",
-      "types": "./dist/photos/index.d.ts",
-      "import": "./dist/photos/index.js"
-    },
     "./community": {
       "@openclient/source": "./src/community/index.ts",
       "types": "./dist/community/index.d.ts",
@@ -30,30 +25,15 @@
       "types": "./dist/downloads/index.d.ts",
       "import": "./dist/downloads/index.js"
     },
-    "./account/index": {
-      "@openclient/source": "./src/account/index.ts",
-      "types": "./dist/account/index.d.ts",
-      "import": "./dist/account/index.js"
+    "./music": {
+      "@openclient/source": "./src/music/SbcMusicHub.ts",
+      "types": "./dist/music/SbcMusicHub.d.ts",
+      "import": "./dist/music/SbcMusicHub.js"
     },
     "./discovery/index": {
       "@openclient/source": "./src/discovery/index.ts",
       "types": "./dist/discovery/index.d.ts",
       "import": "./dist/discovery/index.js"
-    },
-    "./flows/index": {
-      "@openclient/source": "./src/flows/index.ts",
-      "types": "./dist/flows/index.d.ts",
-      "import": "./dist/flows/index.js"
-    },
-    "./recycler/index": {
-      "@openclient/source": "./src/recycler/index.ts",
-      "types": "./dist/recycler/index.d.ts",
-      "import": "./dist/recycler/index.js"
-    },
-    "./recycler/computeVirtualWindow": {
-      "@openclient/source": "./src/recycler/computeVirtualWindow.ts",
-      "types": "./dist/recycler/computeVirtualWindow.d.ts",
-      "import": "./dist/recycler/computeVirtualWindow.js"
     },
     "./package.json": "./package.json"
   },

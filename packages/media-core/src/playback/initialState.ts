@@ -1,4 +1,4 @@
-import type { DeviceContext } from '@openwebclient/platform/types';
+import type { DeviceContext } from '@openwebclient/data-types/device';
 import type { PlaybackState, TrickplayCue } from '../types/index.ts';
 
 export const createTrickplayIndex = (cues: ReadonlyArray<TrickplayCue> = []) => {

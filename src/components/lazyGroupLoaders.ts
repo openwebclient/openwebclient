@@ -29,13 +29,14 @@ export const COMPONENT_GROUP_LOADERS: Readonly<Record<ComponentGroupId, Componen
       ['sbc-layout-inspector', Inspector.SbcLayoutInspector], ['sbc-glossary-panel', Glossary.SbcGlossaryPanel],
       ['sbc-glossary-term', Glossary.SbcGlossaryTerm], ['sbc-guided-tour', Chrome.SbcGuidedTour],
       ['sbc-theme-toggle', Chrome.SbcThemeToggle], ['sbc-persona-lens', Chrome.SbcPersonaLens],
+      ['sbc-error-screen', Chrome.SbcErrorScreen],
     ];
   },
   discovery: async () => {
-    const [Discovery, Recycler, Photos, Community, Downloads] = await Promise.all([
+    const [Discovery, Recycler, Reader, Community, Downloads] = await Promise.all([
       import('@openwebclient/ui-catalog/discovery/index'),
-      import('@openwebclient/ui-catalog/recycler/index'),
-      import('@openwebclient/ui-catalog/photos'),
+      import('@openwebclient/ui-recycler'),
+      import('@openwebclient/ui-reader/photos'),
       import('@openwebclient/ui-catalog/community'),
       import('@openwebclient/ui-catalog/downloads'),
     ]);
@@ -44,40 +45,39 @@ export const COMPONENT_GROUP_LOADERS: Readonly<Record<ComponentGroupId, Componen
       ['sbc-custom-lists', Discovery.SbcCustomLists], ['sbc-release-calendar', Discovery.SbcReleaseCalendar],
       ['sbc-trailer-preview', Discovery.SbcTrailerPreview], ['sbc-recycler-rail', Recycler.SbcRecyclerRail],
       ['sbc-content-details', Discovery.SbcContentDetails], ['sbc-search-view', Discovery.SbcSearchView], ['sbc-sdui-page', Discovery.SbcSduiPage],
-      ['sbc-photo-viewer', Photos.SbcPhotoViewer], ['sbc-community-panel', Community.SbcCommunityPanel],
+      ['sbc-photo-viewer', Reader.SbcPhotoViewer], ['sbc-community-panel', Community.SbcCommunityPanel],
       ['sbc-downloads-panel', Downloads.SbcDownloadsPanel],
     ];
   },
   account: async () => {
-    const [Account, Flows] = await Promise.all([
-      import('@openwebclient/ui-catalog/account/index'),
-      import('@openwebclient/ui-catalog/flows/index'),
+    const [Account, PlayerChrome] = await Promise.all([
+      import('@openwebclient/ui-account'),
+      import('@openwebclient/ui-player-chrome/end-slate'),
     ]);
     return [
       ['sbc-auth-gate', Account.SbcAuthGate], ['sbc-avatar-picker', Account.SbcAvatarPicker], ['sbc-backdrop-picker', Account.SbcBackdropPicker],
-      ['sbc-profile-switcher', Account.SbcProfileSwitcher], ['sbc-profile-manager', Flows.SbcProfileManager],
+      ['sbc-profile-switcher', Account.SbcProfileSwitcher], ['sbc-profile-manager', Account.SbcProfileManager],
       ['sbc-profile-customization', Account.SbcProfileCustomization], ['sbc-server-switcher', Account.SbcServerSwitcher],
-      ['sbc-metadata-editor', Account.SbcMetadataEditor], ['sbc-paywall-plans', Flows.SbcPaywallPlans],
-      ['sbc-settings-panel', Account.SbcSettingsPanel], ['sbc-settings-router', Flows.SbcSettingsRouter],
-      ['sbc-compliance-gate', Flows.SbcComplianceGate], ['sbc-account-migration', Flows.SbcAccountMigration],
-      ['sbc-onboarding-splash', Flows.SbcOnboardingSplash], ['sbc-end-slate', Flows.SbcEndSlate], ['sbc-error-screen', Flows.SbcErrorScreen],
+      ['sbc-metadata-editor', Account.SbcMetadataEditor], ['sbc-paywall-plans', Account.SbcPaywallPlans],
+      ['sbc-settings-panel', Account.SbcSettingsPanel], ['sbc-settings-router', Account.SbcSettingsRouter],
+      ['sbc-compliance-gate', Account.SbcComplianceGate], ['sbc-account-migration', Account.SbcAccountMigration],
+      ['sbc-onboarding-splash', Account.SbcOnboardingSplash], ['sbc-end-slate', PlayerChrome.SbcEndSlate],
     ];
   },
   player: async () => {
-    const [Player, Cast, SubtitlePreviewer] = await Promise.all([
+    const [Player, PlayerChrome] = await Promise.all([
       import('@openwebclient/ui-player'),
-      import('@openwebclient/ui-player/cast'),
-      import('@openwebclient/ui-player/subtitle-previewer'),
+      import('@openwebclient/ui-player-chrome'),
     ]);
     return [
-      ['sbc-video-player', Player.SbcVideoPlayer], ['sbc-episode-drawer', Player.SbcEpisodeDrawer],
-      ['sbc-source-launcher', Player.SbcSourceLauncher], ['sbc-content-rating-bug', Player.SbcContentRatingBug],
-      ['sbc-live-badge', Player.SbcLiveBadge], ['sbc-skip-button', Player.SbcSkipButton], ['sbc-qos-hud', Player.SbcQosHud],
-      ['sbc-cast-picker', Cast.SbcCastPicker], ['sbc-subtitle-previewer', SubtitlePreviewer.SbcSubtitlePreviewer],
+      ['sbc-video-player', Player.SbcVideoPlayer], ['sbc-episode-drawer', PlayerChrome.SbcEpisodeDrawer],
+      ['sbc-source-launcher', PlayerChrome.SbcSourceLauncher], ['sbc-content-rating-bug', Player.SbcContentRatingBug],
+      ['sbc-live-badge', Player.SbcLiveBadge], ['sbc-skip-button', Player.SbcSkipButton], ['sbc-qos-hud', PlayerChrome.SbcQosHud],
+      ['sbc-cast-picker', PlayerChrome.SbcCastPicker], ['sbc-subtitle-previewer', PlayerChrome.SbcSubtitlePreviewer],
     ];
   },
   live: async () => {
-    const Live = await import('@openwebclient/ui-live');
+    const Live = await import('@openwebclient/ui-player-chrome/live-tv');
     return [
       ['sbc-live-countdown', Live.SbcLiveCountdown],
       ['sbc-live-tv-guide', Live.SbcLiveTvGuide],
@@ -85,18 +85,21 @@ export const COMPONENT_GROUP_LOADERS: Readonly<Record<ComponentGroupId, Componen
     ];
   },
   books: async () => {
-    const Books = await import('@openwebclient/ui-books');
+    const Books = await import('@openwebclient/ui-reader/books');
     return [['sbc-book-reader', Books.SbcBookReader]];
   },
   music: async () => {
-    const Music = await import('@openwebclient/ui-music');
+    const [Mini, Hub] = await Promise.all([
+      import('@openwebclient/ui-player-chrome/audio-mini-player'),
+      import('@openwebclient/ui-catalog/music'),
+    ]);
     return [
-      ['sbc-audio-mini-player', Music.SbcAudioMiniPlayer],
-      ['sbc-music-hub', Music.SbcMusicHub],
+      ['sbc-audio-mini-player', Mini.SbcAudioMiniPlayer],
+      ['sbc-music-hub', Hub.SbcMusicHub],
     ];
   },
   admin: async () => {
-    const Admin = await import('@openwebclient/ui-admin');
+    const Admin = await import('@openwebclient/ui-account/admin');
     return [
       ['sbc-admin-dashboard', Admin.SbcAdminDashboard],
       ['sbc-server-admin-console', Admin.SbcServerAdminConsole],

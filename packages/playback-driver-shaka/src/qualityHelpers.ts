@@ -1,4 +1,4 @@
-import type { VideoQualityLevel } from '@openwebclient/media-core/types';
+import type { VideoQualityLevel } from '@openwebclient/data-types/player';
 import type { ShakaPlayerInstanceLike } from './buildShakaConfig.ts';
 
 /** Reads unique sorted video rendition heights (with peak bandwidth) advertised by Shaka Player. */

@@ -1,6 +1,6 @@
 import type { MediaItem } from '@openwebclient/data-types/media';
-import type { EventBus, ReactiveStore } from '@openwebclient/core/types';
-import type { DeviceContext } from '@openwebclient/platform/types';
+import type { EventBus, ReactiveStore } from '@openwebclient/data-types/runtime';
+import type { DeviceContext } from '@openwebclient/data-types/device';
 import type {
   LoadPlaybackOptions,
   PlaybackEngine,

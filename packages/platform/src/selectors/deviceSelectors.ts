@@ -1,11 +1,10 @@
-import { FetchDeviceInfoStatus } from '#src/enums';
-import { initialDeviceInfoState } from '#src/state/initialState';
+import { FetchDeviceInfoStatus, initialDeviceInfoState } from '@openwebclient/device-profiles';
 import type {
   DeviceContext,
   DeviceInfoSlice,
   FetchDeviceInfoStatusValue,
   VideoCapabilityProfile,
-} from '#src/types';
+} from '@openwebclient/data-types/device';
 
 /** Minimal store root shape accepted by platform device-info selectors. */
 export interface DeviceStateLike {

@@ -33,16 +33,20 @@ export {
 } from './l1/index.ts';
 export type { LogEntry, LogLevel, LogSink, StructuredLogger } from './logger.ts';
 export type {
-  DrmConfigInput, MediaSeekRange, PlaybackHardwareConfig, PlaybackState, PlayerDriverFactory, PlayerDriverLoadParams,
-  PlayerDriverLoadResult, PlayerDriverPort, QosMetrics, StreamAdapterLike, SubtitleCue, SubtitleStyleOptions, TrickplayCue,
-  VideoElementLike, VideoQualityLevel
+  AudioQueueState, AudioTrackItem, DrmConfigInput, MediaSeekRange, PlaybackHardwareConfig, PlaybackState, PlayerDriverFactory,
+  PlayerDriverLoadParams, PlayerDriverLoadResult, PlayerDriverPort, QosMetrics, RepeatMode, StreamAdapterLike, SubtitleCue,
+  SubtitleStyleOptions, TrickplayCue, VideoElementLike, VideoQualityLevel
 } from './player.ts';
 export type {
   EpisodeDrawerItem, EpisodeDrawerSeason, MediaElementSourceLike, ShakaAudioTrackLike, ShakaModuleLike, ShakaPlayerConstructorLike,
   ShakaPlayerInstanceLike, ShakaTextTrackLike
 } from './playerUi.ts';
 export type {
-  AccessibilityAnnouncer, ComputedSignal, EventBus, EventBusHandler, EventBusHistoryEntry, FeatureFlags, PersistedStorage, PluginDescriptor,
-  PluginInstallContext, PluginRegistry, ReactiveStore, Signal, SignalListener, StorageBackendLike, StoreAction, StoreReducer,
-  TelemetryEnvelope, TelemetryPipeline, Unsubscribe
+  AccessibilityAnnouncer, ComputedSignal, EventBus, EventBusHandler, EventBusHistoryEntry, FeatureFlags, FetchLike, HttpResponseLike,
+  PersistedStorage, PluginDescriptor, PluginInstallContext, PluginRegistry, ReactiveStore, Signal, SignalListener, StorageBackendLike,
+  StoreAction, StoreReducer, TelemetryEnvelope, TelemetryPipeline, Unsubscribe
 } from './runtime.ts';
+export type {
+  ClientClass, DeployedDeviceValue, DeviceContext, DeviceContextOptions, DeviceDetectionProbe, DeviceInfoSlice, DeviceLifecycleHooks,
+  DrmKeySystem, ExitAppResult, FetchDeviceInfoStatusValue, GamepadButtonLabels, RuntimeGlobalLike, VideoCapabilityProfile
+} from './device.ts';

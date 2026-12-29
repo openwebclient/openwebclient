@@ -42,10 +42,8 @@
   },
   "dependencies": {
     "shaka-player": "^5.3.8",
-    "@openwebclient/core": "^0.1.13",
-    "@openwebclient/data-types": "^0.1.0",
+    "@openwebclient/data-types": "^0.1.1",
     "@openwebclient/media-core": "^0.1.11",
-    "@openwebclient/platform": "^0.1.11",
     "@openwebclient/playback-core": "^0.1.0"
   },
   "publishConfig": {

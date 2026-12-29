@@ -3,22 +3,19 @@ import { describe, it } from 'node:test';
 import { createEventBus, createPersistedStorage } from '@openwebclient/core';
 import {
   INPUT_ACTIONS,
-  createAppLifecycleGuard,
   createInputManager,
-  createScreenWakeLockController,
   createSpatialDomNavigator,
-  registerTizenMediaKeys,
 } from '@openwebclient/platform';
-import { createQoeBeaconTransport } from '@openwebclient/media-core';
 import {
-  buildShakaConfig,
-  createDrmController,
-  createFairPlayController,
-  createShakaEngineAdapter,
-  createTizenAvPlayDriver,
-  createVideoElementDriver,
-  detectClockSkewMs,
-} from '@openwebclient/media-shaka';
+  createAppLifecycleGuard,
+  createScreenWakeLockController,
+  registerTizenMediaKeys,
+} from '@openwebclient/device-profiles';
+import { createQoeBeaconTransport } from '@openwebclient/media-core';
+import { createDrmController, createFairPlayController, detectClockSkewMs } from '@openwebclient/playback-drm';
+import { createVideoElementDriver } from '@openwebclient/playback-driver-html';
+import { createTizenAvPlayDriver } from '@openwebclient/playback-driver-tizen';
+import { buildShakaConfig, createShakaEngineAdapter } from '@openwebclient/playback-driver-shaka';
 import { bindVideoEvents } from '../packages/ui-player/src/controllers/bindVideoEvents.ts';
 
 describe('Clean-Room Device-Lab Hardening Invariants (RFC-003 §2.8)', () => {
@@ -203,7 +200,6 @@ describe('Clean-Room Device-Lab Hardening Invariants (RFC-003 §2.8)', () => {
       const driver = createVideoElementDriver({
         videoElement: mockVideo,
         eventBus: bus,
-        useShakaByDefault: false,
         fallbackMutedAutoplay: true,
         maxGapJumpsPerWindow: 2,
         stallTimeoutMs: 20,
@@ -428,7 +424,6 @@ describe('Clean-Room Device-Lab Hardening Invariants (RFC-003 §2.8)', () => {
           playbackRate: 1,
           textTracks: [mockTrack],
         } as never,
-        useShakaByDefault: false,
       });
       driver.destroy();
       assert.equal(mockTrack.mode, 'disabled');

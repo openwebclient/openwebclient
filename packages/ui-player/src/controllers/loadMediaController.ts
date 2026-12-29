@@ -9,10 +9,10 @@ import {
 } from '@openwebclient/media-core/driverRegistry';
 import type { JassubConstructorLike } from '@openwebclient/subtitle-ass/lazyJassubLoader';
 import { resolveNetworkStream, type ParsedNetworkStream } from '@openwebclient/media-core/network/index';
-import type { DrmConfigInput } from '@openwebclient/media-core/types';
-import type { DeviceContext } from '@openwebclient/platform/types';
+import type { DrmConfigInput } from '@openwebclient/data-types/player';
+import type { DeviceContext } from '@openwebclient/data-types/device';
 import type { VideoPlayerHostLike } from '../constants.ts';
-import { readStoredGatewayUrl } from '../launcher/sourceLauncherHelpers.ts';
+import { readStoredGatewayUrl } from '@openwebclient/ui-player-chrome/launcher-helpers';
 import { failVideoPlayerMediaLoad, resetHostForMediaLoad } from '../sync/playerLifecycle.ts';
 import { readVideoReadyState, syncDiscoveredMediaTracks, toVideoElementLike } from './mediaDriverAdapter.ts';
 import { applyStoredPlaybackControls } from './playback/playbackPreferencesController.ts';

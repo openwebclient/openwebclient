@@ -57,6 +57,7 @@ export {
 } from './devtools/index.ts';
 export {
   SHELL_LAYOUT_MODE_OPTIONS,
+  SbcErrorScreen,
   SbcGuidedTour,
   SbcPersonaLens,
   SbcThemeToggle,
@@ -75,6 +76,7 @@ export {
   type ActionSettlement,
   type ActionSnapshot,
   type ActionStatusElementLike,
+  type ErrorScreenInfo,
   type GuidedTourSnapshot,
   type GuidedTourStep,
   type GuidedTourStorageLike,

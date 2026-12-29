@@ -6,7 +6,7 @@ import type {
   ShakaPlayerInstanceLike,
   ShakaTextTrackLike,
 } from '@openwebclient/data-types';
-import type { VideoCapabilityProfile } from '@openwebclient/platform/types';
+import type { VideoCapabilityProfile } from '@openwebclient/data-types/device';
 
 export type {
   ShakaAudioTrackLike,

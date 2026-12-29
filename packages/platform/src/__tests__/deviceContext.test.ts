@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createDeviceContext, detectTargetPlatform } from '#src/deviceContext';
-import { CLIENT_CLASSES, DeployedDeviceKey } from '#src/enums';
-import { PLATFORM_PROFILES } from '#src/profiles';
+import { CLIENT_CLASSES, DeployedDeviceKey, PLATFORM_PROFILES } from '@openwebclient/device-profiles';
 
 describe('createDeviceContext & PLATFORM_PROFILES', () => {
   it('supports all 14 canonical client targets across browser, smart-tv, and console classes', () => {

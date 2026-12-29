@@ -6,7 +6,7 @@ import {
   createLazyJassubBridge,
 } from '@openwebclient/subtitle-ass';
 import { buildBifBuffer, parseBif } from '@openwebclient/media-parsers/bif';
-import { computeVirtualWindow } from '@openwebclient/ui-catalog/recycler/computeVirtualWindow';
+import { computeVirtualWindow } from '@openwebclient/ui-recycler/computeVirtualWindow';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { createBifThumbPreview } from '@openwebclient/ui-player/bifThumbPreview';
 import { runTvBudgetBenchmark } from '../scripts/benchmark-tv-budgets.ts';

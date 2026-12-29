@@ -1,4 +1,4 @@
-import { isRecord } from '@openwebclient/core';
+import { isRecord } from '@openwebclient/primitives/guards';
 
 /** Automatic skip behavior persisted for `<sbc-video-player>` intro/outro segments. */
 export type PlayerSkipMode = 'manual' | 'auto';

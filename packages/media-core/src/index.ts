@@ -11,7 +11,6 @@ export {
   type DownloadEntitlement,
   type DownloadEntry,
 } from './downloadManager.ts';
-export { resolveTrickplaySpritePosition, type JellyfinTrickplayInfo, type TrickplaySpriteFrame } from './jellyfin/index.ts';
 export {
   SUPPORTED_VLC_PROTOCOLS,
   createYouTubeEmbedAdapter,
@@ -71,12 +70,6 @@ export {
   type PrefetchTarget,
   type PrefetchedResource,
 } from './prefetch/index.ts';
-export {
-  createEpisodeSelectors,
-  episodeSelectors,
-  type EpisodeSelectorStateLike,
-  type EpisodeSlotLike,
-} from './selectors/index.ts';
 export type {
   DrmConfigInput,
   LoadPlaybackOptions,
@@ -93,10 +86,3 @@ export type {
   VideoQualityLevel,
 } from './types/index.ts';
 export { markCorruptVideos, type QuarantineVideosResult, type VideoSourceCandidate } from './utils/index.ts';
-export {
-  episodeSlugRequiredStateValidate,
-  episodeVideosRequiredStateValidate,
-  setCatalogWatchers,
-  type CatalogWatcherContext,
-  type CatalogWatcherStateLike,
-} from './watchers/index.ts';

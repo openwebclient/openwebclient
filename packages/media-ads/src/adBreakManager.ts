@@ -1,4 +1,4 @@
-import type { EventBus } from '@openwebclient/core/types';
+import type { EventBus } from '@openwebclient/data-types/runtime';
 
 /** Single linear ad creative with duration in seconds and optional skip threshold. */
 export interface AdCreative {
