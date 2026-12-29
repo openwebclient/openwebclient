@@ -1,0 +1,31 @@
+name: PR Policy
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled]
+
+concurrency:
+  group: pr-policy-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  pr-policy-gate:
+    if: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
+    uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-pr-merge-gate.yml@main
+    with:
+      config-path: build-once-spa.config.ts
+      node-version-file: .nvmrc
+      run-install: true
+      typecheck-command: ''
+      lint-command: ''
+      build-command: ''
+      test-command: ''
+      run-quality-check: false
+      run-pr-gate: true
+      require-ticket: true
+      gov-cli: npx --yes @build-once-spa/governance@0.24.0
