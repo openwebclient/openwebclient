@@ -1,6 +1,6 @@
-import type { ClientState, PlaybackEngine, ReactiveStore } from '#src/index.js';
+import type { ClientState, ReactiveStore } from '@openwebclient/core';
+import type { PlaybackEngine } from '@openwebclient/media-core';
 import type { WorkbenchActionFeedback, WorkbenchBackendSnapshot, WorkbenchSampleItem } from '../../../shared/index.ts';
-import { loadWorkbenchBackendSnapshot } from '../api/backendBridge.ts';
 
 /** Runtime dependencies for switching the active workbench backend flavor. */
 export interface BackendActionDeps {
@@ -37,6 +37,7 @@ export const createBackendActions = (deps: BackendActionDeps): BackendActions =>
       deps.syncDevTools();
     }
     try {
+      const { loadWorkbenchBackendSnapshot } = await import('../api/backendBridge.ts');
       const snapshot = await loadWorkbenchBackendSnapshot(flavor);
       deps.setActiveBackend(snapshot);
       deps.setActiveItems(snapshot.items);

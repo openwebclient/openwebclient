@@ -4,11 +4,9 @@ import {
   readRawEpisodes,
   readRawSeasons,
 } from '../catalog/index.ts';
-import type {
-  PlaybackEngine,
-  SbcEpisodeDrawer,
-  SbcVideoPlayer,
-} from '#src/index.js';
+import type { PlaybackEngine } from '@openwebclient/media-core';
+import type { SbcVideoPlayer } from '@openwebclient/ui-player';
+import type { SbcEpisodeDrawer } from '@openwebclient/ui-player-chrome';
 import {
   selectPlayerUpNext,
   type WorkbenchSampleItem,

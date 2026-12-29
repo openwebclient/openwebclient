@@ -1,11 +1,6 @@
+import type { ClientRouter } from '@build-once-spa/client-router';
 import { normalizeStreamFormat } from '@openwebclient/app-kit/catalog';
-import {
-  getEventDetailRecord,
-  isObjectLike,
-  readRecordNumber,
-  readRecordString,
-  type ClientRouter,
-} from '#src/index.js';
+import { getEventDetailRecord, isObjectLike, readRecordNumber, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 import {
   readClosestDataAttr,
   type PlayItemSource,

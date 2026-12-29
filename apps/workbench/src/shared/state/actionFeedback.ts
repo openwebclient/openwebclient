@@ -1,9 +1,4 @@
-import {
-  createActionFeedback,
-  formatClockTime,
-  formatSettledStatus,
-  yieldToNextPaint,
-} from '#src/index.js';
+import { createActionFeedback, formatClockTime, formatSettledStatus, yieldToNextPaint } from '@openwebclient/ui-chrome/action-feedback';
 import type { WorkbenchActionSettlement, WorkbenchActionSnapshot } from '../types/index.ts';
 
 export type {

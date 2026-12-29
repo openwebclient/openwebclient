@@ -1,9 +1,11 @@
 import { areComponentsLoadedForView, ensureComponentsForView } from '#src/components/lazyRegistry.js';
-import {
-  applyDeviceTargetPresentation, getComponentMemoryStats, getDefaultViewportReclaimer,
-  type ClientRouter, type ClientState, type DeviceContext, type DownloadEntry, type EventBus,
-  type InputManager, type OpsSignalsClient, type PlaybackEngine, type ReactiveStore, type SbcVideoPlayer,
-} from '#src/index.js';
+import type { ClientRouter } from '@build-once-spa/client-router';
+import { getDefaultViewportReclaimer, type ClientState, type EventBus, type OpsSignalsClient, type ReactiveStore } from '@openwebclient/core';
+import type { DownloadEntry, PlaybackEngine } from '@openwebclient/media-core';
+import type { DeviceContext, InputManager } from '@openwebclient/platform';
+import { getComponentMemoryStats } from '@openwebclient/ui-kit/dom-utils';
+import type { SbcVideoPlayer } from '@openwebclient/ui-player';
+import { applyDeviceTargetPresentation } from '@openwebclient/ui-tokens';
 import {
   selectNotifications, selectWatchlist, type GuidedTourController, type WorkbenchBackendSnapshot,
   type WorkbenchDomElements, type WorkbenchSampleItem, type WorkbenchViewRenderContext,

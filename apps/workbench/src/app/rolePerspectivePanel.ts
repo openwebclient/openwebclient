@@ -1,4 +1,5 @@
-import { getEventDetailRecord, readRecordString, type SbcPersonaLens } from '#src/index.js';
+import type { SbcPersonaLens } from '@openwebclient/ui-chrome';
+import { getEventDetailRecord, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 import {
   ROLE_PERSPECTIVES,
   type RolePerspectiveEntry,

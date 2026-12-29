@@ -1,5 +1,5 @@
 import type { SkipSegment } from '@openwebclient/data-types/media';
-import { buildCinemaArtworkDataUri, OPEN_REFERENCE_STREAM_CATALOG } from '#src/index.js';
+import { buildCinemaArtworkDataUri, OPEN_REFERENCE_STREAM_CATALOG } from '@openwebclient/backend-mock';
 import type { WorkbenchSampleItem } from './sampleItems.ts';
 
 interface OttBaseInput {

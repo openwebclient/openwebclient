@@ -1,14 +1,9 @@
 import { ensureComponentsForView } from '#src/components/lazyRegistry.js';
-import {
-  buildSampleWebVtt,
-  type ClientRouter,
-  type ClientState,
-  type DeviceContext,
-  type EventBus,
-  type PlaybackEngine,
-  type ReactiveStore,
-  type SbcVideoPlayer,
-} from '#src/index.js';
+import type { ClientRouter } from '@build-once-spa/client-router';
+import type { ClientState, EventBus, ReactiveStore } from '@openwebclient/core';
+import type { PlaybackEngine } from '@openwebclient/media-core';
+import type { DeviceContext } from '@openwebclient/platform';
+import type { SbcVideoPlayer } from '@openwebclient/ui-player';
 import type { PlayItemSource, WorkbenchActionFeedback, WorkbenchSampleItem } from '../../../shared/index.ts';
 import type { WorkbenchActionElements } from '../types.ts';
 
@@ -88,12 +83,13 @@ export const createPlayItem = (deps: PlaybackActionDeps): (
       }
 
       deps.setStreamLoaded(true);
+      const subtitlesText = fullItem.isLive || fullItem.hasEmbeddedSubtitles
+        ? null
+        : (await import('@openwebclient/backend-mock')).buildSampleWebVtt(fullItem.title, fullItem.streamFormat.toUpperCase(), fullItem.durationSec, fullItem.synopsis);
       const loaded = await mounted.loadMedia({
         streamUrl: fullItem.streamUrl, format: fullItem.streamFormat, deviceContext: deps.getDeviceContext(),
         eventBus: deps.eventBus, autoplay: true,
-        subtitlesText: fullItem.isLive || fullItem.hasEmbeddedSubtitles
-          ? null
-          : buildSampleWebVtt(fullItem.title, fullItem.streamFormat.toUpperCase(), fullItem.durationSec, fullItem.synopsis),
+        subtitlesText,
       });
 
       if (loaded) {

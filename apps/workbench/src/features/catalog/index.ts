@@ -1,5 +1,4 @@
 export type { WorkbenchBackendSnapshot, WorkbenchSampleItem } from '../../shared/index.ts';
-export { loadWorkbenchBackendSnapshot } from './api/backendBridge.ts';
 export { OTT_BASE_ITEMS } from './data/backendOttItems.ts';
 export {
   buildWorkbenchLoadItems,

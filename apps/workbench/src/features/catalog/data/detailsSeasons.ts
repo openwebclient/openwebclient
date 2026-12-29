@@ -1,11 +1,5 @@
-import {
-  isObjectLike,
-  readRecordBoolean,
-  readRecordNumber,
-  readRecordString,
-  type ContentEpisodeLike,
-  type ContentSeasonLike,
-} from '#src/index.js';
+import type { ContentEpisodeLike, ContentSeasonLike } from '@openwebclient/ui-catalog';
+import { isObjectLike, readRecordBoolean, readRecordNumber, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 import type { WorkbenchSampleItem } from './sampleItems.ts';
 
 /** Builds deterministic fallback episodes when a series has no backend episode list. */

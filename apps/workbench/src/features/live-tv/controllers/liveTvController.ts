@@ -1,4 +1,5 @@
-import { DEFAULT_EPG, DEFAULT_LIVE_CHANNELS, type SbcLiveTvGuide } from '#src/index.js';
+import { DEFAULT_EPG, DEFAULT_LIVE_CHANNELS } from '@openwebclient/backend-mock';
+import type { SbcLiveTvGuide } from '@openwebclient/ui-player-chrome';
 
 /** Seeds `<sbc-live-tv-guide>` with verified 24/7 live IPTV channels and EPG rows. */
 export const initWorkbenchLiveTv = (guide: SbcLiveTvGuide | null): void => {
