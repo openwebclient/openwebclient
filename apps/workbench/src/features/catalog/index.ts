@@ -18,6 +18,7 @@ export {
 export {
   buildWorkbenchCollectionDetails,
   buildWorkbenchItemDetails,
+  resolveWorkbenchCatalogPool,
 } from './utils/workbenchDetailsHelper.ts';
 export {
   buildSeriesEpisodes,

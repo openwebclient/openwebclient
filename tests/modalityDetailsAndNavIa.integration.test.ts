@@ -66,12 +66,12 @@ describe('Wave 2 Slice 2: Modality FSM (#64), Details Pages (#65), and Top-Nav I
 
     const root = reader.shadowRoot!;
     const stage = root.querySelector('[data-reader-stage="true"]') as HTMLElement;
-    const nextBtn = root.querySelector('button[data-action="next"]') as HTMLElement;
-    assert.ok(stage && nextBtn);
+    const firstToolbarBtn = root.querySelector('button[data-action="back"]') as HTMLElement;
+    assert.ok(stage && firstToolbarBtn);
 
     let stopped = false;
     let focusedToolbar = false;
-    nextBtn.focus = () => { focusedToolbar = true; };
+    firstToolbarBtn.focus = () => { focusedToolbar = true; };
     Object.defineProperty(root, 'activeElement', { value: stage, configurable: true });
 
     const upEv = Object.assign(new Event('keydown'), { key: 'ArrowUp', preventDefault() {}, stopPropagation() { stopped = true; } });

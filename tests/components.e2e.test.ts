@@ -940,6 +940,184 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         assert.equal(mobileNav?.hasSearch, true, 'Mobile 390x844 Menu drawer must expose Search');
 
         wsQa.close();
+        // Comics & Viz Reader E2E: /comics -> /details/:seriesId -> /reader/:chapterId,
+        // cold reload on RTL /reader/:chapterId, outside-click ArrowLeft/ArrowRight, chapter switch URL, 0 broken images.
+        const wsComics = new WebSocket(pageWsUrl);
+        await new Promise<void>((resolve, reject) => {
+          wsComics.addEventListener('open', () => resolve(), { once: true });
+          wsComics.addEventListener('error', (e) => reject(e), { once: true });
+        });
+        let comicsSeq = 0;
+        const comicsConsoleErrors: string[] = [];
+        const comicsPageErrors: string[] = [];
+        wsComics.addEventListener('message', (ev) => {
+          const msg = JSON.parse(String(ev.data)) as { method?: string; params?: Record<string, unknown> };
+          if (msg.method === 'Runtime.exceptionThrown') comicsPageErrors.push(JSON.stringify(msg.params ?? {}));
+          else if (msg.method === 'Runtime.consoleAPICalled' && msg.params?.['type'] === 'error') {
+            comicsConsoleErrors.push(JSON.stringify(msg.params?.['args'] ?? []));
+          }
+        });
+        const sendComicsCdp = (method: string, params: Record<string, unknown> = {}) =>
+          new Promise<Record<string, unknown>>((resolve, reject) => {
+            const id = ++comicsSeq;
+            const onMsg = (ev: MessageEvent) => {
+              const msg = JSON.parse(String(ev.data)) as { id?: number; result?: Record<string, unknown>; error?: { message?: string } };
+              if (msg.id !== id) return;
+              wsComics.removeEventListener('message', onMsg);
+              if (msg.error) reject(new Error(msg.error.message || 'CDP error'));
+              else resolve(msg.result ?? {});
+            };
+            wsComics.addEventListener('message', onMsg);
+            wsComics.send(JSON.stringify({ id, method, params }));
+          });
+
+        await sendComicsCdp('Page.enable');
+        await sendComicsCdp('Runtime.enable');
+        await sendComicsCdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 820, deviceScaleFactor: 1, mobile: false });
+
+        // 1. /comics series hub
+        await sendComicsCdp('Page.navigate', { url: `${baseUrl}/comics` });
+        let comicsState: { count: number; brokenCovers: number } = { count: 0, brokenCovers: 1 };
+        const comicsDeadline = Date.now() + 10000;
+        while (Date.now() < comicsDeadline) {
+          await new Promise((r) => setTimeout(r, 150));
+          const res = await sendComicsCdp('Runtime.evaluate', {
+            expression: `(() => {
+              const imgs = Array.from(document.querySelectorAll('#comic-picker .comic-cover-img'));
+              const cards = document.querySelectorAll('#comic-picker .comic-series-card');
+              const brokenCovers = imgs.filter((img) => !img.complete || img.naturalWidth === 0).length;
+              return { count: cards.length, brokenCovers };
+            })()`,
+            returnByValue: true,
+          });
+          const val = (res['result'] as { value?: { count: number; brokenCovers: number } } | undefined)?.value;
+          if (val && val.count >= 3 && val.brokenCovers === 0) {
+            comicsState = val;
+            break;
+          }
+        }
+        assert.ok(comicsState.count >= 3, `Expected >= 3 comic series cards on /comics, got ${comicsState.count}`);
+        assert.equal(comicsState.brokenCovers, 0, 'All comic series covers on /comics must load with naturalWidth > 0');
+
+        // 2. /comics -> /details/comic-series-pepper-carrot
+        await sendComicsCdp('Runtime.evaluate', {
+          expression: `document.querySelector('#comic-picker button[data-nav-path="/details/comic-series-pepper-carrot"]')?.click()`,
+        });
+        let detailsState = { path: '', title: '' };
+        const detailsDeadline = Date.now() + 8000;
+        while (Date.now() < detailsDeadline) {
+          await new Promise((r) => setTimeout(r, 120));
+          const detailsPathRes = await sendComicsCdp('Runtime.evaluate', {
+            expression: `({ path: window.location.pathname, title: document.getElementById('content-details')?.shadowRoot?.textContent || '' })`,
+            returnByValue: true,
+          });
+          const val = (detailsPathRes['result'] as { value?: { path: string; title: string } } | undefined)?.value;
+          if (val && val.path === '/details/comic-series-pepper-carrot' && val.title.includes('Pepper&Carrot')) {
+            detailsState = val;
+            break;
+          }
+        }
+        assert.equal(detailsState.path, '/details/comic-series-pepper-carrot');
+        assert.ok(detailsState.title.includes('Pepper&Carrot'));
+
+        // 3. /details/:seriesId -> /reader/comic-pepper-carrot-ep01
+        await sendComicsCdp('Runtime.evaluate', {
+          expression: `(() => {
+            const details = document.getElementById('content-details');
+            const playBtn = details?.shadowRoot?.querySelector('button[data-action="play"]');
+            playBtn?.click();
+          })()`,
+        });
+        let readerReady = { path: '', chapterId: '', page: -1, imgOk: false };
+        const readerDeadline = Date.now() + 10000;
+        while (Date.now() < readerDeadline) {
+          await new Promise((r) => setTimeout(r, 150));
+          const res = await sendComicsCdp('Runtime.evaluate', {
+            expression: `(() => {
+              const reader = document.getElementById('book-reader');
+              const img = reader?.shadowRoot?.querySelector('.sheet-img');
+              return {
+                path: window.location.pathname,
+                chapterId: reader?.bookState?.chapterId || '',
+                page: reader?.bookState?.currentPage ?? -1,
+                imgOk: Boolean(img && img.complete && img.naturalWidth > 0),
+              };
+            })()`,
+            returnByValue: true,
+          });
+          const val = (res['result'] as { value?: typeof readerReady } | undefined)?.value;
+          if (val && val.path === '/reader/comic-pepper-carrot-ep01' && val.imgOk) {
+            readerReady = val;
+            break;
+          }
+        }
+        assert.equal(readerReady.path, '/reader/comic-pepper-carrot-ep01');
+        assert.equal(readerReady.imgOk, true, 'Reader active page image must load with naturalWidth > 0');
+
+        // 4. Outside-click LRUD: click outside the image, then press ArrowRight
+        await sendComicsCdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: 10, y: 400, button: 'left', clickCount: 1 });
+        await sendComicsCdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 10, y: 400, button: 'left', clickCount: 1 });
+        await sendComicsCdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
+        await sendComicsCdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
+        await new Promise((r) => setTimeout(r, 120));
+        const afterArrowRes = await sendComicsCdp('Runtime.evaluate', {
+          expression: `document.getElementById('book-reader')?.bookState?.currentPage ?? -1`,
+          returnByValue: true,
+        });
+        assert.equal((afterArrowRes['result'] as { value?: number } | undefined)?.value, 1, 'ArrowRight after outside click must advance LTR comic to page 1');
+
+        // 5. Chapter switch updates URL to /reader/comic-pepper-carrot-ep02
+        await sendComicsCdp('Runtime.evaluate', {
+          expression: `document.getElementById('book-reader')?.shadowRoot?.querySelector('button[data-action="next-chapter"]')?.click()`,
+        });
+        await new Promise((r) => setTimeout(r, 250));
+        const nextChRes = await sendComicsCdp('Runtime.evaluate', {
+          expression: `({ path: window.location.pathname, chapterId: document.getElementById('book-reader')?.bookState?.chapterId || '' })`,
+          returnByValue: true,
+        });
+        const nextCh = (nextChRes['result'] as { value?: { path: string; chapterId: string } } | undefined)?.value;
+        assert.equal(nextCh?.path, '/reader/comic-pepper-carrot-ep02');
+        assert.equal(nextCh?.chapterId, 'comic-pepper-carrot-ep02');
+
+        // 6. Cold reload on RTL manga /reader/comic-hokusai-manga-vol05
+        await sendComicsCdp('Page.navigate', { url: `${baseUrl}/reader/comic-hokusai-manga-vol05` });
+        let rtlReady = { path: '', dir: '', imgOk: false };
+        const rtlDeadline = Date.now() + 10000;
+        while (Date.now() < rtlDeadline) {
+          await new Promise((r) => setTimeout(r, 150));
+          const res = await sendComicsCdp('Runtime.evaluate', {
+            expression: `(() => {
+              const reader = document.getElementById('book-reader');
+              const img = reader?.shadowRoot?.querySelector('.sheet-img');
+              return {
+                path: window.location.pathname,
+                dir: reader?.bookState?.readingDirection || '',
+                imgOk: Boolean(img && img.complete && img.naturalWidth > 0),
+              };
+            })()`,
+            returnByValue: true,
+          });
+          const val = (res['result'] as { value?: typeof rtlReady } | undefined)?.value;
+          if (val && val.path === '/reader/comic-hokusai-manga-vol05' && val.dir === 'rtl' && val.imgOk) {
+            rtlReady = val;
+            break;
+          }
+        }
+        assert.equal(rtlReady.dir, 'rtl');
+        assert.equal(rtlReady.imgOk, true, 'Cold reload RTL manga page image must load with naturalWidth > 0');
+
+        await sendComicsCdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
+        await sendComicsCdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
+        await new Promise((r) => setTimeout(r, 120));
+        const rtlPageRes = await sendComicsCdp('Runtime.evaluate', {
+          expression: `document.getElementById('book-reader')?.bookState?.currentPage ?? -1`,
+          returnByValue: true,
+        });
+        assert.equal((rtlPageRes['result'] as { value?: number } | undefined)?.value, 1, 'ArrowLeft on RTL manga must advance to page 1');
+
+        wsComics.close();
+        assert.deepEqual(comicsPageErrors, [], `Expected zero page errors on comics/reader E2E: ${comicsPageErrors.join('; ')}`);
+        assert.deepEqual(comicsConsoleErrors, [], `Expected zero console errors on comics/reader E2E: ${comicsConsoleErrors.join('; ')}`);
       } finally {
         chrome.kill('SIGKILL');
       }

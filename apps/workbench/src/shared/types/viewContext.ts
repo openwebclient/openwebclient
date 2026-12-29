@@ -20,6 +20,7 @@ export type WorkbenchViewId =
   | 'live-tv'
   | 'open-media'
   | 'comics'
+  | 'reader'
   | 'details'
   | 'library'
   | 'player'

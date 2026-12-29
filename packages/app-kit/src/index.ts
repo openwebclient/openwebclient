@@ -20,13 +20,17 @@ export {
   buildSeriesEpisodes, createEpisodeSelectors, episodeSelectors,
   episodeSlugRequiredStateValidate, episodeVideosRequiredStateValidate, formatCatalogDurationLabel,
   inferCatalogCategory, normalizeStreamFormat, readClosestDataAttr,
-  readRawEpisodes, readRawSeasons, resolveNextPlayableItem, resolvePlayableCatalogItem, setCatalogWatchers,
+  readRawEpisodes, readRawSeasons,
+  buildReadableSeriesDetails, isReadableCatalogKind, resolveAdjacentChapter,
+  resolveChaptersForSeries, resolveNextPlayableItem, resolvePlayableCatalogItem,
+  resolveReadableCatalogItem, resolveSeriesForItem, setCatalogWatchers,
   type CatalogCategoryId, type CatalogCollectionDetailsOptions, type CatalogEpisodeLike,
   type CatalogFilterOption, type CatalogItemDetailsOptions, type CatalogItemDetailsPayload,
   type CatalogItemInput, type CatalogSeasonLike, type CatalogSeriesSourceLike,
   type CatalogStreamFormat, type CatalogWatcherContext, type CatalogWatcherStateLike,
   type CollectionCardPayload, type CollectionDetailsInput, type CollectionDetailsPayload,
   type EpisodeSelectorStateLike, type EpisodeSlotLike, type PlayableCatalogItemLike,
+  type ReadableCatalogItemLike,
 } from './catalog/index.ts';
 export {
   buildEpisodeDrawerSeasons, createPlaybackActionController, evaluateMediaSegmentSkip,
@@ -137,3 +141,9 @@ export {
   type SharedWatchlistViewOptions,
   type WatchlistStorageLike,
 } from './views/index.ts';
+export {
+  renderSharedComicsHub, renderSharedComicsView, renderSharedReaderView,
+  type SharedBookReaderChapterOption, type SharedBookReaderElementLike, type SharedBookReaderState,
+  type SharedComicsHubOptions, type SharedComicsViewContext, type SharedReaderRouterLike,
+  type SharedReaderViewContext,
+} from './reader/index.ts';

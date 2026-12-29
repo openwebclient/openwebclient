@@ -1,3 +1,30 @@
+import type { MediaChapter, ReaderFormat, ReaderPageDescriptor, ReadingDirection } from '@openwebclient/data-types/media';
+
+/** Structural catalog item shape accepted by `resolveReadableCatalogItem` and `resolveAdjacentChapter`. */
+export interface ReadableCatalogItemLike {
+  readonly id: string;
+  readonly title: string;
+  readonly kind?: string | undefined;
+  readonly category?: string | undefined;
+  readonly seriesId?: string | undefined;
+  readonly parentId?: string | undefined;
+  readonly seriesName?: string | undefined;
+  readonly chapterNumber?: number | undefined;
+  readonly readingDirection?: ReadingDirection | undefined;
+  readonly format?: ReaderFormat | undefined;
+  readonly license?: string | undefined;
+  readonly attribution?: string | undefined;
+  readonly imageUrl?: string | undefined;
+  readonly posterUrl?: string | undefined;
+  readonly backdropUrl?: string | undefined;
+  readonly synopsis?: string | undefined;
+  readonly rating?: string | undefined;
+  readonly year?: number | null | undefined;
+  readonly durationLabel?: string | undefined;
+  readonly pages?: ReadonlyArray<ReaderPageDescriptor> | undefined;
+  readonly chapters?: ReadonlyArray<MediaChapter> | undefined;
+}
+
 /** Canonical curated genre filter option tuple `[categoryId, label]`. */
 export type CatalogFilterOption = readonly [string, string];
 

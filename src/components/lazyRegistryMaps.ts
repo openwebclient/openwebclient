@@ -36,7 +36,7 @@ export const COMPONENT_VIEW_GROUPS: Readonly<Record<string, readonly ComponentGr
   home: ['shell', 'discovery'], browse: ['shell', 'discovery'], details: ['shell', 'discovery'],
   search: ['shell', 'discovery'], watchlist: ['shell', 'discovery'], library: ['shell', 'discovery'],
   libraries: ['shell', 'discovery'], player: ['shell', 'player'], 'open-media': ['shell', 'player'],
-  'live-tv': ['shell', 'player', 'live'], comics: ['shell', 'books'], music: ['shell', 'music'],
+  'live-tv': ['shell', 'player', 'live'], comics: ['shell', 'books'], reader: ['shell', 'books'], music: ['shell', 'music'],
   photos: ['shell', 'discovery'], downloads: ['shell', 'discovery'], admin: ['shell', 'admin'],
   wizard: ['shell', 'admin'], community: ['shell', 'discovery'], syncplay: ['shell', 'live'],
   profiles: ['shell', 'account'], 'profile-customize': ['shell', 'account'], settings: ['shell', 'account', 'player'],

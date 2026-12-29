@@ -10,7 +10,7 @@ import {
 
 describe('workbench/routes', () => {
   it('maps every canonical URL 1:1 to a view and direct renderer without legacy aliases', () => {
-    assert.equal(WORKBENCH_ROUTES.length, 13);
+    assert.equal(WORKBENCH_ROUTES.length, 15);
     const paths = WORKBENCH_ROUTES.map((r) => r.path);
     assert.deepEqual(paths, [
       '/',
@@ -18,6 +18,8 @@ describe('workbench/routes', () => {
       '/live-tv',
       '/open-media',
       '/comics',
+      '/reader',
+      '/reader/:id',
       '/details/:id',
       '/library/:category',
       '/player',
@@ -83,6 +85,8 @@ describe('workbench/routes', () => {
     assert.equal(resolveWorkbenchNavPath('/player', true), '/live-tv');
     assert.equal(resolveWorkbenchNavPath('/player/live-1', false), '/player');
     assert.equal(resolveWorkbenchNavPath('/player/movie-1', false), '/player');
+    assert.equal(resolveWorkbenchNavPath('/reader', false), '/comics');
+    assert.equal(resolveWorkbenchNavPath('/reader/comic-pepper-carrot-ep01', false), '/comics');
     assert.equal(resolveWorkbenchNavPath('/details/movie-1', false), '/browse');
     assert.equal(resolveWorkbenchNavPath('/library/anime', false), '/browse');
     assert.equal(resolveWorkbenchNavPath('/library/', false), '/browse');

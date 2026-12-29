@@ -1,3 +1,7 @@
+import type { MediaChapter, ReaderFormat, ReaderPageDescriptor, ReadingDirection } from './reader.ts';
+
+export type { MediaChapter, ReaderFormat, ReaderPageDescriptor, ReadingDirection } from './reader.ts';
+
 /** Skippable playback interval (e.g., intro, recap, or credits) in whole or fractional seconds. */
 export interface SkipSegment {
   label: string;
@@ -55,8 +59,22 @@ export interface MediaItem {
   previewUrl?: string;
   artSlug?: string;
   progressPct?: number;
+  readingDirection?: ReadingDirection;
+  license?: string;
+  attribution?: string;
+  seriesId?: string;
+  parentId?: string;
+  seriesName?: string;
+  chapterNumber?: number;
+  format?: ReaderFormat;
+  imageUrl?: string;
+  pages?: ReaderPageDescriptor[];
+  chapters?: MediaChapter[];
   [key: string]: unknown;
 }
+
+/** First-class catalog item alias covering video, audio, live, comic/manga series, and chapters. */
+export type CatalogItem = MediaItem;
 
 /** Loose upstream catalog record accepting both OpenClient camelCase and Jellyfin PascalCase payloads. */
 export interface RawMediaItemInput {
@@ -103,4 +121,15 @@ export interface RawMediaItemInput {
   previewUrl?: string;
   artSlug?: string;
   progressPct?: number;
+  readingDirection?: ReadingDirection;
+  license?: string;
+  attribution?: string;
+  seriesId?: string;
+  parentId?: string;
+  seriesName?: string;
+  chapterNumber?: number;
+  format?: ReaderFormat;
+  imageUrl?: string;
+  pages?: readonly ReaderPageDescriptor[];
+  chapters?: readonly MediaChapter[];
 }
