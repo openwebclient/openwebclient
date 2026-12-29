@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/app-kit",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Subpath-lazy SPA shell bridges, DevTools/debug facade, catalog mappers, player helpers, and security-plane client shared across OpenClient apps.",
   "type": "module",
   "sideEffects": false,
@@ -16,6 +16,16 @@
       "@openclient/source": "./src/shell/index.ts",
       "types": "./dist/shell/index.d.ts",
       "import": "./dist/shell/index.js"
+    },
+    "./shell/display": {
+      "@openclient/source": "./src/shell/displayBridge.ts",
+      "types": "./dist/shell/displayBridge.d.ts",
+      "import": "./dist/shell/displayBridge.js"
+    },
+    "./shell/theme": {
+      "@openclient/source": "./src/shell/themeBridge.ts",
+      "types": "./dist/shell/themeBridge.d.ts",
+      "import": "./dist/shell/themeBridge.js"
     },
     "./devtools": {
       "@openclient/source": "./src/devtools/index.ts",
@@ -51,6 +61,26 @@
       "@openclient/source": "./src/views/index.ts",
       "types": "./dist/views/index.d.ts",
       "import": "./dist/views/index.js"
+    },
+    "./views/layout": {
+      "@openclient/source": "./src/shell/routePanelVisibility.ts",
+      "types": "./dist/shell/routePanelVisibility.d.ts",
+      "import": "./dist/shell/routePanelVisibility.js"
+    },
+    "./views/watchlist": {
+      "@openclient/source": "./src/views/watchlistPersistence.ts",
+      "types": "./dist/views/watchlistPersistence.d.ts",
+      "import": "./dist/views/watchlistPersistence.js"
+    },
+    "./views/home": {
+      "@openclient/source": "./src/views/sharedHomeViews.ts",
+      "types": "./dist/views/sharedHomeViews.d.ts",
+      "import": "./dist/views/sharedHomeViews.js"
+    },
+    "./views/hero-gate": {
+      "@openclient/source": "./src/views/heroPreviewGate.ts",
+      "types": "./dist/views/heroPreviewGate.d.ts",
+      "import": "./dist/views/heroPreviewGate.js"
     },
     "./reader": {
       "@openclient/source": "./src/reader/index.ts",

@@ -14,6 +14,38 @@ export type CoreAppViewId =
   | 'profiles'
   | 'settings';
 
+/** Extended shared route view identifiers lifted from composer applications. */
+export type ExtendedAppViewId =
+  | 'libraries'
+  | 'music'
+  | 'photos'
+  | 'downloads'
+  | 'history'
+  | 'lists'
+  | 'calendar'
+  | 'cast'
+  | 'community'
+  | 'syncplay'
+  | 'live-countdown'
+  | 'end-slate'
+  | 'auth'
+  | 'profile-customize'
+  | 'plans'
+  | 'onboarding'
+  | 'migration'
+  | 'soft-register'
+  | 'tos'
+  | 'servers'
+  | 'admin'
+  | 'wizard'
+  | 'metadata'
+  | 'force-update'
+  | 'session-expired'
+  | 'error';
+
+/** Full union of all 39 shared OpenClient application route view identifiers. */
+export type SharedAppViewId = CoreAppViewId | ExtendedAppViewId;
+
 /** Route metadata entry pairing a URL pattern with its view ID and optional label. */
 export interface AppRouteMeta<TView extends string = string> {
   readonly path: string;

@@ -19,6 +19,11 @@ export {
   type ServerPresentationProfileLike,
 } from './serverPresentationBridge.ts';
 export {
+  createEventBinder,
+  postServiceWorkerMessage,
+  type SharedEventBinder,
+} from './eventBinder.ts';
+export {
   TV_BACK_KEY_CODES,
   bindAppVisibilityLifecycle,
   createTvExitConfirmationGuard,

@@ -3,8 +3,8 @@ import {
   applyShellDisplayLayout,
   createShellDisplayBridge,
   resolveSideNavBinding,
-  type ShellDisplayBridge,
-} from '@openwebclient/app-kit/shell';
+} from '@openwebclient/app-kit/shell/display';
+import type { ShellDisplayBridge } from '@openwebclient/app-kit/shell';
 import type {
   DevToolsOptionItem,
   DeviceContext,

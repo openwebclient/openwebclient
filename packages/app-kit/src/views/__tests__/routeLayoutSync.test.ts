@@ -8,12 +8,13 @@ import {
 } from '../index.ts';
 
 describe('@openwebclient/app-kit/views routeLayoutSync', () => {
-  it('defines metadata for all 13 canonical routes', () => {
+  it('defines metadata for all 39 canonical routes', () => {
     const keys = Object.keys(SHARED_ROUTE_METADATA);
-    assert.equal(keys.length, 13);
+    assert.equal(keys.length, 39);
     assert.equal(SHARED_ROUTE_METADATA.player.layoutVariant, 'theater');
     assert.equal(SHARED_ROUTE_METADATA.reader.layoutVariant, 'theater');
     assert.equal(SHARED_ROUTE_METADATA.home.layoutVariant, 'cinema-bleed');
+    assert.equal(SHARED_ROUTE_METADATA.servers.layoutVariant, 'utility');
   });
 
   it('syncs active view attribute, panel visibility, and route header copy', () => {

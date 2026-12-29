@@ -11,17 +11,12 @@ describe('workbench/lazyRouteLoaders', () => {
     assert.equal(typeof getCachedWorkbenchRouteRenderer('home'), 'function');
 
     const lazyViews: ReadonlyArray<WorkbenchViewId> = [
-      'browse',
-      'live-tv',
-      'open-media',
-      'comics',
-      'details',
-      'library',
-      'player',
-      'search',
-      'watchlist',
-      'profiles',
-      'settings',
+      'browse', 'live-tv', 'open-media', 'comics', 'reader', 'details', 'library',
+      'player', 'search', 'watchlist', 'profiles', 'settings',
+      'libraries', 'music', 'photos', 'downloads', 'history', 'lists', 'calendar',
+      'cast', 'community', 'syncplay', 'live-countdown', 'end-slate',
+      'auth', 'profile-customize', 'plans', 'onboarding', 'migration', 'soft-register',
+      'tos', 'servers', 'admin', 'wizard', 'metadata', 'force-update', 'session-expired', 'error',
     ];
 
     for (const view of lazyViews) {

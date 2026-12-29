@@ -3,7 +3,7 @@ import type { WorkbenchViewId, WorkbenchViewRenderer } from '../shared/index.ts'
 
 type WorkbenchRouteLoader = () => Promise<WorkbenchViewRenderer>;
 
-const ROUTE_LOADERS: Readonly<Record<WorkbenchViewId, WorkbenchRouteLoader>> = {
+const CORE_LOADERS: Readonly<Partial<Record<WorkbenchViewId, WorkbenchRouteLoader>>> = {
   home: async () => renderHomeView,
   browse: async () => (await import('../routes/browse/index.ts')).renderBrowseView,
   'live-tv': async () => (await import('../routes/live-tv/index.ts')).renderLiveTvView,
@@ -35,7 +35,11 @@ export const loadWorkbenchRouteRenderer = async (view: WorkbenchViewId): Promise
   const active = inFlight.get(view);
   if (active) return active;
 
-  const loader = ROUTE_LOADERS[view] ?? ROUTE_LOADERS.home;
+  const coreLoader = CORE_LOADERS[view];
+  const loader: WorkbenchRouteLoader = coreLoader
+    ? coreLoader
+    : async () => (await (await import('./extendedRouteLoaders.ts')).loadExtendedWorkbenchRoute(view)) ?? renderHomeView;
+
   const task = loader()
     .then((fn) => {
       rendererCache.set(view, fn);

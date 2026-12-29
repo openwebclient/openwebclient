@@ -1,3 +1,4 @@
+import type { SharedAppViewId } from '@openwebclient/app-kit/routing';
 import type {
   ClientRouter,
   ClientState,
@@ -14,20 +15,7 @@ import type { WorkbenchDomElements } from './domElements.ts';
 import type { GuidedTourController } from './guidedTour.ts';
 
 /** Canonical 1:1 view/panel identifier union for all Workbench routes. */
-export type WorkbenchViewId =
-  | 'home'
-  | 'browse'
-  | 'live-tv'
-  | 'open-media'
-  | 'comics'
-  | 'reader'
-  | 'details'
-  | 'library'
-  | 'player'
-  | 'search'
-  | 'watchlist'
-  | 'profiles'
-  | 'settings';
+export type WorkbenchViewId = SharedAppViewId;
 
 /** Resolved view-rendering snapshot passed into each 1-file-per-route Workbench view renderer. */
 export interface WorkbenchViewRenderContext {

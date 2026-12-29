@@ -32,6 +32,7 @@ export {
   selectWatchlist,
 } from './state/storeSelectors.ts';
 export { parsePlayerActionDetail, readClosestDataAttr } from './utils/index.ts';
+export { resolvePanelHost } from './panelHost.ts';
 export { ROLE_PERSPECTIVES } from './data/rolePerspectiveData.ts';
 export type { RolePerspectiveEntry, RolePerspectiveId, RolePerspectiveMetric } from './data/rolePerspectiveData.ts';
 export { WORKBENCH_GLOSSARY } from './data/workbenchGlossary.ts';

@@ -1,7 +1,7 @@
 import {
   bindThemeToggle,
   initOpenClientTheme,
-} from '@openwebclient/app-kit/shell';
+} from '@openwebclient/app-kit/shell/theme';
 import { APP_SHELL_STYLES } from '@openwebclient/ui-chrome/shell';
 import { SBC_CINEMA_SHELL_CSS } from '@openwebclient/ui-tokens/shell';
 import type { SbcThemeMode, SbcThemeToggle, ThemeDefinition } from '#src/index.js';

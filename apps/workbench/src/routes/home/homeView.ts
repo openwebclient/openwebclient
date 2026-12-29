@@ -1,4 +1,5 @@
-import { isRuntimeHeroPreviewAllowed, renderSharedHomeHero } from '@openwebclient/app-kit/views';
+import { isRuntimeHeroPreviewAllowed } from '@openwebclient/app-kit/views/hero-gate';
+import { renderSharedHomeHero } from '@openwebclient/app-kit/views/home';
 import { renderHomeCarousels } from './homeCarousels.ts';
 import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
 

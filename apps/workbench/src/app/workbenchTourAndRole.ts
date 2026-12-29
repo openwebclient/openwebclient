@@ -1,6 +1,5 @@
 import type { SbcGuidedTour, SbcLayoutInspector, SbcPersonaLens } from '#src/index.js';
 import { mountGuidedTourBar, type GuidedTourController } from './guidedTourBar.ts';
-import { mountRolePerspectiveSwitcher } from './rolePerspectivePanel.ts';
 
 /** Wires the cold-start Guided Tour bar and Role Perspective panel in the workbench. */
 export const initWorkbenchTourAndRole = (opts: {
@@ -21,6 +20,8 @@ export const initWorkbenchTourAndRole = (opts: {
       }
     },
   });
-  mountRolePerspectiveSwitcher(opts.rolePanelEl, { onSelectRole: () => { guidedTour.completeStep('role'); } });
+  void import('./rolePerspectivePanel.ts').then(({ mountRolePerspectiveSwitcher }) => {
+    mountRolePerspectiveSwitcher(opts.rolePanelEl, { onSelectRole: () => { guidedTour.completeStep('role'); } });
+  });
   return guidedTour;
 };
