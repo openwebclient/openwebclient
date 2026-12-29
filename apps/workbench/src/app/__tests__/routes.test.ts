@@ -10,28 +10,22 @@ import {
 
 describe('workbench/routes', () => {
   it('maps every canonical URL 1:1 to a view and direct renderer without legacy aliases', () => {
-    assert.equal(WORKBENCH_ROUTES.length, 15);
+    assert.equal(WORKBENCH_ROUTES.length, 42);
     const paths = WORKBENCH_ROUTES.map((r) => r.path);
-    assert.deepEqual(paths, [
-      '/',
-      '/browse',
-      '/live-tv',
-      '/open-media',
-      '/comics',
-      '/reader',
-      '/reader/:id',
-      '/details/:id',
-      '/library/:category',
-      '/player',
-      '/player/:id',
-      '/search',
-      '/watchlist',
-      '/profiles',
-      '/settings',
-    ]);
+    for (const expected of [
+      '/', '/browse', '/live-tv', '/open-media', '/comics', '/reader', '/reader/:id',
+      '/details/:id', '/library/:category', '/player', '/player/:id', '/watch/:id',
+      '/search', '/watchlist', '/profiles', '/settings',
+      '/libraries', '/music', '/photos', '/downloads', '/history', '/lists', '/calendar',
+      '/cast', '/community/:id', '/syncplay', '/live-countdown/:id', '/end-slate',
+      '/auth', '/profile-customize', '/plans', '/onboarding', '/migration', '/soft-register',
+      '/tos', '/servers', '/admin', '/wizard', '/metadata/:id', '/force-update',
+      '/session-expired', '/error',
+    ]) {
+      assert.ok(paths.includes(expected), `missing route ${expected}`);
+    }
     assert.equal(paths.includes('/source'), false);
     assert.equal(paths.includes('/books'), false);
-    assert.equal(paths.includes('/watch/:id'), false);
     assert.equal(paths.includes('/items/:id'), false);
 
     assert.deepEqual(

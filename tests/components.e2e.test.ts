@@ -1115,6 +1115,64 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         });
         assert.equal((rtlPageRes['result'] as { value?: number } | undefined)?.value, 1, 'ArrowLeft on RTL manga must advance to page 1');
 
+        // 7. /settings native <sbc-settings-router> Servers & Gateway slot + newly lifted routes
+        await sendComicsCdp('Page.navigate', { url: `${baseUrl}/settings` });
+        let settingsRouterOk = false;
+        const settingsRouterDeadline = Date.now() + 8000;
+        while (Date.now() < settingsRouterDeadline) {
+          await new Promise((r) => setTimeout(r, 150));
+          const res = await sendComicsCdp('Runtime.evaluate', {
+            expression: `(() => {
+              const panel = document.querySelector('section[data-panel="settings"]');
+              const router = panel?.querySelector('sbc-settings-router');
+              const tab = router?.shadowRoot?.querySelector('button[data-tab="servers"]');
+              if (!router || !tab) return null;
+              tab.click();
+              const pane = router.shadowRoot?.querySelector('div[data-pane="servers"]');
+              const slotHost = router.querySelector('#server-switcher-host[slot="servers"]');
+              return {
+                hasHeading: Boolean(pane?.textContent?.includes('Runtime Server & LAN Gateway')),
+                paneVisible: pane ? !pane.hasAttribute('hidden') : false,
+                hasSlotHost: Boolean(slotHost),
+              };
+            })()`,
+            returnByValue: true,
+          });
+          const val = (res['result'] as { value?: { hasHeading: boolean; paneVisible: boolean; hasSlotHost: boolean } | null } | undefined)?.value;
+          if (val?.hasHeading && val.paneVisible && val.hasSlotHost) {
+            settingsRouterOk = true;
+            break;
+          }
+        }
+        assert.equal(settingsRouterOk, true, '/settings must render Runtime Server & LAN Gateway inside <sbc-settings-router> servers tab');
+
+        for (const [routePath, panelId, expectedTag] of [
+          ['/libraries', 'libraries', 'sbc-carousel'],
+          ['/music', 'music', 'sbc-music-hub'],
+          ['/servers', 'servers', 'div[data-servers-view-slot]'],
+          ['/admin', 'admin', 'sbc-server-admin-console'],
+          ['/auth', 'auth', 'sbc-auth-gate'],
+          ['/calendar', 'calendar', 'sbc-release-calendar'],
+          ['/syncplay', 'syncplay', 'sbc-syncplay-panel'],
+          ['/error', 'error', 'sbc-error-screen'],
+        ] as const) {
+          await sendComicsCdp('Page.navigate', { url: `${baseUrl}${routePath}` });
+          let mounted = false;
+          const deadline = Date.now() + 6000;
+          while (Date.now() < deadline) {
+            await new Promise((r) => setTimeout(r, 120));
+            const res = await sendComicsCdp('Runtime.evaluate', {
+              expression: `Boolean(document.querySelector('section[data-panel="${panelId}"].active ${expectedTag}'))`,
+              returnByValue: true,
+            });
+            if ((res['result'] as { value?: boolean } | undefined)?.value) {
+              mounted = true;
+              break;
+            }
+          }
+          assert.equal(mounted, true, `Lifted route ${routePath} must mount ${expectedTag} inside active panel`);
+        }
+
         wsComics.close();
         assert.deepEqual(comicsPageErrors, [], `Expected zero page errors on comics/reader E2E: ${comicsPageErrors.join('; ')}`);
         assert.deepEqual(comicsConsoleErrors, [], `Expected zero console errors on comics/reader E2E: ${comicsConsoleErrors.join('; ')}`);

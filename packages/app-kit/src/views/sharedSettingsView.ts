@@ -4,6 +4,7 @@ import { ensureSharedChildEl, renderSharedPanelHeader } from './domHelpers.ts';
 export interface SharedSettingsRouterElementLike extends HTMLElement {
   settings?: object | undefined;
   deviceInfo?: object | null | undefined;
+  activeTab?: string | undefined;
 }
 
 /** Minimal `<sbc-subtitle-previewer>` element contract. */
@@ -31,7 +32,23 @@ export interface SharedSettingsViewResult {
   readonly serverSwitcherHostEl: HTMLElement | null;
 }
 
-/** Renders the union-ceiling `/settings` view: header, theme toggle, server switcher, `<sbc-settings-router>`, and `<sbc-subtitle-previewer>`. */
+const projectIntoSlot = (
+  routerEl: SharedSettingsRouterElementLike | null,
+  child: HTMLElement | null,
+  slotName: string,
+): void => {
+  if (!child) return;
+  if (typeof child.setAttribute === 'function') {
+    child.setAttribute('slot', slotName);
+  }
+  if (!routerEl || typeof routerEl.appendChild !== 'function') return;
+  const parent = Reflect.get(child, 'parentElement');
+  if (parent !== routerEl) {
+    routerEl.appendChild(child);
+  }
+};
+
+/** Renders `/settings` with `<sbc-settings-router>` hosting slotted Appearance, Servers & Gateway, and Captions panes. */
 export const renderSharedSettingsView = (
   options: SharedSettingsViewOptions,
 ): SharedSettingsViewResult => {
@@ -48,19 +65,6 @@ export const renderSharedSettingsView = (
       legacyPanel.setAttribute('hidden', '');
       if (legacyPanel instanceof HTMLElement) legacyPanel.hidden = true;
     }
-
-    if (options.includeThemeToggle !== false && typeof document !== 'undefined') {
-      ensureSharedChildEl(host, 'sbc-theme-toggle', 'sbc-theme-toggle');
-    }
-  }
-
-  const serverHost =
-    options.serverSwitcherHostEl ??
-    (host ? ensureSharedChildEl(host, '#server-switcher-host, [data-settings-server-slot]', 'div', (el) => {
-      el.setAttribute('data-settings-server-slot', 'true');
-    }) : null);
-  if (serverHost && options.renderServerSwitcher) {
-    options.renderServerSwitcher(serverHost);
   }
 
   const routerEl =
@@ -71,9 +75,27 @@ export const renderSharedSettingsView = (
     routerEl.deviceInfo = options.deviceInfo;
   }
 
+  if (host && options.includeThemeToggle !== false && typeof document !== 'undefined') {
+    const themeToggle = ensureSharedChildEl(host, 'sbc-theme-toggle', 'sbc-theme-toggle');
+    projectIntoSlot(routerEl, themeToggle, 'appearance');
+  }
+
+  const serverHost =
+    options.serverSwitcherHostEl ??
+    (host
+      ? ensureSharedChildEl(host, '#server-switcher-host, [data-settings-server-slot]', 'div', (el) => {
+          el.setAttribute('data-settings-server-slot', 'true');
+        })
+      : null);
+  projectIntoSlot(routerEl, serverHost, 'servers');
+  if (serverHost && options.renderServerSwitcher) {
+    options.renderServerSwitcher(serverHost);
+  }
+
   const previewerEl =
     options.subtitlePreviewerEl ??
     (host ? ensureSharedChildEl<SharedSubtitlePreviewerElementLike>(host, 'sbc-subtitle-previewer', 'sbc-subtitle-previewer') : null);
+  projectIntoSlot(routerEl, previewerEl, 'subtitles');
   if (previewerEl && options.subtitleStyle !== undefined) {
     previewerEl.subtitleStyle = options.subtitleStyle;
   }

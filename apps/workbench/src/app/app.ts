@@ -3,7 +3,6 @@ import { createEventBus, createReactiveStore } from '@openwebclient/core';
 import { bindInputModalityDom, createDeviceContext, createInputManager, createSpatialDomNavigator } from '@openwebclient/platform';
 import { applyDeviceTargetPresentation, applyDisplayTheme, DEFAULT_DISPLAY_THEME_STORAGE_KEY } from '@openwebclient/ui-tokens';
 import type { SbcVideoPlayer } from '@openwebclient/ui-player';
-import { bindWatchlistPersistence } from '@openwebclient/app-kit/views';
 import { ensureComponentsForView, registerComponentGroup } from '#src/components/lazyRegistry.js';
 import { handleWorkbenchKeyDown } from '../components/workbenchKeyHandler.ts';
 import { createWorkbenchActionFeedback, type WorkbenchBackendSnapshot, type WorkbenchSampleItem } from '../shared/index.ts';
@@ -38,7 +37,8 @@ const urlQuery = parseQuery(window.location.search);
 const eventBus = createEventBus();
 const store = createReactiveStore({ eventBus });
 
-const stopWatchlistPersistence = bindWatchlistPersistence(store);
+let stopWatchlistPersistence = (): void => {};
+void import('@openwebclient/app-kit/views/watchlist').then((m) => { stopWatchlistPersistence = m.bindWatchlistPersistence(store); });
 const actionFeedback = createWorkbenchActionFeedback({ statusEl: els.actionStatusEl });
 
 let deviceContext = createDeviceContext({ targetId: urlQuery['target'] || 'desktop-web' });

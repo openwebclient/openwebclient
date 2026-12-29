@@ -5,7 +5,7 @@ import type { DownloadEntry, PlaybackEngine } from '@openwebclient/media-core';
 import type { DeviceContext, InputManager } from '@openwebclient/platform';
 import { getComponentMemoryStats } from '@openwebclient/ui-kit/dom-utils';
 import type { SbcVideoPlayer } from '@openwebclient/ui-player';
-import { isSharedRouteId, syncRouteViewLayout } from '@openwebclient/app-kit/views';
+import { applyRoutePanelVisibility } from '@openwebclient/app-kit/views/layout';
 import { applyDeviceTargetPresentation } from '@openwebclient/ui-tokens';
 import {
   selectNotifications, selectWatchlist, type GuidedTourController, type WorkbenchBackendSnapshot,
@@ -57,18 +57,11 @@ export const renderWorkbenchState = (ctx: WorkbenchRenderContext): void => {
   const activeBackend = ctx.getActiveBackend();
   const activePlayingItem = ctx.getActivePlayingItem();
 
-  if (isSharedRouteId(activePanel)) {
-    syncRouteViewLayout(
-      typeof document !== 'undefined' ? document.getElementById('main-content') : null,
-      activePanel,
-      els.panels,
-    );
-  } else {
-    for (const p of els.panels) {
-      p.classList.toggle('active', p.dataset['panel'] === activePanel);
-      p.hidden = p.dataset['panel'] !== activePanel;
-    }
-  }
+  applyRoutePanelVisibility(
+    typeof document !== 'undefined' ? document.getElementById('main-content') : null,
+    activePanel,
+    els.panels,
+  );
 
   const deviceCap = applyDeviceTargetPresentation(deviceContext);
   if (els.deviceCapEl) els.deviceCapEl.textContent = deviceCap.summary;

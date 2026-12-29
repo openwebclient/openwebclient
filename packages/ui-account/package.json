@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-account",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-framework account, profile, settings, auth, paywall, onboarding, compliance, and server-admin components.",
   "type": "module",
   "sideEffects": false,

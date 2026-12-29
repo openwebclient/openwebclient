@@ -1,6 +1,6 @@
 import type { RouteDefinition } from '@build-once-spa/client-router';
 import {
-  CORE_APP_ROUTES,
+  ALL_APP_ROUTES,
   CORE_HOME_ROUTE,
   buildAppNavItems,
   resolveAppRoute,
@@ -22,41 +22,17 @@ export interface WorkbenchRouteDefinition extends RouteDefinition<WorkbenchViewI
 /** Primary navigation destination rendered inside `<sbc-side-nav>`. */
 export type WorkbenchNavItem = AppNavItem;
 
-const WORKBENCH_ROUTE_PATHS: ReadonlyArray<string> = [
-  '/',
-  '/browse',
-  '/live-tv',
-  '/open-media',
-  '/comics',
-  '/reader',
-  '/reader/:id',
-  '/details/:id',
-  '/library/:category',
-  '/player',
-  '/player/:id',
-  '/search',
-  '/watchlist',
-  '/profiles',
-  '/settings',
-];
-
-const CORE_BY_PATH = new Map(CORE_APP_ROUTES.map((route) => [route.path, route]));
-
 const HOME_ROUTE: WorkbenchRouteDefinition = Object.freeze({
   path: CORE_HOME_ROUTE.path,
   view: 'home',
   render: renderHomeView,
 });
 
-/** Canonical 1:1 Workbench route table derived from `@openwebclient/app-kit/routing`. */
+/** Canonical 1:1 Workbench route table derived from `@openwebclient/app-kit/routing` (`ALL_APP_ROUTES`). */
 export const WORKBENCH_ROUTES: ReadonlyArray<WorkbenchRouteDefinition> = Object.freeze(
-  WORKBENCH_ROUTE_PATHS.map((path) => {
-    if (path === '/') return HOME_ROUTE;
-    if (path === '/reader' || path === '/reader/:id') return Object.freeze({ path, view: 'reader' });
-    const core = CORE_BY_PATH.get(path);
-    const holder: object = { view: core?.view ?? 'home' };
-    const view: WorkbenchViewId = Reflect.get(holder, 'view');
-    return Object.freeze({ path, view });
+  ALL_APP_ROUTES.map((route) => {
+    if (route.path === '/') return HOME_ROUTE;
+    return Object.freeze({ path: route.path, view: route.view });
   }),
 );
 
@@ -77,7 +53,5 @@ export const resolveMatchedWorkbenchRoute = (matched: RouteDefinition | null): W
   resolveMatchedAppRoute(WORKBENCH_ROUTES, matched, HOME_ROUTE);
 
 /** Maps the active path and playback state onto the canonical `<sbc-side-nav>` active path. */
-export const resolveWorkbenchNavPath = (route: string, isLivePlayback: boolean): string => {
-  if (route === '/reader' || route.startsWith('/reader/')) return '/comics';
-  return resolveNavPath(WORKBENCH_ROUTES, route, isLivePlayback);
-};
+export const resolveWorkbenchNavPath = (route: string, isLivePlayback: boolean): string =>
+  resolveNavPath(WORKBENCH_ROUTES, route, isLivePlayback);
