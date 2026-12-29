@@ -9,14 +9,12 @@ export interface SavedServerRecord {
   flavor?: 'jellyfin' | 'ott';
   version?: string;
 }
-
 /** Active QuickConnect 6-digit pairing session displayed inside `SbcServerSwitcher`. */
 export interface QuickConnectUiState {
   code: string;
   secret: string;
   authenticated?: boolean;
 }
-
 export class SbcServerSwitcher extends BaseElement {
   private _servers: ReadonlyArray<SavedServerRecord> = [];
   private _activeId: string | null = null;
@@ -147,3 +145,5 @@ export class SbcServerSwitcher extends BaseElement {
     });
   }
 }
+
+declare global { interface HTMLElementTagNameMap { 'sbc-server-switcher': SbcServerSwitcher; } }

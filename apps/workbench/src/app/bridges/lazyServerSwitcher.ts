@@ -1,6 +1,6 @@
-import { ensureSharedChildEl } from '@openwebclient/app-kit/views';
+import { ensureSharedChildEl } from '@openwebclient/app-kit/views/dom';
 import type { ClientState, ReactiveStore } from '@openwebclient/core';
-import type { SbcServerSwitcher } from '#src/index.js';
+import type { SbcServerSwitcher } from '@openwebclient/ui-account';
 
 /** Dependencies for lazy-loading the Workbench `<sbc-server-switcher>` element. */
 export interface LazyServerSwitcherDeps {

@@ -1,25 +1,25 @@
 export type {
+  ActionFeedbackController,
+  ActionFeedbackOptions,
+  ActionSettlement,
+  ActionSnapshot,
   DownloadItemSource,
   GuidedTourController,
   GuidedTourStepId,
   PlayItemSource,
-  WorkbenchActionSettlement,
-  WorkbenchActionSnapshot,
+  PlayerActionDetail,
   WorkbenchBackendSnapshot,
   WorkbenchDomElements,
-  WorkbenchPlayerActionDetail,
   WorkbenchSampleItem,
   WorkbenchViewRenderContext,
   WorkbenchViewRenderer,
 } from './types/index.ts';
 export {
-  createWorkbenchActionFeedback,
+  createActionFeedback,
   formatClockTime,
   formatSettledStatus,
   yieldToNextPaint,
-  type WorkbenchActionFeedback,
-  type WorkbenchActionFeedbackOptions,
-} from './state/actionFeedback.ts';
+} from '@openwebclient/ui-chrome/action-feedback';
 export {
   selectNotifications,
   selectPlayerState,
@@ -30,8 +30,8 @@ export {
   selectTourSnapshot,
   selectWatchlist,
 } from './state/storeSelectors.ts';
-export { parsePlayerActionDetail, readClosestDataAttr } from './utils/index.ts';
+export { readClosestDataAttr } from '@openwebclient/app-kit/catalog';
+export { parsePlayerActionDetail } from '@openwebclient/app-kit/player';
 export { resolvePanelHost } from './panelHost.ts';
 export { ROLE_PERSPECTIVES } from './data/rolePerspectiveData.ts';
 export type { RolePerspectiveEntry, RolePerspectiveId, RolePerspectiveMetric } from './data/rolePerspectiveData.ts';
-export { WORKBENCH_GLOSSARY } from './data/workbenchGlossary.ts';

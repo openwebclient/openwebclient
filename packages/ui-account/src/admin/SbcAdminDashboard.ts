@@ -20,3 +20,9 @@ pre{margin:0;background:var(--sbc-surface-deep);border:1px solid var(--sbc-borde
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-admin-dashboard': SbcAdminDashboard;
+  }
+}

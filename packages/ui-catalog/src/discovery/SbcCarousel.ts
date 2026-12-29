@@ -126,3 +126,9 @@ export class SbcCarousel extends BaseElement {
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-carousel': SbcCarousel;
+  }
+}

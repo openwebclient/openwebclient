@@ -82,3 +82,9 @@ export class SbcQosHud extends BaseElement {
     `;
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-qos-hud': SbcQosHud;
+  }
+}

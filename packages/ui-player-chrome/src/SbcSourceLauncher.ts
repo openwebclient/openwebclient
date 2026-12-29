@@ -11,13 +11,11 @@ interface SourcePlayerHost {
   loadMedia?(options: Record<string, unknown>): Promise<{ activeEngine?: string } | void> | void;
   stop?(): void;
 }
-
 const asSourcePlayer = (node: unknown): SourcePlayerHost | null => {
   if (!node || typeof node !== 'object' || !('loadMedia' in node)) return null;
   const holder: object = { p: node };
   return Reflect.get(holder, 'p');
 };
-
 export class SbcSourceLauncher extends BaseElement {
   private _mounted = false;
   private _queue: LocalMediaEntry[] = [];
@@ -147,3 +145,5 @@ export class SbcSourceLauncher extends BaseElement {
   }
   private setStatus(msg: string): void { const el = this.shadowRoot?.querySelector('#source-status'); if (el) el.textContent = msg; }
 }
+
+declare global { interface HTMLElementTagNameMap { 'sbc-source-launcher': SbcSourceLauncher; } }

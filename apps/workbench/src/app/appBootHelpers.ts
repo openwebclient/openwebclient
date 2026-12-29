@@ -2,7 +2,9 @@ import { createLazyPlaybackController } from '@openwebclient/app-kit/player';
 import type { ClientState, EventBus, ReactiveStore } from '@openwebclient/core';
 import type { PlaybackEngine, PlaybackState } from '@openwebclient/media-core';
 import type { DeviceContext } from '@openwebclient/platform';
-import type { SbcContentDetails, SbcGuidedTour, SbcHero, SbcLiveTvGuide, SbcPersonaLens } from '#src/index.js';
+import type { SbcContentDetails, SbcHero } from '@openwebclient/ui-catalog';
+import type { SbcGuidedTour, SbcPersonaLens } from '@openwebclient/ui-chrome';
+import type { SbcLiveTvGuide } from '@openwebclient/ui-player-chrome';
 import type { SbcLayoutInspector } from '@openwebclient/ui-chrome';
 import type { GuidedTourController } from '../shared/index.ts';
 
@@ -76,10 +78,10 @@ export const createDynamicActionElements = (viewHostEl: HTMLElement | null) => (
 
 /** Loads glossary tooltips lazily off the critical boot path. */
 export const loadWorkbenchGlossary = (): void => {
-  void Promise.all([import('@openwebclient/ui-chrome/glossary'), import('../shared/data/workbenchGlossary.ts')]).then(
-    ([{ bindGlossaryTooltips, registerGlossaryDictionary }, { WORKBENCH_GLOSSARY }]) => {
-      registerGlossaryDictionary(WORKBENCH_GLOSSARY);
-      bindGlossaryTooltips(document.getElementById('main-content'), WORKBENCH_GLOSSARY);
+  void Promise.all([import('@openwebclient/ui-chrome/glossary'), import('@openwebclient/app-kit/views/glossary')]).then(
+    ([{ bindGlossaryTooltips, registerGlossaryDictionary }, { OPENCLIENT_GLOSSARY }]) => {
+      registerGlossaryDictionary(OPENCLIENT_GLOSSARY);
+      bindGlossaryTooltips(document.getElementById('main-content'), OPENCLIENT_GLOSSARY);
     },
   );
 };

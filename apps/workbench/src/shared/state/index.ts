@@ -1,11 +1,11 @@
 export {
-  createWorkbenchActionFeedback,
+  createActionFeedback,
   formatClockTime,
   formatSettledStatus,
   yieldToNextPaint,
-  type WorkbenchActionFeedback,
-  type WorkbenchActionFeedbackOptions,
-} from './actionFeedback.ts';
+  type ActionFeedbackController,
+  type ActionFeedbackOptions,
+} from '@openwebclient/ui-chrome/action-feedback';
 export {
   selectNotifications,
   selectPlayerState,

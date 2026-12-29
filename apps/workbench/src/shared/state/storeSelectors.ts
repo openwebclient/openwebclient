@@ -5,8 +5,10 @@ import {
   selectSettings,
   selectStoreSnapshot,
   selectWatchlist as selectSharedWatchlist,
-} from '@openwebclient/app-kit/shell';
-import type { ClientState, GuidedTourSnapshot, PlaybackEngine, ReactiveStore, SbcGuidedTour } from '#src/index.js';
+} from '@openwebclient/app-kit/shell/selectors';
+import type { ClientState, ReactiveStore } from '@openwebclient/core';
+import type { GuidedTourSnapshot, SbcGuidedTour } from '@openwebclient/ui-chrome';
+import type { PlaybackEngine } from '@openwebclient/media-core';
 import type { WorkbenchSampleItem } from '../types/index.ts';
 
 export {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SbcPersonaLens } from '#src/index.js';
+import { SbcPersonaLens } from '@openwebclient/ui-chrome';
 import { mountComponent } from '#test-harness';
 import { mountRolePerspectiveSwitcher, type RolePerspectiveId } from '../rolePerspectivePanel.ts';
 

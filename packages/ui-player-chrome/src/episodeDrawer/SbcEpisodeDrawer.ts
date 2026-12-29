@@ -145,3 +145,5 @@ export class SbcEpisodeDrawer extends BaseElement {
     else restoreFocus?.();
   }
 }
+
+declare global { interface HTMLElementTagNameMap { 'sbc-episode-drawer': SbcEpisodeDrawer; } }

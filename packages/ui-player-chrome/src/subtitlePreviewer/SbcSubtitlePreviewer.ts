@@ -39,3 +39,9 @@ select{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid 
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-subtitle-previewer': SbcSubtitlePreviewer;
+  }
+}

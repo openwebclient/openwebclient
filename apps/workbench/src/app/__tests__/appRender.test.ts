@@ -1,15 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { mountOpenClientShell } from '@openwebclient/app-kit/app';
-import {
-  createClientRouter,
-  createDeviceContext,
-  createEventBus,
-  createInputManager,
-  createPlaybackEngine,
-  createReactiveStore,
-  type DownloadEntry,
-} from '#src/index.js';
+import { createClientRouter, createEventBus, createReactiveStore } from '@openwebclient/core';
+import { createDeviceContext, createInputManager } from '@openwebclient/platform';
+import { createPlaybackEngine, type DownloadEntry } from '@openwebclient/media-core';
 import { asDomDouble } from '#test-harness';
 import type { WorkbenchDomElements } from '../appElements.ts';
 import { renderWorkbenchState } from '../appRender.ts';

@@ -99,3 +99,9 @@ export class SbcBookReader extends BaseElement {
     restoreBookReaderFocus(root, pending);
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-book-reader': SbcBookReader;
+  }
+}

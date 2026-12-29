@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/playback-driver-shaka",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Opt-in Shaka Player DASH/HLS engine adapter, stream engine, prefetch cache hook, quality ceiling, and config builder.",
   "type": "module",
   "sideEffects": false,
@@ -65,5 +65,8 @@
   ],
   "engines": {
     "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@openwebclient/core": "^0.1.16"
   }
 }

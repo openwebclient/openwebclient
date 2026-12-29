@@ -141,3 +141,9 @@ export class SbcMediaCard extends BaseElement {
     cardBtn?.addEventListener('blur', () => this.stopPreview(true));
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-media-card': SbcMediaCard;
+  }
+}

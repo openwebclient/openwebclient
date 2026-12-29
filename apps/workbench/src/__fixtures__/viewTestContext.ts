@@ -1,11 +1,6 @@
-import {
-  createClientRouter,
-  createDeviceContext,
-  createEventBus,
-  createInputManager,
-  createPlaybackEngine,
-  createReactiveStore,
-} from '#src/index.js';
+import { createClientRouter, createEventBus, createReactiveStore } from '@openwebclient/core';
+import { createDeviceContext, createInputManager } from '@openwebclient/platform';
+import { createPlaybackEngine } from '@openwebclient/media-core';
 import { asDomDouble } from '#test-harness';
 import { WORKBENCH_ROUTES } from '#workbench-routes';
 import { SAMPLE_ITEMS } from '#workbench-sample-items';

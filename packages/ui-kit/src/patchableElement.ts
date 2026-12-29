@@ -1,4 +1,4 @@
-import { adoptSharedStyles } from '@openwebclient/ui-tokens';
+import { adoptSharedStyles } from '@openwebclient/ui-tokens/adopt';
 import { readElementValue, writeElementValue } from './domGuards.ts';
 import { BaseElement, ensureShadowRoot } from './domUtils.ts';
 

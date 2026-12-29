@@ -10,7 +10,6 @@ import {
 } from './sideNav/sideNavMarkup.ts';
 import { areNavItemsEqual, areProfilesEqual, areUtilityStatesEqual, patchSideNavActivePath } from './sideNav/sideNavPatch.ts';
 import { SIDE_NAV_STYLES } from './sideNav/sideNavStyles.ts';
-
 export type { SideNavItem, SideNavProfileConfig, SideNavUtilityState } from './sideNav/sideNavMarkup.ts';
 
 /** Adaptive navigation layout mode for desktop web, 10-foot TV, mobile bottom bar/drawer, and classic sidebar shells. */
@@ -146,3 +145,5 @@ export class SbcSideNav extends BaseElement {
     });
   }
 }
+
+declare global { interface HTMLElementTagNameMap { 'sbc-side-nav': SbcSideNav; } }

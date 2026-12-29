@@ -37,3 +37,9 @@ export class SbcContentRatingBug extends BaseElement {
       : '';
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-content-rating-bug': SbcContentRatingBug;
+  }
+}

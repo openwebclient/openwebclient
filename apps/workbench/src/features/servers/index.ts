@@ -10,5 +10,5 @@ export {
   type MiddlewareServerSwitchEventDetail,
   type ServerProfileEntry,
   type ServerStorageLike,
-  type WorkbenchServerStore,
+  type ServerProfileStore,
 } from './state/index.ts';

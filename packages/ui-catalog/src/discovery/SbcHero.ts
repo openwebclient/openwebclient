@@ -116,3 +116,9 @@ export class SbcHero extends BaseElement {
     rf?.();
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-hero': SbcHero;
+  }
+}

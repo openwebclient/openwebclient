@@ -51,3 +51,9 @@ button.active{border-color:var(--sbc-primary);background:rgba(229,9,20,.18)}
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-cast-picker': SbcCastPicker;
+  }
+}

@@ -25,3 +25,9 @@ button{padding:.45rem .85rem;border-radius:6px;border:none;font-weight:700;curso
     root.querySelector('button[data-action="cancel"]')?.addEventListener('click', () => { emitComponentEvent(this, 'sbc-cancel', { prompt }); });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-confirm-dialog': SbcConfirmDialog;
+  }
+}

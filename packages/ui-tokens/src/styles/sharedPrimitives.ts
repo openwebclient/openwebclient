@@ -1,3 +1,4 @@
+import { SBC_DATA_ATTRS } from '../constants.ts';
 import { SBC_DESIGN_TOKENS } from '../tokens.ts';
 
 /** Canonical UI timing constants, storage keys, attribute names, and shared CSS keyframes across OpenClient SPAs. */
@@ -14,18 +15,7 @@ export const SBC_UI_CONSTANTS = Object.freeze({
     PLAYER_PREFERENCES: 'sbc-player-preferences',
     GUIDED_TOUR_PREFIX: 'openclient.guidedTourDismissed.v1',
   }),
-  DATA_ATTRS: Object.freeze({
-    THEME: 'data-theme',
-    BRAND_THEME: 'data-sbc-theme',
-    LAYOUT_MODE: 'data-layout-mode',
-    NAV_CHROME: 'data-nav-chrome',
-    DENSITY: 'data-density',
-    HERO_DENSITY: 'data-hero-density',
-    LAYOUT_STRICT: 'data-layout-strict',
-    LAYOUT_OVERRIDE: 'data-layout-override',
-    DOGFOOD_PREVIEW: 'data-dogfood-preview',
-    BOOT_SHELL: 'data-boot-shell',
-  }),
+  DATA_ATTRS: SBC_DATA_ATTRS,
 });
 
 /** Reusable token-driven Shadow DOM utility classes and animations shared across `<sbc-*>` Web Components. */

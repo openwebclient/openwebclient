@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/playback-core",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Zero-Shaka playback core: stream engine contract, timeout/resilience guards, gap recovery, QoS tracker, native text tracks, and custom ABR controller.",
   "type": "module",
   "sideEffects": false,
@@ -64,5 +64,8 @@
   ],
   "engines": {
     "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@openwebclient/core": "^0.1.16"
   }
 }

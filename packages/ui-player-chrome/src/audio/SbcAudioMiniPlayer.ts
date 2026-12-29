@@ -40,3 +40,9 @@ button{padding:.35rem .6rem;border-radius:6px;border:1px solid var(--sbc-border-
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-audio-mini-player': SbcAudioMiniPlayer;
+  }
+}

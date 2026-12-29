@@ -1,12 +1,6 @@
-import type {
-  SbcDevToolsOverlay,
-  SbcDownloadsPanel,
-  SbcGuidedTour,
-  SbcLayoutInspector,
-  SbcNotificationCenter,
-  SbcPersonaLens,
-  SbcSideNav,
-} from '#src/index.js';
+import type { SbcDevToolsOverlay, SbcGuidedTour, SbcLayoutInspector, SbcPersonaLens } from '@openwebclient/ui-chrome';
+import type { SbcDownloadsPanel } from '@openwebclient/ui-catalog';
+import type { SbcNotificationCenter, SbcSideNav } from '@openwebclient/ui-kit';
 
 /** Typed registry of persistent Workbench shell DOM hosts outside the dynamic `#openclient-view-host`. */
 export interface WorkbenchDomElements {

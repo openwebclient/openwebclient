@@ -3,7 +3,7 @@ export {
   type CapabilityNegotiationResult,
   type MiddlewareServerSwitchEventDetail,
   type ServerProfileEntry,
-  type WorkbenchServerStore,
+  type ServerProfileStore,
 } from './serverProfiles.ts';
 export {
   WORKBENCH_SERVERS_STORAGE_KEY,

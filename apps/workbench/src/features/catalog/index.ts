@@ -24,4 +24,4 @@ export {
   buildSeriesEpisodes,
   readRawEpisodes,
   readRawSeasons,
-} from './data/detailsSeasons.ts';
+} from '@openwebclient/app-kit/catalog';

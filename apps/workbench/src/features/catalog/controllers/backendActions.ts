@@ -1,11 +1,11 @@
 import type { ClientState, ReactiveStore } from '@openwebclient/core';
 import type { PlaybackEngine } from '@openwebclient/media-core';
-import type { WorkbenchActionFeedback, WorkbenchBackendSnapshot, WorkbenchSampleItem } from '../../../shared/index.ts';
+import type { ActionFeedbackController, WorkbenchBackendSnapshot, WorkbenchSampleItem } from '../../../shared/index.ts';
 
 /** Runtime dependencies for switching the active workbench backend flavor. */
 export interface BackendActionDeps {
   readonly store: ReactiveStore<ClientState>;
-  readonly feedback: WorkbenchActionFeedback;
+  readonly feedback: ActionFeedbackController;
   readonly setActiveBackend: (backend: WorkbenchBackendSnapshot) => void;
   readonly setActiveItems: (items: ReadonlyArray<WorkbenchSampleItem>) => void;
   readonly setActivePlayingItem: (item: WorkbenchSampleItem | null) => void;

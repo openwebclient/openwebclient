@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/app-kit",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "Subpath-lazy SPA shell bridges, DevTools/debug facade, catalog mappers, player helpers, and security-plane client shared across OpenClient apps.",
   "type": "module",
   "sideEffects": false,
@@ -26,6 +26,21 @@
       "@openclient/source": "./src/shell/themeBridge.ts",
       "types": "./dist/shell/themeBridge.d.ts",
       "import": "./dist/shell/themeBridge.js"
+    },
+    "./shell/ops": {
+      "@openclient/source": "./src/shell/opsSignalsClient.ts",
+      "types": "./dist/shell/opsSignalsClient.d.ts",
+      "import": "./dist/shell/opsSignalsClient.js"
+    },
+    "./shell/keys": {
+      "@openclient/source": "./src/shell/shellKeyHandler.ts",
+      "types": "./dist/shell/shellKeyHandler.d.ts",
+      "import": "./dist/shell/shellKeyHandler.js"
+    },
+    "./shell/selectors": {
+      "@openclient/source": "./src/shell/selectors/storeSelectors.ts",
+      "types": "./dist/shell/selectors/storeSelectors.d.ts",
+      "import": "./dist/shell/selectors/storeSelectors.js"
     },
     "./devtools": {
       "@openclient/source": "./src/devtools/index.ts",
@@ -92,6 +107,31 @@
       "types": "./dist/views/heroPreviewGate.d.ts",
       "import": "./dist/views/heroPreviewGate.js"
     },
+    "./views/dom": {
+      "@openclient/source": "./src/views/domHelpers.ts",
+      "types": "./dist/views/domHelpers.d.ts",
+      "import": "./dist/views/domHelpers.js"
+    },
+    "./views/glossary": {
+      "@openclient/source": "./src/views/sharedGlossary.ts",
+      "types": "./dist/views/sharedGlossary.d.ts",
+      "import": "./dist/views/sharedGlossary.js"
+    },
+    "./views/details": {
+      "@openclient/source": "./src/views/sharedDetailsAndLibraryViews.ts",
+      "types": "./dist/views/sharedDetailsAndLibraryViews.d.ts",
+      "import": "./dist/views/sharedDetailsAndLibraryViews.js"
+    },
+    "./views/catalog": {
+      "@openclient/source": "./src/views/sharedCatalogViews.ts",
+      "types": "./dist/views/sharedCatalogViews.d.ts",
+      "import": "./dist/views/sharedCatalogViews.js"
+    },
+    "./views/media": {
+      "@openclient/source": "./src/views/sharedMediaViews.ts",
+      "types": "./dist/views/sharedMediaViews.d.ts",
+      "import": "./dist/views/sharedMediaViews.js"
+    },
     "./reader": {
       "@openclient/source": "./src/reader/index.ts",
       "types": "./dist/reader/index.d.ts",
@@ -126,7 +166,8 @@
     "@openwebclient/platform": "^0.1.11",
     "@openwebclient/primitives": "^0.1.0",
     "@openwebclient/ui-chrome": "^0.1.0",
-    "@openwebclient/ui-kit": "^0.1.22"
+    "@openwebclient/ui-kit": "^0.1.22",
+    "@openwebclient/ui-tokens": "^0.1.5"
   },
   "publishConfig": {
     "access": "public"
@@ -147,5 +188,6 @@
   ],
   "engines": {
     "node": ">=18.0.0"
-  }
+  },
+  "devDependencies": {}
 }

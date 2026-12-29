@@ -1,20 +1,14 @@
-import type {
-  ClientRouter,
-  ClientState,
-  DeviceContext,
-  DownloadEntry,
-  EventBus,
-  PlaybackEngine,
-  ReactiveStore,
-  SbcVideoPlayer,
-} from '#src/index.js';
+import type { ClientRouter, ClientState, EventBus, ReactiveStore } from '@openwebclient/core';
+import type { DeviceContext } from '@openwebclient/platform';
+import type { DownloadEntry, PlaybackEngine } from '@openwebclient/media-core';
+import type { SbcVideoPlayer } from '@openwebclient/ui-player';
 import { createBackendActions, createSeasonActions } from '../features/catalog/index.ts';
 import { createDownloadActions } from '../features/downloads/index.ts';
 import { createPlayItem, type WorkbenchActionElements } from '../features/player/index.ts';
 import type {
   DownloadItemSource,
   PlayItemSource,
-  WorkbenchActionFeedback,
+  ActionFeedbackController,
   WorkbenchBackendSnapshot,
   WorkbenchSampleItem,
 } from '../shared/index.ts';
@@ -24,7 +18,7 @@ export interface WorkbenchActionDeps {
   readonly router: ClientRouter;
   readonly store: ReactiveStore<ClientState>;
   readonly eventBus: EventBus;
-  readonly feedback: WorkbenchActionFeedback;
+  readonly feedback: ActionFeedbackController;
   readonly els: WorkbenchActionElements;
   readonly getDeviceContext: () => DeviceContext;
   readonly getActiveItems: () => ReadonlyArray<WorkbenchSampleItem>;

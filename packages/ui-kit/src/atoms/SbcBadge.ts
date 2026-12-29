@@ -28,3 +28,9 @@ export class SbcBadge extends BaseElement {
     root.innerHTML = `<style>.pill{display:inline-flex;align-items:center;padding:.16rem .5rem;border-radius:999px;font:700 .72rem/1.2 var(--sbc-font-sans,system-ui,sans-serif);letter-spacing:.03em;background:${colors.bg};color:${colors.fg};border:1px solid var(--sbc-border,rgba(255,255,255,.1))}</style><span class="pill">${escapeHtml(label)}</span>`;
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-badge': SbcBadge;
+  }
+}

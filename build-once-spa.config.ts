@@ -7,6 +7,12 @@ export default defineGovernanceConfig({
     emptyDirs: { enabled: true },
     siblingPaths: { enabled: true },
     strictHygiene: { mode: 'enforce' },
+    invariants: {
+      noSynonymAliases: 'error',
+      workspaceDepAndDirHygiene: 'error',
+      exhaustiveTypedRegistries: 'error',
+      noReflectAnyEscape: 'warn',
+    },
     functions: {
       mode: 'enforce',
       strictness: 1.0,

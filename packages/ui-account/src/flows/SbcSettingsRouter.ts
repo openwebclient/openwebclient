@@ -1,3 +1,4 @@
+import { SETTINGS_SLOTS } from '@openwebclient/ui-tokens/constants';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementChecked, readElementValue, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 
 const SETTINGS_TABS = [
@@ -59,15 +60,15 @@ export class SbcSettingsRouter extends BaseElement {
 
   private renderPaneContent(tab: SettingsRouterTabId, s: Record<string, unknown>): string {
     if (tab === 'general') {
-      return `<label>App Language:<select data-setting="appLanguage"><option value="en-US" ${s['appLanguage'] === 'en-US' ? 'selected' : ''}>English (US)</option><option value="es-419" ${s['appLanguage'] === 'es-419' ? 'selected' : ''}>Español (LatAm)</option><option value="fr-FR" ${s['appLanguage'] === 'fr-FR' ? 'selected' : ''}>Français</option><option value="ja-JP" ${s['appLanguage'] === 'ja-JP' ? 'selected' : ''}>日本語</option><option value="ar-SA" ${s['appLanguage'] === 'ar-SA' ? 'selected' : ''}>العربية (RTL)</option></select></label><div class="slot-card"><slot name="appearance"></slot></div>`;
+      return `<label>App Language:<select data-setting="appLanguage"><option value="en-US" ${s['appLanguage'] === 'en-US' ? 'selected' : ''}>English (US)</option><option value="es-419" ${s['appLanguage'] === 'es-419' ? 'selected' : ''}>Español (LatAm)</option><option value="fr-FR" ${s['appLanguage'] === 'fr-FR' ? 'selected' : ''}>Français</option><option value="ja-JP" ${s['appLanguage'] === 'ja-JP' ? 'selected' : ''}>日本語</option><option value="ar-SA" ${s['appLanguage'] === 'ar-SA' ? 'selected' : ''}>العربية (RTL)</option></select></label><div class="slot-card"><slot name="${SETTINGS_SLOTS.APPEARANCE}"></slot></div>`;
     }
 
     if (tab === 'servers') {
-      return `<div class="slot-card"><h3 class="slot-title">Runtime Server &amp; LAN Gateway</h3><p class="slot-desc">Switch between built-in Open Catalog, local Jellyfin, or LAN gateway targets without reloading.</p><slot name="servers"></slot></div>`;
+      return `<div class="slot-card"><h3 class="slot-title">Runtime Server &amp; LAN Gateway</h3><p class="slot-desc">Switch between built-in Open Catalog, local Jellyfin, or LAN gateway targets without reloading.</p><slot name="${SETTINGS_SLOTS.SERVERS}"></slot></div>`;
     }
 
     if (tab === 'subtitles') {
-      return `<label><input type="checkbox" data-setting="closedCaptions" ${s['closedCaptions'] ? 'checked' : ''} /> Enable Closed Captions</label><label><input type="checkbox" data-setting="autoplayNext" ${s['autoplayNext'] !== false ? 'checked' : ''} /> Autoplay Next Episode</label><div class="slot-card"><slot name="subtitles"></slot></div>`;
+      return `<label><input type="checkbox" data-setting="closedCaptions" ${s['closedCaptions'] ? 'checked' : ''} /> Enable Closed Captions</label><label><input type="checkbox" data-setting="autoplayNext" ${s['autoplayNext'] !== false ? 'checked' : ''} /> Autoplay Next Episode</label><div class="slot-card"><slot name="${SETTINGS_SLOTS.SUBTITLES}"></slot></div>`;
     }
 
     if (tab === 'privacy') {
@@ -116,5 +117,11 @@ export class SbcSettingsRouter extends BaseElement {
         emitComponentEvent(this, 'sbc-privacy-action', { action: btn.getAttribute('data-privacy') });
       });
     });
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-settings-router': SbcSettingsRouter;
   }
 }

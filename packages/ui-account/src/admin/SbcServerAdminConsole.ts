@@ -105,3 +105,9 @@ export class SbcServerAdminConsole extends BaseElement {
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-server-admin-console': SbcServerAdminConsole;
+  }
+}

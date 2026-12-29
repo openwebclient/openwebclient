@@ -1,3 +1,4 @@
+import { STORAGE_KEYS } from '@openwebclient/primitives/storage-keys';
 import { probeGatewayHealth, type MiddlewareFetchLike } from '@openwebclient/middleware/client';
 import {
   normalizeOrigin,
@@ -26,7 +27,7 @@ export interface ServerSwitchControllerOptions {
   readonly onStateChange?: () => void;
 }
 
-const DEFAULT_SWITCH_STORAGE_KEY = 'openclient:servers:v1';
+const DEFAULT_SWITCH_STORAGE_KEY = STORAGE_KEYS.SERVERS;
 
 /** Creates a runtime server-switcher controller for `/settings` and diagnostics views. */
 export const createServerSwitchController = (

@@ -104,3 +104,9 @@ export class SbcSearchView extends BaseElement {
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-search-view': SbcSearchView;
+  }
+}

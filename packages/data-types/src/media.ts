@@ -2,6 +2,8 @@ import type { MediaChapter, ReaderFormat, ReaderPageDescriptor, ReadingDirection
 
 export type { MediaChapter, ReaderFormat, ReaderPageDescriptor, ReadingDirection } from './reader.ts';
 
+export { MEDIA_ITEM_KINDS, type MediaItemKind } from './mediaKinds.ts';
+
 /** Skippable playback interval (e.g., intro, recap, or credits) in whole or fractional seconds. */
 export interface SkipSegment {
   label: string;

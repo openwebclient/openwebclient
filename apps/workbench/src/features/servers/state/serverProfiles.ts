@@ -12,8 +12,7 @@ import {
   type ServerStorageLike,
 } from './serverStorage.ts';
 
-/** Stateful Workbench multi-server profile store backed by `@openwebclient/app-kit/servers`. */
-export type WorkbenchServerStore = ServerProfileStore;
+export type { ServerProfileStore };
 
 const DEFAULT_WORKBENCH_SERVERS: readonly ServerProfileEntry[] = Object.freeze([
   {
@@ -37,7 +36,7 @@ export const createWorkbenchServerStore = (options: {
   readonly storage?: ServerStorageLike | null;
   readonly pageOrigin?: string;
   readonly eventTarget?: EventTarget | null;
-} = {}): WorkbenchServerStore =>
+} = {}): ServerProfileStore =>
   createServerProfileStore({
     storageKey: WORKBENCH_SERVERS_STORAGE_KEY,
     defaultServers: DEFAULT_WORKBENCH_SERVERS,

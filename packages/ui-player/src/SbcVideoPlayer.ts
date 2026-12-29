@@ -52,13 +52,11 @@ export class SbcVideoPlayer extends BaseElement {
   set playerState(val: Partial<PlayerViewState> | null | undefined) {
     const prevItemId = this._state.item?.id ?? null;
     this._state = mergeVideoPlayerState(this._state, val, { autoplayNext: this._autoplayNext, frameRate: this._frameRate, resolvedDurationSec: this._resolvedMediaDurationSec, streamTextTracks: this._streamTextTracks });
-
     if ((this._state.item?.id ?? null) !== prevItemId) {
       clearSkipTracking(this); this._skipItemId = this._state.item?.id ?? null;
       this._parity?.setNextEpisodeItem(this._pendingNextEpisode);
       if (!val || !('activeSkipSegment' in val)) this._state = { ...this._state, activeSkipSegment: null };
     }
-
     if (val && 'subtitleTrack' in val && val.subtitleTrack !== undefined) this._driver?.selectTextTrack(val.subtitleTrack);
     this.updateView();
   }
@@ -147,3 +145,5 @@ export class SbcVideoPlayer extends BaseElement {
     this.updateCaption(); this.updateBanners(); this.updateQos();
   }
 }
+
+declare global { interface HTMLElementTagNameMap { 'sbc-video-player': SbcVideoPlayer; } }

@@ -1,4 +1,4 @@
-export type { MediaEpisode, MediaItem, MediaSeason, RawMediaItemInput, SkipSegment } from './media.ts';
+export { MEDIA_ITEM_KINDS, type MediaEpisode, type MediaItem, type MediaItemKind, type MediaSeason, type RawMediaItemInput, type SkipSegment } from './media.ts';
 export type {
   BackendCapabilities, BackendUser, HomeFeedResult, HttpRequestOptions, JsonHttpRequest, MediaBackendContract, PlaybackInfoResult,
   ProfileRecord

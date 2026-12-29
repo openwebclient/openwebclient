@@ -42,3 +42,9 @@ button{padding:.3rem .65rem;border-radius:6px;border:1px solid var(--sbc-border-
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-downloads-panel': SbcDownloadsPanel;
+  }
+}

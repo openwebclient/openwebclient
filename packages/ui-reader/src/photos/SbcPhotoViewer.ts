@@ -134,3 +134,9 @@ button:disabled{opacity:.42;cursor:not-allowed}
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-photo-viewer': SbcPhotoViewer;
+  }
+}

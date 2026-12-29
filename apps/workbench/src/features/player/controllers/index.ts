@@ -6,7 +6,7 @@ export {
 export {
   dispatchWorkbenchPlayerAction,
   mergeWorkbenchPlayerState,
-  type WorkbenchPlayerActionDetail,
+  type PlayerActionDetail,
   type WorkbenchPlayerActionOptions,
 } from './playerCommands.ts';
 export {

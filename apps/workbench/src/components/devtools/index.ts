@@ -1,6 +1,6 @@
 export { mountWorkbenchDevTools } from './catalogAndDevTools.ts';
 export {
-  bindDevToolsDocumentEvents,
-  type DevToolsDocumentBindings,
-} from './devToolsEventBindings.ts';
+  bindAppDevToolsEvents,
+  type AppDevToolsEventBindings,
+} from '@openwebclient/app-kit/devtools';
 export type { WorkbenchDevToolsContext } from './types.ts';

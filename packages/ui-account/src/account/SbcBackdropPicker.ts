@@ -27,3 +27,9 @@ button.active{outline:2px solid var(--sbc-border-accent,#fff);outline-offset:2px
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-backdrop-picker': SbcBackdropPicker;
+  }
+}

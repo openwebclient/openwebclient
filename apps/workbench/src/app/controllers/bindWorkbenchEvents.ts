@@ -7,10 +7,10 @@ import type { SbcVideoPlayer } from '@openwebclient/ui-player';
 import { bindPlayerEvents } from '../../features/player/index.ts';
 import { createToggleWatchlist } from '../../features/watchlist/index.ts';
 import {
-  createWorkbenchActionFeedback,
+  createActionFeedback,
   type DownloadItemSource,
   type PlayItemSource,
-  type WorkbenchActionFeedback,
+  type ActionFeedbackController,
   type WorkbenchSampleItem,
 } from '../../shared/index.ts';
 import { asSampleItem, bindDetailsActionEvent, bindEpisodeAndLiveEvents, bindFilterAndWindowEvents } from './workbenchEventHelpers.ts';
@@ -36,7 +36,7 @@ export interface BindWorkbenchEventsOptions {
   onKeyDown: (e: KeyboardEvent) => void;
   onPageHide: () => void;
   renderState: () => void;
-  feedback?: WorkbenchActionFeedback;
+  feedback?: ActionFeedbackController;
   heroEl?: SbcHero | null;
   detailsEl?: SbcContentDetails | null;
   getPlayerEl?: () => SbcVideoPlayer | null;
@@ -47,7 +47,7 @@ export interface BindWorkbenchEventsOptions {
 
 /** Wires all workbench CustomElement, category filter, comic picker, keyboard, and page-lifecycle listeners. */
 export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): void => {
-  const feedback = opts.feedback ?? createWorkbenchActionFeedback();
+  const feedback = opts.feedback ?? createActionFeedback();
   const toggleWatchlist = createToggleWatchlist({
     store: opts.store, feedback,
     heroEl: opts.heroEl ?? null,

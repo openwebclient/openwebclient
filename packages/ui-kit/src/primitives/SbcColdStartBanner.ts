@@ -100,3 +100,9 @@ export class SbcColdStartBanner extends BaseElement {
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-cold-start-banner': SbcColdStartBanner;
+  }
+}

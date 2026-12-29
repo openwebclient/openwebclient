@@ -9,7 +9,7 @@ import {
   type CapabilityNegotiationResult,
   type ServerProfileEntry,
   type ServerStorageLike,
-  type WorkbenchServerStore,
+  type ServerProfileStore,
 } from '../state/index.ts';
 
 export type { SaveCustomServerInput };
@@ -27,7 +27,7 @@ export interface ServerSwitchControllerDeps {
 
 /** Runtime server switcher controller coordinating profile store, gateway probes, and flavor sync. */
 export interface ServerSwitchController extends AppKitServerSwitchController {
-  readonly store: WorkbenchServerStore;
+  readonly store: ServerProfileStore;
   getSummary(): string;
   getProbeStatus(): string;
   listProfiles(): readonly ServerProfileEntry[];

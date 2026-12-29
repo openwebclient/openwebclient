@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SbcSideNav } from '#src/index.js';
+import { SbcSideNav } from '@openwebclient/ui-kit';
 import { mountComponent } from '#test-harness';
 import { WORKBENCH_NAV_ITEMS } from '#workbench-routes';
 import { SAMPLE_ITEMS } from '#workbench-sample-items';

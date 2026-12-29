@@ -87,3 +87,9 @@ button[data-busy="true"]:disabled{opacity:.72}
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-button': SbcButton;
+  }
+}

@@ -80,3 +80,9 @@ export class SbcThemeToggle extends BaseElement {
     root.querySelector('button[data-action="toggle-theme"]')?.addEventListener('click', () => { this.toggle(); });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-theme-toggle': SbcThemeToggle;
+  }
+}

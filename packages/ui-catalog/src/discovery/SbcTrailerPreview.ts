@@ -101,3 +101,9 @@ export class SbcTrailerPreview extends BaseElement {
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-trailer-preview': SbcTrailerPreview;
+  }
+}

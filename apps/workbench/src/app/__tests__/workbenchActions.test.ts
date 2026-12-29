@@ -1,20 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-  createClientRouter,
-  createDeviceContext,
-  createEventBus,
-  createPlaybackEngine,
-  createReactiveStore,
-  type SbcContentDetails,
-  type SbcHero,
-  type SbcLiveTvGuide,
-  type SbcVideoPlayer,
-} from '#src/index.js';
+import { createClientRouter, createEventBus, createReactiveStore } from '@openwebclient/core';
+import { createDeviceContext } from '@openwebclient/platform';
+import { createPlaybackEngine } from '@openwebclient/media-core';
+import type { SbcContentDetails, SbcHero } from '@openwebclient/ui-catalog';
+import type { SbcLiveTvGuide } from '@openwebclient/ui-player-chrome';
+import type { SbcVideoPlayer } from '@openwebclient/ui-player';
 import { asDomDouble } from '#test-harness';
 import { WORKBENCH_ROUTES } from '#workbench-routes';
 import { SAMPLE_ITEMS, type WorkbenchBackendSnapshot, type WorkbenchSampleItem } from '../../features/catalog/index.ts';
-import { createWorkbenchActionFeedback, selectNotifications } from '../../shared/index.ts';
+import { createActionFeedback, selectNotifications } from '../../shared/index.ts';
 import { createWorkbenchActions } from '../workbenchActions.ts';
 
 function deferred<T>() {
@@ -29,7 +24,7 @@ function createHarness(loadMedia: (opts: Record<string, unknown>) => Promise<unk
     textContent: '',
     setAttribute(key: string, value: string) { statusAttrs.set(key, value); },
   });
-  const feedback = createWorkbenchActionFeedback({ statusEl });
+  const feedback = createActionFeedback({ statusEl });
   const eventBus = createEventBus();
   const store = createReactiveStore({ eventBus });
   const deviceContext = createDeviceContext({ targetId: 'desktop-web' });

@@ -121,3 +121,9 @@ button.link{background:transparent;color:var(--sbc-text-secondary);padding:.35re
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-auth-gate': SbcAuthGate;
+  }
+}

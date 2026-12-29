@@ -56,3 +56,9 @@ export class SbcGlossaryPanel extends BaseElement {
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-glossary-panel': SbcGlossaryPanel;
+  }
+}

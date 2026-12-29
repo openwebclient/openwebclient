@@ -1,4 +1,4 @@
-import type { SbcCarousel } from '#src/index.js';
+import type { SbcCarousel } from '@openwebclient/ui-catalog';
 import type { WorkbenchSampleItem } from '../../shared/index.ts';
 
 /** Populates the home discovery rails from the active catalog snapshot. */

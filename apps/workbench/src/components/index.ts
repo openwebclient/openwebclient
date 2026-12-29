@@ -1,6 +1,6 @@
 export {
-  bindDevToolsDocumentEvents,
+  bindAppDevToolsEvents,
   mountWorkbenchDevTools,
-  type DevToolsDocumentBindings,
+  type AppDevToolsEventBindings,
   type WorkbenchDevToolsContext,
 } from './devtools/index.ts';

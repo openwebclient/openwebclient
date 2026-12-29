@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/backend-contract",
-  "version": "0.1.16",
+  "version": "0.1.17",
   "description": "Zero-dependency MediaBackendContract, HTTP retry/errors/sanitizer, L0/L1 protocols & ServerRegistry.",
   "type": "module",
   "sideEffects": false,
@@ -88,5 +88,8 @@
   ],
   "engines": {
     "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@openwebclient/core": "^0.1.16"
   }
 }

@@ -7,7 +7,7 @@ import {
 } from '../dist-lib/index.js';
 import { GUIDED_TOUR_STEPS, GUIDED_TOUR_STORAGE_KEY, mountGuidedTourBar, type GuidedTourStepId, type GuidedTourStorageLike } from '../apps/workbench/src/app/guidedTourBar.ts';
 import { ROLE_PERSPECTIVES, mountRolePerspectiveSwitcher, type RolePerspectiveId } from '../apps/workbench/src/app/rolePerspectivePanel.ts';
-import { WORKBENCH_GLOSSARY } from '../apps/workbench/src/shared/data/workbenchGlossary.ts';
+import { OPENCLIENT_GLOSSARY } from '@openwebclient/app-kit/views';
 import { mountComponent } from './helpers/domTestHarness.ts';
 
 function createMemoryStorage(): GuidedTourStorageLike & { readonly map: Map<string, string> } {
@@ -164,7 +164,7 @@ describe('Canonical Dedicated-Slot <sbc-guided-tour> & <sbc-theme-toggle> (RFC-0
 
 describe('Anti-Jitter <sbc-glossary-term>, <sbc-glossary-panel> & Auto-Annotation (RFC-005 §4.2)', () => {
   it('should enforce 220ms open / 140ms close hover-intent hysteresis and zero hover outline shift', async () => {
-    registerGlossaryDictionary(WORKBENCH_GLOSSARY);
+    registerGlossaryDictionary(OPENCLIENT_GLOSSARY);
     const mounted = mountComponent(SbcGlossaryTerm, { attrs: { term: 'EME' } });
     const trigger = mounted.root.querySelector('[data-glossary-trigger]');
     assert.ok(trigger);
@@ -203,7 +203,7 @@ describe('Anti-Jitter <sbc-glossary-term>, <sbc-glossary-panel> & Auto-Annotatio
   });
 
   it('should render collapsed-by-default <sbc-glossary-panel> and register in COMPONENT_REGISTRY', () => {
-    registerGlossaryDictionary(WORKBENCH_GLOSSARY);
+    registerGlossaryDictionary(OPENCLIENT_GLOSSARY);
     const panel = mountComponent(SbcGlossaryPanel);
     assert.equal(panel.el.expanded, false);
     assert.match(panel.root.innerHTML, /Click to Expand/);
@@ -236,15 +236,15 @@ describe('Anti-Jitter <sbc-glossary-term>, <sbc-glossary-panel> & Auto-Annotatio
       makeEl('sbc-glossary-panel', {}, ['LRUD inside panel']),
     ]);
 
-    const wrapped = annotateGlossaryContent(container, WORKBENCH_GLOSSARY);
+    const wrapped = annotateGlossaryContent(container, OPENCLIENT_GLOSSARY);
     assert.equal(wrapped, 4);
-    assert.equal(annotateGlossaryContent(container, WORKBENCH_GLOSSARY), 0);
+    assert.equal(annotateGlossaryContent(container, OPENCLIENT_GLOSSARY), 0);
 
-    const bound = bindGlossaryTooltips(container, WORKBENCH_GLOSSARY);
+    const bound = bindGlossaryTooltips(container, OPENCLIENT_GLOSSARY);
     assert.equal(bound, 4);
-    assert.equal(auditGlossaryBindings(container, WORKBENCH_GLOSSARY).passed, true);
+    assert.equal(auditGlossaryBindings(container, OPENCLIENT_GLOSSARY).passed, true);
 
     const brokenRoot = { querySelectorAll: () => [{ getAttribute: (n: string) => (n === 'term' ? 'UNKNOWN' : null), textContent: 'UNKNOWN' }] };
-    assert.equal(auditGlossaryBindings(brokenRoot, WORKBENCH_GLOSSARY).issues[0]?.reason, 'missing');
+    assert.equal(auditGlossaryBindings(brokenRoot, OPENCLIENT_GLOSSARY).issues[0]?.reason, 'missing');
   });
 });

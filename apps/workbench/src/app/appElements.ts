@@ -1,13 +1,7 @@
-import type {
-  SbcDevToolsOverlay,
-  SbcDownloadsPanel,
-  SbcGuidedTour,
-  SbcLayoutInspector,
-  SbcNotificationCenter,
-  SbcPersonaLens,
-  SbcSideNav,
-  SbcVideoPlayer,
-} from '#src/index.js';
+import type { SbcDevToolsOverlay, SbcGuidedTour, SbcLayoutInspector, SbcPersonaLens } from '@openwebclient/ui-chrome';
+import type { SbcDownloadsPanel } from '@openwebclient/ui-catalog';
+import type { SbcNotificationCenter, SbcSideNav } from '@openwebclient/ui-kit';
+import type { SbcVideoPlayer } from '@openwebclient/ui-player';
 import type { WorkbenchDomElements } from '../shared/index.ts';
 
 export type { WorkbenchDomElements } from '../shared/index.ts';

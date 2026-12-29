@@ -1,9 +1,4 @@
-import {
-  buildCinemaArtworkDataUri,
-  createInMemoryBackendAdapter,
-  DEFAULT_LIVE_CHANNELS,
-  OPEN_REFERENCE_STREAM_CATALOG,
-} from '#src/index.js';
+import { buildCinemaArtworkDataUri, createInMemoryBackendAdapter, DEFAULT_LIVE_CHANNELS, OPEN_REFERENCE_STREAM_CATALOG } from '@openwebclient/backend-mock';
 import type { WorkbenchBackendSnapshot, WorkbenchSampleItem } from '../../../shared/index.ts';
 import { SAMPLE_ITEMS } from '../data/sampleItems.ts';
 import { OTT_BASE_ITEMS } from '../data/backendOttItems.ts';

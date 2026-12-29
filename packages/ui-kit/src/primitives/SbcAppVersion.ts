@@ -33,3 +33,9 @@ export class SbcAppVersion extends BaseElement {
     root.innerHTML = `<style>span{font:600 .74rem/1.3 var(--sbc-font-mono,monospace);font-variant-numeric:tabular-nums;color:var(--sbc-text-secondary,#cbd2dc);background:var(--sbc-surface-alt,#1b1e28);border:1px solid var(--sbc-border,rgba(255,255,255,.1));border-radius:999px;padding:.25rem .65rem;display:inline-block}</style><span>${escapeHtml(label)}</span>`;
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-app-version': SbcAppVersion;
+  }
+}

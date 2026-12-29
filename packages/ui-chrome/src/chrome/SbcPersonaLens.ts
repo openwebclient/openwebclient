@@ -94,3 +94,9 @@ export class SbcPersonaLens extends BaseElement {
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-persona-lens': SbcPersonaLens;
+  }
+}

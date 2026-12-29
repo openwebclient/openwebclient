@@ -1,5 +1,5 @@
 import type { MountedOpenClientShell } from '@openwebclient/app-kit/app';
-import { applyDeviceTargetPresentation } from '@openwebclient/ui-tokens';
+import { applyDeviceTargetPresentation } from '@openwebclient/ui-tokens/device-presentation';
 import type { ClientRouter } from '@build-once-spa/client-router';
 import type { ClientState, EventBus, ReactiveStore } from '@openwebclient/core';
 import type { DownloadEntry, PlaybackEngine } from '@openwebclient/media-core';

@@ -10,7 +10,7 @@ import {
 
 describe('devToolsStyles', () => {
   it('renders pill groups, layout controls, and handles null shadow readout sync', () => {
-    assert.ok(DEVTOOLS_OVERLAY_STYLES.includes(':host([open]){position:relative;z-index:10001}'));
+    assert.ok(DEVTOOLS_OVERLAY_STYLES.includes(':host([open]){position:relative;z-index:75}'));
     assert.ok(DEVTOOLS_SLIDERS_SVG.includes('<svg'));
 
     const pills = renderDevToolsPillGroup('theme', 'Theme', 'midnight', [{ id: 'midnight', label: 'Midnight' }]);

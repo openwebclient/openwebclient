@@ -23,3 +23,9 @@ button{padding:.22rem .55rem;border-radius:6px;border:1px solid var(--sbc-border
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-live-badge': SbcLiveBadge;
+  }
+}

@@ -87,3 +87,9 @@ button{padding:.55rem 1rem;border-radius:8px;border:none;font-weight:700;cursor:
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-compliance-gate': SbcComplianceGate;
+  }
+}

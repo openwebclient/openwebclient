@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { asDomDouble } from '#test-harness';
 import { mountPlayerInSlot, queryWorkbenchElements, unmountPlayerFromSlot } from '../appElements.ts';
-import type { SbcVideoPlayer } from '#src/index.js';
+import type { SbcVideoPlayer } from '@openwebclient/ui-player';
 
 describe('workbench/appElements', () => {
   it('mounts and unmounts player slot elements and queries persistent shell DOM containers safely', () => {

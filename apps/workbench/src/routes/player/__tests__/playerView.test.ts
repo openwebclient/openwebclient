@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { SbcVideoPlayer } from '#src/index.js';
+import type { SbcVideoPlayer } from '@openwebclient/ui-player';
 import { MockElement, asDomDouble } from '#test-harness';
 import { SAMPLE_ITEMS } from '#workbench-sample-items';
 import { renderPlayerView } from '../playerView.ts';

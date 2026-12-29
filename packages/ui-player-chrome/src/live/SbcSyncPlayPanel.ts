@@ -61,3 +61,9 @@ button.primary{background:var(--sbc-primary);color:var(--sbc-on-primary,#fff);bo
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-syncplay-panel': SbcSyncPlayPanel;
+  }
+}

@@ -1,17 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-  COMPONENT_REGISTRY,
-  SbcEpisodeDrawer,
-  SbcMediaCard,
-  SbcVideoPlayer,
-  adoptSharedStyles,
-  clearSharedStyleCache,
-  createBoundedCache,
-  createMemoryPressureManager,
-  getSharedStyleCacheSize,
-  installDebugInspector,
-} from '#src/index.js';
+import { COMPONENT_REGISTRY } from '../src/components/registry.ts';
+import { SbcEpisodeDrawer } from '@openwebclient/ui-player-chrome';
+import { SbcMediaCard } from '@openwebclient/ui-kit';
+import { SbcVideoPlayer } from '@openwebclient/ui-player';
+import { adoptSharedStyles, clearSharedStyleCache, getSharedStyleCacheSize } from '@openwebclient/ui-tokens';
+import { createBoundedCache, createMemoryPressureManager } from '@openwebclient/core';
+import { installDebugInspector } from '@openwebclient/platform';
 import { SCIFI_008_SERIES_ITEM } from '@openwebclient/backend-mock';
 import { DEFAULT_PLAYER_STATE } from '../packages/ui-player/src/constants.ts';
 import { mountComponent } from '#test-harness';

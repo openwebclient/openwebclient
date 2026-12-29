@@ -1,4 +1,4 @@
-import type { GuidedTourSnapshot } from '#src/index.js';
+import type { GuidedTourSnapshot } from '@openwebclient/ui-chrome';
 
 /** Stable identifier for each quest step in the Workbench Guided Walkthrough. */
 export type GuidedTourStepId = 'player' | 'layout' | 'role';

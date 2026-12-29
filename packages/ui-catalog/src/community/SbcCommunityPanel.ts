@@ -91,3 +91,9 @@ export class SbcCommunityPanel extends BaseElement {
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-community-panel': SbcCommunityPanel;
+  }
+}

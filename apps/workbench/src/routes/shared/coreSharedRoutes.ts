@@ -1,20 +1,22 @@
 import { renderSharedComicsView, renderSharedReaderView } from '@openwebclient/app-kit/reader';
+import { ensureSharedChildEl, renderSharedPanelHeader } from '@openwebclient/app-kit/views/dom';
+import { renderSharedLibraryView } from '@openwebclient/app-kit/views/details';
 import {
-  ensureSharedChildEl,
   renderSharedBrowseView,
-  renderSharedLibraryView,
-  renderSharedLiveTvView,
-  renderSharedOpenMediaView,
-  renderSharedPanelHeader,
-  renderSharedProfilesView,
   renderSharedSearchView,
   renderSharedWatchlistView,
-} from '@openwebclient/app-kit/views';
+} from '@openwebclient/app-kit/views/catalog';
+import {
+  renderSharedLiveTvView,
+  renderSharedOpenMediaView,
+  renderSharedProfilesView,
+} from '@openwebclient/app-kit/views/media';
 import { COMIC_CATALOG_ITEMS, COMIC_SERIES_ITEMS } from '@openwebclient/backend-mock';
-import type {
-  SbcBookReader, SbcCarousel, SbcContentDetails, SbcLiveTvGuide,
-  SbcProfileSwitcher, SbcRecyclerRail, SbcSearchView, SbcSourceLauncher,
-} from '#src/index.js';
+import type { SbcBookReader } from '@openwebclient/ui-reader';
+import type { SbcCarousel, SbcContentDetails, SbcSearchView } from '@openwebclient/ui-catalog';
+import type { SbcLiveTvGuide, SbcSourceLauncher } from '@openwebclient/ui-player-chrome';
+import type { SbcProfileSwitcher } from '@openwebclient/ui-account';
+import type { SbcRecyclerRail } from '@openwebclient/ui-recycler';
 import { buildWorkbenchCollectionDetails, buildWorkbenchLoadItems, resolveWorkbenchCatalogPool } from '../../features/catalog/index.ts';
 import { initWorkbenchLiveTv } from '../../features/live-tv/index.ts';
 import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
