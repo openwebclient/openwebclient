@@ -1,4 +1,12 @@
-import type { PrefetchedResource } from './types.ts';
+/** Cached byte payload stored inside the bounded prefetch LRU cache. */
+export interface PrefetchedResource {
+  readonly url: string;
+  readonly contentType: string;
+  readonly bytes: Uint8Array;
+  readonly fetchedAtMs: number;
+  readonly expiresAtMs: number;
+  readonly sizeBytes: number;
+}
 
 /** Byte-capped, TTL-enforcing LRU cache preventing Smart TV memory bloat during rail prefetching. */
 export interface BoundedPrefetchCache {

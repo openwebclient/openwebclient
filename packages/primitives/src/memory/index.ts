@@ -5,6 +5,11 @@ export {
 } from './createViewportReclaimer.ts';
 export { createBoundedCache, type BoundedCache, type BoundedCacheOptions, type BoundedCacheStats } from './boundedCache.ts';
 export {
+  createBoundedPrefetchCache,
+  type BoundedPrefetchCache,
+  type PrefetchedResource,
+} from './lruByteCache.ts';
+export {
   createMemoryPressureManager,
   type MemoryPressureHandler,
   type MemoryPressureLevel,

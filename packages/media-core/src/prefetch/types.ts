@@ -1,14 +1,7 @@
 import type { EventBus } from '@openwebclient/core/types';
+import type { PrefetchedResource } from '@openwebclient/primitives/memory';
 
-/** Cached manifest or init-segment byte payload stored inside the bounded prefetch LRU. */
-export interface PrefetchedResource {
-  readonly url: string;
-  readonly contentType: string;
-  readonly bytes: Uint8Array;
-  readonly fetchedAtMs: number;
-  readonly expiresAtMs: number;
-  readonly sizeBytes: number;
-}
+export type { PrefetchedResource };
 
 /** Injectable binary fetch contract with `AbortSignal` support for instant blur cancellation. */
 export type PrefetchFetchLike = (

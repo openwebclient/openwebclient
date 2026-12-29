@@ -1,4 +1,4 @@
-import { createBoundedPrefetchCache } from './lruByteCache.ts';
+import { createBoundedPrefetchCache } from '@openwebclient/primitives/memory';
 import type {
   PreconnectDocumentLike,
   PrefetchCoordinator,
