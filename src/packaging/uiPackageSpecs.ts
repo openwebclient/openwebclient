@@ -33,7 +33,7 @@ export const UI_COMPONENT_PACKAGE_SPECS: ReadonlyArray<ComponentPackageSpec> = O
     id: 'ui-player', name: '@openwebclient/ui-player', dirName: 'ui-player',
     description: 'Composable <sbc-video-player> shell, cast picker, subtitle previewer, content-rating bug, live badge, skip button, QoS HUD & BIF preview.',
     source: { type: 'component-family', subdirs: ['video-player', 'cast', 'subtitlePreviewer'] },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives', '@openwebclient/ui-tokens', '@openwebclient/core', '@openwebclient/platform', '@openwebclient/media-core', '@openwebclient/ui-kit'], externalDeps: NO_DEPS,
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives', '@openwebclient/ui-tokens', '@openwebclient/core', '@openwebclient/platform', '@openwebclient/media-core', '@openwebclient/media-parsers', '@openwebclient/ui-kit'], externalDeps: NO_DEPS,
   },
   {
     id: 'ui-admin', name: '@openwebclient/ui-admin', dirName: 'ui-admin',
@@ -45,7 +45,7 @@ export const UI_COMPONENT_PACKAGE_SPECS: ReadonlyArray<ComponentPackageSpec> = O
     id: 'ui-live', name: '@openwebclient/ui-live', dirName: 'ui-live',
     description: 'Opt-in Live TV EPG/IPTV tuner, broadcast countdown, and SyncPlay watch-party Web Components.',
     source: { type: 'component-family', subdirs: ['live'] },
-    internalDeps: ['@openwebclient/primitives', '@openwebclient/media-core', '@openwebclient/ui-kit'], externalDeps: NO_DEPS,
+    internalDeps: ['@openwebclient/primitives', '@openwebclient/media-core', '@openwebclient/media-parsers', '@openwebclient/ui-kit'], externalDeps: NO_DEPS,
   },
   {
     id: 'ui-books', name: '@openwebclient/ui-books', dirName: 'ui-books',

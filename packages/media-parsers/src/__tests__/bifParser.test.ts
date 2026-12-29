@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { buildBifBuffer, parseBif } from '#src/bifParser';
+import { buildBifBuffer, parseBif } from '#media-parsers/bifParser';
 
 describe('parseBif & buildBifBuffer', () => {
   it('round-trips binary BIF trickplay frames and rejects invalid headers', () => {

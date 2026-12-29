@@ -62,6 +62,7 @@
   },
   "dependencies": {
     "@openwebclient/media-core": "^0.1.11",
+    "@openwebclient/media-parsers": "^0.1.0",
     "@openwebclient/primitives": "^0.1.0",
     "@openwebclient/ui-kit": "^0.1.22"
   },

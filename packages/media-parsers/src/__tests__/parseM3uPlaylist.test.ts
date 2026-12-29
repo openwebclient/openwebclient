@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseM3uPlaylist } from '#src/network/parseM3uPlaylist';
+import { parseM3uPlaylist } from '#media-parsers/parseM3uPlaylist';
 
 describe('parseM3uPlaylist', () => {
   it('parses #EXTM3U IPTV playlists, preserves group/logo metadata, and filters unsafe or non-HTTPS streams', () => {

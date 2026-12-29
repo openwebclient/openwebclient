@@ -66,6 +66,7 @@
     "@openwebclient/core": "^0.1.13",
     "@openwebclient/data-types": "^0.1.0",
     "@openwebclient/media-core": "^0.1.12",
+    "@openwebclient/media-parsers": "^0.1.0",
     "@openwebclient/platform": "^0.1.11",
     "@openwebclient/primitives": "^0.1.0",
     "@openwebclient/ui-kit": "^0.1.22",

@@ -1,4 +1,15 @@
-import type { YouTubeEmbedDescriptor } from './types.ts';
+/**
+ * Parsed YouTube watch, live, shorts, music, or embed descriptor mapped to privacy-enhanced iframe playback.
+ */
+export interface YouTubeEmbedDescriptor {
+  videoId: string;
+  playlistId: string | null;
+  startSec: number;
+  isLive: boolean;
+  isShort: boolean;
+  canonicalUrl: string;
+  embedUrl: string;
+}
 
 const YOUTUBE_HOSTS = new Set([
   'youtube.com',

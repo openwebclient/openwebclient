@@ -1,4 +1,4 @@
-import { formatSubtitleStyleCss } from '@openwebclient/media-core/subtitleParser';
+import { formatSubtitleStyleCss } from '@openwebclient/media-parsers/subtitles';
 import type { SubtitleStyleOptions } from '@openwebclient/media-core/types';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, readElementValue } from '@openwebclient/ui-kit/dom-utils';
 

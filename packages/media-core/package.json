@@ -32,11 +32,6 @@
       "types": "./dist/audioQueue.d.ts",
       "import": "./dist/audioQueue.js"
     },
-    "./bifParser": {
-      "@openclient/source": "./src/bifParser.ts",
-      "types": "./dist/bifParser.d.ts",
-      "import": "./dist/bifParser.js"
-    },
     "./jellyfin/assRendererBridge": {
       "@openclient/source": "./src/jellyfin/assRendererBridge.ts",
       "types": "./dist/jellyfin/assRendererBridge.d.ts",
@@ -51,11 +46,6 @@
       "@openclient/source": "./src/network/index.ts",
       "types": "./dist/network/index.d.ts",
       "import": "./dist/network/index.js"
-    },
-    "./subtitleParser": {
-      "@openclient/source": "./src/subtitleParser.ts",
-      "types": "./dist/subtitleParser.d.ts",
-      "import": "./dist/subtitleParser.js"
     },
     "./syncPlayController": {
       "@openclient/source": "./src/syncPlayController.ts",
@@ -92,6 +82,7 @@
   "dependencies": {
     "@openwebclient/core": "^0.1.13",
     "@openwebclient/data-types": "^0.1.0",
+    "@openwebclient/media-parsers": "^0.1.0",
     "@openwebclient/platform": "^0.1.11",
     "@openwebclient/primitives": "^0.1.0"
   },

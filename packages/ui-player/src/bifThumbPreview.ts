@@ -1,4 +1,4 @@
-import type { BifFrame } from '@openwebclient/media-core/bifParser';
+import type { BifFrame } from '@openwebclient/media-parsers/bif';
 
 /** Controller creating and revoking JPEG ObjectURLs for `.bif` scrubber thumbnails. */
 export interface BifThumbPreviewController {

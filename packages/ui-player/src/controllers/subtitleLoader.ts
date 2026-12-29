@@ -3,7 +3,7 @@ import {
   createLazyJassubBridge,
   type JassubConstructorLike,
 } from '@openwebclient/media-core/jellyfin/lazyJassubLoader';
-import { parseSubtitles } from '@openwebclient/media-core/subtitleParser';
+import { parseSubtitles } from '@openwebclient/media-parsers/subtitles';
 import type { VideoPlayerHostLike } from '../constants.ts';
 
 /** Options for loading sidecar WebVTT/SRT/ASS subtitles into a video player host. */

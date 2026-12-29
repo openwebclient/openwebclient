@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createYouTubeEmbedAdapter } from '#src/network/createYouTubeEmbedAdapter';
-import { parseYouTubeUrl } from '#src/network/parseYouTubeUrl';
+import { parseYouTubeUrl } from '@openwebclient/media-parsers/youtube';
 
 describe('createYouTubeEmbedAdapter', () => {
   it('mounts iframe src, sends YouTube IFrame postMessage commands, and tears down cleanly', () => {

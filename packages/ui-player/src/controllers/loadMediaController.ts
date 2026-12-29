@@ -1,6 +1,6 @@
 import type { ShakaModuleLike, SkipSegment } from '@openwebclient/data-types';
 import type { EventBus } from '@openwebclient/data-types/runtime';
-import { parseBif } from '@openwebclient/media-core/bifParser';
+import { parseBif } from '@openwebclient/media-parsers/bif';
 import {
   DEFAULT_STREAM_LOAD_TIMEOUT_MS,
   getDefaultVideoDriver,

@@ -1,3 +1,4 @@
+export * from '@openwebclient/media-parsers';
 export * from '@openwebclient/media-core';
 export * from '@openwebclient/media-shaka';
 export * from '@openwebclient/media-ads';
