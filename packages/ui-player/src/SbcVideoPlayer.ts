@@ -42,7 +42,7 @@ export class SbcVideoPlayer extends BaseElement {
   _bifPreview = createBifThumbPreview();
   _assBridge: LibassSubtitleBridge | null = null;
   _manualCaption = '';
-  _qos: QosMetrics | null = null; _errorMessage = ''; _autoplayMuted = false;
+  _qos: QosMetrics | null = null; _errorMessage = ''; _autoplayMuted = false; _autoplayBlocked = false;
   _showQos = false;
   _busyCommand: string | null = null;
   _dismissedUpNextKey: string | null = null;

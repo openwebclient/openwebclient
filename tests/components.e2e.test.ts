@@ -524,15 +524,24 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         });
         await sendDlCdp('Page.navigate', { url: `${baseUrl}/player/scifi-007` });
         let dlEval: Record<string, unknown> = {};
-        const dlDeadline = Date.now() + 5000;
+        const dlDeadline = Date.now() + 8000;
         while (Date.now() < dlDeadline) {
           await new Promise((r) => setTimeout(r, 120));
           dlEval = await sendDlCdp('Runtime.evaluate', {
             expression: `(() => {
               const player = document.getElementById('player');
-              const video = player?.shadowRoot?.querySelector('video');
-              const btnMute = player?.shadowRoot?.getElementById('btn-mute');
-              const unmuteOverlay = player?.shadowRoot?.getElementById('btn-unmute-overlay');
+              const root = player?.shadowRoot;
+              const video = root?.querySelector('video');
+              const btnMute = root?.getElementById('btn-mute');
+              const unmuteOverlay = root?.getElementById('btn-unmute-overlay');
+              const loadingOverlay = root?.getElementById('loading-overlay');
+              const pauseOverlay = root?.getElementById('pause-overlay');
+              const btnSettings = root?.getElementById('btn-settings');
+              const settingsMenu = root?.getElementById('settings-menu');
+              const controls = root?.querySelector('.controls');
+              const viewport = root?.querySelector('.viewport');
+              const controlsRect = controls?.getBoundingClientRect();
+              const viewportRect = viewport?.getBoundingClientRect();
               const episodesBtn = document.getElementById('btn-episodes-drawer');
               const heading = document.getElementById('player-heading')?.textContent?.trim() || '';
               const state = player?.playerState || null;
@@ -543,10 +552,20 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
                 itemId: state?.item?.id || '',
                 playerTitle: state?.item?.title || state?.title || '',
                 status: state?.status || '',
+                loadingState: state?.loadingState || 'idle',
+                loadingOverlayVisible: Boolean(loadingOverlay && loadingOverlay.style.display !== 'none'),
                 videoSrc: video?.currentSrc || video?.src || '',
+                videoPaused: Boolean(video?.paused),
                 videoMuted: Boolean(video?.muted),
                 btnMutedAttr: btnMute?.getAttribute('data-muted') || '',
                 unmuteOverlayVisible: Boolean(unmuteOverlay && !unmuteOverlay.hidden),
+                pauseOverlayVisible: Boolean(pauseOverlay && !pauseOverlay.hidden),
+                controlsHeight: controlsRect?.height ?? 0,
+                controlsBottom: controlsRect?.bottom ?? 0,
+                viewportBottom: viewportRect?.bottom ?? 0,
+                controlsOverflowX: controls ? controls.scrollWidth > controls.clientWidth + 2 : false,
+                hasSettingsBtn: Boolean(btnSettings),
+                settingsInitiallyHidden: Boolean(settingsMenu?.hidden),
                 episodesBtnHidden: Boolean(episodesBtn?.hidden),
                 notificationsPosition: (() => {
                   const n = document.getElementById('notifications');
@@ -558,8 +577,8 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
             awaitPromise: true,
             returnByValue: true,
           });
-          const probe = (dlEval['result'] as { value?: { itemId?: string; videoSrc?: string; status?: string } } | undefined)?.value;
-          if (probe?.itemId === 'scifi-007' && ((probe.videoSrc?.length ?? 0) > 0 || ['loading', 'playing', 'buffering'].includes(probe.status ?? ''))) break;
+          const probe = (dlEval['result'] as { value?: { itemId?: string; videoSrc?: string; status?: string; loadingState?: string } } | undefined)?.value;
+          if (probe?.itemId === 'scifi-007' && (probe.videoSrc?.length ?? 0) > 0 && probe.loadingState === 'idle') break;
         }
 
         const deepLinkState = (dlEval['result'] as { value?: {
@@ -569,10 +588,20 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           itemId: string;
           playerTitle: string;
           status: string;
+          loadingState: string;
+          loadingOverlayVisible: boolean;
           videoSrc: string;
+          videoPaused: boolean;
           videoMuted: boolean;
           btnMutedAttr: string;
           unmuteOverlayVisible: boolean;
+          pauseOverlayVisible: boolean;
+          controlsHeight: number;
+          controlsBottom: number;
+          viewportBottom: number;
+          controlsOverflowX: boolean;
+          hasSettingsBtn: boolean;
+          settingsInitiallyHidden: boolean;
           episodesBtnHidden: boolean;
           notificationsPosition: string;
           actionFeedbackHeight: number;
@@ -584,11 +613,23 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         assert.ok(deepLinkState.heading.includes('Tears of Steel'), `Expected Tears of Steel heading, got "${deepLinkState.heading}"`);
         assert.equal(deepLinkState.itemId, 'scifi-007', `Expected scifi-007 in playerState.item.id, got ${JSON.stringify(deepLinkState)}`);
         assert.ok(deepLinkState.playerTitle.includes('Tears of Steel'), `Expected Tears of Steel playerState title, got ${JSON.stringify(deepLinkState)}`);
-        assert.ok(deepLinkState.videoSrc.length > 0 || ['loading', 'playing', 'buffering'].includes(deepLinkState.status), `Expected non-empty video source or active playback status, got ${JSON.stringify(deepLinkState)}`);
+        assert.ok(deepLinkState.videoSrc.length > 0 || ['loading', 'playing', 'buffering', 'paused'].includes(deepLinkState.status), `Expected non-empty video source or active playback status, got ${JSON.stringify(deepLinkState)}`);
+        assert.equal(deepLinkState.loadingState, 'idle', `Expected loadingState to settle to idle, got ${JSON.stringify(deepLinkState)}`);
+        assert.equal(deepLinkState.loadingOverlayVisible, false, '#loading-overlay must hide once stream load settles');
         assert.equal(deepLinkState.episodesBtnHidden, true, '#btn-episodes-drawer must be hidden on standalone movie scifi-007');
         assert.equal(deepLinkState.notificationsPosition, 'fixed', '#notifications must float fixed without displacing layout');
         assert.ok(deepLinkState.actionFeedbackHeight <= 1, `#action-feedback must not displace layout (height=${deepLinkState.actionFeedbackHeight})`);
+        assert.equal(deepLinkState.hasSettingsBtn, true, 'Player bar must render #btn-settings for secondary options');
+        assert.equal(deepLinkState.settingsInitiallyHidden, true, '#settings-menu must be collapsed by default');
+        assert.ok(deepLinkState.controlsHeight > 0 && deepLinkState.controlsHeight <= 48, `Player .controls must fit on one single line (height=${deepLinkState.controlsHeight})`);
+        assert.equal(deepLinkState.controlsOverflowX, false, 'Player .controls must not overflow horizontally');
+        assert.ok(deepLinkState.controlsBottom <= deepLinkState.viewportBottom + 1, 'Player .controls must stay inside .viewport');
         assert.equal(deepLinkState.btnMutedAttr, String(deepLinkState.videoMuted), '#btn-mute data-muted must match <video>.muted');
+
+        if (deepLinkState.videoPaused) {
+          assert.equal(deepLinkState.status, 'paused', 'Autoplay-blocked video must report paused status');
+          assert.equal(deepLinkState.pauseOverlayVisible, true, '#pause-overlay must be visible when video is paused');
+        }
 
         if (deepLinkState.videoMuted) {
           assert.equal(deepLinkState.unmuteOverlayVisible, true, '#btn-unmute-overlay must be visible when autoplay falls back to muted');

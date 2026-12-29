@@ -3,6 +3,7 @@ import { readRecordNumber } from '@openwebclient/ui-kit/dom-utils';
 import type { LoadingState, PlayerDriverLike, PlayerViewState, SkipUiState } from '../constants.ts';
 import { syncSkipControls } from './skipStatusSync.ts';
 import { formatTimecode, type PlayerElements } from '../template.ts';
+import { syncLoadingOverlay, syncPauseOverlay } from './playerLoading.ts';
 
 const setBtn = (btn: HTMLButtonElement | null, ok: boolean, busy: boolean, label: string, title: string, aria = title): void => {
   if (!btn) return;
@@ -29,13 +30,6 @@ const syncCmd = (els: PlayerElements, state: PlayerViewState, busyCommand?: stri
   setBtn(els.nb, hasN, nB, nB ? 'Loading…' : 'Play Next', nB ? 'Starting next title…' : nText);
 };
 
-const LOADING_LABELS: Readonly<Record<LoadingState, string>> = Object.freeze({
-  idle: '',
-  loading: 'Loading stream…',
-  seeking: 'Seeking…',
-  buffering: 'Buffering…',
-});
-
 export const hasActiveMedia = (els: PlayerElements, state: PlayerViewState): boolean => {
   return Boolean(state.isLive || state.durationSec > 0 || state.status === 'playing' || state.status === 'paused' || state.status === 'buffering' || state.status === 'ended' || els.video?.currentSrc || els.video?.src);
 };
@@ -51,14 +45,7 @@ export const syncStatusAndButtons = (
   const behindLiveSec = state.isLive && liveEdge !== null ? Math.max(0, liveEdge - (state.positionSec || 0)) : 0;
 
   const loadingState: LoadingState = state.loadingState ?? (state.status === 'buffering' ? 'buffering' : 'idle');
-  const loadingLabel = LOADING_LABELS[loadingState] ?? '';
-  if (els.loadingOverlay) {
-    els.loadingOverlay.style.display = loadingState === 'idle' ? 'none' : 'flex';
-    els.loadingOverlay.setAttribute?.('aria-hidden', loadingState === 'idle' ? 'true' : 'false');
-    els.loadingOverlay.setAttribute?.('data-state', loadingState);
-  }
-  if (els.loadingLabel) els.loadingLabel.textContent = loadingLabel;
-  els.stage?.setAttribute?.('data-loading', loadingState);
+  syncLoadingOverlay(els, loadingState);
 
   const pillStatus = loadingState === 'idle' ? state.status || 'idle' : loadingState;
   els.pill.textContent = state.isLive
@@ -68,6 +55,8 @@ export const syncStatusAndButtons = (
 
   const playing = state.status === 'playing';
   const mediaLoaded = hasActiveMedia(els, state);
+  syncPauseOverlay(els, state, loadingState, mediaLoaded);
+
   els.btnPlay.textContent = playing ? 'Pause' : 'Play';
   els.btnPlay.setAttribute?.('data-playing', playing ? 'true' : 'false');
   els.btnPlay.setAttribute?.('aria-label', playing ? 'Pause (Space / K)' : 'Play (Space / K)');

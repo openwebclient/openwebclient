@@ -1,3 +1,4 @@
+import type { LoadingState } from '@openwebclient/ui-player';
 import type { PlaybackEngine, PlaybackState } from '#src/index.js';
 import {
   selectPlayerState,
@@ -11,12 +12,24 @@ export type { WorkbenchPlayerActionDetail } from '../../../shared/index.ts';
 /** Merges updated engine state without stomping live playhead position or adaptive stream tracks. */
 export const mergeWorkbenchPlayerState = (
   next: PlaybackState,
-  current: { positionSec: number; durationSec: number; audioTracks: string[]; subtitleTracks: string[] },
+  current: {
+    positionSec: number;
+    durationSec: number;
+    audioTracks: string[];
+    subtitleTracks: string[];
+    status?: string;
+    loadingState?: LoadingState;
+    autoplayBlocked?: boolean;
+  },
   streamLoaded: boolean,
-): PlaybackState => {
+): PlaybackState & { loadingState?: LoadingState; autoplayBlocked?: boolean } => {
   if (!streamLoaded) return next;
+  const keepStatus = current.status === 'paused' || current.status === 'buffering' || current.status === 'playing' || current.status === 'ended';
   return {
     ...next,
+    ...(keepStatus ? { status: current.status } : {}),
+    ...(current.loadingState ? { loadingState: current.loadingState } : {}),
+    ...(typeof current.autoplayBlocked === 'boolean' ? { autoplayBlocked: current.autoplayBlocked } : {}),
     positionSec: current.positionSec,
     durationSec: current.durationSec > 0 ? current.durationSec : next.durationSec,
     audioTracks: current.audioTracks.length > 0 ? current.audioTracks : next.audioTracks,

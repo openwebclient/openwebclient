@@ -328,4 +328,44 @@ describe('loadMediaController', () => {
     assert.equal(el._els?.btnUnmuteOverlay?.hidden, true);
     el.disconnectedCallback();
   });
+
+  it('sets paused status, autoplayBlocked, poster, and #pause-overlay when autoplay is blocked', async () => {
+    const { el } = mountComponent(SbcVideoPlayer);
+    el.ensureDom();
+    const video = el._els?.video;
+    assert.ok(video);
+    Reflect.set(video, 'paused', true);
+
+    Reflect.set(el, '_driver', {
+      async loadStream(args: Record<string, unknown>) {
+        return {
+          activeEngine: 'shaka',
+          streamUrl: String(args['streamUrl'] ?? ''),
+          adapter: null,
+          autoplay: { started: false, mutedFallback: false, blockedReason: 'NotAllowedError' },
+        };
+      },
+      getQos: () => null,
+      setRate() {},
+      selectAudioTrack() {},
+      selectTextTrack() {},
+      requestPictureInPicture: async () => false,
+      destroy() {},
+    });
+
+    await el.loadMedia({
+      streamUrl: 'https://example.invalid/blocked.mpd',
+      format: 'dash',
+      autoplay: true,
+      posterUrl: 'https://example.invalid/poster.jpg',
+    });
+
+    assert.equal(video.poster, 'https://example.invalid/poster.jpg');
+    assert.equal(el.playerState.status, 'paused');
+    assert.equal(el.playerState.loadingState, 'idle');
+    assert.equal(el.playerState.autoplayBlocked, true);
+    assert.equal(el._els?.pauseOverlay?.hidden, false);
+    assert.equal(el._els?.pauseLabel?.textContent, 'Click to Play');
+    el.disconnectedCallback();
+  });
 });

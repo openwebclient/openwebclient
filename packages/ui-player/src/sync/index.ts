@@ -20,7 +20,7 @@ export {
 export { queryPlayerElements, type PlayerElements } from './playerElements.ts';
 export { PLAYER_ICON_MASKS } from './playerIcons.ts';
 export { mergeVideoPlayerState, resetVideoPlayerHost } from './playerLifecycle.ts';
-export { setPlayerLoadingState } from './playerLoading.ts';
+export { setPlayerLoadingState, syncPauseOverlay } from './playerLoading.ts';
 export {
   hasActiveMedia,
   syncBanners,
