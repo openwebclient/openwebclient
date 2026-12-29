@@ -33,7 +33,7 @@ export interface SideNavProfileConfig {
 export const DEFAULT_NAV_ITEMS: ReadonlyArray<SideNavItem> = Object.freeze([
   { path: '/', label: 'Home' },
   { path: '/browse', label: 'Browse' },
-  { path: '/source', label: 'Open Media' },
+  { path: '/open-media', label: 'Open Media' },
   { path: '/search', label: 'Search' },
   { path: '/watchlist', label: 'Watchlist' },
   { path: '/settings', label: 'Settings' },

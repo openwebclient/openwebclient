@@ -83,7 +83,7 @@ let serverSummary = 'Local Mock';
 const renderServerSwitcher = createLazyServerSwitcher({ store, applyBackendFlavor: actions.applyBackendFlavor, onSummaryChange: (s) => { serverSummary = s; }, renderState: () => renderState() });
 const renderState = (): void => renderWorkbenchState({ els, router, store, eventBus, opsSignals, displayBridge, guidedTour, devTools, getDeviceContext: () => deviceContext, getInputManager: () => inputManager, getPlayer: () => player, getActiveItems: () => activeItems, getActiveBackend: () => activeBackend, getActivePlayingItem: () => activePlayingItem, getActiveCategory: () => activeCategory, getActiveScale: () => activeScale, getActiveComicId: () => activeComicId, getSearchQuery: () => searchQuery, getStreamLoaded: () => streamLoaded, getDownloads: actions.getDownloads, getActiveSeasonId: actions.getActiveSeasonId, ensurePlayerMounted, unmountPlayer, renderServerSwitcher });
 
-const guidedTour = initWorkbenchTourAndRole({ guidedTourEl: els.guidedTourEl, rolePanelEl: els.rolePanelEl, layoutInspectorEl: els.layoutInspectorEl, onPlayFirstItem: () => { if (activeItems[0]) void actions.playItem(activeItems[0], 'tour'); else { router.navigate('/player'); renderState(); } } });
+const guidedTour = initWorkbenchTourAndRole({ guidedTourEl: els.guidedTourEl, rolePanelEl: els.rolePanelEl, layoutInspectorEl: els.layoutInspectorEl, onPlayFirstItem: () => { if (activeItems[0]) void actions.playItem(activeItems[0], 'tour'); else router.navigate('/player'); } });
 document.addEventListener('sbc-layout-inspector-change', () => { guidedTour.completeStep('layout'); displayBridge.applyCurrent(); devTools.sync(); });
 
 const switchDeviceTarget = (targetId: string): void => {
@@ -133,7 +133,7 @@ bindWorkbenchEvents({
   heroEl: els.heroEl, detailsEl: els.detailsEl, downloadItem: actions.downloadItem, removeDownload: actions.removeDownload,
   onSelectSeason: actions.selectSeason, setSearchQuery: (q) => { searchQuery = q; }, playItem: actions.playItem,
   renderState, browseFilters: els.browseFiltersEl, browseScale: els.browseScaleEl, comicPicker: els.comicPickerEl,
-  openDetails: (item) => { router.navigate(`/details/${item.id}`); renderState(); },
+  openDetails: (item) => { router.navigate(`/details/${item.id}`); },
   onUtilityAction: (action) => {
     if (action === 'toggle-theme') { applyDisplayTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light', DEFAULT_DISPLAY_THEME_STORAGE_KEY); renderState(); }
     else if (action === 'toggle-inspector' && els.layoutInspectorEl) { if (devTools.isOpen()) devTools.close(); els.layoutInspectorEl.open = !els.layoutInspectorEl.open; renderState(); }

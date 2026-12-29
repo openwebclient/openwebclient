@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { SBC_UI_CONSTANTS } from '@openwebclient/ui-tokens';
 import { SbcGlossaryTerm } from '../SbcGlossaryTerm.ts';
 import { mountComponent } from '#test-harness';
 
@@ -13,6 +14,9 @@ describe('SbcGlossaryTerm', () => {
         },
       },
     });
+
+    assert.equal(el.hoverOpenDelayMs, SBC_UI_CONSTANTS.HOVER_INTENT_OPEN_MS);
+    assert.equal(el.hoverCloseDelayMs, SBC_UI_CONSTANTS.HOVER_INTENT_CLOSE_MS);
 
     assert.equal(el.resolveEntry()?.term, 'ABAC');
     assert.ok(root.innerHTML.includes('Attribute-based access control.'));

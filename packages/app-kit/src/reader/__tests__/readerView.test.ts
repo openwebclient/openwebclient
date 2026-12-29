@@ -45,4 +45,46 @@ describe('@openwebclient/app-kit/reader readerView', () => {
     listeners.get('sbc-reader-close')?.(new CustomEvent('sbc-reader-close', { detail: { seriesId: 'series-1' } }));
     assert.deepEqual(navigated, ['/reader/vol-7', '/details/series-1']);
   });
+
+  it('preserves existing basePath and pathname when updating ?page=N via history.replaceState', () => {
+    const prevWindow = globalThis.window;
+    const replacedUrls: string[] = [];
+    Reflect.set(globalThis, 'window', {
+      location: {
+        href: 'https://preview.example.com/pr-42/reader/ep-1',
+        pathname: '/pr-42/reader/ep-1',
+        search: '',
+        hash: '',
+      },
+      history: {
+        state: { idx: 0 },
+        replaceState(_state: unknown, _title: string, url: string) {
+          replacedUrls.push(url);
+        },
+      },
+    });
+
+    try {
+      const listeners = new Map<string, (ev: Event) => void>();
+      let state: SharedBookReaderState = { title: '', pages: [] };
+      const bookReaderEl: SharedBookReaderElementLike = {
+        get bookState() { return state; },
+        set bookState(val: SharedBookReaderState) { state = val; },
+        addEventListener(type: string, fn: (ev: Event) => void) { listeners.set(type, fn); },
+      };
+
+      renderSharedReaderView({
+        route: '/reader/vol-5',
+        params: { id: 'vol-5' },
+        bookReaderEl,
+        router: { navigate() {} },
+        items: ITEMS,
+      });
+
+      listeners.get('sbc-reader-progress')?.(new CustomEvent('sbc-reader-progress', { detail: { page: 1, chapterId: 'ep-1' } }));
+      assert.deepEqual(replacedUrls, ['/pr-42/reader/ep-1?page=2']);
+    } finally {
+      Reflect.set(globalThis, 'window', prevWindow);
+    }
+  });
 });

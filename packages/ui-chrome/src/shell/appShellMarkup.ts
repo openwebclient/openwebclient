@@ -1,5 +1,4 @@
-const escapeHtml = (value: string): string =>
-  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+import { escapeHtml } from '@openwebclient/primitives/html';
 
 /** Options for rendering the semantic OpenClient app shell markup. */
 export interface AppShellMarkupOptions {

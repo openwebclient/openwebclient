@@ -55,9 +55,14 @@ export const renderSharedReaderView = (ctx: SharedReaderViewContext): void => {
       const detail = getEventDetailRecord(ev);
       const page = readRecordNumber(detail, 'page');
       const chId = readRecordString(detail, 'chapterId');
+
       if (page !== undefined && chId && typeof window !== 'undefined' && typeof window.history?.replaceState === 'function') {
-        const nextUrl = `${readerPrefix}${encodeURIComponent(chId)}?page=${page + 1}`;
-        if (window.location.pathname + window.location.search !== nextUrl) {
+        const currentHref = window.location.href || `${window.location.pathname}${window.location.search}`;
+        const url = new URL(currentHref, 'http://localhost');
+        url.searchParams.set('page', String(page + 1));
+
+        const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+        if (`${window.location.pathname}${window.location.search}${window.location.hash ?? ''}` !== nextUrl) {
           window.history.replaceState(window.history.state, '', nextUrl);
         }
       }

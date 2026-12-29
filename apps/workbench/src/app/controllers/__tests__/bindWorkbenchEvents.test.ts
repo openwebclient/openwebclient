@@ -48,6 +48,8 @@ describe('workbench/events/bindWorkbenchEvents', () => {
       const utilActions: string[] = [];
       let searchQ = '';
       let renders = 0;
+      const renderState = () => { renders += 1; };
+      router.subscribe(() => { renderState(); });
 
       bindWorkbenchEvents({
         router,
@@ -66,13 +68,15 @@ describe('workbench/events/bindWorkbenchEvents', () => {
         onSelectComic() {},
         onKeyDown() {},
         onPageHide() {},
-        renderState: () => { renders += 1; },
+        renderState,
         browseFilters: null,
         comicPicker: null,
       });
 
+      const rendersBeforeNav = renders;
       docListeners.get('sbc-navigate')?.(new CustomEvent('sbc-navigate', { detail: { path: '/browse' } }));
       assert.equal(router.getCurrent().path, '/browse');
+      assert.equal(renders, rendersBeforeNav + 1, 'renderState must fire exactly once per navigation');
 
       docListeners.get('sbc-nav-utility')?.(new CustomEvent('sbc-nav-utility', { detail: { action: 'toggle-theme' } }));
       assert.deepEqual(utilActions, ['toggle-theme']);

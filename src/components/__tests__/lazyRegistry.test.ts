@@ -9,6 +9,8 @@ import {
   getLoadedComponentGroups,
   registerComponentGroup,
 } from '../lazyRegistry.ts';
+import { COMPONENT_GROUP_LOADERS } from '../lazyGroupLoaders.ts';
+import type { ComponentGroupId } from '../lazyRegistryMaps.ts';
 import type { CustomElementsRegistryLike } from '../registry.ts';
 import { COMPONENT_REGISTRY } from '../registry.ts';
 
@@ -56,5 +58,22 @@ describe('components/lazyRegistry (#155)', () => {
     await ensureComponentsForTags(['sbc-auth-gate'], fakeRegistry);
     assert.equal(defined.has('sbc-auth-gate'), true);
     assert.deepEqual(await registerComponentGroup('shell', null), []);
+  });
+
+  it('maintains 100% parity between COMPONENT_GROUP_MAP and every tag registered in COMPONENT_GROUP_LOADERS', async () => {
+    const loaderTagToGroup = new Map<string, ComponentGroupId>();
+    for (const [groupId, loader] of Object.entries(COMPONENT_GROUP_LOADERS) as Array<[ComponentGroupId, () => Promise<readonly (readonly [string, CustomElementConstructor])[]>]>) {
+      const entries = await loader();
+      for (const [tag] of entries) {
+        assert.equal(loaderTagToGroup.has(tag), false, `Duplicate tag ${tag} in COMPONENT_GROUP_LOADERS`);
+        loaderTagToGroup.set(tag, groupId);
+      }
+    }
+
+    assert.equal(loaderTagToGroup.size, Object.keys(COMPONENT_GROUP_MAP).length);
+    for (const [tag, groupId] of Object.entries(COMPONENT_GROUP_MAP)) {
+      assert.equal(loaderTagToGroup.get(tag), groupId, `Group mismatch for ${tag}`);
+    }
+    assert.equal(COMPONENT_GROUP_MAP['sbc-error-screen'], 'shell');
   });
 });

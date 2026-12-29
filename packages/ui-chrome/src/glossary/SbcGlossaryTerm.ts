@@ -1,3 +1,4 @@
+import { SBC_UI_CONSTANTS } from '@openwebclient/ui-tokens';
 import { asInteractiveElement, BaseElement, ensureShadowRoot, escapeHtml, isKeyboardEventLike, setElementHidden } from '@openwebclient/ui-kit/dom-utils';
 import { lookupGlossaryEntry } from './bindGlossaryTooltips.ts';
 import type { GlossaryDictionary, GlossaryEntry } from './types.ts';
@@ -11,8 +12,8 @@ export class SbcGlossaryTerm extends BaseElement {
   private _dictionary: GlossaryDictionary | null = null;
   private _open = false;
   private _pinned = false;
-  private _hoverOpenDelayMs = 220;
-  private _hoverCloseDelayMs = 140;
+  private _hoverOpenDelayMs: number = SBC_UI_CONSTANTS.HOVER_INTENT_OPEN_MS;
+  private _hoverCloseDelayMs: number = SBC_UI_CONSTANTS.HOVER_INTENT_CLOSE_MS;
   private _openTimer: ReturnType<typeof setTimeout> | null = null;
   private _closeTimer: ReturnType<typeof setTimeout> | null = null;
   private _detachListeners: (() => void) | null = null;

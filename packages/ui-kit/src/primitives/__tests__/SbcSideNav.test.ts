@@ -15,10 +15,10 @@ describe('SbcSideNav', () => {
     assert.equal(dispatched.at(-1)?.type, 'sbc-nav-toggle');
     assert.deepEqual(dispatched.at(-1)?.detail, { open: true });
 
-    root.querySelector('button[data-path="/source"]')?.click();
+    root.querySelector('button[data-path="/open-media"]')?.click();
     assert.equal(el.menuOpen, false);
     assert.equal(dispatched.at(-1)?.type, 'sbc-navigate');
-    assert.deepEqual(dispatched.at(-1)?.detail, { path: '/source' });
+    assert.deepEqual(dispatched.at(-1)?.detail, { path: '/open-media' });
 
     el.openMenu();
     assert.equal(el.menuOpen, true);

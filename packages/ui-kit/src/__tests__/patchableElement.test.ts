@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { PatchableElement } from '../patchableElement.ts';
+import { applyConstructableStyle, PatchableElement } from '../patchableElement.ts';
 
 interface FakeNode {
   textContent: string;
@@ -83,5 +83,31 @@ describe('PatchableElement', () => {
     shadow['activeElement'] = null;
     el.updateTitle('Third', '42');
     assert.equal(inputNode.value, '42');
+  });
+
+  it('delegates applyConstructableStyle to adoptSharedStyles with real CSSStyleSheet instances (no plain wrapper)', () => {
+    class MockCSSStyleSheet {
+      cssText = '';
+      replaceSync(text: string): void {
+        this.cssText = text;
+      }
+    }
+
+    const prevCtor: unknown = Reflect.get(globalThis, 'CSSStyleSheet');
+    Reflect.set(globalThis, 'CSSStyleSheet', MockCSSStyleSheet);
+    try {
+      const shadow: Record<string, unknown> = {
+        adoptedStyleSheets: [] as unknown[],
+      };
+      applyConstructableStyle(
+        Object.setPrototypeOf(shadow, null),
+        ':host{display:inline-flex}',
+      );
+      const adopted = shadow['adoptedStyleSheets'] as unknown[];
+      assert.equal(adopted.length, 1);
+      assert.equal(adopted[0] instanceof MockCSSStyleSheet, true);
+    } finally {
+      Reflect.set(globalThis, 'CSSStyleSheet', prevCtor);
+    }
   });
 });
