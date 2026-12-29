@@ -1,0 +1,56 @@
+{
+  "name": "@openwebclient/backend-mock",
+  "version": "0.1.0",
+  "description": "Zero-network InMemory MediaBackendContract adapter, seed catalog, artwork & open comics fixtures.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "imports": {
+    "#mock/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "exports": {
+    ".": {
+      "@openclient/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./seedData": {
+      "@openclient/source": "./src/seedData.ts",
+      "types": "./dist/seedData.d.ts",
+      "import": "./dist/seedData.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openwebclient/openwebclient.git",
+    "directory": "packages/backend-mock"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@openwebclient/backend-contract": "^0.1.16",
+    "@openwebclient/data-types": "^0.1.0",
+    "@openwebclient/primitives": "^0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

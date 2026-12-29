@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { normalizeMediaItem } from '@openwebclient/backend-contract/contract';
+import type { InMemoryStore } from '#mock/inMemory/authAndProfiles';
+import { createInMemoryPlayback } from '#mock/inMemory/playback';
+
+describe('createInMemoryPlayback', () => {
+  it('should resolve VOD, live, and transcode playback info and update watchHistory on progress', async () => {
+    const store: InMemoryStore = {
+      isJellyfin: true,
+      catalogItems: [
+        normalizeMediaItem({ id: 'vod-1', title: 'Movie', kind: 'MOVIE', durationSec: 300 }),
+      ],
+      liveChannels: [
+        normalizeMediaItem({ id: 'ch-1', title: 'Live', kind: 'LIVE', isLive: true }),
+      ],
+      guidePrograms: [],
+      session: { authenticated: true, user: { id: 'u', name: 'U', isAdmin: true }, activeProfileId: 'p' },
+      profiles: [],
+      watchlistIds: new Set(),
+      playedIds: new Set(),
+      watchHistory: [],
+      ratings: new Map(),
+      playlists: [],
+      timers: [],
+      syncGroups: [],
+      remoteSessions: [],
+      libraryRefreshCount: 0,
+    };
+
+    const playback = createInMemoryPlayback(store);
+    const vod = await playback.resolvePlaybackInfo('vod-1', { lowMemoryMode: true });
+    assert.equal(vod.playMethod, 'Transcode');
+    assert.ok(vod.sampleSubtitlesVtt?.includes('WEBVTT'));
+
+    const live = await playback.resolvePlaybackInfo('ch-1');
+    assert.deepEqual(live.subtitleTracks, ['off']);
+    assert.equal(live.sampleSubtitlesVtt, undefined);
+
+    await playback.reportProgress({ itemId: 'vod-1', positionSec: 120 });
+    await playback.reportProgress({ itemId: 'vod-1', positionSec: 240 });
+    assert.equal(store.watchHistory[0]?.resumeSec, 240);
+    assert.deepEqual(await playback.stopPlayback({ itemId: 'vod-1', positionSec: 240 }), {
+      stopped: true,
+      itemId: 'vod-1',
+      positionSec: 240,
+    });
+  });
+});

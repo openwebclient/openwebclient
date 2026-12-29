@@ -75,9 +75,21 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
   },
   {
     id: 'backend-contract', name: '@openwebclient/backend-contract', dirName: 'backend-contract',
-    description: 'MediaBackendContract, HTTP client/sanitizer, L0/L1 protocols, ServerRegistry & InMemory test adapter.',
-    source: { type: 'domain-slice', domain: 'backend', subdirs: ['inMemory', 'l0', 'l1', 'conformance'] },
+    description: 'MediaBackendContract, HTTP client/sanitizer, L0/L1 protocols & ServerRegistry.',
+    source: { type: 'domain-slice', domain: 'backend', subdirs: ['l0', 'l1'] },
     internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives', '@openwebclient/transport'], externalDeps: NO_DEPS,
+  },
+  {
+    id: 'backend-mock', name: '@openwebclient/backend-mock', dirName: 'backend-mock',
+    description: 'Zero-network InMemory MediaBackendContract adapter, seed catalog, artwork & open comics fixtures.',
+    source: { type: 'domain-slice', domain: 'backend', subdirs: ['inMemory', 'seed'] },
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives', '@openwebclient/backend-contract'], externalDeps: NO_DEPS,
+  },
+  {
+    id: 'backend-conformance', name: '@openwebclient/backend-conformance', dirName: 'backend-conformance',
+    description: 'Backend contract conformance test runner and deterministic mock conformance provider.',
+    source: { type: 'domain-slice', domain: 'backend', subdirs: ['conformance'] },
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives', '@openwebclient/backend-contract', '@openwebclient/backend-mock'], externalDeps: NO_DEPS,
   },
   {
     id: 'media-core', name: '@openwebclient/media-core', dirName: 'media-core',

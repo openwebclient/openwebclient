@@ -7,7 +7,6 @@ import {
   createCapabilityMap,
   normalizeMediaItem,
 } from '#contract/contract';
-import { createInMemoryBackendAdapter } from '#contract/inMemory/index';
 
 describe('MediaBackendContract & normalizeMediaItem', () => {
   it('should validate required adapter domains and reject malformed objects', () => {
@@ -15,7 +14,11 @@ describe('MediaBackendContract & normalizeMediaItem', () => {
     assert.equal(DEFAULT_BACKEND_CAPABILITIES.emailPasswordAuth, true);
     assert.equal(createCapabilityMap({ quickConnect: true }).quickConnect, true);
 
-    const valid = createInMemoryBackendAdapter({ flavor: 'jellyfin' });
+    const valid = Object.fromEntries([
+      ['id', 'stub-adapter'],
+      ['capabilities', createCapabilityMap()],
+      ...REQUIRED_BACKEND_DOMAINS.map((domain) => [domain, {}]),
+    ]);
     assert.equal(assertMediaBackendContract(valid), valid);
     assert.throws(() => assertMediaBackendContract({ id: 'broken' }), /capabilities/);
     assert.throws(

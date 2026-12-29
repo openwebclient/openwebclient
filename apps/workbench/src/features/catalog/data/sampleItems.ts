@@ -7,7 +7,7 @@ import {
   buildLoadTestCatalog,
   DEFAULT_SEED_ITEMS,
   OPEN_REFERENCE_STREAM_CATALOG,
-} from '@openwebclient/backend-contract';
+} from '@openwebclient/backend-mock';
 import type { RawMediaItemInput } from '@openwebclient/data-types/media';
 import type { WorkbenchSampleItem } from '../../../shared/index.ts';
 

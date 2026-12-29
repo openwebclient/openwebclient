@@ -24,6 +24,7 @@ import { createJellyfinUserDataAndPlayback } from './userDataAndPlayback.ts';
 export type { JellyfinAdminAndMetadataApi } from './adminAndMetadata.ts';
 export type { JellyfinAdapterState, JellyfinAuthResult, JellyfinQuickConnectPollResult } from './authAndProfiles.ts';
 export { JELLYFIN_CAPABILITIES, buildJellyfinDeviceProfile } from './capabilities.ts';
+export { probeBrowserDeviceProfile, type JellyfinProbedDeviceProfile, type MediaCapabilitiesLike } from './deviceProfileProber.ts';
 export { enrichJellyfinItem } from './catalog.ts';
 export { createJellyfinAdminSlice } from './domains/admin.ts';
 export { createJellyfinLiveTv, normalizeEpgProgram, type NormalizedEpgProgram } from './domains/liveBroadcast.ts';
