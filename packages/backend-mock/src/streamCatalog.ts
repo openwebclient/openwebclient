@@ -28,7 +28,7 @@ export const LIVE_IPTV_STREAMS = Object.freeze({
     format: 'hls' as const,
   },
   antennaAnime: {
-    url: 'https://live.antenna-tv.com/anime/index.m3u8',
+    url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
     format: 'hls' as const,
   },
   adnAnimation: {

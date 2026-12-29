@@ -47,3 +47,18 @@ export const syncPauseOverlay = (
     els.pauseLabel.textContent = state.autoplayBlocked ? 'Click to Play' : 'Paused';
   }
 };
+
+/** Synchronizes the accessible stream-unavailable / retry overlay visibility and detail text. */
+export const syncErrorOverlay = (
+  els: Pick<PlayerElements, 'errorOverlay' | 'errorDetail' | 'btnRetryStream'>,
+  errorMessage: string,
+): void => {
+  const showError = Boolean(errorMessage);
+  if (els.errorOverlay) {
+    els.errorOverlay.hidden = !showError;
+    els.errorOverlay.style.display = showError ? 'flex' : 'none';
+    els.errorOverlay.setAttribute?.('aria-hidden', showError ? 'false' : 'true');
+  }
+  if (els.errorDetail) els.errorDetail.textContent = errorMessage;
+  if (els.btnRetryStream) els.btnRetryStream.disabled = !showError;
+};

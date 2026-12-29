@@ -100,6 +100,8 @@ export interface VideoPlayerHostLike extends EventTarget {
   _showQos?: boolean;
   _autoplayMuted?: boolean;
   _autoplayBlocked?: boolean;
+  _lastLoadMediaOptions?: Record<string, unknown> | null;
+  _clearStartupWatchdog?: (() => void) | null;
   loadMedia?(options: Record<string, unknown>): Promise<unknown>;
   ensureDom(): void;
   updateTimeline(): void;

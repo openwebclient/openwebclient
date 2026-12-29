@@ -43,6 +43,7 @@ export class SbcVideoPlayer extends BaseElement {
   _assBridge: LibassSubtitleBridge | null = null;
   _manualCaption = '';
   _qos: QosMetrics | null = null; _errorMessage = ''; _autoplayMuted = false; _autoplayBlocked = false;
+  _lastLoadMediaOptions: Record<string, unknown> | null = null; _clearStartupWatchdog: (() => void) | null = null;
   _showQos = false;
   _busyCommand: string | null = null;
   _dismissedUpNextKey: string | null = null;

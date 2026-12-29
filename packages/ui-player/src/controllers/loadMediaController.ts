@@ -15,9 +15,10 @@ import type { VideoPlayerHostLike } from '../constants.ts';
 import { readStoredGatewayUrl } from '@openwebclient/ui-player-chrome/launcher-helpers';
 import { failVideoPlayerMediaLoad, resetHostForMediaLoad } from '../sync/playerLifecycle.ts';
 import { syncPlayerAudioUi } from '../sync/playerAudioSync.ts';
-import { readVideoReadyState, syncDiscoveredMediaTracks, toVideoElementLike } from './mediaDriverAdapter.ts';
+import { syncDiscoveredMediaTracks, toVideoElementLike } from './mediaDriverAdapter.ts';
 import { applyStoredPlaybackControls } from './playback/playbackPreferencesController.ts';
 import { syncLiveSeekBounds } from './playerSeek.ts';
+import { bindPlaybackErrorListener, finalizeLoadedMediaState } from './playback/startupWatchdog.ts';
 import { bindNativeTextTrackListeners, loadPlayerSubtitles } from './subtitleLoader.ts';
 /** Stream URL, format, DRM, subtitle, ASS/JASSUB, MediaSegments, and `.bif` options passed to `loadMedia()`. */
 export interface LoadPlayerMediaOptions {
@@ -66,6 +67,7 @@ export const loadPlayerMedia = async (
 
   host.ensureDom();
   if (!host._els?.video || !streamUrl) return null;
+  host._lastLoadMediaOptions = { ...opts };
   if (posterUrl !== undefined) host._els.video.poster = posterUrl || '';
   resetHostForMediaLoad(host, skipSegments, autoSkipIntros);
   const effectiveGateway = streamGatewayUrl ?? host._streamGatewayUrl ?? (readStoredGatewayUrl() || null);
@@ -118,20 +120,18 @@ export const loadPlayerMedia = async (
     syncPlayerAudioUi(host, host._els.video, host._els);
 
     const unbindBus = eventBus?.on('player:tracks-changed', () => { syncTracks(); host.updateView(); }) ?? null;
+    const unbindError = bindPlaybackErrorListener(host, eventBus);
     const unbindNative = bindNativeTextTrackListeners(host, () => { syncTracks(); host.updateView(); });
-    host._unbindTracks = () => { unbindBus?.(); unbindNative(); };
+    host._unbindTracks = () => { unbindBus?.(); unbindError?.(); unbindNative(); };
 
     if (host._state.isLive) syncLiveSeekBounds(host);
 
-    const autoplayBlocked = Boolean(autoplay && (result.autoplay?.started === false || host._els.video.paused));
-    host._autoplayBlocked = autoplayBlocked;
-    if (autoplayBlocked) {
-      host._state = { ...host._state, status: 'paused', loadingState: 'idle', autoplayBlocked: true };
-    } else if (!autoplay && readVideoReadyState(host._els.video) >= 2 && host._els.video.paused !== false) {
-      host._state = { ...host._state, status: 'paused', loadingState: 'idle', autoplayBlocked: false };
-    } else if (readVideoReadyState(host._els.video) >= 2 && !host._els.video.paused) {
-      host._state = { ...host._state, status: 'playing', loadingState: 'idle', autoplayBlocked: false };
-    }
+    finalizeLoadedMediaState(host, host._els.video, {
+      autoplay,
+      blockedReason: result.autoplay?.blockedReason ?? null,
+      ...(result.autoplay?.started !== undefined ? { started: result.autoplay.started } : {}),
+      loadTimeoutMs,
+    });
     host.updateView();
     return resolved ? { ...result, resolved } : result;
   } catch (err: unknown) {

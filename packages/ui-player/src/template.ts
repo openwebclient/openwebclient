@@ -11,6 +11,7 @@ export const renderPlayerMarkup = (): string => {
     <video id="video" playsinline></video>
     <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite" aria-hidden="true" data-state="idle" style="display:none"><span class="loading-spinner" aria-hidden="true"></span><span id="loading-label" class="loading-label"></span></div>
     <button id="pause-overlay" type="button" class="pause-overlay" hidden style="display:none" aria-hidden="true" aria-label="Play video"><span class="pause-play-circle" aria-hidden="true"></span><span id="pause-label" class="pause-label">Click to Play</span></button>
+    <div id="error-overlay" class="error-overlay" role="alertdialog" aria-labelledby="error-title" aria-describedby="error-detail" hidden style="display:none" aria-hidden="true"><div class="error-card"><strong id="error-title" class="error-title">Stream Unavailable</strong><p id="error-detail" class="error-detail"></p><button id="btn-retry-stream" type="button" class="text-pill error-retry-btn" data-cmd="retry-stream" aria-label="Retry stream">Retry</button></div></div>
     <div id="rating-overlay" class="rating-bug" role="status"></div>
     <div id="subtitle-status" class="subtitle-status" role="status" aria-live="polite"></div>
     <div id="action-toast" class="action-toast" aria-live="polite"></div>

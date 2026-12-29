@@ -9,6 +9,9 @@ export interface PlayerElements {
   loadingLabel: HTMLElement | null;
   pauseOverlay: HTMLButtonElement | null;
   pauseLabel: HTMLElement | null;
+  errorOverlay: HTMLElement | null;
+  errorDetail: HTMLElement | null;
+  btnRetryStream: HTMLButtonElement | null;
   btnToggleUrl: HTMLButtonElement | null;
   btnToggleQos: HTMLButtonElement | null;
   networkUrlForm: HTMLFormElement | null;
@@ -75,6 +78,9 @@ export const queryPlayerElements = (root: ShadowRoot): PlayerElements => {
     loadingLabel: queryEl<HTMLElement | null>(root, '#loading-label'),
     pauseOverlay: queryEl<HTMLButtonElement | null>(root, '#pause-overlay'),
     pauseLabel: queryEl<HTMLElement | null>(root, '#pause-label'),
+    errorOverlay: queryEl<HTMLElement | null>(root, '#error-overlay'),
+    errorDetail: queryEl<HTMLElement | null>(root, '#error-detail'),
+    btnRetryStream: queryEl<HTMLButtonElement | null>(root, '#btn-retry-stream'),
     btnToggleUrl: queryEl<HTMLButtonElement | null>(root, '#btn-toggle-url'),
     btnToggleQos: queryEl<HTMLButtonElement | null>(root, '#btn-toggle-qos'),
     networkUrlForm: queryEl<HTMLFormElement | null>(root, '#network-url-form'),

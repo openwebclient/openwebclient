@@ -1,5 +1,6 @@
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
+import { failVideoPlayerMediaLoad } from '../sync/playerLifecycle.ts';
 import { setPlayerLoadingState } from '../sync/playerLoading.ts';
 import { syncLiveSeekBounds } from './playerSeek.ts';
 import { handleSkipTimeUpdate } from './skipSegmentController.ts';
@@ -77,10 +78,8 @@ export const handleVideoPlayState = (host: VideoPlayerHostLike, status: 'playing
 };
 
 export const handleVideoError = (host: VideoPlayerHostLike, video: HTMLVideoElement): void => {
-  host._errorMessage = video.error?.message || `Media decode error (code ${video.error?.code ?? 'unknown'})`;
-  host._state = { ...host._state, status: 'idle', loadingState: 'idle' };
-  host.updateBanners();
-  host.updateStatusAndButtons();
+  const message = video.error?.message || `Media decode error (code ${video.error?.code ?? 'unknown'})`;
+  failVideoPlayerMediaLoad(host, message);
 };
 
 export { setPlayerLoadingState };

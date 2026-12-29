@@ -38,6 +38,14 @@ export const executePlayerButtonCommand = (
 ): void => {
   const { video } = els;
 
+  if (cmd === 'retry-stream') {
+    emitComponentEvent(host, 'sbc-player-action', { command: cmd });
+    if (host._lastLoadMediaOptions && typeof host.loadMedia === 'function') {
+      void host.loadMedia(host._lastLoadMediaOptions);
+    }
+    return;
+  }
+
   if (cmd === 'dismiss-upnext') {
     host._dismissedUpNextKey = `${host._state.item?.id ?? ''}::${host._state.upNextItem?.id ?? ''}`;
     host.updateBanners();
