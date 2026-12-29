@@ -529,6 +529,82 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           { send: sendMobileCdp, on() {}, close() { wsMobile.close(); } },
           baseUrl,
         );
+
+        // Issue #293: New-user walkthrough banner must overlay <sbc-hero> with 0px vertical displacement
+        // and 0px horizontal overflow across desktop (1440x900), tablet (768x1024), and mobile (390x844).
+        for (const vp of [
+          { name: 'desktop', width: 1440, height: 900, mobile: false },
+          { name: 'tablet', width: 768, height: 1024, mobile: false },
+          { name: 'mobile', width: 390, height: 844, mobile: true },
+        ]) {
+          await sendMobileCdp('Emulation.setDeviceMetricsOverride', {
+            width: vp.width,
+            height: vp.height,
+            deviceScaleFactor: vp.mobile ? 2 : 1,
+            mobile: vp.mobile,
+          });
+          await evalMobile(`sessionStorage.clear()`);
+          await sendMobileCdp('Page.navigate', { url: `${baseUrl}/` });
+          await new Promise((r) => setTimeout(r, 900));
+
+          const tourCheck = await evalMobile<{
+            scrollWidth: number;
+            innerWidth: number;
+            heroBefore: { top: number; bottom: number } | null;
+            railsBefore: { top: number } | null;
+            tourBefore: { top: number; bottom: number; height: number } | null;
+            overlapsHero: boolean;
+            heroAfter: { top: number; bottom: number } | null;
+            railsAfter: { top: number } | null;
+          }>(`(() => {
+            ${rectHelper}
+            const tour = document.getElementById('guided-tour-bar');
+            const hero = document.getElementById('hero');
+            const rails = document.querySelector('.sbc-home-rails');
+            const tourBefore = r(tour);
+            const heroBefore = r(hero);
+            const railsBefore = r(rails);
+            const overlapsHero = hits(tourBefore, heroBefore);
+            tour?.dismiss?.();
+            const heroAfter = r(hero);
+            const railsAfter = r(rails);
+            return {
+              scrollWidth: document.documentElement.scrollWidth,
+              innerWidth: window.innerWidth,
+              heroBefore,
+              railsBefore,
+              tourBefore,
+              overlapsHero,
+              heroAfter,
+              railsAfter,
+            };
+          })()`);
+
+          assert.ok(
+            tourCheck.scrollWidth <= tourCheck.innerWidth,
+            `${vp.name} (${vp.width}x${vp.height}) walkthrough must have 0px horizontal overflow (${tourCheck.scrollWidth} > ${tourCheck.innerWidth})`,
+          );
+          assert.ok(
+            tourCheck.tourBefore && tourCheck.tourBefore.height > 0 && tourCheck.heroBefore,
+            `${vp.name} must render visible walkthrough and hero`,
+          );
+          assert.equal(
+            tourCheck.overlapsHero,
+            true,
+            `${vp.name} walkthrough banner must overlay <sbc-hero>`,
+          );
+          assert.equal(
+            Math.round(tourCheck.heroAfter?.top ?? -1),
+            Math.round(tourCheck.heroBefore?.top ?? -2),
+            `${vp.name} hero.top must not shift when walkthrough is dismissed`,
+          );
+          assert.equal(
+            Math.round(tourCheck.railsAfter?.top ?? -1),
+            Math.round(tourCheck.railsBefore?.top ?? -2),
+            `${vp.name} home rails must not shift when walkthrough is dismissed`,
+          );
+        }
+
         wsMobile.close();
 
         assert.equal(uiGate.report.ok, true, uiGate.markdown);

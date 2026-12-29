@@ -13,7 +13,9 @@ describe('@openwebclient/ui-chrome/shell', () => {
     assert.match(APP_SHELL_STYLES, /\.sbc-shell/);
     assert.match(APP_SHELL_STYLES, /--sbc-safe-area-inset/);
     assert.match(APP_SHELL_STYLES, /\.sbc-persona-slot/);
-    assert.match(APP_SHELL_STYLES, /\.sbc-tour-slot/);
+    assert.match(APP_SHELL_STYLES, /\.sbc-tour-slot\{[^}]*height:0;[^}]*overflow:visible;[^}]*pointer-events:none/);
+    assert.match(APP_SHELL_STYLES, /\.sbc-tour-slot > sbc-guided-tour\{position:absolute;[^}]*pointer-events:auto/);
+    assert.match(APP_SHELL_STYLES, /\.sbc-main:not\(\[data-active-view="home"\]\) \.sbc-tour-slot/);
     assert.match(APP_SHELL_STYLES, /\.sbc-devtools-dock/);
     assert.match(APP_SHELL_STYLES, /\.sbc-action-pill/);
   });
