@@ -12,9 +12,16 @@ import {
   RETRYABLE_HTTP_STATUSES,
   computeBackoffDelayMs,
   defaultSleep,
-} from './httpRetry.ts';
+} from '@openwebclient/primitives/http';
 
-export { HttpApiError } from './httpErrors.ts';
+export {
+  HttpApiError,
+  extractErrorStatus,
+  fetchTextWithTimeout,
+  isTerminalAuthFailure,
+  type FetchTextOptions,
+  type HttpApiErrorOptions,
+} from './httpErrors.ts';
 export type { CreateJsonHttpClientOptions, FetchLike, HttpResponseLike };
 
 function emptyJsonPayload<T>(): T {

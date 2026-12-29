@@ -1,0 +1,61 @@
+{
+  "name": "@openwebclient/transport",
+  "version": "0.1.0",
+  "description": "Wave-0 resilient JSON HTTP client, AbortSignal/timeout attempt runner, structured HttpApiError, and persistent Jellyfin WebSocket transport.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "imports": {
+    "#transport/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "exports": {
+    ".": {
+      "@openclient/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./http": {
+      "@openclient/source": "./src/httpClient.ts",
+      "types": "./dist/httpClient.d.ts",
+      "import": "./dist/httpClient.js"
+    },
+    "./socket": {
+      "@openclient/source": "./src/socketClient.ts",
+      "types": "./dist/socketClient.d.ts",
+      "import": "./dist/socketClient.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openwebclient/openwebclient.git",
+    "directory": "packages/transport"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@openwebclient/data-types": "^0.1.0",
+    "@openwebclient/primitives": "^0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

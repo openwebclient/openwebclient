@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { FetchLike } from '@openwebclient/backend-contract/httpClient';
+import type { FetchLike } from '@openwebclient/transport/http';
 import { hasL1Capability } from '@openwebclient/backend-contract/l1';
 import { isContractError, isL0ResourceEnvelope } from '@openwebclient/backend-contract/l0';
 import { createJellyfinBackendAdapter } from '#jellyfin/index';

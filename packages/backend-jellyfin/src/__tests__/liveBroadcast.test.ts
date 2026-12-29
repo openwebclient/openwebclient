@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createJsonHttpClient } from '@openwebclient/backend-contract/httpClient';
+import { createJsonHttpClient } from '@openwebclient/transport/http';
 import { isPlaybackSourceDescriptor } from '@openwebclient/backend-contract/l0';
 import type { JellyfinAdapterState } from '#jellyfin/authAndProfiles';
 import { createJellyfinLiveTv, normalizeEpgProgram } from '#jellyfin/domains/liveBroadcast';

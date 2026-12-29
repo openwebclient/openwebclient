@@ -9,7 +9,12 @@ export * from './contract.ts';
 export * from './dataSanitizer.ts';
 export * from './envDefaults.ts';
 export * from './envDeployments.ts';
-export * from './httpClient.ts';
+export {
+  createJsonHttpClient,
+  type CreateJsonHttpClientOptions,
+  type FetchLike,
+  type HttpResponseLike,
+} from '@openwebclient/transport/http';
 export * from './httpErrors.ts';
 export * from './httpRetry.ts';
 export * from './inMemory/index.ts';

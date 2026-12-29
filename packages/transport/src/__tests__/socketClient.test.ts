@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createEventBus } from '@openwebclient/core/eventBus';
-import { createJellyfinSocketClient } from '#jellyfin/socketClient';
+import { createJellyfinSocketClient } from '#transport/socketClient';
 
 describe('createJellyfinSocketClient', () => {
   it('should connect, respond to ForceKeepAlive, route socket events to EventBus, and close cleanly', () => {

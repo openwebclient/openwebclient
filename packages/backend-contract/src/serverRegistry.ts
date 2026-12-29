@@ -1,6 +1,6 @@
 import type { SavedServerProfile } from '@openwebclient/data-types/env';
 import type { PersistedStorage } from '@openwebclient/data-types/runtime';
-import type { FetchLike } from './httpClient.ts';
+import type { FetchLike } from '@openwebclient/transport/http';
 
 /** Health and discovery metadata returned from probing `/System/Info/Public`. */
 export interface ServerPingResult {

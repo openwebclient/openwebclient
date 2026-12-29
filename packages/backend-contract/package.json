@@ -44,11 +44,6 @@
       "types": "./dist/envDefaults.d.ts",
       "import": "./dist/envDefaults.js"
     },
-    "./httpClient": {
-      "@openclient/source": "./src/httpClient.ts",
-      "types": "./dist/httpClient.d.ts",
-      "import": "./dist/httpClient.js"
-    },
     "./httpErrors": {
       "@openclient/source": "./src/httpErrors.ts",
       "types": "./dist/httpErrors.d.ts",
@@ -86,7 +81,8 @@
   },
   "dependencies": {
     "@openwebclient/data-types": "^0.1.0",
-    "@openwebclient/primitives": "^0.1.0"
+    "@openwebclient/primitives": "^0.1.0",
+    "@openwebclient/transport": "^0.1.0"
   },
   "publishConfig": {
     "access": "public"

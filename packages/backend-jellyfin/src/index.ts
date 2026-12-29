@@ -1,5 +1,5 @@
 import { assertMediaBackendContract } from '@openwebclient/backend-contract/contract';
-import { createJsonHttpClient, type FetchLike } from '@openwebclient/backend-contract/httpClient';
+import { createJsonHttpClient, type FetchLike } from '@openwebclient/transport/http';
 import type { L1ExtensionRegistry } from '@openwebclient/backend-contract/l1';
 import type { EventBus } from '@openwebclient/data-types/runtime';
 import type { DeviceContext } from '@openwebclient/platform/types';
@@ -18,7 +18,7 @@ import {
   type CreateJellyfinSocketClientOptions,
   type JellyfinSocketClient,
   type WebSocketLike,
-} from './socketClient.ts';
+} from '@openwebclient/transport/socket';
 import { createJellyfinUserDataAndPlayback } from './userDataAndPlayback.ts';
 
 export type { JellyfinAdminAndMetadataApi } from './adminAndMetadata.ts';
@@ -38,7 +38,7 @@ export { fetchTrickplayInfo } from './streaming/trickplay.ts';
 export { normalizeTrickplayMetadata, toL0TrickplayDescriptor, type JellyfinTrickplayCue, type JellyfinTrickplayMap, type JellyfinTrickplaySpec, type TrickplayInfoResult } from './streaming/trickplayNormalize.ts';
 export { extractDirectPlayDiagnostics, extractJellyfinSubtitleAssets, fetchJellyfinSkipSegments, type DirectPlayDiagnostics, type JellyfinMediaSource, type JellyfinMediaStream, type JellyfinSubtitleAssets } from './playbackMetadata.ts';
 export { fetchMediaSegments, type MediaSegmentKind, type NormalizedMediaSegment } from './skipSegments.ts';
-export { buildJellyfinSocketUrl, computeReconnectDelayMs, createJellyfinSocketClient, type CreateJellyfinSocketClientOptions, type JellyfinSocketClient, type SocketSubscriptionFrame, type WebSocketLike } from './socketClient.ts';
+export { buildJellyfinSocketUrl, computeReconnectDelayMs, createJellyfinSocketClient, type CreateJellyfinSocketClientOptions, type JellyfinSocketClient, type SocketSubscriptionFrame, type WebSocketLike } from '@openwebclient/transport/socket';
 export { bindSyncPlaySocket, computeExpectedPositionSec, createSyncPlayReconciler, parseSyncPlaySocketPayload, reconcileSyncPlayState, type SyncPlayClockSnapshot, type SyncPlayEventKind, type SyncPlayIncomingEvent, type SyncPlayReconcileConfig, type SyncPlayReconcilePlan, type SyncPlayRoomState, type SyncPlayTransportState } from './syncPlayReconcile.ts';
 
 /** Connection, client-header, and transport DI options for `createJellyfinBackendAdapter`. */
