@@ -49,7 +49,7 @@ jobs:
       verify-command: 'npm run test:run'
       publisher-cli: 'npx --yes @build-once-spa/npm-publisher@0.1.5'
       track-delivery-tickets: true
-      gov-cli: 'npx --yes @build-once-spa/governance@0.21.1'
+      gov-cli: 'npx --yes @build-once-spa/governance@0.34.0'
     secrets:
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
       GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
