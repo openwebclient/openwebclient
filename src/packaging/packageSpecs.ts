@@ -37,6 +37,13 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
     source: { type: 'domain-slice', domain: 'primitives', subdirs: [] }, internalDeps: [], externalDeps: NO_DEPS,
   },
   {
+    id: 'media-parsers', name: '@openwebclient/media-parsers', dirName: 'media-parsers',
+    description: 'Wave-0 zero-DOM media parsers for WebVTT/SRT/ASS subtitles, binary BIF trickplay archives, M3U IPTV playlists, and YouTube URLs.',
+    source: { type: 'domain-slice', domain: 'media', subdirs: [] },
+    internalDeps: ['@openwebclient/data-types'], externalDeps: NO_DEPS,
+    subpathExports: { './subtitles': './dist/subtitleParser', './bif': './dist/bifParser', './m3u': './dist/parseM3uPlaylist', './youtube': './dist/parseYouTubeUrl' },
+  },
+  {
     id: 'media-books', name: '@openwebclient/media-books', dirName: 'media-books',
     description: 'Opt-in zero-dependency binary CBZ/EPUB/PDF archive decoders with ZIP-slip guards.',
     source: { type: 'domain-slice', domain: 'media', subdirs: ['books'] }, internalDeps: [], externalDeps: NO_DEPS,
@@ -76,7 +83,7 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
     id: 'media-core', name: '@openwebclient/media-core', dirName: 'media-core',
     description: 'Zero-Shaka playback controller, driver registry, BIF/Trickplay, subtitles, QoE beacons, stream keep-alive, plugins & watchers.',
     source: { type: 'domain-slice', domain: 'media', subdirs: ['playback', 'plugins', 'selectors', 'utils', 'watchers', 'jellyfin', 'network'] },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives', '@openwebclient/core', '@openwebclient/platform'], externalDeps: NO_DEPS,
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives', '@openwebclient/core', '@openwebclient/platform', '@openwebclient/media-parsers'], externalDeps: NO_DEPS,
   },
   {
     id: 'backend-ott', name: '@openwebclient/backend-ott', dirName: 'backend-ott',

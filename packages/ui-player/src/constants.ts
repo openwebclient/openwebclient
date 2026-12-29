@@ -1,5 +1,5 @@
 import type { SkipSegment } from '@openwebclient/data-types';
-import type { ParsedBif } from '@openwebclient/media-core/bifParser';
+import type { ParsedBif } from '@openwebclient/media-parsers/bif';
 import type { LibassSubtitleBridge } from '@openwebclient/media-core/jellyfin/assRendererBridge';
 import type { DrmConfigInput, QosMetrics, StreamAdapterLike, SubtitleCue } from '@openwebclient/media-core/types';
 import type { BifThumbPreviewController } from './bifThumbPreview.ts';

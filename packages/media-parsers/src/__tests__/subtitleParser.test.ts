@@ -5,7 +5,7 @@ import {
   formatSubtitleStyleCss,
   getActiveCues,
   parseSubtitles,
-} from '#src/subtitleParser';
+} from '#media-parsers/subtitleParser';
 
 describe('parseSubtitles & getActiveCues', () => {
   it('parses WebVTT and SRT, strips XSS markup, and resolves active cues by time', () => {

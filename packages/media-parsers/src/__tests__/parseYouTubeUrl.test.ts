@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseYouTubeTimeParam, parseYouTubeUrl } from '#src/network/parseYouTubeUrl';
+import { parseYouTubeTimeParam, parseYouTubeUrl } from '#media-parsers/parseYouTubeUrl';
 
 describe('parseYouTubeUrl & parseYouTubeTimeParam', () => {
   it('normalizes watch, youtu.be, shorts, live, embed, and music.youtube.com URLs into youtube-nocookie embeds', () => {

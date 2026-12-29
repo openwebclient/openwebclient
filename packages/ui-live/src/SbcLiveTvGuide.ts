@@ -1,5 +1,5 @@
 import { fetchTextWithTimeout } from '@openwebclient/primitives/http';
-import { parseM3uPlaylist } from '@openwebclient/media-core/network/index';
+import { parseM3uPlaylist } from '@openwebclient/media-parsers/m3u';
 import { BaseElement, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import { bindLiveTvGuideEvents } from './helpers/liveTvEvents.ts';
 import { LIVE_TV_GUIDE_STYLES } from './helpers/liveTvGuideStyles.ts';

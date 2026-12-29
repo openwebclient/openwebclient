@@ -1,4 +1,4 @@
-import { formatSubtitleStyleCss, getActiveCues } from '@openwebclient/media-core/subtitleParser';
+import { formatSubtitleStyleCss, getActiveCues } from '@openwebclient/media-parsers/subtitles';
 import type { SubtitleCue } from '@openwebclient/media-core/types';
 import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerViewState, type SubtitleDiagnostics } from '../constants.ts';
 import type { PlayerElements } from '../template.ts';

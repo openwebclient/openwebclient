@@ -1,7 +1,7 @@
+import type { YouTubeEmbedDescriptor } from '@openwebclient/media-parsers/youtube';
 import type {
   IframeElementLike,
   YouTubeEmbedAdapter,
-  YouTubeEmbedDescriptor,
 } from './types.ts';
 
 const YOUTUBE_POST_ORIGIN = 'https://www.youtube-nocookie.com';

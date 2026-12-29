@@ -3,10 +3,9 @@ import { describe, it } from 'node:test';
 import {
   PUBLIC_SHAKA_DEMO_STREAMS,
   SAMPLE_ASS_SUBTITLE_TRACK,
-  buildBifBuffer,
   createLazyJassubBridge,
-  parseBif,
 } from '@openwebclient/media-core';
+import { buildBifBuffer, parseBif } from '@openwebclient/media-parsers/bif';
 import { computeVirtualWindow } from '@openwebclient/ui-catalog/recycler/computeVirtualWindow';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { createBifThumbPreview } from '@openwebclient/ui-player/bifThumbPreview';

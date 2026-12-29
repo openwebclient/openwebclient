@@ -1,10 +1,4 @@
 export type {
-  BifBuildFrameInput,
-  BifFrame,
-  BifFrameMeta,
-  ParsedBif,
-} from './bif.ts';
-export type {
   DrmConfigInput,
   LoadPlaybackOptions,
   MediaSeekRange,

@@ -1,4 +1,7 @@
+import type { YouTubeEmbedDescriptor } from '@openwebclient/media-parsers/youtube';
 import type { StreamAdapterLike } from '../types/index.ts';
+
+export type { YouTubeEmbedDescriptor };
 
 /**
  * Network URL schemes accepted by VLC and handled by the universal network stream resolver.
@@ -34,19 +37,6 @@ export type NetworkPlaybackStrategy =
   | 'shaka-adaptive'
   | 'native-html5'
   | 'remux-gateway';
-
-/**
- * Parsed YouTube watch, live, shorts, music, or embed descriptor mapped to privacy-enhanced iframe playback.
- */
-export interface YouTubeEmbedDescriptor {
-  videoId: string;
-  playlistId: string | null;
-  startSec: number;
-  isLive: boolean;
-  isShort: boolean;
-  canonicalUrl: string;
-  embedUrl: string;
-}
 
 /**
  * Normalized resolution result for any VLC network URL or YouTube link.

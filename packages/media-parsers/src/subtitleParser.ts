@@ -1,4 +1,4 @@
-import type { SubtitleCue, SubtitleStyleOptions } from './types/index.ts';
+import type { SubtitleCue, SubtitleStyleOptions } from '@openwebclient/data-types/player';
 
 function parseTimestampSec(raw: string | undefined): number {
   const clean = String(raw || '').trim().replace(',', '.');

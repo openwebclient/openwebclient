@@ -1,4 +1,4 @@
-import { parseYouTubeUrl } from './parseYouTubeUrl.ts';
+import { parseYouTubeUrl } from '@openwebclient/media-parsers/youtube';
 import {
   GATEWAY_ONLY_PROTOCOLS,
   LIVE_HINT_PROTOCOLS,
