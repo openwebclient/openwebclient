@@ -25,7 +25,7 @@ interface JellyfinSearchHint {
   PrimaryImageTag?: string;
 }
 
-export function createJellyfinCatalog({
+export const createJellyfinCatalog = ({
   request,
   state,
   origin = '',
@@ -33,7 +33,7 @@ export function createJellyfinCatalog({
   request: JsonHttpRequest;
   state: JellyfinAdapterState;
   origin?: string;
-}) {
+}) => {
   const uid = () => encodeURIComponent(state.userId ?? '');
   const mapItem = (raw: RawMediaItemInput) => enrichJellyfinItem(origin, raw);
 
@@ -108,4 +108,4 @@ export function createJellyfinCatalog({
       });
     },
   };
-}
+};

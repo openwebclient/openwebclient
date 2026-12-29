@@ -9,22 +9,22 @@ import {
   type SyncPlayReconcileConfig,
 } from './syncPlayReconcile.ts';
 
-function normalizeSyncPlayGroup(v: unknown): { id: string; name?: string; [key: string]: unknown } | null {
+const normalizeSyncPlayGroup = (v: unknown): { id: string; name?: string; [key: string]: unknown } | null => {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   const rawId = Reflect.get(v, 'id') ?? Reflect.get(v, 'GroupId') ?? Reflect.get(v, 'Id');
   return typeof rawId === 'string' ? { ...v, id: rawId } : null;
-}
+};
 
-function normalizeRemoteSession(
+const normalizeRemoteSession = (
   v: unknown,
-): { id: string; deviceName?: string; nowPlaying?: string | null; [key: string]: unknown } | null {
+): { id: string; deviceName?: string; nowPlaying?: string | null; [key: string]: unknown } | null => {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   const rawId = Reflect.get(v, 'id') ?? Reflect.get(v, 'Id');
   return typeof rawId === 'string' ? { ...v, id: rawId } : null;
-}
+};
 
 /** Creates Jellyfin `liveTv`, `syncPlay` (REST + reconciliation), `sessions`, `downloads`, and `admin` slices. */
-export function createJellyfinEcosystem({
+export const createJellyfinEcosystem = ({
   request,
   state,
   origin,
@@ -32,7 +32,7 @@ export function createJellyfinEcosystem({
   request: JsonHttpRequest;
   state: JellyfinAdapterState;
   origin: string;
-}) {
+}) => {
   const syncPlay = {
     async listGroups(): Promise<Array<{ id: string; name?: string; [key: string]: unknown }>> {
       const data = await request<unknown>('GET', '/SyncPlay/List');
@@ -109,4 +109,4 @@ export function createJellyfinEcosystem({
     },
     admin: createJellyfinAdminSlice(request),
   };
-}
+};

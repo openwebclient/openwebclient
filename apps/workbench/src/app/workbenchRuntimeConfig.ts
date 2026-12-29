@@ -16,10 +16,10 @@ interface WorkbenchRuntimeConfigBridge {
   dispose(): void;
 }
 
-function toConnectionProfile(
+const toConnectionProfile = (
   current: object,
   controller: ReactiveRuntimeConfigController,
-): ServerConnectionProfile | null {
+): ServerConnectionProfile | null => {
   const id = Reflect.get(current, 'id');
   const name = Reflect.get(current, 'name');
   const serverUrl = Reflect.get(current, 'targetUrl');
@@ -39,16 +39,16 @@ function toConnectionProfile(
     ...(typeof gatewayUrl === 'string' && gatewayUrl ? { middlewareUrl: gatewayUrl } : {}),
     env: activeRoute.env,
   };
-}
+};
 
 /** Boots reactive `runtimeConfig` in `store`, forwarding server/device/location lifecycle events. */
-export function initWorkbenchRuntimeConfig(options: {
+export const initWorkbenchRuntimeConfig = (options: {
   readonly store: ReactiveStore;
   readonly eventBus: EventBus;
   readonly href: string | null;
   readonly deviceTargetId: string;
   readonly eventTarget?: EventTarget | null;
-}): WorkbenchRuntimeConfigBridge {
+}): WorkbenchRuntimeConfigBridge => {
   const controller = createReactiveRuntimeConfig({
     store: options.store,
     eventBus: options.eventBus,
@@ -87,4 +87,4 @@ export function initWorkbenchRuntimeConfig(options: {
       controller.dispose();
     },
   });
-}
+};

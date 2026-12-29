@@ -1,12 +1,12 @@
 import type { JsonHttpRequest } from '@openwebclient/data-types/backend';
 
-function toRecordArray(res: unknown): Array<Record<string, unknown>> {
+const toRecordArray = (res: unknown): Array<Record<string, unknown>> => {
   if (!Array.isArray(res)) return [];
   return res.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object' && !Array.isArray(item)));
-}
+};
 
 /** Creates the Jellyfin `admin` domain slice for server info, library scans, and scheduled tasks. */
-export function createJellyfinAdminSlice(request: JsonHttpRequest) {
+export const createJellyfinAdminSlice = (request: JsonHttpRequest) => {
   return {
     async getServerInfo() {
       return request('GET', '/System/Info');
@@ -48,4 +48,4 @@ export function createJellyfinAdminSlice(request: JsonHttpRequest) {
       return Array.isArray(res?.Items) ? res.Items : [];
     },
   };
-}
+};

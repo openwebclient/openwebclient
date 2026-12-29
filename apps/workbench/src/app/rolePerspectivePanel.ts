@@ -27,15 +27,15 @@ export interface RolePerspectiveController {
 
 const VALID_ROLE_IDS: ReadonlySet<string> = new Set(ROLE_PERSPECTIVES.map((entry) => entry.id));
 
-function isRolePerspectiveId(value: string | null | undefined): value is RolePerspectiveId {
+const isRolePerspectiveId = (value: string | null | undefined): value is RolePerspectiveId => {
   return typeof value === 'string' && VALID_ROLE_IDS.has(value);
-}
+};
 
 /** Binds the canonical `<sbc-persona-lens>` element to the Workbench 6-Role Stakeholder entries. */
-export function mountRolePerspectiveSwitcher(
+export const mountRolePerspectiveSwitcher = (
   lensEl: SbcPersonaLens | null,
   options: RolePerspectiveSwitcherOptions = {},
-): RolePerspectiveController {
+): RolePerspectiveController => {
   let activeId: RolePerspectiveId = options.initialRole ?? 'designer';
 
   if (lensEl) {
@@ -64,4 +64,4 @@ export function mountRolePerspectiveSwitcher(
       return true;
     },
   };
-}
+};

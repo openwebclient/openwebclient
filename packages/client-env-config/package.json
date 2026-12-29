@@ -51,7 +51,8 @@
       "@openclient/source": "./src/reactiveConfig.ts",
       "types": "./dist/reactiveConfig.d.ts",
       "import": "./dist/reactiveConfig.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -81,5 +82,21 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/client-env-config#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "config",
+    "env",
+    "runtime-config",
+    "schema"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

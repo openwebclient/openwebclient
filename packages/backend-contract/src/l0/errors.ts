@@ -63,7 +63,7 @@ export class ContractError extends Error {
   }
 }
 
-function inferCodeFromStatus(status: number): L0ErrorCode {
+const inferCodeFromStatus = (status: number): L0ErrorCode => {
   if (status === 400 || status === 422) return 'BAD_REQUEST';
   if (status === 401) return 'UNAUTHORIZED';
   if (status === 403) return 'FORBIDDEN';
@@ -75,14 +75,14 @@ function inferCodeFromStatus(status: number): L0ErrorCode {
   if (status === 503) return 'UNAVAILABLE';
 
   return status >= 500 ? 'UPSTREAM_ERROR' : 'INTERNAL_ERROR';
-}
+};
 
-function isRetryableStatus(status: number): boolean {
+const isRetryableStatus = (status: number): boolean => {
   return status === 408 || status === 429 || status >= 500;
-}
+};
 
 /** Runtime type guard for `ContractError` instances or structural equivalents. */
-export function isContractError(value: unknown): value is ContractError {
+export const isContractError = (value: unknown): value is ContractError => {
   if (value instanceof ContractError) return true;
   if (!value || typeof value !== 'object') return false;
   return (
@@ -94,17 +94,17 @@ export function isContractError(value: unknown): value is ContractError {
     typeof Reflect.get(value, 'correlationId') === 'string' &&
     typeof Reflect.get(value, 'message') === 'string'
   );
-}
+};
 
 /** Normalizes any unknown error, `HttpApiError`, or `ContractError` into a canonical `ContractError`. */
-export function normalizeContractError(
+export const normalizeContractError = (
   error: unknown,
   context: {
     readonly providerId: string;
     readonly correlationId?: string;
     readonly defaultStatus?: number;
   },
-): ContractError {
+): ContractError => {
   if (error instanceof ContractError) return error;
 
   const correlationId = context.correlationId ?? 'corr-unassigned';
@@ -128,4 +128,4 @@ export function normalizeContractError(
     message: rawMessage,
     ...(error !== undefined ? { cause: error } : {}),
   });
-}
+};

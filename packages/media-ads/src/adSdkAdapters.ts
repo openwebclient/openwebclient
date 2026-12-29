@@ -12,7 +12,7 @@ export interface ImaSdkAdapter {
 }
 
 /** Dependency-injected Google IMA SDK bridge with clean-room VAST/VMAP fallback. */
-export function createImaSdkAdapter(options: { adsLoader?: ImaAdsLoaderLike | null } = {}): ImaSdkAdapter {
+export const createImaSdkAdapter = (options: { adsLoader?: ImaAdsLoaderLike | null } = {}): ImaSdkAdapter => {
   const { adsLoader = null } = options;
   return Object.freeze({
     mode: adsLoader ? 'google-ima' : 'clean-room-fallback',
@@ -32,7 +32,7 @@ export function createImaSdkAdapter(options: { adsLoader?: ImaAdsLoaderLike | nu
       adsLoader?.destroy?.();
     },
   });
-}
+};
 
 /** Structural contract for an injected IAB OMID verification session client. */
 export interface OmidSessionClientLike {
@@ -53,11 +53,11 @@ export interface OmidViewabilityAdapter {
 }
 
 /** Dependency-injected IAB OMID viewability verification session adapter. */
-export function createOmidViewabilityAdapter(options: {
+export const createOmidViewabilityAdapter = (options: {
   client?: OmidSessionClientLike | null;
   partnerName?: string;
   partnerVersion?: string;
-} = {}): OmidViewabilityAdapter {
+} = {}): OmidViewabilityAdapter => {
   const { client = null, partnerName = 'OpenClient', partnerVersion = '1.0.0' } = options;
   let active = false;
   const events: string[] = [];
@@ -91,7 +91,7 @@ export function createOmidViewabilityAdapter(options: {
     },
     getEvents: () => Object.freeze([...events]),
   });
-}
+};
 
 /** Structural contract for an injected TrueX interactive ad engagement client. */
 export interface TruexClientLike {
@@ -105,7 +105,7 @@ export interface TruexAdAdapter {
 }
 
 /** Dependency-injected TrueX interactive opt-in ad engagement adapter. */
-export function createTruexAdAdapter(options: { client?: TruexClientLike | null } = {}): TruexAdAdapter {
+export const createTruexAdAdapter = (options: { client?: TruexClientLike | null } = {}): TruexAdAdapter => {
   const { client = null } = options;
   return Object.freeze({
     available: Boolean(client),
@@ -118,4 +118,4 @@ export function createTruexAdAdapter(options: { client?: TruexClientLike | null 
       return { optedIn: Boolean(res.optedIn), skipLinearPod: Boolean(res.optedIn && res.earnedCredit) };
     },
   });
-}
+};

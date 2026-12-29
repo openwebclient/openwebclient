@@ -8,7 +8,7 @@ import {
 import { resolveStageKeyCommand, type BookReaderState } from './bookReaderHelpers.ts';
 
 /** Handles host keyboard & LRUD focus transitions for `<sbc-book-reader>`. */
-export function handleBookReaderKeyDown(
+export const handleBookReaderKeyDown = (
   host: EventTarget,
   root: ShadowRoot | null,
   ev: Event,
@@ -17,7 +17,7 @@ export function handleBookReaderKeyDown(
     navigate: (nextPage: number, focusSelector: string) => void;
     setZoom: (zoomPct: number, focusSelector: string) => void;
   },
-): void {
+): void => {
   if (!isKeyboardEventLike(ev) || !root) return;
   const active = asInteractiveElement(Reflect.get(root, 'activeElement'));
   if (!active) return;
@@ -70,10 +70,10 @@ export function handleBookReaderKeyDown(
     const delta = ev.key === 'ArrowRight' ? 1 : -1;
     toolbarControls[(idx + delta + toolbarControls.length) % toolbarControls.length]?.focus?.();
   }
-}
+};
 
 /** Restores keyboard focus after a book-reader render pass without unsafe casts. */
-export function restoreBookReaderFocus(root: ShadowRoot, selector: string | null): void {
+export const restoreBookReaderFocus = (root: ShadowRoot, selector: string | null): void => {
   if (!selector) return;
   let target = asInteractiveElement(root.querySelector(selector));
   if (target && isElementDisabled(target)) {
@@ -81,4 +81,4 @@ export function restoreBookReaderFocus(root: ShadowRoot, selector: string | null
     target = asInteractiveElement(root.querySelector(fallback) ?? root.querySelector('[data-reader-stage="true"]'));
   }
   target?.focus?.();
-}
+};

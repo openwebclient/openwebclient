@@ -16,10 +16,10 @@ export interface LoadSubtitlesInput {
 }
 
 /** Loads sidecar WebVTT/SRT/ASS cues into `host`, classifying fetch/parse/render failures cleanly. */
-export async function loadPlayerSubtitles(
+export const loadPlayerSubtitles = async (
   host: VideoPlayerHostLike,
   input: LoadSubtitlesInput,
-): Promise<void> {
+): Promise<void> => {
   host._subtitleLoadError = null;
 
   if (input.assSubtitleUrl) {
@@ -81,13 +81,13 @@ export async function loadPlayerSubtitles(
   }
 
   host._cues = [];
-}
+};
 
 /** Binds native `<video>.textTracks` `addtrack` and `cuechange` events for immediate embedded caption sync. */
-export function bindNativeTextTrackListeners(
+export const bindNativeTextTrackListeners = (
   host: VideoPlayerHostLike,
   onTracksChanged: () => void,
-): () => void {
+): () => void => {
   const cleanups: Array<() => void> = [];
   const list = host._els?.video?.textTracks;
   if (!list) return () => {};
@@ -114,4 +114,4 @@ export function bindNativeTextTrackListeners(
     cleanups.push(() => list.removeEventListener?.('addtrack', onAddTrack));
   }
   return () => { for (const fn of cleanups) fn(); };
-}
+};

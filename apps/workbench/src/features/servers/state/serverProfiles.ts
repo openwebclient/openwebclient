@@ -48,11 +48,11 @@ const DEFAULT_WORKBENCH_SERVERS: readonly ServerProfileEntry[] = Object.freeze([
 ]);
 
 /** Creates the Workbench server profile store with optional persistence and DOM `CustomEvent` dispatch. */
-export function createWorkbenchServerStore(options: {
+export const createWorkbenchServerStore = (options: {
   readonly storage?: ServerStorageLike | null;
   readonly pageOrigin?: string;
   readonly eventTarget?: EventTarget | null;
-} = {}): WorkbenchServerStore {
+} = {}): WorkbenchServerStore => {
   const storage = options.storage ?? (typeof localStorage !== 'undefined' ? localStorage : null);
   const persisted = readPersistedServerState(storage);
   const initialServers = persisted.servers ?? DEFAULT_WORKBENCH_SERVERS;
@@ -64,11 +64,11 @@ export function createWorkbenchServerStore(options: {
     ...(options.eventTarget !== undefined ? { eventTarget: options.eventTarget } : {}),
   });
 
-  function persist(): void {
+  const persist = (): void => {
     writePersistedServerState(storage, switcher.getActive()?.id ?? null, switcher.list());
-  }
+  };
 
-  function getNegotiation(): CapabilityNegotiationResult | null {
+  const getNegotiation = (): CapabilityNegotiationResult | null => {
     const active = switcher.getActive();
     if (!active) return null;
 
@@ -78,7 +78,7 @@ export function createWorkbenchServerStore(options: {
       preferGateway: active.mode === 'gateway',
       ...(options.pageOrigin !== undefined ? { pageOrigin: options.pageOrigin } : {}),
     });
-  }
+  };
 
   const store: WorkbenchServerStore = {
     list: () => switcher.list(),
@@ -116,7 +116,7 @@ export function createWorkbenchServerStore(options: {
   };
 
   return Object.freeze(store);
-}
+};
 
 export type {
   CapabilityNegotiationResult,

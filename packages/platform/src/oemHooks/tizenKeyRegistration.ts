@@ -23,26 +23,26 @@ export interface TizenMediaKeyRegistration {
   unregister(): void;
 }
 
-function isTizenTvInputDevice(v: unknown): v is TizenTvInputDeviceLike {
+const isTizenTvInputDevice = (v: unknown): v is TizenTvInputDeviceLike => {
   return Boolean(v && typeof v === 'object' && ('registerKeyBatch' in v || 'registerKey' in v));
-}
+};
 
-function resolveGlobalTizenInputDevice(): TizenTvInputDeviceLike | null {
+const resolveGlobalTizenInputDevice = (): TizenTvInputDeviceLike | null => {
   if (typeof globalThis === 'undefined') return null;
   const tizen = Reflect.get(globalThis, 'tizen');
   if (!tizen || typeof tizen !== 'object') return null;
   const dev = Reflect.get(tizen, 'tvinputdevice');
   return isTizenTvInputDevice(dev) ? dev : null;
-}
+};
 
 /**
  * Registers Samsung Tizen remote playback keys (`MediaPlay`, `MediaPause`, `MediaStop`, etc.)
  * via `tizen.tvinputdevice.registerKeyBatch` (or per-key `registerKey` on legacy Tizen 2.4/3.0).
  */
-export function registerTizenMediaKeys(options: {
+export const registerTizenMediaKeys = (options: {
   tvInputDevice?: TizenTvInputDeviceLike | null;
   keys?: readonly string[];
-} = {}): TizenMediaKeyRegistration {
+} = {}): TizenMediaKeyRegistration => {
   const keys = options.keys && options.keys.length > 0 ? [...options.keys] : [...DEFAULT_TIZEN_MEDIA_KEYS];
   const api = options.tvInputDevice !== undefined ? options.tvInputDevice : resolveGlobalTizenInputDevice();
 
@@ -105,4 +105,4 @@ export function registerTizenMediaKeys(options: {
       }
     },
   });
-}
+};

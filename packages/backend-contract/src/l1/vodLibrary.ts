@@ -72,7 +72,7 @@ export interface VodLibraryExtension {
 }
 
 /** Runtime guard verifying whether `value` implements `VodLibraryExtension`. */
-export function isVodLibraryExtension(value: unknown): value is VodLibraryExtension {
+export const isVodLibraryExtension = (value: unknown): value is VodLibraryExtension => {
   if (!value || typeof value !== 'object') return false;
   return (
     typeof Reflect.get(value, 'getSeries') === 'function' &&
@@ -83,4 +83,4 @@ export function isVodLibraryExtension(value: unknown): value is VodLibraryExtens
     typeof Reflect.get(value, 'getPlayState') === 'function' &&
     typeof Reflect.get(value, 'updatePlayState') === 'function'
   );
-}
+};

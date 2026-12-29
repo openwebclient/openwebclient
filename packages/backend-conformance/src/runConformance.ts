@@ -42,10 +42,10 @@ export type ConformanceAdapterFactory = (
 ) => MediaBackendContract | Promise<MediaBackendContract>;
 
 /** Runs deterministic L0 envelope, capability, auth, catalog, playback, and error conformance checks. */
-export async function runBackendContractConformance(
+export const runBackendContractConformance = async (
   createAdapter: ConformanceAdapterFactory,
   options: ConformanceOptions = {},
-): Promise<ConformanceRunReport> {
+): Promise<ConformanceRunReport> => {
   const mode: ConformanceMode = options.mode ?? 'mock';
   const env = options.env ?? (typeof process !== 'undefined' && process.env ? process.env : {});
   if (mode === 'live' && env['LIVE_PROVIDERS'] !== '1') {
@@ -108,4 +108,4 @@ export async function runBackendContractConformance(
     throw new Error(`Backend contract conformance failed for "${adapter.id}": ${checks.filter((c) => !c.passed).map((c) => `${c.name}: ${c.detail}`).join('; ')}`);
   }
   return report;
-}
+};

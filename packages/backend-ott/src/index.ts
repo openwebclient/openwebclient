@@ -21,13 +21,13 @@ export interface CreateStreamingOttBackendOptions {
   onSessionExpired?: (() => void) | null;
 }
 
-export function createStreamingOttBackendAdapter({
+export const createStreamingOttBackendAdapter = ({
   baseUrl = 'https://api.ott.example.com',
   clientId = 'openclient-web',
   fetchImpl = typeof fetch !== 'undefined' ? (u, init) => fetch(u, init) : null,
   deviceContext = null,
   onSessionExpired = null,
-}: CreateStreamingOttBackendOptions = {}) {
+}: CreateStreamingOttBackendOptions = {}) => {
   const origin = String(baseUrl).replace(/\/+$/, '');
   const state: StreamingOttState = {
     accessToken: null,
@@ -78,4 +78,4 @@ export function createStreamingOttBackendAdapter({
   };
 
   return assertMediaBackendContract(adapter);
-}
+};

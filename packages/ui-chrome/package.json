@@ -40,7 +40,8 @@
       "@openclient/source": "./src/devtools/index.ts",
       "types": "./dist/devtools/index.d.ts",
       "import": "./dist/devtools/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -70,5 +71,21 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/ui-chrome#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "ui",
+    "chrome",
+    "layout",
+    "web-components"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

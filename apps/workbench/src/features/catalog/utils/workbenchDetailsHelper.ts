@@ -14,11 +14,11 @@ const CATEGORY_LABELS: Readonly<Record<string, string>> = Object.freeze({
 });
 
 /** Builds a dedicated movie, series, or live broadcast `<sbc-content-details>` payload with breadcrumbs. */
-export function buildWorkbenchItemDetails(
+export const buildWorkbenchItemDetails = (
   item: WorkbenchSampleItem,
   inWatchlist: boolean,
   activeSeasonId?: string,
-): ContentDetailsItem {
+): ContentDetailsItem => {
   const catLabel = CATEGORY_LABELS[item.category] ?? 'Catalog';
   const upperKind = item.kind.toUpperCase();
   const isSeries = upperKind.includes('SERIES') || upperKind.includes('ANIME') || upperKind.includes('OVA');
@@ -64,13 +64,13 @@ export function buildWorkbenchItemDetails(
   }
 
   return base;
-}
+};
 
 /** Builds a titled library collection `<sbc-content-details>` page showing all matching titles. */
-export function buildWorkbenchCollectionDetails(
+export const buildWorkbenchCollectionDetails = (
   category: string,
   allItems: ReadonlyArray<WorkbenchSampleItem>,
-): ContentDetailsItem {
+): ContentDetailsItem => {
   const normalized = category.toLowerCase();
   const matches = normalized === 'all' ? allItems : allItems.filter((item) => item.category === normalized);
   const title = CATEGORY_LABELS[normalized] ?? `${category.toUpperCase()} Collection`;
@@ -100,4 +100,4 @@ export function buildWorkbenchCollectionDetails(
       ...(entry.backdropUrl !== undefined ? { backdropUrl: entry.backdropUrl } : {}),
     })),
   };
-}
+};

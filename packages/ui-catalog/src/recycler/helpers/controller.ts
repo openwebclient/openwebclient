@@ -16,21 +16,21 @@ const CSS = `${CAROUSEL_STYLES}
 .dur{top:auto;bottom:8px}
 .info{position:static}`;
 
-function cardHtml(it: RecyclerRailItem, i: number): string {
+const cardHtml = (it: RecyclerRailItem, i: number): string => {
   const art = sanitizeCssUrl(it.posterUrl || it.backdropUrl);
   const dur = it.durationLabel ? `<span class="dur">${escapeHtml(it.durationLabel)}</span>` : '';
   const year = typeof it.year === 'number' && it.year > 0 ? ` · ${it.year}` : '';
   return `<button type="button" class="card" data-id="${escapeHtml(it.id)}" data-index="${i}"><div class="thumb"${art ? ` style="background-image:url('${art}');"` : ''}><span class="kind badge">${escapeHtml(it.kind || 'MEDIA')}</span>${dur}</div><div class="info"><div class="title">${escapeHtml(it.title)}</div><div class="meta">${escapeHtml(it.rating || 'NR')}${year}</div></div></button>`;
-}
+};
 
-function renderMarkup(root: ShadowRoot, c: Rail, win: VirtualWindow, s: ReadonlyArray<RecyclerRailItem>, l: boolean, r: boolean): void {
+const renderMarkup = (root: ShadowRoot, c: Rail, win: VirtualWindow, s: ReadonlyArray<RecyclerRailItem>, l: boolean, r: boolean): void => {
   const safe = escapeHtml(c.t);
   const nav = (d: -1 | 1, off: boolean): string =>
     `<button type="button" class="rail-nav" data-scroll="${d}" aria-controls="recycler-rail-viewport" aria-label="Scroll ${safe} ${d < 0 ? 'left' : 'right'}"${off ? ' disabled aria-disabled="true"' : ''}>${d < 0 ? '\u2039' : '\u203A'}</button>`;
   const count = c.k ? 0 : s.length;
   const cards = c.k ? '' : s.map((item, i) => cardHtml(item, win.startIndex + i)).join('');
   root.innerHTML = `<style>${CSS}</style><section style="--rail-item-width:${c.w}px"><div class="row-head"><h3>${safe}</h3><div class="row-meta"><span class="count stats">Mounted ${count} / ${c.it.length} nodes${c.k ? ' (reclaimed)' : ''}</span><div class="rail-controls">${nav(-1, l)}${nav(1, r)}</div></div></div><div class="viewport" id="recycler-rail-viewport" role="region" aria-label="${safe}" tabindex="0"><div class="track" style="width:${win.totalWidthPx}px"><div class="window" style="inset-inline-start:${win.offsetPx}px">${cards}</div></div></div></section>`;
-}
+};
 
 /** Stateful virtual-window, scroll, and focus coordinator for `<sbc-recycler-rail>`. */
 export class Rail {

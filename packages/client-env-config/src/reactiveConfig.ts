@@ -55,15 +55,15 @@ export interface ReactiveRuntimeConfigController {
 const stableKey = (s: Omit<ReactiveRuntimeConfigSlice, 'revision' | 'lastReason' | 'updatedAt'>): string =>
   JSON.stringify({ resolved: s.resolved, route: s.route, signals: s.signals, activeProfile: s.activeProfile, deviceTargetId: s.deviceTargetId });
 
-function readStringField(detail: unknown, key: string): string | null | undefined {
+const readStringField = (detail: unknown, key: string): string | null | undefined => {
   if (typeof detail === 'string') return detail;
   if (!detail || typeof detail !== 'object') return undefined;
   const val = Reflect.get(detail, key);
   return typeof val === 'string' || val === null ? val : undefined;
-}
+};
 
 /** Creates a store-backed reactive runtime config controller reusing existing env-config and contract types. */
-export function createReactiveRuntimeConfig(options: CreateReactiveRuntimeConfigOptions): ReactiveRuntimeConfigController {
+export const createReactiveRuntimeConfig = (options: CreateReactiveRuntimeConfigOptions): ReactiveRuntimeConfigController => {
   const { store, eventBus = null, evaluatorOptions = {}, allowedHosts, providerKind } = options;
   const now = options.now ?? (() => new Date().toISOString());
   const evaluator = createClientEnvEvaluator(evaluatorOptions);
@@ -93,7 +93,7 @@ export function createReactiveRuntimeConfig(options: CreateReactiveRuntimeConfig
   let currentSlice: ReactiveRuntimeConfigSlice = Object.freeze({ ...buildCore(), revision, lastReason: 'init', updatedAt: now() });
   store.dispatch('STATE/PATCH', { runtimeConfig: currentSlice });
 
-  function commit(reason: RuntimeConfigTransitionReason): ReactiveRuntimeConfigSlice {
+  const commit = (reason: RuntimeConfigTransitionReason): ReactiveRuntimeConfigSlice => {
     const coreState = buildCore();
     if (stableKey(coreState) === stableKey(currentSlice)) return currentSlice;
 
@@ -104,7 +104,7 @@ export function createReactiveRuntimeConfig(options: CreateReactiveRuntimeConfig
 
     eventBus?.emit<RuntimeConfigUpdatedDetail>(RUNTIME_CONFIG_EVENTS.UPDATED, { previous, current: currentSlice, reason });
     return currentSlice;
-  }
+  };
 
   const unsubs: Unsubscribe[] = [];
   const controller: ReactiveRuntimeConfigController = Object.freeze({
@@ -141,4 +141,4 @@ export function createReactiveRuntimeConfig(options: CreateReactiveRuntimeConfig
     );
   }
   return controller;
-}
+};

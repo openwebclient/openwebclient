@@ -4,11 +4,11 @@ import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerViewState, type VideoPlayerHos
 import { resetSkipForMediaLoad } from '../controllers/skipSegmentState.ts';
 
 /** Merges partial `playerState` patches with resolved duration, stream text tracks, and autoplay defaults. */
-export function mergeVideoPlayerState(
+export const mergeVideoPlayerState = (
   current: PlayerViewState,
   patch: Partial<PlayerViewState> | null | undefined,
   defaults: { autoplayNext: boolean; frameRate: number; resolvedDurationSec: number; streamTextTracks: ReadonlyArray<string> },
-): PlayerViewState {
+): PlayerViewState => {
   const merged: PlayerViewState = {
     ...current,
     ...(patch || {}),
@@ -20,22 +20,22 @@ export function mergeVideoPlayerState(
     merged.subtitleTracks = Array.from(new Set(['off', ...defaults.streamTextTracks, ...merged.subtitleTracks]));
   }
   return merged;
-}
+};
 
 /** Reports a stream load failure in the player banner and returns `null` for callers. */
-export function failVideoPlayerMediaLoad(host: VideoPlayerHostLike, message: string): null {
+export const failVideoPlayerMediaLoad = (host: VideoPlayerHostLike, message: string): null => {
   host._errorMessage = message;
   host._state = { ...host._state, loadingState: 'idle' };
   host.updateView();
   return null;
-}
+};
 
 /** Resets host playback state and skip segments before attaching a new media stream. */
-export function resetHostForMediaLoad(
+export const resetHostForMediaLoad = (
   host: VideoPlayerHostLike,
   skipSegments: ReadonlyArray<SkipSegment>,
   autoSkipIntros?: boolean,
-): void {
+): void => {
   host._errorMessage = '';
   host._hasMediaSource = true;
   host._resolvedMediaDurationSec = 0;
@@ -59,14 +59,14 @@ export function resetHostForMediaLoad(
   resetSkipForMediaLoad(host, skipSegments);
   if (typeof autoSkipIntros === 'boolean') host._autoSkipIntros = autoSkipIntros;
   host.updateView();
-}
+};
 
 /** Resets media state, timers, adaptive drivers, and preview thumbnails on stop/disconnect. */
-export function resetVideoPlayerHost(
+export const resetVideoPlayerHost = (
   host: VideoPlayerHostLike & {
     _subStatusTimer: ReturnType<typeof setTimeout> | null;
   },
-): void {
+): void => {
   if (host._subStatusTimer) {
     clearTimeout(host._subStatusTimer);
     host._subStatusTimer = null;
@@ -121,4 +121,4 @@ export function resetVideoPlayerHost(
     host._driver.destroy();
     host._driver = null;
   }
-}
+};

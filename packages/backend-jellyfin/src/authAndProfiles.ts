@@ -27,11 +27,11 @@ export interface JellyfinQuickConnectPollResult {
   readonly secret?: string;
 }
 
-function applyAuthResponse(
+const applyAuthResponse = (
   state: JellyfinAdapterState,
   data: JellyfinAuthResponse,
   fallbackName: string,
-): JellyfinAuthResult {
+): JellyfinAuthResult => {
   state.accessToken = data.AccessToken ?? null;
   state.userId = data.User?.Id || 'jf-user-1';
   state.currentUser = {
@@ -41,10 +41,10 @@ function applyAuthResponse(
   };
 
   return { authenticated: true, user: state.currentUser, accessToken: state.accessToken };
-}
+};
 
 /** Creates the Jellyfin `auth` (password + Quick Connect lifecycle) and `profiles` domain slices. */
-export function createJellyfinAuthAndProfiles({
+export const createJellyfinAuthAndProfiles = ({
   request,
   state,
   origin,
@@ -52,13 +52,13 @@ export function createJellyfinAuthAndProfiles({
   request: JsonHttpRequest;
   state: JellyfinAdapterState;
   origin: string;
-}) {
-  async function authenticateWithQuickConnect(secret: string): Promise<JellyfinAuthResult> {
+}) => {
+  const authenticateWithQuickConnect = async (secret: string): Promise<JellyfinAuthResult> => {
     const data = await request<JellyfinAuthResponse>('POST', '/Users/AuthenticateWithQuickConnect', {
       body: { Secret: secret },
     });
     return applyAuthResponse(state, data, 'QuickConnect User');
-  }
+  };
 
   const auth = {
     getSession: () => ({
@@ -119,4 +119,4 @@ export function createJellyfinAuthAndProfiles({
   };
 
   return { auth, profiles };
-}
+};

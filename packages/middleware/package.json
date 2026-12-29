@@ -34,7 +34,8 @@
       "@openclient/source": "./src/cli/index.ts",
       "types": "./dist/cli/index.d.ts",
       "import": "./dist/cli/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "bin",
@@ -63,5 +64,19 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/middleware#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "middleware",
+    "gateway",
+    "websocket",
+    "proxy",
+    "node"
+  ]
 }

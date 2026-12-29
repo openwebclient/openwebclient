@@ -23,11 +23,11 @@ export interface PlayerParityControllers {
 }
 
 /** Attaches `TheaterController`, `ShortcutOverlayController`, and `NextEpisodeController` to `SbcVideoPlayer`. */
-export function createPlayerParityIntegration(
+export const createPlayerParityIntegration = (
   host: VideoPlayerHostLike,
   els: PlayerElements,
   onExitFullscreen: () => void,
-): PlayerParityControllers {
+): PlayerParityControllers => {
   const theater = new TheaterController({
     host,
     stage: els.stage,
@@ -93,10 +93,10 @@ export function createPlayerParityIntegration(
       theater.destroy();
     },
   });
-}
+};
 
 /** Attaches video, HUD control, and parity controllers onto a freshly rendered ShadowRoot. */
-export function mountPlayerControllers(
+export const mountPlayerControllers = (
   host: VideoPlayerHostLike & {
     _unbindVideo: (() => void) | null;
     _unbindControls: (() => void) | null;
@@ -104,7 +104,7 @@ export function mountPlayerControllers(
     _pendingNextEpisode: NextEpisodeItem | null;
   },
   els: PlayerElements,
-): void {
+): void => {
   host._unbindVideo = bindVideoEvents({ host, video: els.video });
   host._unbindControls = bindControlEvents({ host, els });
   host._parity = createPlayerParityIntegration(host, els, () => {
@@ -112,16 +112,16 @@ export function mountPlayerControllers(
   });
 
   if (host._pendingNextEpisode) host._parity.setNextEpisodeItem(host._pendingNextEpisode);
-}
+};
 
 /** Tears down mounted video, HUD control, and parity controllers cleanly on disconnect. */
-export function teardownPlayerControllers(host: {
+export const teardownPlayerControllers = (host: {
   _unbindVideo: (() => void) | null;
   _unbindControls: (() => void) | null;
   _parity: PlayerParityControllers | null;
   _els: PlayerElements | null;
   _mounted: boolean;
-}): void {
+}): void => {
   host._unbindVideo?.();
   host._unbindVideo = null;
 
@@ -132,4 +132,4 @@ export function teardownPlayerControllers(host: {
   host._parity = null;
   host._els = null;
   host._mounted = false;
-}
+};

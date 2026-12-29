@@ -27,17 +27,17 @@ const WS_FORWARD_HEADERS: readonly string[] = [
   ...GATEWAY_FORWARDED_AUTH_HEADERS,
 ];
 
-function rejectUpgrade(socket: Duplex, statusLine: string): void {
+const rejectUpgrade = (socket: Duplex, statusLine: string): void => {
   if (!socket.destroyed) {
     socket.end(`HTTP/1.1 ${statusLine}\r\nConnection: close\r\n\r\n`);
   }
-}
+};
 
-function buildUpgradeHandshake(
+const buildUpgradeHandshake = (
   req: http.IncomingMessage,
   targetUrl: URL,
   tokenHeaderName: string | null,
-): string {
+): string => {
   const pathAndQuery = `${targetUrl.pathname}${targetUrl.search}`;
   const lines = [`GET ${pathAndQuery} HTTP/1.1`, `Host: ${targetUrl.host}`];
   const passNames = new Set([
@@ -57,10 +57,10 @@ function buildUpgradeHandshake(
   if (!req.headers.connection) lines.push('Connection: Upgrade');
 
   return `${lines.join('\r\n')}\r\n\r\n`;
-}
+};
 
 /** Attaches a zero-dependency bidirectional TCP/TLS WebSocket upgrade tunnel to an HTTP server. */
-export function attachWebSocketProxy(server: http.Server, deps: WsProxyDeps): void {
+export const attachWebSocketProxy = (server: http.Server, deps: WsProxyDeps): void => {
   server.on('upgrade', (req, clientSocket, head) => {
     const reqOrigin = typeof req.headers.origin === 'string' ? req.headers.origin : undefined;
     if (!isOriginAllowed(reqOrigin, deps.allowedOrigins)) {
@@ -132,4 +132,4 @@ export function attachWebSocketProxy(server: http.Server, deps: WsProxyDeps): vo
       if (!clientSocket.destroyed) clientSocket.destroy();
     });
   });
-}
+};

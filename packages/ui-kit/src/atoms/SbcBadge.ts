@@ -10,9 +10,9 @@ const TONE_COLORS: Readonly<Record<BadgeTone, { bg: string; fg: string }>> = {
   muted: { bg: 'var(--sbc-surface,#14161d)', fg: 'var(--sbc-text-secondary,#cbd2dc)' },
 };
 
-function resolveBadgeTone(raw: string | null): BadgeTone {
+const resolveBadgeTone = (raw: string | null): BadgeTone => {
   return raw === 'live' || raw === 'warn' || raw === 'danger' || raw === 'muted' ? raw : 'info';
-}
+};
 
 export class SbcBadge extends BaseElement {
   static get observedAttributes(): string[] { return ['label', 'tone']; }

@@ -14,6 +14,16 @@ on:
         required: false
         type: boolean
         default: false
+      registry_url:
+        description: 'Target npm registry base URL'
+        required: false
+        type: string
+        default: 'https://registry.npmjs.org/'
+      provenance:
+        description: 'Emit npm OIDC provenance attestations (public npmjs CI only)'
+        required: false
+        type: boolean
+        default: true
 
 concurrency:
   group: publish-component-packages
@@ -31,6 +41,8 @@ jobs:
       scope: '@openwebclient'
       packages-dir: packages
       include-root: true
+      registry-url: ${{ inputs.registry_url || 'https://registry.npmjs.org/' }}
+      provenance: ${{ inputs.dry_run != true && (github.event_name != 'workflow_dispatch' || inputs.provenance == true) && (inputs.registry_url == '' || inputs.registry_url == 'https://registry.npmjs.org/' || inputs.registry_url == 'https://registry.npmjs.org') }}
       dry-run: ${{ inputs.dry_run == true }}
       build-command: 'npm run build:lib && npm run build:ci'
       parallel-verify-scripts: 'lint quality:check'

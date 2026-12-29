@@ -65,7 +65,7 @@ const WORKBENCH_ROUTES_BY_VIEW: ReadonlyMap<string, WorkbenchRouteDefinition> = 
 );
 
 /** Resolves an application path through shared route matching onto its canonical Workbench route. */
-export function resolveWorkbenchRoute(appPath: string): WorkbenchRouteMatch {
+export const resolveWorkbenchRoute = (appPath: string): WorkbenchRouteMatch => {
   const { matched, params } = matchRoutePattern(WORKBENCH_ROUTES, appPath);
   const canonical =
     matched !== null
@@ -74,20 +74,20 @@ export function resolveWorkbenchRoute(appPath: string): WorkbenchRouteMatch {
         HOME_ROUTE
       : HOME_ROUTE;
   return { matched: canonical, params };
-}
+};
 
 /** Resolves a router match onto its canonical `WorkbenchRouteDefinition`, defaulting to Home. */
-export function resolveMatchedWorkbenchRoute(matched: RouteDefinition | null): WorkbenchRouteDefinition {
+export const resolveMatchedWorkbenchRoute = (matched: RouteDefinition | null): WorkbenchRouteDefinition => {
   if (!matched) return HOME_ROUTE;
   return (
     WORKBENCH_ROUTES_BY_PATH.get(matched.path) ??
     WORKBENCH_ROUTES_BY_VIEW.get(matched.view ?? '') ??
     HOME_ROUTE
   );
-}
+};
 
 /** Maps the active path and playback state onto the canonical `<sbc-side-nav>` active path. */
-export function resolveWorkbenchNavPath(route: string, isLivePlayback: boolean): string {
+export const resolveWorkbenchNavPath = (route: string, isLivePlayback: boolean): string => {
   const { matched } = resolveWorkbenchRoute(route);
 
   if (matched.view === 'player' || route === '/player' || route.startsWith('/player/')) {
@@ -104,4 +104,4 @@ export function resolveWorkbenchNavPath(route: string, isLivePlayback: boolean):
   }
 
   return route;
-}
+};

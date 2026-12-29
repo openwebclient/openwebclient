@@ -8,14 +8,14 @@ import type { WorkbenchSampleItem } from '../shared/index.ts';
 import { resolveWorkbenchNavPath } from './routes.ts';
 
 /** Updates `<sbc-side-nav>` active path, utility state, and profile shortcut. */
-export function syncWorkbenchSideNav(
+export const syncWorkbenchSideNav = (
   navEl: SbcSideNav | null,
   route: string,
   activePlayingItem: WorkbenchSampleItem | null,
   layoutInspectorEl: SbcLayoutInspector | null,
   devToolsOpen: boolean,
   profileName: string,
-): void {
+): void => {
   if (!navEl) return;
   const themeAttr = document.documentElement.getAttribute('data-theme');
   const activeThemeMode =
@@ -29,4 +29,4 @@ export function syncWorkbenchSideNav(
     devToolsOpen,
   };
   navEl.profile = { label: profileName, initials: profileName.slice(0, 2), path: '/profiles' };
-}
+};

@@ -1,7 +1,7 @@
 import type { EventBus } from '@openwebclient/core/types';
 import type { PlaybackState } from '../types/index.ts';
 
-export function computeSeekState(state: PlaybackState, targetSec: number): PlaybackState {
+export const computeSeekState = (state: PlaybackState, targetSec: number): PlaybackState => {
   // Live HLS/DASH presenters report presentation-epoch positions (e.g. 42150s) against a
   // duration that is 0/Infinity or nominal channel length; clamping those would teleport
   // live scrubs back to the start of the timeline.
@@ -28,14 +28,14 @@ export function computeSeekState(state: PlaybackState, targetSec: number): Playb
     activeSkipSegment,
     upNextCountdownSec,
   };
-}
+};
 
-export function emitPlaybackEvent(
+export const emitPlaybackEvent = (
   eventBus: EventBus | null | undefined,
   eventName: string,
   state: PlaybackState,
   extra: Record<string, unknown> = {},
-): void {
+): void => {
   if (!eventBus || !eventName) return;
 
   const payload = {
@@ -53,4 +53,4 @@ export function emitPlaybackEvent(
   if (eventName.startsWith('player:')) {
     eventBus.emit(`playback:${eventName.slice(7)}`, payload);
   }
-}
+};

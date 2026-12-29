@@ -1,5 +1,5 @@
 /** Formats playback duration in seconds as `MM:SS` or `H:MM:SS` (`00:00` for invalid inputs). */
-export function formatTimecode(seconds: number): string {
+export const formatTimecode = (seconds: number): string => {
   const num = Number(seconds);
   const safe = Number.isFinite(num) ? Math.max(0, Math.floor(num)) : 0;
 
@@ -8,4 +8,4 @@ export function formatTimecode(seconds: number): string {
   const secs = safe % 60;
   const pad = (n: number) => String(n).padStart(2, '0');
   return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
-}
+};

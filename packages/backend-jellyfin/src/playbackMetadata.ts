@@ -42,12 +42,12 @@ export interface JellyfinSubtitleAssets {
 
 const FONT_EXT_RE = /\.(ttf|otf|woff|woff2|ttc)$/i;
 
-function buildAbsoluteUrl(origin: string, maybeRelative: string): string {
+const buildAbsoluteUrl = (origin: string, maybeRelative: string): string => {
   if (/^https?:\/\//i.test(maybeRelative)) return maybeRelative;
   return `${origin}${maybeRelative.startsWith('/') ? '' : '/'}${maybeRelative}`;
-}
+};
 
-function parseTranscodeUrlReasons(transcodingUrl: string): string[] {
+const parseTranscodeUrlReasons = (transcodingUrl: string): string[] => {
   try {
     const parsed = new URL(transcodingUrl, 'http://localhost');
     const raw = parsed.searchParams.get('TranscodeReasons') ?? '';
@@ -55,12 +55,12 @@ function parseTranscodeUrlReasons(transcodingUrl: string): string[] {
   } catch {
     return [];
   }
-}
+};
 
-export function extractDirectPlayDiagnostics(
+export const extractDirectPlayDiagnostics = (
   source: JellyfinMediaSource,
   streams: ReadonlyArray<JellyfinMediaStream>,
-): DirectPlayDiagnostics {
+): DirectPlayDiagnostics => {
   const playMethod = source.SupportsDirectPlay
     ? 'DirectPlay'
     : source.SupportsDirectStream
@@ -85,15 +85,15 @@ export function extractDirectPlayDiagnostics(
     videoCodec: videoStream?.Codec,
     audioCodec: audioStream?.Codec,
   };
-}
+};
 
-export function extractJellyfinSubtitleAssets(
+export const extractJellyfinSubtitleAssets = (
   origin: string,
   itemId: string,
   mediaSourceId: string,
   streams: ReadonlyArray<JellyfinMediaStream>,
   selectedSubtitleIndex?: number,
-): JellyfinSubtitleAssets {
+): JellyfinSubtitleAssets => {
   const subtitles = streams.filter((s) => s.Type === 'Subtitle');
   const preferred = selectedSubtitleIndex !== undefined
     ? subtitles.find((s) => s.Index === selectedSubtitleIndex)
@@ -115,4 +115,4 @@ export function extractJellyfinSubtitleAssets(
     .filter((u): u is string => Boolean(u));
 
   return { assSubtitleUrl, fontAttachmentUrls };
-}
+};

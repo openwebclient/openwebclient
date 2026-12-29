@@ -29,14 +29,14 @@ export interface ContainerDisplayMatrixController {
   disconnect(): void;
 }
 
-function readDims(el: ContainerLayoutTarget): ContainerDimensions {
+const readDims = (el: ContainerLayoutTarget): ContainerDimensions => {
   const r = el.getBoundingClientRect?.();
   if (r && (r.width > 0 || r.height > 0)) return { width: r.width, height: r.height };
   if ((el.clientWidth ?? 0) > 0 || (el.clientHeight ?? 0) > 0) return { width: el.clientWidth ?? 0, height: el.clientHeight ?? 0 };
   return typeof window !== 'undefined' ? { width: window.innerWidth || 1280, height: window.innerHeight || 720 } : { width: 1280, height: 720 };
-}
+};
 
-function stamp(el: ContainerLayoutTarget, l: ResolvedDisplayLayout): void {
+const stamp = (el: ContainerLayoutTarget, l: ResolvedDisplayLayout): void => {
   const pairs: ReadonlyArray<readonly [string, string]> = [
     ['layout-mode', l.mode], ['nav-chrome', l.navChrome], ['density', l.density],
     ['hero-density', l.heroDensity], ['diagram-mode', l.diagramMode],
@@ -47,9 +47,9 @@ function stamp(el: ContainerLayoutTarget, l: ResolvedDisplayLayout): void {
   for (const [k, v] of pairs) el.setAttribute?.(`data-${k}`, v);
   el.style?.setProperty?.('--sbc-grid-cols', String(l.gridColumns));
   el.style?.setProperty?.('--sbc-min-hit-target', `${l.minHitTargetPx}px`);
-}
+};
 
-function attachRO(el: ContainerLayoutTarget, cb: (d?: ContainerDimensions) => void): (() => void) | null {
+const attachRO = (el: ContainerLayoutTarget, cb: (d?: ContainerDimensions) => void): (() => void) | null => {
   const ro: unknown = Reflect.get(globalThis, 'ResizeObserver');
   if (typeof ro !== 'function') return null;
 
@@ -65,14 +65,14 @@ function attachRO(el: ContainerLayoutTarget, cb: (d?: ContainerDimensions) => vo
   if (typeof obs !== 'function') return null;
   Reflect.apply(obs, inst, [el]);
   return () => { if (typeof disc === 'function') Reflect.apply(disc, inst, []); };
-}
+};
 
 /** Observes a container via `ResizeObserver` (`window.resize` fallback) and stamps Display Matrix state. */
-export function bindContainerDisplayMatrix(
+export const bindContainerDisplayMatrix = (
   containerEl: ContainerLayoutTarget,
   deviceContext: DisplayDeviceInput | (() => DisplayDeviceInput),
   options: ContainerDisplayMatrixOptions = {},
-): ContainerDisplayMatrixController {
+): ContainerDisplayMatrixController => {
   const initialDev = deviceContext;
   let dev = deviceContext;
   let strict = options.strictBinding;
@@ -120,4 +120,4 @@ export function bindContainerDisplayMatrix(
       if (!stop && typeof window !== 'undefined') window.removeEventListener?.('resize', onWin);
     },
   };
-}
+};

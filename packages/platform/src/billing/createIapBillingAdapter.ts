@@ -25,20 +25,20 @@ export interface CreateIapBillingAdapterOptions {
  * Routes Smart TV / console purchases through injected OEM bridges (Tizen Checkout,
  * webOS Store, PlayStation/Xbox Store) and falls back cleanly to QR/web checkout.
  */
-export function createIapBillingAdapter({
+export const createIapBillingAdapter = ({
   targetId,
   skuPrefix = 'openclient.plan',
   currency = 'USD',
   oemBridge = null,
   now = () => Date.now(),
-}: CreateIapBillingAdapterOptions): IapBillingAdapter {
+}: CreateIapBillingAdapterOptions): IapBillingAdapter => {
   const provider = resolveBillingProvider(targetId);
   const supportsNativeCheckout = provider !== 'web-qr';
   const toSku = (planId: string): string => `${skuPrefix}.${provider}.${planId}`;
 
-  async function listProducts(
+  const listProducts = async (
     plans: ReadonlyArray<{ id: string; price: string; trialDays: number }>,
-  ): Promise<BillingProduct[]> {
+  ): Promise<BillingProduct[]> => {
     const skus = plans.map((p) => toSku(p.id));
     const storeOverrides = oemBridge?.getProducts ? await oemBridge.getProducts(skus) : [];
     const bySku = new Map(storeOverrides.map((item) => [item.sku, item]));
@@ -54,14 +54,14 @@ export function createIapBillingAdapter({
         trialDays: plan.trialDays,
       };
     });
-  }
+  };
 
-  async function purchasePlan(input: {
+  const purchasePlan = async (input: {
     planId: string;
     trialDays?: number;
     hasPriorSubscription?: boolean;
     hasRedeemedTrial?: boolean;
-  }): Promise<PurchaseReceipt> {
+  }): Promise<PurchaseReceipt> => {
     const sku = toSku(input.planId);
     const trial = evaluateTrialEligibility({
       planId: input.planId,
@@ -94,7 +94,7 @@ export function createIapBillingAdapter({
       ok: true, provider, planId: input.planId, sku,
       transactionId: res.transactionId || `${provider}-${now()}`, trialApplied: trial.eligible,
     };
-  }
+  };
 
   return Object.freeze({
     provider,
@@ -104,4 +104,4 @@ export function createIapBillingAdapter({
     purchasePlan,
     restorePurchases: async () => (oemBridge?.restorePurchases ? oemBridge.restorePurchases() : []),
   });
-}
+};

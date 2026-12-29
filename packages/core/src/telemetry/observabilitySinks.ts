@@ -35,13 +35,13 @@ export interface ObservabilitySinks {
  * Consent-gated, dependency-injected observability adapters for Sentry,
  * Datadog RUM, Mux Data, and Segment/Conviva without bundling vendor SDKs.
  */
-export function createObservabilitySinks(options: {
+export const createObservabilitySinks = (options: {
   consentManager?: ConsentManager | null;
   sentry?: SentryLike | null;
   datadogRum?: DatadogRumLike | null;
   muxData?: MuxDataLike | null;
   segment?: SegmentLike | null;
-} = {}): ObservabilitySinks {
+} = {}): ObservabilitySinks => {
   const {
     consentManager = null,
     sentry = null,
@@ -50,11 +50,11 @@ export function createObservabilitySinks(options: {
     segment = null,
   } = options;
 
-  function canEmitAnalytics(): boolean {
+  const canEmitAnalytics = (): boolean => {
     return consentManager ? consentManager.canTrack('analytics') : true;
-  }
+  };
 
-  function telemetrySink(event: TelemetryEnvelope): void {
+  const telemetrySink = (event: TelemetryEnvelope): void => {
     if (!canEmitAnalytics()) return;
 
     const payload = { ...event.properties, ts: event.timestamp };
@@ -69,23 +69,23 @@ export function createObservabilitySinks(options: {
       message: event.eventName,
       data: payload,
     });
-  }
+  };
 
-  function captureError(error: unknown, context: Record<string, unknown> = {}): void {
+  const captureError = (error: unknown, context: Record<string, unknown> = {}): void => {
     sentry?.captureException(error, context);
     if (canEmitAnalytics()) {
       datadogRum?.addError(error, context);
     }
-  }
+  };
 
-  function identifyUser(userId: string, traits: Record<string, unknown> = {}): void {
+  const identifyUser = (userId: string, traits: Record<string, unknown> = {}): void => {
     if (!canEmitAnalytics() || !userId.trim()) return;
     segment?.identify?.(userId, traits);
-  }
+  };
 
   return Object.freeze({
     telemetrySink,
     captureError,
     identifyUser,
   });
-}
+};

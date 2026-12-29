@@ -34,7 +34,7 @@ export interface ComplianceGateDecision {
  * 3. Terms-of-Service re-consent (`tos`)
  * 4. First-run onboarding (`onboarding`)
  */
-export function evaluateComplianceGate(state: ComplianceGateState): ComplianceGateDecision {
+export const evaluateComplianceGate = (state: ComplianceGateState): ComplianceGateDecision => {
   if (
     state.minSupportedVersion &&
     compareSemver(state.currentVersion, state.minSupportedVersion) < 0
@@ -78,4 +78,4 @@ export function evaluateComplianceGate(state: ComplianceGateState): ComplianceGa
   }
 
   return { blocked: false, gate: null, route: null, reason: null };
-}
+};

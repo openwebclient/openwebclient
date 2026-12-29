@@ -1,7 +1,7 @@
 import type { CmsdServerHints, ContentSteeringDirective } from './types.ts';
 
 /** Parses HLS `#EXT-X-CONTENT-STEERING` or DASH `<ContentSteering>` tags from a manifest string. */
-export function parseContentSteeringManifest(manifestText: string): ContentSteeringDirective | null {
+export const parseContentSteeringManifest = (manifestText: string): ContentSteeringDirective | null => {
   const raw = String(manifestText || '');
   if (!raw) return null;
 
@@ -27,9 +27,9 @@ export function parseContentSteeringManifest(manifestText: string): ContentSteer
   }
 
   return null;
-}
+};
 
-function parseDictionaryTokens(header: string): Map<string, string> {
+const parseDictionaryTokens = (header: string): Map<string, string> => {
   const tokens = new Map<string, string>();
   for (const part of header.split(',')) {
     for (const seg of part.split(';')) {
@@ -42,19 +42,19 @@ function parseDictionaryTokens(header: string): Map<string, string> {
   }
 
   return tokens;
-}
+};
 
-function toFiniteNumber(val: string | undefined): number | undefined {
+const toFiniteNumber = (val: string | undefined): number | undefined => {
   if (val === undefined) return undefined;
   const n = Number(val);
   return Number.isFinite(n) ? n : undefined;
-}
+};
 
 /** Parses CTA-5006 `CMSD-Static` and `CMSD-Dynamic` HTTP response headers into structured ABR/CDN hints. */
-export function parseCmsdHeaders(headers: {
+export const parseCmsdHeaders = (headers: {
   cmsdStatic?: string | null;
   cmsdDynamic?: string | null;
-}): CmsdServerHints {
+}): CmsdServerHints => {
   const combined = [headers.cmsdStatic, headers.cmsdDynamic].filter(Boolean).join(',');
   if (!combined) return Object.freeze({});
 
@@ -75,10 +75,10 @@ export function parseCmsdHeaders(headers: {
     ...(rttMs !== undefined ? { rttMs } : {}),
     ...(cacheHit !== undefined ? { cacheHit } : {}),
   });
-}
+};
 
 /** Parses a dynamic Content Steering JSON response into priority list and optional reload URI. */
-export function parseSteeringManifestJson(raw: unknown): { priority: string[]; reloadUri?: string } | null {
+export const parseSteeringManifestJson = (raw: unknown): { priority: string[]; reloadUri?: string } | null => {
   if (!raw || typeof raw !== 'object') return null;
   const rawPriority = Reflect.get(raw, 'PATHWAY-PRIORITY');
   const priority = Array.isArray(rawPriority)
@@ -88,13 +88,13 @@ export function parseSteeringManifestJson(raw: unknown): { priority: string[]; r
 
   const reloadUri = Reflect.get(raw, 'RELOAD-URI');
   return typeof reloadUri === 'string' ? { priority, reloadUri } : { priority };
-}
+};
 
 /** Computes a bounded `[0, 100+]` CDN pathway health score from rolling error, latency, throughput, and stall stats. */
-export function computeCdnPathwayScore(
+export const computeCdnPathwayScore = (
   state: { requests: number; errors: number; avgTtfbMs: number; ewmaThroughputKbps: number; stallCount: number; priorityRank: number; penalizedUntilMs: number },
   nowMs: number,
-): number {
+): number => {
   const errRate = state.requests > 0 ? state.errors / state.requests : 0;
   const penalty = nowMs < state.penalizedUntilMs ? 60 : 0;
   const latencyPenalty = Math.min(30, state.avgTtfbMs / 40);
@@ -103,4 +103,4 @@ export function computeCdnPathwayScore(
   const priorityBonus = Math.max(0, 10 - state.priorityRank * 2);
 
   return Math.max(0, Number((100 - errRate * 100 - latencyPenalty - stallPenalty - penalty + throughputBonus + priorityBonus).toFixed(2)));
-}
+};

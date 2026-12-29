@@ -74,24 +74,24 @@ export interface PlayerViewState {
 }
 
 /** Reads persisted autoplay-next preference through the shared preferences store (defaults `false`). */
-export function readStoredAutoplayNext(): boolean {
+export const readStoredAutoplayNext = (): boolean => {
   return getPlayerPreferences().autoplayNext;
-}
+};
 
 /** Persists the user's autoplay-next toggle via the shared preferences store without throwing. */
-export function writeStoredAutoplayNext(enabled: boolean): void {
+export const writeStoredAutoplayNext = (enabled: boolean): void => {
   updatePlayerPreferences({ autoplayNext: Boolean(enabled) });
-}
+};
 
 /** Reads the persisted playback speed through the shared preferences store (defaults `1`). */
-export function readStoredPlaybackSpeed(): number {
+export const readStoredPlaybackSpeed = (): number => {
   return getPlayerPreferences().playbackSpeed;
-}
+};
 
 /** Persists a playback speed through the shared store; invalid/out-of-range rates reset to `1`. */
-export function writeStoredPlaybackSpeed(rate: number): number {
+export const writeStoredPlaybackSpeed = (rate: number): number => {
   return updatePlayerPreferences({ playbackSpeed: rate }).playbackSpeed;
-}
+};
 
 /** Initial idle `PlayerViewState` defaults applied before any media stream is loaded. */
 export const DEFAULT_PLAYER_STATE: PlayerViewState = Object.freeze({
@@ -127,7 +127,7 @@ export const DEFAULT_PLAYER_STATE: PlayerViewState = Object.freeze({
  * Builds the initial view state from persisted player preferences.
  * Precedence: sanitized persisted values > explicit `DEFAULT_PLAYER_PREFERENCES` defaults.
  */
-export function createInitialPlayerViewState(p: PlayerPreferences = getPlayerPreferences()): PlayerViewState {
+export const createInitialPlayerViewState = (p: PlayerPreferences = getPlayerPreferences()): PlayerViewState => {
   return {
     ...DEFAULT_PLAYER_STATE,
     playbackRate: p.playbackSpeed,
@@ -135,4 +135,4 @@ export function createInitialPlayerViewState(p: PlayerPreferences = getPlayerPre
     subtitleTrack: p.subtitleLanguage,
     autoplayNext: p.autoplayNext,
   };
-}
+};

@@ -30,16 +30,16 @@ export interface CreateShakaAdapterOptions {
   loadTimeoutMs?: number;
 }
 
-async function destroyPlayerQuietly(player: ShakaPlayerInstanceLike): Promise<void> {
+const destroyPlayerQuietly = async (player: ShakaPlayerInstanceLike): Promise<void> => {
   if (typeof player.destroy !== 'function') return;
   try {
     await player.destroy();
   } catch {
     /* rfc-allow RFC-001-NO-EMPTY-CATCH: cleanup must preserve the original attach/load failure */
   }
-}
+};
 
-export async function createShakaEngineAdapter({
+export const createShakaEngineAdapter = async ({
   videoElement,
   streamUrl,
   profile = {},
@@ -49,7 +49,7 @@ export async function createShakaEngineAdapter({
   loadTimeoutMs = DEFAULT_STREAM_LOAD_TIMEOUT_MS,
 }: CreateShakaAdapterOptions = {}): Promise<
   StreamAdapterLike & { engine: 'shaka'; player: ShakaPlayerInstanceLike; config: Record<string, unknown> }
-> {
+> => {
   if (!videoElement) throw new Error('createShakaEngineAdapter requires a videoElement.');
   if (!streamUrl) throw new Error('createShakaEngineAdapter requires a streamUrl.');
 
@@ -143,4 +143,4 @@ export async function createShakaEngineAdapter({
       if (typeof player.destroy === 'function') await player.destroy();
     },
   });
-}
+};

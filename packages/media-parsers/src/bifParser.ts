@@ -11,7 +11,7 @@ const BIF_HEADER_SIZE = 64;
 const BIF_INDEX_ENTRY_SIZE = 8;
 const BIF_EOF_SENTINEL = 0xffffffff;
 
-export function parseBif(input: Uint8Array | ArrayBuffer | ArrayBufferView): ParsedBif {
+export const parseBif = (input: Uint8Array | ArrayBuffer | ArrayBufferView): ParsedBif => {
   const bytes =
     input instanceof Uint8Array
       ? input
@@ -68,7 +68,7 @@ export function parseBif(input: Uint8Array | ArrayBuffer | ArrayBufferView): Par
     });
   }
 
-  function getFrameAt(positionSec: number): BifFrame | null {
+  const getFrameAt = (positionSec: number): BifFrame | null => {
     if (frames.length === 0) return null;
 
     const targetMs = Math.max(0, Number(positionSec || 0) * 1000);
@@ -89,7 +89,7 @@ export function parseBif(input: Uint8Array | ArrayBuffer | ArrayBufferView): Par
     const meta = frames[best];
     if (!meta) return null;
     return { ...meta, data: safeBytes.subarray(meta.offset, meta.offset + meta.length) };
-  }
+  };
 
   return Object.freeze({
     version,
@@ -98,12 +98,12 @@ export function parseBif(input: Uint8Array | ArrayBuffer | ArrayBufferView): Par
     frames: Object.freeze(frames),
     getFrameAt,
   });
-}
+};
 
-export function buildBifBuffer(
+export const buildBifBuffer = (
   frames: ReadonlyArray<BifBuildFrameInput> = [],
   { timestampMultiplierMs = 1000 } = {},
-): Uint8Array {
+): Uint8Array => {
   const dataStart = BIF_HEADER_SIZE + (frames.length + 1) * BIF_INDEX_ENTRY_SIZE;
   let totalDataBytes = 0;
   for (const frame of frames) totalDataBytes += frame.data.byteLength;
@@ -128,4 +128,4 @@ export function buildBifBuffer(
   view.setUint32(eofPos, BIF_EOF_SENTINEL, true);
   view.setUint32(eofPos + 4, cursor, true);
   return out;
-}
+};

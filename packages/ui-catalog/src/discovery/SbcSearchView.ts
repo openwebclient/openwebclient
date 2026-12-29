@@ -17,13 +17,13 @@ export interface SearchResultItem {
   [key: string]: unknown;
 }
 
-export function applyVirtualKeyToQuery(currentQuery: string | undefined, key: string | null | undefined): string {
+export const applyVirtualKeyToQuery = (currentQuery: string | undefined, key: string | null | undefined): string => {
   const base = String(currentQuery || '');
   if (key === 'SPACE') return `${base} `;
   if (key === 'BACKSPACE') return base.slice(0, -1);
   if (key === 'CLEAR') return '';
   return `${base}${key || ''}`;
-}
+};
 
 const SEARCH_ICO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>';
 

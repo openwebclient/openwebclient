@@ -7,26 +7,26 @@ import {
 import { EPISODE_DRAWER_STYLES } from './drawerStyles.ts';
 import type { EpisodeDrawerCloseDetail, EpisodeDrawerItem, EpisodeDrawerSeason, EpisodeDrawerState } from './types.ts';
 
-function sanitizeImageSrc(value: string | undefined): string {
+const sanitizeImageSrc = (value: string | undefined): string => {
   const raw = String(value ?? '').trim();
   if (!raw || !/^(?:https?:\/\/|\/|\.\.?\/|data:image\/)/i.test(raw)) return '';
   return raw;
-}
+};
 
 /** Resolves the currently active season entry, falling back to the first available season. */
-export function resolveActiveSeason(
+export const resolveActiveSeason = (
   seasons: ReadonlyArray<EpisodeDrawerSeason>,
   activeSeasonNumber: number,
-): EpisodeDrawerSeason | null {
+): EpisodeDrawerSeason | null => {
   if (seasons.length === 0) return null;
   return seasons.find((season) => season.seasonNumber === activeSeasonNumber) ?? seasons[0] ?? null;
-}
+};
 
 /** Merges a partial state patch into an immutable `EpisodeDrawerState` snapshot. */
-export function mergeEpisodeDrawerState(
+export const mergeEpisodeDrawerState = (
   prev: EpisodeDrawerState,
   patch: Partial<EpisodeDrawerState>,
-): EpisodeDrawerState {
+): EpisodeDrawerState => {
   const seasons = patch.seasons !== undefined ? [...patch.seasons] : prev.seasons;
   const candidateSeason = patch.activeSeasonNumber !== undefined ? patch.activeSeasonNumber : prev.activeSeasonNumber;
   const resolved = resolveActiveSeason(seasons, candidateSeason);
@@ -38,19 +38,19 @@ export function mergeEpisodeDrawerState(
     loading: patch.loading !== undefined ? Boolean(patch.loading) : prev.loading,
     errorMessage: patch.errorMessage !== undefined ? patch.errorMessage : prev.errorMessage,
   };
-}
+};
 
 /** Applies a single observed attribute mutation onto an `EpisodeDrawerState` record. */
-export function applyDrawerAttribute(state: EpisodeDrawerState, name: string, value: string | null): void {
+export const applyDrawerAttribute = (state: EpisodeDrawerState, name: string, value: string | null): void => {
   if (name === 'open') state.open = value !== null && value !== 'false';
   else if (name === 'active-season-number' && value !== null && Number.isFinite(Number(value))) {
     state.activeSeasonNumber = Number(value);
   } else if (name === 'current-episode-id') state.currentEpisodeId = value;
   else if (name === 'loading') state.loading = value !== null && value !== 'false';
   else if (name === 'error-message') state.errorMessage = value;
-}
+};
 
-function renderEpisodeCard(ep: EpisodeDrawerItem, currentEpisodeId: string | null): string {
+const renderEpisodeCard = (ep: EpisodeDrawerItem, currentEpisodeId: string | null): string => {
   const isCurrent = Boolean(currentEpisodeId && ep.id === currentEpisodeId);
   const safeThumb = sanitizeImageSrc(ep.thumbnailUrl);
   const thumbHtml = safeThumb
@@ -65,53 +65,53 @@ function renderEpisodeCard(ep: EpisodeDrawerItem, currentEpisodeId: string | nul
   const progressHtml = pct > 0
     ? `<div class="episode-progress" aria-hidden="true"><div class="episode-progress-fill" style="width:${pct}%"></div></div>` : '';
   return `<div class="episode-item" role="listitem"><button type="button" class="episode-btn" data-episode-id="${escapeHtml(ep.id)}" data-season-number="${ep.seasonNumber}"${isCurrent ? ' aria-current="true"' : ''}><div class="episode-thumb-wrap">${thumbHtml}</div><div class="episode-meta"><div class="episode-top"><span class="episode-heading">${escapeHtml(`${ep.episodeNumber}. ${ep.title}`)}</span>${activeBadgeHtml}${durationHtml}</div>${summaryHtml}${progressHtml}</div></button></div>`;
-}
+};
 
-function renderSeasonControls(seasons: ReadonlyArray<EpisodeDrawerSeason>, activeSeasonNumber: number): string {
+const renderSeasonControls = (seasons: ReadonlyArray<EpisodeDrawerSeason>, activeSeasonNumber: number): string => {
   if (seasons.length === 0) return '';
   const tabsHtml = seasons.map((s) => `<button type="button" role="tab" class="season-tab" data-season-number="${s.seasonNumber}" aria-selected="${s.seasonNumber === activeSeasonNumber ? 'true' : 'false'}">${escapeHtml(s.label)}</button>`).join('');
   const optionsHtml = seasons.map((s) => `<option value="${s.seasonNumber}"${s.seasonNumber === activeSeasonNumber ? ' selected' : ''}>${escapeHtml(s.label)}</option>`).join('');
   return `<div class="season-bar"><div class="season-tabs" role="tablist" aria-label="Seasons">${tabsHtml}</div><select class="season-select" aria-label="Select season">${optionsHtml}</select></div>`;
-}
+};
 
-function renderBodyContent(state: EpisodeDrawerState, activeSeason: EpisodeDrawerSeason | null): string {
+const renderBodyContent = (state: EpisodeDrawerState, activeSeason: EpisodeDrawerSeason | null): string => {
   if (state.loading) return '<div class="state-card loading-card" role="status" aria-live="polite" aria-busy="true">Loading episodes…</div>';
   if (state.errorMessage) return `<div class="state-card error-card" role="alert"><strong>Unable to load episodes</strong><p>${escapeHtml(state.errorMessage)}</p></div>`;
   if (!activeSeason || activeSeason.episodes.length === 0) return '<div class="state-card empty-card"><p>No episodes available</p></div>';
   return `<div class="episode-list" role="list">${activeSeason.episodes.map((ep) => renderEpisodeCard(ep, state.currentEpisodeId)).join('')}</div>`;
-}
+};
 
 /** Renders the complete escaped Shadow DOM markup for `<sbc-episode-drawer>`. */
-export function renderEpisodeDrawerMarkup(state: EpisodeDrawerState): string {
+export const renderEpisodeDrawerMarkup = (state: EpisodeDrawerState): string => {
   if (!state.open) return '';
   const activeSeason = resolveActiveSeason(state.seasons, state.activeSeasonNumber);
   const resolvedSeasonNumber = activeSeason?.seasonNumber ?? state.activeSeasonNumber;
   const showSeasons = !state.loading && !state.errorMessage && state.seasons.length > 0;
   return `<style>${EPISODE_DRAWER_STYLES}</style><div class="drawer-backdrop"><section class="drawer-panel" role="dialog" aria-modal="true" aria-label="Episodes"><header class="drawer-header"><h2 class="drawer-title">Episodes</h2><button type="button" class="close-btn" data-action="close" aria-label="Close episodes drawer">✕</button></header>${showSeasons ? renderSeasonControls(state.seasons, resolvedSeasonNumber) : ''}<div class="drawer-body">${renderBodyContent(state, activeSeason)}</div></section></div>`;
-}
+};
 
 /** Creates the default closed `EpisodeDrawerState`. */
-export function createInitialDrawerState(): EpisodeDrawerState {
+export const createInitialDrawerState = (): EpisodeDrawerState => {
   return { open: false, seasons: [], activeSeasonNumber: 1, currentEpisodeId: null, loading: false, errorMessage: null };
-}
+};
 
 /** Focuses the active episode, first episode, or close button when the drawer opens. */
-export function focusInitialDrawerControl(root: ShadowRoot): void {
+export const focusInitialDrawerControl = (root: ShadowRoot): void => {
   const target = root.querySelector('[aria-current="true"]')
     ?? root.querySelector('button.episode-btn')
     ?? root.querySelector('[data-action="close"]');
   asInteractiveElement(target)?.focus?.();
-}
+};
 
 /** Binds Shadow DOM interaction handlers for the episode drawer and returns cleanup. */
-export function bindEpisodeDrawerEvents(
+export const bindEpisodeDrawerEvents = (
   root: ShadowRoot,
   handlers: {
     onClose: (reason: EpisodeDrawerCloseDetail['reason']) => void;
     onSelectSeason: (seasonNumber: number) => void;
     onSelectEpisode: (episodeId: string) => void;
   },
-): () => void {
+): () => void => {
   const backdrop = root.querySelector('.drawer-backdrop');
   backdrop?.addEventListener('click', (e) => { if (e.target === backdrop) handlers.onClose('backdrop'); });
   root.querySelector('[data-action="close"]')?.addEventListener('click', () => handlers.onClose('button'));
@@ -129,4 +129,4 @@ export function bindEpisodeDrawerEvents(
     });
   });
   return bindRovingFocusRow(asInteractiveElement(root.querySelector('.episode-list')), 'button[data-episode-id]', { orientation: 'vertical' });
-}
+};

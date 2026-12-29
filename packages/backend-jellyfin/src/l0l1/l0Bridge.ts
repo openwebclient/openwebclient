@@ -51,7 +51,7 @@ const RESOURCE_TYPE_MAP: Readonly<Record<string, L0ResourceType>> = {
 };
 
 /** Describes Jellyfin L0 + L1 provider capabilities, auth flows, and supported resource types. */
-export function describeJellyfinL0Capabilities(): JellyfinL0CapabilitiesDescriptor {
+export const describeJellyfinL0Capabilities = (): JellyfinL0CapabilitiesDescriptor => {
   const supportedResourceTypes: readonly L0ResourceType[] = [
     'media', 'series', 'season', 'episode', 'channel', 'program',
     'collection', 'playlist', 'album', 'track', 'book', 'comic', 'photo',
@@ -72,28 +72,28 @@ export function describeJellyfinL0Capabilities(): JellyfinL0CapabilitiesDescript
     supportsTrickplay: true,
     supportsMediaSegments: true,
   });
-}
+};
 
-function readOptionalString(obj: object, key: string): string | null {
+const readOptionalString = (obj: object, key: string): string | null => {
   const val = Reflect.get(obj, key);
   return typeof val === 'string' && val.length > 0 ? val : null;
-}
+};
 
-function readOptionalNumber(obj: object, key: string): number {
+const readOptionalNumber = (obj: object, key: string): number => {
   const val = Reflect.get(obj, key);
   return typeof val === 'number' && Number.isFinite(val) ? val : 0;
-}
+};
 
-function isMediaSourceLike(val: unknown): val is JellyfinMediaSource {
+const isMediaSourceLike = (val: unknown): val is JellyfinMediaSource => {
   return Boolean(val && typeof val === 'object' && !Array.isArray(val));
-}
+};
 
 /** Normalizes a Jellyfin `BaseItemDto` payload into an L0-validated `L0ResourceEnvelope`. */
-export function toL0MediaEnvelope(
+export const toL0MediaEnvelope = (
   origin: string,
   raw: RawMediaItemInput | (RawMediaItemInput & Readonly<Record<string, unknown>>),
   { accessToken, authHeader, correlationId }: { accessToken?: string | null; authHeader?: string; correlationId?: string } = {},
-): L0ResourceEnvelope<JellyfinL0MediaPayload> {
+): L0ResourceEnvelope<JellyfinL0MediaPayload> => {
   const item = enrichJellyfinItem(origin, raw);
   const resourceType: L0ResourceType = RESOURCE_TYPE_MAP[item.kind] ?? 'media';
   const userDataRaw = Reflect.get(raw, 'UserData');
@@ -133,9 +133,9 @@ export function toL0MediaEnvelope(
     },
     ...(correlationId ? { meta: { correlationId } } : {}),
   });
-}
+};
 
 /** Maps any Jellyfin REST/transport error into an L0 `ContractError` preserving `status` and `retryable`. */
-export function toJellyfinContractError(error: unknown, correlationId?: string): ContractError {
+export const toJellyfinContractError = (error: unknown, correlationId?: string): ContractError => {
   return normalizeContractError(error, { providerId: 'jellyfin', ...(correlationId ? { correlationId } : {}) });
-}
+};

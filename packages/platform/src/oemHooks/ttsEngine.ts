@@ -16,7 +16,7 @@ export interface TtsEngine {
   getHistory(): ReadonlyArray<string>;
 }
 
-function createBrowserSpeechSynthesis(nativeSynth: SpeechSynthesis): SpeechSynthesisLike {
+const createBrowserSpeechSynthesis = (nativeSynth: SpeechSynthesis): SpeechSynthesisLike => {
   return {
     speak(utterance) {
       if (typeof SpeechSynthesisUtterance === 'undefined') return;
@@ -27,13 +27,13 @@ function createBrowserSpeechSynthesis(nativeSynth: SpeechSynthesis): SpeechSynth
     },
     cancel: () => nativeSynth.cancel(),
   };
-}
+};
 
 /**
  * Live browser (`window.speechSynthesis`) and OEM screen-reader TTS engine
  * (Tizen / webOS / Firebolt) with queue interruption and EventBus diagnostics.
  */
-export function createTtsEngine(options: {
+export const createTtsEngine = (options: {
   enabled?: boolean;
   locale?: string;
   rate?: number;
@@ -41,7 +41,7 @@ export function createTtsEngine(options: {
   oemCancel?: (() => void) | null;
   speechSynthesis?: SpeechSynthesisLike | null;
   eventBus?: EventBus | null;
-} = {}): TtsEngine {
+} = {}): TtsEngine => {
   const {
     locale: defaultLocale = 'en-US',
     rate: defaultRate = 1.0,
@@ -64,15 +64,15 @@ export function createTtsEngine(options: {
       ? 'speech-synthesis'
       : 'noop';
 
-  function stop(): void {
+  const stop = (): void => {
     if (oemCancel) oemCancel();
     else synth?.cancel();
-  }
+  };
 
-  function speak(
+  const speak = (
     text: string,
     opts: { interrupt?: boolean; locale?: string; rate?: number } = {},
-  ): boolean {
+  ): boolean => {
     const clean = String(text || '').trim();
     if (!enabled || !clean) return false;
     if (opts.interrupt !== false) stop();
@@ -93,7 +93,7 @@ export function createTtsEngine(options: {
     }
     eventBus?.emit('tts:speak', { text: clean, locale, backend });
     return backend !== 'noop';
-  }
+  };
 
   return Object.freeze({
     backend,
@@ -106,4 +106,4 @@ export function createTtsEngine(options: {
     isEnabled: () => enabled,
     getHistory: () => history.slice(),
   });
-}
+};

@@ -15,20 +15,20 @@ export interface ConformanceCheckResult {
 }
 
 /** Records one named assertion result into `checks`, catching thrown errors into failure details. */
-export async function recordConformanceCheck(
+export const recordConformanceCheck = async (
   checks: ConformanceCheckResult[],
   name: string,
   fn: () => Promise<string> | string,
-): Promise<void> {
+): Promise<void> => {
   try {
     checks.push(Object.freeze({ name, passed: true, detail: await fn() }));
   } catch (err: unknown) {
     checks.push(Object.freeze({ name, passed: false, detail: err instanceof Error ? err.message : String(err) }));
   }
-}
+};
 
 /** Extracts a representative sample item ID from a catalog home feed or returns `fallbackId`. */
-export function resolveConformanceSampleItemId(feed: Record<string, unknown>, fallbackId?: string): string {
+export const resolveConformanceSampleItemId = (feed: Record<string, unknown>, fallbackId?: string): string => {
   if (fallbackId) return fallbackId;
   const hero = feed['hero'];
   if (isRecord(hero) && typeof hero['id'] === 'string' && hero['id']) return hero['id'];
@@ -42,14 +42,14 @@ export function resolveConformanceSampleItemId(feed: Record<string, unknown>, fa
     if (isRecord(first) && typeof first['id'] === 'string' && first['id']) return first['id'];
   }
   return 'feature-001';
-}
+};
 
 /** Validates playback info fields and wraps them in a `PlaybackSourceDescriptor` L0 envelope. */
-export function verifyConformancePlaybackInfo(
+export const verifyConformancePlaybackInfo = (
   adapter: MediaBackendContract,
   info: unknown,
   itemId: string,
-): string {
+): string => {
   if (!isRecord(info)) throw new Error('resolvePlaybackInfo must return an object');
   const streamUrl = info['streamUrl'];
   const format = info['format'];
@@ -75,4 +75,4 @@ export function verifyConformancePlaybackInfo(
   });
   if (!isL0ResourceEnvelope(envObj)) throw new Error('Invalid playback L0 envelope');
   return `Normalized playback descriptor (${descriptor.protocol})`;
-}
+};

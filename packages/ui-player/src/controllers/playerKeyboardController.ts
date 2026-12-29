@@ -10,7 +10,7 @@ import {
 import { createPlayerHudController } from './playerHudController.ts';
 
 /** Binds unified Desktop keyboard shortcuts, Smart TV LRUD focus navigation, and HUD auto-hide. */
-export function bindPlayerKeyboardAndHud(host: VideoPlayerHostLike, els: PlayerElements): () => void {
+export const bindPlayerKeyboardAndHud = (host: VideoPlayerHostLike, els: PlayerElements): () => void => {
   const hud = createPlayerHudController(host, els);
   const docTarget = typeof document !== 'undefined' ? document : null;
 
@@ -39,7 +39,7 @@ export function bindPlayerKeyboardAndHud(host: VideoPlayerHostLike, els: PlayerE
     else adjustPlayerVolume(els, hud.showToast, -0.1);
   };
 
-  function handleKeyDown(e: Event): void {
+  const handleKeyDown = (e: Event): void => {
     if (!isKeyboardEventLike(e)) return;
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     if (isEditableEventTarget(e)) return;
@@ -69,7 +69,7 @@ export function bindPlayerKeyboardAndHud(host: VideoPlayerHostLike, els: PlayerE
       e.stopPropagation?.();
       handleArrowKey(e.key, target);
     }
-  }
+  };
 
   els.stage.addEventListener('keydown', handleKeyDown);
   els.stage.addEventListener('mousemove', hud.wakeHud);
@@ -91,4 +91,4 @@ export function bindPlayerKeyboardAndHud(host: VideoPlayerHostLike, els: PlayerE
     docTarget?.removeEventListener?.('fullscreenchange', hud.onFsChange);
     docTarget?.removeEventListener?.('webkitfullscreenchange', hud.onFsChange);
   };
-}
+};

@@ -50,12 +50,12 @@ export interface TizenPreviewBridge {
  * Serializes Continue Watching / Recently Added tiles with deep-link action data
  * and degrades gracefully to a no-op outside Tizen.
  */
-export function createTizenPreviewBridge(
+export const createTizenPreviewBridge = (
   options: { previewApi?: TizenPreviewApiLike | null } = {},
-): TizenPreviewBridge {
+): TizenPreviewBridge => {
   const api = options.previewApi ?? null;
 
-  function buildPayload(sections: ReadonlyArray<TizenPreviewSection>): TizenPreviewPayload {
+  const buildPayload = (sections: ReadonlyArray<TizenPreviewSection>): TizenPreviewPayload => {
     return {
       sections: sections.map((sec) => ({
         title: sec.title,
@@ -69,11 +69,11 @@ export function createTizenPreviewBridge(
         })),
       })),
     };
-  }
+  };
 
-  async function publish(
+  const publish = async (
     sections: ReadonlyArray<TizenPreviewSection>,
-  ): Promise<{ ok: boolean; tileCount: number; reason?: string }> {
+  ): Promise<{ ok: boolean; tileCount: number; reason?: string }> => {
     const payload = buildPayload(sections);
     const tileCount = payload.sections.reduce((acc, s) => acc + s.tiles.length, 0);
     if (!api || typeof api.setPreviewData !== 'function') {
@@ -91,11 +91,11 @@ export function createTizenPreviewBridge(
         resolve({ ok: false, tileCount, reason: error instanceof Error ? error.message : String(error) });
       }
     });
-  }
+  };
 
   return Object.freeze({
     available: Boolean(api && typeof api.setPreviewData === 'function'),
     buildPayload,
     publish,
   });
-}
+};

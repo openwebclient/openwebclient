@@ -99,14 +99,14 @@ const CONTAINMENT_EVAL_EXPR = `(() => {
   };
 })()`;
 
-function parseViolationKind(raw: unknown): BoxContainmentViolation['kind'] {
+const parseViolationKind = (raw: unknown): BoxContainmentViolation['kind'] => {
   if (raw === 'html-overflow' || raw === 'svg-text-overflow' || raw === 'invisible-card' || raw === 'page-overflow') {
     return raw;
   }
   return 'html-overflow';
-}
+};
 
-function asViewportSnapshot(val: unknown): Omit<ViewportContainmentReport, 'viewport' | 'width' | 'height'> | null {
+const asViewportSnapshot = (val: unknown): Omit<ViewportContainmentReport, 'viewport' | 'width' | 'height'> | null => {
   if (!isRecord(val)) return null;
   const rawViolations = Array.isArray(val['violations']) ? val['violations'] : [];
   const violations: BoxContainmentViolation[] = [];
@@ -126,10 +126,10 @@ function asViewportSnapshot(val: unknown): Omit<ViewportContainmentReport, 'view
     pageOverflowPx: typeof val['pageOverflowPx'] === 'number' ? val['pageOverflowPx'] : 0,
     violations,
   };
-}
+};
 
 /** Runs multi-viewport Display Matrix & element-level HTML/SVG box-containment checks over CDP. */
-export async function runContainmentAudit(cdp: CdpClient): Promise<ReadonlyArray<ViewportContainmentReport>> {
+export const runContainmentAudit = async (cdp: CdpClient): Promise<ReadonlyArray<ViewportContainmentReport>> => {
   const reports: ViewportContainmentReport[] = [];
 
   for (const vp of AUDIT_VIEWPORTS) {
@@ -144,4 +144,4 @@ export async function runContainmentAudit(cdp: CdpClient): Promise<ReadonlyArray
     reports.push({ viewport: vp.name, width: vp.width, height: vp.height, ...raw });
   }
   return reports;
-}
+};

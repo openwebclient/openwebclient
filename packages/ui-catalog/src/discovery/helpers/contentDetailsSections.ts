@@ -58,7 +58,7 @@ export interface ContentDetailsItem {
   [key: string]: unknown;
 }
 
-export function renderBreadcrumbsHtml(crumbs: ReadonlyArray<ContentBreadcrumb>): string {
+export const renderBreadcrumbsHtml = (crumbs: ReadonlyArray<ContentBreadcrumb>): string => {
   if (crumbs.length === 0) return '';
   const parts = crumbs.map((crumb, idx) => {
     const isLast = idx === crumbs.length - 1;
@@ -69,9 +69,9 @@ export function renderBreadcrumbsHtml(crumbs: ReadonlyArray<ContentBreadcrumb>):
     return `${idx > 0 ? '<span class="crumb-sep" aria-hidden="true">/</span>' : ''}${node}`;
   });
   return `<nav class="breadcrumbs" aria-label="Breadcrumb">${parts.join('')}</nav>`;
-}
+};
 
-export function renderCollectionGridHtml(items: ReadonlyArray<ContentCollectionItem>): string {
+export const renderCollectionGridHtml = (items: ReadonlyArray<ContentCollectionItem>): string => {
   if (items.length === 0) return '<p class="empty-note">No titles available in this collection yet.</p>';
   return `<div class="collection-grid">${items
     .map((entry) => {
@@ -86,9 +86,9 @@ export function renderCollectionGridHtml(items: ReadonlyArray<ContentCollectionI
       </button>`;
     })
     .join('')}</div>`;
-}
+};
 
-export function renderDetailsBodySections(
+export const renderDetailsBodySections = (
   resolvedKind: ContentDetailsKind,
   item: ContentDetailsItem,
   seasons: ReadonlyArray<ContentSeasonLike>,
@@ -96,7 +96,7 @@ export function renderDetailsBodySections(
   schedule: ReadonlyArray<ContentLiveScheduleEntry>,
   collectionItems: ReadonlyArray<ContentCollectionItem>,
   busyEpisodeId?: string | null,
-): string[] {
+): string[] => {
   const sections: string[] = [];
   if (resolvedKind === 'collection') sections.push(renderCollectionGridHtml(collectionItems));
 
@@ -123,4 +123,4 @@ export function renderDetailsBodySections(
     }).join('')}</ul>`);
   }
   return sections;
-}
+};

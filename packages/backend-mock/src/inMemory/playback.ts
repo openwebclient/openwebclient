@@ -4,7 +4,7 @@ import type { InMemoryStore } from './authAndProfiles.ts';
 import { resolveInMemoryItem } from './catalog.ts';
 
 /** Creates the in-memory playback domain slice for test and reference adapters. */
-export function createInMemoryPlayback(store: InMemoryStore) {
+export const createInMemoryPlayback = (store: InMemoryStore) => {
   const { catalogItems, watchHistory, isJellyfin } = store;
 
   return {
@@ -61,4 +61,4 @@ export function createInMemoryPlayback(store: InMemoryStore) {
       return { stopped: true, itemId, positionSec };
     },
   };
-}
+};

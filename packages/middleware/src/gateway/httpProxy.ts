@@ -35,7 +35,7 @@ export interface HttpProxyDeps {
 }
 
 /** Creates the Node `http.RequestListener` handling CORS/PNA, `/health`, streaming `Range`, and manifests. */
-export function createHttpProxyHandler(deps: HttpProxyDeps): http.RequestListener {
+export const createHttpProxyHandler = (deps: HttpProxyDeps): http.RequestListener => {
   return (req, res) => {
     const corsHeaders = buildCorsAndPnaHeaders(req.headers, deps.cors);
     const reqOrigin = typeof req.headers.origin === 'string' ? req.headers.origin : undefined;
@@ -136,4 +136,4 @@ export function createHttpProxyHandler(deps: HttpProxyDeps): http.RequestListene
 
     dispatchAttempt(1);
   };
-}
+};

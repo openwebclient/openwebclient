@@ -16,9 +16,9 @@ export type MockConformanceAdapter = MediaBackendContract & {
  * Creates a deterministic, zero-network backend adapter wrapping `createInMemoryBackendAdapter`
  * for `runBackendContractConformance` in `'mock'` mode.
  */
-export function createMockConformanceAdapter(
+export const createMockConformanceAdapter = (
   options: CreateMockConformanceOptions = {},
-): MockConformanceAdapter {
+): MockConformanceAdapter => {
   const base = createInMemoryBackendAdapter(options);
   if (!options.enableL1Vod) {
     return base;
@@ -76,4 +76,4 @@ export function createMockConformanceAdapter(
     capabilities: Object.freeze({ ...base.capabilities }),
     l1: Object.freeze({ vodLibrary }),
   };
-}
+};

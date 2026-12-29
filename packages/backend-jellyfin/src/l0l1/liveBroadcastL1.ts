@@ -9,21 +9,21 @@ import type {
 import type { MediaItem } from '@openwebclient/data-types/media';
 import type { NormalizedEpgProgram } from '../domains/liveBroadcast.ts';
 
-function readStr(obj: unknown, key: string, fallback = ''): string {
+const readStr = (obj: unknown, key: string, fallback = ''): string => {
   if (!obj || typeof obj !== 'object') return fallback;
   const val = Reflect.get(obj, key);
   return typeof val === 'string' && val.length > 0 ? val : fallback;
-}
+};
 
 /** Creates an L1 `LiveBroadcastExtension` over Jellyfin `liveTv` channels, EPG, and DVR timers. */
-export function createJellyfinLiveBroadcastL1(liveTv: {
+export const createJellyfinLiveBroadcastL1 = (liveTv: {
   getChannels(): Promise<MediaItem[]>;
   getGuide(opts?: { startIso?: string; endIso?: string; channelIds?: ReadonlyArray<string> }): Promise<NormalizedEpgProgram[]>;
   listTimers(): Promise<unknown[]>;
   scheduleTimer(input: { programId?: string; channelId?: string; name?: string; startDate?: string; endDate?: string }): Promise<unknown>;
   cancelTimer(timerId: string): Promise<{ cancelled: string }>;
   getChannelStreamDescriptor(channelId: string): PlaybackSourceDescriptor;
-}): LiveBroadcastExtension {
+}): LiveBroadcastExtension => {
   return {
     async listChannels(): Promise<ReadonlyArray<LiveChannelDescriptor>> {
       const channels = await liveTv.getChannels();
@@ -85,4 +85,4 @@ export function createJellyfinLiveBroadcastL1(liveTv: {
       return { cancelled: true, timerId };
     },
   };
-}
+};

@@ -1,18 +1,18 @@
 import type { ComputedSignal, Signal, SignalListener, Unsubscribe } from '../types.ts';
 
-function isUpdater<T>(nextValue: T | ((prev: T) => T)): nextValue is (prev: T) => T {
+const isUpdater = <T>(nextValue: T | ((prev: T) => T)): nextValue is (prev: T) => T => {
   return typeof nextValue === 'function';
-}
+};
 
-export function createSignal<T>(initialValue: T): Signal<T> {
+export const createSignal = <T>(initialValue: T): Signal<T> => {
   let value = initialValue;
   const listeners = new Set<SignalListener<T>>();
 
-  function get(): T {
+  const get = (): T => {
     return value;
-  }
+  };
 
-  function set(nextValue: T | ((prev: T) => T)): T {
+  const set = (nextValue: T | ((prev: T) => T)): T => {
     const resolved = isUpdater(nextValue) ? nextValue(value) : nextValue;
     if (Object.is(resolved, value)) return value;
     const prev = value;
@@ -21,24 +21,24 @@ export function createSignal<T>(initialValue: T): Signal<T> {
       listener(value, prev);
     }
     return value;
-  }
+  };
 
-  function subscribe(
+  const subscribe = (
     listener: SignalListener<T>,
     { immediate = false }: { immediate?: boolean } = {},
-  ): Unsubscribe {
+  ): Unsubscribe => {
     listeners.add(listener);
     if (immediate) listener(value, undefined);
     return () => listeners.delete(listener);
-  }
+  };
 
   return Object.freeze({ get, set, subscribe });
-}
+};
 
-export function createComputed<T>(
+export const createComputed = <T>(
   sources: ReadonlyArray<Signal<unknown>>,
   computeFn: (...values: unknown[]) => T,
-): ComputedSignal<T> {
+): ComputedSignal<T> => {
   const output = createSignal<T>(computeFn(...sources.map((s) => s.get())));
   const unsubs = sources.map((source) =>
     source.subscribe(() => {
@@ -53,4 +53,4 @@ export function createComputed<T>(
       for (const unsub of unsubs) unsub();
     },
   });
-}
+};

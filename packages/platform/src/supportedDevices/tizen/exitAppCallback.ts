@@ -1,10 +1,10 @@
 import type { ExitAppResult, RuntimeGlobalLike } from '#src/types';
 
-export function createTizenExitAppCallback(
+export const createTizenExitAppCallback = (
   runtimeGlobal: RuntimeGlobalLike | null | undefined =
     typeof window !== 'undefined' ? window : null,
-): () => ExitAppResult {
-  return function exitTizenApp(): ExitAppResult {
+): () => ExitAppResult => {
+  return (): ExitAppResult => {
     try {
       const currentApp = runtimeGlobal?.tizen?.application?.getCurrentApplication?.();
       if (currentApp?.exit) {
@@ -16,4 +16,4 @@ export function createTizenExitAppCallback(
     }
     return { exited: false, reason: 'Tizen runtime API unavailable.' };
   };
-}
+};

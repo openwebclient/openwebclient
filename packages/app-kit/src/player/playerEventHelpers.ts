@@ -2,7 +2,7 @@ import { getEventDetailRecord, readRecordNumber, readRecordString } from '@openw
 import type { PlayerActionDetail } from './types.ts';
 
 /** Parses a `<sbc-video-player>` CustomEvent detail into a typed player action payload. */
-export function parsePlayerActionDetail(ev: Event): PlayerActionDetail | undefined {
+export const parsePlayerActionDetail = (ev: Event): PlayerActionDetail | undefined => {
   const detail = getEventDetailRecord(ev);
   if (!detail) return undefined;
 
@@ -17,4 +17,4 @@ export function parsePlayerActionDetail(ev: Event): PlayerActionDetail | undefin
     ...(audioTrack !== undefined ? { audioTrack } : {}),
     ...(rate !== undefined ? { rate } : {}),
   };
-}
+};

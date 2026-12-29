@@ -23,12 +23,12 @@ export interface CreateInMemoryBackendOptions {
   epg?: ReadonlyArray<EpgProgram>;
 }
 
-export function createInMemoryBackendAdapter({
+export const createInMemoryBackendAdapter = ({
   flavor = 'jellyfin',
   items = DEFAULT_SEED_ITEMS,
   channels = DEFAULT_LIVE_CHANNELS,
   epg = DEFAULT_EPG,
-}: CreateInMemoryBackendOptions = {}) {
+}: CreateInMemoryBackendOptions = {}) => {
   const isJellyfin = flavor === 'jellyfin';
   const store: InMemoryStore = {
     isJellyfin,
@@ -119,4 +119,4 @@ export function createInMemoryBackendAdapter({
   };
 
   return assertMediaBackendContract(adapter);
-}
+};

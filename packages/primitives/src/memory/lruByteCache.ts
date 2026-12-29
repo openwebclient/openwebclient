@@ -18,11 +18,11 @@ export interface BoundedPrefetchCache {
 }
 
 /** Creates a byte-capped LRU cache with strict TTL expiration and eviction telemetry. */
-export function createBoundedPrefetchCache(options: {
+export const createBoundedPrefetchCache = (options: {
   maxBytes: number;
   ttlMs: number;
   now?: () => number;
-}): BoundedPrefetchCache {
+}): BoundedPrefetchCache => {
   const maxBytes = Math.max(1024, Math.floor(options.maxBytes));
   const ttlMs = Math.max(1000, Math.floor(options.ttlMs));
   const now = options.now ?? (() => Date.now());
@@ -33,21 +33,21 @@ export function createBoundedPrefetchCache(options: {
   let misses = 0;
   let evictions = 0;
 
-  function deleteKey(url: string): void {
+  const deleteKey = (url: string): void => {
     const existing = map.get(url);
     if (!existing) return;
     currentBytes = Math.max(0, currentBytes - existing.sizeBytes);
     map.delete(url);
-  }
+  };
 
-  function evictOldest(): void {
+  const evictOldest = (): void => {
     const oldestKey = map.keys().next().value;
     if (oldestKey === undefined) return;
     deleteKey(oldestKey);
     evictions += 1;
-  }
+  };
 
-  function lookup(url: string, removeOnHit: boolean): PrefetchedResource | null {
+  const lookup = (url: string, removeOnHit: boolean): PrefetchedResource | null => {
     const entry = map.get(url);
     if (!entry) {
       misses += 1;
@@ -69,9 +69,9 @@ export function createBoundedPrefetchCache(options: {
     }
 
     return entry;
-  }
+  };
 
-  function set(url: string, contentType: string, bytes: Uint8Array): boolean {
+  const set = (url: string, contentType: string, bytes: Uint8Array): boolean => {
     const sizeBytes = bytes.byteLength;
     if (sizeBytes === 0 || sizeBytes > maxBytes) return false;
 
@@ -83,7 +83,7 @@ export function createBoundedPrefetchCache(options: {
     map.set(url, Object.freeze({ url, contentType, bytes, fetchedAtMs, expiresAtMs: fetchedAtMs + ttlMs, sizeBytes }));
     currentBytes += sizeBytes;
     return true;
-  }
+  };
 
   return Object.freeze({
     get: (url: string) => lookup(url, false),
@@ -95,4 +95,4 @@ export function createBoundedPrefetchCache(options: {
     },
     getStats: () => Object.freeze({ entries: map.size, currentBytes, maxBytes, hits, misses, evictions }),
   });
-}
+};

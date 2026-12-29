@@ -10,10 +10,10 @@ export interface CaptionSyncContext {
 }
 
 /** Reads active native TextTrack cue text matching the selected language tag. */
-export function readNativeTrackCaption(
+export const readNativeTrackCaption = (
   nativeTracks: TextTrackList | undefined,
   track: string,
-): { text: string; hasShowingNative: boolean } {
+): { text: string; hasShowingNative: boolean } => {
   if (!nativeTracks || nativeTracks.length === 0) return { text: '', hasShowingNative: false };
   const normTrack = track.toLowerCase();
   const baseTrack = normTrack.split('-')[0] || normTrack;
@@ -35,10 +35,10 @@ export function readNativeTrackCaption(
     }
   }
   return { text, hasShowingNative };
-}
+};
 
 /** Arms a 4s auto-dismiss timer when a stream lacks subtitles so warning banners never persist forever. */
-export function scheduleSubtitleUnavailableReset(
+export const scheduleSubtitleUnavailableReset = (
   host: {
     _subStatusTimer?: ReturnType<typeof setTimeout> | null;
     _els: PlayerElements | null;
@@ -47,7 +47,7 @@ export function scheduleSubtitleUnavailableReset(
     updateTrackSelectors(): void;
   },
   diag: SubtitleDiagnostics,
-): void {
+): void => {
   if (diag.status !== 'source-unavailable') {
     if (host._subStatusTimer) { clearTimeout(host._subStatusTimer); host._subStatusTimer = null; }
     return;
@@ -70,4 +70,4 @@ export function scheduleSubtitleUnavailableReset(
 
   if (typeof timer === 'object' && timer !== null && 'unref' in timer && typeof timer.unref === 'function') timer.unref();
   host._subStatusTimer = timer;
-}
+};

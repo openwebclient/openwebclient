@@ -18,10 +18,10 @@ export interface ShakaPrefetchedResponse {
  * Resolves a manifest or init-segment URI synchronously from the predictive prefetch LRU cache,
  * returning a Shaka-compatible response object (0ms network RTT) or `null` on cache miss.
  */
-export function resolvePrefetchedShakaResponse(
+export const resolvePrefetchedShakaResponse = (
   cache: PrefetchCacheLookupLike | null | undefined,
   uri: string,
-): ShakaPrefetchedResponse | null {
+): ShakaPrefetchedResponse | null => {
   if (!cache || !uri) return null;
 
   const hit = cache.consumeCached(uri);
@@ -37,17 +37,17 @@ export function resolvePrefetchedShakaResponse(
     headers: Object.freeze({ 'content-type': hit.contentType }),
     fromCache: true,
   });
-}
+};
 
 /** Wraps an async Shaka network loader so fresh pre-warmed manifest/init bytes short-circuit network fetch. */
-export function wrapShakaRequestWithPrefetchCache<TResponse>(
+export const wrapShakaRequestWithPrefetchCache = <TResponse>(
   cache: PrefetchCacheLookupLike | null | undefined,
   fallbackLoader: (uri: string) => Promise<TResponse>,
-): (uri: string) => Promise<TResponse | ShakaPrefetchedResponse> {
-  return async function loadWithPrefetch(uri: string): Promise<TResponse | ShakaPrefetchedResponse> {
+): (uri: string) => Promise<TResponse | ShakaPrefetchedResponse> => {
+  return async (uri: string): Promise<TResponse | ShakaPrefetchedResponse> => {
     const cached = resolvePrefetchedShakaResponse(cache, uri);
     if (cached) return cached;
 
     return fallbackLoader(uri);
   };
-}
+};

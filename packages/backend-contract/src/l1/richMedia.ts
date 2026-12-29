@@ -79,7 +79,7 @@ export interface RichMediaExtension {
 }
 
 /** Runtime guard verifying whether `value` implements `RichMediaExtension`. */
-export function isRichMediaExtension(value: unknown): value is RichMediaExtension {
+export const isRichMediaExtension = (value: unknown): value is RichMediaExtension => {
   if (!value || typeof value !== 'object') return false;
   return (
     typeof Reflect.get(value, 'listMusicAlbums') === 'function' &&
@@ -88,4 +88,4 @@ export function isRichMediaExtension(value: unknown): value is RichMediaExtensio
     typeof Reflect.get(value, 'getComicArchive') === 'function' &&
     typeof Reflect.get(value, 'listPhotos') === 'function'
   );
-}
+};

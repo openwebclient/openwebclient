@@ -3,7 +3,7 @@ import type { DeviceContext, DeviceContextOptions } from '#src/types';
 import { getScreenSize } from './getScreenSize.ts';
 import { loadDeviceScripts } from './loadDeviceScripts.ts';
 
-export function getDeviceContext(options: DeviceContextOptions = {}): DeviceContext {
+export const getDeviceContext = (options: DeviceContextOptions = {}): DeviceContext => {
   const screenSize = getScreenSize(options.runtimeGlobal);
   return {
     ...initialDeviceInfoState.deviceContext,
@@ -11,4 +11,4 @@ export function getDeviceContext(options: DeviceContextOptions = {}): DeviceCont
     screenHeight: screenSize.height,
     loadDeviceScripts,
   };
-}
+};

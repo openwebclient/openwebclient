@@ -23,47 +23,47 @@ export type {
 } from './types.ts';
 
 /** Resolves default browser EME navigator API when available. */
-export function resolveDefaultDrmNavigator(): DrmNavigatorLike | null {
+export const resolveDefaultDrmNavigator = (): DrmNavigatorLike | null => {
   if (typeof navigator === 'undefined' || typeof navigator.requestMediaKeySystemAccess !== 'function') return null;
   return navigator;
-}
+};
 
 /** Resolves default browser fetch API for binary DRM license challenges. */
-export function resolveDefaultDrmFetch(): DrmFetchLike | null {
+export const resolveDefaultDrmFetch = (): DrmFetchLike | null => {
   return typeof fetch !== 'undefined' ? (u, init) => fetch(u, init) : null;
-}
+};
 
 /** Extracts a machine-readable error code and message from an unknown exception. */
-export function readDrmErrorDetail(err: unknown, fallbackCode: string): { code: string; message: string } {
+export const readDrmErrorDetail = (err: unknown, fallbackCode: string): { code: string; message: string } => {
   const rawCode = err && typeof err === 'object' ? Reflect.get(err, 'code') : undefined;
   const code = typeof rawCode === 'string' && rawCode ? rawCode : fallbackCode;
   return { code, message: err instanceof Error ? err.message : String(err) };
-}
+};
 
 /** Type guard verifying an ArrayBuffer or ArrayBufferView initData payload. */
-export function isDrmBufferSource(value: unknown): value is BufferSource {
+export const isDrmBufferSource = (value: unknown): value is BufferSource => {
   return value instanceof ArrayBuffer || ArrayBuffer.isView(value);
-}
+};
 
 /** Detects Smart TV cold-boot RTC clock skew (> thresholdMs) from an HTTP `Date` response header. */
-export function detectClockSkewMs(
+export const detectClockSkewMs = (
   serverDateHeader: string | null | undefined,
   localNowMs = Date.now(),
   thresholdMs = 60_000,
-): { skewed: boolean; skewMs: number } {
+): { skewed: boolean; skewMs: number } => {
   if (!serverDateHeader) return { skewed: false, skewMs: 0 };
   const serverMs = Date.parse(serverDateHeader);
   if (!Number.isFinite(serverMs)) return { skewed: false, skewMs: 0 };
   const skewMs = serverMs - localNowMs;
   return { skewed: Math.abs(skewMs) > thresholdMs, skewMs };
-}
+};
 
 /** Creates an Error carrying a machine-readable `code` without unsafe casts. */
-export function createCodedError(message: string, code: string): CodedError {
+export const createCodedError = (message: string, code: string): CodedError => {
   return Object.assign(new Error(message), { code });
-}
+};
 
-export async function exchangeDrmLicense({
+export const exchangeDrmLicense = async ({
   session,
   messagePayload,
   licenseUrl,
@@ -79,7 +79,7 @@ export async function exchangeDrmLicense({
   fetchImpl?: DrmFetchLike | null;
   activeKeySystem: string | null;
   eventBus?: EventBus | null;
-}): Promise<void> {
+}): Promise<void> => {
   if (!licenseUrl || typeof fetchImpl !== 'function') {
     throw new Error('DRM license acquisition requires licenseUrl and fetchImpl.');
   }
@@ -99,9 +99,9 @@ export async function exchangeDrmLicense({
   const licenseBuf = await res.arrayBuffer();
   await session.update(licenseBuf);
   eventBus?.emit('drm:license-updated', { keySystem: activeKeySystem });
-}
+};
 
-export function emitDrmKeyStatuses({
+export const emitDrmKeyStatuses = ({
   session,
   activeKeySystem,
   eventBus,
@@ -109,7 +109,7 @@ export function emitDrmKeyStatuses({
   session: DrmKeySessionLike;
   activeKeySystem: string | null;
   eventBus?: EventBus | null;
-}): void {
+}): void => {
   const statuses: string[] = [];
   if (session.keyStatuses && typeof session.keyStatuses.forEach === 'function') {
     session.keyStatuses.forEach((status) => statuses.push(status));
@@ -123,10 +123,10 @@ export function emitDrmKeyStatuses({
   } else {
     eventBus.emit('drm:key-status', { keySystem: activeKeySystem, statuses });
   }
-}
+};
 
 /** Races an EME session/keys teardown promise against a bounded timeout so hung TEE handles never deadlock. */
-export function raceBoundedTeardown(promise: Promise<unknown>, timeoutMs: number): Promise<void> {
+export const raceBoundedTeardown = (promise: Promise<unknown>, timeoutMs: number): Promise<void> => {
   if (timeoutMs <= 0) return promise.then(() => undefined, () => undefined);
 
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -137,4 +137,4 @@ export function raceBoundedTeardown(promise: Promise<unknown>, timeoutMs: number
   return Promise.race([promise.then(() => undefined, () => undefined), timeout]).finally(() => {
     if (timer !== null) clearTimeout(timer);
   });
-}
+};

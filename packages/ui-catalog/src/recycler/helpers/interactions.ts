@@ -22,15 +22,15 @@ interface RailView {
 const KEYS = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
 
 /** Applies focus to a rendered rail card or scroll control target. */
-export function focus(root: ShadowRoot, t: Focus | null): void {
+export const focus = (root: ShadowRoot, t: Focus | null): void => {
   if (!t) return;
   const sel = t.k === 'c' ? `button[data-index="${t.i}"]` : `button[data-scroll="${t.i}"]`;
   let node = root.querySelector(sel);
   if (t.k === 'n' && node && el(node)?.disabled) node = root.querySelector(`button[data-scroll="${-t.i}"]`);
   el(node)?.focus?.();
-}
+};
 
-function wheel(r: ShadowRoot, c: RailView, e: Event): void {
+const wheel = (r: ShadowRoot, c: RailView, e: Event): void => {
   const w = c.vw();
   const m = num(e, 'deltaMode') ?? 0;
   const f = m === 1 ? 16 : m === 2 ? Math.max(1, w) : 1;
@@ -41,9 +41,9 @@ function wheel(r: ShadowRoot, c: RailView, e: Event): void {
   if (!c.to(r, c.x + d, w)) return;
   e.preventDefault?.();
   e.stopPropagation?.();
-}
+};
 
-function key(r: ShadowRoot, c: RailView, e: Event): void {
+const key = (r: ShadowRoot, c: RailView, e: Event): void => {
   const ev: unknown = e;
   if (!kb(ev)) return;
   const k = ev.key;
@@ -62,10 +62,10 @@ function key(r: ShadowRoot, c: RailView, e: Event): void {
   ev.preventDefault?.();
   ev.stopPropagation?.();
   c.foc(r, next, c.vw());
-}
+};
 
 /** Binds delegated scroll, wheel, keyboard, control, and card interaction listeners. */
-export function bind(root: ShadowRoot, rail: RailView): void {
+export const bind = (root: ShadowRoot, rail: RailView): void => {
   const onKey = (e: Event): void => key(root, rail, e);
   const onWheel = (e: Event): void => wheel(root, rail, e);
   const opts = { passive: false };
@@ -93,4 +93,4 @@ export function bind(root: ShadowRoot, rail: RailView): void {
     btn.addEventListener('click', () => rail.p(btn.getAttribute('data-id')));
     btn.addEventListener('keydown', onKey);
   });
-}
+};

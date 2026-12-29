@@ -20,10 +20,10 @@ export class ClientEnvConfigError extends Error {
 }
 
 /** Validates that every URL matcher references a declared key inside `clientEnvToBackendEnvMap`. */
-export function validateUrlToClientEnvMap(
+export const validateUrlToClientEnvMap = (
   urlToClientEnvMap: UrlToClientEnvMap,
   clientEnvToBackendEnvMap: ClientEnvToBackendEnvMap,
-): void {
+): void => {
   const validClientEnvs = Object.keys(clientEnvToBackendEnvMap);
 
   for (const mapping of urlToClientEnvMap) {
@@ -40,13 +40,13 @@ export function validateUrlToClientEnvMap(
       );
     }
   }
-}
+};
 
 /** Validates that every backend env value in `clientEnvToBackendEnvMap` has a defined entry in `rootConfig`. */
-export function validateClientEnvToBackendEnvMap<TConfig>(
+export const validateClientEnvToBackendEnvMap = <TConfig>(
   clientEnvToBackendEnvMap: ClientEnvToBackendEnvMap,
   rootConfig: OpenClientRootEnvConfig<TConfig>,
-): void {
+): void => {
   const validBackendEnvs = Object.keys(rootConfig);
 
   for (const [clientEnv, backendEnv] of Object.entries(clientEnvToBackendEnvMap)) {
@@ -58,4 +58,4 @@ export function validateClientEnvToBackendEnvMap<TConfig>(
       );
     }
   }
-}
+};

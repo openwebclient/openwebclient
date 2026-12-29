@@ -14,7 +14,7 @@ export interface WorkbenchUiGateOutput {
 }
 
 /** Builds the canonical Sculta-inspired 4-tier UI verification spec for the OpenClient Workbench. */
-export function buildWorkbenchFourTierSpec(targetUrl: string): FourTierUiGateSpec {
+export const buildWorkbenchFourTierSpec = (targetUrl: string): FourTierUiGateSpec => {
   return {
     schemaVersion: '1.0',
     targetUrl: targetUrl.replace(/\/+$/, ''),
@@ -36,13 +36,13 @@ export function buildWorkbenchFourTierSpec(targetUrl: string): FourTierUiGateSpe
       { id: 'sidenav-light', mode: 'light', selector: 'sbc-side-nav', foreground: '#0f172a', background: '#f8fafc' },
     ],
   };
-}
+};
 
-async function evalValue(cdp: CdpClient, expression: string): Promise<unknown> {
+const evalValue = async (cdp: CdpClient, expression: string): Promise<unknown> => {
   const res = await cdp.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
   const resultRec = isRecord(res['result']) ? res['result'] : null;
   return resultRec ? resultRec['value'] : undefined;
-}
+};
 
 const numField = (rec: Record<string, unknown>, key: string): number | undefined =>
   typeof rec[key] === 'number' && Number.isFinite(rec[key]) ? rec[key] : undefined;
@@ -51,7 +51,7 @@ const CONTRAST_EXPR = (mode: string, selector: string): string =>
   `(() => { const p = document.documentElement.getAttribute('data-theme'); document.documentElement.setAttribute('data-theme', ${JSON.stringify(mode)}); const h = document.querySelector(${JSON.stringify(selector)}); const t = h?.shadowRoot?.querySelector('nav .brand-name, nav button[data-path].active, button, a, span') || h || document.body; const fg = getComputedStyle(t).color; let c = t, bg = 'rgba(0, 0, 0, 0)'; while (c) { const v = getComputedStyle(c).backgroundColor; const m = v.match(/rgba\\([^,]+,[^,]+,[^,]+,\\s*([0-9.]+)\\)/); const a = m ? Number(m[1]) : (v === 'transparent' ? 0 : 1); if (v && a >= 0.85) { bg = v; break; } const r = c.getRootNode?.(); c = c.parentElement || (r && 'host' in r ? r.host : null); } if (bg === 'rgba(0, 0, 0, 0)') bg = getComputedStyle(document.body).backgroundColor; if (p) document.documentElement.setAttribute('data-theme', p); else document.documentElement.removeAttribute('data-theme'); return { foreground: fg, background: bg }; })()`;
 
 /** Creates a `FourTierUiGateRunner` backed by a live or mocked `CdpClient` session. */
-export function createCdpFourTierRunner(cdp: CdpClient, pollDelayMs = 150): FourTierUiGateRunner {
+export const createCdpFourTierRunner = (cdp: CdpClient, pollDelayMs = 150): FourTierUiGateRunner => {
   return {
     async runTier1(check: Tier1HappyPathCheck, targetUrl: string) {
       await cdp.send('Page.navigate', { url: `${targetUrl}${check.route}` });
@@ -131,13 +131,13 @@ export function createCdpFourTierRunner(cdp: CdpClient, pollDelayMs = 150): Four
       return { foreground: sample.foreground, background: sample.background };
     },
   };
-}
+};
 
 /** Runs the 4-tier UI verification gate over CDP and returns the report plus formatted Markdown. */
-export async function runWorkbenchFourTierGate(cdp: CdpClient, targetUrl: string): Promise<WorkbenchUiGateOutput> {
+export const runWorkbenchFourTierGate = async (cdp: CdpClient, targetUrl: string): Promise<WorkbenchUiGateOutput> => {
   const spec = buildWorkbenchFourTierSpec(targetUrl);
   assertLightDarkShadowContrast(spec.tier4Contrast);
 
   const report = await runFourTierUiVerificationGate(spec, createCdpFourTierRunner(cdp));
   return { report, markdown: formatFourTierUiGateMarkdown(report) };
-}
+};

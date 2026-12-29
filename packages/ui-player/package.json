@@ -76,7 +76,8 @@
       "@openclient/source": "./src/bifThumbPreview.ts",
       "types": "./dist/bifThumbPreview.d.ts",
       "import": "./dist/bifThumbPreview.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -111,5 +112,21 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/ui-player#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "ui",
+    "video-player",
+    "qos",
+    "web-components"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

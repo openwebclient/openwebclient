@@ -21,20 +21,20 @@ export type WorkbenchDisplayBridge = ShellDisplayBridge;
 export { resolveSideNavBinding };
 
 /** Projects a resolved Display Matrix layout onto `<sbc-side-nav>` and optional scale-dogfood container sizing. */
-export function applyWorkbenchDisplayLayout(
+export const applyWorkbenchDisplayLayout = (
   shellEl: HTMLElement | null,
   navEl: SbcSideNav | null,
   layout: Pick<ResolvedDisplayLayout, 'navChrome' | 'strictBinding' | 'overrideSource' | 'isOverridden' | 'containerWidth'>,
-): void {
+): void => {
   applyShellDisplayLayout(shellEl, navEl, layout);
-}
+};
 
 /** Creates the live Workbench Display Matrix bridge bound to `.shell` and `<sbc-side-nav>`. */
-export function createWorkbenchDisplayBridge(opts: {
+export const createWorkbenchDisplayBridge = (opts: {
   shellEl: HTMLElement | null;
   navEl: SbcSideNav | null;
   getDeviceContext: () => DeviceContext;
   onSync: () => void;
-}): WorkbenchDisplayBridge {
+}): WorkbenchDisplayBridge => {
   return createShellDisplayBridge(opts);
-}
+};

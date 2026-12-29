@@ -16,7 +16,7 @@ const LOW_RAM_TV_CLASSES = new Set(['smart-tv', 'tv']);
  * Pure policy gate determining whether ambient muted hero/card video previews may mount.
  * Returns `false` when reduced motion, low-memory mode, Data Saver, or a low-RAM TV profile is active.
  */
-export function canPlayAmbientPreview(input: AmbientPreviewGateInput = {}): boolean {
+export const canPlayAmbientPreview = (input: AmbientPreviewGateInput = {}): boolean => {
   if (input.reducedMotion === true) return false;
   if (input.lowMemoryMode === true) return false;
   if (input.saveData === true) return false;
@@ -28,12 +28,12 @@ export function canPlayAmbientPreview(input: AmbientPreviewGateInput = {}): bool
   if (LOW_RAM_TV_CLASSES.has(cls) && input.lowMemoryMode !== false) return false;
 
   return true;
-}
+};
 
 /** Detects browser `prefers-reduced-motion` and `navigator.connection.saveData`, merged with explicit overrides. */
-export function detectRuntimeAmbientPreviewGate(
+export const detectRuntimeAmbientPreviewGate = (
   overrides: AmbientPreviewGateInput = {},
-): AmbientPreviewGateInput {
+): AmbientPreviewGateInput => {
   const reducedMotion = overrides.reducedMotion ?? detectReducedMotion();
   const saveData = overrides.saveData ?? detectSaveData();
 
@@ -45,16 +45,16 @@ export function detectRuntimeAmbientPreviewGate(
     ...(overrides.targetId !== undefined ? { targetId: overrides.targetId } : {}),
     ...(overrides.maxMemoryMb !== undefined ? { maxMemoryMb: overrides.maxMemoryMb } : {}),
   });
-}
+};
 
 /**
  * Deterministically pauses, strips `src`, flushes media buffers via `load()`, and removes
  * matching `<video>` nodes so ambient previews leak zero decoders or memory.
  */
-export function teardownAmbientVideo(
+export const teardownAmbientVideo = (
   root: { querySelectorAll?: (selector: string) => Iterable<unknown> } | null | undefined,
   selector = 'video',
-): number {
+): number => {
   if (!root || typeof root.querySelectorAll !== 'function') return 0;
 
   let tornDown = 0;
@@ -75,4 +75,4 @@ export function teardownAmbientVideo(
   }
 
   return tornDown;
-}
+};

@@ -15,17 +15,17 @@ export interface BindInputModalityDomOptions {
   eventBus?: EventBus | null;
 }
 
-function readNum(obj: object, key: string): number | undefined {
+const readNum = (obj: object, key: string): number | undefined => {
   const val = Reflect.get(obj, key);
   return typeof val === 'number' ? val : undefined;
-}
+};
 
 /** Binds pointer/wheel activity to `inputManager.handlePointerActivity()` and mirrors active modality on `<html>`. */
-export function bindInputModalityDom({
+export const bindInputModalityDom = ({
   targetDocument = typeof document !== 'undefined' ? document : null,
   inputManager,
   eventBus = null,
-}: BindInputModalityDomOptions): Unsubscribe {
+}: BindInputModalityDomOptions): Unsubscribe => {
   const syncAttr = (mode: string): void => {
     if (targetDocument?.documentElement?.dataset) {
       targetDocument.documentElement.dataset['inputModality'] = mode;
@@ -80,4 +80,4 @@ export function bindInputModalityDom({
     targetDocument?.removeEventListener?.('wheel', onPointerActivity);
     targetDocument?.removeEventListener?.('pointermove', onPointerMove);
   };
-}
+};

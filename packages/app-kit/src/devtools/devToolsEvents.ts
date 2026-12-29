@@ -21,7 +21,7 @@ export interface AppDevToolsEventBindings {
 }
 
 /** Wires all `sbc-devtools-*` CustomEvents cleanly without unsafe casts and returns an unsubscribe cleanup. */
-export function bindAppDevToolsEvents(ctx: AppDevToolsEventBindings): () => void {
+export const bindAppDevToolsEvents = (ctx: AppDevToolsEventBindings): () => void => {
   if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') {
     return () => {};
   }
@@ -72,4 +72,4 @@ export function bindAppDevToolsEvents(ctx: AppDevToolsEventBindings): () => void
   return () => {
     for (const [ev, handler] of listeners) document.removeEventListener?.(ev, handler);
   };
-}
+};

@@ -11,27 +11,27 @@ import { ClientEnvConfigError } from './validators.ts';
 export { DEFAULT_ENV_ALLOWLIST };
 
 /** Rejects secret-shaped keys or token-like strings anywhere inside client-bound config payloads. */
-export function assertNoEmbeddedSecrets(value: unknown, label = 'config'): void {
+export const assertNoEmbeddedSecrets = (value: unknown, label = 'config'): void => {
   const hit = findEmbeddedSecretPath(value, label);
   if (hit) {
     throw new ClientEnvConfigError('SECRET_LEAK_BLOCKED', `Secret entry "${hit}" cannot be embedded in client config`);
   }
-}
+};
 
 /** Returns an immutable clone of `value` with sorted keys and secret values replaced by `[REDACTED]`. */
-export function redactSensitiveFields(value: unknown): unknown {
+export const redactSensitiveFields = (value: unknown): unknown => {
   return redactSensitiveConfigFields(value);
-}
+};
 
 /** Extracts explicitly injected env overrides through a strict allowlist without reading ambient `process.env`. */
-export function extractAllowlistedEnvSignals(
+export const extractAllowlistedEnvSignals = (
   envSource: Readonly<Record<string, string | undefined>>,
   options: {
     readonly allowlist?: ReadonlyArray<string>;
     readonly strict?: boolean;
     readonly href?: string | null;
   } = {},
-): RuntimeEnvSignals & { readonly extras: Readonly<Record<string, string>> } {
+): RuntimeEnvSignals & { readonly extras: Readonly<Record<string, string>> } => {
   const allowSet = new Set(options.allowlist ?? DEFAULT_ENV_ALLOWLIST);
   const strict = options.strict ?? false;
   const extras: Record<string, string> = {};
@@ -56,4 +56,4 @@ export function extractAllowlistedEnvSignals(
     ...(extras['OPENCLIENT_BACKEND_ENV'] ? { backendEnvOverride: extras['OPENCLIENT_BACKEND_ENV'] } : {}),
     extras: Object.freeze(extras),
   });
-}
+};

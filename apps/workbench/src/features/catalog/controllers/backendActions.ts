@@ -22,11 +22,11 @@ export interface BackendActions {
 }
 
 /** Creates the backend-flavor switcher with visible pending state, guard, and settled feedback. */
-export function createBackendActions(deps: BackendActionDeps): BackendActions {
+export const createBackendActions = (deps: BackendActionDeps): BackendActions => {
   const { feedback, store } = deps;
   let pendingBackendFlavor: string | null = null;
 
-  async function applyBackendFlavor(flavor: string, announce = false): Promise<void> {
+  const applyBackendFlavor = async (flavor: string, announce = false): Promise<void> => {
     const pendingKey = 'backend';
     const flavorLabel = flavor === 'ott' ? 'Streaming OTT' : 'Jellyfin Server';
 
@@ -66,10 +66,10 @@ export function createBackendActions(deps: BackendActionDeps): BackendActions {
         deps.renderState();
       }
     }
-  }
+  };
 
   return {
     applyBackendFlavor,
     getPendingBackendFlavor: () => pendingBackendFlavor,
   };
-}
+};

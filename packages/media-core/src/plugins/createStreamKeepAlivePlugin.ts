@@ -15,13 +15,13 @@ export type {
   StreamLeaseResult,
 } from './types.ts';
 
-function emitEvictionNotice(
+const emitEvictionNotice = (
   bus: EventBus | null,
   errorManager: StreamKeepAlivePluginConfig['errorManager'],
   currentId: string,
   message: string,
   detail: Record<string, unknown>,
-): void {
+): void => {
   bus?.emit('player:concurrency-limit', { itemId: currentId, ...detail });
   bus?.emit('playback:evicted', { itemId: currentId, ...detail });
   errorManager?.report(
@@ -31,9 +31,9 @@ function emitEvictionNotice(
       routePath: `/watch/${currentId}`,
     }),
   );
-}
+};
 
-export function createStreamKeepAlivePlugin(config: StreamKeepAlivePluginConfig): StreamKeepAlivePlugin {
+export const createStreamKeepAlivePlugin = (config: StreamKeepAlivePluginConfig): StreamKeepAlivePlugin => {
   if (!config || typeof config.renewLease !== 'function') {
     throw new TypeError('createStreamKeepAlivePlugin: config must contain renewLease function');
   }
@@ -56,14 +56,14 @@ export function createStreamKeepAlivePlugin(config: StreamKeepAlivePluginConfig)
     if (timerId !== null) { clearInterval(timerId); timerId = null; }
   };
 
-  function handleEviction(currentId: string, message: string, detail: Record<string, unknown>): void {
+  const handleEviction = (currentId: string, message: string, detail: Record<string, unknown>): void => {
     evicted = true;
     active = false;
     stopTimer();
     emitEvictionNotice(activeBus, config.errorManager, currentId, message, detail);
-  }
+  };
 
-  async function tick(): Promise<StreamLeaseResult | null> {
+  const tick = async (): Promise<StreamLeaseResult | null> => {
     if (!active || !itemId || evicted) return null;
     try {
       const res = await config.renewLease({ itemId, sessionToken, positionSec });
@@ -80,9 +80,9 @@ export function createStreamKeepAlivePlugin(config: StreamKeepAlivePluginConfig)
       if (status === 409) handleEviction(itemId, 'Another device claimed your active stream slot.', { status: 409 });
       return { ok: false, evicted: status === 409 };
     }
-  }
+  };
 
-  async function releaseNow(): Promise<void> {
+  const releaseNow = async (): Promise<void> => {
     stopTimer();
     if (!active || !itemId) return;
 
@@ -99,11 +99,11 @@ export function createStreamKeepAlivePlugin(config: StreamKeepAlivePluginConfig)
       /* rfc-allow RFC-001-NO-EMPTY-CATCH: Best-effort lease release on page unload */
       return;
     }
-  }
+  };
 
   const handleUnload = (): void => { void releaseNow(); };
 
-  function startLease(ev: { itemId?: string; playbackInfo?: { sessionToken?: string } }): void {
+  const startLease = (ev: { itemId?: string; playbackInfo?: { sessionToken?: string } }): void => {
     if (!ev?.itemId) return;
     itemId = ev.itemId;
     sessionToken = ev.playbackInfo?.sessionToken ?? null;
@@ -116,7 +116,7 @@ export function createStreamKeepAlivePlugin(config: StreamKeepAlivePluginConfig)
       timerId = setInterval(() => { void tick(); }, intervalMs);
       if (typeof timerId === 'object' && 'unref' in timerId && typeof timerId.unref === 'function') timerId.unref();
     }
-  }
+  };
 
   return Object.freeze({
     name: 'stream-keep-alive', tick, releaseNow,
@@ -145,4 +145,4 @@ export function createStreamKeepAlivePlugin(config: StreamKeepAlivePluginConfig)
       targetWindow?.removeEventListener?.('pagehide', handleUnload);
     },
   });
-}
+};

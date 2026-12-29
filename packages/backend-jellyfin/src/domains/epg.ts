@@ -13,19 +13,19 @@ export interface NormalizedEpgProgram {
   readonly raw: Readonly<Record<string, unknown>>;
 }
 
-function readStr(obj: object, key: string): string | null {
+const readStr = (obj: object, key: string): string | null => {
   const val = Reflect.get(obj, key);
   return typeof val === 'string' && val.length > 0 ? val : null;
-}
+};
 
-function parseIsoMs(iso: string | null): number | null {
+const parseIsoMs = (iso: string | null): number | null => {
   if (!iso) return null;
   const ms = Date.parse(iso);
   return Number.isFinite(ms) ? ms : null;
-}
+};
 
 /** Normalizes a Jellyfin `/LiveTv/Programs` entry with timing bounds and `isAiringNow`. */
-export function normalizeEpgProgram(rawInput: unknown, nowMs = Date.now()): NormalizedEpgProgram {
+export const normalizeEpgProgram = (rawInput: unknown, nowMs = Date.now()): NormalizedEpgProgram => {
   const raw = rawInput && typeof rawInput === 'object' && !Array.isArray(rawInput)
     ? Object.fromEntries(Object.entries(rawInput))
     : {};
@@ -48,4 +48,4 @@ export function normalizeEpgProgram(rawInput: unknown, nowMs = Date.now()): Norm
     overview: readStr(raw, 'Overview') ?? '',
     raw,
   };
-}
+};

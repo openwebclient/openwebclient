@@ -55,25 +55,25 @@ export interface ParsedPlayerPreferences {
 
 const def = DEFAULT_PLAYER_PREFERENCES;
 
-function label(v: unknown, f: string): string {
+const label = (v: unknown, f: string): string => {
   const s = typeof v === 'string' ? v.trim() : '';
   return s && s.length <= 64 ? s : f;
-}
+};
 
-function speed(v: unknown): number {
+const speed = (v: unknown): number => {
   return typeof v === 'number' && Number.isFinite(v) && v >= 0.25 && v <= 4 ? v : def.playbackSpeed;
-}
+};
 
-function quality(v: unknown): PlayerQualityCeiling {
+const quality = (v: unknown): PlayerQualityCeiling => {
   return v === 'auto' || v === '480p' || v === '720p' || v === '1080p' || v === '2160p' ? v : def.qualityCeiling;
-}
+};
 
-function skipMode(v: unknown): PlayerSkipMode {
+const skipMode = (v: unknown): PlayerSkipMode => {
   return v === 'auto' || v === 'manual' ? v : def.skipMode;
-}
+};
 
 /** Normalizes any candidate record into a complete, immutable preference snapshot (invalid fields use defaults). */
-export function sanitizePlayerPreferences(x: unknown): PlayerPreferences {
+export const sanitizePlayerPreferences = (x: unknown): PlayerPreferences => {
   if (!isRecord(x)) return def;
   return Object.freeze({
     subtitleLanguage: label(x['subtitleLanguage'], def.subtitleLanguage),
@@ -83,14 +83,14 @@ export function sanitizePlayerPreferences(x: unknown): PlayerPreferences {
     qualityCeiling: quality(x['qualityCeiling']),
     skipMode: skipMode(x['skipMode']),
   });
-}
+};
 
-function parsed(needsRewrite: boolean): ParsedPlayerPreferences {
+const parsed = (needsRewrite: boolean): ParsedPlayerPreferences => {
   return { preferences: def, needsRewrite };
-}
+};
 
 /** Parses raw JSON without throwing; precedence: versioned envelope fields > explicit defaults. */
-export function parseStoredPlayerPreferences(r: string | null): ParsedPlayerPreferences {
+export const parseStoredPlayerPreferences = (r: string | null): ParsedPlayerPreferences => {
   if (r === null) return parsed(true);
   let d: unknown;
   try { d = JSON.parse(r); } catch { return parsed(true); }
@@ -104,9 +104,9 @@ export function parseStoredPlayerPreferences(r: string | null): ParsedPlayerPref
     preferences: sanitizePlayerPreferences(c),
     needsRewrite: version !== VERSION,
   };
-}
+};
 
 /** Serializes a preference snapshot into the current versioned storage envelope. */
-export function serializePlayerPreferences(p: PlayerPreferences): string {
+export const serializePlayerPreferences = (p: PlayerPreferences): string => {
   return JSON.stringify({ schemaVersion: VERSION, preferences: p });
-}
+};

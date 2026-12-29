@@ -1,7 +1,7 @@
 import { normalizeMediaItem, type RawMediaItemInput } from '@openwebclient/backend-contract/contract';
 import type { MediaItem } from '@openwebclient/data-types/media';
 
-function readStringMap(obj: object, key: string): Record<string, string> {
+const readStringMap = (obj: object, key: string): Record<string, string> => {
   const raw = Reflect.get(obj, key);
   if (!raw || typeof raw !== 'object') return {};
   const out: Record<string, string> = {};
@@ -9,15 +9,15 @@ function readStringMap(obj: object, key: string): Record<string, string> {
     if (typeof v === 'string') out[k] = v;
   }
   return out;
-}
+};
 
-function readStringList(obj: object, key: string): string[] {
+const readStringList = (obj: object, key: string): string[] => {
   const raw = Reflect.get(obj, key);
   return Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string') : [];
-}
+};
 
 /** Attaches real Jellyfin Primary/Backdrop artwork URLs, episode numbering, and watched progress. */
-export function enrichJellyfinItem(origin: string, raw: RawMediaItemInput): MediaItem {
+export const enrichJellyfinItem = (origin: string, raw: RawMediaItemInput): MediaItem => {
   const base = normalizeMediaItem(raw);
   const rawId = Reflect.get(raw, 'Id');
   const id = String(typeof rawId === 'string' || typeof rawId === 'number' ? rawId : (raw.id ?? base.id));
@@ -62,4 +62,4 @@ export function enrichJellyfinItem(origin: string, raw: RawMediaItemInput): Medi
     ...(typeof rawEp === 'number' ? { episodeNumber: rawEp } : {}),
     ...(typeof rawSeason === 'number' ? { seasonNumber: rawSeason } : {}),
   };
-}
+};

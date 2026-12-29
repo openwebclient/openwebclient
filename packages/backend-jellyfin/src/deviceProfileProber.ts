@@ -51,13 +51,13 @@ const AUDIO_PROBES: ReadonlyArray<{ codec: string; mime: string }> = [
  * Dynamically probes browser/TV codecs using W3C `MediaCapabilities.decodingInfo()`
  * (with `canPlayType` fallback) to synthesize an accurate Jellyfin `DeviceProfile`.
  */
-export async function probeBrowserDeviceProfile(options: {
+export const probeBrowserDeviceProfile = async (options: {
   name?: string;
   maxStreamingBitrate?: number;
   mediaCapabilities?: MediaCapabilitiesLike | null;
   canPlayType?: ((mime: string) => string) | null;
   supportsLibassWasm?: boolean;
-} = {}): Promise<JellyfinProbedDeviceProfile> {
+} = {}): Promise<JellyfinProbedDeviceProfile> => {
   const {
     name = 'OpenClient Browser',
     maxStreamingBitrate = 40_000_000,
@@ -66,7 +66,7 @@ export async function probeBrowserDeviceProfile(options: {
     supportsLibassWasm = true,
   } = options;
 
-  async function probeMime(kind: 'video' | 'audio', mime: string): Promise<boolean> {
+  const probeMime = async (kind: 'video' | 'audio', mime: string): Promise<boolean> => {
     if (mediaCapabilities) {
       try {
         const res = await mediaCapabilities.decodingInfo(
@@ -84,7 +84,7 @@ export async function probeBrowserDeviceProfile(options: {
       return support === 'probably' || support === 'maybe';
     }
     return mime.includes('avc1') || mime.includes('mp4a');
-  }
+  };
 
   const video: string[] = [];
   for (const p of VIDEO_PROBES) {
@@ -126,4 +126,4 @@ export async function probeBrowserDeviceProfile(options: {
     SupportedCodecs: { video, audio, hdr10 },
   };
   return Object.freeze(profile);
-}
+};

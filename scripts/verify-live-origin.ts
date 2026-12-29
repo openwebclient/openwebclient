@@ -19,7 +19,7 @@ export interface LiveOriginCheckConfig {
 }
 
 /** Parses CLI flags and composition-root defaults into `LiveOriginCheckConfig`. */
-export function parseArgs(argv: readonly string[], defaultExpectedSha = readExpectedSha()): LiveOriginCheckConfig {
+export const parseArgs = (argv: readonly string[], defaultExpectedSha = readExpectedSha()): LiveOriginCheckConfig => {
   const get = (flag: string, fallback: string): string => {
     const idx = argv.indexOf(flag);
     const val = idx >= 0 ? argv[idx + 1] : undefined;
@@ -31,14 +31,14 @@ export function parseArgs(argv: readonly string[], defaultExpectedSha = readExpe
     attempts: Number(get('--attempts', String(DEFAULT_POLL_ATTEMPTS))) || DEFAULT_POLL_ATTEMPTS,
     intervalMs: Number(get('--interval-ms', String(DEFAULT_POLL_INTERVAL_MS))) || DEFAULT_POLL_INTERVAL_MS,
   };
-}
+};
 
 /** Polls `version.json` on the target origin until `commitSha` matches or attempts exhaust. */
-export async function pollVersionManifest(
+export const pollVersionManifest = async (
   cfg: LiveOriginCheckConfig,
   fetchImpl: typeof fetch = fetch,
   sleepImpl: (ms: number) => Promise<void> = sleep,
-): Promise<string> {
+): Promise<string> => {
   let observed = '';
   for (let i = 1; i <= cfg.attempts; i += 1) {
     try {
@@ -54,9 +54,9 @@ export async function pollVersionManifest(
     if (i < cfg.attempts) await sleepImpl(cfg.intervalMs);
   }
   throw new Error(`version.json SHA mismatch after ${cfg.attempts} attempts: expected=${cfg.expectedSha}, observed=${observed}`);
-}
+};
 
-async function main(): Promise<void> {
+const main = async (): Promise<void> => {
   const cfg = parseArgs(process.argv.slice(2));
   const commitSha = await pollVersionManifest(cfg);
   const dom = await runLiveBrowserCheck(cfg.url);
@@ -72,7 +72,7 @@ async function main(): Promise<void> {
     httpFailures: 0,
   }, null, 2));
   if (dom.uiGate) process.stderr.write(`\n${dom.uiGate.markdown}\n`);
-}
+};
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((err: unknown) => {

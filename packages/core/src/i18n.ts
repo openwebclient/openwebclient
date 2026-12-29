@@ -23,20 +23,20 @@ export interface I18nInstance {
   tPlural(baseKey: string, count: number, vars?: Record<string, string | number>): string;
 }
 
-export function createI18n({
+export const createI18n = ({
   locale = 'en-US',
   dictionaries = DEFAULT_LOCALES,
   eventBus = null,
-}: CreateI18nOptions = {}): I18nInstance {
+}: CreateI18nOptions = {}): I18nInstance => {
   let activeLocale = locale;
   const dicts: LocaleCatalog = { ...DEFAULT_LOCALES, ...dictionaries };
 
-  function getDirection(loc = activeLocale): TextDirection {
+  const getDirection = (loc = activeLocale): TextDirection => {
     const lang = (String(loc || 'en').split('-')[0] ?? 'en').toLowerCase();
     return RTL_LOCALES.has(lang) ? 'rtl' : 'ltr';
-  }
+  };
 
-  function setLocale(nextLocale: string): { locale: string; dir: TextDirection } {
+  const setLocale = (nextLocale: string): { locale: string; dir: TextDirection } => {
     activeLocale = nextLocale;
     const dir = getDirection(nextLocale);
     if (typeof document !== 'undefined' && document.documentElement) {
@@ -47,29 +47,29 @@ export function createI18n({
       eventBus.emit('i18n:change', { locale: activeLocale, dir });
     }
     return { locale: activeLocale, dir };
-  }
+  };
 
-  function registerDictionary(loc: string, entries: LocaleDictionary): void {
+  const registerDictionary = (loc: string, entries: LocaleDictionary): void => {
     dicts[loc] = { ...(dicts[loc] ?? {}), ...entries };
-  }
+  };
 
-  function t(key: string, vars: Record<string, string | number> = {}): string {
+  const t = (key: string, vars: Record<string, string | number> = {}): string => {
     const langPrefix = activeLocale.split('-')[0] ?? 'en';
     const table = dicts[activeLocale] ?? dicts[langPrefix] ?? dicts['en-US'] ?? {};
     const template = table[key] ?? dicts['en-US']?.[key] ?? key;
     return String(template).replace(/\{\{(\w+)\}\}/g, (_, k: string) =>
       vars[k] !== undefined ? String(vars[k]) : `{{${k}}}`,
     );
-  }
+  };
 
-  function tPlural(
+  const tPlural = (
     baseKey: string,
     count: number,
     vars: Record<string, string | number> = {},
-  ): string {
+  ): string => {
     const suffix = Number(count) === 1 ? 'one' : 'other';
     return t(`${baseKey}.${suffix}`, { count, ...vars });
-  }
+  };
 
   return Object.freeze({
     getLocale: () => activeLocale,
@@ -80,4 +80,4 @@ export function createI18n({
     t,
     tPlural,
   });
-}
+};

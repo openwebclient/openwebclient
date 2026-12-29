@@ -4,7 +4,7 @@ import type { VideoPlayerHostLike } from '../constants.ts';
 import { extractTextTrackLabels } from '../playerViewSync.ts';
 
 /** Wraps an `HTMLVideoElement` as a structural `VideoElementLike` without unsafe type casts. */
-export function toVideoElementLike(video: HTMLVideoElement): VideoElementLike & MediaElementSourceLike {
+export const toVideoElementLike = (video: HTMLVideoElement): VideoElementLike & MediaElementSourceLike => {
   const listenerMap = new WeakMap<(ev: unknown) => void, EventListener>();
 
   return {
@@ -32,21 +32,21 @@ export function toVideoElementLike(video: HTMLVideoElement): VideoElementLike & 
       if (wrapped) video.removeEventListener(type, wrapped);
     },
   };
-}
+};
 
 /** Normalizes unknown adapter track records into label inputs. */
-function toTrackRecords(rawTracks: unknown[] | undefined): ReadonlyArray<{ language?: string; label?: string | null; originalTextId?: string | null }> | null {
+const toTrackRecords = (rawTracks: unknown[] | undefined): ReadonlyArray<{ language?: string; label?: string | null; originalTextId?: string | null }> | null => {
   if (!Array.isArray(rawTracks)) return null;
   return rawTracks.filter((item): item is { language?: string; label?: string | null; originalTextId?: string | null } =>
     Boolean(item && typeof item === 'object'));
-}
+};
 
 /** Synchronizes audio/text tracks discovered by the playback adapter into `host._state`. */
-export function syncDiscoveredMediaTracks(
+export const syncDiscoveredMediaTracks = (
   host: VideoPlayerHostLike,
   adapter: StreamAdapterLike | null,
   hasExplicitSubtitlesUrl: boolean,
-): void {
+): void => {
   const shakaLangs = adapter?.getAudioLanguages?.();
   const textLabels = extractTextTrackLabels(toTrackRecords(adapter?.getTextTracks?.()), host._els?.video);
   host._streamTextTracks = textLabels;
@@ -79,9 +79,9 @@ export function syncDiscoveredMediaTracks(
   if (nextSubTrack && nextSubTrack !== 'off') {
     host._driver?.selectTextTrack(nextSubTrack);
   }
-}
+};
 
 /** Reads `readyState` safely from a real or synthetic `<video>` element. */
-export function readVideoReadyState(video: unknown): number {
+export const readVideoReadyState = (video: unknown): number => {
   return video && typeof video === 'object' ? (readRecordNumber(video, 'readyState') ?? 0) : 0;
-}
+};

@@ -1,7 +1,7 @@
 import { GATEWAY_PROXY_TARGET_PREFIX } from './constants.ts';
 
 /** Validates an `http:` or `https:` URL and returns its normalized origin without trailing slash. */
-export function normalizeOrigin(rawUrl: string): string | null {
+export const normalizeOrigin = (rawUrl: string): string | null => {
   const trimmed = rawUrl.trim();
   if (!trimmed) return null;
   try {
@@ -12,10 +12,10 @@ export function normalizeOrigin(rawUrl: string): string | null {
   } catch {
     return null;
   }
-}
+};
 
 /** Checks whether a hostname targets loopback, `.local`/`.lan`, or RFC 1918 private IPv4 ranges. */
-export function isPrivateOrLoopbackHost(hostname: string): boolean {
+export const isPrivateOrLoopbackHost = (hostname: string): boolean => {
   const host = hostname.trim().toLowerCase().replace(/^\[|\]$/g, '');
   if (!host) return false;
   if (host === 'localhost' || host === '::1' || host.endsWith('.local') || host.endsWith('.lan')) {
@@ -42,22 +42,22 @@ export function isPrivateOrLoopbackHost(hostname: string): boolean {
   if (a === 192 && b === 168) return true;
   if (a === 169 && b === 254) return true;
   return false;
-}
+};
 
 /** Builds a gateway `/proxy/t/<encodedOrigin><pathAndQuery>` route preserving template tokens like `$Number$`. */
-export function buildGatewayProxyPath(upstreamPathAndQuery: string, targetOrigin: string): string {
+export const buildGatewayProxyPath = (upstreamPathAndQuery: string, targetOrigin: string): string => {
   const cleanOrigin = normalizeOrigin(targetOrigin);
   if (!cleanOrigin) {
     throw new Error(`Invalid gateway target origin: "${targetOrigin}"`);
   }
   const suffix = upstreamPathAndQuery.startsWith('/') ? upstreamPathAndQuery : `/${upstreamPathAndQuery}`;
   return `${GATEWAY_PROXY_TARGET_PREFIX}${encodeURIComponent(cleanOrigin)}${suffix}`;
-}
+};
 
 /** Parses `/proxy/t/<encodedOrigin>/...` into its target origin and upstream path+query, or returns `null`. */
-export function parseGatewayProxyPath(
+export const parseGatewayProxyPath = (
   pathnameAndSearch: string,
-): { readonly targetOrigin: string; readonly upstreamPathAndQuery: string } | null {
+): { readonly targetOrigin: string; readonly upstreamPathAndQuery: string } | null => {
   if (!pathnameAndSearch.startsWith(GATEWAY_PROXY_TARGET_PREFIX)) return null;
 
   const remainder = pathnameAndSearch.slice(GATEWAY_PROXY_TARGET_PREFIX.length);
@@ -78,12 +78,12 @@ export function parseGatewayProxyPath(
   } catch {
     return null;
   }
-}
+};
 
 /** Converts an `http:`/`https:` base URL into its `ws:`/`wss:` scheme equivalent. */
-export function toWebSocketOrigin(httpUrl: string): string | null {
+export const toWebSocketOrigin = (httpUrl: string): string | null => {
   const origin = normalizeOrigin(httpUrl);
   if (!origin) return null;
   if (origin.startsWith('https://')) return `wss://${origin.slice('https://'.length)}`;
   return `ws://${origin.slice('http://'.length)}`;
-}
+};

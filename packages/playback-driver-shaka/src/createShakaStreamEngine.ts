@@ -20,7 +20,7 @@ export interface ShakaStreamEngineOptions {
  * Creates a pluggable `AdaptiveStreamEngine` backed by Google Shaka Player for DASH/HLS
  * adaptive bitrate streaming, EME DRM negotiation, and multi-track selection.
  */
-export function createShakaStreamEngine(options: ShakaStreamEngineOptions = {}): AdaptiveStreamEngine {
+export const createShakaStreamEngine = (options: ShakaStreamEngineOptions = {}): AdaptiveStreamEngine => {
   const engine: AdaptiveStreamEngine = {
     id: 'shaka',
     canHandle: ({ streamUrl, format }: StreamSourceDescriptor) => isAdaptiveManifestUrl(streamUrl, format),
@@ -37,4 +37,4 @@ export function createShakaStreamEngine(options: ShakaStreamEngineOptions = {}):
   };
 
   return Object.freeze(engine);
-}
+};

@@ -9,9 +9,9 @@ export interface PlayerAnalyticsPluginConfig {
   track(eventName: string, payload: unknown): void;
 }
 
-export function createPlayerAnalyticsPlugin(
+export const createPlayerAnalyticsPlugin = (
   config: PlayerAnalyticsPluginConfig,
-): PluginDescriptor {
+): PluginDescriptor => {
   if (!config || typeof config.track !== 'function') {
     throw new TypeError(
       'createPlayerAnalyticsPlugin: config must contain track function',
@@ -55,7 +55,7 @@ export function createPlayerAnalyticsPlugin(
 
       for (const eventName of events) {
         unsubscribers.push(
-          eventBus.on(eventName, function onPlayerAnalyticsEvent(payload) {
+          eventBus.on(eventName, (payload) => {
             try {
               config.track(eventName, payload);
             } catch (error: unknown) {
@@ -73,4 +73,4 @@ export function createPlayerAnalyticsPlugin(
       unsubscribers = [];
     },
   });
-}
+};

@@ -23,16 +23,16 @@ export interface ZipArchive {
   get(name: string): ZipEntry | undefined;
 }
 
-export function sanitizeZipPath(rawName: string): string {
+export const sanitizeZipPath = (rawName: string): string => {
   const normalized = rawName.replace(/\\/g, '/').replace(/^\/+/, '');
   const parts = normalized.split('/').filter(Boolean);
   if (parts.some((p) => p === '..')) {
     throw new Error(`Unsafe ZIP entry path rejected: ${rawName}`);
   }
   return parts.join('/');
-}
+};
 
-async function inflateRaw(compressed: Uint8Array): Promise<Uint8Array> {
+const inflateRaw = async (compressed: Uint8Array): Promise<Uint8Array> => {
   if (typeof DecompressionStream !== 'function') {
     throw new Error('DecompressionStream is unavailable in this runtime for deflated ZIP entries.');
   }
@@ -66,17 +66,17 @@ async function inflateRaw(compressed: Uint8Array): Promise<Uint8Array> {
   }
 
   return out;
-}
+};
 
-function findEocdOffset(bytes: Uint8Array, view: DataView): number {
+const findEocdOffset = (bytes: Uint8Array, view: DataView): number => {
   const minOffset = Math.max(0, bytes.byteLength - 65_557);
   for (let i = bytes.byteLength - 22; i >= minOffset; i -= 1) {
     if (view.getUint32(i, true) === SIG_EOCD) return i;
   }
   throw new Error('Invalid ZIP archive: End of Central Directory (EOCD) not found.');
-}
+};
 
-export async function parseZipArchive(input: Uint8Array | ArrayBuffer): Promise<ZipArchive> {
+export const parseZipArchive = async (input: Uint8Array | ArrayBuffer): Promise<ZipArchive> => {
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
   if (bytes.byteLength < 22) throw new Error('Invalid ZIP archive: buffer too small.');
 
@@ -140,4 +140,4 @@ export async function parseZipArchive(input: Uint8Array | ArrayBuffer): Promise<
   }
 
   return Object.freeze({ entries: Object.freeze(entries), get: (n: string) => byName.get(n) });
-}
+};

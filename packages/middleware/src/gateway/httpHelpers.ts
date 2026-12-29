@@ -8,7 +8,7 @@ import {
 } from '../protocol/index.ts';
 
 /** Writes a structured JSON error envelope with CORS/PNA headers. */
-export function sendGatewayError(
+export const sendGatewayError = (
   res: http.ServerResponse,
   corsHeaders: Record<string, string>,
   status: number,
@@ -16,7 +16,7 @@ export function sendGatewayError(
   message: string,
   retryable: boolean,
   targetOrigin?: string,
-): void {
+): void => {
   if (res.headersSent) return;
 
   const payload: GatewayErrorEnvelope = {
@@ -38,13 +38,13 @@ export function sendGatewayError(
     'cache-control': 'no-store',
   });
   res.end(body);
-}
+};
 
 const MAX_MANIFEST_BYTES = 2 * 1024 * 1024;
 
-function createDecodedStream(
+const createDecodedStream = (
   proxyRes: http.IncomingMessage,
-): http.IncomingMessage | zlib.Gunzip | zlib.BrotliDecompress | zlib.Inflate {
+): http.IncomingMessage | zlib.Gunzip | zlib.BrotliDecompress | zlib.Inflate => {
   const enc = String(proxyRes.headers['content-encoding'] ?? '').trim().toLowerCase();
   const decoder = enc === 'gzip'
     ? zlib.createGunzip()
@@ -56,10 +56,10 @@ function createDecodedStream(
   if (!decoder) return proxyRes;
   proxyRes.on('error', (err) => decoder.destroy(err));
   return proxyRes.pipe(decoder);
-}
+};
 
 /** Buffers a bounded UTF-8 manifest reply (decoding gzip/br/deflate if needed) for HLS/DASH rewriting. */
-export function readBoundedText(proxyRes: http.IncomingMessage): Promise<string> {
+export const readBoundedText = (proxyRes: http.IncomingMessage): Promise<string> => {
   return new Promise((resolve, reject) => {
     const stream = createDecodedStream(proxyRes);
     const chunks: Buffer[] = [];
@@ -77,15 +77,15 @@ export function readBoundedText(proxyRes: http.IncomingMessage): Promise<string>
     stream.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     stream.on('error', reject);
   });
-}
+};
 
 /** Collects forwardable upstream request headers including auth and `Range`. */
-export function buildUpstreamRequestHeaders(
+export const buildUpstreamRequestHeaders = (
   reqHeaders: http.IncomingHttpHeaders,
   targetUrl: URL,
   tokenHeaderName: string | null | undefined,
   forceIdentityEncoding: boolean,
-): Record<string, string> {
+): Record<string, string> => {
   const out: Record<string, string> = { host: targetUrl.host };
   const passNames = new Set([
     'accept',
@@ -116,13 +116,13 @@ export function buildUpstreamRequestHeaders(
     out['accept-encoding'] = reqHeaders['accept-encoding'];
   }
   return out;
-}
+};
 
 /** Copies streaming media, range, and cache headers from upstream to client response. */
-export function buildClientResponseHeaders(
+export const buildClientResponseHeaders = (
   upstreamHeaders: http.IncomingHttpHeaders,
   corsHeaders: Record<string, string>,
-): Record<string, string> {
+): Record<string, string> => {
   const out: Record<string, string> = { ...corsHeaders };
   for (const name of GATEWAY_PASSTHROUGH_RESPONSE_HEADERS) {
     const val = upstreamHeaders[name];
@@ -130,10 +130,10 @@ export function buildClientResponseHeaders(
     else if (Array.isArray(val)) out[name] = val.join(', ');
   }
   return out;
-}
+};
 
 /** Resolves the public-facing base URL of the gateway from forwarded headers or socket metadata. */
-export function resolveGatewayBaseUrl(req: http.IncomingMessage, fallbackBaseUrl: string): string {
+export const resolveGatewayBaseUrl = (req: http.IncomingMessage, fallbackBaseUrl: string): string => {
   const fwdProto = typeof req.headers['x-forwarded-proto'] === 'string'
     ? req.headers['x-forwarded-proto'].split(',')[0]?.trim()
     : undefined;
@@ -144,4 +144,4 @@ export function resolveGatewayBaseUrl(req: http.IncomingMessage, fallbackBaseUrl
   if (!host) return fallbackBaseUrl;
   const proto = fwdProto === 'https' || fwdProto === 'http' ? fwdProto : 'http';
   return `${proto}://${host}`;
-}
+};

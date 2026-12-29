@@ -56,7 +56,8 @@
       "@openclient/source": "./src/playerUi.ts",
       "types": "./dist/playerUi.d.ts",
       "import": "./dist/playerUi.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -81,5 +82,21 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/data-types#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "types",
+    "data-types",
+    "media",
+    "contracts"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

@@ -1,17 +1,17 @@
 import type { ServerSwitchController } from '../controllers/serverSwitchController.ts';
 
-function el<K extends keyof HTMLElementTagNameMap>(
+const el = <K extends keyof HTMLElementTagNameMap>(
   doc: Document,
   tag: K,
   text?: string,
-): HTMLElementTagNameMap[K] {
+): HTMLElementTagNameMap[K] => {
   const node = doc.createElement(tag);
   if (text !== undefined) node.textContent = text;
   return node;
-}
+};
 
 /** Renders the custom LAN/Gateway server entry form and `/health` probe trigger. */
-export function buildCustomServerForm(doc: Document, controller: ServerSwitchController): HTMLFormElement {
+export const buildCustomServerForm = (doc: Document, controller: ServerSwitchController): HTMLFormElement => {
   const form = el(doc, 'form');
   form.style.cssText = 'display:grid;gap:.5rem;padding-top:.4rem;border-top:1px solid var(--sbc-border)';
 
@@ -64,4 +64,4 @@ export function buildCustomServerForm(doc: Document, controller: ServerSwitchCon
 
   form.append(nameInput, targetInput, gatewayInput, flavorSelect, formBtns, statusLine);
   return form;
-}
+};

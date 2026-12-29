@@ -30,7 +30,7 @@ export interface CreateJellyfinVodLibraryDeps {
 }
 
 /** Creates an L1 `VodLibraryExtension` backed by Jellyfin REST endpoints. */
-export function createJellyfinVodLibraryExtension(deps: CreateJellyfinVodLibraryDeps): VodLibraryExtension {
+export const createJellyfinVodLibraryExtension = (deps: CreateJellyfinVodLibraryDeps): VodLibraryExtension => {
   const { catalog, playback, userData } = deps;
 
   return {
@@ -121,4 +121,4 @@ export function createJellyfinVodLibraryExtension(deps: CreateJellyfinVodLibrary
       };
     },
   };
-}
+};

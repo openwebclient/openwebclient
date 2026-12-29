@@ -17,7 +17,7 @@ import type {
  * Creates a lightweight, zero-dependency, ad-blocker-proof telemetry client targeting
  * neutral `POST /v1/ops/signals` with a bounded ring buffer and clean `destroy()` teardown.
  */
-export function createOpsSignalsClient(options: CreateOpsSignalsClientOptions = {}): OpsSignalsClient {
+export const createOpsSignalsClient = (options: CreateOpsSignalsClientOptions = {}): OpsSignalsClient => {
   const app = options.app ?? 'openclient-spa';
   const targetId = options.targetId ?? 'desktop-web';
   const sessionId = options.sessionId ?? `ops-${Date.now().toString(36)}`;
@@ -34,13 +34,13 @@ export function createOpsSignalsClient(options: CreateOpsSignalsClientOptions = 
   let droppedCount = 0;
   let destroyed = false;
 
-  function canEmit(kind: ClientOpsSignalKind): boolean {
+  const canEmit = (kind: ClientOpsSignalKind): boolean => {
     if (destroyed || !sampledIn) return false;
     if (kind === 'runtime_error') return true;
     return options.consentManager ? options.consentManager.canTrack('analytics') : true;
-  }
+  };
 
-  async function flush(preferBeacon = false): Promise<number> {
+  const flush = async (preferBeacon = false): Promise<number> => {
     if (queue.length === 0 || !endpointUrl) return 0;
 
     const batch = queue.splice(0, batchSize);
@@ -63,13 +63,13 @@ export function createOpsSignalsClient(options: CreateOpsSignalsClientOptions = 
       droppedCount += batch.length;
     }
     return 0;
-  }
+  };
 
-  function record(
+  const record = (
     kind: ClientOpsSignalKind,
     name: string,
     detail: Omit<ClientOpsSignal, 'kind' | 'name' | 'timestamp'> = {},
-  ): void {
+  ): void => {
     if (!canEmit(kind)) return;
 
     const entry: ClientOpsSignal = Object.freeze({
@@ -93,7 +93,7 @@ export function createOpsSignalsClient(options: CreateOpsSignalsClientOptions = 
     recent.push(entry);
 
     if (endpointUrl && queue.length >= batchSize) void flush(false);
-  }
+  };
 
   const intervalMs = options.flushIntervalMs ?? (endpointUrl ? 15_000 : 0);
   if (intervalMs > 0 && endpointUrl) {
@@ -141,4 +141,4 @@ export function createOpsSignalsClient(options: CreateOpsSignalsClientOptions = 
       queue.length = 0;
     },
   });
-}
+};

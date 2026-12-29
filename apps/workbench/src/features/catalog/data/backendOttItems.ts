@@ -19,7 +19,7 @@ interface OttBaseInput {
   skipSegments?: SkipSegment[];
 }
 
-function ottEntry({ stream, art, preview, ...rest }: OttBaseInput): WorkbenchSampleItem {
+const ottEntry = ({ stream, art, preview, ...rest }: OttBaseInput): WorkbenchSampleItem => {
   const ref = OPEN_REFERENCE_STREAM_CATALOG[stream];
   const artwork = buildCinemaArtworkDataUri(art);
   return {
@@ -30,7 +30,7 @@ function ottEntry({ stream, art, preview, ...rest }: OttBaseInput): WorkbenchSam
     backdropUrl: artwork,
     ...(preview ? { previewUrl: OPEN_REFERENCE_STREAM_CATALOG[preview].url } : {}),
   };
-}
+};
 
 export const OTT_BASE_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze([
   ottEntry({

@@ -2,9 +2,9 @@ import type { JsonHttpRequest } from '@openwebclient/data-types/backend';
 
 const TICKS_PER_SECOND = 10_000_000;
 
-function toTicks(positionSec: number | undefined): number {
+const toTicks = (positionSec: number | undefined): number => {
   return Math.round((positionSec || 0) * TICKS_PER_SECOND);
-}
+};
 
 /** PlayState start payload accepted by `reportPlaybackStart`. */
 export interface PlaybackStartInput {
@@ -35,8 +35,8 @@ export interface PlaybackStoppedInput {
 }
 
 /** Creates PlayState lifecycle reporting methods for `/Sessions/Playing*` endpoints. */
-export function createJellyfinPlayStateReporter(request: JsonHttpRequest) {
-  async function reportPlaybackStart({
+export const createJellyfinPlayStateReporter = (request: JsonHttpRequest) => {
+  const reportPlaybackStart = async ({
     itemId,
     mediaSourceId,
     playSessionId,
@@ -47,7 +47,7 @@ export function createJellyfinPlayStateReporter(request: JsonHttpRequest) {
     playMethod,
     audioStreamIndex,
     subtitleStreamIndex,
-  }: PlaybackStartInput) {
+  }: PlaybackStartInput) => {
     return request('POST', '/Sessions/Playing', {
       body: {
         ItemId: itemId,
@@ -62,9 +62,9 @@ export function createJellyfinPlayStateReporter(request: JsonHttpRequest) {
         ...(subtitleStreamIndex !== undefined ? { SubtitleStreamIndex: subtitleStreamIndex } : {}),
       },
     });
-  }
+  };
 
-  async function reportPlaybackProgress({
+  const reportPlaybackProgress = async ({
     itemId,
     positionSec,
     state: playState,
@@ -76,7 +76,7 @@ export function createJellyfinPlayStateReporter(request: JsonHttpRequest) {
     volumeLevel,
     audioStreamIndex,
     subtitleStreamIndex,
-  }: PlaybackProgressInput) {
+  }: PlaybackProgressInput) => {
     const paused = isPaused ?? playState === 'paused';
     return request('POST', '/Sessions/Playing/Progress', {
       body: {
@@ -92,9 +92,9 @@ export function createJellyfinPlayStateReporter(request: JsonHttpRequest) {
         ...(subtitleStreamIndex !== undefined ? { SubtitleStreamIndex: subtitleStreamIndex } : {}),
       },
     });
-  }
+  };
 
-  async function reportPlaybackStopped({ itemId, positionSec, playSessionId, mediaSourceId }: PlaybackStoppedInput) {
+  const reportPlaybackStopped = async ({ itemId, positionSec, playSessionId, mediaSourceId }: PlaybackStoppedInput) => {
     return request('POST', '/Sessions/Playing/Stopped', {
       body: {
         ItemId: itemId,
@@ -103,7 +103,7 @@ export function createJellyfinPlayStateReporter(request: JsonHttpRequest) {
         PositionTicks: toTicks(positionSec),
       },
     });
-  }
+  };
 
   return {
     reportPlaybackStart,
@@ -112,4 +112,4 @@ export function createJellyfinPlayStateReporter(request: JsonHttpRequest) {
     reportProgress: reportPlaybackProgress,
     stopPlayback: reportPlaybackStopped,
   };
-}
+};

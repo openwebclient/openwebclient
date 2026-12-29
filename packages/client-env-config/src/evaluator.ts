@@ -18,9 +18,9 @@ export interface ClientEnvEvaluator {
 }
 
 /** Creates a reusable runtime evaluator bound to custom maps and provider config tables. */
-export function createClientEnvEvaluator(
+export const createClientEnvEvaluator = (
   baseOptions: ChooseClientEnvConfigOptions<OpenClientEnvConfig> = {},
-): ClientEnvEvaluator {
+): ClientEnvEvaluator => {
   return Object.freeze({
     evaluate: (signals?: RuntimeEnvSignals) =>
       chooseClientEnvConfig({ ...baseOptions, signals: { ...baseOptions.signals, ...signals } }),
@@ -34,4 +34,4 @@ export function createClientEnvEvaluator(
       return flavor === 'ott' ? resolved.config.providers.ott : resolved.config.providers.jellyfin;
     },
   });
-}
+};

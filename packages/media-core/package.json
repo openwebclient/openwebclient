@@ -31,7 +31,8 @@
       "@openclient/source": "./src/network/index.ts",
       "types": "./dist/network/index.d.ts",
       "import": "./dist/network/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "imports": {
     "#src/*": {
@@ -69,5 +70,21 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/media-core#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "media",
+    "playback",
+    "drivers",
+    "audio"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

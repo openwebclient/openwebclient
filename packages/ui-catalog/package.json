@@ -54,7 +54,8 @@
       "@openclient/source": "./src/recycler/computeVirtualWindow.ts",
       "types": "./dist/recycler/computeVirtualWindow.d.ts",
       "import": "./dist/recycler/computeVirtualWindow.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -87,5 +88,21 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/ui-catalog#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "ui",
+    "catalog",
+    "virtual-list",
+    "web-components"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

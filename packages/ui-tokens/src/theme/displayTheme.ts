@@ -46,27 +46,27 @@ export const SBC_LIGHT_THEME_CSS: string = `:root[data-theme="light"], :host([da
 
 const normalizeMode = (v: unknown): SbcThemeMode | null => (v === 'light' || v === 'dark' ? v : null);
 
-function resolveBrowserMatchMedia(): ((query: string) => { readonly matches: boolean }) | null {
+const resolveBrowserMatchMedia = (): ((query: string) => { readonly matches: boolean }) | null => {
   // rfc-allow RFC-001-ZERO-PLATFORM-LEAK: guarded browser prefers-color-scheme media query helper
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
     // rfc-allow RFC-001-ZERO-PLATFORM-LEAK: window.matchMedia checked inline before bind
     return window.matchMedia.bind(window);
   }
   return null;
-}
+};
 
-function resolveStorage(options?: DisplayThemeRuntimeOptions): DisplayThemeStorageLike | null {
+const resolveStorage = (options?: DisplayThemeRuntimeOptions): DisplayThemeStorageLike | null => {
   if (options && 'storage' in options) return options.storage ?? null;
   try { return typeof localStorage !== 'undefined' ? localStorage : null; }
   catch (err) { return err ? null : null; }
-}
+};
 
-function resolveRoot(options?: DisplayThemeRuntimeOptions): ThemeTargetElementLike | null {
+const resolveRoot = (options?: DisplayThemeRuntimeOptions): ThemeTargetElementLike | null => {
   if (options && 'targetRoot' in options) return options.targetRoot ?? null;
   return typeof document !== 'undefined' ? document.documentElement : null;
-}
+};
 
-function ensureDisplaySheet(doc: ThemeDocumentLike | null | undefined): void {
+const ensureDisplaySheet = (doc: ThemeDocumentLike | null | undefined): void => {
   if (!doc?.createElement || !doc.head?.appendChild) return;
 
   const existing = doc.getElementById?.(DISPLAY_THEME_STYLE_ID) ?? null;
@@ -76,13 +76,13 @@ function ensureDisplaySheet(doc: ThemeDocumentLike | null | undefined): void {
   created.id = DISPLAY_THEME_STYLE_ID;
   created.textContent = SBC_LIGHT_THEME_CSS;
   appendStyleChildSafe(doc.head, created);
-}
+};
 
 /** Resolves the initial display theme from persisted storage, falling back to `prefers-color-scheme`. */
-export function resolveInitialTheme(
+export const resolveInitialTheme = (
   storageKey = DEFAULT_DISPLAY_THEME_STORAGE_KEY,
   options?: DisplayThemeRuntimeOptions,
-): SbcThemeMode {
+): SbcThemeMode => {
   const storage = resolveStorage(options);
   if (storage) {
     try {
@@ -95,14 +95,14 @@ export function resolveInitialTheme(
 
   const mm = options && 'matchMedia' in options ? options.matchMedia : resolveBrowserMatchMedia();
   return mm?.('(prefers-color-scheme: light)')?.matches ? 'light' : 'dark';
-}
+};
 
 /** Applies a `'dark' | 'light'` display theme to `:root`, syncs CSS tokens, and persists to storage. */
-export function applyDisplayTheme(
+export const applyDisplayTheme = (
   theme: SbcThemeMode,
   storageKey = DEFAULT_DISPLAY_THEME_STORAGE_KEY,
   options?: DisplayThemeRuntimeOptions,
-): SbcThemeMode {
+): SbcThemeMode => {
   const mode: SbcThemeMode = theme === 'light' ? 'light' : 'dark';
   const root = resolveRoot(options);
   const storage = resolveStorage(options);
@@ -128,15 +128,15 @@ export function applyDisplayTheme(
   }
 
   return mode;
-}
+};
 
 /** Flips the active display theme between `'dark'` and `'light'`, applies it, and returns the new mode. */
-export function toggleTheme(
+export const toggleTheme = (
   storageKey = DEFAULT_DISPLAY_THEME_STORAGE_KEY,
   options?: DisplayThemeRuntimeOptions,
-): SbcThemeMode {
+): SbcThemeMode => {
   const root = resolveRoot(options);
   const current = normalizeMode(root?.getAttribute?.('data-theme')) ?? resolveInitialTheme(storageKey, options);
 
   return applyDisplayTheme(current === 'light' ? 'dark' : 'light', storageKey, options);
-}
+};

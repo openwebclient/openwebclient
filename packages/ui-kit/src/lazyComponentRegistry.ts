@@ -27,22 +27,22 @@ export interface LazyComponentRegistry<TGroup extends string> {
   getLoadedComponentGroups(registry?: CustomElementsRegistryLike | null): readonly TGroup[];
 }
 
-function defaultElementsRegistry(): CustomElementsRegistryLike | null {
+const defaultElementsRegistry = (): CustomElementsRegistryLike | null => {
   return typeof customElements !== 'undefined' ? customElements : null;
-}
+};
 
 /** Creates a WeakMap-deduplicated lazy Custom Element registry parameterized by group loaders and views. */
-export function createLazyComponentRegistry<TGroup extends string>(
+export const createLazyComponentRegistry = <TGroup extends string>(
   config: LazyComponentRegistryConfig<TGroup>,
-): LazyComponentRegistry<TGroup> {
+): LazyComponentRegistry<TGroup> => {
   const inFlightByRegistry = new WeakMap<CustomElementsRegistryLike, Map<TGroup, Promise<string[]>>>();
   const loadedGroupsByRegistry = new WeakMap<CustomElementsRegistryLike, Set<TGroup>>();
   const fallbackGroups = config.defaultViewGroups ?? [];
 
-  async function registerComponentGroup(
+  const registerComponentGroup = async (
     group: TGroup,
     registry: CustomElementsRegistryLike | null = defaultElementsRegistry(),
-  ): Promise<string[]> {
+  ): Promise<string[]> => {
     if (!registry || typeof registry.define !== 'function') return [];
 
     let inFlight = inFlightByRegistry.get(registry);
@@ -72,12 +72,12 @@ export function createLazyComponentRegistry<TGroup extends string>(
 
     inFlight.set(group, task);
     return task;
-  }
+  };
 
-  async function ensureComponentsForTags(
+  const ensureComponentsForTags = async (
     tags: ReadonlyArray<string>,
     registry: CustomElementsRegistryLike | null = defaultElementsRegistry(),
-  ): Promise<string[]> {
+  ): Promise<string[]> => {
     const groups = new Set<TGroup>();
     for (const tag of tags) {
       const group = config.tagGroupMap[tag];
@@ -85,34 +85,34 @@ export function createLazyComponentRegistry<TGroup extends string>(
     }
     const results = await Promise.all([...groups].map((g) => registerComponentGroup(g, registry)));
     return results.flat();
-  }
+  };
 
-  async function ensureComponentsForView(
+  const ensureComponentsForView = async (
     view: string,
     registry: CustomElementsRegistryLike | null = defaultElementsRegistry(),
-  ): Promise<string[]> {
+  ): Promise<string[]> => {
     const groups = config.viewGroups[view] ?? fallbackGroups;
     const results = await Promise.all(groups.map((g) => registerComponentGroup(g, registry)));
     return results.flat();
-  }
+  };
 
-  function areComponentsLoadedForView(
+  const areComponentsLoadedForView = (
     view: string,
     registry: CustomElementsRegistryLike | null = defaultElementsRegistry(),
-  ): boolean {
+  ): boolean => {
     if (!registry) return true;
     const loaded = loadedGroupsByRegistry.get(registry);
     if (!loaded) return false;
     const groups = config.viewGroups[view] ?? fallbackGroups;
     return groups.every((g) => loaded.has(g));
-  }
+  };
 
-  function getLoadedComponentGroups(
+  const getLoadedComponentGroups = (
     registry: CustomElementsRegistryLike | null = defaultElementsRegistry(),
-  ): readonly TGroup[] {
+  ): readonly TGroup[] => {
     if (!registry) return [];
     return [...(loadedGroupsByRegistry.get(registry) ?? [])];
-  }
+  };
 
   return Object.freeze({
     registerComponentGroup,
@@ -121,4 +121,4 @@ export function createLazyComponentRegistry<TGroup extends string>(
     areComponentsLoadedForView,
     getLoadedComponentGroups,
   });
-}
+};

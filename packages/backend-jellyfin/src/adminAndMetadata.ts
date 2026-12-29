@@ -25,21 +25,21 @@ export interface JellyfinAdminAndMetadataApi {
   };
 }
 
-function toRecordArray(res: unknown): Array<Record<string, unknown>> {
+const toRecordArray = (res: unknown): Array<Record<string, unknown>> => {
   if (!Array.isArray(res)) return [];
   return res.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object' && !Array.isArray(item)));
-}
+};
 
 /**
  * Live Jellyfin Server REST mutations for the 8-tab Admin Console,
  * Metadata/Collections Editor, and 5-step First-Run Setup Wizard.
  */
-export function createJellyfinAdminAndMetadata({
+export const createJellyfinAdminAndMetadata = ({
   request,
 }: {
   request: JsonHttpRequest;
   state: JellyfinAdapterState;
-}): JellyfinAdminAndMetadataApi {
+}): JellyfinAdminAndMetadataApi => {
   return Object.freeze({
     adminExtended: {
       async listUsers() {
@@ -106,4 +106,4 @@ export function createJellyfinAdminAndMetadata({
       },
     },
   });
-}
+};

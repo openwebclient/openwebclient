@@ -89,7 +89,7 @@ export interface L0OpenApiDocument {
   readonly components: { readonly schemas: Readonly<Record<string, unknown>> };
 }
 
-function opEntry(operationId: string, okStatus: string, okDesc: string, okSchema: string, errStatus: string, errDesc: string) {
+const opEntry = (operationId: string, okStatus: string, okDesc: string, okSchema: string, errStatus: string, errDesc: string) => {
   const jsonRef = ($ref: string) => Object.freeze({ 'application/json': Object.freeze({ schema: Object.freeze({ $ref }) }) });
   return Object.freeze({
     operationId,
@@ -98,10 +98,10 @@ function opEntry(operationId: string, okStatus: string, okDesc: string, okSchema
       [errStatus]: Object.freeze({ description: errDesc, content: jsonRef('#/components/schemas/ContractError') }),
     }),
   });
-}
+};
 
 /** Builds a deterministic OpenAPI 3.1.0 specification for L0 client-middleware-backend contracts. */
-export function buildL0OpenApiDocument(options: L0OpenApiOptions = {}): L0OpenApiDocument {
+export const buildL0OpenApiDocument = (options: L0OpenApiOptions = {}): L0OpenApiDocument => {
   const title = options.title ?? 'OpenClient L0 Generic Media Contract API';
   const version = options.version ?? L0_CONTRACT_VERSION;
   const serverUrl = options.serverUrl ?? 'https://api.example.invalid';
@@ -126,4 +126,4 @@ export function buildL0OpenApiDocument(options: L0OpenApiOptions = {}): L0OpenAp
       }),
     }),
   });
-}
+};

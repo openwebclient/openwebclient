@@ -48,7 +48,8 @@
       "@openclient/source": "./src/providerCapabilities.ts",
       "types": "./dist/providerCapabilities.d.ts",
       "import": "./dist/providerCapabilities.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -77,5 +78,21 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/backend-contract#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "backend",
+    "contract",
+    "api",
+    "types"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

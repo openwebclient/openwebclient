@@ -43,13 +43,13 @@ export const DEFAULT_BACKEND_CAPABILITIES: Readonly<BackendCapabilities> = Objec
   serverAdmin: false,
 });
 
-export function createCapabilityMap(
+export const createCapabilityMap = (
   overrides: Partial<BackendCapabilities> = {},
-): Readonly<BackendCapabilities> {
+): Readonly<BackendCapabilities> => {
   return Object.freeze({ ...DEFAULT_BACKEND_CAPABILITIES, ...overrides });
-}
+};
 
-export function assertMediaBackendContract<T extends object>(adapter: T): T {
+export const assertMediaBackendContract = <T extends object>(adapter: T): T => {
   if (!adapter || typeof adapter !== 'object') {
     throw new Error('Injected media backend adapter must be an object.');
   }
@@ -71,9 +71,9 @@ export function assertMediaBackendContract<T extends object>(adapter: T): T {
   }
 
   return adapter;
-}
+};
 
-export function normalizeMediaItem(raw: RawMediaItemInput = {}): MediaItem {
+export const normalizeMediaItem = (raw: RawMediaItemInput = {}): MediaItem => {
   const runtimeTicks = typeof raw.RunTimeTicks === 'number' ? raw.RunTimeTicks : null;
   const durationSec =
     typeof raw.durationSec === 'number'
@@ -129,4 +129,4 @@ export function normalizeMediaItem(raw: RawMediaItemInput = {}): MediaItem {
     ...(raw.previewUrl ? { previewUrl: raw.previewUrl } : {}),
     ...(raw.artSlug ? { artSlug: raw.artSlug } : {}),
   };
-}
+};

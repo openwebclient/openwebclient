@@ -31,7 +31,7 @@ const SCENES: Readonly<Record<CinemaArtworkScene, SceneTuple>> = Object.freeze({
 });
 
 /** Builds an offline-safe, zero-404 16:9 cinema poster SVG data URI for built-in catalog items. */
-export function buildCinemaArtworkDataUri(scene: CinemaArtworkScene): string {
+export const buildCinemaArtworkDataUri = (scene: CinemaArtworkScene): string => {
   const [top, mid, glow, shapes] = SCENES[scene];
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice">` +
@@ -40,4 +40,4 @@ export function buildCinemaArtworkDataUri(scene: CinemaArtworkScene): string {
     `<rect width="640" height="360" fill="url(#b)"/><rect width="640" height="360" fill="url(#g)"/>${shapes}</svg>`;
 
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-}
+};

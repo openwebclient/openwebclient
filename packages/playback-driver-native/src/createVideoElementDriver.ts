@@ -31,7 +31,7 @@ export interface CreateVideoElementDriverOptions {
 
 const DEFAULT_PROFILE = { maxBitrateKbps: 12000, bufferGoalSec: 20, gapJumpToleranceSec: 0.8, lowMemoryMode: false };
 /** Creates a resilient HTML5/adaptive video element driver with gap-jump and stall recovery. */
-export function createVideoElementDriver({
+export const createVideoElementDriver = ({
   videoElement,
   deviceContext = null,
   eventBus = null,
@@ -43,7 +43,7 @@ export function createVideoElementDriver({
   maxGapJumpsPerWindow = 3,
   stallTimeoutMs = 0,
   loadTimeoutMs: defaultLoadTimeoutMs = DEFAULT_STREAM_LOAD_TIMEOUT_MS,
-}: CreateVideoElementDriverOptions = {}) {
+}: CreateVideoElementDriverOptions = {}) => {
   if (!videoElement) throw new Error('createVideoElementDriver requires a videoElement.');
   const video = videoElement;
   const profile = deviceContext?.playbackProfile || DEFAULT_PROFILE;
@@ -57,14 +57,14 @@ export function createVideoElementDriver({
   let externalAdapter: StreamAdapterLike | null = null;
   let lastProgressTime = -1;
 
-  function checkAndRecoverGap(): number | null {
+  const checkAndRecoverGap = (): number | null => {
     const target = findBufferedGapJumpTarget(video.buffered, video.currentTime || 0, profile.gapJumpToleranceSec);
     if (target === null || !gapGuard.allowJump()) return null;
     const from = video.currentTime || 0;
     video.currentTime = target;
     qosTracker.recordGapJump(from, target);
     return target;
-  }
+  };
 
   const onPlaying = (): void => { stallWatchdog.clear(); gapGuard.reset(); qosTracker.recordPlaying(); };
   const onPause = (): void => stallWatchdog.clear();
@@ -82,7 +82,7 @@ export function createVideoElementDriver({
     video.addEventListener?.(ev, fn);
   }
 
-  async function loadStream({
+  const loadStream = async ({
     streamUrl = '',
     format = 'direct',
     drm = null,
@@ -94,7 +94,7 @@ export function createVideoElementDriver({
     drm?: DrmConfigInput | null;
     autoplay?: boolean;
     loadTimeoutMs?: number;
-  } = {}) {
+  } = {}) => {
     qosTracker.markLoadStart();
     if (externalAdapter && typeof externalAdapter.destroy === 'function') {
       await externalAdapter.destroy();
@@ -112,9 +112,9 @@ export function createVideoElementDriver({
     let autoplayResult: AutoplayAttemptResult = { started: false, mutedFallback: false, blockedReason: null };
     if (autoplay) autoplayResult = await attemptAutoplayWithFallback(video, { eventBus, fallbackMutedAutoplay });
     return { activeEngine: attached.activeEngine, streamUrl, adapter: externalAdapter, autoplay: autoplayResult };
-  }
+  };
 
-  function destroy(): void {
+  const destroy = (): void => {
     stallWatchdog.clear();
     gapGuard.reset();
     for (const [ev, fn] of [['playing', onPlaying], ['waiting', onWaiting], ['stalled', onWaiting], ['pause', onPause], ['timeupdate', onTimeUpdate]] as const) {
@@ -125,7 +125,7 @@ export function createVideoElementDriver({
       externalAdapter = null;
     }
     resetVideoElementPipeline(video);
-  }
+  };
 
   return Object.freeze({
     loadStream,
@@ -146,4 +146,4 @@ export function createVideoElementDriver({
     getQos: qosTracker.snapshot,
     destroy,
   });
-}
+};

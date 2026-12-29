@@ -18,20 +18,20 @@ const DEFAULT_BACKEND_OPTIONS: ReadonlyArray<DevToolsOptionItem> = Object.freeze
   { id: 'ott', label: 'Streaming OTT' },
 ]);
 
-function createOverlayElement(): SbcDevToolsOverlay {
+const createOverlayElement = (): SbcDevToolsOverlay => {
   const holder: object = { el: document.createElement('sbc-devtools-overlay') };
   const overlay: SbcDevToolsOverlay = Reflect.get(holder, 'el');
   document.body.appendChild(overlay);
   return overlay;
-}
+};
 
-function readPlayerStatus(player: AppDevToolsContext['getPlayer'] extends () => infer P ? P : never): string {
+const readPlayerStatus = (player: AppDevToolsContext['getPlayer'] extends () => infer P ? P : never): string => {
   const state = player.getState?.();
   return isRecord(state) && typeof state['status'] === 'string' ? state['status'] : 'idle';
-}
+};
 
 /** Wires `<sbc-devtools-overlay>`, automation bridge, and redacted `globalThis.__OPENCLIENT_DEBUG__` facade. */
-export function mountAppDevTools(ctx: AppDevToolsContext): AppDevToolsHandle {
+export const mountAppDevTools = (ctx: AppDevToolsContext): AppDevToolsHandle => {
   const flags: Record<string, boolean> = {
     skipIntro: true,
     upNext: true,
@@ -49,7 +49,7 @@ export function mountAppDevTools(ctx: AppDevToolsContext): AppDevToolsHandle {
     if (overlay.open) sync();
   });
 
-  function sync(): void {
+  const sync = (): void => {
     const layoutControl = ctx.getLayoutControl?.();
     if (layoutControl) flags['strictBinding'] = layoutControl.strictBinding;
 
@@ -75,7 +75,7 @@ export function mountAppDevTools(ctx: AppDevToolsContext): AppDevToolsHandle {
       },
       recentEvents,
     };
-  }
+  };
 
   const offEvents = bindAppDevToolsEvents({
     flags,
@@ -130,4 +130,4 @@ export function mountAppDevTools(ctx: AppDevToolsContext): AppDevToolsHandle {
     close: () => { overlay.open = false; ctx.onToggleOpen?.(false, overlay); },
     teardown: () => { offBus(); offEvents(); automation.uninstall(); debugHandle.uninstall(); },
   };
-}
+};

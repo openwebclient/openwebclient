@@ -11,7 +11,7 @@ export interface ServiceWorkerConfig {
  * implementing Cache-First immutable static assets, Network-First API calls,
  * stale-cache cleanup on activate, and offline SPA navigation fallback.
  */
-export function generateServiceWorkerSource(config: ServiceWorkerConfig): string {
+export const generateServiceWorkerSource = (config: ServiceWorkerConfig): string => {
   const version = String(config.cacheVersion || 'v1').replace(/[^a-zA-Z0-9._-]/g, '-');
   const cacheName = `openclient-shell-${version}`;
   const precache = JSON.stringify(config.precacheUrls.length > 0 ? config.precacheUrls : ['./', './index.html']);
@@ -61,4 +61,4 @@ export function generateServiceWorkerSource(config: ServiceWorkerConfig): string
     `});`,
     '',
   ].join('\n');
-}
+};

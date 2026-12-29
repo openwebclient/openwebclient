@@ -27,7 +27,7 @@ const DOM_HYDRATION_EXPR = `(() => {
   return { title: document.title, hasSideNav: Boolean(nav), navHtml, mainLen };
 })()`;
 
-function asLiveDomSnapshot(val: unknown): LiveDomSnapshot | null {
+const asLiveDomSnapshot = (val: unknown): LiveDomSnapshot | null => {
   if (!isRecord(val)) return null;
   if (typeof val['hasSideNav'] !== 'boolean' || typeof val['navHtml'] !== 'number' || typeof val['mainLen'] !== 'number') {
     return null;
@@ -38,13 +38,13 @@ function asLiveDomSnapshot(val: unknown): LiveDomSnapshot | null {
     navHtml: val['navHtml'],
     mainLen: val['mainLen'],
   };
-}
+};
 
 /** Launches headless Chromium over CDP and audits DOM hydration + viewport box containment. */
-export async function runLiveBrowserCheck(
+export const runLiveBrowserCheck = async (
   baseUrl: string,
   candidates: ReadonlyArray<string> = CHROME_CANDIDATES,
-): Promise<LiveDomSnapshot> {
+): Promise<LiveDomSnapshot> => {
   const chromeBin = candidates.find((bin) => fs.existsSync(bin));
   if (!chromeBin) throw new Error('Headless Chromium/Chrome binary not found.');
 
@@ -107,4 +107,4 @@ export async function runLiveBrowserCheck(
     chrome.kill('SIGKILL');
     await fsp.rm(userDataDir, { recursive: true, force: true }).catch(() => undefined);
   }
-}
+};

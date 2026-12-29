@@ -4,7 +4,7 @@ import { PLAYER_STYLES } from './sync/styles.ts';
 export { formatTimecode };
 export { queryPlayerElements, type PlayerElements } from './sync/playerElements.ts';
 
-export function renderPlayerMarkup(): string {
+export const renderPlayerMarkup = (): string => {
   return `<style>${PLAYER_STYLES}</style>
 <div class="stage" tabindex="-1" data-hud-hidden="false" data-fullscreen="false" data-url-open="false" data-qos-open="false">
   <div class="viewport">
@@ -73,4 +73,4 @@ export function renderPlayerMarkup(): string {
     <div id="shortcut-overlay" class="shortcut-overlay" hidden></div>
   </div>
 </div>`;
-}
+};

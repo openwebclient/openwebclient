@@ -6,7 +6,7 @@ import {
 } from './trickplayNormalize.ts';
 
 /** Fetches item Trickplay metadata from Jellyfin REST API and resolves storyboard tile cues. */
-export async function fetchTrickplayInfo(
+export const fetchTrickplayInfo = async (
   request: JsonHttpRequest,
   {
     origin,
@@ -25,7 +25,7 @@ export async function fetchTrickplayInfo(
     accessToken?: string | null;
     trickplayMap?: unknown;
   },
-): Promise<TrickplayInfoResult> {
+): Promise<TrickplayInfoResult> => {
   if (trickplayMap !== undefined) {
     return normalizeTrickplayMetadata({
       origin,
@@ -54,4 +54,4 @@ export async function fetchTrickplayInfo(
   } catch {
     return emptyTrickplayInfo(itemId, mediaSourceId || itemId);
   }
-}
+};

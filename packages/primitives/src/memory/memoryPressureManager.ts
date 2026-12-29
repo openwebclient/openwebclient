@@ -18,12 +18,12 @@ export interface MemoryPressureManager {
 }
 
 /** Creates a deterministic memory pressure coordinator with isolated error handling. */
-export function createMemoryPressureManager(
+export const createMemoryPressureManager = (
   options: MemoryPressureManagerOptions = {},
-): MemoryPressureManager {
+): MemoryPressureManager => {
   const subscribers = new Map<string, MemoryPressureHandler>();
 
-  function register(id: string, handler: MemoryPressureHandler): () => void {
+  const register = (id: string, handler: MemoryPressureHandler): () => void => {
     subscribers.set(id, handler);
     let active = true;
     return () => {
@@ -33,9 +33,9 @@ export function createMemoryPressureManager(
         subscribers.delete(id);
       }
     };
-  }
+  };
 
-  function notify(level: MemoryPressureLevel): void {
+  const notify = (level: MemoryPressureLevel): void => {
     for (const [id, handler] of [...subscribers.entries()]) {
       if (subscribers.get(id) !== handler) continue;
       try {
@@ -44,15 +44,15 @@ export function createMemoryPressureManager(
         options.onError?.(id, error);
       }
     }
-  }
+  };
 
-  function getSubscriberCount(): number {
+  const getSubscriberCount = (): number => {
     return subscribers.size;
-  }
+  };
 
-  function destroy(): void {
+  const destroy = (): void => {
     subscribers.clear();
-  }
+  };
 
   return Object.freeze({ register, notify, getSubscriberCount, destroy });
-}
+};

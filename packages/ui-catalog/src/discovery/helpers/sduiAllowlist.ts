@@ -56,9 +56,9 @@ export const SDUI_PAGE_STYLES = `
 const SAFE_ATTR_KEY_PATTERN = /^[a-z][a-z0-9-]*$/i;
 
 /** Filters an optional custom tag allowlist so only safe `sbc-*` Custom Element tags can ever be created. */
-export function buildSafeSduiTagAllowlist(
+export const buildSafeSduiTagAllowlist = (
   custom?: Readonly<Record<string, string>> | null,
-): Readonly<Record<string, string>> {
+): Readonly<Record<string, string>> => {
   if (!custom) return DEFAULT_SDUI_TAG_ALLOWLIST;
 
   const filtered: Record<string, string> = {};
@@ -71,13 +71,13 @@ export function buildSafeSduiTagAllowlist(
   }
 
   return Object.freeze(filtered);
-}
+};
 
 /** Applies sanitized SDUI props safely to a mounted Custom Element without touching raw HTML or event sinks. */
-export function applySanitizedPropsToElement(
+export const applySanitizedPropsToElement = (
   target: Element,
   props: Readonly<Record<string, unknown>>,
-): void {
+): void => {
   const safeProps = sanitizeSduiProps({ ...props });
 
   for (const [key, value] of Object.entries(safeProps)) {
@@ -91,13 +91,13 @@ export function applySanitizedPropsToElement(
       target.setAttribute(key, '');
     }
   }
-}
+};
 
 /** Resolves the primary SDUI action matching a forwarded child component event detail. */
-export function matchSectionAction(
+export const matchSectionAction = (
   section: SduiResolvedSection,
   eventDetail: unknown,
-): { readonly actionKey: string; readonly action: SduiAction } | null {
+): { readonly actionKey: string; readonly action: SduiAction } | null => {
   const entries = Object.entries(section.actions);
   const firstEntry = entries[0];
   if (!firstEntry) return null;
@@ -109,4 +109,4 @@ export function matchSectionAction(
   }
 
   return { actionKey: firstEntry[0], action: firstEntry[1] };
-}
+};

@@ -24,15 +24,15 @@ export {
 
 export const STREAM_GATEWAY_KEY = 'openclient.streamGatewayUrl';
 
-export function isSubtitleFileName(name: string): boolean {
+export const isSubtitleFileName = (name: string): boolean => {
   return /\.(?:vtt|srt|ass|ssa)$/i.test(name);
-}
+};
 
 /** Splits dropped/picked files into media queue entries and optional sidecar subtitle text. */
-export async function parseLauncherFiles(
+export const parseLauncherFiles = async (
   files: Iterable<File> | FileList,
   pendingSub: { name: string; text: string } | null,
-): Promise<{ addedMedia: LocalMediaEntry[]; pendingSubtitle: { name: string; text: string } | null }> {
+): Promise<{ addedMedia: LocalMediaEntry[]; pendingSubtitle: { name: string; text: string } | null }> => {
   const addedMedia: LocalMediaEntry[] = [];
   let nextSub = pendingSub;
 
@@ -53,9 +53,9 @@ export async function parseLauncherFiles(
   const first = addedMedia[0];
   if (first && nextSub) { first.subtitleName = nextSub.name; first.subtitleText = nextSub.text; }
   return { addedMedia, pendingSubtitle: nextSub };
-}
+};
 
-export function readStoredGatewayUrl(): string {
+export const readStoredGatewayUrl = (): string => {
   try {
     return typeof localStorage !== 'undefined'
       ? localStorage.getItem(STREAM_GATEWAY_KEY)?.trim() || ''
@@ -63,9 +63,9 @@ export function readStoredGatewayUrl(): string {
   } catch {
     return '';
   }
-}
+};
 
-export function writeStoredGatewayUrl(url: string): void {
+export const writeStoredGatewayUrl = (url: string): void => {
   try {
     if (typeof localStorage === 'undefined') return;
     const trimmed = url.trim();
@@ -74,7 +74,7 @@ export function writeStoredGatewayUrl(url: string): void {
   } catch (err) {
     if (!err) return;
   }
-}
+};
 
 /** Callbacks wired by `bindSourceLauncherEvents` inside `SbcSourceLauncher`. */
 export interface SourceLauncherEventCallbacks {
@@ -86,13 +86,13 @@ export interface SourceLauncherEventCallbacks {
   onClearQueue: () => void;
 }
 
-function readDroppedFiles(ev: Event): FileList | null | undefined {
+const readDroppedFiles = (ev: Event): FileList | null | undefined => {
   const dt: unknown = Reflect.get(ev, 'dataTransfer');
   if (!isObjectLike(dt)) return undefined;
   const holder: object = { files: Reflect.get(dt, 'files') }; return Reflect.get(holder, 'files');
-}
+};
 
-export function bindSourceLauncherEvents(root: ShadowRoot, cb: SourceLauncherEventCallbacks): void {
+export const bindSourceLauncherEvents = (root: ShadowRoot, cb: SourceLauncherEventCallbacks): void => {
   const fileInput = root.querySelector('#file-input');
   const dropzone = root.querySelector('#dropzone');
   const form = root.querySelector('#source-url-form');
@@ -146,4 +146,4 @@ export function bindSourceLauncherEvents(root: ShadowRoot, cb: SourceLauncherEve
       cb.onPlayNetwork(preset.streamUrl, preset.format, '');
     });
   });
-}
+};

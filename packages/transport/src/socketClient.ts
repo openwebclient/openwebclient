@@ -39,7 +39,7 @@ export interface CreateJellyfinSocketClientOptions {
 }
 
 /** Persistent Jellyfin `/socket` client with KeepAlive, jittered capped backoff, and reconnect re-subscribe. */
-export function createJellyfinSocketClient(options: CreateJellyfinSocketClientOptions): JellyfinSocketClient {
+export const createJellyfinSocketClient = (options: CreateJellyfinSocketClientOptions): JellyfinSocketClient => {
   const {
     serverUrl, accessToken, deviceId = 'openclient-device-1', eventBus = null,
     webSocketFactory = defaultWebSocketFactory, reconnectBaseMs = 1000,
@@ -58,18 +58,18 @@ export function createJellyfinSocketClient(options: CreateJellyfinSocketClientOp
   let keepAliveTimer: ReturnType<typeof setInterval> | null = null;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
-  function clearTimers(): void {
+  const clearTimers = (): void => {
     if (keepAliveTimer !== null) { clearInterval(keepAliveTimer); keepAliveTimer = null; }
     if (reconnectTimer !== null) { clearTimeout(reconnectTimer); reconnectTimer = null; }
-  }
+  };
 
-  function sendMessage(messageType: string, data?: unknown): boolean {
+  const sendMessage = (messageType: string, data?: unknown): boolean => {
     if (!ws || !connected) return false;
     ws.send(JSON.stringify({ MessageType: messageType, ...(data !== undefined ? { Data: data } : {}) }));
     return true;
-  }
+  };
 
-  function handleIncoming(raw: unknown): void {
+  const handleIncoming = (raw: unknown): void => {
     const msg = parseSocketMessage(raw);
     if (!msg) return;
 
@@ -84,21 +84,19 @@ export function createJellyfinSocketClient(options: CreateJellyfinSocketClientOp
     }
 
     emitSocketEvent(eventBus, type, msg.Data);
-  }
+  };
 
-  function disconnect(): void {
+  const disconnect = (): void => {
     intentionalClose = true;
     connected = false;
     clearTimers();
     ws?.close(1000, 'Client disconnect');
     ws = null;
-  }
+  };
 
-  const client: JellyfinSocketClient = Object.freeze({
-    url, isConnected: () => connected, connect, disconnect, sendMessage, getReconnectCount: () => reconnectCount,
-  });
+  let client: JellyfinSocketClient;
 
-  function handleOpen(): void {
+  const handleOpen = (): void => {
     const isReconnect = hasOpenedOnce;
     hasOpenedOnce = true;
     connected = true;
@@ -111,9 +109,9 @@ export function createJellyfinSocketClient(options: CreateJellyfinSocketClientOp
       eventBus?.emit('jellyfin:socket-resubscribed', { url, messageTypes: reconnectSubscriptions.map((f) => f.MessageType) });
     }
     if (onReconnect) void Promise.resolve(onReconnect(client)).catch(() => undefined);
-  }
+  };
 
-  function connect(): void {
+  const connect = (): void => {
     intentionalClose = false;
     clearTimers();
     ws = webSocketFactory(url);
@@ -132,7 +130,11 @@ export function createJellyfinSocketClient(options: CreateJellyfinSocketClientOp
         unrefTimer(reconnectTimer);
       }
     });
-  }
+  };
+
+  client = Object.freeze({
+    url, isConnected: () => connected, connect, disconnect, sendMessage, getReconnectCount: () => reconnectCount,
+  });
 
   return client;
-}
+};

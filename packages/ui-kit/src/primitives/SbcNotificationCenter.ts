@@ -16,11 +16,11 @@ export interface NotificationItem {
   message?: string;
 }
 
-function normalizeAutoDismissMs(raw: string | null): number | null {
+const normalizeAutoDismissMs = (raw: string | null): number | null => {
   if (raw === null || raw.trim() === '') return null;
   const parsed = Number(raw);
   return Number.isFinite(parsed) ? Math.max(0, Math.floor(parsed)) : null;
-}
+};
 
 export class SbcNotificationCenter extends BaseElement {
   static get observedAttributes(): string[] {

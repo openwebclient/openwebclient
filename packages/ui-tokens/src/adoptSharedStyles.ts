@@ -12,11 +12,11 @@ export type SharedStyleTarget =
 const sharedStyleCache = new Map<string, CSSStyleSheet>();
 const fallbackAdoptedKeys = new WeakMap<object, Set<string>>();
 
-function getOrCreateSharedSheet(
+const getOrCreateSharedSheet = (
   key: string,
   css: string,
   SheetCtor?: typeof CSSStyleSheet,
-): CSSStyleSheet | null {
+): CSSStyleSheet | null => {
   const cached = sharedStyleCache.get(key);
   if (cached) return cached;
 
@@ -37,9 +37,9 @@ function getOrCreateSharedSheet(
   } catch {
     return null;
   }
-}
+};
 
-function hasFallbackStyle(root: object, key: string): boolean {
+const hasFallbackStyle = (root: object, key: string): boolean => {
   const queryAll: unknown = Reflect.get(root, 'querySelectorAll');
   if (typeof queryAll === 'function') {
     const nodes: unknown = Reflect.apply(queryAll, root, ['style[data-shared-key]']);
@@ -71,9 +71,9 @@ function hasFallbackStyle(root: object, key: string): boolean {
 
   const recorded = fallbackAdoptedKeys.get(root);
   return recorded ? recorded.has(key) : false;
-}
+};
 
-function insertFallbackStyle(root: object, key: string, css: string): void {
+const insertFallbackStyle = (root: object, key: string, css: string): void => {
   if (hasFallbackStyle(root, key)) return;
 
   const ownerDoc: unknown = Reflect.get(root, 'ownerDocument');
@@ -101,19 +101,19 @@ function insertFallbackStyle(root: object, key: string, css: string): void {
     }
     keys.add(key);
   }
-}
+};
 
 /**
  * Adopts a module-cached constructable `CSSStyleSheet` keyed by `key` onto `root`,
  * falling back to an idempotent `<style data-shared-key="...">` node on legacy WebViews.
  * Returns `true` when constructable `adoptedStyleSheets` was used, or `false` on fallback.
  */
-export function adoptSharedStyles(
+export const adoptSharedStyles = (
   root: SharedStyleTarget,
   key: string,
   css: string,
   SheetCtor?: typeof CSSStyleSheet,
-): boolean {
+): boolean => {
   if (!isStyleObjectLike(root)) return false;
 
   const adopted: unknown = Reflect.get(root, 'adoptedStyleSheets');
@@ -129,14 +129,14 @@ export function adoptSharedStyles(
 
   insertFallbackStyle(root, key, css);
   return false;
-}
+};
 
 /** Clears the module-level shared `CSSStyleSheet` cache (for tests and memory diagnostics). */
-export function clearSharedStyleCache(): void {
+export const clearSharedStyleCache = (): void => {
   sharedStyleCache.clear();
-}
+};
 
 /** Returns the number of cached constructable `CSSStyleSheet` instances currently retained. */
-export function getSharedStyleCacheSize(): number {
+export const getSharedStyleCacheSize = (): number => {
   return sharedStyleCache.size;
-}
+};

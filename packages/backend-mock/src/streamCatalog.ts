@@ -93,25 +93,25 @@ export const DEFAULT_EPG: ReadonlyArray<EpgProgram> = Object.freeze([
   { id: 'prog-6', channelId: 'ch-106', title: 'Al Jazeera English Live Desk', startIso: '2026-12-16T18:00:00Z', endIso: '2026-12-16T20:00:00Z' },
 ]);
 
-function formatVttTimestamp(sec: number): string {
+const formatVttTimestamp = (sec: number): string => {
   const safe = Math.max(0, Math.floor(sec));
   const h = Math.floor(safe / 3600);
   const m = Math.floor((safe % 3600) / 60);
   const s = safe % 60;
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${pad(h)}:${pad(m)}:${pad(s)}.000`;
-}
+};
 
 /**
  * Generates continuous full-runtime WebVTT accessibility captions spanning `0..durationSec`
  * for public-domain archival MP4/HLS streams that lack embedded text tracks.
  */
-export function buildSampleWebVtt(
+export const buildSampleWebVtt = (
   itemTitle: string,
   protocolLabel: string,
   durationSec = 600,
   synopsis = '',
-): string {
+): string => {
   const total = Math.min(6400, Math.max(120, Math.ceil(Number(durationSec) || 600)));
   const cleanSynopsis = synopsis.trim();
   const lines = [
@@ -129,4 +129,4 @@ export function buildSampleWebVtt(
   }
 
   return blocks.join('\n\n');
-}
+};

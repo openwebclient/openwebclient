@@ -19,15 +19,15 @@ export { themeToCssVariables } from './themeCss.ts';
 const listeners = new Set<ThemeChangeListener>();
 let activeTheme: ThemeDefinition = MIDNIGHT_CINEMA_THEME;
 
-function isPresetId(value: string): value is ThemePresetId {
+const isPresetId = (value: string): value is ThemePresetId => {
   return Object.prototype.hasOwnProperty.call(THEME_PRESETS, value);
-}
+};
 
 /** Composes an immutable theme by merging granular slice overrides onto a base theme. */
-export function composeTheme(
+export const composeTheme = (
   base: ThemeDefinition,
   overrides: ThemeOverrides = {},
-): ThemeDefinition {
+): ThemeDefinition => {
   return Object.freeze({
     id: overrides.id ?? base.id,
     label: overrides.label ?? base.label,
@@ -38,33 +38,33 @@ export function composeTheme(
     motion: Object.freeze({ ...base.motion, ...overrides.motion }),
     brand: Object.freeze({ ...base.brand, ...overrides.brand }),
   });
-}
+};
 
 /** Resolves a built-in preset ID or full theme object plus optional granular overrides. */
-export function resolveTheme(
+export const resolveTheme = (
   themeOrId: ThemePresetId | ThemeDefinition | string = DEFAULT_THEME_ID,
   overrides?: ThemeOverrides,
-): ThemeDefinition {
+): ThemeDefinition => {
   const base =
     typeof themeOrId === 'string'
       ? (isPresetId(themeOrId) ? THEME_PRESETS[themeOrId] : MIDNIGHT_CINEMA_THEME)
       : themeOrId;
 
   return overrides ? composeTheme(base, overrides) : base;
-}
+};
 
 /** Renders a complete CSS stylesheet block (`:root` variables + motion keyframes + reduced-motion guard). */
-export function renderThemeStyleSheet(theme: ThemeDefinition = activeTheme): string {
+export const renderThemeStyleSheet = (theme: ThemeDefinition = activeTheme): string => {
   return buildThemeStyleSheet(theme);
-}
+};
 
-function isDisplayOptions(value: unknown): value is DisplayThemeRuntimeOptions {
+const isDisplayOptions = (value: unknown): value is DisplayThemeRuntimeOptions => {
   return Boolean(value && typeof value === 'object');
-}
+};
 
-function isTargetElement(value: unknown): value is ThemeTargetElementLike {
+const isTargetElement = (value: unknown): value is ThemeTargetElementLike => {
   return Boolean(value && typeof value === 'object');
-}
+};
 
 /** Applies a `'dark' | 'light'` display theme or a brand theme preset to `:root`. */
 export function applyTheme(
@@ -122,25 +122,25 @@ export function applyTheme(
 }
 
 /** Returns the currently active `ThemeDefinition`. */
-export function getActiveTheme(): ThemeDefinition {
+export const getActiveTheme = (): ThemeDefinition => {
   return activeTheme;
-}
+};
 
 /** Lists all built-in theme presets in display order for theme-picker controls. */
-export function listThemePresets(): ReadonlyArray<ThemeDefinition> {
+export const listThemePresets = (): ReadonlyArray<ThemeDefinition> => {
   return Object.freeze(Object.values(THEME_PRESETS));
-}
+};
 
 /** Subscribes to live runtime theme or brand updates and returns an unsubscribe handle. */
-export function subscribeTheme(listener: ThemeChangeListener): () => void {
+export const subscribeTheme = (listener: ThemeChangeListener): () => void => {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
   };
-}
+};
 
 /** Resets active theme state and subscribers for deterministic unit tests. */
-export function resetThemeManager(): void {
+export const resetThemeManager = (): void => {
   listeners.clear();
   activeTheme = MIDNIGHT_CINEMA_THEME;
-}
+};

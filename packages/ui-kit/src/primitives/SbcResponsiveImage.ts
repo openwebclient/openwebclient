@@ -13,12 +13,12 @@ export interface ResponsiveImageSource {
   reclaimOffscreen?: boolean;
 }
 
-export function buildSrcSet(baseSrc: string, widths: ReadonlyArray<number>, format?: string): string {
+export const buildSrcSet = (baseSrc: string, widths: ReadonlyArray<number>, format?: string): string => {
   const sep = baseSrc.includes('?') ? '&' : '?';
   return widths
     .map((w) => `${baseSrc}${sep}w=${w}${format ? `&fm=${format}` : ''} ${w}w`)
     .join(', ');
-}
+};
 
 export class SbcResponsiveImage extends BaseElement {
   private _source: ResponsiveImageSource | null = null;

@@ -19,33 +19,33 @@ import {
   validateUrlToClientEnvMap,
 } from './validators.ts';
 
-function readDefaultBrowserHref(): string | null {
+const readDefaultBrowserHref = (): string | null => {
   return typeof globalThis !== 'undefined' && 'location' in globalThis
     ? (typeof globalThis.location?.href === 'string' ? globalThis.location.href : null)
     : null;
-}
+};
 
-function readOptionalConfig<TConfig>(record: OpenClientRootEnvConfig<TConfig>, key: string): TConfig | undefined {
+const readOptionalConfig = <TConfig>(record: OpenClientRootEnvConfig<TConfig>, key: string): TConfig | undefined => {
   return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined;
-}
+};
 
-function findMatchingClientEnv(href: string | null | undefined, urlToClientEnvMap: UrlToClientEnvMap): ClientEnvId | null {
+const findMatchingClientEnv = (href: string | null | undefined, urlToClientEnvMap: UrlToClientEnvMap): ClientEnvId | null => {
   if (!href) return null;
   for (const entry of urlToClientEnvMap) {
     if (entry.urlRegex.test(href)) return entry.clientEnv;
   }
   return null;
-}
+};
 
 /** Deterministically resolves the finite-state client env for `href`, falling back to `fallbackClientEnv`. */
-export function getClientEnvForUrl(
+export const getClientEnvForUrl = (
   urlToClientEnvMap: UrlToClientEnvMap = DEFAULT_URL_TO_CLIENT_ENV_MAP,
   options: {
     readonly href?: string | null;
     readonly fallbackClientEnv?: ClientEnvId;
     readonly onWarning?: (warning: Error) => void;
   } = {},
-): ClientEnvId {
+): ClientEnvId => {
   const href = options.href !== undefined ? options.href : readDefaultBrowserHref();
   const fallback: ClientEnvId = options.fallbackClientEnv ?? CANONICAL_CLIENT_ENVS.STG;
   const matched = findMatchingClientEnv(href, urlToClientEnvMap);
@@ -56,16 +56,16 @@ export function getClientEnvForUrl(
     : `Host href is empty; using "${fallback}"`;
   options.onWarning?.(new ClientEnvConfigError('INVALID_CLIENT_ENV', reason));
   return fallback;
-}
+};
 
-function resolveWithFailure<TConfig>(
+const resolveWithFailure = <TConfig>(
   error: ClientEnvConfigError,
   failClosed: boolean,
   rootConfig: OpenClientRootEnvConfig<TConfig>,
   fallbackBackend: BackendEnvId,
   clientEnv: ClientEnvId,
   onWarning?: (warning: Error) => void,
-): ResolvedClientEnvConfig<TConfig> {
+): ResolvedClientEnvConfig<TConfig> => {
   if (failClosed) throw error;
   onWarning?.(error);
   const fbConfig = readOptionalConfig(rootConfig, fallbackBackend);
@@ -77,7 +77,7 @@ function resolveWithFailure<TConfig>(
     currentBackendEnv: fallbackBackend,
     source: 'fallback',
   });
-}
+};
 
 /** Evaluates host URL rules, optional explicit overrides, and backend provider config on demand. */
 export function chooseClientEnvConfig<TConfig = OpenClientEnvConfig>(
@@ -95,9 +95,9 @@ export function chooseClientEnvConfig<TConfig>(
   return chooseClientEnvConfigWithRoot({ ...options, rootConfig: options.rootConfig });
 }
 
-function chooseClientEnvConfigWithRoot<TConfig>(
+const chooseClientEnvConfigWithRoot = <TConfig>(
   options: ChooseClientEnvConfigOptions<TConfig> & { readonly rootConfig: OpenClientRootEnvConfig<TConfig> },
-): ResolvedClientEnvConfig<TConfig> {
+): ResolvedClientEnvConfig<TConfig> => {
   const urlMap = options.urlToClientEnvMap ?? DEFAULT_URL_TO_CLIENT_ENV_MAP;
   const backendMap = options.clientEnvToBackendEnvMap ?? DEFAULT_CLIENT_ENV_TO_BACKEND_ENV_MAP;
   const rootConfig = options.rootConfig;
@@ -145,4 +145,4 @@ function chooseClientEnvConfigWithRoot<TConfig>(
   }
 
   return Object.freeze({ schemaVersion: '1.0.0', config: selectedConfig, currentClientEnv, currentBackendEnv, source });
-}
+};

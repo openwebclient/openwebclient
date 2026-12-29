@@ -76,15 +76,15 @@ export const LAYOUT_INSPECTOR_PRESETS: ReadonlyArray<LayoutInspectorDevicePreset
 ]);
 
 /** Looks up a preset by its stable identifier. */
-export function findLayoutInspectorPreset(presetId: string): LayoutInspectorDevicePreset | null {
+export const findLayoutInspectorPreset = (presetId: string): LayoutInspectorDevicePreset | null => {
   return LAYOUT_INSPECTOR_PRESETS.find((preset) => preset.id === presetId) ?? null;
-}
+};
 
 /** Builds a shareable URL search string encoding Display Matrix mode, scale, and WxH overrides. */
-export function buildLayoutInspectorQuery(
+export const buildLayoutInspectorQuery = (
   layout: ResolvedDisplayLayout,
   baseSearch = '',
-): string {
+): string => {
   const params = new URLSearchParams(baseSearch);
   params.delete('layout');
   params.delete('layoutScale');
@@ -100,10 +100,10 @@ export function buildLayoutInspectorQuery(
 
   const serialized = params.toString();
   return serialized ? `?${serialized}` : '';
-}
+};
 
 /** Safely syncs the shareable layout query into `window.history.replaceState` when available. */
-export function syncLayoutInspectorUrl(querySearch: string): boolean {
+export const syncLayoutInspectorUrl = (querySearch: string): boolean => {
   if (typeof window === 'undefined' || !window.location || typeof window.history?.replaceState !== 'function') {
     return false;
   }
@@ -114,4 +114,4 @@ export function syncLayoutInspectorUrl(querySearch: string): boolean {
   const nextUrl = `${window.location.pathname}${querySearch}${window.location.hash || ''}`;
   window.history.replaceState(window.history.state, '', nextUrl);
   return true;
-}
+};

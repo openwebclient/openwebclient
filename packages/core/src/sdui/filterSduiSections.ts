@@ -11,12 +11,12 @@ import type {
   SduiVisibilityRule,
 } from './types.ts';
 
-function hasTrueFlag(map: unknown, key: string): boolean {
+const hasTrueFlag = (map: unknown, key: string): boolean => {
   if (!map || typeof map !== 'object') return false;
   return Reflect.get(map, key) === true;
-}
+};
 
-function isVisible(rules: SduiVisibilityRule | undefined, ctx: SduiCapabilityContext | null | undefined): boolean {
+const isVisible = (rules: SduiVisibilityRule | undefined, ctx: SduiCapabilityContext | null | undefined): boolean => {
   if (!rules) return true;
 
   if (rules.disableOnLowMemory && Boolean(ctx?.lowMemoryMode ?? ctx?.videoCapabilityProfile?.lowMemoryMode)) return false;
@@ -27,27 +27,27 @@ function isVisible(rules: SduiVisibilityRule | undefined, ctx: SduiCapabilityCon
   return !rules.requiredCapabilities?.length || rules.requiredCapabilities.every((c) =>
     Array.isArray(caps) ? caps.includes(c) : hasTrueFlag(caps, c),
   );
-}
+};
 
-function isKilled(key: string | undefined, opts: SduiResolveOptions): boolean {
+const isKilled = (key: string | undefined, opts: SduiResolveOptions): boolean => {
   if (!key) return false;
   if (opts.featureFlags && !opts.featureFlags.isEnabled(key, true)) return true;
 
   const sw = opts.killSwitches;
   return Boolean(sw && (sw instanceof Set ? sw.has(key) : hasTrueFlag(sw, key)));
-}
+};
 
-function isAllowed(type: string, allowed: SduiResolveOptions['allowedComponentTypes']): boolean {
+const isAllowed = (type: string, allowed: SduiResolveOptions['allowedComponentTypes']): boolean => {
   if (!allowed) return true;
   if (allowed instanceof Set) return allowed.has(type);
   return Array.isArray(allowed) ? allowed.includes(type) : Object.prototype.hasOwnProperty.call(allowed, type);
-}
+};
 
 /**
  * Filters, evaluates kill-switches/bandits, sanitizes props, and applies forward-compatible
  * fallback resolution across all sections in an `SduiPageDocument`.
  */
-export function resolveSduiSections(doc: SduiPageDocument, options: SduiResolveOptions = {}): SduiResolveResult {
+export const resolveSduiSections = (doc: SduiPageDocument, options: SduiResolveOptions = {}): SduiResolveResult => {
   const maxDepth = Math.max(0, Math.min(3, options.maxFallbackDepth ?? 3));
   const sections: SduiResolvedSection[] = [];
   const diagnostics: SduiResolutionDiagnostic[] = [];
@@ -70,13 +70,13 @@ export function resolveSduiSections(doc: SduiPageDocument, options: SduiResolveO
     });
   };
 
-  function tryFallback(
+  const tryFallback = (
     node: SduiSectionNode,
     componentType: string,
     depth: number,
     fbReason: SduiDiagnosticReason,
     skipReason: SduiDiagnosticReason,
-  ): SduiResolvedSection | null {
+  ): SduiResolvedSection | null => {
     if (!node.fallbackSection || depth >= maxDepth) {
       note(node.id, componentType, node.fallbackSection && skipReason === 'unknown-component-skipped' ? 'fallback-depth-exceeded' : skipReason);
       skippedCount += 1;
@@ -86,9 +86,9 @@ export function resolveSduiSections(doc: SduiPageDocument, options: SduiResolveO
     note(node.id, componentType, fbReason, node.fallbackSection.componentType);
     fallbackCount += 1;
     return resolveNode(node.fallbackSection, depth + 1, true);
-  }
+  };
 
-  function resolveNode(node: SduiSectionNode, depth: number, usedFallback: boolean): SduiResolvedSection | null {
+  const resolveNode = (node: SduiSectionNode, depth: number, usedFallback: boolean): SduiResolvedSection | null => {
     if (!isVisible(node.visibilityRules, options.capabilityContext)) {
       note(node.id, node.componentType, 'visibility-filtered');
       skippedCount += 1;
@@ -121,7 +121,7 @@ export function resolveSduiSections(doc: SduiPageDocument, options: SduiResolveO
       usedFallback,
       ...(armId && variant ? { appliedVariantArm: armId } : {}),
     });
-  }
+  };
 
   for (const s of doc.sections) {
     const out = resolveNode(s, 0, false);
@@ -136,4 +136,4 @@ export function resolveSduiSections(doc: SduiPageDocument, options: SduiResolveO
     skippedCount,
     fallbackCount,
   });
-}
+};

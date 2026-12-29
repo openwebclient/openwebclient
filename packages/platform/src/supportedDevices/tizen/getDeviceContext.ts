@@ -17,7 +17,7 @@ import {
 } from './deviceDetection/userAgent.ts';
 import { createTizenExitAppCallback } from './exitAppCallback.ts';
 
-export function getDeviceContext(options: DeviceContextOptions = {}): DeviceContext {
+export const getDeviceContext = (options: DeviceContextOptions = {}): DeviceContext => {
   const isLegacyModel =
     getIsTizen3UserAgent(options.userAgent) ||
     getIsTizen4UserAgent(options.userAgent);
@@ -53,4 +53,4 @@ export function getDeviceContext(options: DeviceContextOptions = {}): DeviceCont
     playbackProfile: videoCapabilityProfile,
     exitAppCallback,
   };
-}
+};

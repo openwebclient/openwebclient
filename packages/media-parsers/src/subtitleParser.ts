@@ -1,24 +1,24 @@
 import type { SubtitleCue, SubtitleStyleOptions } from '@openwebclient/data-types/player';
 
-function parseTimestampSec(raw: string | undefined): number {
+const parseTimestampSec = (raw: string | undefined): number => {
   const clean = String(raw || '').trim().replace(',', '.');
   const parts = clean.split(':').map((p) => Number(p));
   if (parts.some((n) => Number.isNaN(n))) return NaN;
   if (parts.length === 3) return (parts[0] ?? 0) * 3600 + (parts[1] ?? 0) * 60 + (parts[2] ?? 0);
   if (parts.length === 2) return (parts[0] ?? 0) * 60 + (parts[1] ?? 0);
   return NaN;
-}
+};
 
-function sanitizeCueText(raw: string | undefined): string {
+const sanitizeCueText = (raw: string | undefined): string => {
   return String(raw || '')
     .replace(/\{\\[^}]*\}/g, '')
     .replace(/\\N/g, '\n')
     .replace(/\\n/g, '\n')
     .replace(/<[^>]+>/g, '')
     .trim();
-}
+};
 
-function parseVttOrSrt(text: string): SubtitleCue[] {
+const parseVttOrSrt = (text: string): SubtitleCue[] => {
   const normalized = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   const blocks = normalized.split(/\n{2,}/);
   const cues: SubtitleCue[] = [];
@@ -51,9 +51,9 @@ function parseVttOrSrt(text: string): SubtitleCue[] {
     });
   }
   return cues.sort((a, b) => a.startSec - b.startSec);
-}
+};
 
-function parseAss(text: string): SubtitleCue[] {
+const parseAss = (text: string): SubtitleCue[] => {
   const lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
   const cues: SubtitleCue[] = [];
   let inEvents = false;
@@ -93,28 +93,28 @@ function parseAss(text: string): SubtitleCue[] {
     }
   }
   return cues.sort((a, b) => a.startSec - b.startSec);
-}
+};
 
-export function detectSubtitleFormat(rawText: string): 'vtt' | 'srt' | 'ass' {
+export const detectSubtitleFormat = (rawText: string): 'vtt' | 'srt' | 'ass' => {
   const text = String(rawText || '').trimStart();
   if (text.startsWith('WEBVTT')) return 'vtt';
   if (/\[Script Info\]|\[Events\]/i.test(text)) return 'ass';
   if (/\d{2}:\d{2}:\d{2},\d{3}\s*-->/.test(text)) return 'srt';
   return 'vtt';
-}
+};
 
-export function parseSubtitles(rawText: string, format: string | null = null): SubtitleCue[] {
+export const parseSubtitles = (rawText: string, format: string | null = null): SubtitleCue[] => {
   const resolved = format || detectSubtitleFormat(rawText);
   if (resolved === 'ass' || resolved === 'ssa') return parseAss(rawText);
   return parseVttOrSrt(rawText);
-}
+};
 
-export function getActiveCues(cues: ReadonlyArray<SubtitleCue> = [], positionSec = 0): SubtitleCue[] {
+export const getActiveCues = (cues: ReadonlyArray<SubtitleCue> = [], positionSec = 0): SubtitleCue[] => {
   const pos = Number(positionSec || 0);
   return cues.filter((cue) => pos >= cue.startSec && pos < cue.endSec);
-}
+};
 
-export function formatSubtitleStyleCss(style: SubtitleStyleOptions = {}) {
+export const formatSubtitleStyleCss = (style: SubtitleStyleOptions = {}) => {
   const fontSize =
     style.fontSize === 'large' ? '1.35rem' : style.fontSize === 'small' ? '0.85rem' : '1.05rem';
   const bgOpacity = Math.max(0, Math.min(1, Number(style.backgroundOpacity ?? 0.75)));
@@ -131,4 +131,4 @@ export function formatSubtitleStyleCss(style: SubtitleStyleOptions = {}) {
     textShadow: edge,
     color: style.color || '#ffffff',
   };
-}
+};

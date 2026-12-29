@@ -27,19 +27,19 @@ export type ReaderStageCommand =
   | null;
 
 /** Computes the clamped page index step for single or two-page spread mode. */
-export function computeReaderStep(
+export const computeReaderStep = (
   currentPage: number,
   totalPages: number,
   deltaPages: number,
   readingMode: BookReaderState['readingMode'],
-): number {
+): number => {
   const step = readingMode === 'spread' ? 2 : 1;
   const maxPage = Math.max(0, totalPages - 1);
   return Math.max(0, Math.min(maxPage, currentPage + deltaPages * step));
-}
+};
 
 /** Maps a keyboard or Smart TV LRUD key on the reading stage into a page/zoom command. */
-export function resolveStageKeyCommand(key: string, state: BookReaderState): ReaderStageCommand {
+export const resolveStageKeyCommand = (key: string, state: BookReaderState): ReaderStageCommand => {
   const total = Math.max(1, state.pages.length);
   const pageIdx = Math.max(0, Math.min(total - 1, state.currentPage ?? 0));
   const zoom = Math.max(50, Math.min(250, state.zoomPct ?? 100));
@@ -55,15 +55,15 @@ export function resolveStageKeyCommand(key: string, state: BookReaderState): Rea
   if (key === '+' || key === '=') return { kind: 'zoom', zoomPct: Math.min(250, zoom + 15) };
   if (key === '-' || key === '_') return { kind: 'zoom', zoomPct: Math.max(50, zoom - 15) };
   return null;
-}
+};
 
 /** Renders single-page or side-by-side two-page spread markup respecting RTL manga page order. */
-export function renderReaderPagesHtml(
+export const renderReaderPagesHtml = (
   pages: ReadonlyArray<BookReaderPage>,
   pageIdx: number,
   readingMode: BookReaderState['readingMode'],
   readingDirection: 'ltr' | 'rtl',
-): string {
+): string => {
   const first = pages[pageIdx];
   const second = readingMode === 'spread' ? pages[pageIdx + 1] : undefined;
   const visible = second ? (readingDirection === 'rtl' ? [second, first] : [first, second]) : [first];
@@ -79,4 +79,4 @@ export function renderReaderPagesHtml(
       return `<div class="sheet">${heading}${media}</div>`;
     })
     .join('');
-}
+};

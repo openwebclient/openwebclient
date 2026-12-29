@@ -40,7 +40,7 @@ export const DEFAULT_NAV_ITEMS: ReadonlyArray<SideNavItem> = Object.freeze([
 ]);
 
 /** Renders a single route navigation button with monochrome icon and active-page aria state. */
-export function renderNavButtonHtml(item: SideNavItem, activePath: string): string {
+export const renderNavButtonHtml = (item: SideNavItem, activePath: string): string => {
   const isActive = item.path === activePath;
   const ico = renderRouteIconSvg(item.path);
 
@@ -49,15 +49,15 @@ export function renderNavButtonHtml(item: SideNavItem, activePath: string): stri
     `aria-current="${isActive ? 'page' : 'false'}" data-path="${escapeHtml(item.path)}">` +
     `<span class="ico">${ico}</span><span class="lbl">${escapeHtml(item.label)}</span></button>`
   );
-}
+};
 
 /** Renders the consolidated Theme/Inspector/DevTools utility dropdown and Profile avatar shortcut. */
-export function renderUtilityAndProfileHtml(
+export const renderUtilityAndProfileHtml = (
   utility: SideNavUtilityState | null,
   profile: SideNavProfileConfig | null,
   utilityOpen: boolean,
   compactLabel = false,
-): string {
+): string => {
   const themeLabel = utility?.themeMode === 'light' ? 'Switch to Dark Theme' : 'Switch to Light Theme';
   const utilityHtml = utility?.enabled
     ? `<div class="utility-wrap" data-open="${utilityOpen ? 'true' : 'false'}">
@@ -77,7 +77,7 @@ export function renderUtilityAndProfileHtml(
     : '';
 
   return `${utilityHtml}${profileHtml}`;
-}
+};
 
 /** Input snapshot required to render the full Shadow DOM markup for `<sbc-side-nav>`. */
 export interface SideNavMarkupState {
@@ -95,7 +95,7 @@ export interface SideNavMarkupState {
 }
 
 /** Builds the complete Shadow DOM markup for `<sbc-side-nav>` across top-bar, rail, drawer, and bottom-bar layouts. */
-export function renderSideNavMarkup(s: SideNavMarkupState): string {
+export const renderSideNavMarkup = (s: SideNavMarkupState): string => {
   const overflowHasActive = s.overflowItems.some((item) => item.path === s.activePath);
   const desktopUtilities = renderUtilityAndProfileHtml(s.utilityState, s.profile, s.utilityOpen, false);
   const mobileUtilities = renderUtilityAndProfileHtml(s.utilityState, s.profile, s.utilityOpen, true);
@@ -145,4 +145,4 @@ export function renderSideNavMarkup(s: SideNavMarkupState): string {
       <div class="actions-slot"><slot name="actions"></slot>${desktopUtilities}</div>
     </nav>
   `;
-}
+};

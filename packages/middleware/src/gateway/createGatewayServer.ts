@@ -11,11 +11,11 @@ import type { GatewayConfig, GatewayCorsConfig, GatewayHandle, StartGatewayOptio
 import { attachWebSocketProxy } from './wsProxy.ts';
 
 /** Creates an unstarted Node `http.Server` configured as the LAN Jellyfin CORS/PNA/WS gateway. */
-export function createGatewayServer(config: GatewayConfig): {
+export const createGatewayServer = (config: GatewayConfig): {
   readonly server: http.Server;
   readonly getHealth: () => GatewayHealthPayload;
   readonly setBoundAddress: (host: string, port: number) => void;
-} {
+} => {
   const targetOrigin = normalizeOrigin(config.targetOrigin);
   if (!targetOrigin) {
     throw new Error(`Invalid gateway targetOrigin: "${config.targetOrigin}"`);
@@ -77,10 +77,10 @@ export function createGatewayServer(config: GatewayConfig): {
       fallbackBaseUrl = `http://${displayHost}:${port}`;
     },
   };
-}
+};
 
 /** Starts the gateway server on `host:port` (pass `port: 0` for ephemeral test binding). */
-export async function startGatewayServer(options: StartGatewayOptions): Promise<GatewayHandle> {
+export const startGatewayServer = async (options: StartGatewayOptions): Promise<GatewayHandle> => {
   const host = options.host ?? '127.0.0.1';
   const port = options.port ?? DEFAULT_BRIDGE_PORT;
   const created = createGatewayServer(options);
@@ -110,4 +110,4 @@ export async function startGatewayServer(options: StartGatewayOptions): Promise<
         created.server.close((err) => (err ? reject(err) : resolve()));
       }),
   });
-}
+};

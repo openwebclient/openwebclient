@@ -1,9 +1,9 @@
 import { BaseElement, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 
-export function computeProgressPercent(value: number, max: number): number {
+export const computeProgressPercent = (value: number, max: number): number => {
   if (!Number.isFinite(value) || !Number.isFinite(max) || max <= 0) return 0;
   return Math.max(0, Math.min(100, Math.round((value / max) * 100)));
-}
+};
 
 export class SbcProgressBar extends BaseElement {
   static get observedAttributes(): string[] { return ['value', 'max', 'label']; }

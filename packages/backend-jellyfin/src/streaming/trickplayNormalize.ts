@@ -47,29 +47,29 @@ export interface TrickplayInfoResult {
 }
 
 /** Returns an empty `TrickplayInfoResult` when no storyboard metadata exists. */
-export function emptyTrickplayInfo(itemId: string, mediaSourceId: string): TrickplayInfoResult {
+export const emptyTrickplayInfo = (itemId: string, mediaSourceId: string): TrickplayInfoResult => {
   return {
     itemId, mediaSourceId, available: false, selectedWidth: 0, width: 0, height: 0,
     tileWidth: 0, tileHeight: 0, intervalMs: 0, thumbnailCount: 0, availableWidths: [], cues: [],
   };
-}
+};
 
-function isPlainRecord(v: unknown): v is Record<string, unknown> {
+const isPlainRecord = (v: unknown): v is Record<string, unknown> => {
   return Boolean(v && typeof v === 'object' && !Array.isArray(v));
-}
+};
 
-function readNum(obj: Record<string, unknown>, key: string, fallback = 0): number {
+const readNum = (obj: Record<string, unknown>, key: string, fallback = 0): number => {
   const val = Reflect.get(obj, key);
   return typeof val === 'number' && Number.isFinite(val) && val > 0 ? val : fallback;
-}
+};
 
 /** Normalizes a Jellyfin `Trickplay` metadata map into deterministic sprite-sheet `JellyfinTrickplayCue[]`. */
-export function normalizeTrickplayMetadata({
+export const normalizeTrickplayMetadata = ({
   origin, itemId, mediaSourceId, trickplayMap, preferredWidth, accessToken,
 }: {
   origin: string; itemId: string; mediaSourceId?: string;
   trickplayMap: unknown; preferredWidth?: number; accessToken?: string | null;
-}): TrickplayInfoResult {
+}): TrickplayInfoResult => {
   const cleanOrigin = String(origin || '').replace(/\/+$/, '');
   const fallbackSourceId = mediaSourceId || itemId;
   if (!isPlainRecord(trickplayMap)) return emptyTrickplayInfo(itemId, fallbackSourceId);
@@ -123,10 +123,10 @@ export function normalizeTrickplayMetadata({
   }
 
   return { itemId, mediaSourceId: sourceKey, available: cues.length > 0, selectedWidth, width, height, tileWidth, tileHeight, intervalMs, thumbnailCount, availableWidths, cues };
-}
+};
 
 /** Projects a `TrickplayInfoResult` into an L0 `L0TrickplayDescriptor` for `PlaybackSourceDescriptor`. */
-export function toL0TrickplayDescriptor(info: TrickplayInfoResult): L0TrickplayDescriptor | null {
+export const toL0TrickplayDescriptor = (info: TrickplayInfoResult): L0TrickplayDescriptor | null => {
   if (!info.available || info.cues.length === 0) return null;
   return {
     width: info.width,
@@ -136,4 +136,4 @@ export function toL0TrickplayDescriptor(info: TrickplayInfoResult): L0TrickplayD
     tileWidth: info.tileWidth,
     tileHeight: info.tileHeight,
   };
-}
+};

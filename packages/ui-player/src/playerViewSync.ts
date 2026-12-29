@@ -20,12 +20,12 @@ export { formatQualityCeiling, syncPlaybackControls } from './sync/playback/play
 export type { PlayerDriverLike } from './constants.ts';
 
 /** Synchronizes captions, subtitle diagnostics, reset timer, and `sbc-subtitle-status` events for a host. */
-export function updatePlayerCaption(host: VideoPlayerHostLike & {
+export const updatePlayerCaption = (host: VideoPlayerHostLike & {
   _manualCaption?: string;
   _subtitleDiag: SubtitleDiagnostics;
   _subStatusTimer?: ReturnType<typeof setTimeout> | null;
   updateTrackSelectors(): void;
-}): void {
+}): void => {
   host._assBridge?.syncTime(host._state.positionSec);
   if (!host._els) return;
 
@@ -42,12 +42,12 @@ export function updatePlayerCaption(host: VideoPlayerHostLike & {
   if (prev.status !== next.status || prev.track !== next.track || prev.message !== next.message) {
     emitComponentEvent(host, 'sbc-subtitle-status', { ...next });
   }
-}
+};
 
-export function extractTextTrackLabels(
+export const extractTextTrackLabels = (
   adapterTracks?: ReadonlyArray<{ language?: string; label?: string | null; originalTextId?: string | null }> | null,
   video?: { textTracks?: ArrayLike<{ kind?: string; language?: string; label?: string }> } | null,
-): string[] {
+): string[] => {
   const out = new Set<string>();
   for (const t of adapterTracks ?? []) {
     const v = (t.language && t.language !== 'und' ? t.language : t.originalTextId || t.label || 'cc').trim();
@@ -59,9 +59,9 @@ export function extractTextTrackLabels(
     if (v) out.add(v);
   }
   return Array.from(out);
-}
+};
 
-export function syncTimeline(els: PlayerElements, state: PlayerViewState): void {
+export const syncTimeline = (els: PlayerElements, state: PlayerViewState): void => {
   const pos = state.positionSec || 0;
   const dur = state.durationSec || 0;
 
@@ -88,9 +88,9 @@ export function syncTimeline(els: PlayerElements, state: PlayerViewState): void 
   els.scrubber.setAttribute?.('aria-disabled', mediaLoaded ? 'false' : 'true');
   els.scrubber.title = mediaLoaded ? 'Seek timeline' : 'Load a media source to enable scrubbing';
   els.scrubber.style?.setProperty?.('--progress-pct', `${pct.toFixed(2)}%`);
-}
+};
 
-function formatVal(seconds: number): string {
+const formatVal = (seconds: number): string => {
   const num = Number(seconds);
   const safe = Number.isFinite(num) ? Math.max(0, Math.floor(num)) : 0;
   const hrs = Math.floor(safe / 3600);
@@ -99,4 +99,4 @@ function formatVal(seconds: number): string {
   const secs = safe % 60;
   const pad = (n: number) => String(n).padStart(2, '0');
   return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
-}
+};

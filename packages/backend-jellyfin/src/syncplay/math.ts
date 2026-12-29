@@ -15,7 +15,7 @@ export const DEFAULT_MAX_PLAYBACK_RATE_DELTA = 0.08;
 export { mapGroupRecordToEvent, parseSyncPlaySocketPayload };
 
 /** Projects target playback position (in seconds) using `PositionTicks` and `When` UTC timestamp. */
-export function computeExpectedPositionSec({
+export const computeExpectedPositionSec = ({
   positionTicks = 0,
   whenIso,
   state,
@@ -27,7 +27,7 @@ export function computeExpectedPositionSec({
   state: SyncPlayTransportState;
   nowMs?: number;
   serverClockOffsetMs?: number;
-}): { expectedPositionSec: number; elapsedSinceWhenMs: number } {
+}): { expectedPositionSec: number; elapsedSinceWhenMs: number } => {
   const baseSec = Math.max(0, positionTicks / TICKS_PER_SECOND);
   if (state !== 'Playing' || !whenIso) return { expectedPositionSec: baseSec, elapsedSinceWhenMs: 0 };
 
@@ -36,14 +36,14 @@ export function computeExpectedPositionSec({
 
   const elapsedMs = nowMs + serverClockOffsetMs - whenMs;
   return { expectedPositionSec: elapsedMs > 0 ? baseSec + elapsedMs / 1000 : baseSec, elapsedSinceWhenMs: elapsedMs };
-}
+};
 
 /** Computes a deterministic Seek vs. PlaybackRate correction plan against `driftThresholdMs`. */
-export function reconcileSyncPlayState(
+export const reconcileSyncPlayState = (
   event: SyncPlayIncomingEvent,
   clock: SyncPlayClockSnapshot,
   config: SyncPlayReconcileConfig = {},
-): SyncPlayReconcilePlan {
+): SyncPlayReconcilePlan => {
   const driftThresholdMs = config.driftThresholdMs ?? DEFAULT_DRIFT_THRESHOLD_MS;
   const hardSeekThresholdMs = Math.max(driftThresholdMs, config.hardSeekThresholdMs ?? DEFAULT_HARD_SEEK_THRESHOLD_MS);
   const maxRateDelta = config.maxPlaybackRateDelta ?? DEFAULT_MAX_PLAYBACK_RATE_DELTA;
@@ -95,4 +95,4 @@ export function reconcileSyncPlayState(
   }
 
   return { ...base, action, seekToSec, playbackRate, shouldPause: false, shouldPlay: clock.localPaused, reason: event.reason ?? 'Group playing' };
-}
+};

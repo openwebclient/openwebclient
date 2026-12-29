@@ -34,7 +34,7 @@ const KNOWN_SLUGS = new Set([
   'noir', 'cosmos', 'cyberpunk', 'concert', 'nature', 'arena',
 ]);
 
-function resolveWorkbenchArt(id: string, artSlug: unknown, fallback: unknown): string | undefined {
+const resolveWorkbenchArt = (id: string, artSlug: unknown, fallback: unknown): string | undefined => {
   const slugFile = typeof artSlug === 'string' && KNOWN_SLUGS.has(artSlug) ? `artwork/${artSlug}.jpg` : null;
   const file = slugFile ?? ANCHOR_ART_FILES[id] ?? null;
 
@@ -43,9 +43,9 @@ function resolveWorkbenchArt(id: string, artSlug: unknown, fallback: unknown): s
   }
 
   return typeof fallback === 'string' ? fallback : undefined;
-}
+};
 
-function hydrateWorkbenchItem(raw: RawMediaItemInput, idx: number): WorkbenchSampleItem {
+const hydrateWorkbenchItem = (raw: RawMediaItemInput, idx: number): WorkbenchSampleItem => {
   const id = String(raw.id ?? `item-${idx + 1}`);
   const resolvedArt = resolveWorkbenchArt(id, raw['artSlug'], raw.posterUrl);
   const progressPct =
@@ -74,13 +74,13 @@ function hydrateWorkbenchItem(raw: RawMediaItemInput, idx: number): WorkbenchSam
     synopsis: String(raw.synopsis ?? ''),
     ...(raw.skipSegments ? { skipSegments: [...raw.skipSegments] } : {}),
   };
-}
+};
 
 export const SAMPLE_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze(
   DEFAULT_SEED_ITEMS.map(hydrateWorkbenchItem),
 );
 
 /** Expands the workbench catalog to N deterministic items for Browse load/memory-reclamation stress demos. */
-export function buildWorkbenchLoadItems(targetCount: number): WorkbenchSampleItem[] {
+export const buildWorkbenchLoadItems = (targetCount: number): WorkbenchSampleItem[] => {
   return buildLoadTestCatalog(DEFAULT_SEED_ITEMS, targetCount).map(hydrateWorkbenchItem);
-}
+};

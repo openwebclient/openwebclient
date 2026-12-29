@@ -4,16 +4,16 @@ import { updatePlayerPreferences } from '../sync/playerPreferences.ts';
 import type { PlayerElements } from '../template.ts';
 import { resolveSeekBounds, seekPlayerTo } from './playerSeek.ts';
 
-function isVisibleControl(el: DomControlLike): boolean {
+const isVisibleControl = (el: DomControlLike): boolean => {
   if (isElementDisabled(el) || el.style?.display === 'none') return false;
   if (typeof getComputedStyle === 'function' && typeof Element !== 'undefined' && el instanceof Element) {
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden') return false;
   }
   return true;
-}
+};
 
-export function getPlayerControlRow(els: PlayerElements): Array<HTMLElement & DomControlLike> {
+export const getPlayerControlRow = (els: PlayerElements): Array<HTMLElement & DomControlLike> => {
   const ordered: unknown[] = [
     els.btnPlay,
     els.stage.querySelector('button[data-cmd="seek-back"]'),
@@ -26,23 +26,23 @@ export function getPlayerControlRow(els: PlayerElements): Array<HTMLElement & Do
   return ordered
     .map((n) => asInteractiveElement(n))
     .filter((el): el is HTMLElement & DomControlLike => Boolean(el && isVisibleControl(el)));
-}
+};
 
-export function seekPlayerBy(
+export const seekPlayerBy = (
   host: VideoPlayerHostLike,
   els: PlayerElements,
   showToast: (label: string) => void,
   deltaSec: number,
-): void {
+): void => {
   if (host._state.status === 'ad-break') return;
   const base = Number.isFinite(els.video.currentTime) && els.video.currentTime > 0
     ? els.video.currentTime
     : host._state.positionSec || 0;
   seekPlayerTo(host, base + deltaSec, { command: 'seek', markSeeking: true });
   showToast(deltaSec > 0 ? `+${Math.round(deltaSec)}s` : `${Math.round(deltaSec)}s`);
-}
+};
 
-export function adjustPlayerVolume(els: PlayerElements, showToast: (label: string) => void, delta: number): void {
+export const adjustPlayerVolume = (els: PlayerElements, showToast: (label: string) => void, delta: number): void => {
   const cur = els.video.muted ? 0 : (Number.isFinite(els.video.volume) ? els.video.volume : 1);
   const next = Math.max(0, Math.min(1, Number((cur + delta).toFixed(2))));
 
@@ -52,16 +52,16 @@ export function adjustPlayerVolume(els: PlayerElements, showToast: (label: strin
   els.btnMute.textContent = els.video.muted ? 'Unmute' : 'Mute';
   els.btnMute.setAttribute?.('data-muted', els.video.muted ? 'true' : 'false');
   showToast(els.video.muted ? 'Muted' : `Volume ${Math.round(next * 100)}%`);
-}
+};
 
-export function handlePlayerShortcutKey(
+export const handlePlayerShortcutKey = (
   host: VideoPlayerHostLike,
   els: PlayerElements,
   showToast: (label: string) => void,
   key: string,
   tag: string,
   target: DomControlLike | null,
-): boolean {
+): boolean => {
   const lower = key.toLowerCase();
   if ((key === ' ' && (tag !== 'BUTTON' || Object.is(target, els.btnPlay))) || lower === 'k' || key === 'MediaPlayPause') {
     els.btnPlay.click();
@@ -130,4 +130,4 @@ export function handlePlayerShortcutKey(
     }
   }
   return false;
-}
+};

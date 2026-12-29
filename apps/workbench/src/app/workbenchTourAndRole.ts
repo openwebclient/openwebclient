@@ -3,12 +3,12 @@ import { mountGuidedTourBar, type GuidedTourController } from './guidedTourBar.t
 import { mountRolePerspectiveSwitcher } from './rolePerspectivePanel.ts';
 
 /** Wires the cold-start Guided Tour bar and Role Perspective panel in the workbench. */
-export function initWorkbenchTourAndRole(opts: {
+export const initWorkbenchTourAndRole = (opts: {
   guidedTourEl: SbcGuidedTour | null;
   rolePanelEl: SbcPersonaLens | null;
   layoutInspectorEl: SbcLayoutInspector | null;
   onPlayFirstItem: () => void;
-}): GuidedTourController {
+}): GuidedTourController => {
   const guidedTour = mountGuidedTourBar(opts.guidedTourEl, {
     storage: typeof window !== 'undefined' ? window.sessionStorage : null,
     onStepAction: (id) => {
@@ -23,4 +23,4 @@ export function initWorkbenchTourAndRole(opts: {
   });
   mountRolePerspectiveSwitcher(opts.rolePanelEl, { onSelectRole: () => { guidedTour.completeStep('role'); } });
   return guidedTour;
-}
+};

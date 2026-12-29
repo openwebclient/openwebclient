@@ -22,11 +22,11 @@ export interface AutomationBridgeApi {
  * Opt-in Suitest / Appium / Playwright automation bridge installed on
  * `runtimeGlobal.__OPENCLIENT_AUTOMATION__` for deterministic TV/console E2E verification.
  */
-export function installAutomationBridge(options: {
+export const installAutomationBridge = (options: {
   target: AutomationBridgeTarget;
   enabled?: boolean;
   runtimeGlobal?: Record<string, unknown> | object | null;
-}): { api: AutomationBridgeApi | null; uninstall(): void } {
+}): { api: AutomationBridgeApi | null; uninstall(): void } => {
   const { target, enabled = true } = options;
   const host: object | null =
     options.runtimeGlobal !== undefined
@@ -64,4 +64,4 @@ export function installAutomationBridge(options: {
       }
     },
   };
-}
+};

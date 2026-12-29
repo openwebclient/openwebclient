@@ -19,12 +19,12 @@ export interface ParsedVmapSchedule {
   readonly breaks: ReadonlyArray<VmapAdBreak>;
 }
 
-function readAttr(tag: string, name: string): string {
+const readAttr = (tag: string, name: string): string => {
   const m = tag.match(new RegExp(`${name}="([^"]*)"`, 'i'));
   return m?.[1]?.trim() ?? '';
-}
+};
 
-function resolveOffset(timeOffset: string): { position: VmapBreakPosition; offsetSec: number | null } {
+const resolveOffset = (timeOffset: string): { position: VmapBreakPosition; offsetSec: number | null } => {
   const lower = timeOffset.toLowerCase();
   if (!lower || lower === 'start' || lower === '00:00:00') {
     return { position: 'pre-roll', offsetSec: 0 };
@@ -36,20 +36,20 @@ function resolveOffset(timeOffset: string): { position: VmapBreakPosition; offse
   }
   const sec = parseVastTimecodeSec(timeOffset) ?? 0;
   return { position: sec > 0 ? 'mid-roll' : 'pre-roll', offsetSec: Number.isFinite(sec) ? sec : 0 };
-}
+};
 
-function extractTagText(xml: string, tagName: string): string | null {
+const extractTagText = (xml: string, tagName: string): string | null => {
   const m = xml.match(new RegExp(`<(?:[a-z0-9_-]+:)?${tagName}[^>]*>([\\s\\S]*?)<\\/(?:[a-z0-9_-]+:)?${tagName}>`, 'i'));
   if (!m?.[1]) return null;
   const cleaned = m[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').trim();
   return cleaned || null;
-}
+};
 
 /**
  * Clean-room IAB VMAP 1.0 multi-break XML parser supporting pre-roll, mid-roll,
  * and post-roll `<AdBreak>` entries with `<AdTagURI>` or inline `<VASTAdData>`.
  */
-export function parseVmapXml(xml: string): ParsedVmapSchedule {
+export const parseVmapXml = (xml: string): ParsedVmapSchedule => {
   const versionMatch = xml.match(/<(?:[a-z0-9_-]+:)?VMAP[^>]*version="([^"]+)"/i);
   const version = versionMatch?.[1] ?? '1.0';
   const breaks: VmapAdBreak[] = [];
@@ -90,4 +90,4 @@ export function parseVmapXml(xml: string): ParsedVmapSchedule {
   });
 
   return Object.freeze({ version, breaks: Object.freeze(breaks) });
-}
+};

@@ -24,7 +24,7 @@ export interface InMemoryStore {
   libraryRefreshCount: number;
 }
 
-export function createInMemoryAuthAndProfiles(store: InMemoryStore) {
+export const createInMemoryAuthAndProfiles = (store: InMemoryStore) => {
   return {
     auth: {
       getSession: () => ({ ...store.session }),
@@ -94,4 +94,4 @@ export function createInMemoryAuthAndProfiles(store: InMemoryStore) {
       },
     },
   };
-}
+};

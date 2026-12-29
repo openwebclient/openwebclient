@@ -16,22 +16,22 @@ export interface CatalogWatcherContext {
   getState?(): CatalogWatcherStateLike;
 }
 
-export function episodeSlugRequiredStateValidate(
+export const episodeSlugRequiredStateValidate = (
   state?: CatalogWatcherStateLike | null,
-): boolean {
+): boolean => {
   return Boolean(state?.route?.params?.episodeId || state?.selectedItemId);
-}
+};
 
-export function episodeVideosRequiredStateValidate(
+export const episodeVideosRequiredStateValidate = (
   state?: CatalogWatcherStateLike | null,
-): boolean {
+): boolean => {
   return Boolean(
     (state?.catalog?.currentEpisode?.id || state?.currentEpisode?.id) &&
       state?.userReady !== false,
   );
-}
+};
 
-export function setCatalogWatchers(context: CatalogWatcherContext) {
+export const setCatalogWatchers = (context: CatalogWatcherContext) => {
   if (!context || typeof context.subscribe !== 'function' || typeof context.dispatch !== 'function') {
     throw new TypeError(
       'setCatalogWatchers: context must provide subscribe() and dispatch()',
@@ -42,7 +42,7 @@ export function setCatalogWatchers(context: CatalogWatcherContext) {
   let lastEpisodeId: string | null = null;
   const unsubscribers: Unsubscribe[] = [];
 
-  function watchThenGetCurrentEpisodeMetadata(state: CatalogWatcherStateLike): void {
+  const watchThenGetCurrentEpisodeMetadata = (state: CatalogWatcherStateLike): void => {
     if (!episodeSlugRequiredStateValidate(state)) return;
     const slug = state?.route?.params?.episodeId ?? state?.selectedItemId ?? null;
     if (!slug || slug === lastEpisodeSlug) return;
@@ -51,9 +51,9 @@ export function setCatalogWatchers(context: CatalogWatcherContext) {
       contentId: slug,
       episodeToGet: 'currentEpisode',
     });
-  }
+  };
 
-  function watchThenGetCurrentEpisodeVideos(state: CatalogWatcherStateLike): void {
+  const watchThenGetCurrentEpisodeVideos = (state: CatalogWatcherStateLike): void => {
     if (!episodeVideosRequiredStateValidate(state)) return;
     const episodeId = state?.catalog?.currentEpisode?.id ?? state?.currentEpisode?.id ?? null;
     if (!episodeId || episodeId === lastEpisodeId) return;
@@ -62,7 +62,7 @@ export function setCatalogWatchers(context: CatalogWatcherContext) {
       episodeId,
       episodeToGet: 'currentEpisode',
     });
-  }
+  };
 
   return Object.freeze({
     name: 'video-player-catalog-watchers',
@@ -84,4 +84,4 @@ export function setCatalogWatchers(context: CatalogWatcherContext) {
       }
     },
   });
-}
+};

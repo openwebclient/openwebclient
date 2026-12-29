@@ -8,11 +8,11 @@ export interface RouteOpsSignalsSinkLike {
 }
 
 /** Deduped helper recording route transitions and heap/reclaimer snapshots into `OpsSignalsClient`. */
-export function createRouteOpsSignalsBridge(options: {
+export const createRouteOpsSignalsBridge = (options: {
   readonly opsSignals: RouteOpsSignalsSinkLike;
   readonly getMountedCount: () => number;
   readonly getReclaimedCount: () => number;
-}) {
+}) => {
   let lastRecordedRoute = '';
 
   return Object.freeze({
@@ -27,4 +27,4 @@ export function createRouteOpsSignalsBridge(options: {
       return true;
     },
   });
-}
+};

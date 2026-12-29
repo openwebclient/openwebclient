@@ -14,19 +14,19 @@ const LEVEL_RANK: Readonly<Record<LogLevel, number>> = {
  * across client domains (RFC-001 §8.2 / §8.4). Failing sinks are isolated
  * so logging never interrupts playback or UI rendering.
  */
-export function createLogger(options: {
+export const createLogger = (options: {
   scope?: string;
   minLevel?: LogLevel;
   sinks?: ReadonlyArray<LogSink>;
   maxHistory?: number;
-} = {}): StructuredLogger {
+} = {}): StructuredLogger => {
   const scope = options.scope || 'openclient';
   const minRank = LEVEL_RANK[options.minLevel ?? 'info'];
   const sinks = options.sinks ?? [];
   const maxHistory = Math.max(10, options.maxHistory ?? 100);
   const history: LogEntry[] = [];
 
-  function emit(level: LogLevel, message: string, context?: Record<string, unknown>): void {
+  const emit = (level: LogLevel, message: string, context?: Record<string, unknown>): void => {
     if (LEVEL_RANK[level] < minRank) return;
 
     const entry: LogEntry = Object.freeze({
@@ -47,7 +47,7 @@ export function createLogger(options: {
         continue;
       }
     }
-  }
+  };
 
   return Object.freeze<StructuredLogger>({
     debug: (m: string, c?: Record<string, unknown>) => emit('debug', m, c),
@@ -63,4 +63,4 @@ export function createLogger(options: {
       }),
     getHistory: () => history.slice(),
   });
-}
+};

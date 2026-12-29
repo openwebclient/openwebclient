@@ -18,13 +18,13 @@ const normalizeRoute = (route: string): string => {
   return !t || t === '/' ? '/' : (t.replace(/\/+$/, '') || '/');
 };
 
-function readFunctionProp(target: unknown, key: string): (() => void) | undefined {
+const readFunctionProp = (target: unknown, key: string): (() => void) | undefined => {
   if (!isRecord(target)) return undefined;
   const val: unknown = target[key];
   return typeof val === 'function' ? () => { Reflect.apply(val, target, []); } : undefined;
-}
+};
 
-function resolveTvRuntimeGlobal(override?: TvRuntimeGlobalLike): TvRuntimeGlobalLike | null {
+const resolveTvRuntimeGlobal = (override?: TvRuntimeGlobalLike): TvRuntimeGlobalLike | null => {
   if (override) return override;
   const g: unknown = globalThis;
   if (!isRecord(g)) return null;
@@ -51,10 +51,10 @@ function resolveTvRuntimeGlobal(override?: TvRuntimeGlobalLike): TvRuntimeGlobal
     ...(resolvedTizen ? { tizen: resolvedTizen } : {}),
     ...(platformBack ? { webOS: { platformBack } } : {}),
   };
-}
+};
 
 /** Enforces Samsung Tizen (`10009`) and LG webOS (`461`) root-back exit confirmation before quitting. */
-export function createTvExitConfirmationGuard(options: TvExitConfirmationGuardOptions = {}): TvExitConfirmationGuard {
+export const createTvExitConfirmationGuard = (options: TvExitConfirmationGuardOptions = {}): TvExitConfirmationGuard => {
   const rootRoute = normalizeRoute(options.rootRoute ?? '/');
   const runtime = resolveTvRuntimeGlobal(options.runtimeGlobal);
   let exitDialogOpen = false;
@@ -84,10 +84,10 @@ export function createTvExitConfirmationGuard(options: TvExitConfirmationGuardOp
   };
 
   return { handleBack, confirmExit, cancelExit, isExitDialogOpen: () => exitDialogOpen };
-}
+};
 
 /** Binds W3C `visibilitychange` and `pagehide` to deduplicate media suspend/resume with idempotent `destroy()`. */
-export function bindAppVisibilityLifecycle(options: AppVisibilityLifecycleOptions): AppVisibilityLifecycleHandle {
+export const bindAppVisibilityLifecycle = (options: AppVisibilityLifecycleOptions): AppVisibilityLifecycleHandle => {
   const doc = options.documentTarget !== undefined ? options.documentTarget : (typeof document !== 'undefined' ? document : null);
   const win = options.windowTarget !== undefined ? options.windowTarget : (typeof window !== 'undefined' ? window : null);
   const isHidden = (): boolean => Boolean(doc && (doc.visibilityState === 'hidden' || doc.hidden === true));
@@ -118,4 +118,4 @@ export function bindAppVisibilityLifecycle(options: AppVisibilityLifecycleOption
     },
     isSuspended: () => suspended,
   };
-}
+};

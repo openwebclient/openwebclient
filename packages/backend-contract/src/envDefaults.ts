@@ -84,10 +84,10 @@ export const DEFAULT_CLIENT_ENV_TO_BACKEND_ENV_MAP: ClientEnvToBackendEnvMap =
     [CANONICAL_CLIENT_ENVS.PORTFOLIO_PROD]: CANONICAL_BACKEND_ENVS.PROD,
   });
 
-function buildEnvEntry(
+const buildEnvEntry = (
   env: CanonicalBackendEnvId, label: string, jellyfinUrl: string, ottUrl: string,
   securityPlaneUrl: string, opsSignalsUrl: string | null, jwksUrl: string, metricsSampleRate: number,
-): OpenClientEnvConfig {
+): OpenClientEnvConfig => {
   const servers: ReadonlyArray<SavedServerProfile> = Object.freeze([
     Object.freeze({ id: `jellyfin-${env}`, name: `OpenClient Jellyfin (${label})`, url: jellyfinUrl, flavor: SERVER_PROVIDER_FLAVORS.JELLYFIN }),
     Object.freeze({ id: `ott-${env}`, name: `OpenClient OTT (${label})`, url: ottUrl, flavor: SERVER_PROVIDER_FLAVORS.OTT }),
@@ -103,7 +103,7 @@ function buildEnvEntry(
     servers,
     defaults: Object.freeze({ defaultBackendFlavor: SERVER_PROVIDER_FLAVORS.JELLYFIN, notificationAutoDismissMs: 5000, playheadUpdateIntervalMs: 1000, remoteConfigEnabled: env !== CANONICAL_BACKEND_ENVS.DEV }),
   });
-}
+};
 
 /** Provider-wired and cross-SPA deployment config matrix across `dev`, `stg`, `preprod`, and `prod`. */
 export const DEFAULT_ROOT_CONFIG: OpenClientRootEnvConfig<OpenClientEnvConfig> =

@@ -1,13 +1,13 @@
 import net from 'node:net';
 
 /** Type guard checking that a parsed JSON value is a non-null plain object record. */
-export function isRecord(val: unknown): val is Record<string, unknown> {
+export const isRecord = (val: unknown): val is Record<string, unknown> => {
   return typeof val === 'object' && val !== null && !Array.isArray(val);
-}
+};
 
-function asRecord(val: unknown): Record<string, unknown> | undefined {
+const asRecord = (val: unknown): Record<string, unknown> | undefined => {
   return isRecord(val) ? val : undefined;
-}
+};
 
 /** Minimal zero-dependency Chrome DevTools Protocol client over Node 22 native WebSocket. */
 export interface CdpClient {
@@ -20,7 +20,7 @@ export interface CdpClient {
 export const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 /** Allocates an ephemeral free localhost TCP port for headless Chromium remote debugging. */
-export function getFreePort(): Promise<number> {
+export const getFreePort = (): Promise<number> => {
   return new Promise((resolve, reject) => {
     const srv = net.createServer();
     srv.once('error', reject);
@@ -30,9 +30,9 @@ export function getFreePort(): Promise<number> {
       srv.close(() => resolve(port));
     });
   });
-}
+};
 
-function extractPageDebuggerUrl(rawTargets: unknown): string {
+const extractPageDebuggerUrl = (rawTargets: unknown): string => {
   if (!Array.isArray(rawTargets)) return '';
   for (const item of rawTargets) {
     if (!isRecord(item)) continue;
@@ -41,10 +41,10 @@ function extractPageDebuggerUrl(rawTargets: unknown): string {
     }
   }
   return '';
-}
+};
 
 /** Waits for Chromium's DevTools HTTP target list and connects a typed CDP WebSocket session. */
-export async function connectCdp(port: number): Promise<CdpClient> {
+export const connectCdp = async (port: number): Promise<CdpClient> => {
   let wsUrl = '';
   for (let i = 0; i < 40 && !wsUrl; i += 1) {
     try {
@@ -102,4 +102,4 @@ export async function connectCdp(port: number): Promise<CdpClient> {
     on: (method, fn) => { listeners.set(method, [...(listeners.get(method) ?? []), fn]); },
     close: () => { ws.close(); },
   };
-}
+};

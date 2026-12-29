@@ -22,12 +22,12 @@ const rendererCache = new Map<WorkbenchViewId, WorkbenchViewRenderer>([['home', 
 const inFlight = new Map<WorkbenchViewId, Promise<WorkbenchViewRenderer>>();
 
 /** Returns the cached route renderer synchronously when the view chunk has already loaded. */
-export function getCachedWorkbenchRouteRenderer(view: WorkbenchViewId): WorkbenchViewRenderer | null {
+export const getCachedWorkbenchRouteRenderer = (view: WorkbenchViewId): WorkbenchViewRenderer | null => {
   return rendererCache.get(view) ?? null;
-}
+};
 
 /** Dynamically imports and caches the lazy route renderer for `view`, falling back to Home. */
-export async function loadWorkbenchRouteRenderer(view: WorkbenchViewId): Promise<WorkbenchViewRenderer> {
+export const loadWorkbenchRouteRenderer = async (view: WorkbenchViewId): Promise<WorkbenchViewRenderer> => {
   const cached = rendererCache.get(view);
   if (cached) return cached;
 
@@ -48,4 +48,4 @@ export async function loadWorkbenchRouteRenderer(view: WorkbenchViewId): Promise
 
   inFlight.set(view, task);
   return task;
-}
+};

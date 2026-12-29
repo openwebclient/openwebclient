@@ -37,25 +37,25 @@ export interface ScreenWakeLockController {
 const TIZEN_SCREENSAVER_OFF = 0;
 const TIZEN_SCREENSAVER_ON = 1;
 
-function resolveNativeWakeLock(): NavigatorWakeLockLike | null {
+const resolveNativeWakeLock = (): NavigatorWakeLockLike | null => {
   if (typeof navigator === 'undefined' || !('wakeLock' in navigator)) return null;
   const candidate = Reflect.get(navigator, 'wakeLock');
   if (!candidate || typeof candidate !== 'object' || !('request' in candidate) || typeof candidate.request !== 'function') {
     return null;
   }
   return { request: (type) => Reflect.apply(candidate.request, candidate, [type]) };
-}
+};
 
 /**
  * Prevents Smart TV / mobile dimming and background timer throttling during long-form video playback
  * via W3C Screen Wake Lock API (with automatic `visibilitychange` re-acquire) or Tizen `webapis.appcommon`.
  */
-export function createScreenWakeLockController(options: {
+export const createScreenWakeLockController = (options: {
   eventBus?: EventBus | null;
   wakeLockApi?: NavigatorWakeLockLike | null;
   tizenAppCommon?: TizenAppCommonLike | null;
   documentTarget?: WakeLockDocumentLike | null;
-} = {}): ScreenWakeLockController {
+} = {}): ScreenWakeLockController => {
   const { eventBus = null } = options;
   const wakeLockApi = options.wakeLockApi !== undefined ? options.wakeLockApi : resolveNativeWakeLock();
   const tizenAppCommon = options.tizenAppCommon ?? null;
@@ -74,13 +74,13 @@ export function createScreenWakeLockController(options: {
     if (visible && desired && !active) void acquire();
   };
 
-  function ensureVisibilityHook(): void {
+  const ensureVisibilityHook = (): void => {
     if (listening || !doc?.addEventListener) return;
     doc.addEventListener('visibilitychange', onVisibilityChange);
     listening = true;
-  }
+  };
 
-  async function acquire(): Promise<boolean> {
+  const acquire = async (): Promise<boolean> => {
     desired = true;
     ensureVisibilityHook();
 
@@ -110,9 +110,9 @@ export function createScreenWakeLockController(options: {
     }
 
     return false;
-  }
+  };
 
-  async function release(): Promise<void> {
+  const release = async (): Promise<void> => {
     desired = false;
     active = false;
 
@@ -127,15 +127,15 @@ export function createScreenWakeLockController(options: {
     }
 
     eventBus?.emit('platform:wakelock-released', {});
-  }
+  };
 
-  async function destroy(): Promise<void> {
+  const destroy = async (): Promise<void> => {
     if (listening && doc?.removeEventListener) {
       doc.removeEventListener('visibilitychange', onVisibilityChange);
       listening = false;
     }
     await release();
-  }
+  };
 
   return Object.freeze({ isActive: () => active, acquire, release, destroy });
-}
+};

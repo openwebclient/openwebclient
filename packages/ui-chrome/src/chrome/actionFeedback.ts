@@ -36,24 +36,24 @@ export interface ActionFeedbackOptions {
 }
 
 /** Formats a local `HH:MM:SS` stamp used in settled action status lines. */
-export function formatClockTime(timestampMs: number): string {
+export const formatClockTime = (timestampMs: number): string => {
   const date = new Date(timestampMs);
   const pad = (n: number): string => String(n).padStart(2, '0');
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-}
+};
 
 /** Formats the persistent settled/error status line with timestamp, run count, and elapsed ms. */
-export function formatSettledStatus(
+export const formatSettledStatus = (
   message: string,
   timestampMs: number,
   runCount: number,
   elapsedMs: number,
-): string {
+): string => {
   return `${message} · ${formatClockTime(timestampMs)} · run #${runCount} · ${Math.max(0, Math.round(elapsedMs))}ms`;
-}
+};
 
 /** Yields one frame/tick so pending busy state paints before heavy async or synchronous work begins. */
-export function yieldToNextPaint(): Promise<void> {
+export const yieldToNextPaint = (): Promise<void> => {
   return new Promise((resolve) => {
     if (typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(() => resolve());
@@ -61,13 +61,13 @@ export function yieldToNextPaint(): Promise<void> {
     }
     setTimeout(resolve, 0);
   });
-}
+};
 
 /** Creates a keyed action-feedback controller driving an optional polite status element. */
-export function createActionFeedback({
+export const createActionFeedback = ({
   now = () => Date.now(),
   statusEl = null,
-}: ActionFeedbackOptions = {}): ActionFeedbackController {
+}: ActionFeedbackOptions = {}): ActionFeedbackController => {
   const active = new Map<string, number>();
   const runCounts = new Map<string, number>();
   let statusText = '';
@@ -123,4 +123,4 @@ export function createActionFeedback({
       statusState,
     }),
   };
-}
+};

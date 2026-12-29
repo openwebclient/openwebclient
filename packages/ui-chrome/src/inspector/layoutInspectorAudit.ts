@@ -38,7 +38,7 @@ export interface LayoutSweepAuditReport {
 
 const CONTAINMENT_TOLERANCE_PX = 2;
 
-function exceedsParent(child: ContainmentRectLike, parent: ContainmentRectLike): boolean {
+const exceedsParent = (child: ContainmentRectLike, parent: ContainmentRectLike): boolean => {
   if (child.width <= 0 || child.height <= 0 || parent.width <= 0 || parent.height <= 0) return false;
   return (
     child.left < parent.left - CONTAINMENT_TOLERANCE_PX ||
@@ -46,10 +46,10 @@ function exceedsParent(child: ContainmentRectLike, parent: ContainmentRectLike):
     child.top < parent.top - CONTAINMENT_TOLERANCE_PX ||
     child.bottom > parent.bottom + CONTAINMENT_TOLERANCE_PX
   );
-}
+};
 
 /** Counts HTML control/card and SVG `<text>` box-containment leaks inside `rootEl`. */
-export function measureElementBoxLeaks(rootEl: ContainmentNodeLike | null | undefined): number {
+export const measureElementBoxLeaks = (rootEl: ContainmentNodeLike | null | undefined): number => {
   if (!rootEl || typeof rootEl.getBoundingClientRect !== 'function' || typeof rootEl.querySelectorAll !== 'function') {
     return 0;
   }
@@ -73,14 +73,14 @@ export function measureElementBoxLeaks(rootEl: ContainmentNodeLike | null | unde
   }
 
   return leaks;
-}
+};
 
 /** Sweeps `controller` continuously from `0 -> 1` (`320px -> 1920px`), measuring box leaks at every step, then restores prior state. */
-export function runContinuousSweepAudit(
+export const runContinuousSweepAudit = (
   controller: ContainerDisplayMatrixController,
   targetEl?: ContainmentNodeLike | null,
   steps = 11,
-): LayoutSweepAuditReport {
+): LayoutSweepAuditReport => {
   const prev = controller.getLayout();
   const samples = sampleContinuousScaleSteps(steps);
   const results: LayoutSweepStepResult[] = [];
@@ -109,4 +109,4 @@ export function runContinuousSweepAudit(
     passed: totalLeaks === 0,
     steps: Object.freeze(results),
   });
-}
+};

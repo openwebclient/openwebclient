@@ -24,17 +24,17 @@ export {
 } from './httpErrors.ts';
 export type { CreateJsonHttpClientOptions, FetchLike, HttpResponseLike };
 
-function emptyJsonPayload<T>(): T {
+const emptyJsonPayload = <T>(): T => {
   // HTTP 204 and non-JSON responses resolve to null for generic JsonHttpRequest<T> callers.
   return JSON.parse('null');
-}
+};
 
 /**
  * Resilient JSON HTTP client for DI backend adapters (RFC-003 §2.6).
  * Provides single-flight 401 token refresh, AbortSignal/timeout bounds,
  * domain-distinguishable `HttpApiError` with preserved `cause`, and full-jitter backoff.
  */
-export function createJsonHttpClient({
+export const createJsonHttpClient = ({
   origin,
   fetchImpl,
   errorPrefix = 'HTTP',
@@ -46,11 +46,11 @@ export function createJsonHttpClient({
   maxDelayMs = 4000,
   sleepImpl = defaultSleep,
   rng = Math.random,
-}: CreateJsonHttpClientOptions = {}): JsonHttpRequest {
+}: CreateJsonHttpClientOptions = {}): JsonHttpRequest => {
   const normalizedOrigin = String(origin || '').replace(/\/+$/, '');
   let inflightRefresh: Promise<boolean> | null = null;
 
-  async function runSingleFlightRefresh(): Promise<boolean> {
+  const runSingleFlightRefresh = async (): Promise<boolean> => {
     if (!onUnauthorized) return false;
     if (!inflightRefresh) {
       inflightRefresh = Promise.resolve()
@@ -61,13 +61,13 @@ export function createJsonHttpClient({
         });
     }
     return inflightRefresh;
-  }
+  };
 
-  return async function request<T = Record<string, unknown>>(
+  return async <T = Record<string, unknown>>(
     method: string,
     pathname: string,
     { body, query, auth = true, signal, timeoutMs: reqTimeoutMs }: HttpRequestOptions = {},
-  ): Promise<T> {
+  ): Promise<T> => {
     if (typeof fetchImpl !== 'function') {
       throw new HttpApiError(`${errorPrefix} adapter requires a fetch implementation.`, {
         status: 0,
@@ -140,4 +140,4 @@ export function createJsonHttpClient({
       return (await res.json()) as T;
     }
   };
-}
+};

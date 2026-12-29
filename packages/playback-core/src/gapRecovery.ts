@@ -5,11 +5,11 @@ export interface BufferedTimeRangesLike {
   end(index: number): number;
 }
 
-export function findBufferedGapJumpTarget(
+export const findBufferedGapJumpTarget = (
   buffered: BufferedTimeRangesLike | null | undefined,
   currentTime: number,
   gapJumpToleranceSec = 0.8,
-): number | null {
+): number | null => {
   if (!buffered || typeof buffered.length !== 'number' || buffered.length === 0) {
     return null;
   }
@@ -33,4 +33,4 @@ export function findBufferedGapJumpTarget(
     }
   }
   return candidate !== null ? Number((candidate + 0.02).toFixed(3)) : null;
-}
+};

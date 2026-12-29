@@ -133,7 +133,8 @@
       "@openclient/source": "./src/web/persistedStorage.ts",
       "types": "./dist/web/persistedStorage.d.ts",
       "import": "./dist/web/persistedStorage.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -164,5 +165,22 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "core",
+    "state",
+    "router",
+    "i18n",
+    "telemetry"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

@@ -56,5 +56,21 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/media-syncplay#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "syncplay",
+    "watch-party",
+    "sync",
+    "media"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

@@ -6,11 +6,11 @@ import { handleSkipTimeUpdate } from './skipSegmentController.ts';
 import { skipSegmentKey } from '../sync/skipSegments.ts';
 
 /** Handles `timeupdate` skip-segment matching and position sync for `<video>`. */
-export function handleVideoTimeUpdate(
+export const handleVideoTimeUpdate = (
   host: VideoPlayerHostLike,
   video: HTMLVideoElement,
   skippedSegmentKeys: Set<string>,
-): void {
+): void => {
   const pos = video.currentTime || 0;
   if (host._state.isLive) syncLiveSeekBounds(host);
   if (host._state.isLive && pos > 0 && (host._liveStartPosSec === null || host._liveStartPosSec === undefined)) {
@@ -29,10 +29,10 @@ export function handleVideoTimeUpdate(
     || Boolean(prevSeg && activeSeg && skipSegmentKey(prevSeg) !== skipSegmentKey(activeSeg));
   if (activeChanged) host.updateStatusAndButtons();
   emitComponentEvent(host, 'sbc-player-timeupdate', { positionSec: skip.positionSec, durationSec: skip.durationSec });
-}
+};
 
 /** Syncs authoritative `<video>.duration` and live DVR bounds into host state. */
-export function syncAuthoritativeDuration(host: VideoPlayerHostLike, video: HTMLVideoElement): void {
+export const syncAuthoritativeDuration = (host: VideoPlayerHostLike, video: HTMLVideoElement): void => {
   const liveBoundsChanged = syncLiveSeekBounds(host);
   const hasFiniteDuration = Number.isFinite(video.duration) && video.duration > 0;
   if (hasFiniteDuration) {
@@ -44,9 +44,9 @@ export function syncAuthoritativeDuration(host: VideoPlayerHostLike, video: HTML
     host.updateTimeline();
     host.updateStatusAndButtons();
   }
-}
+};
 
-export function handleVideoEnded(host: VideoPlayerHostLike): void {
+export const handleVideoEnded = (host: VideoPlayerHostLike): void => {
   host._state = { ...host._state, status: 'ended', loadingState: 'idle' };
   host.updateStatusAndButtons();
 
@@ -59,28 +59,28 @@ export function handleVideoEnded(host: VideoPlayerHostLike): void {
     isLive: host._state.isLive,
     autoplayNext: Boolean(host._autoplayNext ?? host._state.autoplayNext),
   });
-}
+};
 
-export function handleVideoBuffering(host: VideoPlayerHostLike): void {
+export const handleVideoBuffering = (host: VideoPlayerHostLike): void => {
   if (host._state.status === 'ad-break' || host._state.status === 'ended') return;
   const currentLoading = host._state.loadingState ?? 'idle';
   const loadingState = currentLoading === 'loading' || currentLoading === 'seeking' ? currentLoading : 'buffering';
   host._state = { ...host._state, status: 'buffering', loadingState };
   host.updateStatusAndButtons();
-}
+};
 
-export function handleVideoPlayState(host: VideoPlayerHostLike, status: 'playing', clearLoading: boolean): void {
+export const handleVideoPlayState = (host: VideoPlayerHostLike, status: 'playing', clearLoading: boolean): void => {
   host._state = { ...host._state, status, ...(clearLoading ? { loadingState: 'idle' } : {}) };
   host._qos = host._driver?.getQos?.() || host._qos;
   host.updateStatusAndButtons();
   host.updateQos();
-}
+};
 
-export function handleVideoError(host: VideoPlayerHostLike, video: HTMLVideoElement): void {
+export const handleVideoError = (host: VideoPlayerHostLike, video: HTMLVideoElement): void => {
   host._errorMessage = video.error?.message || `Media decode error (code ${video.error?.code ?? 'unknown'})`;
   host._state = { ...host._state, loadingState: 'idle' };
   host.updateBanners();
   host.updateStatusAndButtons();
-}
+};
 
 export { setPlayerLoadingState };

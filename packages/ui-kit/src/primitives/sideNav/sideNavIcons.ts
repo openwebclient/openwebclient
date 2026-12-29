@@ -1,10 +1,10 @@
-function svgIcon(body: string, size = 18): string {
+const svgIcon = (body: string, size = 18): string => {
   return (
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" ` +
     `stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
     `${body}</svg>`
   );
-}
+};
 
 const ROUTE_SVG_PATHS: Readonly<Record<string, string>> = Object.freeze({
   '/': '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/>',
@@ -29,10 +29,10 @@ const ROUTE_SVG_PATHS: Readonly<Record<string, string>> = Object.freeze({
 });
 
 /** Renders a crisp monochrome 1.75px-stroke SVG icon for a navigation route path. */
-export function renderRouteIconSvg(path: string): string {
+export const renderRouteIconSvg = (path: string): string => {
   const body = ROUTE_SVG_PATHS[path] ?? '<circle cx="12" cy="12" r="3.5"/>';
   return svgIcon(body, 17);
-}
+};
 
 /** Monochrome menu hamburger icon for mobile drawer toggles. */
 export const MENU_ICON_SVG = svgIcon('<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>', 18);

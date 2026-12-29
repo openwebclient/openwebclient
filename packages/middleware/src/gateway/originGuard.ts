@@ -20,28 +20,28 @@ const BASE_ALLOW_HEADERS: readonly string[] = [
   ...GATEWAY_FORWARDED_AUTH_HEADERS,
 ];
 
-function matchesWildcardOrigin(origin: string, pattern: string): boolean {
+const matchesWildcardOrigin = (origin: string, pattern: string): boolean => {
   const starIdx = pattern.indexOf('*');
   if (starIdx === -1) return origin === pattern;
   const prefix = pattern.slice(0, starIdx);
   const suffix = pattern.slice(starIdx + 1);
   return origin.startsWith(prefix) && origin.endsWith(suffix) && origin.length >= prefix.length + suffix.length;
-}
+};
 
 /** Checks whether a request `Origin` header is permitted by the gateway allowlist. */
-export function isOriginAllowed(origin: string | undefined, allowedOrigins: readonly string[]): boolean {
+export const isOriginAllowed = (origin: string | undefined, allowedOrigins: readonly string[]): boolean => {
   if (!origin) return true;
   if (allowedOrigins.includes('*')) return true;
   const normalized = normalizeOrigin(origin);
   if (!normalized) return false;
   return allowedOrigins.some((entry) => matchesWildcardOrigin(normalized, entry.trim()));
-}
+};
 
 /** Builds CORS and Chrome Private Network Access headers for responses and `OPTIONS` preflights. */
-export function buildCorsAndPnaHeaders(
+export const buildCorsAndPnaHeaders = (
   reqHeaders: http.IncomingHttpHeaders,
   cors: GatewayCorsConfig,
-): Record<string, string> {
+): Record<string, string> => {
   const headers: Record<string, string> = {};
   const originHeader = typeof reqHeaders.origin === 'string' ? reqHeaders.origin : undefined;
   const allowWildcard = cors.allowedOrigins.includes('*') && !cors.allowCredentials;
@@ -68,7 +68,7 @@ export function buildCorsAndPnaHeaders(
   }
 
   return headers;
-}
+};
 
 /** Resolved upstream URL or structured SSRF/validation failure. */
 export type TargetResolution =
@@ -76,12 +76,12 @@ export type TargetResolution =
   | { readonly ok: false; readonly status: number; readonly code: GatewayRouteErrorCode; readonly message: string };
 
 /** Resolves and strictly allowlist-validates the upstream target URL for a gateway request. */
-export function resolveAllowedTargetUrl(
+export const resolveAllowedTargetUrl = (
   reqUrl: string,
   reqHeaders: http.IncomingHttpHeaders,
   defaultTargetOrigin: string,
   allowedTargetOrigins: readonly string[],
-): TargetResolution {
+): TargetResolution => {
   const allowSet = new Set(
     allowedTargetOrigins.map((o) => normalizeOrigin(o)).filter((o): o is string => o !== null),
   );
@@ -135,4 +135,4 @@ export function resolveAllowedTargetUrl(
   } catch {
     return { ok: false, status: 400, code: 'BAD_REQUEST', message: 'Malformed proxy request path.' };
   }
-}
+};

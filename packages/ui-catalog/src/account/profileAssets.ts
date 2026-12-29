@@ -40,10 +40,10 @@ export interface ProfileDowngradeSummary {
  * Computes whether an account exceeds its allowed profile count after
  * downgrading a subscription plan (always preserving the primary profile).
  */
-export function computeProfileDowngradePlan(
+export const computeProfileDowngradePlan = (
   profiles: ReadonlyArray<{ id: string; isPrimary?: boolean }>,
   maxAllowed: number,
-): ProfileDowngradeSummary {
+): ProfileDowngradeSummary => {
   const safeMax = Math.max(1, Math.floor(maxAllowed));
   const excessCount = Math.max(0, profiles.length - safeMax);
   const removableIds = profiles
@@ -55,4 +55,4 @@ export function computeProfileDowngradePlan(
     excessCount,
     removableIds,
   };
-}
+};

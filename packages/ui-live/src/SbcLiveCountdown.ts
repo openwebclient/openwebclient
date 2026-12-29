@@ -10,10 +10,10 @@ export interface LiveEventInfo {
   description?: string;
 }
 
-export function computeLiveEventStatus(
+export const computeLiveEventStatus = (
   eventInfo: LiveEventInfo | null | undefined,
   nowMs = Date.now(),
-): { phase: 'upcoming' | 'live' | 'ended'; remainingSec: number } {
+): { phase: 'upcoming' | 'live' | 'ended'; remainingSec: number } => {
   if (!eventInfo?.startsAtIso) return { phase: 'live', remainingSec: 0 };
   const startMs = Date.parse(eventInfo.startsAtIso);
   const endMs = eventInfo.endsAtIso ? Date.parse(eventInfo.endsAtIso) : Infinity;
@@ -24,7 +24,7 @@ export function computeLiveEventStatus(
     return { phase: 'upcoming', remainingSec: Math.ceil((startMs - nowMs) / 1000) };
   }
   return { phase: 'live', remainingSec: 0 };
-}
+};
 
 export class SbcLiveCountdown extends BaseElement {
   private _eventInfo: LiveEventInfo | null = null;

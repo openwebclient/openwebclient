@@ -16,7 +16,7 @@ import { ClientEnvConfigError } from './validators.ts';
 
 export type { SignedRuntimeConfigOverlay };
 
-function buildSigningMessage(env: string, issuedAt: string, expiresAt: string | undefined, payload: unknown): string {
+const buildSigningMessage = (env: string, issuedAt: string, expiresAt: string | undefined, payload: unknown): string => {
   return canonicalJsonStringify({
     schemaVersion: CLIENT_ENV_CONFIG_SCHEMA_VERSION,
     algorithm: 'HMAC-SHA256',
@@ -25,9 +25,9 @@ function buildSigningMessage(env: string, issuedAt: string, expiresAt: string | 
     ...(expiresAt ? { expiresAt } : {}),
     payload,
   });
-}
+};
 
-async function safeComputeHmac(message: string, secretKey: string): Promise<string> {
+const safeComputeHmac = async (message: string, secretKey: string): Promise<string> => {
   try {
     return await computeHmacSha256Hex(message, secretKey);
   } catch (err: unknown) {
@@ -36,14 +36,14 @@ async function safeComputeHmac(message: string, secretKey: string): Promise<stri
       err instanceof Error ? err.message : 'HMAC signing failed',
     );
   }
-}
+};
 
 /** Signs a clean, secret-free runtime config overlay payload with WebCrypto HMAC-SHA256. */
-export async function signRuntimeConfigOverlay<TPayload extends Record<string, unknown>>(
+export const signRuntimeConfigOverlay = async <TPayload extends Record<string, unknown>>(
   payload: TPayload,
   secretKey: string,
   options: { readonly env: CanonicalBackendEnvId; readonly issuedAt?: string; readonly expiresAt?: string },
-): Promise<SignedRuntimeConfigOverlay<TPayload>> {
+): Promise<SignedRuntimeConfigOverlay<TPayload>> => {
   if (!secretKey) throw new ClientEnvConfigError('INVALID_OVERLAY_SIGNATURE', 'Signing secretKey must be non-empty');
   assertNoEmbeddedSecrets(payload, 'overlay.payload');
 
@@ -60,14 +60,14 @@ export async function signRuntimeConfigOverlay<TPayload extends Record<string, u
     payload,
     signature,
   });
-}
+};
 
 /** Verifies HMAC-SHA256 signature, schema version, expiration, and zero-secret rules on an edge overlay. */
-export async function verifyRuntimeConfigOverlay<TPayload extends Record<string, unknown>>(
+export const verifyRuntimeConfigOverlay = async <TPayload extends Record<string, unknown>>(
   overlay: SignedRuntimeConfigOverlay<TPayload>,
   secretKey: string,
   options: { readonly nowMs?: number } = {},
-): Promise<TPayload> {
+): Promise<TPayload> => {
   if (overlay.schemaVersion !== CLIENT_ENV_CONFIG_SCHEMA_VERSION || overlay.algorithm !== 'HMAC-SHA256') {
     throw new ClientEnvConfigError('INVALID_OVERLAY_SIGNATURE', 'Unsupported overlay schemaVersion or algorithm');
   }
@@ -88,15 +88,15 @@ export async function verifyRuntimeConfigOverlay<TPayload extends Record<string,
   }
 
   return overlay.payload;
-}
+};
 
 /** Verifies `overlay` against `resolved.currentBackendEnv` and merges allowed overrides cleanly. */
-export async function applyVerifiedRuntimeOverlay(
+export const applyVerifiedRuntimeOverlay = async (
   resolved: ResolvedClientEnvConfig<OpenClientEnvConfig>,
   overlay: SignedRuntimeConfigOverlay<Partial<OpenClientEnvConfig>>,
   secretKey: string,
   options: { readonly nowMs?: number } = {},
-): Promise<ResolvedClientEnvConfig<OpenClientEnvConfig>> {
+): Promise<ResolvedClientEnvConfig<OpenClientEnvConfig>> => {
   const payload = await verifyRuntimeConfigOverlay(overlay, secretKey, options);
   if (overlay.env !== resolved.currentBackendEnv) {
     throw new ClientEnvConfigError(
@@ -113,4 +113,4 @@ export async function applyVerifiedRuntimeOverlay(
   });
 
   return Object.freeze({ ...resolved, config: merged });
-}
+};

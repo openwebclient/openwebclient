@@ -4,7 +4,7 @@ import type { ClientState } from './clientState.ts';
 
 export type { ClientState, RuntimeConfigSnapshotLike } from './clientState.ts';
 
-export function createDefaultClientState(): ClientState {
+export const createDefaultClientState = (): ClientState => {
   return {
     route: { path: '/', params: {}, query: {} },
     session: { authenticated: false, userId: null, accountPlan: 'free', expired: false },
@@ -28,11 +28,11 @@ export function createDefaultClientState(): ClientState {
     activeError: null,
     featureFlags: {},
   };
-}
+};
 
-function isRecordWithId(value: unknown): value is { id: string; [key: string]: unknown } {
+const isRecordWithId = (value: unknown): value is { id: string; [key: string]: unknown } => {
   return isRecord(value) && typeof value['id'] === 'string';
-}
+};
 
 /** Default pure reducers handling auth, watchlist, history, settings, notifications, and playback actions. */
 export const BUILT_IN_REDUCERS: Readonly<Record<string, StoreReducer<ClientState>>> = Object.freeze({

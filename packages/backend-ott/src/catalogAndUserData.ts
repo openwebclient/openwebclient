@@ -14,11 +14,11 @@ interface OttItemsResponse {
   total?: number;
 }
 
-export function createStreamingOttCatalogAndUserData({
+export const createStreamingOttCatalogAndUserData = ({
   request,
 }: {
   request: JsonHttpRequest;
-}) {
+}) => {
   return {
     catalog: {
       async getLibraries() {
@@ -105,4 +105,4 @@ export function createStreamingOttCatalogAndUserData({
     },
     userData: createStreamingOttUserData(request),
   };
-}
+};

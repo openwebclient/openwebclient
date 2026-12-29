@@ -4,7 +4,7 @@ import type { PlayerElements } from '../template.ts';
 const HUD_IDLE_HIDE_MS = 3000;
 const TOAST_MS = 1100;
 
-function invokeVoidMethod(target: unknown, method: string): boolean {
+const invokeVoidMethod = (target: unknown, method: string): boolean => {
   if (!target || typeof target !== 'object') return false;
   const fn: unknown = Reflect.get(target, method);
   if (typeof fn !== 'function') return false;
@@ -14,22 +14,22 @@ function invokeVoidMethod(target: unknown, method: string): boolean {
     if (typeof catchFn === 'function') Reflect.apply(catchFn, res, [() => false]);
   }
   return true;
-}
+};
 
-function getActiveFullscreenElement(): unknown {
+const getActiveFullscreenElement = (): unknown => {
   if (typeof document === 'undefined') return null;
   return document.fullscreenElement ?? Reflect.get(document, 'webkitFullscreenElement') ?? null;
-}
+};
 
 /** Syncs `data-fullscreen` and accessible labels on stage and fullscreen button. */
-export function syncFullscreenAttributes(els: PlayerElements, isFs: boolean): void {
+export const syncFullscreenAttributes = (els: PlayerElements, isFs: boolean): void => {
   els.stage.setAttribute?.('data-fullscreen', isFs ? 'true' : 'false');
   els.btnFs.setAttribute?.('data-fullscreen', isFs ? 'true' : 'false');
   els.btnFs.setAttribute?.('aria-label', isFs ? 'Exit Fullscreen (F)' : 'Enter Fullscreen (F)');
-}
+};
 
 /** Toggles fullscreen on the player stage with Safari/WebKit fallbacks. */
-export function togglePlayerFullscreen(els: PlayerElements): boolean {
+export const togglePlayerFullscreen = (els: PlayerElements): boolean => {
   const activeFs = getActiveFullscreenElement();
   if (activeFs && typeof document !== 'undefined') {
     if (!invokeVoidMethod(document, 'exitFullscreen')) invokeVoidMethod(document, 'webkitExitFullscreen');
@@ -45,10 +45,10 @@ export function togglePlayerFullscreen(els: PlayerElements): boolean {
 
   syncFullscreenAttributes(els, true);
   return true;
-}
+};
 
 /** Creates an auto-hiding HUD timer and transient center feedback toast controller. */
-export function createPlayerHudController(host: VideoPlayerHostLike, els: PlayerElements) {
+export const createPlayerHudController = (host: VideoPlayerHostLike, els: PlayerElements) => {
   let hudTimer: ReturnType<typeof setTimeout> | null = null;
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -85,4 +85,4 @@ export function createPlayerHudController(host: VideoPlayerHostLike, els: Player
   };
 
   return Object.freeze({ showToast, wakeHud, onFsChange, destroy });
-}
+};

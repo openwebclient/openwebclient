@@ -42,7 +42,7 @@ export interface WorkbenchRenderContext {
 }
 
 /** Renders the active 1:1 Workbench route panel and syncs shared navigation, notifications, and diagnostics. */
-export function renderWorkbenchState(ctx: WorkbenchRenderContext): void {
+export const renderWorkbenchState = (ctx: WorkbenchRenderContext): void => {
   const { els, router, store } = ctx;
   const current = router.getCurrent();
   const matchedRoute = resolveWorkbenchRoute(current.path).matched;
@@ -130,4 +130,4 @@ export function renderWorkbenchState(ctx: WorkbenchRenderContext): void {
     });
   }
   ctx.devTools.sync();
-}
+};

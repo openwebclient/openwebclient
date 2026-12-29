@@ -30,22 +30,22 @@ const readStr = (v: unknown, fb = ''): string => (typeof v === 'string' && v.tri
 const readNum = (v: unknown, fb: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : fb);
 
 /** Extracts the structured `data.errorCode` string from a Security Plane envelope. */
-export function extractSecurityErrorCode(env: SecurityPlaneEnvelope | null | undefined): string | null {
+export const extractSecurityErrorCode = (env: SecurityPlaneEnvelope | null | undefined): string | null => {
   return readStr(env?.data?.['errorCode']) || null;
-}
+};
 
 /** Returns `true` when an auth envelope signals OAuth 2.1 refresh-token replay revocation. */
-export function isReplayRevokedEnvelope(env: SecurityPlaneEnvelope | null | undefined): boolean {
+export const isReplayRevokedEnvelope = (env: SecurityPlaneEnvelope | null | undefined): boolean => {
   return env?.code === 401 && extractSecurityErrorCode(env) === BEX_ERROR_CODES.TOKEN_REUSE_REVOKED;
-}
+};
 
 /** Returns `true` for transient network/upstream auth statuses that must preserve the active session. */
-export function isTransientAuthStatus(code: number): boolean {
+export const isTransientAuthStatus = (code: number): boolean => {
   return code === 0 || code === 408 || code === 429 || code >= 500;
-}
+};
 
 /** Maps a Security Plane `BEX-*` error envelope into a UI gate descriptor (`null` for non-BEX responses). */
-export function mapBexUiGate(env: SecurityPlaneEnvelope | null | undefined): BexUiGateState | null {
+export const mapBexUiGate = (env: SecurityPlaneEnvelope | null | undefined): BexUiGateState | null => {
   const raw = extractSecurityErrorCode(env);
   const row = raw ? BEX_ROWS.find(([c]) => c === raw) : undefined;
   if (!row) return null;
@@ -68,13 +68,13 @@ export function mapBexUiGate(env: SecurityPlaneEnvelope | null | undefined): Bex
     ...(active >= 0 ? { activeStreams: Math.floor(active) } : {}),
     ...(max >= 0 ? { maxConcurrentStreams: Math.floor(max) } : {}),
   };
-}
+};
 
 /** Parses a token-pair payload from `/v1/device-auth/token` or `/v1/tokens/refresh`. */
-export function parseZeroTrustSession(
+export const parseZeroTrustSession = (
   data: Record<string, unknown> | undefined,
   prev?: ZeroTrustSession | null,
-): ZeroTrustSession | null {
+): ZeroTrustSession | null => {
   const accessToken = readStr(data?.['accessToken'], prev?.accessToken ?? '');
   const refreshToken = readStr(data?.['refreshToken']);
   const familyId = readStr(data?.['familyId'], prev?.familyId ?? '');
@@ -87,10 +87,10 @@ export function parseZeroTrustSession(
     generation: readNum(data?.['generation'], (prev?.generation ?? 0) + 1),
     expiresInSec: readNum(data?.['expiresInSec'], prev?.expiresInSec ?? 900),
   };
-}
+};
 
 /** Maps a `/v1/playback/authorize` HTTP envelope into a structured grant or `BEX-*` gate result. */
-export function mapPlaybackAuthorization(env: SecurityPlaneEnvelope): PlaybackAuthorizationResult {
+export const mapPlaybackAuthorization = (env: SecurityPlaneEnvelope): PlaybackAuthorizationResult => {
   if (env.code === 200) {
     const d = env.data ?? {};
     const parsedCookies = toStringRecord(d['edgeSignedCookies'] ?? d['cloudfrontCookies']);
@@ -110,4 +110,4 @@ export function mapPlaybackAuthorization(env: SecurityPlaneEnvelope): PlaybackAu
     ...(gate ? { gate } : {}),
     message: gate?.message || env.message || 'Denied.',
   };
-}
+};

@@ -9,7 +9,7 @@ export interface PlayerQoSPluginConfig {
   recordMetric(eventName: string, payload: unknown): void;
 }
 
-export function createPlayerQoSPlugin(config: PlayerQoSPluginConfig): PluginDescriptor {
+export const createPlayerQoSPlugin = (config: PlayerQoSPluginConfig): PluginDescriptor => {
   if (!config || typeof config.recordMetric !== 'function') {
     throw new TypeError(
       'createPlayerQoSPlugin: config must contain recordMetric function',
@@ -36,7 +36,7 @@ export function createPlayerQoSPlugin(config: PlayerQoSPluginConfig): PluginDesc
 
       for (const eventName of qosEvents) {
         unsubscribers.push(
-          eventBus.on(eventName, function onPlayerQoSEvent(payload) {
+          eventBus.on(eventName, (payload) => {
             try {
               config.recordMetric(eventName, payload);
             } catch (error: unknown) {
@@ -54,4 +54,4 @@ export function createPlayerQoSPlugin(config: PlayerQoSPluginConfig): PluginDesc
       unsubscribers = [];
     },
   });
-}
+};

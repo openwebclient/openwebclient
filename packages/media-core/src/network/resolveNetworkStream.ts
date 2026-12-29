@@ -19,10 +19,10 @@ const UNSAFE_SCHEME_RE = /^(?:javascript|data|vbscript|file):/i;
  * `rtp`, `udp`, `mms`, `smb`, `ftp`, `sftp`, `nfs`, `icy`, `shout`) or YouTube URL into an
  * executable browser playback plan (`shaka-adaptive`, `native-html5`, or `remux-gateway`).
  */
-export function resolveNetworkStream(
+export const resolveNetworkStream = (
   rawUrl: string,
   options: ResolveNetworkStreamOptions = {},
-): ParsedNetworkStream {
+): ParsedNetworkStream => {
   const trimmed = typeof rawUrl === 'string' ? rawUrl.trim() : '';
   if (!trimmed) throw new TypeError('resolveNetworkStream: stream URL must be a non-empty string.');
   if (UNSAFE_SCHEME_RE.test(trimmed)) throw new TypeError('resolveNetworkStream: unsafe URL scheme is not allowed.');
@@ -91,4 +91,4 @@ export function resolveNetworkStream(
     isLive: detected.format === 'hls' && /live/i.test(trimmed),
     requiresGateway: false, gatewayGuidance: null, vlcFallbackUrl, youtube: null,
   };
-}
+};

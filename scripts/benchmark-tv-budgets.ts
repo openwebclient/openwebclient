@@ -16,9 +16,9 @@ export interface DirSizeMetrics {
   readonly gzipKb: number;
 }
 
-export async function measureJsDirectory(dir: string): Promise<DirSizeMetrics> {
+export const measureJsDirectory = async (dir: string): Promise<DirSizeMetrics> => {
   return measureJsDirectories([dir]);
-}
+};
 
 /** Maximum gzipped bundle budgets (in KiB) enforced for constrained smart-TV targets (72-component suite, ~3.33 KB/component). */
 export const TV_BUDGETS_GZIP_KB = Object.freeze({
@@ -29,11 +29,11 @@ export const TV_BUDGETS_GZIP_KB = Object.freeze({
   fullLibrary60Components: 245,
 });
 
-async function measureJsDirectories(dirs: ReadonlyArray<string>): Promise<DirSizeMetrics> {
+const measureJsDirectories = async (dirs: ReadonlyArray<string>): Promise<DirSizeMetrics> => {
   const chunks: Buffer[] = [];
   let rawBytes = 0;
 
-  async function walk(cur: string): Promise<void> {
+  const walk = async (cur: string): Promise<void> => {
     let entries;
     try {
       entries = await fs.readdir(cur, { withFileTypes: true });
@@ -53,7 +53,7 @@ async function measureJsDirectories(dirs: ReadonlyArray<string>): Promise<DirSiz
         rawBytes += buf.length;
       }
     }
-  }
+  };
 
   for (const dir of dirs) await walk(dir);
   const gzipBytes = chunks.length > 0 ? zlib.gzipSync(Buffer.concat(chunks), { level: 9 }).length : 0;
@@ -64,9 +64,9 @@ async function measureJsDirectories(dirs: ReadonlyArray<string>): Promise<DirSiz
     rawKb: Number((rawBytes / 1024).toFixed(2)),
     gzipKb: Number((gzipBytes / 1024).toFixed(2)),
   });
-}
+};
 
-export async function runTvBudgetBenchmark(rootDir = ROOT) {
+export const runTvBudgetBenchmark = async (rootDir = ROOT) => {
   const pkgs = path.join(rootDir, 'packages');
   const distDirs = (names: ReadonlyArray<string>): string[] =>
     names.map((name) => path.join(pkgs, name, 'dist'));
@@ -113,7 +113,7 @@ export async function runTvBudgetBenchmark(rootDir = ROOT) {
     fullLibrary,
     violations,
   });
-}
+};
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const report = await runTvBudgetBenchmark();

@@ -9,7 +9,7 @@ import {
 import type { WorkbenchSampleItem } from './sampleItems.ts';
 
 /** Builds deterministic fallback episodes when a series has no backend episode list. */
-export function buildSeriesEpisodes(item: WorkbenchSampleItem): ContentEpisodeLike[] {
+export const buildSeriesEpisodes = (item: WorkbenchSampleItem): ContentEpisodeLike[] => {
   return [
     {
       id: `${item.id}-s1e1`,
@@ -39,10 +39,10 @@ export function buildSeriesEpisodes(item: WorkbenchSampleItem): ContentEpisodeLi
       progressPct: 0,
     },
   ];
-}
+};
 
 /** Reads valid season descriptors from a sample item's backend payload. */
-export function readRawSeasons(item: WorkbenchSampleItem): ContentSeasonLike[] {
+export const readRawSeasons = (item: WorkbenchSampleItem): ContentSeasonLike[] => {
   const raw: unknown = item['seasons'];
   if (!Array.isArray(raw)) return [];
   const seasons: ContentSeasonLike[] = [];
@@ -53,10 +53,10 @@ export function readRawSeasons(item: WorkbenchSampleItem): ContentSeasonLike[] {
     seasons.push({ id, title: readRecordString(entry, 'title') || id });
   }
   return seasons;
-}
+};
 
 /** Reads playable episode descriptors from a sample item's backend payload. */
-export function readRawEpisodes(item: WorkbenchSampleItem): ContentEpisodeLike[] {
+export const readRawEpisodes = (item: WorkbenchSampleItem): ContentEpisodeLike[] => {
   const raw: unknown = item['episodes'];
   if (!Array.isArray(raw)) return [];
 
@@ -90,4 +90,4 @@ export function readRawEpisodes(item: WorkbenchSampleItem): ContentEpisodeLike[]
     episodes.push(episode);
   }
   return episodes;
-}
+};

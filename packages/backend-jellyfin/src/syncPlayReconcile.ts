@@ -31,15 +31,15 @@ export type {
   SyncPlayTransportState,
 };
 
-function initialRoomState(groupId: string | null = null): SyncPlayRoomState {
+const initialRoomState = (groupId: string | null = null): SyncPlayRoomState => {
   return {
     groupId, groupName: null, state: 'Idle', playlistItemId: null,
     positionTicks: 0, whenIso: null, lastUpdatedMs: 0, participants: [], pendingBuffering: false,
   };
-}
+};
 
 /** Creates a stateful SyncPlay session reconciler with deterministic reconnect room recovery. */
-export function createSyncPlayReconciler({
+export const createSyncPlayReconciler = ({
   groupId = null,
   config = {},
   nowFn = () => Date.now(),
@@ -47,10 +47,10 @@ export function createSyncPlayReconciler({
   groupId?: string | null;
   config?: SyncPlayReconcileConfig;
   nowFn?: () => number;
-} = {}) {
+} = {}) => {
   let room: SyncPlayRoomState = initialRoomState(groupId);
 
-  function reconcile(event: SyncPlayIncomingEvent, clock: SyncPlayClockSnapshot): SyncPlayReconcilePlan {
+  const reconcile = (event: SyncPlayIncomingEvent, clock: SyncPlayClockSnapshot): SyncPlayReconcilePlan => {
     const plan = reconcileSyncPlayState(event, { ...clock, nowMs: clock.nowMs ?? nowFn() }, config);
     room = {
       groupId: event.groupId ?? room.groupId,
@@ -64,20 +64,20 @@ export function createSyncPlayReconciler({
       pendingBuffering: plan.targetState === 'Buffering',
     };
     return plan;
-  }
+  };
 
-  function handleSocketMessage(messageType: string, data: unknown, clock: SyncPlayClockSnapshot): SyncPlayReconcilePlan | null {
+  const handleSocketMessage = (messageType: string, data: unknown, clock: SyncPlayClockSnapshot): SyncPlayReconcilePlan | null => {
     const event = parseSyncPlaySocketPayload(messageType, data);
     if (!event) return null;
     if (room.groupId && event.groupId && event.groupId !== room.groupId) return null;
     return reconcile(event, clock);
-  }
+  };
 
-  function syncFromGroupList(groups: ReadonlyArray<Record<string, unknown>>, clock: SyncPlayClockSnapshot): SyncPlayReconcilePlan | null {
+  const syncFromGroupList = (groups: ReadonlyArray<Record<string, unknown>>, clock: SyncPlayClockSnapshot): SyncPlayReconcilePlan | null => {
     const events = groups.map(mapGroupRecordToEvent).filter((e): e is SyncPlayIncomingEvent => e !== null);
     const matched = room.groupId ? events.find((e) => e.groupId === room.groupId) : events[0];
     return matched ? reconcile(matched, clock) : null;
-  }
+  };
 
   return {
     getRoomState: (): SyncPlayRoomState => ({ ...room, participants: [...room.participants] }),
@@ -90,10 +90,10 @@ export function createSyncPlayReconciler({
     },
     reset(): void { room = initialRoomState(null); },
   };
-}
+};
 
 /** Binds `EventBus` `jellyfin:syncplay` & reconnect `jellyfin:socket-open` events to a reconciler. */
-export function bindSyncPlaySocket({
+export const bindSyncPlaySocket = ({
   eventBus,
   listGroups,
   getClock,
@@ -107,7 +107,7 @@ export function bindSyncPlaySocket({
   groupId?: string | null;
   config?: SyncPlayReconcileConfig;
   onPlan?: (plan: SyncPlayReconcilePlan) => void;
-}) {
+}) => {
   const reconciler = createSyncPlayReconciler({ groupId, config });
 
   const offSyncPlay = eventBus.on('jellyfin:syncplay', (payload) => {
@@ -126,4 +126,4 @@ export function bindSyncPlaySocket({
   });
 
   return { reconciler, dispose(): void { offSyncPlay(); offOpen(); } };
-}
+};

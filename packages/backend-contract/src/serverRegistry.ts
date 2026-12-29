@@ -27,11 +27,11 @@ const STORAGE_KEY = 'backend:server-registry';
  * Multi-server profile registry persisting Jellyfin/OTT server URLs in
  * `PersistedStorage` with live `/System/Info/Public` health/discovery probing.
  */
-export function createServerRegistry(options: {
+export const createServerRegistry = (options: {
   storage?: PersistedStorage | null;
   fetchImpl?: FetchLike | null;
   initialServers?: ReadonlyArray<SavedServerProfile>;
-} = {}): ServerRegistry {
+} = {}): ServerRegistry => {
   const { storage = null, initialServers = [] } = options;
   const fetchFn: FetchLike | null =
     options.fetchImpl ?? (typeof fetch !== 'undefined' ? (u, init) => fetch(u, init) : null);
@@ -43,9 +43,9 @@ export function createServerRegistry(options: {
   }
   let activeId: string | null = saved?.activeId ?? (servers.size > 0 ? [...servers.keys()][0] ?? null : null);
 
-  function persist(): void {
+  const persist = (): void => {
     storage?.set(STORAGE_KEY, { activeId, servers: [...servers.values()] });
-  }
+  };
 
   return Object.freeze({
     listServers: () => Object.freeze([...servers.values()]),
@@ -97,4 +97,4 @@ export function createServerRegistry(options: {
       }
     },
   });
-}
+};

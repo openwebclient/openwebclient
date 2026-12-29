@@ -1,10 +1,10 @@
 import { DeviceUserAgent } from '#src/enums';
 
-function getNormalizedUserAgent(userAgent?: string): string {
+const getNormalizedUserAgent = (userAgent?: string): string => {
   return String(
     userAgent || (typeof navigator !== 'undefined' ? navigator.userAgent : ''),
   ).toLowerCase();
-}
+};
 
 export const getIsTizenUserAgent = (userAgent?: string): boolean =>
   getNormalizedUserAgent(userAgent).includes(DeviceUserAgent.TIZEN_BASE);

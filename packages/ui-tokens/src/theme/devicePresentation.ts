@@ -43,7 +43,7 @@ export const DEVICE_TARGET_OPTIONS: ReadonlyArray<DeviceTargetOption> = Object.f
 ]);
 
 /** Resolves the UI layout mode (`desktop`, `mobile`, or `tv`) from declarative device capabilities. */
-export function resolveDeviceUiMode(device: DevicePresentationContextLike): DeviceUiMode {
+export const resolveDeviceUiMode = (device: DevicePresentationContextLike): DeviceUiMode => {
   if (device.clientClass === 'smart-tv' || device.clientClass === 'console') {
     return 'tv';
   }
@@ -54,10 +54,10 @@ export function resolveDeviceUiMode(device: DevicePresentationContextLike): Devi
     return 'mobile';
   }
   return 'desktop';
-}
+};
 
 /** Builds a concise, user-facing capability summary badge for the active device target. */
-export function formatDeviceCapabilitySummary(device: DevicePresentationContextLike): string {
+export const formatDeviceCapabilitySummary = (device: DevicePresentationContextLike): string => {
   const uiMode = resolveDeviceUiMode(device);
   const inset = Math.max(0, Number(device.safeAreaInsetPx) || 0);
   const parts: string[] = [device.label || device.targetId];
@@ -82,16 +82,16 @@ export function formatDeviceCapabilitySummary(device: DevicePresentationContextL
   }
 
   return parts.join(' · ');
-}
+};
 
 /**
  * Applies responsive UI mode attributes (`data-ui-mode`, `data-device-target`, `data-client-class`)
  * and `--sbc-safe-area-inset` onto the target root element so switching device targets visibly updates layout.
  */
-export function applyDeviceTargetPresentation(
+export const applyDeviceTargetPresentation = (
   device: DevicePresentationContextLike,
   targetRoot?: ThemeTargetElementLike | null,
-): DevicePresentationResult {
+): DevicePresentationResult => {
   const uiMode = resolveDeviceUiMode(device);
   const safeAreaInsetPx = Math.max(0, Number(device.safeAreaInsetPx) || 0);
   const requiresVirtualKeyboard = Boolean(device.requiresVirtualKeyboard);
@@ -115,4 +115,4 @@ export function applyDeviceTargetPresentation(
     requiresVirtualKeyboard,
     summary,
   });
-}
+};

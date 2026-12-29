@@ -51,7 +51,7 @@ export interface WorkbenchActions {
 }
 
 /** Creates the workbench action coordinator by composing focused feature action modules. */
-export function createWorkbenchActions(deps: WorkbenchActionDeps): WorkbenchActions {
+export const createWorkbenchActions = (deps: WorkbenchActionDeps): WorkbenchActions => {
   const { router, store, eventBus, feedback, els } = deps;
   const seasons = createSeasonActions({
     router, feedback, detailsEl: els.detailsEl, libraryDetailsEl: els.libraryDetailsEl,
@@ -94,4 +94,4 @@ export function createWorkbenchActions(deps: WorkbenchActionDeps): WorkbenchActi
     getActiveSeasonId: seasons.getActiveSeasonId,
     getPendingBackendFlavor: backend.getPendingBackendFlavor,
   };
-}
+};

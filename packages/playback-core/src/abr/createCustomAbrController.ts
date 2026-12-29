@@ -11,7 +11,7 @@ const DEFAULT_SWITCH_INTERVAL_MS = 4_000;
  * Scale-hardened Custom ABR controller combining Dual-EWMA (fast/slow) bandwidth estimation,
  * BOLA buffer-occupancy utility scoring, stall-penalty damping, and Smart TV + HDCP caps.
  */
-export function createCustomAbrController(options: CustomAbrOptions = {}): CustomAbrController {
+export const createCustomAbrController = (options: CustomAbrOptions = {}): CustomAbrController => {
   const defaultBw = Math.max(200_000, options.defaultBandwidthBps ?? DEFAULT_BANDWIDTH_BPS);
   const safetyFactor = Math.max(0.5, Math.min(0.98, options.safetyFactor ?? DEFAULT_SAFETY_FACTOR));
   const minBufferSec = Math.max(1, options.minBufferSec ?? DEFAULT_MIN_BUFFER_SEC);
@@ -35,22 +35,22 @@ export function createCustomAbrController(options: CustomAbrOptions = {}): Custo
   let lastSwitchAtMs = -switchIntervalMs;
   let switchCount = 0;
 
-  function getCaps(): { maxBps: number; maxHeight: number } {
+  const getCaps = (): { maxBps: number; maxHeight: number } => {
     const hdcpCap = resolveHdcpResolutionCap(hdcp);
     const maxBps = Math.min(tvMaxBps, hdcpCap.maxBitrateKbps * 1000, cmsdCapBps);
     return { maxBps, maxHeight: hdcpCap.maxHeight };
-  }
+  };
 
-  function getBandwidthEstimateBps(): number {
+  const getBandwidthEstimateBps = (): number => {
     return Math.round(Math.min(fastBw, slowBw) * safetyFactor * stallPenalty);
-  }
+  };
 
-  function setVariants(next: readonly AbrVariantTrack[]): void {
+  const setVariants = (next: readonly AbrVariantTrack[]): void => {
     variants = [...next].sort((a, b) => a.bandwidthBps - b.bandwidthBps);
     if (activeVariant && !variants.some((v) => v.id === activeVariant?.id)) activeVariant = null;
-  }
+  };
 
-  function segmentDownloaded(deltaTimeMs: number, numBytes: number, cmsdMaxBitrateKbps?: number): void {
+  const segmentDownloaded = (deltaTimeMs: number, numBytes: number, cmsdMaxBitrateKbps?: number): void => {
     if (typeof cmsdMaxBitrateKbps === 'number' && cmsdMaxBitrateKbps > 0) {
       cmsdCapBps = cmsdMaxBitrateKbps * 1000;
     }
@@ -60,14 +60,14 @@ export function createCustomAbrController(options: CustomAbrOptions = {}): Custo
     fastBw = fastBw * fastAlpha + sampleBps * (1 - fastAlpha);
     slowBw = slowBw * slowAlpha + sampleBps * (1 - slowAlpha);
     stallPenalty = Math.min(1.0, stallPenalty + 0.08);
-  }
+  };
 
-  function recordRebufferStall(): void {
+  const recordRebufferStall = (): void => {
     stallPenalty = Math.max(0.45, Number((stallPenalty * 0.72).toFixed(3)));
     eventBus?.emit('abr:stall-throttled', { stallPenalty, estimateBps: getBandwidthEstimateBps() });
-  }
+  };
 
-  function chooseVariant(bufferLevelSec: number, force = false): AbrVariantTrack | null {
+  const chooseVariant = (bufferLevelSec: number, force = false): AbrVariantTrack | null => {
     const fallbackVariant = variants[0];
     if (!fallbackVariant) return null;
 
@@ -113,9 +113,9 @@ export function createCustomAbrController(options: CustomAbrOptions = {}): Custo
     }
 
     return chosen;
-  }
+  };
 
-  function getTelemetry(): CustomAbrTelemetrySnapshot {
+  const getTelemetry = (): CustomAbrTelemetrySnapshot => {
     const { maxBps, maxHeight } = getCaps();
     return Object.freeze({
       fastBandwidthBps: Math.round(fastBw),
@@ -127,9 +127,9 @@ export function createCustomAbrController(options: CustomAbrOptions = {}): Custo
       switchCount,
       activeVariantId: activeVariant?.id ?? null,
     });
-  }
+  };
 
-  function reset(): void {
+  const reset = (): void => {
     fastBw = defaultBw;
     slowBw = defaultBw;
     cmsdCapBps = Number.POSITIVE_INFINITY;
@@ -138,11 +138,11 @@ export function createCustomAbrController(options: CustomAbrOptions = {}): Custo
     activeVariant = null;
     lastSwitchAtMs = -switchIntervalMs;
     switchCount = 0;
-  }
+  };
 
   return Object.freeze({
     setVariants, segmentDownloaded, recordRebufferStall,
     setHdcpVersion(next: HdcpVersion) { hdcp = next; },
     getBandwidthEstimateBps, chooseVariant, getTelemetry, reset,
   });
-}
+};

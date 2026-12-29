@@ -3,7 +3,7 @@ import { selectPlayerState } from '../../shared/index.ts';
 import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
 
 /** Completes the `player` guided-tour quest, mounts `<sbc-video-player>`, and syncs heading/state. */
-export function renderPlayerView(ctx: WorkbenchViewRenderContext): void {
+export const renderPlayerView = (ctx: WorkbenchViewRenderContext): void => {
   ctx.guidedTour.completeStep('player');
   const mounted = ctx.ensurePlayerMounted();
   if (mounted) {
@@ -25,4 +25,4 @@ export function renderPlayerView(ctx: WorkbenchViewRenderContext): void {
     ctx.els.playerSubEl.textContent =
       `${displayItem.kind} · ${displayItem.streamFormat.toUpperCase()} — ${displayItem.synopsis}`;
   }
-}
+};

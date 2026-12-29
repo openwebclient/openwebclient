@@ -51,7 +51,7 @@ export interface SelectEnvBackendRouteOptions {
 const DEFAULT_STORAGE_KEY = 'client-env-config:runtime-profiles';
 
 /** Creates a secret-safe `RuntimeServerProfileStore` backed by optional `PersistedStorage`. */
-export function createRuntimeServerProfileStore(options: CreateRuntimeServerProfileStoreOptions = {}): RuntimeServerProfileStore {
+export const createRuntimeServerProfileStore = (options: CreateRuntimeServerProfileStoreOptions = {}): RuntimeServerProfileStore => {
   const { storage = null, storageKey = DEFAULT_STORAGE_KEY, initialProfiles = [], allowedHosts, now = () => new Date().toISOString() } = options;
   const saved = storage?.get<{ activeId?: string | null; profiles?: ServerConnectionProfile[] }>(storageKey, {});
   const profiles = new Map<string, ServerConnectionProfile>();
@@ -102,10 +102,10 @@ export function createRuntimeServerProfileStore(options: CreateRuntimeServerProf
     },
   });
   return store;
-}
+};
 
 /** Selects the active backend/middleware route for an environment level and optional active profile. */
-export function selectEnvBackendRoute(options: SelectEnvBackendRouteOptions = {}): EnvBackendRouteResult {
+export const selectEnvBackendRoute = (options: SelectEnvBackendRouteOptions = {}): EnvBackendRouteResult => {
   const env: BackendEnvironmentLevel = options.env ?? inferBackendEnvLevel(options.href);
   const canonicalBackendEnv = BACKEND_ENV_LEVEL_MAP[env];
 
@@ -137,4 +137,4 @@ export function selectEnvBackendRoute(options: SelectEnvBackendRouteOptions = {}
     env, canonicalBackendEnv, providerKind: kind, targetUrl: serverUrl, serverUrl,
     viaMiddleware: false, profileId: null, source: 'env-config',
   });
-}
+};

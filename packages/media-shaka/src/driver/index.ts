@@ -15,14 +15,14 @@ export interface CreateVideoElementDriverOptions extends NativeDriverOptions {
 }
 
 /** Creates a video element driver with optional default Shaka engine injection. */
-export function createVideoElementDriver({
+export const createVideoElementDriver = ({
   shakaModule = null,
   useShakaByDefault = true,
   engines,
   shakaFactory = null,
   loadTimeoutMs,
   ...rest
-}: CreateVideoElementDriverOptions = {}) {
+}: CreateVideoElementDriverOptions = {}) => {
   const resolvedEngines = engines ?? (
     useShakaByDefault && typeof shakaFactory !== 'function'
       ? [createShakaStreamEngine({
@@ -37,12 +37,12 @@ export function createVideoElementDriver({
     ...(loadTimeoutMs !== undefined ? { loadTimeoutMs } : {}),
     ...(resolvedEngines !== undefined ? { engines: resolvedEngines } : {}),
   });
-}
+};
 
 /** Registers `createVideoElementDriver` as the active playback driver for `<sbc-video-player>`. */
-export function registerShakaVideoDriver(): void {
+export const registerShakaVideoDriver = (): void => {
   registerDefaultVideoDriver(createVideoElementDriver);
-}
+};
 
 export {
   createTizenAvPlayDriver,

@@ -3,13 +3,13 @@ import { JELLYFIN_CAPABILITIES } from '@openwebclient/backend-contract/providerC
 
 export { JELLYFIN_CAPABILITIES };
 
-export function buildJellyfinDeviceProfile({
+export const buildJellyfinDeviceProfile = ({
   deviceContext,
   deviceName,
 }: {
   deviceContext?: Pick<DeviceContext, 'label' | 'playbackProfile'> | null;
   deviceName: string;
-}) {
+}) => {
   const maxBitrate =
     (deviceContext?.playbackProfile?.maxBitrateKbps || 12000) * 1000;
   return {
@@ -39,4 +39,4 @@ export function buildJellyfinDeviceProfile({
       { Format: 'srt', Method: 'External' },
     ],
   };
-}
+};

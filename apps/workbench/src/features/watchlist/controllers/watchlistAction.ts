@@ -16,10 +16,10 @@ export interface WatchlistActionDeps {
 }
 
 /** Creates the watchlist toggle with immediate busy state, paint yield, settled toast, and guard. */
-export function createToggleWatchlist(deps: WatchlistActionDeps): (
+export const createToggleWatchlist = (deps: WatchlistActionDeps): (
   item: WorkbenchSampleItem,
   origin: 'hero' | 'details',
-) => Promise<void> {
+) => Promise<void> => {
   const { store, feedback } = deps;
   const pushToast = (message: string): void => {
     store.dispatch('NOTIFICATION/PUSH', { message });
@@ -54,4 +54,4 @@ export function createToggleWatchlist(deps: WatchlistActionDeps): (
       deps.renderState();
     }
   };
-}
+};

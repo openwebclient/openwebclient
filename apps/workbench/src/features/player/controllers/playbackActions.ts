@@ -29,23 +29,23 @@ export interface PlaybackActionDeps {
 }
 
 /** Applies pending component busy state for the control that initiated playback. */
-export function applyPlayBusy(
+export const applyPlayBusy = (
   els: WorkbenchActionElements,
   source: PlayItemSource,
   itemId: string,
   busy: boolean,
-): void {
+): void => {
   if (source === 'hero' && els.heroEl) els.heroEl.busyAction = busy ? 'play' : null;
   else if (source === 'details' && els.detailsEl) els.detailsEl.busyAction = busy ? 'play' : null;
   else if (source === 'details-episode' && els.detailsEl) els.detailsEl.busyEpisodeId = busy ? itemId : null;
   else if (source === 'live-tv' && els.liveTvGuideEl) els.liveTvGuideEl.busyChannelId = busy ? itemId : null;
-}
+};
 
 /** Creates the workbench playback action with immediate busy state, guard, and settled toast/status. */
-export function createPlayItem(deps: PlaybackActionDeps): (
+export const createPlayItem = (deps: PlaybackActionDeps): (
   item: WorkbenchSampleItem,
   source?: PlayItemSource,
-) => Promise<void> {
+) => Promise<void> => {
   const { feedback, els, store } = deps;
   const pushToast = (message: string): void => {
     store.dispatch('NOTIFICATION/PUSH', { message });
@@ -114,4 +114,4 @@ export function createPlayItem(deps: PlaybackActionDeps): (
       deps.renderState();
     }
   };
-}
+};

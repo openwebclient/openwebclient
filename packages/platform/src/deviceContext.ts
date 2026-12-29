@@ -15,23 +15,23 @@ import type {
 
 export { CLIENT_CLASSES, PLATFORM_PROFILES };
 
-function isKnownDeviceTarget(key: string): key is keyof typeof DEVICE_CONTEXT_GETTERS {
+const isKnownDeviceTarget = (key: string): key is keyof typeof DEVICE_CONTEXT_GETTERS => {
   return Object.prototype.hasOwnProperty.call(DEVICE_CONTEXT_GETTERS, key);
-}
+};
 
-export function detectTargetPlatform({
+export const detectTargetPlatform = ({
   userAgent = '',
   maxTouchPoints = 0,
   runtimeGlobal,
   deployedDeviceKey = '',
-}: DeviceDetectionProbe = {}): string {
+}: DeviceDetectionProbe = {}): string => {
   return resolveDeviceContextKey({
     deployedDeviceKey,
     userAgent,
     maxTouchPoints,
     ...(runtimeGlobal !== undefined ? { runtimeGlobal } : {}),
   });
-}
+};
 
 /** Dependency-injection options for composing a `DeviceContext` with probe or lifecycle overrides. */
 export interface CreateDeviceContextOptions {
@@ -51,14 +51,14 @@ export interface CreateDeviceContextOptions {
  * Composes canonical per-platform adapters (`supportedDevices/<platform>`) over
  * `initialDeviceInfoState.deviceContext` safe fallbacks (RFC-001 §6.1).
  */
-export function createDeviceContext({
+export const createDeviceContext = ({
   targetId,
   overrides = {},
   runtimeGlobal,
   lifecycle = {},
   userAgent = '',
   maxTouchPoints = 0,
-}: CreateDeviceContextOptions = {}): DeviceContext {
+}: CreateDeviceContextOptions = {}): DeviceContext => {
   const resolvedTarget =
     targetId ||
     detectTargetPlatform({
@@ -108,4 +108,4 @@ export function createDeviceContext({
       isOnline: resolvedIsOnline,
     }),
   });
-}
+};

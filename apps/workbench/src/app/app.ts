@@ -22,7 +22,7 @@ import { initWorkbenchRuntimeConfig } from './workbenchRuntimeConfig.ts';
 import { initWorkbenchTourAndRole } from './workbenchTourAndRole.ts';
 
 /** Initializes and mounts the OpenClient Component Workbench SPA in browser environments. */
-export async function bootWorkbench(): Promise<void> {
+export const bootWorkbench = async (): Promise<void> => {
 registerShakaVideoDriver();
 await registerComponentGroup('shell');
 registerGlossaryDictionary(WORKBENCH_GLOSSARY);
@@ -68,8 +68,8 @@ if (els.navEl) els.navEl.items = [...WORKBENCH_NAV_ITEMS];
 const displayBridge = createWorkbenchDisplayBridge({ shellEl: els.shellEl, navEl: els.navEl, getDeviceContext: () => deviceContext, onSync: () => devTools.sync() });
 els.layoutInspectorEl?.attachController(displayBridge.controller, els.shellEl);
 
-function unmountPlayer(): void { playerEl = unmountPlayerFromSlot(els.playerSlot, playerEl); streamLoaded = false; player.pause?.(); }
-function ensurePlayerMounted(): SbcVideoPlayer | null { playerEl = mountPlayerInSlot(els.playerSlot, playerEl); return playerEl; }
+const unmountPlayer = (): void => { playerEl = unmountPlayerFromSlot(els.playerSlot, playerEl); streamLoaded = false; player.pause?.(); };
+const ensurePlayerMounted = (): SbcVideoPlayer | null => { playerEl = mountPlayerInSlot(els.playerSlot, playerEl); return playerEl; };
 
 const actions = createWorkbenchActions({
   router, store, eventBus, feedback: actionFeedback, els,
@@ -143,4 +143,4 @@ bindWorkbenchEvents({
 });
 
 void actions.applyBackendFlavor(urlQuery['backend'] || 'jellyfin');
-}
+};

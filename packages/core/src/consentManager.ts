@@ -41,12 +41,12 @@ export interface ConsentManager {
  * GDPR IAB TCF v2.2 & CCPA / OneTrust CMP consent manager.
  * Gates telemetry, personalization, and targeted advertising cleanly via DI.
  */
-export function createConsentManager(options: {
+export const createConsentManager = (options: {
   eventBus?: EventBus | null;
   tcfApi?: TcfApiLike | null;
   oneTrust?: OneTrustLike | null;
   initial?: Partial<ConsentSnapshot>;
-} = {}): ConsentManager {
+} = {}): ConsentManager => {
   const { eventBus = null, tcfApi = null, oneTrust = null, initial = {} } = options;
 
   let gdprApplies = Boolean(initial.gdprApplies ?? false);
@@ -59,39 +59,39 @@ export function createConsentManager(options: {
     personalization: initial.categories?.personalization ?? !gdprApplies,
   };
 
-  function snapshot(): ConsentSnapshot {
+  const snapshot = (): ConsentSnapshot => {
     return Object.freeze({
       gdprApplies,
       ccpaDoNotSell,
       tcString,
       categories: Object.freeze({ ...categories }),
     });
-  }
+  };
 
-  function emitUpdate(): ConsentSnapshot {
+  const emitUpdate = (): ConsentSnapshot => {
     const snap = snapshot();
     eventBus?.emit('consent:updated', snap);
     return snap;
-  }
+  };
 
-  function canTrack(category: ConsentCategory): boolean {
+  const canTrack = (category: ConsentCategory): boolean => {
     if (category === 'necessary') return true;
     if (category === 'advertising' && ccpaDoNotSell) return false;
     return Boolean(categories[category]);
-  }
+  };
 
-  function setCategoryConsent(category: ConsentCategory, granted: boolean): ConsentSnapshot {
+  const setCategoryConsent = (category: ConsentCategory, granted: boolean): ConsentSnapshot => {
     categories[category] = category === 'necessary' ? true : Boolean(granted);
     return emitUpdate();
-  }
+  };
 
-  function setCcpaDoNotSell(doNotSell: boolean): ConsentSnapshot {
+  const setCcpaDoNotSell = (doNotSell: boolean): ConsentSnapshot => {
     ccpaDoNotSell = Boolean(doNotSell);
     if (ccpaDoNotSell) categories.advertising = false;
     return emitUpdate();
-  }
+  };
 
-  async function syncFromCmp(): Promise<ConsentSnapshot> {
+  const syncFromCmp = async (): Promise<ConsentSnapshot> => {
     if (oneTrust?.OptanonActiveGroups) {
       const groups = oneTrust.OptanonActiveGroups.split(',').map((g) => g.trim());
       categories.analytics = groups.includes('C0002');
@@ -116,7 +116,7 @@ export function createConsentManager(options: {
       });
     }
     return emitUpdate();
-  }
+  };
 
   return Object.freeze({
     getSnapshot: snapshot,
@@ -125,4 +125,4 @@ export function createConsentManager(options: {
     setCcpaDoNotSell,
     syncFromCmp,
   });
-}
+};

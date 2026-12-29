@@ -27,7 +27,7 @@ const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 /**
  * Parses YouTube timestamp query values (`90`, `90s`, `1m30s`, `1h2m3s`) into whole seconds.
  */
-export function parseYouTubeTimeParam(raw: string | null | undefined): number {
+export const parseYouTubeTimeParam = (raw: string | null | undefined): number => {
   if (!raw) return 0;
 
   const trimmed = raw.trim().toLowerCase();
@@ -41,16 +41,16 @@ export function parseYouTubeTimeParam(raw: string | null | undefined): number {
   const secs = match[3] ? Number.parseInt(match[3], 10) : 0;
 
   return hours * 3600 + mins * 60 + secs;
-}
+};
 
 /**
  * Detects and normalizes any standard YouTube URL (`watch`, `youtu.be`, `shorts`, `live`,
  * `embed`, `music.youtube.com`) into a privacy-enhanced `youtube-nocookie.com` embed descriptor.
  */
-export function parseYouTubeUrl(
+export const parseYouTubeUrl = (
   rawUrl: string,
   options: { autoplay?: boolean; origin?: string | null } = {},
-): YouTubeEmbedDescriptor | null {
+): YouTubeEmbedDescriptor | null => {
   let parsed: URL;
   try {
     parsed = new URL(rawUrl.trim());
@@ -107,4 +107,4 @@ export function parseYouTubeUrl(
     canonicalUrl: `https://www.youtube.com/watch?v=${videoId}`,
     embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`,
   };
-}
+};

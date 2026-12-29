@@ -29,16 +29,16 @@ export interface CreateJsonHttpClientOptions {
 }
 
 /** Checks whether an error value represents an aborted request. */
-export function isAbortError(error: unknown): boolean {
+export const isAbortError = (error: unknown): boolean => {
   return error instanceof Error && error.name === 'AbortError';
-}
+};
 
 /** Builds a normalized URL with non-empty query parameters appended. */
-export function buildRequestUrl(
+export const buildRequestUrl = (
   normalizedOrigin: string,
   pathname: string,
   query?: HttpRequestOptions['query'],
-): string {
+): string => {
   const url = new URL(`${normalizedOrigin}${pathname}`);
   if (!query) return url.toString();
 
@@ -48,10 +48,10 @@ export function buildRequestUrl(
     }
   }
   return url.toString();
-}
+};
 
 /** Executes a single HTTP attempt with AbortSignal propagation and bounded timeout. */
-export async function executeHttpAttempt(
+export const executeHttpAttempt = async (
   fetchImpl: FetchLike,
   url: string,
   method: string,
@@ -59,7 +59,7 @@ export async function executeHttpAttempt(
   body: unknown,
   signal: AbortSignal | undefined,
   effectiveTimeoutMs: number,
-): Promise<HttpResponseLike> {
+): Promise<HttpResponseLike> => {
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
   const onExternalAbort = () => controller?.abort();
   if (signal && controller) {
@@ -83,4 +83,4 @@ export async function executeHttpAttempt(
     if (timer !== null) clearTimeout(timer);
     if (signal && controller) signal.removeEventListener('abort', onExternalAbort);
   }
-}
+};

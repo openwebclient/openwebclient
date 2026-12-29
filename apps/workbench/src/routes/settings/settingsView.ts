@@ -2,7 +2,7 @@ import { selectSettings } from '../../shared/index.ts';
 import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
 
 /** Updates `/settings` `<sbc-settings-panel>` and runtime server switcher with device diagnostics. */
-export function renderSettingsView(ctx: WorkbenchViewRenderContext): void {
+export const renderSettingsView = (ctx: WorkbenchViewRenderContext): void => {
   const settingsEl = ctx.els.settingsEl;
   if (settingsEl) {
     settingsEl.settings = selectSettings(ctx.store);
@@ -18,4 +18,4 @@ export function renderSettingsView(ctx: WorkbenchViewRenderContext): void {
   if (ctx.els.serverSwitcherEl) {
     ctx.renderServerSwitcher?.(ctx.els.serverSwitcherEl);
   }
-}
+};

@@ -37,14 +37,14 @@ export interface PageStateSaver {
  * Bounded LRU state saver for per-route scroll offsets, active rail indices,
  * and spatial focus restoration when navigating Back across TV/console views.
  */
-export function createPageStateSaver(
+export const createPageStateSaver = (
   options: { maxEntries?: number; now?: () => number } = {},
-): PageStateSaver {
+): PageStateSaver => {
   const maxEntries = Math.max(1, options.maxEntries ?? 32);
   const now = options.now ?? (() => Date.now());
   const cache = new Map<string, SavedPageState>();
 
-  function save(routeKey: string, snapshot: PageStateInput): SavedPageState {
+  const save = (routeKey: string, snapshot: PageStateInput): SavedPageState => {
     const key = String(routeKey || '/');
     if (cache.has(key)) cache.delete(key);
 
@@ -63,9 +63,9 @@ export function createPageStateSaver(
       if (oldestKey !== undefined) cache.delete(oldestKey);
     }
     return { ...record, railIndices: { ...record.railIndices } };
-  }
+  };
 
-  function restore(routeKey: string): SavedPageState | null {
+  const restore = (routeKey: string): SavedPageState | null => {
     const key = String(routeKey || '/');
     const found = cache.get(key);
     if (!found) return null;
@@ -73,16 +73,16 @@ export function createPageStateSaver(
     cache.delete(key);
     cache.set(key, found);
     return { ...found, railIndices: { ...found.railIndices } };
-  }
+  };
 
-  function applyToContainer(
+  const applyToContainer = (
     routeKey: string,
     container: {
       scrollTop?: number;
       scrollLeft?: number;
       querySelector?(selector: string): { focus?(): void } | null;
     } | null,
-  ): SavedPageState | null {
+  ): SavedPageState | null => {
     const saved = restore(routeKey);
     if (!saved || !container) return saved;
 
@@ -98,7 +98,7 @@ export function createPageStateSaver(
     }
 
     return saved;
-  }
+  };
 
   return Object.freeze({
     save,
@@ -110,4 +110,4 @@ export function createPageStateSaver(
     size: () => cache.size,
     applyToContainer,
   });
-}
+};

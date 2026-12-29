@@ -18,10 +18,10 @@ export interface SeasonActions {
 }
 
 /** Creates per-item season state and an in-place details update handler. */
-export function createSeasonActions(deps: SeasonActionDeps): SeasonActions {
+export const createSeasonActions = (deps: SeasonActionDeps): SeasonActions => {
   const activeSeasonByItemId = new Map<string, string>();
 
-  function selectSeason(itemId: string, seasonId: string): void {
+  const selectSeason = (itemId: string, seasonId: string): void => {
     const target = deps.getActiveItems().find((item) => item.id === itemId);
     if (!target) return;
 
@@ -36,11 +36,11 @@ export function createSeasonActions(deps: SeasonActionDeps): SeasonActions {
       : undefined;
     const title = isObjectLike(matched) ? readRecordString(matched, 'title') || seasonId : seasonId;
     deps.feedback.announce(`Showing season: ${title}`);
-  }
+  };
 
   return {
     selectSeason,
     getActiveSeasonId: (itemId) => activeSeasonByItemId.get(itemId),
     clearSeasons: () => { activeSeasonByItemId.clear(); },
   };
-}
+};

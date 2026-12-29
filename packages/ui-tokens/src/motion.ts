@@ -66,22 +66,22 @@ const normalizeMotionMode = (raw: unknown): MotionMode | null =>
   raw === 'full' || raw === 'reduced' || raw === 'off' ? raw : null;
 
 /** Recommends a motion tier using precedence: explicit override > OS reduced-motion > TV low-tier. */
-export function resolveRecommendedMotionMode(input: MotionRecommendationInput = {}): MotionMode {
+export const resolveRecommendedMotionMode = (input: MotionRecommendationInput = {}): MotionMode => {
   const override = normalizeMotionMode(input.override);
   if (override) return override;
   if (input.prefersReducedMotion) return 'reduced';
   if (input.lowTier) return input.disableOnLowTier ? 'off' : 'reduced';
   return 'full';
-}
+};
 
 /** Reads the active `data-motion` mode from `target` (defaults to `'full'`). */
-export function resolveMotionMode(target?: MotionTargetLike | null): MotionMode {
+export const resolveMotionMode = (target?: MotionTargetLike | null): MotionMode => {
   const root = target ?? (typeof document !== 'undefined' ? document.documentElement : null);
   return normalizeMotionMode(root?.getAttribute?.('data-motion')) ?? 'full';
-}
+};
 
 /** Applies `data-motion="reduced|off"` (or clears it for `'full'`) on `target` for low-tier TVs. */
-export function applyMotionMode(mode: MotionMode, target?: MotionTargetLike | null): MotionMode {
+export const applyMotionMode = (mode: MotionMode, target?: MotionTargetLike | null): MotionMode => {
   const normalized = normalizeMotionMode(mode) ?? 'full';
   const root = target ?? (typeof document !== 'undefined' ? document.documentElement : null);
   if (!root) return normalized;
@@ -100,4 +100,4 @@ export function applyMotionMode(mode: MotionMode, target?: MotionTargetLike | nu
   root.style?.setProperty?.('--sbc-duration-base', clampedMs);
   root.style?.setProperty?.('--sbc-duration-slow', clampedMs);
   return normalized;
-}
+};
