@@ -523,27 +523,32 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           mobile: false,
         });
         await sendDlCdp('Page.navigate', { url: `${baseUrl}/player/scifi-007` });
-        await new Promise((r) => setTimeout(r, 1200));
-
-        const dlEval = await sendDlCdp('Runtime.evaluate', {
-          expression: `(() => {
-            const player = document.getElementById('player');
-            const video = player?.shadowRoot?.querySelector('video');
-            const heading = document.getElementById('player-heading')?.textContent?.trim() || '';
-            const state = player?.playerState || null;
-            return {
-              defined: Boolean(customElements.get('sbc-video-player')),
-              mounted: Boolean(player),
-              heading,
-              itemId: state?.item?.id || '',
-              playerTitle: state?.item?.title || state?.title || '',
-              status: state?.status || '',
-              videoSrc: video?.currentSrc || video?.src || '',
-            };
-          })()`,
-          awaitPromise: true,
-          returnByValue: true,
-        });
+        let dlEval: Record<string, unknown> = {};
+        const dlDeadline = Date.now() + 5000;
+        while (Date.now() < dlDeadline) {
+          await new Promise((r) => setTimeout(r, 120));
+          dlEval = await sendDlCdp('Runtime.evaluate', {
+            expression: `(() => {
+              const player = document.getElementById('player');
+              const video = player?.shadowRoot?.querySelector('video');
+              const heading = document.getElementById('player-heading')?.textContent?.trim() || '';
+              const state = player?.playerState || null;
+              return {
+                defined: Boolean(customElements.get('sbc-video-player')),
+                mounted: Boolean(player),
+                heading,
+                itemId: state?.item?.id || '',
+                playerTitle: state?.item?.title || state?.title || '',
+                status: state?.status || '',
+                videoSrc: video?.currentSrc || video?.src || '',
+              };
+            })()`,
+            awaitPromise: true,
+            returnByValue: true,
+          });
+          const probe = (dlEval['result'] as { value?: { itemId?: string; videoSrc?: string; status?: string } } | undefined)?.value;
+          if (probe?.itemId === 'scifi-007' && ((probe.videoSrc?.length ?? 0) > 0 || ['loading', 'playing', 'buffering'].includes(probe.status ?? ''))) break;
+        }
         wsDeepLink.close();
 
         const deepLinkState = (dlEval['result'] as { value?: {

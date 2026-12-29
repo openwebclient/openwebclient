@@ -40,7 +40,7 @@ const actionFeedback = createWorkbenchActionFeedback({ statusEl: els.actionStatu
 
 let deviceContext = createDeviceContext({ targetId: urlQuery['target'] || 'desktop-web' });
 let inputManager = createInputManager({ eventBus, deviceContext });
-const playback = createLazyPlaybackController({ getDeviceContext: () => deviceContext, eventBus, store });
+const playback = createLazyPlaybackController({ getDeviceContext: () => deviceContext, eventBus, store, onReady: () => renderState() });
 let player = playback.proxy;
 
 let activeItems: ReadonlyArray<WorkbenchSampleItem> = [];
@@ -106,9 +106,12 @@ const devTools = createLazyDevToolsBridge({
   spatialNav, router, eventBus, renderState,
 });
 
-const syncDeepLink = (path = router.getCurrent().path): Promise<void> | null => syncPlayerDeepLink({ path, activeItems, activePlayingItem, streamLoaded, playItem: actions.playItem });
 const needsPlayback = (v: string | undefined): boolean => v === 'player' || v === 'live-tv' || v === 'open-media';
-const initialView = resolveWorkbenchRoute(router.getCurrent().path).matched.view;
+const syncDeepLink = async (path = router.getCurrent().path): Promise<void> => {
+  if (needsPlayback(resolveWorkbenchRoute(path).matched.view)) await playback.ensurePlaybackEngine();
+  await syncPlayerDeepLink({ path, activeItems, activePlayingItem, streamLoaded, playItem: actions.playItem });
+};
+const initialView = resolveWorkbenchRoute(router.resolveCurrent().path).matched.view;
 await Promise.all([ensureComponentsForView(initialView), loadWorkbenchRouteRenderer(initialView), ...(needsPlayback(initialView) ? [playback.ensurePlaybackEngine()] : [])]);
 document.getElementById('workbench-boot-shell')?.remove();
 router.start();
@@ -118,8 +121,7 @@ router.subscribe((route) => {
   const view = route.matched?.view;
   if (view) void Promise.all([ensureComponentsForView(view), loadWorkbenchRouteRenderer(view)]);
   renderState();
-  if (needsPlayback(view)) void playback.ensurePlaybackEngine().then(() => syncDeepLink(route.path));
-  else void syncDeepLink(route.path);
+  void syncDeepLink(route.path);
 });
 
 bindWorkbenchEvents({
