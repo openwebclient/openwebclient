@@ -37,6 +37,15 @@ export {
   resolvePlayableCatalogItem,
   type PlayableCatalogItemLike,
 } from './resolvePlayableItem.ts';
+export {
+  isReadableCatalogKind,
+  resolveAdjacentChapter,
+  resolveChaptersForSeries,
+  resolveReadableCatalogItem,
+  resolveSeriesForItem,
+  type ReadableCatalogItemLike,
+} from './resolveReadableItem.ts';
+export { buildReadableSeriesDetails } from './readableDetailsMapper.ts';
 export type {
   CatalogCategoryId,
   CatalogCollectionDetailsOptions,

@@ -47,15 +47,50 @@ describe('bookReaderEvents', () => {
       pages: [{ index: 0 }, { index: 1 }, { index: 2 }],
     };
 
-    const navCalls: Array<{ page: number; sel: string }> = [];
+    const navCalls: Array<{ page: number; sel?: string }> = [];
     handleBookReaderKeyDown(
       host,
       root,
       asDomDouble<Event>({ key: 'ArrowRight', preventDefault() {}, stopPropagation() {} }),
       state,
-      { navigate: (page, sel) => navCalls.push({ page, sel }), setZoom: () => {} },
+      { navigate: (page, sel) => navCalls.push({ page, ...(sel !== undefined ? { sel } : {}) }), setZoom: () => {} },
     );
     assert.deepEqual(navCalls, [{ page: 2, sel: '[data-reader-stage="true"]' }]);
+
+    // Outside-click LRUD: activeElement is null (user clicked outside comic image)
+    const outsideRoot = asDomDouble<ShadowRoot>({
+      activeElement: null,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+    });
+    const outsideCalls: number[] = [];
+    handleBookReaderKeyDown(
+      host,
+      outsideRoot,
+      asDomDouble<Event>({ key: 'ArrowRight', preventDefault() {}, stopPropagation() {} }),
+      state,
+      { navigate: (page) => outsideCalls.push(page), setZoom: () => {} },
+    );
+    handleBookReaderKeyDown(
+      host,
+      outsideRoot,
+      asDomDouble<Event>({ key: 'ArrowLeft', preventDefault() {}, stopPropagation() {} }),
+      { ...state, readingDirection: 'rtl' },
+      { navigate: (page) => outsideCalls.push(page), setZoom: () => {} },
+    );
+    assert.deepEqual(outsideCalls, [2, 2]);
+
+    // Form-control guard: ignores keydown when target is an <input> or <textarea>
+    const inputEl = new MockElement('input');
+    const guardCalls: number[] = [];
+    handleBookReaderKeyDown(
+      host,
+      outsideRoot,
+      asDomDouble<Event>({ key: 'ArrowRight', target: inputEl, composedPath: () => [inputEl], preventDefault() {}, stopPropagation() {} }),
+      state,
+      { navigate: (page) => guardCalls.push(page), setZoom: () => {} },
+    );
+    assert.deepEqual(guardCalls, []);
 
     handleBookReaderKeyDown(
       host,

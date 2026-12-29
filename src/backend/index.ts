@@ -56,7 +56,7 @@ export {
   type SyncPlayTransportState, type TrickplayInfoResult, type WebSocketLike
 } from '@openwebclient/backend-jellyfin';
 export {
-  DEFAULT_EPG, DEFAULT_LIVE_CHANNELS, DEFAULT_SEED_ITEMS, EXPANDED_DEMO_CATALOG, LIVE_IPTV_STREAMS, OPEN_COMICS_AND_MANGA_LIBRARY,
+  COMIC_CATALOG_ITEMS, COMIC_CHAPTER_ITEMS, COMIC_SERIES_ITEMS, DEFAULT_EPG, DEFAULT_LIVE_CHANNELS, DEFAULT_SEED_ITEMS, EXPANDED_DEMO_CATALOG, LIVE_IPTV_STREAMS, OPEN_COMICS_AND_MANGA_LIBRARY,
   OPEN_REFERENCE_STREAMS, OPEN_REFERENCE_STREAM_CATALOG, SCIFI_008_SERIES_ITEM, buildCinemaArtworkDataUri, buildLoadTestCatalog,
   buildSampleWebVtt, createInMemoryBackendAdapter, type CinemaArtworkScene, type CreateInMemoryBackendOptions, type EpgProgram,
   type OpenComicPage, type OpenComicVolume, type ReferenceStreamDescriptor

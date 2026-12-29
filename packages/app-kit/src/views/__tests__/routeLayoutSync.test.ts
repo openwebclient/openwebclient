@@ -8,10 +8,11 @@ import {
 } from '../index.ts';
 
 describe('@openwebclient/app-kit/views routeLayoutSync', () => {
-  it('defines metadata for all 12 canonical routes', () => {
+  it('defines metadata for all 13 canonical routes', () => {
     const keys = Object.keys(SHARED_ROUTE_METADATA);
-    assert.equal(keys.length, 12);
+    assert.equal(keys.length, 13);
     assert.equal(SHARED_ROUTE_METADATA.player.layoutVariant, 'theater');
+    assert.equal(SHARED_ROUTE_METADATA.reader.layoutVariant, 'theater');
     assert.equal(SHARED_ROUTE_METADATA.home.layoutVariant, 'cinema-bleed');
   });
 

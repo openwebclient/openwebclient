@@ -28,6 +28,8 @@ const WORKBENCH_ROUTE_PATHS: ReadonlyArray<string> = [
   '/live-tv',
   '/open-media',
   '/comics',
+  '/reader',
+  '/reader/:id',
   '/details/:id',
   '/library/:category',
   '/player',
@@ -50,6 +52,7 @@ const HOME_ROUTE: WorkbenchRouteDefinition = Object.freeze({
 export const WORKBENCH_ROUTES: ReadonlyArray<WorkbenchRouteDefinition> = Object.freeze(
   WORKBENCH_ROUTE_PATHS.map((path) => {
     if (path === '/') return HOME_ROUTE;
+    if (path === '/reader' || path === '/reader/:id') return Object.freeze({ path, view: 'reader' });
     const core = CORE_BY_PATH.get(path);
     const holder: object = { view: core?.view ?? 'home' };
     const view: WorkbenchViewId = Reflect.get(holder, 'view');
@@ -74,5 +77,7 @@ export const resolveMatchedWorkbenchRoute = (matched: RouteDefinition | null): W
   resolveMatchedAppRoute(WORKBENCH_ROUTES, matched, HOME_ROUTE);
 
 /** Maps the active path and playback state onto the canonical `<sbc-side-nav>` active path. */
-export const resolveWorkbenchNavPath = (route: string, isLivePlayback: boolean): string =>
-  resolveNavPath(WORKBENCH_ROUTES, route, isLivePlayback);
+export const resolveWorkbenchNavPath = (route: string, isLivePlayback: boolean): string => {
+  if (route === '/reader' || route.startsWith('/reader/')) return '/comics';
+  return resolveNavPath(WORKBENCH_ROUTES, route, isLivePlayback);
+};

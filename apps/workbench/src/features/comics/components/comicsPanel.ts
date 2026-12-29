@@ -1,32 +1,35 @@
-import { OPEN_COMICS_AND_MANGA_LIBRARY } from '@openwebclient/backend-mock';
-import type { SbcBookReader } from '@openwebclient/ui-reader';
+import { COMIC_SERIES_ITEMS } from '@openwebclient/backend-mock';
+import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 
-let lastRenderedComicId: string | null = null;
-
-/** Renders the selectable Comics & Manga volume pills and hydrates `<sbc-book-reader>`. */
+/** Renders the `/comics` Series Catalog Hub cards with real covers, LTR/RTL badges, and chapter CTAs. */
 export const renderComicsPanel = (
   comicPickerEl: HTMLElement | null,
-  bookReaderEl: SbcBookReader | null,
-  activeComicId: string,
+  _bookReaderEl?: unknown,
+  activeComicId?: string,
 ): void => {
-  const activeVol =
-    OPEN_COMICS_AND_MANGA_LIBRARY.find((v) => v.id === activeComicId) ?? OPEN_COMICS_AND_MANGA_LIBRARY[0];
+  if (!comicPickerEl) return;
 
-  if (comicPickerEl) {
-    comicPickerEl.innerHTML = OPEN_COMICS_AND_MANGA_LIBRARY.map(
-      (v) =>
-        `<button type="button" class="filter-pill${v.id === activeVol?.id ? ' active' : ''}" aria-pressed="${v.id === activeVol?.id ? 'true' : 'false'}" data-comic="${v.id}" data-focusable="true">${v.kind} · ${v.title.split('—')[0]?.trim()} (${v.pages.length}p)</button>`,
-    ).join('');
-  }
+  comicPickerEl.innerHTML = `<div class="comics-series-grid">${COMIC_SERIES_ITEMS.map((series) => {
+    const dir = (series.readingDirection ?? 'ltr').toUpperCase();
+    const chapters = series.chapters ?? [];
+    const firstCh = chapters[0];
+    const isActive = series.id === activeComicId;
+    const cover = series.posterUrl ?? series.imageUrl ?? '';
 
-  if (bookReaderEl && activeVol && lastRenderedComicId !== activeVol.id) {
-    lastRenderedComicId = activeVol.id;
-    bookReaderEl.bookState = {
-      title: activeVol.title,
-      format: activeVol.format,
-      readingDirection: activeVol.readingDirection,
-      pages: activeVol.pages,
-      currentPage: 0,
-    };
-  }
+    return `<article class="comic-series-card${isActive ? ' active' : ''}" data-series-id="${escapeHtml(series.id)}">
+      <a class="comic-cover-link" href="/details/${escapeHtml(series.id)}" data-nav-path="/details/${escapeHtml(series.id)}" data-focusable="true">
+        <img class="comic-cover-img" src="${escapeHtml(cover)}" alt="${escapeHtml(series.title)} cover" loading="eager" decoding="async" />
+        <span class="comic-dir-badge">${escapeHtml(dir)}</span>
+      </a>
+      <div class="comic-card-body">
+        <h3><a href="/details/${escapeHtml(series.id)}" data-nav-path="/details/${escapeHtml(series.id)}">${escapeHtml(series.title)}</a></h3>
+        <p class="comic-meta">${chapters.length} ${chapters.length === 1 ? 'chapter' : 'chapters'} &middot; ${escapeHtml(series.license ?? 'Open')}</p>
+        <p class="comic-attribution">${escapeHtml(series.attribution ?? '')}</p>
+        <div class="comic-card-actions">
+          <button type="button" class="filter-pill" data-nav-path="/details/${escapeHtml(series.id)}" data-focusable="true">Series Details</button>
+          ${firstCh ? `<button type="button" class="filter-pill active" data-comic="${escapeHtml(firstCh.id)}" data-nav-path="/reader/${escapeHtml(firstCh.id)}" data-focusable="true">Read Ch. ${firstCh.chapterNumber ?? 1}</button>` : ''}
+        </div>
+      </div>
+    </article>`;
+  }).join('')}</div>`;
 };

@@ -13,7 +13,7 @@ import {
   type WorkbenchActionFeedback,
   type WorkbenchSampleItem,
 } from '../../shared/index.ts';
-import { asSampleItem, bindEpisodeAndLiveEvents, bindFilterAndWindowEvents } from './workbenchEventHelpers.ts';
+import { asSampleItem, bindDetailsActionEvent, bindEpisodeAndLiveEvents, bindFilterAndWindowEvents } from './workbenchEventHelpers.ts';
 
 /** Dependencies injected into `bindWorkbenchEvents` to wire DOM and CustomElement events cleanly. */
 export interface BindWorkbenchEventsOptions {
@@ -81,23 +81,13 @@ export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): void => {
     if (item) opts.openDetails(item);
   });
 
-  document.addEventListener('sbc-details-action', async (e) => {
-    const detail = getEventDetailRecord(e);
-    const rawItem = detail?.['item'];
-    if (!isObjectLike(rawItem)) return;
-
-    const colItems: unknown = Reflect.get(rawItem, 'collectionItems');
-    const firstCol = Array.isArray(colItems) && isObjectLike(colItems[0])
-      ? readRecordString(colItems[0], 'id')
-      : undefined;
-    const targetId = readRecordString(rawItem, 'id');
-    const match = opts.getActiveItems().find((entry) => entry.id === targetId || (firstCol && entry.id === firstCol));
-    if (!match) return;
-
-    const action = readRecordString(detail, 'action');
-    if (action === 'play') await opts.playItem(match, 'details');
-    else if (action === 'watchlist') await toggleWatchlist(match, 'details');
-    else if (action === 'download') await opts.downloadItem(match, 'details');
+  bindDetailsActionEvent({
+    router: opts.router,
+    renderState: opts.renderState,
+    getActiveItems: opts.getActiveItems,
+    playItem: opts.playItem,
+    toggleWatchlist,
+    downloadItem: opts.downloadItem,
   });
 
   document.addEventListener('sbc-select-season', (e) => {
@@ -114,7 +104,7 @@ export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): void => {
     if (readRecordString(detail, 'action') === 'remove' && itemId) opts.removeDownload(itemId);
   });
 
-  bindEpisodeAndLiveEvents({ getActiveItems: opts.getActiveItems, playItem: opts.playItem });
+  bindEpisodeAndLiveEvents({ router: opts.router, renderState: opts.renderState, getActiveItems: opts.getActiveItems, playItem: opts.playItem });
   bindPlayerEvents({
     store: opts.store, feedback, getPlayer: opts.getPlayer,
     getPlayerEl: opts.getPlayerEl ?? (() => null),

@@ -7,20 +7,63 @@ import {
 } from '@openwebclient/ui-kit/dom-utils';
 import { resolveStageKeyCommand, type BookReaderState } from './bookReaderHelpers.ts';
 
-/** Handles host keyboard & LRUD focus transitions for `<sbc-book-reader>`. */
+/** Action callbacks invoked by keyboard/LRUD handlers on `<sbc-book-reader>`. */
+export interface BookReaderKeyActions {
+  navigate: (nextPage: number, focusSelector?: string) => void;
+  setZoom: (zoomPct: number, focusSelector?: string) => void;
+}
+
+const FORM_CONTROL_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT', 'OPTION']);
+
+const isTextOrFormInputTarget = (ev: Event, root: ShadowRoot): boolean => {
+  const path = typeof ev.composedPath === 'function' ? ev.composedPath() : [ev.target];
+  for (const node of path) {
+    if (!node || typeof node !== 'object') continue;
+    const el = asInteractiveElement(node);
+    if (!el) continue;
+
+    const tag = el.tagName?.toUpperCase() ?? '';
+    if (tag === 'INPUT' && el.getAttribute?.('data-action') === 'scrubber') return false;
+    if (FORM_CONTROL_TAGS.has(tag)) return true;
+
+    const editable = el.getAttribute?.('contenteditable');
+    if (editable !== null && editable !== undefined && editable !== 'false') return true;
+  }
+
+  const shadowActive = asInteractiveElement(Reflect.get(root, 'activeElement'));
+  return Boolean(shadowActive && shadowActive.tagName?.toUpperCase() === 'SELECT');
+};
+
+/** Returns `true` when `<sbc-book-reader>` is connected and not inside a hidden panel. */
+export const isReaderActiveAndVisible = (host: EventTarget): boolean => {
+  if (!host || typeof host !== 'object') return false;
+  if (Reflect.get(host, 'isConnected') === false || Reflect.get(host, 'hidden') === true) return false;
+  const closestFn = Reflect.get(host, 'closest');
+  if (typeof closestFn === 'function' && closestFn.call(host, '[hidden]')) return false;
+  return true;
+};
+
+const NON_TOOLBAR_ACTIONS = new Set(['scrubber', 'end-next-chapter']);
+
+const getEnabledToolbarControls = (root: ShadowRoot): Array<HTMLElement & DomControlLike> =>
+  Array.from(root.querySelectorAll('[data-action]'))
+    .map((n) => asInteractiveElement(n))
+    .filter((el): el is HTMLElement & DomControlLike => {
+      if (!el || el.hasAttribute?.('disabled') || isElementDisabled(el)) return false;
+      const act = el.getAttribute?.('data-action') ?? '';
+      return !NON_TOOLBAR_ACTIONS.has(act);
+    });
+
+/** Handles host and document-level keyboard & LRUD focus transitions for `<sbc-book-reader>`. */
 export const handleBookReaderKeyDown = (
   host: EventTarget,
   root: ShadowRoot | null,
   ev: Event,
   state: BookReaderState,
-  actions: {
-    navigate: (nextPage: number, focusSelector: string) => void;
-    setZoom: (zoomPct: number, focusSelector: string) => void;
-  },
+  actions: BookReaderKeyActions,
 ): void => {
-  if (!isKeyboardEventLike(ev) || !root) return;
-  const active = asInteractiveElement(Reflect.get(root, 'activeElement'));
-  if (!active) return;
+  if (!isKeyboardEventLike(ev) || !root || !isReaderActiveAndVisible(host)) return;
+  if (isTextOrFormInputTarget(ev, root)) return;
 
   const total = Math.max(1, state.pages.length);
   const pageIdx = Math.max(0, Math.min(total - 1, state.currentPage ?? 0));
@@ -28,48 +71,58 @@ export const handleBookReaderKeyDown = (
   if (ev.key === 'Escape') {
     ev.preventDefault?.();
     ev.stopPropagation?.();
-    emitComponentEvent(host, 'sbc-reader-close', { page: pageIdx });
+    emitComponentEvent(host, 'sbc-reader-close', { page: pageIdx, seriesId: state.seriesId });
     return;
   }
 
-  const isStage = active.getAttribute?.('data-reader-stage') === 'true';
-  if (isStage) {
-    if (ev.key === 'ArrowUp') {
-      const firstTool = Array.from(root.querySelectorAll('[data-action]'))
-        .map((n) => asInteractiveElement(n))
-        .find((el): el is HTMLElement & DomControlLike => Boolean(el && !el.hasAttribute?.('disabled') && !isElementDisabled(el)));
-      if (firstTool) { ev.preventDefault?.(); ev.stopPropagation?.(); firstTool.focus?.(); }
+  const active = asInteractiveElement(Reflect.get(root, 'activeElement'));
+  const toolbarControls = getEnabledToolbarControls(root);
+  const toolbarIdx = active ? toolbarControls.findIndex((c) => Object.is(c, active)) : -1;
+
+  if (toolbarIdx >= 0) {
+    if (ev.key === 'ArrowDown') {
+      ev.preventDefault?.();
+      ev.stopPropagation?.();
+      asInteractiveElement(root.querySelector('[data-reader-stage="true"]'))?.focus?.();
       return;
     }
-
-    const cmd = resolveStageKeyCommand(ev.key, state);
-    if (!cmd) return;
-    ev.preventDefault?.();
-    ev.stopPropagation?.();
-    if (cmd.kind === 'page') actions.navigate(cmd.nextPage, '[data-reader-stage="true"]');
-    else if (cmd.kind === 'zoom') actions.setZoom(cmd.zoomPct, '[data-reader-stage="true"]');
-    return;
+    if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+      ev.preventDefault?.();
+      ev.stopPropagation?.();
+      const delta = ev.key === 'ArrowRight' ? 1 : -1;
+      toolbarControls[(toolbarIdx + delta + toolbarControls.length) % toolbarControls.length]?.focus?.();
+      return;
+    }
+    if (ev.key === 'Enter' || ev.key === ' ') return;
   }
 
-  const toolbarControls = Array.from(root.querySelectorAll('[data-action]'))
-    .map((n) => asInteractiveElement(n))
-    .filter((el): el is HTMLElement & DomControlLike => Boolean(el && !el.hasAttribute?.('disabled') && !isElementDisabled(el)));
-  const idx = toolbarControls.findIndex((c) => Object.is(c, active));
-  if (idx < 0) return;
-
-  if (ev.key === 'ArrowDown' && active.tagName !== 'SELECT') {
+  const isScrubber = active?.getAttribute?.('data-action') === 'scrubber';
+  if (isScrubber && ev.key === 'ArrowUp') {
     ev.preventDefault?.();
     ev.stopPropagation?.();
     asInteractiveElement(root.querySelector('[data-reader-stage="true"]'))?.focus?.();
     return;
   }
 
-  if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+  const isStage = active?.getAttribute?.('data-reader-stage') === 'true';
+  if (isStage && ev.key === 'ArrowUp' && toolbarControls[0]) {
     ev.preventDefault?.();
     ev.stopPropagation?.();
-    const delta = ev.key === 'ArrowRight' ? 1 : -1;
-    toolbarControls[(idx + delta + toolbarControls.length) % toolbarControls.length]?.focus?.();
+    toolbarControls[0].focus?.();
+    return;
   }
+  if (isStage && ev.key === 'ArrowDown') {
+    const scrubber = asInteractiveElement(root.querySelector('[data-action="scrubber"]'));
+    if (scrubber) { ev.preventDefault?.(); ev.stopPropagation?.(); scrubber.focus?.(); return; }
+  }
+
+  const cmd = resolveStageKeyCommand(ev.key, state);
+  if (!cmd) return;
+  ev.preventDefault?.();
+  ev.stopPropagation?.();
+  const focusTarget = isStage ? '[data-reader-stage="true"]' : undefined;
+  if (cmd.kind === 'page') actions.navigate(cmd.nextPage, focusTarget);
+  else if (cmd.kind === 'zoom') actions.setZoom(cmd.zoomPct, focusTarget);
 };
 
 /** Restores keyboard focus after a book-reader render pass without unsafe casts. */
@@ -77,8 +130,10 @@ export const restoreBookReaderFocus = (root: ShadowRoot, selector: string | null
   if (!selector) return;
   let target = asInteractiveElement(root.querySelector(selector));
   if (target && isElementDisabled(target)) {
-    const fallback = selector.includes('prev') ? 'button[data-action="next"]' : 'button[data-action="prev"]';
-    target = asInteractiveElement(root.querySelector(fallback) ?? root.querySelector('[data-reader-stage="true"]'));
+    const fallback = selector.includes('prev')
+      ? (root.querySelector('button[data-action="next-chapter"]') ?? root.querySelector('button[data-action="next"]'))
+      : (root.querySelector('button[data-action="prev-chapter"]') ?? root.querySelector('button[data-action="prev"]'));
+    target = asInteractiveElement(fallback ?? root.querySelector('[data-reader-stage="true"]'));
   }
   target?.focus?.();
 };

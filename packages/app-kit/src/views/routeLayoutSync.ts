@@ -8,6 +8,7 @@ export type SharedRouteId =
   | 'player'
   | 'live-tv'
   | 'comics'
+  | 'reader'
   | 'watchlist'
   | 'profiles'
   | 'settings'
@@ -42,7 +43,8 @@ export const SHARED_ROUTE_METADATA: Readonly<Record<SharedRouteId, SharedRouteMe
   details: { id: 'details', title: 'Title Details', subtitle: 'Inspect synopsis, cast, seasons, and playback options.', layoutVariant: 'catalog-grid' },
   player: { id: 'player', title: 'Adaptive Video Player', subtitle: 'Adaptive HLS, DASH, and MP4 playback with WebVTT/ASS captions.', layoutVariant: 'theater' },
   'live-tv': { id: 'live-tv', title: 'Live TV & Broadcasts', subtitle: 'Tune 24/7 live HLS channels or import public M3U playlists.', layoutVariant: 'catalog-grid' },
-  comics: { id: 'comics', title: 'Comics & Manga Reader', subtitle: 'Switch between RTL manga and LTR comic volumes.', layoutVariant: 'theater' },
+  comics: { id: 'comics', title: 'Comics & Manga', subtitle: 'Browse open-source webcomics, Golden Age issues, and RTL manga series.', layoutVariant: 'catalog-grid' },
+  reader: { id: 'reader', title: 'Reader', subtitle: 'Full-theater Viz-style comic and manga reader.', layoutVariant: 'theater' },
   watchlist: { id: 'watchlist', title: 'My List', subtitle: 'Titles saved for quick playback appear here.', layoutVariant: 'catalog-grid' },
   profiles: { id: 'profiles', title: 'Household Profiles', subtitle: 'Switch active viewer profiles without reloading.', layoutVariant: 'utility' },
   settings: { id: 'settings', title: 'Playback & Device Settings', subtitle: 'Adjust language, captions, and active DeviceContext.', layoutVariant: 'utility' },

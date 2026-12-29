@@ -9,6 +9,7 @@ const ROUTE_LOADERS: Readonly<Record<WorkbenchViewId, WorkbenchRouteLoader>> = {
   'live-tv': async () => (await import('../routes/live-tv/index.ts')).renderLiveTvView,
   'open-media': async () => (await import('../routes/open-media/index.ts')).renderOpenMediaView,
   comics: async () => (await import('../routes/comics/index.ts')).renderComicsView,
+  reader: async () => (await import('../routes/reader/index.ts')).renderReaderView,
   details: async () => (await import('../routes/details/index.ts')).renderDetailsView,
   library: async () => (await import('../routes/library/index.ts')).renderLibraryView,
   player: async () => (await import('../routes/player/index.ts')).renderPlayerView,

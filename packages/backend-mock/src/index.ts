@@ -1,4 +1,11 @@
-export { OPEN_COMICS_AND_MANGA_LIBRARY, type OpenComicPage, type OpenComicVolume } from './comicsLibrary.ts';
+export {
+  COMIC_CATALOG_ITEMS,
+  COMIC_CHAPTER_ITEMS,
+  COMIC_SERIES_ITEMS,
+  OPEN_COMICS_AND_MANGA_LIBRARY,
+  type OpenComicPage,
+  type OpenComicVolume,
+} from './comicsLibrary.ts';
 export { createInMemoryBackendAdapter, type CreateInMemoryBackendOptions } from './inMemory/index.ts';
 export {
   ANCHOR_SEED_ARTWORK_SLUGS,

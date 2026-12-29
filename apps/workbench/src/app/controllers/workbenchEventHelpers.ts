@@ -1,8 +1,9 @@
 import type { ClientRouter } from '@build-once-spa/client-router';
-import { normalizeStreamFormat } from '@openwebclient/app-kit/catalog';
+import { isReadableCatalogKind, normalizeStreamFormat } from '@openwebclient/app-kit/catalog';
 import { getEventDetailRecord, isObjectLike, readRecordNumber, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 import {
   readClosestDataAttr,
+  type DownloadItemSource,
   type PlayItemSource,
   type WorkbenchSampleItem,
 } from '../../shared/index.ts';
@@ -39,6 +40,13 @@ export const bindFilterAndWindowEvents = (opts: {
     if (Number.isFinite(n) && n >= 0) opts.onSelectScale?.(n);
   });
   opts.comicPicker?.addEventListener('click', (e) => {
+    const navTarget = readClosestDataAttr(e.target, '[data-nav-path]', 'navPath');
+    if (navTarget) {
+      e.preventDefault?.();
+      opts.router.navigate(navTarget);
+      opts.renderState();
+      return;
+    }
     const comic = readClosestDataAttr(e.target, 'button[data-comic]', 'comic');
     if (comic) opts.onSelectComic(comic);
   });
@@ -49,6 +57,8 @@ export const bindFilterAndWindowEvents = (opts: {
 };
 
 export const bindEpisodeAndLiveEvents = (opts: {
+  router?: ClientRouter;
+  renderState?: () => void;
   getActiveItems: () => ReadonlyArray<WorkbenchSampleItem>;
   playItem: (item: WorkbenchSampleItem, source?: PlayItemSource) => Promise<void>;
 }): void => {
@@ -56,11 +66,19 @@ export const bindEpisodeAndLiveEvents = (opts: {
     const detail = getEventDetailRecord(e);
     const rawItem = detail?.['item'];
     const targetId = isObjectLike(rawItem) ? readRecordString(rawItem, 'id') : undefined;
+    const rawKind = isObjectLike(rawItem) ? readRecordString(rawItem, 'kind') : undefined;
+    const ep = detail?.['episode'];
+    const epId = isObjectLike(ep) ? readRecordString(ep, 'id') : undefined;
+
+    if (isReadableCatalogKind(rawKind) && epId && opts.router) {
+      opts.router.navigate(`/reader/${encodeURIComponent(epId)}`);
+      opts.renderState?.();
+      return;
+    }
+
     const match = opts.getActiveItems().find((entry) => entry.id === targetId);
     if (!match) return;
 
-    const ep = detail?.['episode'];
-    const epId = isObjectLike(ep) ? readRecordString(ep, 'id') : undefined;
     const epUrl = isObjectLike(ep) ? readRecordString(ep, 'streamUrl') : undefined;
 
     if (isObjectLike(ep) && epId && epUrl) {
@@ -85,5 +103,40 @@ export const bindEpisodeAndLiveEvents = (opts: {
       isLive: true, streamUrl, streamFormat: 'hls',
       synopsis: 'Live 24/7 public IPTV HLS broadcast stream played natively via OpenClient Shaka Player.',
     }, 'live-tv');
+  });
+};
+
+export const bindDetailsActionEvent = (opts: {
+  router: ClientRouter;
+  renderState: () => void;
+  getActiveItems: () => ReadonlyArray<WorkbenchSampleItem>;
+  playItem: (item: WorkbenchSampleItem, source?: PlayItemSource) => Promise<void>;
+  toggleWatchlist: (item: WorkbenchSampleItem, source: 'hero' | 'details') => Promise<void>;
+  downloadItem: (item: WorkbenchSampleItem, source?: DownloadItemSource) => Promise<void>;
+}): void => {
+  document.addEventListener('sbc-details-action', async (e) => {
+    const detail = getEventDetailRecord(e);
+    const rawItem = detail?.['item'];
+    if (!isObjectLike(rawItem)) return;
+
+    const targetId = readRecordString(rawItem, 'id');
+    const rawKind = readRecordString(rawItem, 'kind');
+    const readChapterId = readRecordString(rawItem, 'readChapterId');
+    const action = readRecordString(detail, 'action');
+
+    if (action === 'play' && (isReadableCatalogKind(rawKind) || readChapterId)) {
+      opts.router.navigate(`/reader/${encodeURIComponent(readChapterId || targetId || '')}`);
+      opts.renderState();
+      return;
+    }
+
+    const colItems: unknown = Reflect.get(rawItem, 'collectionItems');
+    const firstCol = Array.isArray(colItems) && isObjectLike(colItems[0]) ? readRecordString(colItems[0], 'id') : undefined;
+    const match = opts.getActiveItems().find((entry) => entry.id === targetId || (firstCol && entry.id === firstCol));
+    if (!match) return;
+
+    if (action === 'play') await opts.playItem(match, 'details');
+    else if (action === 'watchlist') await opts.toggleWatchlist(match, 'details');
+    else if (action === 'download') await opts.downloadItem(match, 'details');
   });
 };
