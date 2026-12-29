@@ -14,6 +14,7 @@ import type { DeviceContext } from '@openwebclient/data-types/device';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { readStoredGatewayUrl } from '@openwebclient/ui-player-chrome/launcher-helpers';
 import { failVideoPlayerMediaLoad, resetHostForMediaLoad } from '../sync/playerLifecycle.ts';
+import { syncPlayerAudioUi } from '../sync/playerAudioSync.ts';
 import { readVideoReadyState, syncDiscoveredMediaTracks, toVideoElementLike } from './mediaDriverAdapter.ts';
 import { applyStoredPlaybackControls } from './playback/playbackPreferencesController.ts';
 import { syncLiveSeekBounds } from './playerSeek.ts';
@@ -96,6 +97,10 @@ export const loadPlayerMedia = async (
 
   const effectiveUrl = resolved?.playableUrl ?? streamUrl;
   const effectiveFormat = format !== 'direct' ? format : (resolved?.format ?? format);
+  if (host._autoplayMuted) {
+    host._els.video.muted = false;
+    host._autoplayMuted = false;
+  }
 
   try {
     const result = await withStreamLoadTimeout(
@@ -103,10 +108,12 @@ export const loadPlayerMedia = async (
       loadTimeoutMs,
     );
     host._qos = host._driver.getQos();
+    host._autoplayMuted = Boolean(result.autoplay?.mutedFallback && host._els.video.muted);
 
     const syncTracks = (): void => syncDiscoveredMediaTracks(host, result.adapter, Boolean(opts.subtitlesUrl));
     syncTracks();
     applyStoredPlaybackControls(host);
+    syncPlayerAudioUi(host, host._els.video, host._els);
 
     const unbindBus = eventBus?.on('player:tracks-changed', () => { syncTracks(); host.updateView(); }) ?? null;
     const unbindNative = bindNativeTextTrackListeners(host, () => { syncTracks(); host.updateView(); });

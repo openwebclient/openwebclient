@@ -1,4 +1,5 @@
 import type { VideoPlayerHostLike } from '../constants.ts';
+import { syncPlayerAudioUi } from '../sync/playerAudioSync.ts';
 import { syncLiveSeekBounds } from './playerSeek.ts';
 import {
   handleVideoBuffering,
@@ -47,12 +48,17 @@ export const bindVideoEvents = ({
   const onEnded = (): void => handleVideoEnded(host);
 
   const onError = (): void => handleVideoError(host, video);
+  const onVolumeChange = (): void => {
+    if (!video.muted) host._autoplayMuted = false;
+    if (host._els) syncPlayerAudioUi(host, video, host._els);
+  };
 
   const listeners: ReadonlyArray<readonly [string, () => void]> = [
     ['timeupdate', onTimeUpdate], ['loadedmetadata', onDuration], ['durationchange', onDuration],
     ['canplay', onCanPlay], ['seeking', onSeeking], ['seeked', onSeeked],
     ['play', onPlay], ['playing', onPlaying], ['pause', onPause],
     ['waiting', onWaiting], ['stalled', onWaiting], ['ended', onEnded], ['error', onError],
+    ['volumechange', onVolumeChange],
   ];
   for (const [ev, fn] of listeners) video.addEventListener(ev, fn);
 

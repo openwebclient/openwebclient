@@ -1,5 +1,6 @@
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
+import { syncPlayerAudioUi, unmutePlayerAudio } from '../sync/playerAudioSync.ts';
 import { updatePlayerPreferences } from '../sync/playerPreferences.ts';
 import type { PlayerElements } from '../template.ts';
 import { executePlayerButtonCommand, updatePlayerScrubPreview } from './controlCommands.ts';
@@ -75,18 +76,22 @@ export const bindControlEvents = ({ host, els }: {
     els.scrubPreview.style.display = 'none';
   });
 
+  els.btnUnmuteOverlay?.addEventListener('click', () => {
+    unmutePlayerAudio(host, video, els);
+  });
+
   els.btnMute.addEventListener('click', () => {
     video.muted = !video.muted;
-    els.btnMute.textContent = video.muted ? 'Unmute' : 'Mute';
-    els.btnMute.setAttribute?.('data-muted', video.muted ? 'true' : 'false');
+    if (!video.muted) host._autoplayMuted = false;
+    syncPlayerAudioUi(host, video, els);
   });
 
   els.volSlider.addEventListener('input', () => {
     const vol = Number(els.volSlider.value);
     video.volume = vol;
     video.muted = vol === 0;
-    els.btnMute.textContent = video.muted ? 'Unmute' : 'Mute';
-    els.btnMute.setAttribute?.('data-muted', video.muted ? 'true' : 'false');
+    if (!video.muted) host._autoplayMuted = false;
+    syncPlayerAudioUi(host, video, els);
   });
 
   els.selAudio.addEventListener('change', () => {

@@ -21,6 +21,7 @@ export const renderPlayerMarkup = (): string => {
     <div id="upnext-banner" class="banner" role="region" aria-label="Up Next"><span id="upnext-text"></span><button type="button" class="text-pill" data-cmd="play-next">Play Next</button><button type="button" class="text-pill" data-cmd="dismiss-upnext" aria-label="Dismiss Up Next">Dismiss</button></div>
     <div id="next-episode-slot" class="next-episode-slot" hidden></div>
     <div id="err-banner" class="banner error" role="alert"></div>
+    <button id="btn-unmute-overlay" type="button" class="unmute-pill" hidden style="display:none" aria-label="Unmute audio">Sound muted — Click to Unmute</button>
     <div class="skip-actions"><button id="btn-skip" type="button" class="text-pill" data-cmd="skip" style="display:none">Skip</button><button id="btn-undo-skip" type="button" class="text-pill" data-cmd="undo-skip" style="display:none">Undo</button></div>
     <div id="qos-bar" class="qos" aria-label="Playback diagnostics"></div>
     <div class="hud-top">

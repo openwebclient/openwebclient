@@ -61,6 +61,7 @@ export interface PlayerDriverLike {
     activeEngine: string;
     streamUrl: string;
     adapter: StreamAdapterLike | null;
+    autoplay?: { started: boolean; mutedFallback: boolean; blockedReason: string | null };
   }>;
   destroy(): void;
 }
@@ -97,6 +98,7 @@ export interface VideoPlayerHostLike extends EventTarget {
   _errorMessage: string;
   _dismissedUpNextKey?: string | null;
   _showQos?: boolean;
+  _autoplayMuted?: boolean;
   loadMedia?(options: Record<string, unknown>): Promise<unknown>;
   ensureDom(): void;
   updateTimeline(): void;

@@ -3,6 +3,7 @@ export {
   scheduleSubtitleUnavailableReset,
   type CaptionSyncContext,
 } from './captionHelpers.ts';
+export { syncPlayerAudioUi, unmutePlayerAudio } from './playerAudioSync.ts';
 export { syncCaption } from './playerCaptionSync.ts';
 export {
   AUTOPLAY_NEXT_STORAGE_KEY,

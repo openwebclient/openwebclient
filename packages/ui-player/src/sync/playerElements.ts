@@ -27,6 +27,7 @@ export interface PlayerElements {
   btnAutoplay: HTMLButtonElement | null;
   btnJumpLive: HTMLButtonElement | null;
   btnMute: HTMLButtonElement;
+  btnUnmuteOverlay: HTMLButtonElement | null;
   volSlider: HTMLInputElement;
   selRate: HTMLSelectElement;
   selQuality: HTMLSelectElement;
@@ -88,6 +89,7 @@ export const queryPlayerElements = (root: ShadowRoot): PlayerElements => {
     btnAutoplay: queryEl<HTMLButtonElement | null>(root, '#btn-autoplay'),
     btnJumpLive: queryEl<HTMLButtonElement | null>(root, '#btn-jump-live'),
     btnMute: queryEl<HTMLButtonElement>(root, '#btn-mute'),
+    btnUnmuteOverlay: queryEl<HTMLButtonElement | null>(root, '#btn-unmute-overlay'),
     volSlider: queryEl<HTMLInputElement>(root, '#vol-slider'),
     selRate: queryEl<HTMLSelectElement>(root, '#sel-rate'),
     selQuality: queryEl<HTMLSelectElement>(root, '#sel-quality'),
