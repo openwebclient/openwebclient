@@ -87,6 +87,9 @@ export const normalizeServerConnectionProfile = (
     env: profile.env,
     ...(middlewareUrl ? { middlewareUrl } : {}),
     ...(profile.lastConnectedAt ? { lastConnectedAt: profile.lastConnectedAt } : {}),
+    ...(profile.defaultThemeId?.trim() ? { defaultThemeId: profile.defaultThemeId.trim() } : {}),
+    ...(profile.defaultDisplayMode?.trim() ? { defaultDisplayMode: profile.defaultDisplayMode.trim() } : {}),
+    ...(typeof profile.autoApplyPresentation === 'boolean' ? { autoApplyPresentation: profile.autoApplyPresentation } : {}),
   });
 };
 

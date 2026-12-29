@@ -32,6 +32,71 @@
       "types": "./dist/theme/index.d.ts",
       "import": "./dist/theme/index.js"
     },
+    "./catalog": {
+      "@openclient/source": "./src/theme/catalog.ts",
+      "types": "./dist/theme/catalog.d.ts",
+      "import": "./dist/theme/catalog.js"
+    },
+    "./themes/midnight-cinema": {
+      "@openclient/source": "./src/theme/themes/midnight-cinema.ts",
+      "types": "./dist/theme/themes/midnight-cinema.d.ts",
+      "import": "./dist/theme/themes/midnight-cinema.js"
+    },
+    "./themes/daylight-cinema": {
+      "@openclient/source": "./src/theme/themes/daylight-cinema.ts",
+      "types": "./dist/theme/themes/daylight-cinema.d.ts",
+      "import": "./dist/theme/themes/daylight-cinema.js"
+    },
+    "./themes/solar-anime": {
+      "@openclient/source": "./src/theme/themes/solar-anime.ts",
+      "types": "./dist/theme/themes/solar-anime.d.ts",
+      "import": "./dist/theme/themes/solar-anime.js"
+    },
+    "./themes/sakura-day": {
+      "@openclient/source": "./src/theme/themes/sakura-day.ts",
+      "types": "./dist/theme/themes/sakura-day.d.ts",
+      "import": "./dist/theme/themes/sakura-day.js"
+    },
+    "./themes/golden-wind": {
+      "@openclient/source": "./src/theme/themes/golden-wind.ts",
+      "types": "./dist/theme/themes/golden-wind.d.ts",
+      "import": "./dist/theme/themes/golden-wind.js"
+    },
+    "./themes/paper-editorial": {
+      "@openclient/source": "./src/theme/themes/paper-editorial.ts",
+      "types": "./dist/theme/themes/paper-editorial.d.ts",
+      "import": "./dist/theme/themes/paper-editorial.js"
+    },
+    "./themes/obsidian-sky": {
+      "@openclient/source": "./src/theme/themes/obsidian-sky.ts",
+      "types": "./dist/theme/themes/obsidian-sky.d.ts",
+      "import": "./dist/theme/themes/obsidian-sky.js"
+    },
+    "./themes/studio-broadcast": {
+      "@openclient/source": "./src/theme/themes/studio-broadcast.ts",
+      "types": "./dist/theme/themes/studio-broadcast.d.ts",
+      "import": "./dist/theme/themes/studio-broadcast.js"
+    },
+    "./themes/velvet-noir": {
+      "@openclient/source": "./src/theme/themes/velvet-noir.ts",
+      "types": "./dist/theme/themes/velvet-noir.d.ts",
+      "import": "./dist/theme/themes/velvet-noir.js"
+    },
+    "./themes/warm-sepia": {
+      "@openclient/source": "./src/theme/themes/warm-sepia.ts",
+      "types": "./dist/theme/themes/warm-sepia.d.ts",
+      "import": "./dist/theme/themes/warm-sepia.js"
+    },
+    "./themes/high-contrast-dark": {
+      "@openclient/source": "./src/theme/themes/high-contrast-dark.ts",
+      "types": "./dist/theme/themes/high-contrast-dark.d.ts",
+      "import": "./dist/theme/themes/high-contrast-dark.js"
+    },
+    "./themes/high-contrast-light": {
+      "@openclient/source": "./src/theme/themes/high-contrast-light.ts",
+      "types": "./dist/theme/themes/high-contrast-light.d.ts",
+      "import": "./dist/theme/themes/high-contrast-light.js"
+    },
     "./motion": {
       "@openclient/source": "./src/motion.ts",
       "types": "./dist/motion.d.ts",

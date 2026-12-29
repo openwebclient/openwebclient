@@ -112,8 +112,13 @@ export const createReactiveRuntimeConfig = (options: CreateReactiveRuntimeConfig
     setLocation: (href: string | null) => { overlayResolved = null; signals = { ...signals, href }; return commit('location-changed'); },
     setServerProfile: (profile: ServerConnectionProfile | null) => {
       if (profile) assertNoEmbeddedSecrets(profile, 'runtimeConfig.serverProfile');
+      const previous = activeProfile;
       activeProfile = profile ? Object.freeze({ ...profile }) : null;
-      return commit('server-switched');
+      const next = commit('server-switched');
+      if (previous?.id !== activeProfile?.id || previous?.defaultThemeId !== activeProfile?.defaultThemeId || previous?.defaultDisplayMode !== activeProfile?.defaultDisplayMode) {
+        eventBus?.emit(RUNTIME_CONFIG_EVENTS.SERVER_PROFILE_CHANGED, { previous, current: activeProfile });
+      }
+      return next;
     },
     setDeviceTarget: (next: string | null) => { deviceTargetId = next; return commit('device-context-changed'); },
     setOverrides: (patch: Partial<RuntimeEnvSignals>) => { overlayResolved = null; signals = { ...signals, ...patch }; return commit('overrides-updated'); },

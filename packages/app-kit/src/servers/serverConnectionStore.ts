@@ -1,3 +1,5 @@
+import { RUNTIME_CONFIG_EVENTS } from '@openwebclient/client-env-config';
+import type { EventBus } from '@openwebclient/data-types/runtime';
 import { isRecord, safeJsonParse } from '@openwebclient/primitives/guards';
 import type { ManagedServerProfile, RedactedServerSummary, ServerConnectionStorageLike } from './types.ts';
 
@@ -42,9 +44,11 @@ export const createServerConnectionStore = (options: {
   readonly storage?: ServerConnectionStorageLike | null;
   readonly storageKey?: string;
   readonly initialProfiles?: readonly ManagedServerProfile[];
+  readonly eventBus?: EventBus | null;
 } = {}): ServerConnectionStore => {
   const storage = options.storage ?? (typeof localStorage !== 'undefined' ? localStorage : null);
   const storageKey = options.storageKey ?? DEFAULT_SERVERS_STORAGE_KEY;
+  const eventBus = options.eventBus ?? null;
   const loaded = loadPersistedState(storage, storageKey);
   let profiles = loaded.profiles.length > 0 ? loaded.profiles : [...(options.initialProfiles ?? [])];
   let activeId = loaded.activeId ?? profiles[0]?.id ?? null;
@@ -79,20 +83,24 @@ export const createServerConnectionStore = (options: {
       });
     },
     save(profile: ManagedServerProfile, activate = true) {
+      const previous = getActive();
       const idx = profiles.findIndex((p) => p.id === profile.id);
       if (idx >= 0) profiles[idx] = profile;
       else profiles.push(profile);
 
       if (activate) activeId = profile.id;
       persist();
+      if (activate) eventBus?.emit(RUNTIME_CONFIG_EVENTS.SERVER_PROFILE_CHANGED, { previous, current: profile });
       return profile;
     },
     switchActive(id: string) {
       const found = profiles.find((p) => p.id === id) ?? null;
       if (!found) return null;
 
+      const previous = getActive();
       activeId = found.id;
       persist();
+      eventBus?.emit(RUNTIME_CONFIG_EVENTS.SERVER_PROFILE_CHANGED, { previous, current: found });
       return found;
     },
     remove(id: string) {

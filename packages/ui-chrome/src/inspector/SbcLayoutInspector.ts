@@ -5,6 +5,7 @@ import type { ResolvedDisplayLayout } from '../layout/types.ts';
 import { measureElementBoxLeaks, runContinuousSweepAudit, type ContainmentNodeLike, type LayoutSweepAuditReport } from './layoutInspectorAudit.ts';
 import { buildLayoutInspectorQuery, findLayoutInspectorPreset, syncLayoutInspectorUrl } from './layoutInspectorPresets.ts';
 import { patchLayoutInspectorReadouts, renderLayoutInspectorMarkup } from './layoutInspectorStyles.ts';
+import { bindThemeInspectorEvents } from './layoutInspectorThemeSection.ts';
 
 const readNum = (n: unknown): number => { const raw = readElementValue(n, ''); return raw ? Number(raw) : Number.NaN; };
 
@@ -33,9 +34,7 @@ export class SbcLayoutInspector extends BaseElement {
 
   /** Attaches a live `bindContainerDisplayMatrix` controller and optional containment audit target. */
   attachController(ctrl: ContainerDisplayMatrixController, targetEl?: ContainmentNodeLike | null): void {
-    this._controller = ctrl;
-    if (targetEl !== undefined) this._targetElement = targetEl;
-    this.syncState(false);
+    this._controller = ctrl; if (targetEl !== undefined) this._targetElement = targetEl; this.syncState(false);
   }
 
   connectedCallback(): void { if (this.hasAttribute?.('open')) this._open = true; this.syncState(false); }
@@ -145,5 +144,6 @@ export class SbcLayoutInspector extends BaseElement {
     scaleInput?.addEventListener('input', () => this.setScale(readNum(scaleInput)));
     scaleInput?.addEventListener('change', () => this.setScale(readNum(scaleInput)));
     root.querySelector('button[data-action="sweep"]')?.addEventListener('click', () => this.runSweep());
+    bindThemeInspectorEvents(root, (themeId) => { this.render(); emitComponentEvent(this, 'sbc-layout-inspector-theme', { themeId }); });
   }
 }

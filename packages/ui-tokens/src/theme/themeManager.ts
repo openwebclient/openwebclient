@@ -47,7 +47,7 @@ export const resolveTheme = (
 ): ThemeDefinition => {
   const base =
     typeof themeOrId === 'string'
-      ? (isPresetId(themeOrId) ? THEME_PRESETS[themeOrId] : MIDNIGHT_CINEMA_THEME)
+      ? (isPresetId(themeOrId) ? (THEME_PRESETS[themeOrId] ?? MIDNIGHT_CINEMA_THEME) : MIDNIGHT_CINEMA_THEME)
       : themeOrId;
 
   return overrides ? composeTheme(base, overrides) : base;
@@ -99,44 +99,36 @@ export function applyTheme(
       : (typeof document !== 'undefined' ? document.documentElement : null);
 
   if (root) {
-    const isLight = root.getAttribute?.('data-theme') === 'light';
-    const baseVars = themeToCssVariables(resolved);
-    const effectiveVars = isLight ? { ...baseVars, ...LIGHT_THEME_CSS_VARIABLES } : baseVars;
-
-    for (const [key, value] of Object.entries(effectiveVars)) {
-      root.style?.setProperty?.(key, value);
+    const presetPolarity = resolved.polarity;
+    const isLight = presetPolarity ? presetPolarity === 'light' : root.getAttribute?.('data-theme') === 'light';
+    if (presetPolarity) {
+      root.setAttribute?.('data-theme', presetPolarity);
+      root.style?.setProperty?.('color-scheme', presetPolarity);
     }
+
+    const baseVars = themeToCssVariables(resolved);
+    const effectiveVars = isLight && presetPolarity !== 'light' ? { ...baseVars, ...LIGHT_THEME_CSS_VARIABLES } : baseVars;
+    for (const [key, value] of Object.entries(effectiveVars)) root.style?.setProperty?.(key, value);
 
     root.setAttribute?.('data-sbc-theme', resolved.id);
     root.setAttribute?.('data-sbc-motif', resolved.brand.accentMotif);
-
     const doc = root.ownerDocument ?? (typeof document !== 'undefined' ? document : null);
     injectThemeStyleSheet(doc, renderThemeStyleSheet(resolved));
   }
-
-  for (const listener of listeners) {
-    listener(resolved);
-  }
-
+  for (const listener of listeners) listener(resolved);
   return resolved;
 }
 
 /** Returns the currently active `ThemeDefinition`. */
-export const getActiveTheme = (): ThemeDefinition => {
-  return activeTheme;
-};
+export const getActiveTheme = (): ThemeDefinition => activeTheme;
 
 /** Lists all built-in theme presets in display order for theme-picker controls. */
-export const listThemePresets = (): ReadonlyArray<ThemeDefinition> => {
-  return Object.freeze(Object.values(THEME_PRESETS));
-};
+export const listThemePresets = (): ReadonlyArray<ThemeDefinition> => Object.freeze(Object.values(THEME_PRESETS));
 
 /** Subscribes to live runtime theme or brand updates and returns an unsubscribe handle. */
 export const subscribeTheme = (listener: ThemeChangeListener): () => void => {
   listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  return () => { listeners.delete(listener); };
 };
 
 /** Resets active theme state and subscribers for deterministic unit tests. */

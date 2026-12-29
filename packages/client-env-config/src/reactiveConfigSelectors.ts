@@ -23,6 +23,7 @@ export type {
 export const RUNTIME_CONFIG_EVENTS = Object.freeze({
   LOCATION_CHANGED: 'config:location-changed',
   SERVER_SWITCHED: 'config:server-switched',
+  SERVER_PROFILE_CHANGED: 'config:server-profile-changed',
   DEVICE_CONTEXT_CHANGED: 'config:device-context-changed',
   OVERLAY_APPLIED: 'config:overlay-applied',
   OVERRIDES_UPDATED: 'config:overrides-updated',

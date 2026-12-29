@@ -1,8 +1,10 @@
+import { getActiveTheme } from '@openwebclient/ui-tokens/theme';
 import { escapeHtml, setControlDisabled, setElementHidden, writeElementChecked, writeElementValue } from '@openwebclient/ui-kit/dom-utils';
 import type { ResolvedDisplayLayout } from '../layout/types.ts';
 import { SBC_DESIGN_TOKENS } from '@openwebclient/ui-tokens/tokens';
 import type { LayoutSweepAuditReport } from './layoutInspectorAudit.ts';
 import { LAYOUT_BREAKPOINT_TICKS, LAYOUT_INSPECTOR_PRESETS } from './layoutInspectorPresets.ts';
+import { renderThemeInspectorSection, THEME_SECTION_STYLES } from './layoutInspectorThemeSection.ts';
 
 /** Render input snapshot for `<sbc-layout-inspector>`. */
 export interface LayoutInspectorRenderState {
@@ -37,7 +39,7 @@ export const renderLayoutInspectorMarkup = (state: LayoutInspectorRenderState): 
     ? `Sweep ${lastAudit.totalSteps} steps · ${lastAudit.totalLeaks} leaks (${lastAudit.passed ? 'PASS' : 'FAIL'})`
     : 'Run 11-step 320px–1920px box containment sweep';
 
-  return `<style>${LAYOUT_INSPECTOR_STYLES}</style>${trigger}<aside class="panel" role="dialog" aria-label="Display Matrix Layout Inspector">
+  return `<style>${LAYOUT_INSPECTOR_STYLES}${THEME_SECTION_STYLES}</style>${trigger}<aside class="panel" role="dialog" aria-label="Display Matrix Layout Inspector">
     <div class="head"><div><h2 class="title">Display Matrix Inspector</h2><div class="sub">RFC-005 Container Matrix · Live Controls</div></div><button type="button" class="btn" data-action="close">Close</button></div>
     <div class="sec"><span class="sec-label">1. Feature Flag</span><label class="switch-row"><span><strong>Strict Binding (Auto)</strong></span><input type="checkbox" data-control="strict" ${locked ? 'checked' : ''} aria-label="Strict Binding Auto" /></label><div class="strict-reason" data-readout="strict-reason"${locked ? '' : ' hidden'}>Strict Binding is active — turn it off above to override device presets, W × H, or 0→1 scale manually.</div></div>
     <div class="sec"><span class="sec-label">2. DeviceContext Presets</span><div class="chips">${chips}</div></div>
@@ -66,6 +68,7 @@ export const renderLayoutInspectorMarkup = (state: LayoutInspectorRenderState): 
       </div>
       <div class="query" data-readout="query">URL: ${escapeHtml(shareableQuery || '(auto — clean URL)')}</div>
     </div>
+    ${renderThemeInspectorSection(getActiveTheme().id)}
   </aside>`;
 };
 

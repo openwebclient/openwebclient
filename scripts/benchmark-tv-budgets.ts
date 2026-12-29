@@ -115,8 +115,16 @@ export const runTvBudgetBenchmark = async (rootDir = ROOT) => {
   });
 };
 
+/** Enforcement mode for Smart TV bundle budget checks (`enforce` by default; `warn` for advisory). */
+export type TvBudgetMode = 'enforce' | 'warn';
+
+/** Resolves `TV_BUDGET_MODE`, defaulting strictly to `'enforce'`. */
+export const resolveTvBudgetMode = (raw = process.env['TV_BUDGET_MODE']): TvBudgetMode =>
+  raw === 'warn' ? 'warn' : 'enforce';
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const mode = resolveTvBudgetMode();
   const report = await runTvBudgetBenchmark();
-  console.log(JSON.stringify(report, null, 2));
-  if (!report.ok) process.exit(1);
+  console.log(JSON.stringify({ ...report, mode }, null, 2));
+  if (!report.ok && mode === 'enforce') process.exit(1);
 }
