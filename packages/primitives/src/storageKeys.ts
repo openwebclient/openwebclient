@@ -6,6 +6,7 @@
 export const STORAGE_KEYS = /*#__PURE__*/ Object.freeze({
   DISPLAY_THEME: 'openclient-theme',
   BRAND_THEME: 'sbc-brand-theme',
+  APP_PREFERENCES: 'openclient:preferences:v1',
   PLAYER_PREFERENCES: 'sbc-player-preferences',
   PLAYER_AUTOPLAY_NEXT_LEGACY: 'sbc-player-autoplay-next',
   GUIDED_TOUR_DISMISSED: 'openclient.guidedTourDismissed.v1',

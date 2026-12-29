@@ -1,5 +1,5 @@
 import { buildEpisodeDrawerSeasons } from './episodeDrawerMapper.ts';
-import type { RawEpisodeLike, RawSeasonLike } from './types.ts';
+import type { RawEpisodeLike, RawSeasonLike } from './types/index.ts';
 
 /** Structural player target accepting `nextEpisodeItem` without importing `@openwebclient/ui-player`. */
 export interface PlayerUpNextTargetLike {

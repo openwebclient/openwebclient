@@ -99,6 +99,25 @@ describe('workbench/playerDeepLink', () => {
     assert.equal(harness.loadMediaCalls[0]?.['autoplay'], true);
   });
 
+  it('restores playback start time when booted at /player/scifi-007?t=120', async () => {
+    const harness = createBootHarness('/player/scifi-007?t=120');
+    harness.router.start();
+    await harness.actions.applyBackendFlavor('jellyfin');
+
+    const stateBefore = harness.getState();
+    await syncPlayerDeepLink({
+      path: harness.router.getCurrent().path,
+      search: '?t=120',
+      activeItems: stateBefore.activeItems,
+      activePlayingItem: stateBefore.activePlayingItem,
+      streamLoaded: stateBefore.streamLoaded,
+      playItem: harness.actions.playItem,
+    });
+
+    assert.equal(harness.getState().activePlayingItem?.id, 'scifi-007');
+    assert.equal(selectPlayerState(harness.player).positionSec, 120);
+  });
+
   it('triggers live playback on direct boot at /player/ch-102 without synthetic subtitles', async () => {
     const harness = createBootHarness('/player/ch-102');
     harness.router.start();

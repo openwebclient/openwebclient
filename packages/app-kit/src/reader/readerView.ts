@@ -4,15 +4,17 @@ import {
   resolveReadableCatalogItem,
   resolveSeriesForItem,
 } from '../catalog/resolveReadableItem.ts';
+import { parseReaderPageNumber } from '../routing/deepLink.ts';
 import type { SharedReaderViewContext } from './types.ts';
 
 const boundReaders = new WeakSet<object>();
 
-const parsePageQueryIndex = (): number => {
+const parsePageQueryIndex = (route: string): number => {
+  const fromRoute = parseReaderPageNumber(route);
+  if (fromRoute !== null) return fromRoute - 1;
   if (typeof window === 'undefined') return 0;
-  const raw = new URLSearchParams(window.location.search).get('page');
-  const parsed = raw ? Number(raw) : NaN;
-  return Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) - 1 : 0;
+  const fromWindow = parseReaderPageNumber(window.location.search);
+  return fromWindow !== null ? fromWindow - 1 : 0;
 };
 
 /** Hydrates `<sbc-book-reader>` for `/reader` and `/reader/:id` with deep-link & chapter navigation. */
@@ -35,7 +37,7 @@ export const renderSharedReaderView = (ctx: SharedReaderViewContext): void => {
 
   const series = resolveSeriesForItem(ctx.items, resolved.id);
   const chapters = series ? resolveChaptersForSeries(ctx.items, series) : [];
-  const requestedPage = parsePageQueryIndex();
+  const requestedPage = parsePageQueryIndex(ctx.route);
   const maxPage = Math.max(0, (resolved.pages?.length ?? 1) - 1);
   const currentPage = Math.min(maxPage, requestedPage);
 

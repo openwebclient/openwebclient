@@ -26,12 +26,15 @@ export {
   type SyncPlayerEpisodeDrawerOptions,
 } from './episodeDrawerSync.ts';
 export type {
-  MediaSegmentRecord,
   MountedPlaybackTargetLike,
   PlaybackActionControllerOptions,
   PlaybackActionItemLike,
+  PlaybackActionPlayOptions,
   PlaybackEngineTargetLike,
   PlaybackFeedbackLike,
+} from './types/index.ts';
+export type {
+  MediaSegmentRecord,
   PlayerActionDetail,
   RawEpisodeLike,
   RawMediaSegmentDto,
@@ -40,4 +43,4 @@ export type {
   SegmentSkipPolicy,
   TrickplayManifest,
   TrickplayTileFrame,
-} from './types.ts';
+} from './types/index.ts';

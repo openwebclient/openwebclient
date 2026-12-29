@@ -66,6 +66,20 @@ export {
   type BuildAppNavItemsOptions, type CoreAppViewId, type ExtendedAppViewId, type SharedAppViewId,
 } from './routing/index.ts';
 export {
+  parsePlaybackStartTimeSec, parseReaderPageNumber, parseSearchQueryParam,
+  restoreDeepLink, sanitizeDeepLinkQuery, stripBasePath,
+  type DeepLinkQueryParams, type RestoredDeepLink,
+} from './routing/deepLink.ts';
+export {
+  APP_PREFERENCES_SCHEMA_VERSION, APP_PREFERENCES_STORAGE_KEY, DEFAULT_APP_PREFERENCES,
+  bindAppPreferencesToStore, createAppPreferencesStore, parseStoredAppPreferences,
+  sanitizeAppPreferences, sanitizeSubtitleStyle, serializeAppPreferences,
+  type AppPreferences, type AppPreferencesListener, type AppPreferencesPatch,
+  type AppPreferencesStorageLike, type AppPreferencesStore, type AppPreferencesStoreOptions,
+  type AppPreferencesUnsubscribe, type AppSubtitleStylePreferences, type AppThemeMode,
+  type ParsedAppPreferences,
+} from './preferences/index.ts';
+export {
   DEFAULT_WATCHLIST_STORAGE_KEY, OPENCLIENT_GLOSSARY, SHARED_ROUTE_METADATA,
   beginControlFeedback, bindWatchlistPersistence, canAutoplayHeroPreview, ensureSharedChildEl,
   isRuntimeHeroPreviewAllowed, isSharedRouteId, mountSharedEl, readPersistedWatchlist,
