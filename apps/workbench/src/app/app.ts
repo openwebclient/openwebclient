@@ -152,8 +152,8 @@ export const bootWorkbench = async (): Promise<void> => {
     onUtilityAction: (action) => {
       if (action === 'toggle-theme') {
         const nextTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-        prefsHandle?.updateTheme(nextTheme);
         applyDisplayTheme(nextTheme, DEFAULT_DISPLAY_THEME_STORAGE_KEY);
+        void lazyPrefsPromise.then((h) => h.updateTheme(nextTheme));
         renderState();
       }
       else if (action === 'toggle-inspector' && els.layoutInspectorEl) { if (devTools.isOpen()) devTools.close(); els.layoutInspectorEl.open = !els.layoutInspectorEl.open; renderState(); }

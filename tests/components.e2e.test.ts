@@ -1353,16 +1353,24 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         await sendComicsCdp('Runtime.evaluate', {
           expression: `document.dispatchEvent(new CustomEvent('sbc-nav-utility', { detail: { action: 'toggle-theme' }, bubbles: true }))`,
         });
-        await new Promise((r) => setTimeout(r, 150));
-        const persistedPrefRes = await sendComicsCdp('Runtime.evaluate', {
-          expression: `(() => {
-            const raw = localStorage.getItem('openclient:preferences:v1');
-            const parsed = raw ? JSON.parse(raw) : null;
-            return { theme: document.documentElement.getAttribute('data-theme'), schemaVersion: parsed?.schemaVersion, prefTheme: parsed?.preferences?.theme };
-          })()`,
-          returnByValue: true,
-        });
-        const prefVal = (persistedPrefRes['result'] as { value?: { theme: string; schemaVersion: number; prefTheme: string } } | undefined)?.value;
+        let prefVal: { theme: string; schemaVersion: number; prefTheme: string } | null = null;
+        const prefDeadline = Date.now() + 8000;
+        while (Date.now() < prefDeadline) {
+          await new Promise((r) => setTimeout(r, 120));
+          const persistedPrefRes = await sendComicsCdp('Runtime.evaluate', {
+            expression: `(() => {
+              const raw = localStorage.getItem('openclient:preferences:v1');
+              const parsed = raw ? JSON.parse(raw) : null;
+              return { theme: document.documentElement.getAttribute('data-theme'), schemaVersion: parsed?.schemaVersion, prefTheme: parsed?.preferences?.theme };
+            })()`,
+            returnByValue: true,
+          });
+          const candidate = (persistedPrefRes['result'] as { value?: { theme: string; schemaVersion: number; prefTheme: string } } | undefined)?.value;
+          if (candidate && candidate.schemaVersion === 1 && candidate.theme === 'light' && candidate.prefTheme === 'light') {
+            prefVal = candidate;
+            break;
+          }
+        }
         assert.equal(prefVal?.schemaVersion, 1);
         assert.equal(prefVal?.theme, 'light');
         assert.equal(prefVal?.prefTheme, 'light');
