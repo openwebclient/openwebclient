@@ -4,7 +4,7 @@ const SIG_LOCAL = 0x04034b50;
 const SIG_CENTRAL = 0x02014b50;
 const SIG_EOCD = 0x06054b50;
 
-function crc32(bytes: Uint8Array): number {
+const crc32 = (bytes: Uint8Array): number => {
   let crc = 0xffffffff;
   for (let i = 0; i < bytes.byteLength; i += 1) {
     crc ^= bytes[i] ?? 0;
@@ -13,12 +13,12 @@ function crc32(bytes: Uint8Array): number {
     }
   }
   return (crc ^ 0xffffffff) >>> 0;
-}
+};
 
 /** Builds a valid method-0 (Stored) ZIP archive for deterministic `.cbz`/`.epub` generation. */
-export function buildStoredZipArchive(
+export const buildStoredZipArchive = (
   files: ReadonlyArray<{ name: string; data: Uint8Array | string }>,
-): Uint8Array {
+): Uint8Array => {
   const enc = new TextEncoder();
   const localParts: Uint8Array[] = [];
   const centralParts: Uint8Array[] = [];
@@ -76,4 +76,4 @@ export function buildStoredZipArchive(
     cursor += part.byteLength;
   }
   return out;
-}
+};

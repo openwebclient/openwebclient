@@ -3,11 +3,11 @@ import { OPEN_COMICS_AND_MANGA_LIBRARY, type SbcBookReader } from '#src/index.js
 let lastRenderedComicId: string | null = null;
 
 /** Renders the selectable Comics & Manga volume pills and hydrates `<sbc-book-reader>`. */
-export function renderComicsPanel(
+export const renderComicsPanel = (
   comicPickerEl: HTMLElement | null,
   bookReaderEl: SbcBookReader | null,
   activeComicId: string,
-): void {
+): void => {
   const activeVol =
     OPEN_COMICS_AND_MANGA_LIBRARY.find((v) => v.id === activeComicId) ?? OPEN_COMICS_AND_MANGA_LIBRARY[0];
 
@@ -28,4 +28,4 @@ export function renderComicsPanel(
       currentPage: 0,
     };
   }
-}
+};

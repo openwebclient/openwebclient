@@ -22,15 +22,15 @@ export interface SkipCuesPlugin extends PluginDescriptor {
   getSkipCues(): SkipSegment[] | null | undefined;
 }
 
-function isSkipSegment(value: unknown): value is SkipSegment {
+const isSkipSegment = (value: unknown): value is SkipSegment => {
   if (!value || typeof value !== 'object') return false;
   const start = Reflect.get(value, 'startSec');
   const end = Reflect.get(value, 'endSec');
   const label = Reflect.get(value, 'label');
   return typeof label === 'string' && typeof start === 'number' && Number.isFinite(start) && typeof end === 'number' && Number.isFinite(end);
-}
+};
 
-export function createSkipCuesPlugin(config: SkipCuesPluginConfig): SkipCuesPlugin {
+export const createSkipCuesPlugin = (config: SkipCuesPluginConfig): SkipCuesPlugin => {
   if (!config || typeof config.fetchSkipCues !== 'function') {
     throw new TypeError(
       'createSkipCuesPlugin: config must contain fetchSkipCues function',
@@ -40,10 +40,10 @@ export function createSkipCuesPlugin(config: SkipCuesPluginConfig): SkipCuesPlug
   let skipCues: SkipSegment[] | null | undefined = undefined;
   let unsubscribers: Unsubscribe[] = [];
 
-  async function loadSkipCues(
+  const loadSkipCues = async (
     content: SkipCuesContentLike | null | undefined,
     isEnabled = true,
-  ): Promise<SkipSegment[] | null | undefined> {
+  ): Promise<SkipSegment[] | null | undefined> => {
     if (isEnabled === false) {
       skipCues = [];
       return skipCues;
@@ -68,7 +68,7 @@ export function createSkipCuesPlugin(config: SkipCuesPluginConfig): SkipCuesPlug
       skipCues = null;
       return skipCues;
     }
-  }
+  };
 
   return Object.freeze({
     name: 'skip-cues',
@@ -81,7 +81,7 @@ export function createSkipCuesPlugin(config: SkipCuesPluginConfig): SkipCuesPlug
       unsubscribers.push(
         eventBus.on<{ content?: SkipCuesContentLike; skipCuesEnabled?: boolean } & SkipCuesContentLike>(
           'playback:loaded',
-          function onPlaybackLoadedForSkipCues(ev) {
+          (ev) => {
             void loadSkipCues(ev?.content ?? ev, ev?.skipCuesEnabled !== false);
           },
         ),
@@ -95,4 +95,4 @@ export function createSkipCuesPlugin(config: SkipCuesPluginConfig): SkipCuesPlug
       unsubscribers = [];
     },
   });
-}
+};

@@ -1,6 +1,6 @@
 import type { BillingProviderKind, TrialEligibilityResult } from './types.ts';
 
-export function resolveBillingProvider(targetId: string): BillingProviderKind {
+export const resolveBillingProvider = (targetId: string): BillingProviderKind => {
   switch (String(targetId || '').toLowerCase()) {
     case 'tizen':
       return 'tizen-checkout';
@@ -13,14 +13,14 @@ export function resolveBillingProvider(targetId: string): BillingProviderKind {
     default:
       return 'web-qr';
   }
-}
+};
 
-export function evaluateTrialEligibility(input: {
+export const evaluateTrialEligibility = (input: {
   planId: string;
   trialDays: number;
   hasPriorSubscription?: boolean;
   hasRedeemedTrial?: boolean;
-}): TrialEligibilityResult {
+}): TrialEligibilityResult => {
   if (!input.trialDays || input.trialDays <= 0) {
     return { eligible: false, trialDays: 0, reason: 'Plan does not include a free trial' };
   }
@@ -36,4 +36,4 @@ export function evaluateTrialEligibility(input: {
     trialDays: input.trialDays,
     reason: `Eligible for ${input.trialDays}-day free trial`,
   };
-}
+};

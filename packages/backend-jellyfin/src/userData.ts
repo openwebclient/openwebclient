@@ -4,7 +4,7 @@ import type { JellyfinAdapterState } from './authAndProfiles.ts';
 import { enrichJellyfinItem } from './itemEnricher.ts';
 
 /** Creates the Jellyfin `userData` watchlist, history, played-state, and playlists slice. */
-export function createJellyfinUserData({
+export const createJellyfinUserData = ({
   request,
   state,
   origin,
@@ -12,7 +12,7 @@ export function createJellyfinUserData({
   request: JsonHttpRequest;
   state: JellyfinAdapterState;
   origin: string;
-}) {
+}) => {
   const uid = () => encodeURIComponent(state.userId ?? '');
   const mapItem = (raw: RawMediaItemInput) => enrichJellyfinItem(origin, raw);
 
@@ -66,4 +66,4 @@ export function createJellyfinUserData({
       });
     },
   };
-}
+};

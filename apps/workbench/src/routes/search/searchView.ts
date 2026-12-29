@@ -1,7 +1,7 @@
 import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
 
 /** Filters the active catalog and updates `<sbc-search-view>` for `/search`. */
-export function renderSearchView(ctx: WorkbenchViewRenderContext): void {
+export const renderSearchView = (ctx: WorkbenchViewRenderContext): void => {
   const searchViewEl = ctx.els.searchViewEl;
   if (!searchViewEl) return;
 
@@ -11,4 +11,4 @@ export function renderSearchView(ctx: WorkbenchViewRenderContext): void {
   searchViewEl.results = q
     ? ctx.activeItems.filter((i) => `${i.title} ${i.kind} ${i.category} ${i.synopsis}`.toLowerCase().includes(q))
     : [...ctx.activeItems];
-}
+};

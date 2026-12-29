@@ -34,9 +34,9 @@ export interface AppLifecycleGuard {
  * Coordinates Smart TV / browser background suspend and foreground resume across
  * `visibilitychange`, `webkitvisibilitychange`, `pagehide`, and `window.focus` events.
  */
-export function createAppLifecycleGuard(
+export const createAppLifecycleGuard = (
   options: CreateAppLifecycleGuardOptions = {},
-): AppLifecycleGuard {
+): AppLifecycleGuard => {
   const { eventBus = null, onSuspend, onResume } = options;
   const doc: LifecycleDocumentLike | null =
     options.documentTarget !== undefined
@@ -50,27 +50,27 @@ export function createAppLifecycleGuard(
   let suspended = Boolean(doc?.hidden || doc?.visibilityState === 'hidden');
   let cleanup: (() => void) | null = null;
 
-  function triggerSuspend(reason: 'visibility-hidden' | 'pagehide'): void {
+  const triggerSuspend = (reason: 'visibility-hidden' | 'pagehide'): void => {
     if (suspended) return;
     suspended = true;
     eventBus?.emit('platform:suspend', { reason });
     onSuspend?.(reason);
-  }
+  };
 
-  function triggerResume(reason: 'visibility-visible' | 'window-focus'): void {
+  const triggerResume = (reason: 'visibility-visible' | 'window-focus'): void => {
     if (!suspended) return;
     suspended = false;
     eventBus?.emit('platform:resume', { reason });
     onResume?.(reason);
-  }
+  };
 
-  function stop(): void {
+  const stop = (): void => {
     if (!cleanup) return;
     cleanup();
     cleanup = null;
-  }
+  };
 
-  function start(): () => void {
+  const start = (): () => void => {
     stop();
 
     const onVisibility = (): void => {
@@ -96,11 +96,11 @@ export function createAppLifecycleGuard(
     };
 
     return stop;
-  }
+  };
 
   return Object.freeze({
     isSuspended: () => suspended,
     start,
     stop,
   });
-}
+};

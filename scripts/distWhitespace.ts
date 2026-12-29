@@ -1,6 +1,6 @@
 import ts from 'typescript';
 
-function collectLiteralRanges(source: string, fileName: string): Array<{ pos: number; end: number }> {
+const collectLiteralRanges = (source: string, fileName: string): Array<{ pos: number; end: number }> => {
   const sourceFile = ts.createSourceFile(fileName, source, ts.ScriptTarget.ES2022, true, ts.ScriptKind.JS);
   const ranges: Array<{ pos: number; end: number }> = [];
 
@@ -18,10 +18,10 @@ function collectLiteralRanges(source: string, fileName: string): Array<{ pos: nu
 
   visit(sourceFile);
   return ranges;
-}
+};
 
 /** Strips leading line indentation from compiled JS while preserving multiline string/template/regex content. */
-export function stripLeadingIndentation(source: string, fileName = 'module.js'): string {
+export const stripLeadingIndentation = (source: string, fileName = 'module.js'): string => {
   if (!/^[ \t]+/m.test(source)) return source;
 
   const literalRanges = collectLiteralRanges(source, fileName);
@@ -44,4 +44,4 @@ export function stripLeadingIndentation(source: string, fileName = 'module.js'):
   });
 
   return output.join('\n');
-}
+};

@@ -31,7 +31,7 @@ export interface WorkbenchPlayerEventDeps {
 }
 
 /** Wires `<sbc-video-player>` action commands and ended-autoplay events in the workbench. */
-export function bindPlayerEvents(deps: WorkbenchPlayerEventDeps): void {
+export const bindPlayerEvents = (deps: WorkbenchPlayerEventDeps): void => {
   const { feedback, store } = deps;
   const pushToast = (message: string): void => {
     store.dispatch('NOTIFICATION/PUSH', { message });
@@ -71,4 +71,4 @@ export function bindPlayerEvents(deps: WorkbenchPlayerEventDeps): void {
     const upNext = selectPlayerUpNext(deps.getPlayer());
     if (upNext) await deps.playItem(upNext, 'player');
   });
-}
+};

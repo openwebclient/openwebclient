@@ -27,18 +27,18 @@ const HELP_ENTRIES: readonly DebugHelpEntry[] = Object.freeze(
   HELP_SPEC.map(([method, description]) => Object.freeze({ method, description })),
 );
 
-function resolveCapacity(allow: boolean, constrained: boolean, max?: number): number {
+const resolveCapacity = (allow: boolean, constrained: boolean, max?: number): number => {
   if (!allow) return 0;
   if (max === undefined) return constrained ? 0 : 50;
   if (Number.isNaN(max) || max <= 0) return 0;
   return Number.isFinite(max) ? Math.min(500, Math.floor(max)) : 500;
-}
+};
 
 /**
  * Installs a thin, on-demand, redacted console debug inspector onto
  * `runtimeGlobal[globalKey ?? '__OPENCLIENT_DEBUG__']` with mutations disabled by default.
  */
-export function installDebugInspector(options: DebugInspectorOptions = {}): DebugInspectorHandle {
+export const installDebugInspector = (options: DebugInspectorOptions = {}): DebugInspectorHandle => {
   const { enabled = true, allowMutations = false, constrained = false } = options;
   const host: object | null =
     options.runtimeGlobal !== undefined ? options.runtimeGlobal : typeof globalThis !== 'undefined' ? globalThis : null;
@@ -139,4 +139,4 @@ export function installDebugInspector(options: DebugInspectorOptions = {}): Debu
       if (Reflect.get(host, globalKey) === api) Reflect.deleteProperty(host, globalKey);
     },
   };
-}
+};

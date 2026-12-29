@@ -24,7 +24,8 @@
       "@openclient/source": "./src/SbcBookReader.ts",
       "types": "./dist/SbcBookReader.d.ts",
       "import": "./dist/SbcBookReader.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -52,5 +53,21 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/ui-books#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "ui",
+    "books",
+    "reader",
+    "web-components"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

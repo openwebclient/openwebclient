@@ -43,7 +43,7 @@ export interface ServerSwitchController {
 }
 
 /** Creates the runtime server-switcher controller for Workbench `/settings` and diagnostics. */
-export function createServerSwitchController(deps: ServerSwitchControllerDeps = {}): ServerSwitchController {
+export const createServerSwitchController = (deps: ServerSwitchControllerDeps = {}): ServerSwitchController => {
   const store = createWorkbenchServerStore({
     ...(deps.storage !== undefined ? { storage: deps.storage } : {}),
     ...(deps.pageOrigin !== undefined ? { pageOrigin: deps.pageOrigin } : {}),
@@ -51,13 +51,13 @@ export function createServerSwitchController(deps: ServerSwitchControllerDeps = 
   });
   let probeStatus = '';
 
-  function getSummary(): string {
+  const getSummary = (): string => {
     const active = store.getActive();
     const neg = store.getNegotiation();
     return active ? `${active.name} (${neg?.mode ?? active.mode})` : 'No active server';
-  }
+  };
 
-  async function selectServer(serverId: string): Promise<boolean> {
+  const selectServer = async (serverId: string): Promise<boolean> => {
     const prev = store.getActive();
     const detail = store.switchServer(serverId);
     if (!detail) return false;
@@ -67,9 +67,9 @@ export function createServerSwitchController(deps: ServerSwitchControllerDeps = 
     deps.onNotify?.(`Server switched: ${detail.current.name} [${detail.negotiation.mode}]`);
     deps.onStateChange?.();
     return true;
-  }
+  };
 
-  async function saveCustomServer(input: SaveCustomServerInput): Promise<{ readonly ok: boolean; readonly error?: string }> {
+  const saveCustomServer = async (input: SaveCustomServerInput): Promise<{ readonly ok: boolean; readonly error?: string }> => {
     const cleanTarget = normalizeOrigin(input.targetUrl);
     if (!cleanTarget) return { ok: false, error: 'Enter a valid http:// or https:// server URL.' };
 
@@ -89,18 +89,18 @@ export function createServerSwitchController(deps: ServerSwitchControllerDeps = 
 
     await selectServer(id);
     return { ok: true };
-  }
+  };
 
-  function removeServer(serverId: string): boolean {
+  const removeServer = (serverId: string): boolean => {
     const removed = store.remove(serverId);
     if (removed) {
       deps.onNotify?.('Removed saved server profile.');
       deps.onStateChange?.();
     }
     return removed;
-  }
+  };
 
-  async function probeActiveGateway(): Promise<{ readonly ok: boolean; readonly message: string }> {
+  const probeActiveGateway = async (): Promise<{ readonly ok: boolean; readonly message: string }> => {
     const active = store.getActive();
     if (!active) {
       probeStatus = 'No active server profile selected.';
@@ -126,7 +126,7 @@ export function createServerSwitchController(deps: ServerSwitchControllerDeps = 
       : `Gateway probe failed (HTTP ${res.status || 'network error'})`;
     deps.onStateChange?.();
     return { ok: res.ok, message: probeStatus };
-  }
+  };
 
   return Object.freeze({
     store,
@@ -140,4 +140,4 @@ export function createServerSwitchController(deps: ServerSwitchControllerDeps = 
     removeServer,
     probeActiveGateway,
   });
-}
+};

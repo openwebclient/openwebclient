@@ -16,7 +16,7 @@ export type ParseBridgeArgsResult =
   | { readonly ok: true; readonly options: BridgeCliOptions }
   | { readonly ok: false; readonly error: string };
 
-function readFlagValue(argv: readonly string[], idx: number, flag: string): { value: string; nextIdx: number } | null {
+const readFlagValue = (argv: readonly string[], idx: number, flag: string): { value: string; nextIdx: number } | null => {
   const eq = flag.indexOf('=');
   if (eq !== -1) {
     return { value: flag.slice(eq + 1), nextIdx: idx };
@@ -24,13 +24,13 @@ function readFlagValue(argv: readonly string[], idx: number, flag: string): { va
   const next = argv[idx + 1];
   if (next === undefined || next.startsWith('-')) return null;
   return { value: next, nextIdx: idx + 1 };
-}
+};
 
 /** Parses `openclient-bridge` CLI flags with explicit environment fallbacks (`OPENCLIENT_BRIDGE_*`). */
-export function parseBridgeArgs(
+export const parseBridgeArgs = (
   argv: readonly string[],
   env: Readonly<Record<string, string | undefined>> = {},
-): ParseBridgeArgsResult {
+): ParseBridgeArgsResult => {
   let rawTarget = env['OPENCLIENT_BRIDGE_TARGET'] ?? '';
   let rawPort = env['OPENCLIENT_BRIDGE_PORT'] ?? String(DEFAULT_BRIDGE_PORT);
   let host = env['OPENCLIENT_BRIDGE_HOST'] ?? '0.0.0.0';
@@ -129,4 +129,4 @@ export function parseBridgeArgs(
       help,
     },
   };
-}
+};

@@ -29,7 +29,7 @@ export const getIsMobileWebDevice = ({
   );
 };
 
-export function getDeviceContext(options: DeviceContextOptions = {}): DeviceContext {
+export const getDeviceContext = (options: DeviceContextOptions = {}): DeviceContext => {
   const screenSize = getScreenSize(options.runtimeGlobal);
   return {
     ...initialDeviceInfoState.deviceContext,
@@ -53,4 +53,4 @@ export function getDeviceContext(options: DeviceContextOptions = {}): DeviceCont
     videoCapabilityProfile: MOBILE_VIDEO_CAPABILITY_PROFILE,
     playbackProfile: MOBILE_VIDEO_CAPABILITY_PROFILE,
   };
-}
+};

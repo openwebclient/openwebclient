@@ -23,13 +23,13 @@ export interface TrickplaySpriteFrame {
  * Resolves a playback timestamp into exact Jellyfin 10.9+ tiled Trickplay
  * JPEG sprite coordinates (`/Videos/{itemId}/Trickplay/{width}/{tileIndex}.jpg`).
  */
-export function resolveTrickplaySpritePosition(options: {
+export const resolveTrickplaySpritePosition = (options: {
   serverUrl: string;
   itemId: string;
   positionSec: number;
   info: JellyfinTrickplayInfo;
   apiKey?: string | null;
-}): TrickplaySpriteFrame | null {
+}): TrickplaySpriteFrame | null => {
   const { serverUrl, itemId, positionSec, info, apiKey } = options;
   if (!info || info.intervalMs <= 0 || info.tileWidth <= 0 || info.tileHeight <= 0 || info.thumbnailCount <= 0) {
     return null;
@@ -58,4 +58,4 @@ export function resolveTrickplaySpritePosition(options: {
     width: info.width,
     height: info.height,
   });
-}
+};

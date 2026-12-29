@@ -15,19 +15,19 @@ export const DEFAULT_TIMERS: NextEpisodeTimerAdapter = {
 };
 
 /** Returns `value` when it is a finite non-negative number, otherwise `fallback`. */
-export function nonNegFinite(value: number | undefined, fallback: number): number {
+export const nonNegFinite = (value: number | undefined, fallback: number): number => {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback;
-}
+};
 
 /** Creates the initial frozen `NextEpisodeState`. */
-export function createInitialNextEpisodeState(autoplayNext: boolean, item: NextEpisodeItem | null): NextEpisodeState {
+export const createInitialNextEpisodeState = (autoplayNext: boolean, item: NextEpisodeItem | null): NextEpisodeState => {
   return Object.freeze({
     visible: false, cancelled: false, countdownSec: 0, emittedPlayNext: false, autoplayNext, item,
   });
-}
+};
 
 /** Resolves remaining playback seconds from explicit `remainingSec` or `durationSec - positionSec`. */
-export function resolveRemainingSeconds(snapshot: NextEpisodePlaybackSnapshot): number {
+export const resolveRemainingSeconds = (snapshot: NextEpisodePlaybackSnapshot): number => {
   if (typeof snapshot.remainingSec === 'number' && Number.isFinite(snapshot.remainingSec)) {
     return Math.max(0, snapshot.remainingSec);
   }
@@ -43,4 +43,4 @@ export function resolveRemainingSeconds(snapshot: NextEpisodePlaybackSnapshot): 
   }
 
   return Number.POSITIVE_INFINITY;
-}
+};

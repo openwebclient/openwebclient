@@ -26,96 +26,96 @@ export interface KeyboardEventLike {
 }
 
 /** Returns `true` when `value` is a non-null plain/DOM object record. */
-export function isObjectLike(value: unknown): value is object {
+export const isObjectLike = (value: unknown): value is object => {
   return typeof value === 'object' && value !== null;
-}
+};
 
 /** Narrows an unknown node to a structural `HTMLElement`-like interactive control. */
-export function asInteractiveElement(node: unknown): (HTMLElement & DomControlLike) | null {
+export const asInteractiveElement = (node: unknown): (HTMLElement & DomControlLike) | null => {
   if (!isObjectLike(node)) return null;
   if (!('tagName' in node || 'setAttribute' in node || 'focus' in node)) return null;
   const holder: object = { el: node };
   return Reflect.get(holder, 'el');
-}
+};
 
 /** Reads/writes `.value` or `.checked` from a form input/select/textarea node safely. */
-export function readElementValue(node: unknown, fallback = ''): string {
+export const readElementValue = (node: unknown, fallback = ''): string => {
   if (!isObjectLike(node)) return fallback;
   const val: unknown = Reflect.get(node, 'value');
   return typeof val === 'string' ? val : fallback;
-}
-export function writeElementValue(node: unknown, value: string): void {
+};
+export const writeElementValue = (node: unknown, value: string): void => {
   if (isObjectLike(node) && 'value' in node) Reflect.set(node, 'value', value);
-}
-export function readElementChecked(node: unknown): boolean {
+};
+export const readElementChecked = (node: unknown): boolean => {
   return isObjectLike(node) && Boolean(Reflect.get(node, 'checked'));
-}
-export function writeElementChecked(node: unknown, checked: boolean): void {
+};
+export const writeElementChecked = (node: unknown, checked: boolean): void => {
   if (isObjectLike(node) && 'checked' in node) Reflect.set(node, 'checked', checked);
-}
-export function isElementDisabled(node: unknown): boolean {
+};
+export const isElementDisabled = (node: unknown): boolean => {
   return isObjectLike(node) && Boolean(Reflect.get(node, 'disabled'));
-}
+};
 
 /** Synchronizes `.disabled`, `disabled`, and `aria-disabled` attributes on a control node. */
-export function setControlDisabled(node: Element | null | undefined, disabled: boolean): void {
+export const setControlDisabled = (node: Element | null | undefined, disabled: boolean): void => {
   if (!node) return;
   if ('disabled' in node) Reflect.set(node, 'disabled', disabled);
   if (disabled) { node.setAttribute('disabled', ''); node.setAttribute('aria-disabled', 'true'); }
   else { node.removeAttribute?.('disabled'); node.removeAttribute?.('aria-disabled'); }
-}
+};
 
 /** Synchronizes `.hidden` and the `hidden` attribute on an element node. */
-export function setElementHidden(node: Element | null | undefined, hidden: boolean): void {
+export const setElementHidden = (node: Element | null | undefined, hidden: boolean): void => {
   if (!node) return;
   if ('hidden' in node) Reflect.set(node, 'hidden', hidden);
   if (hidden) node.setAttribute?.('hidden', '');
   else node.removeAttribute?.('hidden');
-}
+};
 
 /** Narrows an unknown event to `KeyboardEventLike` when it exposes a string `key`. */
-export function isKeyboardEventLike(ev: unknown): ev is KeyboardEventLike {
+export const isKeyboardEventLike = (ev: unknown): ev is KeyboardEventLike => {
   return isObjectLike(ev) && 'key' in ev && typeof Reflect.get(ev, 'key') === 'string';
-}
+};
 
 /** Extracts `event.detail` as a plain record when present. */
-export function getEventDetailRecord(ev: unknown): Record<string, unknown> | null {
+export const getEventDetailRecord = (ev: unknown): Record<string, unknown> | null => {
   if (!isObjectLike(ev) || !('detail' in ev)) return null;
   const detail: unknown = Reflect.get(ev, 'detail');
   return isObjectLike(detail) && !Array.isArray(detail) ? Object.fromEntries(Object.entries(detail)) : null;
-}
+};
 
 /** Extracts primitive properties from a record safely without index-signature casts. */
-export function readRecordString(rec: object | null | undefined, key: string): string | undefined {
+export const readRecordString = (rec: object | null | undefined, key: string): string | undefined => {
   const val: unknown = rec ? Reflect.get(rec, key) : undefined;
   return typeof val === 'string' ? val : undefined;
-}
-export function readRecordNumber(rec: object | null | undefined, key: string): number | undefined {
+};
+export const readRecordNumber = (rec: object | null | undefined, key: string): number | undefined => {
   const val: unknown = rec ? Reflect.get(rec, key) : undefined;
   return typeof val === 'number' && Number.isFinite(val) ? val : undefined;
-}
-export function readRecordBoolean(rec: object | null | undefined, key: string): boolean | undefined {
+};
+export const readRecordBoolean = (rec: object | null | undefined, key: string): boolean | undefined => {
   const val: unknown = rec ? Reflect.get(rec, key) : undefined;
   return typeof val === 'boolean' ? val : undefined;
-}
+};
 
 /** Safely parses JSON into a plain record or returns `null` on invalid JSON/non-objects. */
-export function parseJsonRecord(raw: string): Record<string, unknown> | null {
+export const parseJsonRecord = (raw: string): Record<string, unknown> | null => {
   try {
     const parsed: unknown = JSON.parse(raw);
     return isObjectLike(parsed) && !Array.isArray(parsed) ? Object.fromEntries(Object.entries(parsed)) : null;
   } catch { return null; }
-}
+};
 
 /** Calls `parent.appendChild(child)` safely even on custom document mocks. */
-export function appendChildSafe(parent: unknown, child: unknown): void {
+export const appendChildSafe = (parent: unknown, child: unknown): void => {
   if (!isObjectLike(parent)) return;
   const append: unknown = Reflect.get(parent, 'appendChild');
   if (typeof append === 'function') Reflect.apply(append, parent, [child]);
-}
+};
 
 /** Deterministic zero-leak teardown helper for `<video>`/`<audio>` Shadow DOM nodes. */
-export function clearMediaElementNode(node: unknown): void {
+export const clearMediaElementNode = (node: unknown): void => {
   if (!isObjectLike(node)) return;
   const tracks: unknown = Reflect.get(node, 'textTracks');
   const trackLen = isObjectLike(tracks) ? Reflect.get(tracks, 'length') : 0;
@@ -143,4 +143,4 @@ export function clearMediaElementNode(node: unknown): void {
   if ('src' in node) Reflect.set(node, 'src', '');
   const load: unknown = Reflect.get(node, 'load');
   if (typeof load === 'function') Reflect.apply(load, node, []);
-}
+};

@@ -13,25 +13,25 @@ interface RegisteredExperiment {
   readonly arms: MutableArmState[];
 }
 
-function buildArmState(cfg: ExperimentArmConfig): MutableArmState {
+const buildArmState = (cfg: ExperimentArmConfig): MutableArmState => {
   const impressions = Math.max(0, Number(cfg.impressions ?? 0));
   const rewards = Math.max(0, Number(cfg.rewards ?? 0));
   const alpha = Math.max(0.01, Number(cfg.alpha ?? 1 + rewards));
   const beta = Math.max(0.01, Number(cfg.beta ?? 1 + Math.max(0, impressions - rewards)));
 
   return { config: cfg, impressions, rewards, alpha, beta };
-}
+};
 
 /**
  * Creates a deterministic A/B & multi-armed bandit (Thompson Sampling, UCB1, Epsilon-Greedy)
  * experimentation engine with kill-switch fallback and deduplicated exposure/reward telemetry.
  */
-export function createExperimentEngine(options: ExperimentEngineOptions = {}): ExperimentEngine {
+export const createExperimentEngine = (options: ExperimentEngineOptions = {}): ExperimentEngine => {
   const { featureFlags = null, eventBus = null, rng = Math.random } = options;
   const experiments = new Map<string, RegisteredExperiment>();
   const exposedKeys = new Set<string>();
 
-  function registerExperiment(definition: ExperimentDefinition): void {
+  const registerExperiment = (definition: ExperimentDefinition): void => {
     if (!definition?.id || !Array.isArray(definition.arms) || definition.arms.length === 0) {
       throw new TypeError('registerExperiment requires an id and at least one arm.');
     }
@@ -40,9 +40,9 @@ export function createExperimentEngine(options: ExperimentEngineOptions = {}): E
       def: definition,
       arms: definition.arms.map(buildArmState),
     });
-  }
+  };
 
-  function assign(experimentId: string, subjectId: string): ExperimentAssignment | null {
+  const assign = (experimentId: string, subjectId: string): ExperimentAssignment | null => {
     const entry = experiments.get(experimentId);
     if (!entry) return null;
 
@@ -77,9 +77,9 @@ export function createExperimentEngine(options: ExperimentEngineOptions = {}): E
     }
 
     return assignment;
-  }
+  };
 
-  function recordReward(experimentId: string, armId: string, reward = 1): boolean {
+  const recordReward = (experimentId: string, armId: string, reward = 1): boolean => {
     const entry = experiments.get(experimentId);
     const arm = entry?.arms.find((a) => a.config.id === armId);
     if (!arm) return false;
@@ -91,12 +91,12 @@ export function createExperimentEngine(options: ExperimentEngineOptions = {}): E
 
     eventBus?.emit('experiment:reward', { experimentId, armId, reward: bounded });
     return true;
-  }
+  };
 
-  function syncPriors(
+  const syncPriors = (
     experimentId: string,
     priors: readonly Pick<ExperimentArmConfig, 'id' | 'impressions' | 'rewards' | 'alpha' | 'beta'>[],
-  ): boolean {
+  ): boolean => {
     const entry = experiments.get(experimentId);
     if (!entry) return false;
 
@@ -111,9 +111,9 @@ export function createExperimentEngine(options: ExperimentEngineOptions = {}): E
     }
 
     return true;
-  }
+  };
 
-  function getArmStats(experimentId: string): readonly ExperimentArmStats[] {
+  const getArmStats = (experimentId: string): readonly ExperimentArmStats[] => {
     const entry = experiments.get(experimentId);
     if (!entry) return Object.freeze([]);
 
@@ -129,7 +129,7 @@ export function createExperimentEngine(options: ExperimentEngineOptions = {}): E
         }),
       ),
     );
-  }
+  };
 
   return Object.freeze({ registerExperiment, assign, recordReward, syncPriors, getArmStats });
-}
+};

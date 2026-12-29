@@ -90,7 +90,7 @@ export interface L1CapableAdapter {
   readonly l1?: L1ExtensionRegistry;
 }
 
-function isValidExtensionSlice(capability: L1CapabilityKey, slice: unknown): boolean {
+const isValidExtensionSlice = (capability: L1CapabilityKey, slice: unknown): boolean => {
   switch (capability) {
     case VOD_LIBRARY_CAPABILITY:
       return isVodLibraryExtension(slice);
@@ -103,13 +103,13 @@ function isValidExtensionSlice(capability: L1CapabilityKey, slice: unknown): boo
     case ADMIN_INGEST_CAPABILITY:
       return isAdminIngestStorageExtension(slice);
   }
-}
+};
 
 /**
  * Checks whether an adapter or capability map advertises an opt-in L1 capability.
  * When `adapter.l1` is provided without explicit boolean disablement, validates the slice shape too.
  */
-export function hasL1Capability(adapterOrCaps: unknown, capability: L1CapabilityKey): boolean {
+export const hasL1Capability = (adapterOrCaps: unknown, capability: L1CapabilityKey): boolean => {
   if (!adapterOrCaps || typeof adapterOrCaps !== 'object') return false;
 
   const caps = Reflect.get(adapterOrCaps, 'capabilities');
@@ -121,15 +121,15 @@ export function hasL1Capability(adapterOrCaps: unknown, capability: L1Capability
   const l1 = Reflect.get(adapterOrCaps, 'l1');
   if (!l1 || typeof l1 !== 'object') return false;
   return isValidExtensionSlice(capability, Reflect.get(l1, capability));
-}
+};
 
 /** Returns the typed L1 extension slice when enabled and structurally valid, otherwise `null`. */
-export function getL1Extension<K extends L1CapabilityKey>(
+export const getL1Extension = <K extends L1CapabilityKey>(
   adapter: L1CapableAdapter | null | undefined,
   capability: K,
-): NonNullable<L1ExtensionRegistry[K]> | null {
+): NonNullable<L1ExtensionRegistry[K]> | null => {
   if (!adapter || !hasL1Capability(adapter, capability) || !adapter.l1) return null;
   const slice: unknown = Reflect.get(adapter.l1, capability);
   if (!isValidExtensionSlice(capability, slice)) return null;
   return adapter.l1[capability] ?? null;
-}
+};

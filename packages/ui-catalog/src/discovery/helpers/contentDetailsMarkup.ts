@@ -15,16 +15,16 @@ export type { ContentBreadcrumb, ContentCollectionItem, ContentDetailsItem, Cont
 
 const CONTENT_DETAILS_KINDS: ReadonlyArray<ContentDetailsKind> = ['movie', 'series', 'live', 'collection', 'audio'];
 
-function isContentDetailsKind(value: unknown): value is ContentDetailsKind {
+const isContentDetailsKind = (value: unknown): value is ContentDetailsKind => {
   return CONTENT_DETAILS_KINDS.some((kind) => kind === value);
-}
+};
 
 /**
  * Resolves the effective details presentation mode.
  * Recognized `contentKind` values take precedence; unrecognized runtime values are ignored and inferred
  * from `collectionItems`, audio metadata, seasons/episodes, and live markers. Defaults to `movie`.
  */
-export function resolveContentDetailsKind(item: ContentDetailsItem): ContentDetailsKind {
+export const resolveContentDetailsKind = (item: ContentDetailsItem): ContentDetailsKind => {
   if (isContentDetailsKind(item.contentKind)) return item.contentKind;
   if (Array.isArray(item.collectionItems)) return 'collection';
 
@@ -37,9 +37,9 @@ export function resolveContentDetailsKind(item: ContentDetailsItem): ContentDeta
   if (seasons.length > 0 || episodes.length > 0 || kindUpper.includes('SERIES')) return 'series';
   if (Boolean(item['isLive']) || kindUpper.includes('LIVE')) return 'live';
   return 'movie';
-}
+};
 
-function resolveBadgeText(kind: ContentDetailsKind, collectionCount: number): string {
+const resolveBadgeText = (kind: ContentDetailsKind, collectionCount: number): string => {
   switch (kind) {
     case 'audio':
       return 'MUSIC TRACK';
@@ -52,9 +52,9 @@ function resolveBadgeText(kind: ContentDetailsKind, collectionCount: number): st
     case 'movie':
       return 'FEATURE FILM';
   }
-}
+};
 
-function resolvePrimaryCta(kind: ContentDetailsKind): string {
+const resolvePrimaryCta = (kind: ContentDetailsKind): string => {
   switch (kind) {
     case 'audio':
       return 'Play Track';
@@ -67,13 +67,13 @@ function resolvePrimaryCta(kind: ContentDetailsKind): string {
     case 'movie':
       return 'Play Movie';
   }
-}
+};
 
 /** Busy-state descriptor for action and episode buttons inside `<sbc-content-details>`. */
 export type ContentDetailsBusyState = { action?: 'play' | 'watchlist' | 'download' | null; episodeId?: string | null };
 
 /** Builds the complete Shadow DOM HTML body for `<sbc-content-details>`. */
-export function renderContentDetailsHtml(item: ContentDetailsItem, inWatchlist: boolean, busy?: ContentDetailsBusyState): string {
+export const renderContentDetailsHtml = (item: ContentDetailsItem, inWatchlist: boolean, busy?: ContentDetailsBusyState): string => {
   const resolvedKind = resolveContentDetailsKind(item);
   const seasons = Array.isArray(item.seasons) ? item.seasons : [];
   const episodes = Array.isArray(item.episodes) ? item.episodes : [];
@@ -127,4 +127,4 @@ export function renderContentDetailsHtml(item: ContentDetailsItem, inWatchlist: 
       ${bodySections.length > 0 ? `<div class="body">${bodySections.join('')}</div>` : ''}
     </div>
   `;
-}
+};

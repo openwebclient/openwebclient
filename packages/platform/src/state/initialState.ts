@@ -12,20 +12,20 @@ import {
 } from '../enums.ts';
 import type { DeviceInfoSlice, ExitAppResult } from '../types.ts';
 
-function defaultExitAppCallback(): ExitAppResult {
+const defaultExitAppCallback = (): ExitAppResult => {
   return {
     exited: false,
     reason: 'No native exit hook registered for this host.',
   };
-}
+};
 
-function defaultKeepScreenAwakeCallback(): () => void {
+const defaultKeepScreenAwakeCallback = (): () => void => {
   return () => undefined;
-}
+};
 
-function defaultIsOnlineCallback(): boolean {
+const defaultIsOnlineCallback = (): boolean => {
   return typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
-}
+};
 
 /**
  * Canonical safe-default baseline for DeviceContext (RFC-001 §6.1).

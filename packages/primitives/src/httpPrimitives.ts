@@ -9,7 +9,7 @@ export interface BackoffOptions {
 }
 
 /** Parses an HTTP `Retry-After` header (delta seconds or HTTP date) into wait milliseconds. */
-export function parseRetryAfterMs(headerValue: string | null | undefined): number | null {
+export const parseRetryAfterMs = (headerValue: string | null | undefined): number | null => {
   if (!headerValue) return null;
 
   const trimmed = headerValue.trim();
@@ -24,10 +24,10 @@ export function parseRetryAfterMs(headerValue: string | null | undefined): numbe
   }
 
   return null;
-}
+};
 
 /** Full-jitter exponential backoff honoring HTTP `Retry-After` when provided. */
-export function computeBackoffDelayMs(
+export const computeBackoffDelayMs = (
   attempt: number,
   {
     baseDelayMs = 200,
@@ -35,19 +35,19 @@ export function computeBackoffDelayMs(
     retryAfterHeader = null,
     rng = Math.random,
   }: BackoffOptions = {},
-): number {
+): number => {
   const retryAfter = parseRetryAfterMs(retryAfterHeader);
   if (retryAfter !== null) {
     return Math.min(maxDelayMs, Math.max(0, retryAfter));
   }
   const cap = Math.min(maxDelayMs, baseDelayMs * 2 ** Math.max(0, attempt));
   return Math.round(cap * Math.max(0, Math.min(1, rng())));
-}
+};
 
 /** Promise-based delay helper shared by retry loops and QoE beacons. */
-export function defaultSleep(ms: number): Promise<void> {
+export const defaultSleep = (ms: number): Promise<void> => {
   return new Promise((resolve) => setTimeout(resolve, ms));
-}
+};
 
 /** Options for bounded-timeout UTF-8 text fetching in UI components and loaders. */
 export interface FetchTextOptions {
@@ -57,14 +57,14 @@ export interface FetchTextOptions {
 }
 
 /** Fetches a UTF-8 text resource (manifest, VTT/ASS subtitle, `.m3u`) with explicit timeout/abort bounds. */
-export async function fetchTextWithTimeout(
+export const fetchTextWithTimeout = async (
   url: string,
   {
     timeoutMs = 8000,
     signal,
     fetchImpl = typeof fetch === 'function' ? (u, init) => fetch(u, init) : undefined,
   }: FetchTextOptions = {},
-): Promise<string | null> {
+): Promise<string | null> => {
   if (!url || typeof fetchImpl !== 'function') return null;
 
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
@@ -89,4 +89,4 @@ export async function fetchTextWithTimeout(
     if (timer !== null) clearTimeout(timer);
     if (signal && controller) signal.removeEventListener('abort', onExternalAbort);
   }
-}
+};

@@ -10,19 +10,19 @@ export interface BifThumbPreviewController {
  * Leak-free JPEG Blob/ObjectURL manager for visual `.bif` trickplay scrubber thumbnails.
  * Revokes prior ObjectURLs immediately on frame change or player teardown to prevent Smart TV OOM.
  */
-export function createBifThumbPreview(): BifThumbPreviewController {
+export const createBifThumbPreview = (): BifThumbPreviewController => {
   let lastIndex = -1;
   let lastObjectUrl: string | null = null;
 
-  function revoke(): void {
+  const revoke = (): void => {
     if (lastObjectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
       URL.revokeObjectURL(lastObjectUrl);
     }
     lastObjectUrl = null;
     lastIndex = -1;
-  }
+  };
 
-  function getFrameUrl(frame: BifFrame | null | undefined): string | null {
+  const getFrameUrl = (frame: BifFrame | null | undefined): string | null => {
     if (!frame || !frame.data || frame.data.byteLength === 0) {
       revoke();
       return null;
@@ -45,7 +45,7 @@ export function createBifThumbPreview(): BifThumbPreviewController {
     }
 
     return null;
-  }
+  };
 
   return Object.freeze({ getFrameUrl, revoke });
-}
+};

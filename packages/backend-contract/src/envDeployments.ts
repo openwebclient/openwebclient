@@ -4,18 +4,18 @@ import type {
   SpaSurfaceId,
 } from '@openwebclient/data-types/env';
 
-function pickOrigin(env: CanonicalBackendEnvId, prodOrigin: string, slug: string): string {
+const pickOrigin = (env: CanonicalBackendEnvId, prodOrigin: string, slug: string): string => {
   if (env === 'prod') return prodOrigin;
   if (env === 'dev') return 'http://localhost:4173';
   return `https://${slug}-${env}.web.app`;
-}
+};
 
 /** Builds consolidated deployment settings for all 4 workspace SPA surfaces in one backend tier. */
-export function buildDefaultDeployments(
+export const buildDefaultDeployments = (
   env: CanonicalBackendEnvId,
   opsSignalsUrl: string | null,
   jwksUrl: string,
-): Readonly<Record<SpaSurfaceId, SpaDeploymentSurfaceConfig>> {
+): Readonly<Record<SpaSurfaceId, SpaDeploymentSurfaceConfig>> => {
   return Object.freeze({
     workbench: Object.freeze({
       canonicalOrigin: pickOrigin(env, 'https://openwebclient-workbench.web.app', 'openwebclient-workbench'),
@@ -48,4 +48,4 @@ export function buildDefaultDeployments(
       jwksUrl,
     }),
   });
-}
+};

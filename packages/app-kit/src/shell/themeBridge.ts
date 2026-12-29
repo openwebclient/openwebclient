@@ -19,7 +19,7 @@ export interface InitOpenClientThemeOptions {
 }
 
 /** Initializes the active brand preset and display polarity (respecting `?theme=` and persisted preference). */
-export function initOpenClientTheme(options: InitOpenClientThemeOptions = {}): ThemeDefinition {
+export const initOpenClientTheme = (options: InitOpenClientThemeOptions = {}): ThemeDefinition => {
   const search = options.search ?? (typeof window !== 'undefined' ? window.location.search : '');
   const storageKey = options.storageKey ?? DEFAULT_DISPLAY_THEME_STORAGE_KEY;
   const params = search ? new URLSearchParams(search) : null;
@@ -34,14 +34,14 @@ export function initOpenClientTheme(options: InitOpenClientThemeOptions = {}): T
 
   applyDisplayTheme(displayMode, storageKey);
   return preset;
-}
+};
 
 /** Binds a `<sbc-theme-toggle>` element to persistent display theme state and optional change listener. */
-export function bindThemeToggle(
+export const bindThemeToggle = (
   toggleEl: SbcThemeToggle | null,
   onChange?: (mode: SbcThemeMode) => void,
   storageKey = DEFAULT_DISPLAY_THEME_STORAGE_KEY,
-): void {
+): void => {
   if (!toggleEl) return;
 
   toggleEl.storageKey = storageKey;
@@ -51,4 +51,4 @@ export function bindThemeToggle(
     const mode = readRecordString(getEventDetailRecord(ev), 'mode');
     if (mode === 'light' || mode === 'dark') onChange(mode);
   });
-}
+};

@@ -2,21 +2,21 @@ import type { ServerProfileEntry } from '@openwebclient/middleware/protocol';
 import type { ServerSwitchController } from '../controllers/serverSwitchController.ts';
 import { buildCustomServerForm } from './renderServerForm.ts';
 
-function el<K extends keyof HTMLElementTagNameMap>(
+const el = <K extends keyof HTMLElementTagNameMap>(
   doc: Document,
   tag: K,
   text?: string,
-): HTMLElementTagNameMap[K] {
+): HTMLElementTagNameMap[K] => {
   const node = doc.createElement(tag);
   if (text !== undefined) node.textContent = text;
   return node;
-}
+};
 
-function buildProfileRow(
+const buildProfileRow = (
   doc: Document,
   profile: ServerProfileEntry,
   controller: ServerSwitchController,
-): HTMLElement {
+): HTMLElement => {
   const row = el(doc, 'div');
   row.style.cssText =
     'display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.5rem .65rem;border-radius:8px;border:1px solid var(--sbc-border);background:var(--sbc-surface-deep)';
@@ -57,13 +57,13 @@ function buildProfileRow(
 
   row.append(meta, actions);
   return row;
-}
+};
 
 /** Renders the Runtime Server & LAN Gateway Switcher into `hostEl` using pure DOM primitives. */
-export function renderServerSwitcherCard(
+export const renderServerSwitcherCard = (
   hostEl: HTMLElement,
   controller: ServerSwitchController,
-): void {
+): void => {
   const doc = hostEl.ownerDocument;
   hostEl.innerHTML = '';
 
@@ -102,4 +102,4 @@ export function renderServerSwitcherCard(
 
   card.appendChild(buildCustomServerForm(doc, controller));
   hostEl.appendChild(card);
-}
+};

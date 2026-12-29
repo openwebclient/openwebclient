@@ -7,7 +7,7 @@ import {
 } from '#src/index.js';
 
 /** Handles global LRUD arrow navigation, `/` search jump, DevTools (`Shift+D`/`F2`), and Escape/Back closing. */
-export function handleWorkbenchKeyDown(
+export const handleWorkbenchKeyDown = (
   e: KeyboardEvent,
   deps: {
     getInputManager: () => InputManager;
@@ -18,7 +18,7 @@ export function handleWorkbenchKeyDown(
     navEl?: { menuOpen: boolean; closeMenu(): void } | null;
     searchViewEl?: { focusInput?(): void } | null;
   },
-): void {
+): void => {
   if (e.defaultPrevented) return;
 
   const isTyping = isEditableEventTarget(e);
@@ -66,4 +66,4 @@ export function handleWorkbenchKeyDown(
     if (deps.devTools.isOpen()) deps.devTools.close();
     else if (deps.router.getCurrent().path !== '/') deps.router.navigate('/');
   }
-}
+};

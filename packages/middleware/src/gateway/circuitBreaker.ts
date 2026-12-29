@@ -22,10 +22,10 @@ export interface CircuitBreaker {
 }
 
 /** Creates a deterministic `closed -> open -> half-open -> closed` circuit breaker. */
-export function createCircuitBreaker(
+export const createCircuitBreaker = (
   policyOverride: Partial<CircuitBreakerPolicy> = {},
   now: () => number = () => Date.now(),
-): CircuitBreaker {
+): CircuitBreaker => {
   const policy: CircuitBreakerPolicy = {
     failureThreshold: Math.max(1, policyOverride.failureThreshold ?? DEFAULT_CIRCUIT_POLICY.failureThreshold),
     openDurationMs: Math.max(1, policyOverride.openDurationMs ?? DEFAULT_CIRCUIT_POLICY.openDurationMs),
@@ -37,13 +37,13 @@ export function createCircuitBreaker(
   let openedAt: number | null = null;
   let halfOpenInFlight = 0;
 
-  function evaluateState(): CircuitState {
+  const evaluateState = (): CircuitState => {
     if (state === 'open' && openedAt !== null && now() - openedAt >= policy.openDurationMs) {
       state = 'half-open';
       halfOpenInFlight = 0;
     }
     return state;
-  }
+  };
 
   return Object.freeze({
     canExecute(): boolean {
@@ -86,4 +86,4 @@ export function createCircuitBreaker(
       halfOpenInFlight,
     }),
   });
-}
+};

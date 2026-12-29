@@ -71,7 +71,8 @@
       "@openclient/source": "./src/memory/index.ts",
       "types": "./dist/memory/index.d.ts",
       "import": "./dist/memory/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -96,5 +97,21 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/primitives#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "primitives",
+    "utilities",
+    "guards",
+    "zero-dependency"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

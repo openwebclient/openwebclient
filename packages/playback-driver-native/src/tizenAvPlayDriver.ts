@@ -7,11 +7,11 @@ export type { TizenAvPlayApiLike, TizenAvPlayDriver, TizenAvPlayListener } from 
  * Samsung Tizen `webapis.avplay` native player driver fallback for legacy
  * Tizen 3/4 Smart TV WebViews where Chromium MSE playback is unreliable.
  */
-export function createTizenAvPlayDriver(options: {
+export const createTizenAvPlayDriver = (options: {
   avplay?: TizenAvPlayApiLike | null;
   eventBus?: EventBus | null;
   displayRect?: { x: number; y: number; width: number; height: number };
-} = {}): TizenAvPlayDriver {
+} = {}): TizenAvPlayDriver => {
   const {
     avplay = null,
     eventBus = null,
@@ -23,18 +23,18 @@ export function createTizenAvPlayDriver(options: {
   let opened = false;
   let suspended = false;
 
-  function safeCloseHandle(): void {
+  const safeCloseHandle = (): void => {
     if (!opened || !avplay) return;
     try { avplay.stop(); } catch { /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay INVALID_STATE on stop */ opened = false; }
     try { avplay.close(); } catch { /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay INVALID_STATE on close */ opened = false; }
     opened = false;
     suspended = false;
-  }
+  };
 
-  async function load(
+  const load = async (
     streamUrl: string,
     drm?: { type: 'PLAYREADY' | 'WIDEVINE'; licenseServer: string; customData?: string },
-  ): Promise<void> {
+  ): Promise<void> => {
     if (!avplay) throw new Error('Tizen AVPlay API is not available on this host');
     safeCloseHandle();
 
@@ -74,12 +74,12 @@ export function createTizenAvPlayDriver(options: {
       safeCloseHandle();
       throw err;
     }
-  }
+  };
 
-  function play(): void { avplay?.play(); }
-  function pause(): void { avplay?.pause(); }
+  const play = (): void => { avplay?.play(); };
+  const pause = (): void => { avplay?.pause(); };
 
-  function suspend(): void {
+  const suspend = (): void => {
     if (!opened || !avplay || suspended) return;
     suspended = true;
     try {
@@ -90,9 +90,9 @@ export function createTizenAvPlayDriver(options: {
       /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay suspend state mismatch */
       suspended = true;
     }
-  }
+  };
 
-  function restore(): void {
+  const restore = (): void => {
     if (!opened || !avplay || !suspended) return;
     suspended = false;
     try {
@@ -106,22 +106,22 @@ export function createTizenAvPlayDriver(options: {
       /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay restore state mismatch */
       suspended = false;
     }
-  }
+  };
 
-  function seekToSec(sec: number): void {
+  const seekToSec = (sec: number): void => {
     const ms = Math.max(0, Math.round(sec * 1000));
     currentTimeSec = ms / 1000;
     avplay?.seekTo(ms);
-  }
+  };
 
-  function stop(): void {
+  const stop = (): void => {
     if (!opened || !avplay) return;
     try { avplay.stop(); } catch { /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay INVALID_STATE */ opened = false; }
-  }
+  };
 
-  function destroy(): void {
+  const destroy = (): void => {
     safeCloseHandle();
-  }
+  };
 
   return Object.freeze({
     available: Boolean(avplay),
@@ -135,4 +135,4 @@ export function createTizenAvPlayDriver(options: {
     destroy,
     getCurrentTimeSec: () => currentTimeSec,
   });
-}
+};

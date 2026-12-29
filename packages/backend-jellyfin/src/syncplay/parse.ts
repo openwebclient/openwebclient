@@ -1,30 +1,30 @@
 import type { SyncPlayEventKind, SyncPlayIncomingEvent, SyncPlayTransportState } from './types.ts';
 
-function asRecord(v: unknown): Record<string, unknown> | null {
+const asRecord = (v: unknown): Record<string, unknown> | null => {
   return v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v)) : null;
-}
+};
 
-function readString(obj: Record<string, unknown> | null, key: string): string | null {
+const readString = (obj: Record<string, unknown> | null, key: string): string | null => {
   if (!obj) return null;
   const val = Reflect.get(obj, key);
   return typeof val === 'string' && val.length > 0 ? val : null;
-}
+};
 
-function readNumber(obj: Record<string, unknown> | null, key: string): number | undefined {
+const readNumber = (obj: Record<string, unknown> | null, key: string): number | undefined => {
   if (!obj) return undefined;
   const val = Reflect.get(obj, key);
   return typeof val === 'number' && Number.isFinite(val) ? val : undefined;
-}
+};
 
-function mapGroupState(raw: string | null): SyncPlayTransportState {
+const mapGroupState = (raw: string | null): SyncPlayTransportState => {
   const lowered = String(raw || '').toLowerCase();
   if (lowered === 'playing' || lowered === 'unpause') return 'Playing';
   if (lowered === 'paused' || lowered === 'pause' || lowered === 'stop') return 'Paused';
   if (lowered === 'waiting' || lowered === 'buffering') return 'Buffering';
   return 'Idle';
-}
+};
 
-function parseCommandPayload(rec: Record<string, unknown>): SyncPlayIncomingEvent {
+const parseCommandPayload = (rec: Record<string, unknown>): SyncPlayIncomingEvent => {
   const cmd = readString(rec, 'Command') ?? '';
   const lowered = cmd.toLowerCase();
   const kind: SyncPlayEventKind = lowered === 'seek'
@@ -45,10 +45,10 @@ function parseCommandPayload(rec: Record<string, unknown>): SyncPlayIncomingEven
     whenIso: readString(rec, 'When') ?? readString(rec, 'EmittedAt'),
     reason: cmd || 'SyncPlayCommand',
   };
-}
+};
 
 /** Parses raw Jellyfin `SyncPlayCommand` / `SyncPlayGroupUpdate` WS payloads into `SyncPlayIncomingEvent`. */
-export function parseSyncPlaySocketPayload(messageType: string, data: unknown): SyncPlayIncomingEvent | null {
+export const parseSyncPlaySocketPayload = (messageType: string, data: unknown): SyncPlayIncomingEvent | null => {
   const rec = asRecord(data);
   if (!rec) return null;
   if (messageType === 'SyncPlayCommand') return parseCommandPayload(rec);
@@ -71,10 +71,10 @@ export function parseSyncPlaySocketPayload(messageType: string, data: unknown): 
     participants,
     reason: readString(inner, 'Reason') ?? readString(rec, 'Type') ?? 'GroupUpdate',
   };
-}
+};
 
 /** Converts a `/SyncPlay/List` group record into a recovery `SyncPlayIncomingEvent`. */
-export function mapGroupRecordToEvent(group: Record<string, unknown>): SyncPlayIncomingEvent | null {
+export const mapGroupRecordToEvent = (group: Record<string, unknown>): SyncPlayIncomingEvent | null => {
   const id = Reflect.get(group, 'GroupId') ?? Reflect.get(group, 'Id') ?? Reflect.get(group, 'id');
   if (typeof id !== 'string' || !id) return null;
 
@@ -99,4 +99,4 @@ export function mapGroupRecordToEvent(group: Record<string, unknown>): SyncPlayI
     participants,
     reason: 'ReconnectRecovery',
   };
-}
+};

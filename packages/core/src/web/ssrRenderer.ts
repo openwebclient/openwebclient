@@ -13,21 +13,21 @@ export interface SsrDocumentInput {
   readonly scriptSrc?: string;
 }
 
-export function serializeInitialStateSafe(state: Record<string, unknown>): string {
+export const serializeInitialStateSafe = (state: Record<string, unknown>): string => {
   return JSON.stringify(state)
     .replace(/</g, '\\u003c')
     .replace(/>/g, '\\u003e')
     .replace(/&/g, '\\u0026')
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
-}
+};
 
 /**
  * Node / Edge Server-Side Rendering (SSR) document emitter for `cx-web` SEO,
  * OpenGraph/JSON-LD metadata, `<base href>`, theme CSS variables, and
  * XSS-escaped `window.__OPENCLIENT_INITIAL_STATE__` hydration bootstrap.
  */
-export function renderSsrDocument(input: SsrDocumentInput): string {
+export const renderSsrDocument = (input: SsrDocumentInput): string => {
   const {
     basePath,
     lang = 'en-US',
@@ -72,4 +72,4 @@ export function renderSsrDocument(input: SsrDocumentInput): string {
     '</body>',
     '</html>',
   ].filter(Boolean).join('\n');
-}
+};

@@ -15,13 +15,13 @@ export interface QosHudMetrics {
   stalls?: number;
 }
 
-function resolveMethodColor(playMethod: string): string {
+const resolveMethodColor = (playMethod: string): string => {
   const lowered = playMethod.toLowerCase();
   if (lowered.includes('transcode')) return 'var(--sbc-warn,#f59e0b)';
   if (lowered.includes('stream')) return 'var(--sbc-accent,#38bdf8)';
 
   return 'var(--sbc-success,#22c55e)';
-}
+};
 
 export class SbcQosHud extends BaseElement {
   private _metrics: QosHudMetrics = {};

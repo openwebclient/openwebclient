@@ -8,17 +8,17 @@ const KEY_LABELS: Readonly<Record<string, string>> = {
   ' ': 'Space', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓',
 };
 
-function formatKeyBadge(key: string): string {
+const formatKeyBadge = (key: string): string => {
   return KEY_LABELS[key] ?? (key.length === 1 && /^[a-z]$/.test(key) ? key.toUpperCase() : key);
-}
+};
 
 /** Returns `true` when the platform prefers reduced motion. */
-export function prefersReducedMotion(matchMediaFn?: (query: string) => { matches: boolean }): boolean {
+export const prefersReducedMotion = (matchMediaFn?: (query: string) => { matches: boolean }): boolean => {
   return matchMediaFn ? Boolean(matchMediaFn('(prefers-reduced-motion: reduce)')?.matches) : detectReducedMotion();
-}
+};
 
 /** Groups shortcut bindings by category and merges duplicate actions onto shared rows. */
-export function groupShortcutsByCategory(bindings: ReadonlyArray<ShortcutBinding>): ReadonlyArray<ShortcutGroup> {
+export const groupShortcutsByCategory = (bindings: ReadonlyArray<ShortcutBinding>): ReadonlyArray<ShortcutGroup> => {
   const byGroup = new Map<string, Map<string, { keys: string[]; description: string }>>();
   for (const b of bindings) {
     const groupName = b.group || 'General';
@@ -33,13 +33,13 @@ export function groupShortcutsByCategory(bindings: ReadonlyArray<ShortcutBinding
     group,
     rows: [...map.entries()].map(([action, row]): ShortcutOverlayRow => ({ action, keys: row.keys, description: row.description })),
   }));
-}
+};
 
 /** Renders accessible, grouped HTML markup for the keyboard shortcut help dialog. */
-export function renderShortcutOverlayHtml(
+export const renderShortcutOverlayHtml = (
   groups: ReadonlyArray<ShortcutGroup>,
   options: { reducedMotion?: boolean; title?: string } = {},
-): string {
+): string => {
   const title = escapeHtml(options.title ?? 'Keyboard Shortcuts');
   const reduced = options.reducedMotion ? 'true' : 'false';
   const sections = groups.map((g) => {
@@ -50,7 +50,7 @@ export function renderShortcutOverlayHtml(
     return `<section class="sbc-shortcut-group"><h3 class="sbc-shortcut-group-title">${escapeHtml(g.group)}</h3><div class="sbc-shortcut-list">${rows}</div></section>`;
   }).join('');
   return `<div class="sbc-shortcut-dialog" role="dialog" aria-modal="true" aria-label="Keyboard Shortcuts" data-reduced-motion="${reduced}"><div class="sbc-shortcut-header"><h2 class="sbc-shortcut-title">${title}</h2><button type="button" class="sbc-shortcut-close" data-cmd="close-shortcuts" aria-label="Close keyboard shortcuts">Close</button></div><div class="sbc-shortcut-groups">${sections}</div></div>`;
-}
+};
 
 /** Accessible keyboard shortcut help overlay controller with reduced-motion and Escape support. */
 export class ShortcutOverlayController {

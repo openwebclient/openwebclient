@@ -27,21 +27,21 @@ export interface SyncPlayBackendLike {
   };
 }
 
-export function createSyncPlayController({
+export const createSyncPlayController = ({
   backend,
   eventBus = null,
 }: {
   backend?: SyncPlayBackendLike;
   eventBus?: EventBus | null;
-} = {}) {
+} = {}) => {
   let groups: SyncPlayGroup[] = [];
   let activeGroup: SyncPlayGroup | null = null;
 
-  function emit(type: string, detail: Record<string, unknown> = {}): void {
+  const emit = (type: string, detail: Record<string, unknown> = {}): void => {
     if (eventBus) eventBus.emit(type, { activeGroup, groups: groups.slice(), ...detail });
-  }
+  };
 
-  async function refreshGroups(): Promise<SyncPlayGroup[]> {
+  const refreshGroups = async (): Promise<SyncPlayGroup[]> => {
     if (!backend?.capabilities?.syncPlay) {
       groups = [];
       return [];
@@ -49,9 +49,9 @@ export function createSyncPlayController({
     groups = await backend.syncPlay.listGroups();
     emit('syncplay:groups-updated');
     return groups.slice();
-  }
+  };
 
-  async function createGroup(name: string): Promise<SyncPlayGroup> {
+  const createGroup = async (name: string): Promise<SyncPlayGroup> => {
     if (!backend?.capabilities?.syncPlay) {
       throw new Error(`Backend "${backend?.id ?? 'unknown'}" does not support SyncPlay.`);
     }
@@ -59,27 +59,27 @@ export function createSyncPlayController({
     groups = await backend.syncPlay.listGroups();
     emit('syncplay:joined', { group: activeGroup });
     return activeGroup;
-  }
+  };
 
-  async function joinGroup(groupId: string): Promise<SyncPlayGroup> {
+  const joinGroup = async (groupId: string): Promise<SyncPlayGroup> => {
     if (!backend?.capabilities?.syncPlay) {
       throw new Error(`Backend "${backend?.id ?? 'unknown'}" does not support SyncPlay.`);
     }
     activeGroup = await backend.syncPlay.joinGroup({ groupId });
     emit('syncplay:joined', { group: activeGroup });
     return activeGroup;
-  }
+  };
 
-  async function leaveGroup() {
+  const leaveGroup = async () => {
     if (!activeGroup || !backend) return { left: true };
     const prev = activeGroup;
     await backend.syncPlay.leaveGroup();
     activeGroup = null;
     emit('syncplay:left', { previousGroup: prev });
     return { left: true };
-  }
+  };
 
-  async function sendCommand(command: string, positionSec?: number): Promise<SyncPlayGroup> {
+  const sendCommand = async (command: string, positionSec?: number): Promise<SyncPlayGroup> => {
     if (!backend) throw new Error('SyncPlay backend is not configured.');
     if (!activeGroup) throw new Error('Join a SyncPlay group before sending commands.');
     activeGroup = await backend.syncPlay.sendCommand({
@@ -89,7 +89,7 @@ export function createSyncPlayController({
     });
     emit('syncplay:command', { command, positionSec, group: activeGroup });
     return activeGroup;
-  }
+  };
 
   return Object.freeze({
     getState: () => ({
@@ -103,4 +103,4 @@ export function createSyncPlayController({
     leaveGroup,
     sendCommand,
   });
-}
+};

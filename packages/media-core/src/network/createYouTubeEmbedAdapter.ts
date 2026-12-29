@@ -6,21 +6,21 @@ import type {
 
 const YOUTUBE_POST_ORIGIN = 'https://www.youtube-nocookie.com';
 
-function sendYouTubeCommand(iframe: IframeElementLike, func: string, args: unknown[] = []): void {
+const sendYouTubeCommand = (iframe: IframeElementLike, func: string, args: unknown[] = []): void => {
   iframe.contentWindow?.postMessage(
     JSON.stringify({ event: 'command', func, args }),
     YOUTUBE_POST_ORIGIN,
   );
-}
+};
 
 /**
  * Binds a privacy-enhanced YouTube IFrame embed and exposes transport controls
  * (`play`, `pause`, `seekTo`, `mute`, `unMute`, `setPlaybackRate`, `destroy`) via `postMessage`.
  */
-export function createYouTubeEmbedAdapter(
+export const createYouTubeEmbedAdapter = (
   iframe: IframeElementLike,
   descriptor: YouTubeEmbedDescriptor,
-): YouTubeEmbedAdapter {
+): YouTubeEmbedAdapter => {
   iframe.src = descriptor.embedUrl;
   if (iframe.style) iframe.style.display = 'block';
 
@@ -45,4 +45,4 @@ export function createYouTubeEmbedAdapter(
   };
 
   return Object.freeze(adapter);
-}
+};

@@ -27,10 +27,10 @@ const normalizeMode = (raw: unknown): MotionMode | null =>
  * bounded by `timeoutMs` so constrained Smart TVs never stall on hung transitions.
  * Returns `true` when `startViewTransition` ran, or `false` on direct fallback.
  */
-export async function startBoundedViewTransition(
+export const startBoundedViewTransition = async (
   update: () => void | Promise<void>,
   options: BoundedViewTransitionOptions = {},
-): Promise<boolean> {
+): Promise<boolean> => {
   const doc: ViewTransitionDocumentLike | null =
     options && 'document' in options
       ? (options.document ?? null)
@@ -73,4 +73,4 @@ export async function startBoundedViewTransition(
   } finally {
     if (timer !== null) clearTimeout(timer);
   }
-}
+};

@@ -15,17 +15,17 @@ const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 const isBlockedUrl = (v: string): boolean => /^(?:javascript:|vbscript:|data:text\/html)/i.test(v.replace(/[\u0000-\u0020\u007F]+/g, ''));
 const isBlockedKey = (k: string): boolean => BLOCKED_KEYS.has(k.toLowerCase()) || /^on[a-z]/i.test(k);
 
-function sanitizeValue(v: unknown, depth: number): unknown {
+const sanitizeValue = (v: unknown, depth: number): unknown => {
   if (depth > 8 || v === undefined || typeof v === 'function' || typeof v === 'symbol') return undefined;
   if (typeof v === 'string') return isBlockedUrl(v) ? undefined : v;
   if (typeof v === 'number') return Number.isFinite(v) ? v : undefined;
   if (typeof v === 'boolean' || v === null) return v;
   if (Array.isArray(v)) return v.map((x) => sanitizeValue(x, depth + 1)).filter((x) => x !== undefined);
   return isObj(v) ? sanitizeSduiProps(v, depth + 1) : undefined;
-}
+};
 
 /** Strips prototype-pollution keys, `on*` event attributes, raw HTML sinks, and unsafe URLs from SDUI props. */
-export function sanitizeSduiProps(raw: Record<string, unknown>, depth = 0): Record<string, unknown> {
+export const sanitizeSduiProps = (raw: Record<string, unknown>, depth = 0): Record<string, unknown> => {
   if (!isObj(raw) || depth > 8) return {};
   const out: Record<string, unknown> = {};
   for (const k of Object.keys(raw)) {
@@ -34,9 +34,9 @@ export function sanitizeSduiProps(raw: Record<string, unknown>, depth = 0): Reco
     if (clean !== undefined) out[k] = clean;
   }
   return out;
-}
+};
 
-function parseActions(raw: unknown): Record<string, SduiAction> | undefined {
+const parseActions = (raw: unknown): Record<string, SduiAction> | undefined => {
   if (!isObj(raw)) return undefined;
 
   const out: Record<string, SduiAction> = {};
@@ -52,9 +52,9 @@ function parseActions(raw: unknown): Record<string, SduiAction> | undefined {
     };
   }
   return out;
-}
+};
 
-function parseVisibility(raw: unknown): SduiVisibilityRule | undefined {
+const parseVisibility = (raw: unknown): SduiVisibilityRule | undefined => {
   if (!isObj(raw)) return undefined;
 
   const list = (v: unknown): readonly string[] | undefined =>
@@ -70,9 +70,9 @@ function parseVisibility(raw: unknown): SduiVisibilityRule | undefined {
     ...(rc ? { requiredCapabilities: rc } : {}),
     ...(typeof lm === 'boolean' ? { disableOnLowMemory: lm } : {}),
   };
-}
+};
 
-function parseVariants(raw: unknown): Record<string, SduiSectionVariant> | undefined {
+const parseVariants = (raw: unknown): Record<string, SduiSectionVariant> | undefined => {
   if (!isObj(raw)) return undefined;
 
   const out: Record<string, SduiSectionVariant> = {};
@@ -89,9 +89,9 @@ function parseVariants(raw: unknown): Record<string, SduiSectionVariant> | undef
     };
   }
   return out;
-}
+};
 
-function validateSection(raw: unknown, path: string, errors: string[], depth = 0): SduiSectionNode | null {
+const validateSection = (raw: unknown, path: string, errors: string[], depth = 0): SduiSectionNode | null => {
   if (depth > 4 || !isObj(raw)) {
     errors.push(`${path}: ${depth > 4 ? 'fallback depth > 4' : 'invalid section'}.`);
     return null;
@@ -120,10 +120,10 @@ function validateSection(raw: unknown, path: string, errors: string[], depth = 0
     ...(variants ? { variants } : {}),
     ...(fb ? { fallbackSection: fb } : {}),
   };
-}
+};
 
 /** Validates and sanitizes an untrusted JSON payload into a typed `SduiPageDocument`. */
-export function validateSduiDocument(raw: unknown): SduiValidationResult {
+export const validateSduiDocument = (raw: unknown): SduiValidationResult => {
   if (!isObj(raw)) return { ok: false, errors: ['SDUI document must be an object.'] };
 
   const errors: string[] = [];
@@ -143,4 +143,4 @@ export function validateSduiDocument(raw: unknown): SduiValidationResult {
     ok: true,
     document: { schemaVersion: SUPPORTED_SDUI_SCHEMA_VERSION, layoutId, etag, ...(ttl !== undefined ? { ttlSeconds: ttl } : {}), sections },
   };
-}
+};

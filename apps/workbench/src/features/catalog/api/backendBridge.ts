@@ -10,10 +10,10 @@ import { OTT_BASE_ITEMS } from '../data/backendOttItems.ts';
 
 export type { WorkbenchBackendSnapshot } from '../../../shared/index.ts';
 
-function normalizeFormat(raw: unknown): 'dash' | 'hls' | 'direct' {
+const normalizeFormat = (raw: unknown): 'dash' | 'hls' | 'direct' => {
   const s = String(raw ?? 'dash');
   return s === 'hls' || s === 'direct' ? s : 'dash';
-}
+};
 
 const LIVE_WORKBENCH_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze(
   DEFAULT_LIVE_CHANNELS.map((ch, idx) => ({
@@ -45,9 +45,9 @@ const OTT_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze([
 ]);
 
 /** Loads a live DI backend snapshot (`jellyfin` or `ott`) with 12+ distinct multi-stream items. */
-export async function loadWorkbenchBackendSnapshot(
+export const loadWorkbenchBackendSnapshot = async (
   flavor: string,
-): Promise<WorkbenchBackendSnapshot> {
+): Promise<WorkbenchBackendSnapshot> => {
   const normalized: 'jellyfin' | 'ott' = flavor === 'ott' ? 'ott' : 'jellyfin';
   const seed = normalized === 'jellyfin' ? JELLYFIN_ITEMS : OTT_ITEMS;
   const adapter = createInMemoryBackendAdapter({
@@ -69,4 +69,4 @@ export async function loadWorkbenchBackendSnapshot(
     profiles: profiles.length > 0 ? profiles : [{ id: 'p-1', name: 'Primary', maturity: 'All Ages' }],
     capabilitiesSummary,
   });
-}
+};

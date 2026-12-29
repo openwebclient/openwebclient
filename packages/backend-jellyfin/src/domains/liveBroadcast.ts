@@ -8,7 +8,7 @@ export { normalizeEpgProgram };
 export type { NormalizedEpgProgram };
 
 /** Creates the Jellyfin `liveTv` domain slice (channels, EPG guide timing, DVR timers & series timers). */
-export function createJellyfinLiveTv({
+export const createJellyfinLiveTv = ({
   request,
   state,
   origin,
@@ -16,7 +16,7 @@ export function createJellyfinLiveTv({
   request: JsonHttpRequest;
   state: JellyfinAdapterState;
   origin: string;
-}) {
+}) => {
   const cleanOrigin = String(origin || '').replace(/\/+$/, '');
 
   return {
@@ -118,4 +118,4 @@ export function createJellyfinLiveTv({
       });
     },
   };
-}
+};

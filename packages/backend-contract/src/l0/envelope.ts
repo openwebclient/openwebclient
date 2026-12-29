@@ -69,7 +69,7 @@ export interface CreateL0CollectionEnvelopeInput<T> {
 }
 
 /** Normalizes and freezes partial pagination metadata with consistent `hasMore` defaults. */
-export function normalizeL0Pagination(input: Partial<L0PaginationMeta> = {}): L0PaginationMeta {
+export const normalizeL0Pagination = (input: Partial<L0PaginationMeta> = {}): L0PaginationMeta => {
   const hasMore = typeof input.hasMore === 'boolean' ? input.hasMore : Boolean(input.nextCursor);
   return Object.freeze({
     ...(input.cursor !== undefined ? { cursor: input.cursor } : {}),
@@ -80,10 +80,10 @@ export function normalizeL0Pagination(input: Partial<L0PaginationMeta> = {}): L0
     ...(typeof input.totalCount === 'number' ? { totalCount: input.totalCount } : {}),
     hasMore,
   });
-}
+};
 
 /** Constructs an immutable, contract-versioned `L0ResourceEnvelope<T>`. */
-export function createL0Envelope<T>(input: CreateL0EnvelopeInput<T>): L0ResourceEnvelope<T> {
+export const createL0Envelope = <T>(input: CreateL0EnvelopeInput<T>): L0ResourceEnvelope<T> => {
   const providerId = input.providerId.trim();
   const id = input.id.trim();
   if (!providerId) throw new Error('L0ResourceEnvelope requires a non-empty "providerId".');
@@ -106,26 +106,26 @@ export function createL0Envelope<T>(input: CreateL0EnvelopeInput<T>): L0Resource
     payload: input.payload,
     meta,
   });
-}
+};
 
 /** Constructs an immutable `L0ResourceEnvelope` wrapping an array payload and normalized pagination. */
-export function createL0CollectionEnvelope<T>(
+export const createL0CollectionEnvelope = <T>(
   input: CreateL0CollectionEnvelopeInput<T>,
-): L0ResourceEnvelope<ReadonlyArray<T>> {
+): L0ResourceEnvelope<ReadonlyArray<T>> => {
   return createL0Envelope({
     providerId: input.providerId, resourceType: input.resourceType, id: input.id, title: input.title,
     ...(input.capabilities ? { capabilities: input.capabilities } : {}),
     payload: Object.freeze([...input.items]),
     meta: { ...(input.meta ?? {}), pagination: normalizeL0Pagination({ totalCount: input.items.length, ...input.pagination }) },
   });
-}
+};
 
-function isPlainRecord(val: unknown): val is object {
+const isPlainRecord = (val: unknown): val is object => {
   return Boolean(val && typeof val === 'object' && !Array.isArray(val));
-}
+};
 
 /** Runtime type guard verifying whether `value` satisfies `L0ResourceEnvelope<unknown>`. */
-export function isL0ResourceEnvelope(value: unknown): value is L0ResourceEnvelope<unknown> {
+export const isL0ResourceEnvelope = (value: unknown): value is L0ResourceEnvelope<unknown> => {
   if (!isPlainRecord(value)) return false;
 
   const contractVersion = Reflect.get(value, 'contractVersion');
@@ -140,4 +140,4 @@ export function isL0ResourceEnvelope(value: unknown): value is L0ResourceEnvelop
   const capabilities = Reflect.get(value, 'capabilities');
   const meta = Reflect.get(value, 'meta');
   return typeof id === 'string' && id.length > 0 && typeof title === 'string' && 'payload' in value && isPlainRecord(capabilities) && isPlainRecord(meta);
-}
+};

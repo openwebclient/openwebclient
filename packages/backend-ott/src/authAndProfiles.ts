@@ -18,13 +18,13 @@ interface OttDeviceCodeResponse {
   expires_in?: number;
 }
 
-export function createStreamingOttAuthAndProfiles({
+export const createStreamingOttAuthAndProfiles = ({
   request,
   state,
 }: {
   request: JsonHttpRequest;
   state: StreamingOttState;
-}) {
+}) => {
   return {
     auth: {
       getSession: () => ({
@@ -114,4 +114,4 @@ export function createStreamingOttAuthAndProfiles({
     },
     profiles: createStreamingOttProfiles({ request, state }),
   };
-}
+};

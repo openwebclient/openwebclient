@@ -16,33 +16,33 @@ export interface SkipResolution {
 }
 
 /** Creates an immutable skip UI snapshot for HUD sync and tests. */
-export function getSkipUiState(host: VideoPlayerHostLike): SkipUiState {
+export const getSkipUiState = (host: VideoPlayerHostLike): SkipUiState => {
   const last = host._lastSkip ?? null;
   return {
     skipMode: host._autoSkipIntros ? 'auto' : 'manual',
     canUndo: Boolean(last),
     statusText: host._skipStatusText ?? '',
   };
-}
+};
 
 /** Clears per-skip tracking and undo state without removing the active segment list. */
-export function clearSkipTracking(host: VideoPlayerHostLike): void {
+export const clearSkipTracking = (host: VideoPlayerHostLike): void => {
   host._skippedSegmentKeys?.clear();
   host._lastSkip = null;
   host._skipStatusText = '';
-}
+};
 
 /** Normalizes newly loaded segments and resets one-shot skip/undo state for the new media. */
-export function resetSkipForMediaLoad(host: VideoPlayerHostLike, segments: ReadonlyArray<SkipSegment>): void {
+export const resetSkipForMediaLoad = (host: VideoPlayerHostLike, segments: ReadonlyArray<SkipSegment>): void => {
   host._skipSegments = normalizeSkipSegments(segments);
   host._skippedSegmentKeys = new Set<string>();
   host._skipItemId = host._state.item?.id ?? null;
   host._lastSkip = null;
   host._skipStatusText = '';
-}
+};
 
 /** Clears one-shot skip keys and undo state whenever the host item id changes. */
-export function syncSkipItemContext(host: VideoPlayerHostLike, skippedKeys: Set<string>): void {
+export const syncSkipItemContext = (host: VideoPlayerHostLike, skippedKeys: Set<string>): void => {
   const itemId = host._state.item?.id ?? null;
   if (host._skipItemId === undefined) {
     host._skipItemId = itemId;
@@ -54,27 +54,27 @@ export function syncSkipItemContext(host: VideoPlayerHostLike, skippedKeys: Set<
 
   host._lastSkip = null;
   host._skipStatusText = '';
-}
+};
 
 /** Resolves finite media duration from the video element or host state. */
-export function resolveSkipDuration(host: VideoPlayerHostLike, video?: HTMLVideoElement | null): number {
+export const resolveSkipDuration = (host: VideoPlayerHostLike, video?: HTMLVideoElement | null): number => {
   if (video && Number.isFinite(video.duration) && video.duration > 0) return video.duration;
   return host._state.durationSec > 0 ? host._state.durationSec : 0;
-}
+};
 
 /** Clamps a segment end target to duration without moving backward from the current playhead. */
-export function resolveSkipTarget(segment: SkipSegment, positionSec: number, durationSec: number): number {
+export const resolveSkipTarget = (segment: SkipSegment, positionSec: number, durationSec: number): number => {
   const end = durationSec > 0 ? Math.min(segment.endSec, durationSec) : segment.endSec;
   return Math.max(positionSec, end);
-}
+};
 
 /** Captures undo state and the polite live-status announcement before a skip seek. */
-export function recordSkipUndo(
+export const recordSkipUndo = (
   host: VideoPlayerHostLike,
   segment: SkipSegment,
   previousSec: number,
   trigger: SkipTrigger,
-): SkipResolution {
+): SkipResolution => {
   const kind = classifySkipSegment(segment);
   const prompt = formatSkipPrompt(segment);
   host._lastSkip = {
@@ -86,17 +86,17 @@ export function recordSkipUndo(
 
   host._skipStatusText = `Skipped ${formatSkipNoun(segment)}`;
   return { kind, prompt };
-}
+};
 
 /** Emits trigger-specific skip events plus outro end-of-episode handoff without auto-advancing. */
-export function emitSkipOutcome(
+export const emitSkipOutcome = (
   host: VideoPlayerHostLike,
   segment: SkipSegment,
   kind: SkipSegmentKind,
   prompt: string,
   trigger: SkipTrigger,
   targetSec: number,
-): void {
+): void => {
   const detail = { segment, segmentType: kind, label: prompt, prompt, trigger, targetSec };
   if (trigger === 'auto') emitComponentEvent(host, 'sbc-auto-skip', detail);
   else emitComponentEvent(host, 'sbc-skip-segment', detail);
@@ -115,4 +115,4 @@ export function emitSkipOutcome(
     segment,
     upNextItem,
   });
-}
+};

@@ -26,7 +26,7 @@ export const getIsPlayStationDevice = ({
   );
 };
 
-export function getDeviceContext(options: DeviceContextOptions = {}): DeviceContext {
+export const getDeviceContext = (options: DeviceContextOptions = {}): DeviceContext => {
   const screenSize = getScreenSize(options.runtimeGlobal);
   return {
     ...initialDeviceInfoState.deviceContext,
@@ -56,4 +56,4 @@ export function getDeviceContext(options: DeviceContextOptions = {}): DeviceCont
     videoCapabilityProfile: CONSOLE_VIDEO_CAPABILITY_PROFILE,
     playbackProfile: CONSOLE_VIDEO_CAPABILITY_PROFILE,
   };
-}
+};

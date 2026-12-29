@@ -27,7 +27,7 @@ export interface SeoMetadataManager {
   getCurrent(): SeoMetadataInput | null;
 }
 
-function createNativeHeadDocument(nativeDoc: Document): HeadDocumentLike {
+const createNativeHeadDocument = (nativeDoc: Document): HeadDocumentLike => {
   return {
     get title(): string {
       return nativeDoc.title;
@@ -45,16 +45,16 @@ function createNativeHeadDocument(nativeDoc: Document): HeadDocumentLike {
     },
     createElement: (tag: string) => nativeDoc.createElement(tag),
   };
-}
+};
 
 /**
  * SSR & client-side SEO metadata manager updating `<title>`, OpenGraph/Twitter meta tags,
  * canonical links, and JSON-LD structured media schemas cleanly.
  */
-export function createSeoMetadataManager(options: {
+export const createSeoMetadataManager = (options: {
   siteName?: string;
   doc?: HeadDocumentLike | null;
-} = {}): SeoMetadataManager {
+} = {}): SeoMetadataManager => {
   const { siteName = 'OpenClient Media' } = options;
   const doc =
     options.doc !== undefined
@@ -65,7 +65,7 @@ export function createSeoMetadataManager(options: {
 
   let current: SeoMetadataInput | null = null;
 
-  function upsertMeta(attr: 'name' | 'property', key: string, content: string): void {
+  const upsertMeta = (attr: 'name' | 'property', key: string, content: string): void => {
     if (!doc?.head?.querySelector || !doc.createElement || !doc.head.appendChild) return;
     const selector = `meta[${attr}="${key}"]`;
     let el = doc.head.querySelector(selector);
@@ -75,9 +75,9 @@ export function createSeoMetadataManager(options: {
       doc.head.appendChild(el);
     }
     el.setAttribute('content', content);
-  }
+  };
 
-  function apply(meta: SeoMetadataInput): SeoMetadataInput {
+  const apply = (meta: SeoMetadataInput): SeoMetadataInput => {
     const fullTitle = meta.title.includes(siteName) ? meta.title : `${meta.title} · ${siteName}`;
     current = { ...meta, title: fullTitle };
 
@@ -104,9 +104,9 @@ export function createSeoMetadataManager(options: {
     }
 
     return { ...current };
-  }
+  };
 
-  function renderHeadHtml(meta: SeoMetadataInput): string {
+  const renderHeadHtml = (meta: SeoMetadataInput): string => {
     const fullTitle = meta.title.includes(siteName) ? meta.title : `${meta.title} · ${siteName}`;
     const tags = [
       `<title>${escapeAttr(fullTitle)}</title>`,
@@ -127,11 +127,11 @@ export function createSeoMetadataManager(options: {
     }
 
     return tags.join('\n');
-  }
+  };
 
   return Object.freeze({
     apply,
     renderHeadHtml,
     getCurrent: () => (current ? { ...current } : null),
   });
-}
+};

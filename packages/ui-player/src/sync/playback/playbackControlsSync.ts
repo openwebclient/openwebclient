@@ -9,21 +9,21 @@ import {
 } from './playbackControls.ts';
 
 /** Human-readable label for a persisted quality ceiling option. */
-export function formatQualityCeiling(ceiling: PlayerQualityCeiling): string {
+export const formatQualityCeiling = (ceiling: PlayerQualityCeiling): string => {
   return ceiling === 'auto' ? 'Auto' : ceiling;
-}
+};
 
-function speedOptionMarkup(rates: ReadonlyArray<number>): string {
+const speedOptionMarkup = (rates: ReadonlyArray<number>): string => {
   return rates
     .map((rate) => `<option value="${rate}"${rate === 1 ? ' selected' : ''}>${formatPlaybackSpeed(rate)}</option>`)
     .join('');
-}
+};
 
-function qualityOptionMarkup(options: ReadonlyArray<PlayerQualityCeiling>): string {
+const qualityOptionMarkup = (options: ReadonlyArray<PlayerQualityCeiling>): string => {
   return options.map((ceiling) => `<option value="${ceiling}">${formatQualityCeiling(ceiling)}</option>`).join('');
-}
+};
 
-function syncSpeedSelector(els: PlayerElements, state: PlayerViewState, prefs: PlayerPreferences): void {
+const syncSpeedSelector = (els: PlayerElements, state: PlayerViewState, prefs: PlayerPreferences): void => {
   const storedSpeed = normalizePlaybackSpeed(prefs.playbackSpeed, 1);
   const speed = normalizePlaybackSpeed(state.playbackRate, storedSpeed);
   const rates = PLAYBACK_SPEED_OPTIONS.includes(speed)
@@ -41,9 +41,9 @@ function syncSpeedSelector(els: PlayerElements, state: PlayerViewState, prefs: P
   els.selRate.setAttribute('aria-disabled', 'false');
   els.selRate.title = `Playback speed (${formatPlaybackSpeed(speed)})`;
   els.selRate.setAttribute('title', els.selRate.title);
-}
+};
 
-function syncQualitySelector(els: PlayerElements, prefs: PlayerPreferences, driver: PlayerDriverLike | null): void {
+const syncQualitySelector = (els: PlayerElements, prefs: PlayerPreferences, driver: PlayerDriverLike | null): void => {
   const quality = resolveQualityAvailability(driver);
   const storedCeiling = prefs.qualityCeiling;
   const options: PlayerQualityCeiling[] = ['auto', ...quality.caps];
@@ -70,18 +70,18 @@ function syncQualitySelector(els: PlayerElements, prefs: PlayerPreferences, driv
     'aria-label',
     quality.available ? 'Video quality' : `Video quality: ${quality.reason}`,
   );
-}
+};
 
 /** Synchronizes persisted playback speed and adaptive quality selectors, fallback states, and live status. */
-export function syncPlaybackControls(
+export const syncPlaybackControls = (
   els: PlayerElements,
   state: PlayerViewState,
   driver: PlayerDriverLike | null,
   prefs: PlayerPreferences = getPlayerPreferences(),
   statusText = '',
-): void {
+): void => {
   syncSpeedSelector(els, state, prefs);
   syncQualitySelector(els, prefs, driver);
 
   if (els.playbackStatus) els.playbackStatus.textContent = statusText;
-}
+};

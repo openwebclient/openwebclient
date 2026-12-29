@@ -52,14 +52,14 @@ export interface PlayerElements {
   qosBar: HTMLElement;
 }
 
-function queryEl<T>(root: ShadowRoot, selector: string, fallbackSelector?: string): T {
+const queryEl = <T>(root: ShadowRoot, selector: string, fallbackSelector?: string): T => {
   const node = root.querySelector(selector) ?? (fallbackSelector ? root.querySelector(fallbackSelector) : null);
   const holder: object = { node };
   return Reflect.get(holder, 'node');
-}
+};
 
 /** Queries all integrated HUD element references from `<sbc-video-player>` ShadowRoot without casts. */
-export function queryPlayerElements(root: ShadowRoot): PlayerElements {
+export const queryPlayerElements = (root: ShadowRoot): PlayerElements => {
   return {
     stage: queryEl<HTMLElement>(root, '.stage'),
     viewport: queryEl<HTMLElement>(root, '.viewport', '.stage'),
@@ -112,4 +112,4 @@ export function queryPlayerElements(root: ShadowRoot): PlayerElements {
     errBanner: queryEl<HTMLElement>(root, '#err-banner'),
     qosBar: queryEl<HTMLElement>(root, '#qos-bar'),
   };
-}
+};

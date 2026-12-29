@@ -22,14 +22,14 @@ export interface DownloadActions {
 }
 
 /** Creates download and removal actions backed by the shared in-memory download manager. */
-export function createDownloadActions(deps: DownloadActionDeps): DownloadActions {
+export const createDownloadActions = (deps: DownloadActionDeps): DownloadActions => {
   const { feedback, store, detailsEl } = deps;
   const downloads: WorkbenchDownloads = createWorkbenchDownloads();
   const pushToast = (message: string): void => {
     store.dispatch('NOTIFICATION/PUSH', { message });
   };
 
-  async function downloadItem(item: WorkbenchSampleItem, source: DownloadItemSource = 'details'): Promise<void> {
+  const downloadItem = async (item: WorkbenchSampleItem, source: DownloadItemSource = 'details'): Promise<void> => {
     const key = `download:${item.id}`;
     if (!feedback.begin(key, `Queueing offline download: ${item.title}…`)) return;
 
@@ -48,9 +48,9 @@ export function createDownloadActions(deps: DownloadActionDeps): DownloadActions
       if (source === 'details' && detailsEl) detailsEl.busyAction = null;
       deps.renderState();
     }
-  }
+  };
 
-  function removeDownload(itemId: string): void {
+  const removeDownload = (itemId: string): void => {
     const removal = downloads.remove(itemId);
     const message = removal.removed
       ? `Removed download: ${removal.title ?? itemId}`
@@ -58,11 +58,11 @@ export function createDownloadActions(deps: DownloadActionDeps): DownloadActions
     feedback.announce(message, removal.removed ? 'settled' : 'error');
     pushToast(message);
     deps.renderState();
-  }
+  };
 
   return {
     downloadItem,
     removeDownload,
     getDownloads: () => downloads.list(),
   };
-}
+};

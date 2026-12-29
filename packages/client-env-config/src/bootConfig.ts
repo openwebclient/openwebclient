@@ -12,18 +12,18 @@ export type {
   ResolveRuntimeBootConfigInput,
 };
 
-function normalizeServerUrl(raw: string | null | undefined, origin: string): string | null {
+const normalizeServerUrl = (raw: string | null | undefined, origin: string): string | null => {
   const value = String(raw || '').trim();
   if (!value) return null;
   if (value === 'same-origin') return origin || null;
   if (value.startsWith('/') && origin) return `${origin.replace(/\/+$/, '')}${value}`;
   return value;
-}
+};
 
 /** Resolves SPA boot mode & server URL: query (`?backend`/`?server`) > `injectedConfig` > SSR > default flavor. */
-export function resolveRuntimeBootConfig(
+export const resolveRuntimeBootConfig = (
   input: ResolveRuntimeBootConfigInput = {},
-): ResolvedRuntimeBootConfig {
+): ResolvedRuntimeBootConfig => {
   const params = new URLSearchParams(input.search ?? '');
   const origin = input.origin ?? '';
   const injected = input.injectedConfig ?? null;
@@ -46,14 +46,14 @@ export function resolveRuntimeBootConfig(
   const uiMode: 'web' | 'tv' = (gp('ui') || injected?.uiMode || 'web').toLowerCase() === 'tv' ? 'tv' : 'web';
 
   return Object.freeze({ mode, serverUrl, uiMode });
-}
+};
 
 /** Renders an XSS-safe, secret-checked `openclient-config.js` runtime injection script. */
-export function renderRuntimeConfigScript(config: OpenClientRuntimeConfig = {}): string {
+export const renderRuntimeConfigScript = (config: OpenClientRuntimeConfig = {}): string => {
   assertNoEmbeddedSecrets(config, 'openclient-config');
   const payload = JSON.stringify(config)
     .replace(/</g, '\\u003c')
     .replace(/>/g, '\\u003e')
     .replace(/&/g, '\\u0026');
   return `window.__OPENCLIENT_CONFIG__ = Object.assign({}, window.__OPENCLIENT_CONFIG__ || {}, ${payload});\n`;
-}
+};

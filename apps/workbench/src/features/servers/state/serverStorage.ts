@@ -18,7 +18,7 @@ export interface PersistedServerState {
 /** Storage key used for persisting Workbench runtime server profiles. */
 export const WORKBENCH_SERVERS_STORAGE_KEY = 'openclient:workbench:servers:v1';
 
-function parseServerProfileEntry(item: unknown): ServerProfileEntry | null {
+const parseServerProfileEntry = (item: unknown): ServerProfileEntry | null => {
   if (!item || typeof item !== 'object') return null;
 
   const id = Reflect.get(item, 'id');
@@ -39,10 +39,10 @@ function parseServerProfileEntry(item: unknown): ServerProfileEntry | null {
     mode: Reflect.get(item, 'mode') === 'gateway' ? 'gateway' : 'direct',
     flavor: flavor === 'ott' ? 'ott' : 'jellyfin',
   };
-}
+};
 
 /** Reads and validates persisted server profiles from `storage`, failing safely to `{}`. */
-export function readPersistedServerState(storage: ServerStorageLike | null): PersistedServerState {
+export const readPersistedServerState = (storage: ServerStorageLike | null): PersistedServerState => {
   if (!storage) return {};
 
   try {
@@ -70,14 +70,14 @@ export function readPersistedServerState(storage: ServerStorageLike | null): Per
   } catch {
     return {};
   }
-}
+};
 
 /** Writes active server ID and saved profiles to `storage`, ignoring quota/private-mode errors. */
-export function writePersistedServerState(
+export const writePersistedServerState = (
   storage: ServerStorageLike | null,
   activeId: string | null,
   servers: readonly ServerProfileEntry[],
-): void {
+): void => {
   if (!storage) return;
 
   try {
@@ -88,4 +88,4 @@ export function writePersistedServerState(
   } catch {
     return;
   }
-}
+};

@@ -24,18 +24,18 @@ export interface SsaiTimeline {
  * Bidirectional SSAI stitched-timeline translator mapping content time <-> stitched stream time
  * and enforcing mid-roll ad seek-lock guardrails when scrubbing past unwatched pods.
  */
-export function createSsaiTimeline(initialRanges: ReadonlyArray<SsaiAdRange> = []): SsaiTimeline {
+export const createSsaiTimeline = (initialRanges: ReadonlyArray<SsaiAdRange> = []): SsaiTimeline => {
   const ranges: SsaiAdRange[] = initialRanges
     .filter((r) => Number.isFinite(r.startSec) && Number.isFinite(r.endSec) && r.endSec > r.startSec)
     .map((r) => ({ ...r, watched: Boolean(r.watched) }))
     .sort((a, b) => a.startSec - b.startSec);
 
-  function getAdRangeAtStreamTime(streamSec: number): SsaiAdRange | null {
+  const getAdRangeAtStreamTime = (streamSec: number): SsaiAdRange | null => {
     const t = Math.max(0, Number(streamSec) || 0);
     return ranges.find((r) => t >= r.startSec && t < r.endSec) ?? null;
-  }
+  };
 
-  function streamToContentTime(streamSec: number): number {
+  const streamToContentTime = (streamSec: number): number => {
     const t = Math.max(0, Number(streamSec) || 0);
     let adOffset = 0;
 
@@ -51,9 +51,9 @@ export function createSsaiTimeline(initialRanges: ReadonlyArray<SsaiAdRange> = [
     }
 
     return Math.max(0, Number((t - adOffset).toFixed(3)));
-  }
+  };
 
-  function contentToStreamTime(contentSec: number): number {
+  const contentToStreamTime = (contentSec: number): number => {
     let streamTime = Math.max(0, Number(contentSec) || 0);
     for (const r of ranges) {
       if (streamTime >= r.startSec) {
@@ -63,12 +63,12 @@ export function createSsaiTimeline(initialRanges: ReadonlyArray<SsaiAdRange> = [
       }
     }
     return Number(streamTime.toFixed(3));
-  }
+  };
 
-  function clampSeekOutsideAdBreak(
+  const clampSeekOutsideAdBreak = (
     fromStreamSec: number,
     targetStreamSec: number,
-  ): { streamSec: number; blockedByAd: SsaiAdRange | null } {
+  ): { streamSec: number; blockedByAd: SsaiAdRange | null } => {
     const from = Math.max(0, Number(fromStreamSec) || 0);
     const target = Math.max(0, Number(targetStreamSec) || 0);
 
@@ -95,17 +95,17 @@ export function createSsaiTimeline(initialRanges: ReadonlyArray<SsaiAdRange> = [
     }
 
     return { streamSec: target, blockedByAd: null };
-  }
+  };
 
-  function markRangeWatched(rangeId: string): void {
+  const markRangeWatched = (rangeId: string): void => {
     const target = ranges.find((r) => r.id === rangeId);
     if (target) target.watched = true;
-  }
+  };
 
-  function getContentDuration(totalStreamDurationSec: number): number {
+  const getContentDuration = (totalStreamDurationSec: number): number => {
     const totalAds = ranges.reduce((sum, r) => sum + (r.endSec - r.startSec), 0);
     return Math.max(0, Number((Math.max(0, totalStreamDurationSec) - totalAds).toFixed(3)));
-  }
+  };
 
   return Object.freeze({
     ranges,
@@ -116,4 +116,4 @@ export function createSsaiTimeline(initialRanges: ReadonlyArray<SsaiAdRange> = [
     markRangeWatched,
     getContentDuration,
   });
-}
+};

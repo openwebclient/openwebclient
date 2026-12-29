@@ -10,11 +10,11 @@ export interface QuarantineCatalogResult {
   readonly allCorrupt: boolean;
 }
 
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
+const isPlainRecord = (value: unknown): value is Record<string, unknown> => {
   return Boolean(value && typeof value === 'object' && !Array.isArray(value));
-}
+};
 
-function toRawMediaInput(rec: Record<string, unknown>): RawMediaItemInput {
+const toRawMediaInput = (rec: Record<string, unknown>): RawMediaItemInput => {
   const strOrUndef = (k: string): string | undefined => {
     const v = rec[k];
     return typeof v === 'string' ? v : undefined;
@@ -59,17 +59,17 @@ function toRawMediaInput(rec: Record<string, unknown>): RawMediaItemInput {
     ...(previewUrl !== undefined ? { previewUrl } : {}),
     ...(artSlug !== undefined ? { artSlug } : {}),
   };
-}
+};
 
 /**
  * Self-healing catalog item normalization boundary (RFC-001 §8.4).
  * Repairs missing optional metadata with safe typed defaults; returns `null`
  * when an entry lacks a valid non-empty `id` so callers can quarantine it.
  */
-export function normalizeCatalogItem(
+export const normalizeCatalogItem = (
   raw: unknown,
   logger?: Pick<StructuredLogger, 'warn'> | null,
-): { item: MediaItem | null; healed: boolean } {
+): { item: MediaItem | null; healed: boolean } => {
   if (!isPlainRecord(raw)) {
     logger?.warn('Quarantined non-object catalog item', { rawType: typeof raw });
     return { item: null, healed: false };
@@ -101,16 +101,16 @@ export function normalizeCatalogItem(
   });
 
   return { item: normalized, healed };
-}
+};
 
 /**
  * Filters corrupt entries from upstream catalog lists without crashing healthy
  * siblings, emitting a loud diagnostic error only if zero healthy items remain.
  */
-export function quarantineCorruptCatalogItems(
+export const quarantineCorruptCatalogItems = (
   rawItems: ReadonlyArray<unknown>,
   logger?: Pick<StructuredLogger, 'warn' | 'error'> | null,
-): QuarantineCatalogResult {
+): QuarantineCatalogResult => {
   const items: MediaItem[] = [];
   let healedCount = 0;
   let quarantinedCount = 0;
@@ -134,4 +134,4 @@ export function quarantineCorruptCatalogItems(
   }
 
   return Object.freeze({ items, healedCount, quarantinedCount, allCorrupt });
-}
+};

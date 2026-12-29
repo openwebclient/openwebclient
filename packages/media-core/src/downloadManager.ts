@@ -27,24 +27,24 @@ export interface DownloadEntry {
   savedAt: number;
 }
 
-export function createDownloadManager({
+export const createDownloadManager = ({
   backend,
   eventBus = null,
 }: {
   backend?: DownloadBackendLike;
   eventBus?: EventBus | null;
-} = {}) {
+} = {}) => {
   const downloads = new Map<string, DownloadEntry>();
 
-  function list(): DownloadEntry[] {
+  const list = (): DownloadEntry[] => {
     return Array.from(downloads.values());
-  }
+  };
 
-  function emit(type: string, detail: Record<string, unknown> = {}): void {
+  const emit = (type: string, detail: Record<string, unknown> = {}): void => {
     if (eventBus) eventBus.emit(type, { downloads: list(), ...detail });
-  }
+  };
 
-  async function queueDownload(item: { id: string; title: string }): Promise<DownloadEntry> {
+  const queueDownload = async (item: { id: string; title: string }): Promise<DownloadEntry> => {
     if (!backend?.capabilities?.offlineDownloads) {
       throw new Error(`Backend "${backend?.id ?? 'unknown'}" does not support offline downloads.`);
     }
@@ -63,13 +63,13 @@ export function createDownloadManager({
     downloads.set(item.id, entry);
     emit('downloads:updated', { item: entry });
     return entry;
-  }
+  };
 
-  function removeDownload(itemId: string): boolean {
+  const removeDownload = (itemId: string): boolean => {
     const existed = downloads.delete(itemId);
     if (existed) emit('downloads:removed', { itemId });
     return existed;
-  }
+  };
 
   return Object.freeze({
     isSupported: () => Boolean(backend?.capabilities?.offlineDownloads),
@@ -77,4 +77,4 @@ export function createDownloadManager({
     queueDownload,
     removeDownload,
   });
-}
+};

@@ -8,7 +8,7 @@ interface StoredEnvelope<T> {
   data: T;
 }
 
-function isStoredEnvelope<T>(value: unknown, fallback: T): value is StoredEnvelope<T> {
+const isStoredEnvelope = <T>(value: unknown, fallback: T): value is StoredEnvelope<T> => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const v: unknown = Reflect.get(value, 'v');
   const expiresAt: unknown = Reflect.get(value, 'expiresAt');
@@ -21,18 +21,18 @@ function isStoredEnvelope<T>(value: unknown, fallback: T): value is StoredEnvelo
   if (Array.isArray(fallback)) return Array.isArray(data);
   if (typeof fallback === 'object') return Boolean(data && typeof data === 'object' && !Array.isArray(data));
   return typeof data === typeof fallback;
-}
+};
 
 /**
  * Quota-safe, schema-versioned `localStorage` / `sessionStorage` persistence wrapper
  * with TTL expiration and graceful in-memory fallback for restricted TV/private WebViews.
  */
-export function createPersistedStorage(options: {
+export const createPersistedStorage = (options: {
   namespace?: string;
   schemaVersion?: number;
   backend?: StorageBackendLike | null;
   now?: () => number;
-} = {}): PersistedStorage {
+} = {}): PersistedStorage => {
   const {
     namespace = 'openclient',
     schemaVersion = 1,
@@ -46,7 +46,7 @@ export function createPersistedStorage(options: {
     removeItem: (k) => { fallbackMap.delete(k); },
   };
 
-  function resolveSafeStorageBackend(): StorageBackendLike {
+  const resolveSafeStorageBackend = (): StorageBackendLike => {
     if (options.backend) return options.backend;
 
     try {
@@ -58,13 +58,13 @@ export function createPersistedStorage(options: {
     } catch {
       return memoryBackend;
     }
-  }
+  };
 
   const backend: StorageBackendLike = resolveSafeStorageBackend();
 
   const qualify = (key: string): string => `${namespace}:${key}`;
 
-  function get<T>(key: string, fallback: T): T {
+  const get = <T>(key: string, fallback: T): T => {
     try {
       const raw = backend.getItem(qualify(key));
       if (!raw) return fallback;
@@ -84,9 +84,9 @@ export function createPersistedStorage(options: {
     } catch {
       return fallback;
     }
-  }
+  };
 
-  function set<T>(key: string, value: T, opts: { ttlMs?: number } = {}): boolean {
+  const set = <T>(key: string, value: T, opts: { ttlMs?: number } = {}): boolean => {
     try {
       const envelope: StoredEnvelope<T> = {
         v: schemaVersion,
@@ -98,22 +98,22 @@ export function createPersistedStorage(options: {
     } catch {
       return false;
     }
-  }
+  };
 
-  function remove(key: string): void {
+  const remove = (key: string): void => {
     try {
       backend.removeItem(qualify(key));
     } catch {
       /* rfc-allow RFC-001-NO-EMPTY-CATCH: Ignore storage access errors in locked-down browsers */
       return;
     }
-  }
+  };
 
-  function hydrateSlice<T extends Record<string, unknown>>(key: string, defaults: T): T {
+  const hydrateSlice = <T extends Record<string, unknown>>(key: string, defaults: T): T => {
     const stored = get<Partial<T> | null>(key, null);
     if (!stored || typeof stored !== 'object') return { ...defaults };
     return { ...defaults, ...stored };
-  }
+  };
 
   return Object.freeze({ get, set, remove, hydrateSlice });
-}
+};

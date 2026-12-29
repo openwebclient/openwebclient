@@ -20,7 +20,7 @@ import { getIsVizioDevice } from './vizio/index.ts';
 import { getIsWebOSDevice } from './webos/index.ts';
 import { getIsXboxDevice } from './xbox/index.ts';
 
-export function resolveDeviceContextKey(probe: DeviceDetectionProbe = {}): DeployedDeviceValue {
+export const resolveDeviceContextKey = (probe: DeviceDetectionProbe = {}): DeployedDeviceValue => {
   if (getIsWebOSDevice(probe)) return DeployedDeviceKey.WEBOS;
   if (getIsTizenDevice(probe)) return DeployedDeviceKey.TIZEN;
   if (getIsVidaaDevice(probe)) return DeployedDeviceKey.VIDAA;
@@ -38,12 +38,12 @@ export function resolveDeviceContextKey(probe: DeviceDetectionProbe = {}): Deplo
 
   if (getIsMobileWebDevice(probe)) return DeployedDeviceKey.MOBILE_WEB;
   return DeployedDeviceKey.DESKTOP_WEB;
-}
+};
 
-async function fetchContext(
+const fetchContext = async (
   contextKey: DeployedDeviceValue,
   options: DeviceContextOptions,
-): Promise<DeviceContext> {
+): Promise<DeviceContext> => {
   try {
     const contextGetter =
       DEVICE_CONTEXT_GETTERS[contextKey] ??
@@ -56,20 +56,20 @@ async function fetchContext(
     );
     return DEVICE_CONTEXT_GETTERS[DeployedDeviceKey.DESKTOP_WEB](options);
   }
-}
+};
 
 /** Probe options plus optional asynchronous OEM script loader for `getCurrentDeviceContext`. */
 export interface GetCurrentDeviceContextOptions extends DeviceDetectionProbe {
   loadScripts?: (contextKey: DeployedDeviceValue) => Promise<void> | void;
 }
 
-export async function getCurrentDeviceContext({
+export const getCurrentDeviceContext = async ({
   deployedDeviceKey = '',
   userAgent = '',
   maxTouchPoints = 0,
   runtimeGlobal,
   loadScripts,
-}: GetCurrentDeviceContextOptions = {}): Promise<DeviceContext> {
+}: GetCurrentDeviceContextOptions = {}): Promise<DeviceContext> => {
   const contextKey = resolveDeviceContextKey({
     deployedDeviceKey,
     userAgent,
@@ -92,4 +92,4 @@ export async function getCurrentDeviceContext({
     userAgent,
     ...(runtimeGlobal !== undefined ? { runtimeGlobal } : {}),
   });
-}
+};

@@ -19,7 +19,7 @@ export type ViewTestContextOverrides = Omit<Partial<WorkbenchViewRenderContext>,
 };
 
 /** Builds a lightweight `WorkbenchViewRenderContext` with sensible null DOM defaults for unit tests. */
-export function createViewTestContext(overrides: ViewTestContextOverrides = {}): WorkbenchViewRenderContext {
+export const createViewTestContext = (overrides: ViewTestContextOverrides = {}): WorkbenchViewRenderContext => {
   const eventBus = createEventBus();
   const store = createReactiveStore({ eventBus });
   const deviceContext = createDeviceContext({ targetId: 'desktop-web' });
@@ -72,4 +72,4 @@ export function createViewTestContext(overrides: ViewTestContextOverrides = {}):
     ...overrides,
     els,
   };
-}
+};

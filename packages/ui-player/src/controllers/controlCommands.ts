@@ -5,14 +5,14 @@ import { formatTimecode, type PlayerElements } from '../template.ts';
 import { isMediaAvailable, resolveSeekBounds, seekPlayerTo } from './playerSeek.ts';
 import { skipActiveSegmentManually, togglePlayerSkipMode, undoLastPlayerSkip } from './skipSegmentController.ts';
 
-function resolveEffectiveDuration(video: HTMLVideoElement, host: VideoPlayerHostLike): number {
+const resolveEffectiveDuration = (video: HTMLVideoElement, host: VideoPlayerHostLike): number => {
   if (Number.isFinite(video.duration) && video.duration > 0) return video.duration;
   if (host._resolvedMediaDurationSec && host._resolvedMediaDurationSec > 0) return host._resolvedMediaDurationSec;
   return host._state.durationSec > 0 ? host._state.durationSec : 0;
-}
+};
 
 /** Updates the `.bif` trickplay thumbnail preview during timeline scrubbing. */
-export function updatePlayerScrubPreview(host: VideoPlayerHostLike, els: PlayerElements, targetSec: number): void {
+export const updatePlayerScrubPreview = (host: VideoPlayerHostLike, els: PlayerElements, targetSec: number): void => {
   const frame = host._bif?.getFrameAt(targetSec);
   if (!frame) return;
 
@@ -28,14 +28,14 @@ export function updatePlayerScrubPreview(host: VideoPlayerHostLike, els: PlayerE
   const text = `Trickplay Frame #${frame.index} @ ${formatTimecode(frame.timestampSec)} (${frame.length}B)`;
   if (els.scrubLabel) els.scrubLabel.textContent = text;
   else els.scrubPreview.textContent = text;
-}
+};
 
 /** Dispatches a single `[data-cmd]` button command on `<sbc-video-player>`. */
-export function executePlayerButtonCommand(
+export const executePlayerButtonCommand = (
   host: VideoPlayerHostLike,
   els: PlayerElements,
   cmd: string | null,
-): void {
+): void => {
   const { video } = els;
 
   if (cmd === 'toggle-autoplay') {
@@ -82,4 +82,4 @@ export function executePlayerButtonCommand(
   }
 
   emitComponentEvent(host, 'sbc-player-action', { command: cmd });
-}
+};

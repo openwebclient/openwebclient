@@ -12,11 +12,11 @@ const BUSINESS_RESTRICTION_SET = new Set<string>(
   Object.values(BusinessRestrictionErrorCodes),
 );
 
-export function isBusinessRestrictionCode(code: unknown): code is BusinessRestrictionCode {
+export const isBusinessRestrictionCode = (code: unknown): code is BusinessRestrictionCode => {
   return typeof code === 'string' && BUSINESS_RESTRICTION_SET.has(code);
-}
+};
 
-export function getRouteErrorPrefix(pathname = ''): ErrorPrefix {
+export const getRouteErrorPrefix = (pathname = ''): ErrorPrefix => {
   const normalized = String(pathname || '').trim();
   if (!normalized) {
     return ErrorPrefixes.UNKNOWN;
@@ -32,7 +32,7 @@ export function getRouteErrorPrefix(pathname = ''): ErrorPrefix {
   }
 
   return normalized === '/' ? ErrorPrefixes.HOME_SCREEN : ErrorPrefixes.UNKNOWN;
-}
+};
 
 /** Loose error-like object shape inspected when classifying arbitrary thrown values. */
 export interface ErrorInputLike {
@@ -117,12 +117,12 @@ export interface CreateBusinessRestrictionErrorOptions {
   serviceCode?: string;
 }
 
-export function createBusinessRestrictionError({
+export const createBusinessRestrictionError = ({
   code,
   message,
   routePath = '',
   serviceCode = ErrorCodesService.PLAYER_SERVICE,
-}: CreateBusinessRestrictionErrorOptions = {}): ClientError {
+}: CreateBusinessRestrictionErrorOptions = {}): ClientError => {
   if (!isBusinessRestrictionCode(code)) {
     throw new TypeError(
       `createBusinessRestrictionError: code must be a valid BusinessRestrictionErrorCodes value, received "${String(code)}"`,
@@ -144,4 +144,4 @@ export function createBusinessRestrictionError({
     routePath,
     recoverable: true,
   });
-}
+};

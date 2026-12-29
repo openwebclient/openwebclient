@@ -51,13 +51,13 @@ const GATE_ROUTES: Readonly<Record<DeepLinkGateKind, string>> = Object.freeze({
 
 const NON_RESUMABLE_PREFIXES = ['/auth', '/tos', '/force-update', '/session-expired', '/error'];
 
-function isResumablePath(targetPath: string): boolean {
+const isResumablePath = (targetPath: string): boolean => {
   const normalized = targetPath.trim();
   if (!normalized || normalized === '/') return false;
   return !NON_RESUMABLE_PREFIXES.some((prefix) => normalized.startsWith(prefix));
-}
+};
 
-function findBlockingGate(status: DeepLinkGateStatus): DeepLinkGateKind | null {
+const findBlockingGate = (status: DeepLinkGateStatus): DeepLinkGateKind | null => {
   if (status.forceUpdateRequired) return 'force-update';
   if (status.sessionExpired) return 'session-expired';
   if (status.tosRequired) return 'tos';
@@ -67,35 +67,35 @@ function findBlockingGate(status: DeepLinkGateStatus): DeepLinkGateKind | null {
   if (status.requiresMaturity && !status.maturityUnlocked) return 'maturity';
 
   return null;
-}
+};
 
 /**
  * Cold-start deep-link coordinator that holds an incoming destination
  * (e.g., `/watch/ep-42?t=120`) while the user clears compliance, auth,
  * profile, or maturity gates, then resumes the exact target route.
  */
-export function createDeepLinkCoordinator(
+export const createDeepLinkCoordinator = (
   options: { eventBus?: EventBus | null; now?: () => number } = {},
-): DeepLinkCoordinator {
+): DeepLinkCoordinator => {
   const { eventBus = null, now = () => Date.now() } = options;
   let pending: PendingDeepLink | null = null;
 
-  function capture(targetPath: string): PendingDeepLink | null {
+  const capture = (targetPath: string): PendingDeepLink | null => {
     if (!isResumablePath(targetPath)) return null;
     pending = { targetPath, capturedAt: now(), blockedBy: null };
     eventBus?.emit('deeplink:captured', { targetPath });
     return { ...pending };
-  }
+  };
 
-  function clear(): void {
+  const clear = (): void => {
     pending = null;
-  }
+  };
 
-  function resolveNextRoute(status: DeepLinkGateStatus): {
+  const resolveNextRoute = (status: DeepLinkGateStatus): {
     action: 'gate' | 'resume' | 'none';
     gate: DeepLinkGateKind | null;
     route: string | null;
-  } {
+  } => {
     const blockingGate = findBlockingGate(status);
     if (blockingGate) {
       if (pending) pending = { ...pending, blockedBy: blockingGate };
@@ -110,18 +110,18 @@ export function createDeepLinkCoordinator(
     }
 
     return { action: 'none', gate: null, route: null };
-  }
+  };
 
-  function applyToRouter(
+  const applyToRouter = (
     router: Pick<ClientRouter, 'navigate'>,
     status: DeepLinkGateStatus,
-  ): string | null {
+  ): string | null => {
     const decision = resolveNextRoute(status);
     if (decision.route) {
       router.navigate(decision.route);
     }
     return decision.route;
-  }
+  };
 
   return Object.freeze({
     capture,
@@ -130,4 +130,4 @@ export function createDeepLinkCoordinator(
     resolveNextRoute,
     applyToRouter,
   });
-}
+};

@@ -19,9 +19,9 @@ export interface OfflineLicenseManager {
 const STORAGE_KEY = 'drm:offline-licenses';
 
 /** Persists EME `persistent-license` session IDs with expiration pruning. */
-export function createOfflineLicenseManager(options: {
+export const createOfflineLicenseManager = (options: {
   storage?: PersistedStorage | null;
-} = {}): OfflineLicenseManager {
+} = {}): OfflineLicenseManager => {
   const { storage = null } = options;
   const records = new Map<string, OfflineLicenseRecord>();
   const initial = storage?.get<OfflineLicenseRecord[]>(STORAGE_KEY, []) ?? [];
@@ -29,9 +29,9 @@ export function createOfflineLicenseManager(options: {
     if (r?.itemId && r?.sessionId) records.set(r.itemId, r);
   }
 
-  function persist(): void {
+  const persist = (): void => {
     storage?.set(STORAGE_KEY, [...records.values()]);
-  }
+  };
 
   return Object.freeze({
     saveLicense(record: OfflineLicenseRecord) {
@@ -56,4 +56,4 @@ export function createOfflineLicenseManager(options: {
       return existed;
     },
   });
-}
+};

@@ -1,7 +1,7 @@
 import type { EventBus } from '@openwebclient/core/types';
 import type { QosMetrics } from '@openwebclient/media-core/types';
 
-export function createQosTracker({ eventBus = null }: { eventBus?: EventBus | null } = {}) {
+export const createQosTracker = ({ eventBus = null }: { eventBus?: EventBus | null } = {}) => {
   let loadStartedAt = 0;
   let rebufferStartedAt = 0;
 
@@ -58,4 +58,4 @@ export function createQosTracker({ eventBus = null }: { eventBus?: EventBus | nu
     },
     snapshot: (): QosMetrics => ({ ...qos }),
   };
-}
+};

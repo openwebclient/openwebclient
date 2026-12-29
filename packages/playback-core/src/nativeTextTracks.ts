@@ -9,11 +9,11 @@ interface NativeTextTrackLike {
   removeCue?(c: unknown): void;
 }
 
-function isNativeTextTrackLike(value: unknown): value is NativeTextTrackLike {
+const isNativeTextTrackLike = (value: unknown): value is NativeTextTrackLike => {
   return Boolean(value && typeof value === 'object' && 'mode' in value && typeof value.mode === 'string');
-}
+};
 
-function readTextTracks(video: VideoElementLike): NativeTextTrackLike[] {
+const readTextTracks = (video: VideoElementLike): NativeTextTrackLike[] => {
   if (!('textTracks' in video)) return [];
   const raw = Reflect.get(video, 'textTracks');
   if (!raw || typeof raw !== 'object') return [];
@@ -26,10 +26,10 @@ function readTextTracks(video: VideoElementLike): NativeTextTrackLike[] {
     if (isNativeTextTrackLike(item)) tracks.push(item);
   }
   return tracks;
-}
+};
 
 /** Selects matching native `<video>` `TextTrack` by language/label, disabling all non-selected tracks. */
-export function selectNativeVideoTextTrack(video: VideoElementLike, lang: string): void {
+export const selectNativeVideoTextTrack = (video: VideoElementLike, lang: string): void => {
   const list = readTextTracks(video).filter((t) => !t.kind || t.kind === 'subtitles' || t.kind === 'captions');
   if (!list.length) return;
 
@@ -39,10 +39,10 @@ export function selectNativeVideoTextTrack(video: VideoElementLike, lang: string
       list.find((t) => String(t.language || '').toLowerCase().split('-')[0] === norm.split('-')[0]) ?? list[0];
 
   for (const t of list) t.mode = t === target ? 'showing' : 'disabled';
-}
+};
 
 /** Releases `<video>` media pipeline (`TextTrack` cues, `pause`, `src=''`, `removeAttribute('src')`, `load()`) safely. */
-export function resetVideoElementPipeline(video: VideoElementLike): void {
+export const resetVideoElementPipeline = (video: VideoElementLike): void => {
   let resetErrors = 0;
   try {
     for (const track of readTextTracks(video)) {
@@ -73,4 +73,4 @@ export function resetVideoElementPipeline(video: VideoElementLike): void {
     resetErrors += 1;
   }
   void resetErrors;
-}
+};

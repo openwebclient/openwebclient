@@ -24,7 +24,7 @@ interface RawIntroSkipperResponse {
 
 const TICKS_PER_SECOND = 10_000_000;
 
-function normalizeSegmentKind(rawType: string | undefined): { type: MediaSegmentKind; label: string } {
+const normalizeSegmentKind = (rawType: string | undefined): { type: MediaSegmentKind; label: string } => {
   const lowered = String(rawType || 'intro').toLowerCase();
   if (lowered.includes('recap')) return { type: 'recap', label: 'Skip Recap' };
   if (lowered.includes('outro') || lowered.includes('credit')) return { type: 'outro', label: 'Skip Credits' };
@@ -32,9 +32,9 @@ function normalizeSegmentKind(rawType: string | undefined): { type: MediaSegment
   if (lowered.includes('preview')) return { type: 'preview', label: 'Skip Preview' };
 
   return lowered.includes('intro') ? { type: 'intro', label: 'Skip Intro' } : { type: 'unknown', label: 'Skip Segment' };
-}
+};
 
-function buildLegacySegment(type: MediaSegmentKind, label: string, startSec: number, endSec: number): NormalizedMediaSegment {
+const buildLegacySegment = (type: MediaSegmentKind, label: string, startSec: number, endSec: number): NormalizedMediaSegment => {
   return {
     type,
     label,
@@ -43,9 +43,9 @@ function buildLegacySegment(type: MediaSegmentKind, label: string, startSec: num
     startTicks: Math.round(startSec * TICKS_PER_SECOND),
     endTicks: Math.round(endSec * TICKS_PER_SECOND),
   };
-}
+};
 
-async function fetchMediaSegmentsApi(request: JsonHttpRequest, encodedId: string): Promise<NormalizedMediaSegment[]> {
+const fetchMediaSegmentsApi = async (request: JsonHttpRequest, encodedId: string): Promise<NormalizedMediaSegment[]> => {
   try {
     const res = await request<RawMediaSegmentsResponse>('GET', `/MediaSegments/${encodedId}`);
     const items = Array.isArray(res.Items) ? res.Items : [];
@@ -70,10 +70,10 @@ async function fetchMediaSegmentsApi(request: JsonHttpRequest, encodedId: string
   } catch {
     return [];
   }
-}
+};
 
 /** Fetches skip-intro/outro/recap segments via Jellyfin 10.10 `/MediaSegments` or legacy intro-skipper plugin. */
-export async function fetchMediaSegments(request: JsonHttpRequest, itemId: string): Promise<NormalizedMediaSegment[]> {
+export const fetchMediaSegments = async (request: JsonHttpRequest, itemId: string): Promise<NormalizedMediaSegment[]> => {
   const encodedId = encodeURIComponent(itemId);
   const modern = await fetchMediaSegmentsApi(request, encodedId);
   if (modern.length > 0) return modern;
@@ -92,10 +92,10 @@ export async function fetchMediaSegments(request: JsonHttpRequest, itemId: strin
   } catch {
     return [];
   }
-}
+};
 
 /** Fetches canonical `SkipSegment[]` (`{ label, startSec, endSec }`) for playback info responses. */
-export async function fetchJellyfinSkipSegments(request: JsonHttpRequest, itemId: string): Promise<SkipSegment[]> {
+export const fetchJellyfinSkipSegments = async (request: JsonHttpRequest, itemId: string): Promise<SkipSegment[]> => {
   const segments = await fetchMediaSegments(request, itemId);
   return segments.map(({ label, startSec, endSec }) => ({ label, startSec, endSec }));
-}
+};

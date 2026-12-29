@@ -9,7 +9,7 @@ import type {
 } from './types.ts';
 
 /** Creates a Shadow-DOM-aware 10-foot directional focus navigator with TV-safe scroll & overlay recovery. */
-export function createSpatialDomNavigator({
+export const createSpatialDomNavigator = ({
   rootContainer,
   eventBus = null,
   scrollBehavior = 'auto',
@@ -17,11 +17,11 @@ export function createSpatialDomNavigator({
   rootContainer?: SpatialNodeLike | null;
   eventBus?: EventBus | null;
   scrollBehavior?: 'auto' | 'smooth';
-} = {}): SpatialDomNavigator {
+} = {}): SpatialDomNavigator => {
   let trapRoot: SpatialNodeLike | null = null;
   let activeElement: SpatialElementLike | null = null;
 
-  function getCandidates(): SpatialCandidate[] {
+  const getCandidates = (): SpatialCandidate[] => {
     const scope = trapRoot || rootContainer;
     const candidates: SpatialCandidate[] = [];
     for (const el of collectFocusableElements(scope)) {
@@ -30,9 +30,9 @@ export function createSpatialDomNavigator({
       }
     }
     return candidates;
-  }
+  };
 
-  function focusElement(el: SpatialElementLike | null | undefined): SpatialElementLike | null {
+  const focusElement = (el: SpatialElementLike | null | undefined): SpatialElementLike | null => {
     if (!el) return null;
 
     activeElement = el;
@@ -57,9 +57,9 @@ export function createSpatialDomNavigator({
     if (eventBus) eventBus.emit('spatial:focus', { element: el });
 
     return el;
-  }
+  };
 
-  function resolveDeepActiveElement(): SpatialElementLike | null {
+  const resolveDeepActiveElement = (): SpatialElementLike | null => {
     if (typeof document === 'undefined') return activeElement;
 
     let current: Element | null = document.activeElement;
@@ -68,9 +68,9 @@ export function createSpatialDomNavigator({
     }
 
     return current ?? activeElement;
-  }
+  };
 
-  function move(direction: SpatialDirection | string): SpatialElementLike | null {
+  const move = (direction: SpatialDirection | string): SpatialElementLike | null => {
     const candidates = getCandidates();
     const first = candidates[0];
     if (!first) return null;
@@ -83,9 +83,9 @@ export function createSpatialDomNavigator({
     const next = findNearestRectInDirection(current.rect, others, direction);
 
     return next ? focusElement(next.element) : current.element;
-  }
+  };
 
-  function recoverFocus(): SpatialElementLike | null {
+  const recoverFocus = (): SpatialElementLike | null => {
     const candidates = getCandidates();
     if (activeElement && activeElement.isConnected !== false) {
       const stillPresent = candidates.find((c) => c.element === activeElement);
@@ -94,7 +94,7 @@ export function createSpatialDomNavigator({
 
     const first = candidates[0];
     return first ? focusElement(first.element) : null;
-  }
+  };
 
   return Object.freeze({
     move,
@@ -106,4 +106,4 @@ export function createSpatialDomNavigator({
     recoverFocus,
     getCandidates,
   });
-}
+};

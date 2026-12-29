@@ -19,7 +19,7 @@ export interface PlayerSeekOptions {
 }
 
 /** Resolves the effective `[start, end]` seekable range with safe fallbacks for live and VOD. */
-export function resolveSeekBounds(host: VideoPlayerHostLike): SeekBounds | null {
+export const resolveSeekBounds = (host: VideoPlayerHostLike): SeekBounds | null => {
   const adapter = readAdapterSeekBounds(host);
   if (adapter) return adapter;
 
@@ -32,10 +32,10 @@ export function resolveSeekBounds(host: VideoPlayerHostLike): SeekBounds | null 
 
   const duration = toFinitePositive(host._els?.video?.duration) ?? toFinitePositive(host._state.durationSec);
   return duration === null ? null : { start: 0, end: duration };
-}
+};
 
 /** Refreshes `liveEdgeSec` / `seekableStartSec` from Shaka `seekRange()` or `<video>.seekable`. */
-export function syncLiveSeekBounds(host: VideoPlayerHostLike): boolean {
+export const syncLiveSeekBounds = (host: VideoPlayerHostLike): boolean => {
   if (!host._state.isLive) return false;
 
   const bounds = readAdapterSeekBounds(host) ?? readVideoSeekableBounds(host._els?.video);
@@ -44,10 +44,10 @@ export function syncLiveSeekBounds(host: VideoPlayerHostLike): boolean {
 
   host._state = { ...host._state, liveEdgeSec: bounds.end, seekableStartSec: bounds.start };
   return true;
-}
+};
 
 /** Clamps a seek target to the active seekable window so live scrubs cannot land outside DVR bounds. */
-export function clampSeekTarget(host: VideoPlayerHostLike, targetSec: number): number {
+export const clampSeekTarget = (host: VideoPlayerHostLike, targetSec: number): number => {
   if (host._state.isLive) syncLiveSeekBounds(host);
 
   const raw = Number.isFinite(Number(targetSec)) ? Math.max(0, Number(targetSec)) : 0;
@@ -62,10 +62,10 @@ export function clampSeekTarget(host: VideoPlayerHostLike, targetSec: number): n
 
   const min = host._state.isLive ? Math.max(0, bounds.start) : 0;
   return Math.max(min, Math.min(bounds.end, raw));
-}
+};
 
 /** Returns whether the element has an active media source or live/VOD session ready for transport actions. */
-export function isMediaAvailable(video: HTMLVideoElement, host: VideoPlayerHostLike): boolean {
+export const isMediaAvailable = (video: HTMLVideoElement, host: VideoPlayerHostLike): boolean => {
   return Boolean(
     host._hasMediaSource ||
       host._driver ||
@@ -76,10 +76,10 @@ export function isMediaAvailable(video: HTMLVideoElement, host: VideoPlayerHostL
       host._state.status === 'playing' ||
       host._state.status === 'paused',
   );
-}
+};
 
 /** Applies a clamped seek to `<video>` and player state, shows seeking feedback, and emits `sbc-player-action`. */
-export function seekPlayerTo(host: VideoPlayerHostLike, targetSec: number, options: PlayerSeekOptions = {}): number {
+export const seekPlayerTo = (host: VideoPlayerHostLike, targetSec: number, options: PlayerSeekOptions = {}): number => {
   const clamped = clampSeekTarget(host, targetSec);
   const video = host._els?.video;
   const previousSec = Number(video?.currentTime);
@@ -112,4 +112,4 @@ export function seekPlayerTo(host: VideoPlayerHostLike, targetSec: number, optio
     ...(options.detail ?? {}),
   });
   return clamped;
-}
+};

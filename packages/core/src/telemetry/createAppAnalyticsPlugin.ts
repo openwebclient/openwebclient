@@ -15,7 +15,7 @@ export interface AppAnalyticsPluginConfig {
  * Automatically captures screen views, locale switches, error lifecycle,
  * feature flag mutations, and input modality shifts from the shared EventBus.
  */
-export function createAppAnalyticsPlugin(config: AppAnalyticsPluginConfig): PluginDescriptor {
+export const createAppAnalyticsPlugin = (config: AppAnalyticsPluginConfig): PluginDescriptor => {
   if (!config || typeof config.track !== 'function') {
     throw new TypeError(
       'createAppAnalyticsPlugin: config must contain track function',
@@ -24,13 +24,13 @@ export function createAppAnalyticsPlugin(config: AppAnalyticsPluginConfig): Plug
 
   let unsubscribers: Unsubscribe[] = [];
 
-  function safeTrack(eventName: string, payload: Record<string, unknown>): void {
+  const safeTrack = (eventName: string, payload: Record<string, unknown>): void => {
     try {
       config.track(eventName, payload);
     } catch (error: unknown) {
       console.warn(`app-analytics track failed for ${eventName}:`, error);
     }
-  }
+  };
 
   return Object.freeze({
     name: 'app-analytics',
@@ -87,4 +87,4 @@ export function createAppAnalyticsPlugin(config: AppAnalyticsPluginConfig): Plug
       unsubscribers = [];
     },
   });
-}
+};

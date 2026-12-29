@@ -38,7 +38,7 @@ export class HttpApiError extends Error {
 }
 
 /** Extracts an HTTP status code from either the root error object or its nested `cause`. */
-export function extractErrorStatus(error: unknown): number | null {
+export const extractErrorStatus = (error: unknown): number | null => {
   if (!error || typeof error !== 'object') return null;
 
   const status = Reflect.get(error, 'status');
@@ -55,14 +55,14 @@ export function extractErrorStatus(error: unknown): number | null {
   }
 
   return null;
-}
+};
 
 /**
  * Classifies terminal 4xx auth failures (excluding 408 timeout and 429 rate-limit)
  * so transient 5xx/429/network outages never wipe a user's session (RFC-003 §2.6).
  */
-export function isTerminalAuthFailure(error: unknown): boolean {
+export const isTerminalAuthFailure = (error: unknown): boolean => {
   const status = extractErrorStatus(error);
   if (status === null) return false;
   return status >= 400 && status < 500 && status !== 408 && status !== 429;
-}
+};

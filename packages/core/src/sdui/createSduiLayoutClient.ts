@@ -17,11 +17,11 @@ interface CachedSduiRecord {
   readonly ttlMs: number;
 }
 
-function hasHeaderGetter(headers: SduiFetchResponseLike['headers']): headers is { get(name: string): string | null } {
+const hasHeaderGetter = (headers: SduiFetchResponseLike['headers']): headers is { get(name: string): string | null } => {
   return Boolean(headers && typeof headers === 'object' && 'get' in headers && typeof headers.get === 'function');
-}
+};
 
-function readHeader(headers: SduiFetchResponseLike['headers'], name: string): string | null {
+const readHeader = (headers: SduiFetchResponseLike['headers'], name: string): string | null => {
   if (!headers) return null;
   if (hasHeaderGetter(headers)) return headers.get(name);
 
@@ -29,7 +29,7 @@ function readHeader(headers: SduiFetchResponseLike['headers'], name: string): st
     if (k.toLowerCase() === name.toLowerCase()) return typeof v === 'string' ? v : null;
   }
   return null;
-}
+};
 
 const makeResult = (
   ok: boolean,
@@ -46,7 +46,7 @@ const makeResult = (
  * Creates an ETag (`If-None-Match`) + Stale-While-Revalidate (SWR) SDUI layout client
  * backed by quota-safe persistence and deterministic offline fallback.
  */
-export function createSduiLayoutClient(options: SduiClientOptions): SduiLayoutClient {
+export const createSduiLayoutClient = (options: SduiClientOptions): SduiLayoutClient => {
   if (!options?.endpointUrl?.trim()) throw new TypeError('endpointUrl is required.');
 
   const endpointUrl = options.endpointUrl.trim();
@@ -71,7 +71,7 @@ export function createSduiLayoutClient(options: SduiClientOptions): SduiLayoutCl
         ? makeResult(true, 'static-fallback', staticFallback, staticFallback.etag, true, errors)
         : makeResult(false, 'static-fallback', null, null, true, errors);
 
-  async function fetchNetwork(cached: CachedSduiRecord | null, signal?: AbortSignal): Promise<SduiFetchResult> {
+  const fetchNetwork = async (cached: CachedSduiRecord | null, signal?: AbortSignal): Promise<SduiFetchResult> => {
     if (!fetchImpl) return fallback(cached, ['Fetch API unavailable.']);
 
     const headers: Record<string, string> = { Accept: 'application/json', ...(cached?.etag ? { 'If-None-Match': cached.etag } : {}) };
@@ -95,9 +95,9 @@ export function createSduiLayoutClient(options: SduiClientOptions): SduiLayoutCl
     } catch (err) {
       return fallback(cached, [err instanceof Error ? err.message : String(err)]);
     }
-  }
+  };
 
-  async function fetchLayout(opts: { readonly forceNetwork?: boolean; readonly signal?: AbortSignal } = {}): Promise<SduiFetchResult> {
+  const fetchLayout = async (opts: { readonly forceNetwork?: boolean; readonly signal?: AbortSignal } = {}): Promise<SduiFetchResult> => {
     const cached = readCached();
     if (!opts.forceNetwork && cached) {
       return now() - cached.fetchedAt < cached.ttlMs
@@ -106,7 +106,7 @@ export function createSduiLayoutClient(options: SduiClientOptions): SduiLayoutCl
     }
 
     return fetchNetwork(cached, opts.signal);
-  }
+  };
 
   return Object.freeze({ getCached: () => readCached()?.document ?? null, fetchLayout, clearCache: () => storage.remove(cacheKey) });
-}
+};

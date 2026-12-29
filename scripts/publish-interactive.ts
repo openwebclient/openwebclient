@@ -17,15 +17,15 @@ export interface InteractivePublishTarget {
   readonly dir: string;
 }
 
-function isVersionPublished(name: string, version: string): boolean {
+const isVersionPublished = (name: string, version: string): boolean => {
   const check = spawnSync('npm', ['view', `${name}@${version}`, 'version', '--prefer-online'], {
     encoding: 'utf8',
   });
 
   return check.status === 0 && check.stdout.trim() === version;
-}
+};
 
-export async function resolveTargets(): Promise<readonly InteractivePublishTarget[]> {
+export const resolveTargets = async (): Promise<readonly InteractivePublishTarget[]> => {
   const parsed: unknown = JSON.parse(await fs.readFile(path.join(ROOT, 'package.json'), 'utf8'));
   const rootName = typeof parsed === 'object' && parsed !== null ? Reflect.get(parsed, 'name') : undefined;
   const rootVersion = typeof parsed === 'object' && parsed !== null ? Reflect.get(parsed, 'version') : undefined;
@@ -50,9 +50,9 @@ export async function resolveTargets(): Promise<readonly InteractivePublishTarge
     })),
     { name: rootName, version: rootVersion, dir: ROOT },
   ];
-}
+};
 
-async function main(): Promise<void> {
+const main = async (): Promise<void> => {
   const dryRun = process.argv.includes('--dry-run');
   const targets = await resolveTargets();
   let published = 0;
@@ -81,7 +81,7 @@ async function main(): Promise<void> {
   }
 
   console.log(`\nSummary: ok=${published}, skipped=${skipped}, warnings=${warnings}`);
-}
+};
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((err: unknown) => {

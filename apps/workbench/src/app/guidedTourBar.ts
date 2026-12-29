@@ -48,15 +48,15 @@ export const GUIDED_TOUR_STEPS: ReadonlyArray<GuidedTourStep> = Object.freeze([
 
 const VALID_STEP_IDS: ReadonlySet<string> = new Set(GUIDED_TOUR_STEPS.map((s) => s.id));
 
-function isGuidedTourStepId(value: string): value is GuidedTourStepId {
+const isGuidedTourStepId = (value: string): value is GuidedTourStepId => {
   return VALID_STEP_IDS.has(value);
-}
+};
 
 /** Binds the canonical `<sbc-guided-tour>` element to Workbench quests and callbacks. */
-export function mountGuidedTourBar(
+export const mountGuidedTourBar = (
   tourEl: SbcGuidedTour | null,
   options: GuidedTourBarOptions = {},
-): GuidedTourController {
+): GuidedTourController => {
   if (tourEl) {
     tourEl.storageKey = options.storageKey ?? GUIDED_TOUR_STORAGE_KEY;
     tourEl.storage = options.storage ?? null;
@@ -73,4 +73,4 @@ export function mountGuidedTourBar(
     reopen: () => { tourEl?.reopen(); },
     getState: () => selectTourSnapshot(tourEl, GUIDED_TOUR_STEPS.length),
   };
-}
+};

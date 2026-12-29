@@ -54,7 +54,7 @@ export interface CreateJellyfinBackendOptions {
 }
 
 /** Instantiates a contract-validated Jellyfin REST + WebSocket DI backend adapter. */
-export function createJellyfinBackendAdapter({
+export const createJellyfinBackendAdapter = ({
   serverUrl = 'http://localhost:8096',
   clientName = 'OpenClient Media',
   deviceName = 'Browser Client',
@@ -62,11 +62,11 @@ export function createJellyfinBackendAdapter({
   version = '0.1.0',
   fetchImpl = typeof fetch !== 'undefined' ? (u, init) => fetch(u, init) : null,
   deviceContext = null,
-}: CreateJellyfinBackendOptions = {}) {
+}: CreateJellyfinBackendOptions = {}) => {
   const origin = String(serverUrl).replace(/\/+$/, '');
   const state: JellyfinAdapterState = { accessToken: null, userId: null, currentUser: null };
 
-  function buildMediaBrowserAuthHeader(): string {
+  const buildMediaBrowserAuthHeader = (): string => {
     const safe = (v: unknown) => String(v || '').replace(/"/g, '');
     const parts = [
       `Client="${safe(clientName)}"`,
@@ -76,7 +76,7 @@ export function createJellyfinBackendAdapter({
     ];
     if (state.accessToken) parts.push(`Token="${safe(state.accessToken)}"`);
     return `MediaBrowser ${parts.join(', ')}`;
-  }
+  };
 
   const request = createJsonHttpClient({
     origin,
@@ -145,4 +145,4 @@ export function createJellyfinBackendAdapter({
   };
 
   return assertMediaBackendContract(adapter);
-}
+};

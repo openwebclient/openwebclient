@@ -31,7 +31,7 @@ const WORKBENCH_DOWNLOAD_BACKEND: DownloadBackendLike = {
 };
 
 /** Creates the workbench's in-memory downloads list backed by the shared download manager. */
-export function createWorkbenchDownloads(): WorkbenchDownloads {
+export const createWorkbenchDownloads = (): WorkbenchDownloads => {
   const manager = createDownloadManager({ backend: WORKBENCH_DOWNLOAD_BACKEND });
   return {
     list: () => manager.list(),
@@ -41,4 +41,4 @@ export function createWorkbenchDownloads(): WorkbenchDownloads {
       return { removed: manager.removeDownload(itemId), title };
     },
   };
-}
+};

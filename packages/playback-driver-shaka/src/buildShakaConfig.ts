@@ -33,10 +33,10 @@ export interface ShakaConfig extends Record<string, unknown> {
   drm?: { servers: Record<string, string> };
 }
 
-export function buildShakaConfig(
+export const buildShakaConfig = (
   profile: Partial<VideoCapabilityProfile> = {},
   drm: DrmConfigInput | null = null,
-): ShakaConfig {
+): ShakaConfig => {
   const maxBitrateKbps = profile?.maxBitrateKbps || 12000;
   const bufferGoalSec = profile?.bufferGoalSec || 20;
   const gapTolSec = profile?.gapJumpToleranceSec ?? 0.5;
@@ -78,13 +78,13 @@ export function buildShakaConfig(
   }
 
   return config;
-}
+};
 
-function isShakaModuleLike(value: unknown): value is ShakaModuleLike {
+const isShakaModuleLike = (value: unknown): value is ShakaModuleLike => {
   return Boolean(value && typeof value === 'object' && 'Player' in value && typeof value.Player === 'function');
-}
+};
 
-export async function resolveShakaModule(explicitModule: ShakaModuleLike | null = null): Promise<ShakaModuleLike | null> {
+export const resolveShakaModule = async (explicitModule: ShakaModuleLike | null = null): Promise<ShakaModuleLike | null> => {
   if (explicitModule) return explicitModule;
 
   const globalShaka = typeof globalThis !== 'undefined' ? Reflect.get(globalThis, 'shaka') : undefined;
@@ -101,4 +101,4 @@ export async function resolveShakaModule(explicitModule: ShakaModuleLike | null 
     return null;
   }
   return null;
-}
+};

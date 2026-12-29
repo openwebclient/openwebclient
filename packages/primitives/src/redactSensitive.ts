@@ -9,7 +9,7 @@ const SECRET_VALUE_RE =
 const MAX_CLONE_DEPTH = 12;
 
 /** Returns `true` when `key` matches a built-in or custom debug-redaction pattern (case-insensitive). */
-export function isSensitiveKey(key: string, extra?: readonly string[]): boolean {
+export const isSensitiveKey = (key: string, extra?: readonly string[]): boolean => {
   const compact = key.replace(/[-_]/g, '');
   if (DEBUG_SENSITIVE_RE.test(key) || DEBUG_SENSITIVE_RE.test(compact)) return true;
   if (!extra) return false;
@@ -20,19 +20,19 @@ export function isSensitiveKey(key: string, extra?: readonly string[]): boolean 
     const p = raw.toLowerCase();
     return p.length > 0 && (lower.includes(p) || compactLower.includes(p.replace(/[-_]/g, '')));
   });
-}
+};
 
 /** Returns `true` when `key` matches a strict config-secret key pattern (tokens, passwords, keys). */
-export function isSecretKeyName(key: string): boolean {
+export const isSecretKeyName = (key: string): boolean => {
   return CONFIG_SECRET_KEY_RE.test(key);
-}
+};
 
 /** Returns `true` when `value` matches a known token or credential string prefix. */
-export function isSecretStringValue(value: string): boolean {
+export const isSecretStringValue = (value: string): boolean => {
   return SECRET_VALUE_RE.test(value.trim());
-}
+};
 
-function isNonPrimitiveSecretValue(entry: unknown): boolean {
+const isNonPrimitiveSecretValue = (entry: unknown): boolean => {
   return (
     typeof entry !== 'boolean' &&
     typeof entry !== 'number' &&
@@ -42,9 +42,9 @@ function isNonPrimitiveSecretValue(entry: unknown): boolean {
     !isRecord(entry) &&
     !Array.isArray(entry)
   );
-}
+};
 
-function scanEmbeddedSecrets(value: unknown, path: string, seen: WeakSet<object>): string | null {
+const scanEmbeddedSecrets = (value: unknown, path: string, seen: WeakSet<object>): string | null => {
   if (typeof value === 'string') return isSecretStringValue(value) ? path : null;
 
   if (Array.isArray(value)) {
@@ -65,18 +65,18 @@ function scanEmbeddedSecrets(value: unknown, path: string, seen: WeakSet<object>
     if (hit) return hit;
   }
   return null;
-}
+};
 
 /** Returns the first dotted key path where a secret-shaped key or token string appears, or `null`. */
-export function findEmbeddedSecretPath(value: unknown, rootLabel = 'config'): string | null {
+export const findEmbeddedSecretPath = (value: unknown, rootLabel = 'config'): string | null => {
   return scanEmbeddedSecrets(value, rootLabel, new WeakSet<object>());
-}
+};
 
-function setSafeKey(out: Record<string, unknown>, key: string, val: unknown): void {
+const setSafeKey = (out: Record<string, unknown>, key: string, val: unknown): void => {
   if (key !== '__proto__') out[key] = val;
-}
+};
 
-function cloneDebugValue(value: unknown, extra: readonly string[] | undefined, seen: WeakSet<object>, depth: number): unknown {
+const cloneDebugValue = (value: unknown, extra: readonly string[] | undefined, seen: WeakSet<object>, depth: number): unknown => {
   if (value === null || typeof value !== 'object') return typeof value === 'function' ? '[Function]' : value;
   if (seen.has(value)) return '[Circular]';
   if (depth > MAX_CLONE_DEPTH) return '[MaxDepth]';
@@ -106,15 +106,15 @@ function cloneDebugValue(value: unknown, extra: readonly string[] | undefined, s
   } finally {
     seen.delete(value);
   }
-}
+};
 
 /** Recursively clones `value`, redacts debug-sensitive keys to `[REDACTED]`, and freezes containers. */
-export function redactSensitiveValue<T>(value: T, extraSensitiveKeys?: readonly string[]): unknown {
+export const redactSensitiveValue = <T>(value: T, extraSensitiveKeys?: readonly string[]): unknown => {
   return cloneDebugValue(value, extraSensitiveKeys, new WeakSet<object>(), 0);
-}
+};
 
 /** Deterministically clones config objects with sorted keys and secret values redacted to `[REDACTED]`. */
-export function redactSensitiveConfigFields(value: unknown): unknown {
+export const redactSensitiveConfigFields = (value: unknown): unknown => {
   if (typeof value === 'string') return isSecretStringValue(value) ? '[REDACTED]' : value;
   if (Array.isArray(value)) return Object.freeze(value.map((item) => redactSensitiveConfigFields(item)));
   if (!isRecord(value)) return value;
@@ -130,4 +130,4 @@ export function redactSensitiveConfigFields(value: unknown): unknown {
   }
 
   return Object.freeze(out);
-}
+};

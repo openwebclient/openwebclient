@@ -1,6 +1,6 @@
 import type { InMemoryStore } from './authAndProfiles.ts';
 
-export function createInMemoryEcosystem(store: InMemoryStore, getProviderId: () => string) {
+export const createInMemoryEcosystem = (store: InMemoryStore, getProviderId: () => string) => {
   const { liveChannels, guidePrograms, timers, syncGroups, remoteSessions } = store;
 
   return {
@@ -122,4 +122,4 @@ export function createInMemoryEcosystem(store: InMemoryStore, getProviderId: () 
       },
     },
   };
-}
+};

@@ -3,11 +3,11 @@ import type { ParsedVastResponse, VastMediaFile, VastParsedAd } from './types.ts
 
 export type { ParsedVastResponse, VastMediaFile, VastParsedAd } from './types.ts';
 
-function unwrapCdata(raw: string): string {
+const unwrapCdata = (raw: string): string => {
   return raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').trim();
-}
+};
 
-export function parseVastTimecodeSec(raw: string | null | undefined, durationSec = 0): number | null {
+export const parseVastTimecodeSec = (raw: string | null | undefined, durationSec = 0): number | null => {
   if (!raw) return null;
   const s = raw.trim();
   if (s.endsWith('%')) {
@@ -19,9 +19,9 @@ export function parseVastTimecodeSec(raw: string | null | undefined, durationSec
     return (parts[0] ?? 0) * 3600 + (parts[1] ?? 0) * 60 + (parts[2] ?? 0);
   }
   return null;
-}
+};
 
-function extractTagValues(xml: string, tagName: string): string[] {
+const extractTagValues = (xml: string, tagName: string): string[] => {
   const re = new RegExp(`<${tagName}\\b[^>]*>([\\s\\S]*?)<\\/${tagName}>`, 'gi');
   const results: string[] = [];
   let m: RegExpExecArray | null;
@@ -30,18 +30,18 @@ function extractTagValues(xml: string, tagName: string): string[] {
     if (val) results.push(val);
   }
   return results;
-}
+};
 
-function parseAttr(attrBlock: string, name: string): string | null {
+const parseAttr = (attrBlock: string, name: string): string | null => {
   const m = new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, 'i').exec(attrBlock);
   return m?.[1] ?? null;
-}
+};
 
 /**
  * Clean-room VAST 3.0/4.x linear XML parser extracting durations, skipoffset,
  * media files, impression URLs, and quartile/skip tracking beacons.
  */
-export function parseVastXml(xml: string): ParsedVastResponse {
+export const parseVastXml = (xml: string): ParsedVastResponse => {
   const source = String(xml || '');
   const versionMatch = /<VAST\b[^>]*\bversion\s*=\s*["']([^"']+)["']/i.exec(source);
   const version = versionMatch?.[1] ?? '4.0';
@@ -129,4 +129,4 @@ export function parseVastXml(xml: string): ParsedVastResponse {
       };
     },
   });
-}
+};

@@ -57,5 +57,21 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/transport#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "transport",
+    "http",
+    "websocket",
+    "fetch"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

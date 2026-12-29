@@ -17,11 +17,11 @@ import {
 const boundDrawers = new WeakSet<object>();
 
 /** Syncs `SbcVideoPlayer.nextEpisodeItem` and `<sbc-episode-drawer>` on the workbench player route. */
-export function syncWorkbenchPlayerParity(
+export const syncWorkbenchPlayerParity = (
   mounted: SbcVideoPlayer | null,
   player: PlaybackEngine,
   displayItem: WorkbenchSampleItem | null | undefined,
-): void {
+): void => {
   if (mounted) {
     const upNext = selectPlayerUpNext(player);
     mounted.nextEpisodeItem = upNext
@@ -55,4 +55,4 @@ export function syncWorkbenchPlayerParity(
     drawer.open = false;
     document.dispatchEvent(new CustomEvent('sbc-select-episode', { detail: { item: displayItem, episode: ep } }));
   });
-}
+};

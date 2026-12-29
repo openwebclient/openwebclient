@@ -9,7 +9,7 @@ import { ClientEnvConfigError } from './validators.ts';
 
 export { CLIENT_ENV_CONFIG_JSON_SCHEMA, CLIENT_ENV_CONFIG_SCHEMA_VERSION };
 
-function assertHttpUrl(value: unknown, fieldPath: string): void {
+const assertHttpUrl = (value: unknown, fieldPath: string): void => {
   if (typeof value !== 'string' || !value.trim()) {
     throw new ClientEnvConfigError('SCHEMA_VIOLATION', `Expected non-empty URL at "${fieldPath}"`);
   }
@@ -24,7 +24,7 @@ function assertHttpUrl(value: unknown, fieldPath: string): void {
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
     throw new ClientEnvConfigError('SCHEMA_VIOLATION', `Unsupported protocol "${parsed.protocol}" at "${fieldPath}"`);
   }
-}
+};
 
 /** Narrows `config` to `OpenClientEnvConfig` after checking schema bounds and secret absence. */
 export function assertValidEnvConfigSchema(config: unknown): asserts config is OpenClientEnvConfig {
@@ -82,13 +82,13 @@ export function assertValidEnvConfigSchema(config: unknown): asserts config is O
 }
 
 /** Validates an unknown payload as `OpenClientEnvConfig`, failing closed on schema or secret errors. */
-export function validateEnvConfigSchema(config: unknown): OpenClientEnvConfig {
+export const validateEnvConfigSchema = (config: unknown): OpenClientEnvConfig => {
   assertValidEnvConfigSchema(config);
   return config;
-}
+};
 
 /** Deterministically serializes resolved config with sorted keys, `schemaVersion`, and redacted secrets. */
-export function serializeResolvedConfig<TConfig>(resolved: ResolvedClientEnvConfig<TConfig>): string {
+export const serializeResolvedConfig = <TConfig>(resolved: ResolvedClientEnvConfig<TConfig>): string => {
   assertNoEmbeddedSecrets(resolved);
   return JSON.stringify(redactSensitiveFields(resolved), null, 2);
-}
+};

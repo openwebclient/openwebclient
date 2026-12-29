@@ -31,10 +31,10 @@ export const EXPANDED_DEMO_CATALOG: ReadonlyArray<RawMediaItemInput> = Object.fr
 );
 
 /** Generates a deterministic N-item synthetic load-test catalog with honest clone labels for RecyclerRail stress tests. */
-export function buildLoadTestCatalog(
+export const buildLoadTestCatalog = (
   baseItems: ReadonlyArray<RawMediaItemInput>,
   targetCount: number,
-): RawMediaItemInput[] {
+): RawMediaItemInput[] => {
   const safeTarget = Math.max(baseItems.length, Math.min(2000, Math.floor(targetCount)));
   if (safeTarget <= baseItems.length || baseItems.length === 0) return [...baseItems];
 
@@ -55,4 +55,4 @@ export function buildLoadTestCatalog(
   }
 
   return out;
-}
+};

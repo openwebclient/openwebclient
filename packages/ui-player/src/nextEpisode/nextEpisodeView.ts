@@ -11,16 +11,16 @@ export {
   formatEpisodeBadge, formatNextEpisodeCountdown, renderNextEpisodeCardMarkup,
 } from './nextEpisodeMarkup.ts';
 
-function syncText(container: ParentNode, selector: string, value: string): void {
+const syncText = (container: ParentNode, selector: string, value: string): void => {
   const el = container.querySelector(selector);
   if (el) el.textContent = value;
-}
+};
 
 /** Renders or incrementally updates the next-episode card inside a container without dropping focus. */
-export function updateNextEpisodeView(
+export const updateNextEpisodeView = (
   container: HTMLElement | ShadowRoot | null | undefined,
   state: NextEpisodeState,
-): void {
+): void => {
   if (!container) return;
   const active = Boolean(state.visible && state.item);
 
@@ -50,21 +50,21 @@ export function updateNextEpisodeView(
   for (const btn of Array.from(container.querySelectorAll('button[data-next-episode-action]'))) {
     setControlDisabled(btn, !active);
   }
-}
+};
 
 /** Focuses the primary `Play Next` action button when enabled and returns whether focus moved. */
-export function focusNextEpisodePrimaryAction(container: ParentNode | null | undefined): boolean {
+export const focusNextEpisodePrimaryAction = (container: ParentNode | null | undefined): boolean => {
   const btn = asInteractiveElement(container?.querySelector('button[data-next-episode-action="play-next"]'));
   if (!btn || isElementDisabled(btn) || typeof btn.focus !== 'function') return false;
   btn.focus();
   return true;
-}
+};
 
 /** Binds action button clicks, `Escape` dismissal, and horizontal LRUD roving focus; returns cleanup. */
-export function bindNextEpisodeView(
+export const bindNextEpisodeView = (
   container: HTMLElement | null | undefined,
   actions: NextEpisodeViewActions,
-): () => void {
+): () => void => {
   if (!container || typeof container.addEventListener !== 'function') return () => {};
 
   const unbindRoving = bindRovingFocusRow(container, 'button[data-next-episode-action]', {
@@ -95,4 +95,4 @@ export function bindNextEpisodeView(
     container.removeEventListener('click', onClick);
     container.removeEventListener('keydown', onKeyDown);
   };
-}
+};

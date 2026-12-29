@@ -8,22 +8,22 @@ export interface ManifestRewriteContext {
 }
 
 /** Detects HLS playlists by MIME content-type or `.m3u8`/`.m3u` extension. */
-export function isHlsContentType(contentType: string | undefined, pathname: string): boolean {
+export const isHlsContentType = (contentType: string | undefined, pathname: string): boolean => {
   const ct = (contentType ?? '').toLowerCase();
   if (ct.includes('mpegurl')) return true;
   const lowerPath = pathname.toLowerCase();
   return lowerPath.endsWith('.m3u8') || lowerPath.endsWith('.m3u');
-}
+};
 
 /** Detects MPEG-DASH MPD manifests by MIME content-type or `.mpd` extension. */
-export function isDashContentType(contentType: string | undefined, pathname: string): boolean {
+export const isDashContentType = (contentType: string | undefined, pathname: string): boolean => {
   const ct = (contentType ?? '').toLowerCase();
   if (ct.includes('dash+xml')) return true;
   return pathname.toLowerCase().endsWith('.mpd');
-}
+};
 
 /** Rewrites an upstream relative, root-relative, or target-origin URI to flow through the gateway. */
-export function rewriteMediaUrlToGateway(rawUri: string, ctx: ManifestRewriteContext): string {
+export const rewriteMediaUrlToGateway = (rawUri: string, ctx: ManifestRewriteContext): string => {
   const trimmed = rawUri.trim();
   if (!trimmed || trimmed.startsWith('data:') || trimmed.startsWith('blob:') || trimmed.startsWith('#')) {
     return rawUri;
@@ -43,10 +43,10 @@ export function rewriteMediaUrlToGateway(rawUri: string, ctx: ManifestRewriteCon
   } catch {
     return rawUri;
   }
-}
+};
 
 /** Rewrites HLS `#EXT-X-*` `URI="..."` attributes and segment/variant lines onto the gateway. */
-export function rewriteHlsManifest(manifestText: string, ctx: ManifestRewriteContext): string {
+export const rewriteHlsManifest = (manifestText: string, ctx: ManifestRewriteContext): string => {
   const lines = manifestText.split(/\r?\n/);
   const rewritten = lines.map((line) => {
     const trimmed = line.trim();
@@ -59,10 +59,10 @@ export function rewriteHlsManifest(manifestText: string, ctx: ManifestRewriteCon
     return rewriteMediaUrlToGateway(trimmed, ctx);
   });
   return rewritten.join('\n');
-}
+};
 
 /** Rewrites MPEG-DASH `<BaseURL>`, `initialization="..."`, `media="..."`, and `sourceURL="..."` onto the gateway. */
-export function rewriteDashMpd(mpdText: string, ctx: ManifestRewriteContext): string {
+export const rewriteDashMpd = (mpdText: string, ctx: ManifestRewriteContext): string => {
   const withBaseUrls = mpdText.replace(
     /(<BaseURL\b[^>]*>)([^<]+)(<\/BaseURL>)/gi,
     (_match, openTag: string, innerUri: string, closeTag: string) => {
@@ -76,4 +76,4 @@ export function rewriteDashMpd(mpdText: string, ctx: ManifestRewriteContext): st
       return `${attrName}="${rewriteMediaUrlToGateway(attrUri, ctx)}"`;
     },
   );
-}
+};

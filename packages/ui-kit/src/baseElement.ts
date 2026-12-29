@@ -17,16 +17,16 @@ export interface ComponentMemoryStats {
 const memoryCounters = { mountedCount: 0, totalMounts: 0, totalUnmounts: 0 };
 
 /** Returns immutable residency counters for active and reclaimed `BaseElement` instances. */
-export function getComponentMemoryStats(): ComponentMemoryStats {
+export const getComponentMemoryStats = (): ComponentMemoryStats => {
   return Object.freeze({ ...memoryCounters });
-}
+};
 
 /** Resets `BaseElement` residency counters (for unit test isolation). */
-export function resetComponentMemoryStats(): void {
+export const resetComponentMemoryStats = (): void => {
   memoryCounters.mountedCount = 0;
   memoryCounters.totalMounts = 0;
   memoryCounters.totalUnmounts = 0;
-}
+};
 
 /**
  * Base Custom Element inherited by all `<sbc-*>` components enforcing deterministic
@@ -128,10 +128,10 @@ export class BaseElement extends NativeHtmlElement {
 }
 
 /** Attaches or returns an open ShadowRoot for a host element, marking `BaseElement` mounts. */
-export function ensureShadowRoot(host: HTMLElement | null | undefined): ShadowRoot | null {
+export const ensureShadowRoot = (host: HTMLElement | null | undefined): ShadowRoot | null => {
   if (!host || typeof host.attachShadow !== 'function') return null;
   if (host instanceof BaseElement) host.markMounted();
   const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
   adoptSharedStyles(root, 'sbc-interactive', SBC_INTERACTIVE_CSS);
   return root;
-}
+};

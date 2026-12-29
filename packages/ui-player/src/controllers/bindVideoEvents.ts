@@ -10,13 +10,13 @@ import {
   syncAuthoritativeDuration,
 } from './videoEventHandlers.ts';
 
-export function bindVideoEvents({
+export const bindVideoEvents = ({
   host,
   video,
 }: {
   host: VideoPlayerHostLike;
   video: HTMLVideoElement;
-}): () => void {
+}): () => void => {
   const skippedSegmentKeys = (): Set<string> => {
     host._skippedSegmentKeys ??= new Set<string>();
     return host._skippedSegmentKeys;
@@ -56,7 +56,7 @@ export function bindVideoEvents({
   ];
   for (const [ev, fn] of listeners) video.addEventListener(ev, fn);
 
-  return function unbindVideoEvents(): void {
+  return (): void => {
     for (const [ev, fn] of listeners) video.removeEventListener(ev, fn);
   };
-}
+};

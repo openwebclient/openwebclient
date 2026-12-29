@@ -12,7 +12,7 @@ const DEFAULT_CONSECUTIVE_ERROR_FAILOVER = 2;
 const EWMA_ALPHA = 0.35;
 
 /** Creates a Multi-CDN real-time traffic steering engine with CMSD scoring and anti-flap failover. */
-export function createMultiCdnSteeringEngine(options: MultiCdnSteeringOptions): MultiCdnSteeringEngine {
+export const createMultiCdnSteeringEngine = (options: MultiCdnSteeringOptions): MultiCdnSteeringEngine => {
   if (!Array.isArray(options?.pathways) || options.pathways.length === 0) {
     throw new TypeError('createMultiCdnSteeringEngine requires at least one CDN pathway.');
   }
@@ -44,7 +44,7 @@ export function createMultiCdnSteeringEngine(options: MultiCdnSteeringOptions): 
   let lastSwitchAtMs = -cooldownMs;
   let steeringUrl = options.steeringServerUrl ?? null;
 
-  function maybeSwitchPathway(reason: string, force = false): { switched: boolean; activePathwayId: string; reason: string | null } {
+  const maybeSwitchPathway = (reason: string, force = false): { switched: boolean; activePathwayId: string; reason: string | null } => {
     const t = now();
     if (!force && t - lastSwitchAtMs < cooldownMs) return { switched: false, activePathwayId: activeId, reason: null };
 
@@ -57,12 +57,12 @@ export function createMultiCdnSteeringEngine(options: MultiCdnSteeringOptions): 
     lastSwitchAtMs = t;
     eventBus?.emit('cdn:pathway-switched', { from: previousId, to: activeId, reason, score: computeCdnPathwayScore(best, t) });
     return { switched: true, activePathwayId: activeId, reason };
-  }
+  };
 
-  function recordSegmentSample(sample: {
+  const recordSegmentSample = (sample: {
     pathwayId: string; ok: boolean; status?: number; ttfbMs?: number;
     bytes?: number; durationMs?: number; cmsdDynamicHeader?: string | null;
-  }) {
+  }) => {
     const state = states.get(sample.pathwayId);
     if (!state) return { switched: false, activePathwayId: activeId, reason: null };
     state.requests += 1;
@@ -90,18 +90,18 @@ export function createMultiCdnSteeringEngine(options: MultiCdnSteeringOptions): 
 
     state.consecutiveErrors = 0;
     return maybeSwitchPathway('health-optimization', false);
-  }
+  };
 
-  function recordStall(pathwayId: string) {
+  const recordStall = (pathwayId: string) => {
     const state = states.get(pathwayId);
     if (!state) return { switched: false, activePathwayId: activeId };
     state.stallCount += 1;
     state.penalizedUntilMs = now() + cooldownMs;
     const res = maybeSwitchPathway('rebuffer-stall', state.stallCount >= 2);
     return { switched: res.switched, activePathwayId: res.activePathwayId };
-  }
+  };
 
-  async function refreshSteeringManifest(urlOverride?: string): Promise<boolean> {
+  const refreshSteeringManifest = async (urlOverride?: string): Promise<boolean> => {
     const targetUrl = urlOverride ?? steeringUrl;
     if (!targetUrl || !fetchFn) return false;
 
@@ -121,9 +121,9 @@ export function createMultiCdnSteeringEngine(options: MultiCdnSteeringOptions): 
       eventBus?.emit('cdn:pathway-switched', { from: prev, to: activeId, reason: 'steering-manifest' });
     }
     return true;
-  }
+  };
 
-  function getHealthSnapshot(): readonly CdnPathwayHealth[] {
+  const getHealthSnapshot = (): readonly CdnPathwayHealth[] => {
     const t = now();
     return Object.freeze([...states.values()].map((s) => Object.freeze({
       id: s.cfg.id, baseUrl: s.cfg.baseUrl, requests: s.requests, errors: s.errors,
@@ -131,11 +131,11 @@ export function createMultiCdnSteeringEngine(options: MultiCdnSteeringOptions): 
       avgTtfbMs: Math.round(s.avgTtfbMs), ewmaThroughputKbps: Math.round(s.ewmaThroughputKbps),
       stallCount: s.stallCount, healthScore: computeCdnPathwayScore(s, t), penalizedUntilMs: s.penalizedUntilMs,
     })));
-  }
+  };
 
   return Object.freeze({
     getActivePathway: () => resolveActiveState().cfg,
     resolveSegmentUrl: (rel: string) => `${resolveActiveState().cfg.baseUrl}/${rel.replace(/^\/+/, '')}`,
     recordSegmentSample, recordStall, refreshSteeringManifest, getHealthSnapshot,
   });
-}
+};

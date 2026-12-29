@@ -37,7 +37,7 @@ export interface PalRequestParams {
   videoHeight?: number;
 }
 
-function isPalSdkLike(value: unknown): value is PalSdkLike {
+const isPalSdkLike = (value: unknown): value is PalSdkLike => {
   return Boolean(
     value &&
       typeof value === 'object' &&
@@ -46,9 +46,9 @@ function isPalSdkLike(value: unknown): value is PalSdkLike {
       'NonceRequest' in value &&
       typeof value.NonceRequest === 'function',
   );
-}
+};
 
-function resolveGlobalPalSdk(): PalSdkLike | null {
+const resolveGlobalPalSdk = (): PalSdkLike | null => {
   if (typeof globalThis === 'undefined') return null;
   const google = Reflect.get(globalThis, 'google');
   if (!google || typeof google !== 'object') return null;
@@ -57,22 +57,22 @@ function resolveGlobalPalSdk(): PalSdkLike | null {
   if (!ima || typeof ima !== 'object') return null;
   const pal = Reflect.get(ima, 'pal');
   return isPalSdkLike(pal) ? pal : null;
-}
+};
 
 /**
  * Dependency-injected Google Programmatic Access Library (PAL) nonce adapter
  * with deterministic graceful fallback when the PAL SDK is unavailable.
  */
-export function createPalNonceAdapter({
+export const createPalNonceAdapter = ({
   palSdk = null,
   eventBus = null,
   playerType = 'OpenClientShaka',
   playerVersion = '0.1.0',
-}: CreatePalNonceAdapterOptions = {}) {
+}: CreatePalNonceAdapterOptions = {}) => {
   let activeManager: PalNonceManagerLike | null = null;
   let lastNonce: string | null = null;
 
-  async function generateNonce(params: PalRequestParams): Promise<{ nonce: string; sdkBacked: boolean }> {
+  const generateNonce = async (params: PalRequestParams): Promise<{ nonce: string; sdkBacked: boolean }> => {
     const resolvedSdk = palSdk ?? resolveGlobalPalSdk();
 
     if (resolvedSdk && typeof resolvedSdk.NonceLoader === 'function') {
@@ -102,7 +102,7 @@ export function createPalNonceAdapter({
     activeManager = null;
     eventBus?.emit('ads:pal-nonce', { nonce: lastNonce, sdkBacked: false });
     return { nonce: lastNonce, sdkBacked: false };
-  }
+  };
 
   return Object.freeze({
     generateNonce,
@@ -112,4 +112,4 @@ export function createPalNonceAdapter({
     sendAdClick: () => activeManager?.sendAdClick?.(),
     sendTouch: (event: unknown) => activeManager?.sendTouch?.(event),
   });
-}
+};

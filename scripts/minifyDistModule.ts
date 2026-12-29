@@ -7,7 +7,7 @@ const SOURCE_MAP_LINE_RE = /^\/\/# sourceMappingURL=.*$/m;
  * Optimizes compiled package JS output using Rolldown compress + local-identifier mangling
  * while preserving class/function names, multiline layout for V8 line coverage, and sourceMap comments.
  */
-export function optimizeDistJs(source: string, fileName = 'module.js'): string {
+export const optimizeDistJs = (source: string, fileName = 'module.js'): string => {
   const sourceMapMatch = SOURCE_MAP_LINE_RE.exec(source);
   const result = minifySync(fileName, source, {
     module: true,
@@ -28,4 +28,4 @@ export function optimizeDistJs(source: string, fileName = 'module.js'): string {
   }
 
   return optimized;
-}
+};

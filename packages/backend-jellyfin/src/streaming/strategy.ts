@@ -47,7 +47,7 @@ export interface PlaybackStrategyResult {
   readonly sourceDescriptor: PlaybackSourceDescriptor;
 }
 
-function chooseMediaSource(input: SelectPlaybackStrategyInput): JellyfinMediaSource {
+const chooseMediaSource = (input: SelectPlaybackStrategyInput): JellyfinMediaSource => {
   if (input.source) return input.source;
   const list = input.mediaSources ?? [];
   if (input.preferredMediaSourceId) {
@@ -55,21 +55,21 @@ function chooseMediaSource(input: SelectPlaybackStrategyInput): JellyfinMediaSou
     if (matched) return matched;
   }
   return list.find((s) => s.SupportsDirectPlay) ?? list.find((s) => s.SupportsDirectStream) ?? list[0] ?? {};
-}
+};
 
-function resolveProtocol(format: 'direct' | 'hls', container: string | undefined): L0PlaybackProtocol {
+const resolveProtocol = (format: 'direct' | 'hls', container: string | undefined): L0PlaybackProtocol => {
   if (format === 'hls') return 'hls';
   return String(container || 'mp4').toLowerCase() || 'mp4';
-}
+};
 
-function toL0SubtitleFormat(codec: string | undefined): L0SubtitleDescriptor['format'] {
+const toL0SubtitleFormat = (codec: string | undefined): L0SubtitleDescriptor['format'] => {
   const lowered = String(codec || 'vtt').toLowerCase();
   if (lowered === 'ass' || lowered === 'ssa') return 'ass';
   if (lowered === 'srt' || lowered === 'subrip') return 'srt';
   return lowered === 'ttml' ? 'ttml' : 'vtt';
-}
+};
 
-function mapTrack(stream: JellyfinMediaStream, prefix: string, origin: string): PlaybackTrackDescriptor {
+const mapTrack = (stream: JellyfinMediaStream, prefix: string, origin: string): PlaybackTrackDescriptor => {
   const index = typeof stream.Index === 'number' ? stream.Index : 0;
   const label = stream.Language || stream.DisplayTitle || `${prefix}-${String(index)}`;
 
@@ -86,10 +86,10 @@ function mapTrack(stream: JellyfinMediaStream, prefix: string, origin: string): 
     ...(deliveryUrl ? { isExternal: true, deliveryUrl } : {}),
     label,
   };
-}
+};
 
 /** Negotiates Direct Play, Direct Stream, or HLS transcode strategy from Jellyfin `MediaSources`. */
-export function selectPlaybackStrategy(input: SelectPlaybackStrategyInput): PlaybackStrategyResult {
+export const selectPlaybackStrategy = (input: SelectPlaybackStrategyInput): PlaybackStrategyResult => {
   const origin = String(input.origin || '').replace(/\/+$/, '');
   const source = chooseMediaSource(input);
   const streams = Array.isArray(source.MediaStreams) ? source.MediaStreams : [];
@@ -144,4 +144,4 @@ export function selectPlaybackStrategy(input: SelectPlaybackStrategyInput): Play
     fontAttachmentUrls: subtitleAssets.fontAttachmentUrls,
     sourceDescriptor,
   };
-}
+};

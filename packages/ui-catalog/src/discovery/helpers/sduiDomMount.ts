@@ -7,12 +7,12 @@ import {
   matchSectionAction,
 } from './sduiAllowlist.ts';
 
-function wireSectionActions(
+const wireSectionActions = (
   host: HTMLElement,
   childEl: Element,
   section: SduiResolvedSection,
   tagName: string,
-): void {
+): void => {
   if (Object.keys(section.actions).length === 0 || typeof childEl.addEventListener !== 'function') return;
 
   for (const eventName of SDUI_FORWARDED_EVENTS) {
@@ -32,15 +32,15 @@ function wireSectionActions(
       });
     });
   }
-}
+};
 
 /** Mounts resolved allowlisted SDUI sections into a ShadowRoot using DOM APIs or SSR-safe fallback markup. */
-export function mountSduiShadowRoot(
+export const mountSduiShadowRoot = (
   host: HTMLElement,
   root: ShadowRoot,
   result: SduiResolveResult,
   allowlist: Readonly<Record<string, string>>,
-): void {
+): void => {
   const ownerDoc = host.ownerDocument ?? (typeof document !== 'undefined' ? document : null);
   if (!ownerDoc || typeof ownerDoc.createElement !== 'function' || typeof root.appendChild !== 'function') {
     const sectionsHtml = result.sections
@@ -91,4 +91,4 @@ export function mountSduiShadowRoot(
   }
 
   root.appendChild(pageEl);
-}
+};

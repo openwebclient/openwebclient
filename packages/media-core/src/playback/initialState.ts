@@ -1,24 +1,24 @@
 import type { DeviceContext } from '@openwebclient/platform/types';
 import type { PlaybackState, TrickplayCue } from '../types/index.ts';
 
-export function createTrickplayIndex(cues: ReadonlyArray<TrickplayCue> = []) {
+export const createTrickplayIndex = (cues: ReadonlyArray<TrickplayCue> = []) => {
   const sorted = [...cues].sort((a, b) => a.startSec - b.startSec);
 
-  function getThumbnailAt(positionSec: number): TrickplayCue | null {
+  const getThumbnailAt = (positionSec: number): TrickplayCue | null => {
     for (const cue of sorted) {
       if (positionSec >= cue.startSec && positionSec < cue.endSec) {
         return cue;
       }
     }
     return null;
-  }
+  };
 
   return Object.freeze({ cues: sorted, getThumbnailAt });
-}
+};
 
-export function createInitialPlaybackState(
+export const createInitialPlaybackState = (
   deviceContext?: Pick<DeviceContext, 'playbackProfile'> | null,
-): PlaybackState {
+): PlaybackState => {
   const profile = deviceContext?.playbackProfile || {
     maxBitrateKbps: 12000,
     bufferGoalSec: 20,
@@ -58,4 +58,4 @@ export function createInitialPlaybackState(
       preferredDrm: profile.drmSystems?.[0] ?? null,
     },
   };
-}
+};

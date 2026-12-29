@@ -1,10 +1,10 @@
 import type { SideNavItem, SideNavProfileConfig, SideNavUtilityState } from './sideNavMarkup.ts';
 
 /** Shallow equality check for navigation item lists to skip no-op Shadow DOM rebuilds. */
-export function areNavItemsEqual(
+export const areNavItemsEqual = (
   a: ReadonlyArray<SideNavItem> | null,
   b: ReadonlyArray<SideNavItem> | null,
-): boolean {
+): boolean => {
   if (a === b) return true;
   if (!a || !b || a.length !== b.length) return false;
 
@@ -12,13 +12,13 @@ export function areNavItemsEqual(
     if (a[i]?.path !== b[i]?.path || a[i]?.label !== b[i]?.label) return false;
   }
   return true;
-}
+};
 
 /** Shallow equality check for `SideNavUtilityState` snapshots. */
-export function areUtilityStatesEqual(
+export const areUtilityStatesEqual = (
   a: SideNavUtilityState | null,
   b: SideNavUtilityState | null,
-): boolean {
+): boolean => {
   if (a === b) return true;
   if (!a || !b) return false;
 
@@ -28,29 +28,29 @@ export function areUtilityStatesEqual(
     Boolean(a.inspectorOpen) === Boolean(b.inspectorOpen) &&
     Boolean(a.devToolsOpen) === Boolean(b.devToolsOpen)
   );
-}
+};
 
 /** Shallow equality check for `SideNavProfileConfig` snapshots. */
-export function areProfilesEqual(
+export const areProfilesEqual = (
   a: SideNavProfileConfig | null,
   b: SideNavProfileConfig | null,
-): boolean {
+): boolean => {
   if (a === b) return true;
   if (!a || !b) return false;
 
   return a.label === b.label && a.initials === b.initials && a.path === b.path;
-}
+};
 
 /**
  * Updates `.active`, `aria-current`, `.mobile-active-pill`, and `.more-toggle` in place
  * without replacing `<button>` DOM nodes so `:hover` and active pointer clicks never drop.
  */
-export function patchSideNavActivePath(
+export const patchSideNavActivePath = (
   root: ShadowRoot | null | undefined,
   items: ReadonlyArray<SideNavItem>,
   activePath: string,
   overflowStartIndex: number,
-): boolean {
+): boolean => {
   if (!root || !root.querySelector('nav')) return false;
 
   const buttons = root.querySelectorAll('button[data-path]');
@@ -75,4 +75,4 @@ export function patchSideNavActivePath(
   }
 
   return true;
-}
+};

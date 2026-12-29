@@ -23,7 +23,7 @@ export interface ResolvePlaybackOptions {
 }
 
 /** Creates the Jellyfin `playback` resolution, Trickplay, MediaSegments, and PlayState reporting slice. */
-export function createJellyfinPlayback({
+export const createJellyfinPlayback = ({
   request,
   state,
   origin,
@@ -35,8 +35,8 @@ export function createJellyfinPlayback({
   origin: string;
   buildDeviceProfile: () => Record<string, unknown>;
   getAuthHeader?: () => string;
-}) {
-  async function requestPlaybackInfo(itemId: string, opts: ResolvePlaybackOptions = {}) {
+}) => {
+  const requestPlaybackInfo = async (itemId: string, opts: ResolvePlaybackOptions = {}) => {
     return request<JellyfinPlaybackInfoResponse>('POST', `/Items/${encodeURIComponent(itemId)}/PlaybackInfo`, {
       query: { UserId: state.userId },
       body: {
@@ -46,9 +46,9 @@ export function createJellyfinPlayback({
         ...(opts.mediaSourceId ? { MediaSourceId: opts.mediaSourceId } : {}),
       },
     });
-  }
+  };
 
-  function negotiateStrategy(itemId: string, data: JellyfinPlaybackInfoResponse, opts: ResolvePlaybackOptions): PlaybackStrategyResult {
+  const negotiateStrategy = (itemId: string, data: JellyfinPlaybackInfoResponse, opts: ResolvePlaybackOptions): PlaybackStrategyResult => {
     const authHeader = getAuthHeader?.();
     return selectPlaybackStrategy({
       origin,
@@ -60,7 +60,7 @@ export function createJellyfinPlayback({
       ...(authHeader ? { authHeader } : {}),
       ...(opts.subtitleStreamIndex !== undefined ? { subtitleStreamIndex: opts.subtitleStreamIndex } : {}),
     });
-  }
+  };
 
   return {
     async selectPlaybackStrategy(itemId: string, opts: ResolvePlaybackOptions = {}) {
@@ -111,4 +111,4 @@ export function createJellyfinPlayback({
     getMediaSegments: (itemId: string) => fetchJellyfinSkipSegments(request, itemId),
     ...createJellyfinPlayStateReporter(request),
   };
-}
+};

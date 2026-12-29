@@ -18,13 +18,13 @@ export interface AudioQueueTrack {
   readonly streamUrl: string;
 }
 
-function readPositiveNumber(obj: object, key: string): number {
+const readPositiveNumber = (obj: object, key: string): number => {
   const val = Reflect.get(obj, key);
   return typeof val === 'number' && Number.isFinite(val) && val > 0 ? val : 0;
-}
+};
 
 /** Creates the Jellyfin `richMedia` slice for Music/Audio queues, Books/Comics, and Photos/Collections. */
-export function createJellyfinRichMedia({
+export const createJellyfinRichMedia = ({
   request,
   state,
   origin,
@@ -32,12 +32,12 @@ export function createJellyfinRichMedia({
   request: JsonHttpRequest;
   state: JellyfinAdapterState;
   origin: string;
-}) {
+}) => {
   const cleanOrigin = String(origin || '').replace(/\/+$/, '');
   const uid = () => encodeURIComponent(state.userId ?? '');
   const mapItem = (raw: RawMediaItemInput) => enrichJellyfinItem(cleanOrigin, raw);
 
-  function buildAudioStreamUrl(itemId: string, { container = 'opus,mp3|mp3,aac,flac' }: { container?: string } = {}): string {
+  const buildAudioStreamUrl = (itemId: string, { container = 'opus,mp3|mp3,aac,flac' }: { container?: string } = {}): string => {
     const params = new URLSearchParams({
       UserId: state.userId ?? '',
       Container: container,
@@ -47,7 +47,7 @@ export function createJellyfinRichMedia({
     });
     if (state.accessToken) params.set('api_key', state.accessToken);
     return `${cleanOrigin}/Audio/${encodeURIComponent(itemId)}/universal?${params.toString()}`;
-  }
+  };
 
   return {
     audio: {
@@ -138,4 +138,4 @@ export function createJellyfinRichMedia({
       },
     },
   };
-}
+};

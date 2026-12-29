@@ -31,35 +31,35 @@ export interface QualityAvailability {
 }
 
 /** Converts selector strings or numbers into candidate rate input without coercing blanks. */
-export function toPlaybackSpeedInput(value: unknown): number {
+export const toPlaybackSpeedInput = (value: unknown): number => {
   if (typeof value === 'number') return value;
   if (typeof value === 'string' && value.trim().length > 0) return Number(value);
   return Number.NaN;
-}
+};
 
 /** Returns a finite in-range speed or the supplied fallback. */
-export function normalizePlaybackSpeed(value: unknown, fallback = 1): number {
+export const normalizePlaybackSpeed = (value: unknown, fallback = 1): number => {
   const rate = toPlaybackSpeedInput(value);
   return Number.isFinite(rate) && rate >= MIN_PLAYBACK_SPEED && rate <= MAX_PLAYBACK_SPEED ? rate : fallback;
-}
+};
 
 /** Formats a playback rate as compact multiplier text (`1.5x`, `1x`). */
-export function formatPlaybackSpeed(rate: number): string {
+export const formatPlaybackSpeed = (rate: number): string => {
   return `${Math.round(rate * 100) / 100}x`;
-}
+};
 
 /** Returns true when a candidate matches a persisted quality ceiling value. */
-export function isPlayerQualityCeiling(value: unknown): value is PlayerQualityCeiling {
+export const isPlayerQualityCeiling = (value: unknown): value is PlayerQualityCeiling => {
   return QUALITY_CEILING_OPTIONS.some((ceiling) => ceiling === value);
-}
+};
 
 /** Maps a persisted ceiling to a Shaka/max-height restriction (`null` for unconstrained Auto). */
-export function qualityCeilingHeight(ceiling: PlayerQualityCeiling): number | null {
+export const qualityCeilingHeight = (ceiling: PlayerQualityCeiling): number | null => {
   return ceiling === 'auto' ? null : QUALITY_CEILING_HEIGHTS[ceiling];
-}
+};
 
 /** Normalizes advertised adapter renditions into unique ascending positive heights. */
-export function readAdapterQualityLevels(adapter: { getQualityLevels?(): ReadonlyArray<VideoQualityLevel> } | null | undefined): VideoQualityLevel[] {
+export const readAdapterQualityLevels = (adapter: { getQualityLevels?(): ReadonlyArray<VideoQualityLevel> } | null | undefined): VideoQualityLevel[] => {
   if (!adapter || typeof adapter.getQualityLevels !== 'function') return [];
   const raw = adapter.getQualityLevels();
   if (!Array.isArray(raw)) return [];
@@ -77,10 +77,10 @@ export function readAdapterQualityLevels(adapter: { getQualityLevels?(): Readonl
     }
   }
   return [...byHeight.values()].sort((a, b) => a.height - b.height);
-}
+};
 
 /** Resolves selectable caps for an active adaptive adapter or a plain-language disabled reason. */
-export function resolveQualityAvailability(driver: PlayerDriverLike | null | undefined): QualityAvailability {
+export const resolveQualityAvailability = (driver: PlayerDriverLike | null | undefined): QualityAvailability => {
   const adapter = driver?.getActiveAdapter?.() ?? null;
   if (!adapter) {
     return { available: false, levels: [], caps: [], reason: 'Adaptive quality is unavailable for this stream.' };
@@ -114,4 +114,4 @@ export function resolveQualityAvailability(driver: PlayerDriverLike | null | und
     return { available: false, levels, caps: [], reason: 'No selectable quality caps match this stream.' };
   }
   return { available: true, levels, caps, reason: '' };
-}
+};

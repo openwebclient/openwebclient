@@ -6,10 +6,10 @@ import type {
   TheaterStageLike,
 } from './types.ts';
 
-function readDocumentFullscreen(): boolean {
+const readDocumentFullscreen = (): boolean => {
   if (typeof document === 'undefined') return false;
   return Boolean(document.fullscreenElement ?? Reflect.get(document, 'webkitFullscreenElement'));
-}
+};
 
 /**
  * Manages fill-viewport theater presentation state (`isTheater`) independently

@@ -31,11 +31,11 @@ export interface ExtractGamepadActionsOptions {
   deadzone?: number;
 }
 
-export function findBestSpatialTarget(
+export const findBestSpatialTarget = (
   focusRegistry: ReadonlyMap<string, FocusableEntry>,
   current: FocusableEntry,
   direction: InputAction,
-): FocusableEntry | null {
+): FocusableEntry | null => {
   let best: FocusableEntry | null = null;
   let bestScore = Infinity;
 
@@ -52,12 +52,12 @@ export function findBestSpatialTarget(
   }
 
   return best;
-}
+};
 
-export function resolveAxisDirection(
+export const resolveAxisDirection = (
   axes: ReadonlyArray<number> | null | undefined,
   deadzone = DEFAULT_GAMEPAD_DEADZONE,
-): InputAction | null {
+): InputAction | null => {
   if (!Array.isArray(axes) || axes.length < 2) return null;
 
   const ax = axes[0] ?? 0;
@@ -72,13 +72,13 @@ export function resolveAxisDirection(
   }
 
   return ay > 0 ? INPUT_ACTIONS.DOWN : INPUT_ACTIONS.UP;
-}
+};
 
-export function extractGamepadActions(
+export const extractGamepadActions = (
   gamepad: GamepadSnapshotLike | null | undefined,
   previousButtons: ReadonlyArray<boolean> = [],
   options: ExtractGamepadActionsOptions = {},
-): ExtractedGamepadAction[] {
+): ExtractedGamepadAction[] => {
   if (!gamepad || gamepad.connected === false) return [];
 
   const actions: ExtractedGamepadAction[] = [];
@@ -106,4 +106,4 @@ export function extractGamepadActions(
   }
 
   return actions;
-}
+};

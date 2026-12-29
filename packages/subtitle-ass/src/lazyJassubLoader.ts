@@ -79,9 +79,9 @@ export const PUBLIC_SHAKA_DEMO_STREAMS: ReadonlyArray<PublicDemoStream> = Object
  * (zero upfront bundle cost) and adapts it to `LibassSubtitleBridge`, falling back
  * cleanly to DOM subtitle cues when WASM or the optional package is unavailable.
  */
-export async function createLazyJassubBridge(
+export const createLazyJassubBridge = async (
   options: LazyJassubOptions = {},
-): Promise<LibassSubtitleBridge> {
+): Promise<LibassSubtitleBridge> => {
   const { video = null, workerUrl, wasmUrl, fonts, loadConstructor } = options;
   if (!video || !loadConstructor) {
     return createAssSubtitleRenderer({ factory: null });
@@ -115,4 +115,4 @@ export async function createLazyJassubBridge(
       };
     },
   });
-}
+};

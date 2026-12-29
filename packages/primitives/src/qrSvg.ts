@@ -5,18 +5,18 @@
 
 type QrCell = 0 | 1 | null;
 
-function setCell(grid: QrCell[][], row: number, col: number, value: 0 | 1): void {
+const setCell = (grid: QrCell[][], row: number, col: number, value: 0 | 1): void => {
   const rowArr = grid[row];
   if (rowArr && col >= 0 && col < rowArr.length) {
     rowArr[col] = value;
   }
-}
+};
 
-function getCell(grid: QrCell[][], row: number, col: number): QrCell {
+const getCell = (grid: QrCell[][], row: number, col: number): QrCell => {
   return grid[row]?.[col] ?? null;
-}
+};
 
-function placeFinder(grid: QrCell[][], row: number, col: number): void {
+const placeFinder = (grid: QrCell[][], row: number, col: number): void => {
   for (let r = 0; r < 7; r += 1) {
     for (let c = 0; c < 7; c += 1) {
       const border = r === 0 || r === 6 || c === 0 || c === 6;
@@ -24,9 +24,9 @@ function placeFinder(grid: QrCell[][], row: number, col: number): void {
       setCell(grid, row + r, col + c, border || core ? 1 : 0);
     }
   }
-}
+};
 
-export function generateQrMatrix(payload: string, size = 25): (0 | 1)[][] {
+export const generateQrMatrix = (payload: string, size = 25): (0 | 1)[][] => {
   const dim = Math.max(21, size);
   const grid: QrCell[][] = Array.from({ length: dim }, () =>
     new Array<QrCell>(dim).fill(null),
@@ -67,7 +67,7 @@ export function generateQrMatrix(payload: string, size = 25): (0 | 1)[][] {
       return (dataBit ^ mask) === 1 ? 1 : 0;
     }),
   );
-}
+};
 
 /** Dimensions (in pixels) and foreground/background hex colors for inline QR SVG output. */
 export interface RenderQrSvgOptions {
@@ -76,10 +76,10 @@ export interface RenderQrSvgOptions {
   bg?: string;
 }
 
-export function renderQrSvg(
+export const renderQrSvg = (
   payload: string,
   { sizePx = 148, fg = '#0f172a', bg = '#ffffff' }: RenderQrSvgOptions = {},
-): string {
+): string => {
   const matrix = generateQrMatrix(payload, 25);
   const quiet = 2;
   const total = matrix.length + quiet * 2;
@@ -96,4 +96,4 @@ export function renderQrSvg(
   }
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${sizePx}" height="${sizePx}" role="img" aria-label="QR Code"><rect width="${total}" height="${total}" fill="${bg}"/>${rects.join('')}</svg>`;
-}
+};

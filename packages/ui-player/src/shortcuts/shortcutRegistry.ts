@@ -24,29 +24,29 @@ export const DEFAULT_PLAYER_SHORTCUTS: ReadonlyArray<ShortcutBinding> = DEFAULT_
   ([action, key, description, group]) => ({ action, key, description, group }),
 );
 
-function normalizeKey(raw: string): string {
+const normalizeKey = (raw: string): string => {
   if (raw === ' ' || raw.toLowerCase() === 'space' || raw.toLowerCase() === 'spacebar') return ' ';
   return raw.length === 1 && /^[a-zA-Z]$/.test(raw) ? raw.toLowerCase() : raw;
-}
+};
 
-function normalizeMods(key: string, mods?: ShortcutModifiers): NormalizedModifiers {
+const normalizeMods = (key: string, mods?: ShortcutModifiers): NormalizedModifiers => {
   return { ctrl: Boolean(mods?.ctrl), meta: Boolean(mods?.meta), alt: Boolean(mods?.alt), shift: SHIFT_SYMBOLS.has(key) ? false : Boolean(mods?.shift) };
-}
+};
 
-function toComboKey(key: string, mods?: ShortcutModifiers): string {
+const toComboKey = (key: string, mods?: ShortcutModifiers): string => {
   const normKey = normalizeKey(key);
   const m = normalizeMods(normKey, mods);
   return [m.ctrl ? 'ctrl' : '', m.meta ? 'meta' : '', m.alt ? 'alt' : '', m.shift ? 'shift' : '', normKey === ' ' ? 'space' : normKey].filter(Boolean).join('+');
-}
+};
 
-function isIgnoredOrigin(event: KeyboardEventLike, normKey: string, lrudMode: boolean): boolean {
+const isIgnoredOrigin = (event: KeyboardEventLike, normKey: string, lrudMode: boolean): boolean => {
   if (isEditableEventTarget(event)) return true;
   const origin = resolveEventOrigin(event);
   if (origin?.tagName?.toUpperCase() === 'SELECT') return true;
   const ce = origin?.getAttribute?.('contenteditable');
   if (ce === 'true' || ce === '') return true;
   return ARROW_KEYS.has(normKey) && (lrudMode || isNativeArrowControl(event));
-}
+};
 
 /** Centralized, conflict-checked keyboard shortcut registry for `<sbc-video-player>`. */
 export class ShortcutRegistry {

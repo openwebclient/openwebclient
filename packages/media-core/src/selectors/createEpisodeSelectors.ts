@@ -17,13 +17,13 @@ export interface EpisodeSelectorStateLike {
   [key: string]: unknown;
 }
 
-function isEpisodeSlot(value: unknown): value is EpisodeSlotLike {
+const isEpisodeSlot = (value: unknown): value is EpisodeSlotLike => {
   return Boolean(value && typeof value === 'object' && !Array.isArray(value));
-}
+};
 
-export function createEpisodeSelectors(
+export const createEpisodeSelectors = (
   episodeKey = 'currentEpisode',
-): Record<string, (state?: EpisodeSelectorStateLike | null) => unknown> {
+): Record<string, (state?: EpisodeSelectorStateLike | null) => unknown> => {
   const readSlot = (state?: EpisodeSelectorStateLike | null): EpisodeSlotLike | null => {
     const fromCatalog = state?.catalog?.[episodeKey];
     if (fromCatalog) return fromCatalog;
@@ -34,19 +34,19 @@ export function createEpisodeSelectors(
   return {
     // currentEpisode
     // nextEpisode
-    [episodeKey]: function selectEpisodeSlot(state?: EpisodeSelectorStateLike | null) {
+    [episodeKey]: (state?: EpisodeSelectorStateLike | null) => {
       return readSlot(state);
     },
 
     // currentEpisodeId
     // nextEpisodeId
-    [`${episodeKey}Id`]: function selectEpisodeId(state?: EpisodeSelectorStateLike | null): string | null {
+    [`${episodeKey}Id`]: (state?: EpisodeSelectorStateLike | null): string | null => {
       return readSlot(state)?.id ?? null;
     },
 
     // currentEpisodeTitle
     // nextEpisodeTitle
-    [`${episodeKey}Title`]: function selectEpisodeTitle(state?: EpisodeSelectorStateLike | null): string {
+    [`${episodeKey}Title`]: (state?: EpisodeSelectorStateLike | null): string => {
       const slot = readSlot(state);
       if (!slot) return '';
       if (typeof slot.title === 'string') return slot.title;
@@ -59,38 +59,38 @@ export function createEpisodeSelectors(
 
     // currentEpisodeDuration
     // nextEpisodeDuration
-    [`${episodeKey}Duration`]: function selectEpisodeDuration(
+    [`${episodeKey}Duration`]: (
       state?: EpisodeSelectorStateLike | null,
-    ): number | null {
+    ): number | null => {
       const duration = readSlot(state)?.durationSec ?? readSlot(state)?.duration;
       return typeof duration === 'number' && Number.isFinite(duration) ? duration : null;
     },
 
     // currentEpisodeSynopsis
     // nextEpisodeSynopsis
-    [`${episodeKey}Synopsis`]: function selectEpisodeSynopsis(
+    [`${episodeKey}Synopsis`]: (
       state?: EpisodeSelectorStateLike | null,
-    ): string {
+    ): string => {
       return readSlot(state)?.synopsis ?? '';
     },
 
     // currentEpisodeRating
     // nextEpisodeRating
-    [`${episodeKey}Rating`]: function selectEpisodeRating(
+    [`${episodeKey}Rating`]: (
       state?: EpisodeSelectorStateLike | null,
-    ): string {
+    ): string => {
       return readSlot(state)?.rating ?? '';
     },
 
     // currentEpisodeThumbnail
     // nextEpisodeThumbnail
-    [`${episodeKey}Thumbnail`]: function selectEpisodeThumbnail(
+    [`${episodeKey}Thumbnail`]: (
       state?: EpisodeSelectorStateLike | null,
-    ): string {
+    ): string => {
       return readSlot(state)?.thumbnailUrl ?? readSlot(state)?.posterUrl ?? '';
     },
   };
-}
+};
 
 /** Prebuilt selector map reading `currentEpisode*` and `nextEpisode*` fields from state. */
 export const episodeSelectors = Object.freeze({

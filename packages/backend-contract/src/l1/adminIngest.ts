@@ -97,7 +97,7 @@ export interface AdminIngestStorageExtension {
 }
 
 /** Runtime guard verifying whether `value` implements `AdminIngestStorageExtension`. */
-export function isAdminIngestStorageExtension(value: unknown): value is AdminIngestStorageExtension {
+export const isAdminIngestStorageExtension = (value: unknown): value is AdminIngestStorageExtension => {
   if (!value || typeof value !== 'object') return false;
   return (
     typeof Reflect.get(value, 'initMultipartUpload') === 'function' &&
@@ -108,4 +108,4 @@ export function isAdminIngestStorageExtension(value: unknown): value is AdminIng
     typeof Reflect.get(value, 'triggerScheduledTask') === 'function' &&
     typeof Reflect.get(value, 'triggerLibraryScan') === 'function'
   );
-}
+};

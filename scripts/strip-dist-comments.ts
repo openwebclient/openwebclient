@@ -10,7 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
 /** Collect byte ranges of leading/trailing JS comments while preserving sourceMap directives. */
-function collectCommentSpans(source: string, sourceFile: ts.SourceFile): Array<{ pos: number; end: number }> {
+const collectCommentSpans = (source: string, sourceFile: ts.SourceFile): Array<{ pos: number; end: number }> => {
   const spans: Array<{ pos: number; end: number }> = [];
   const seen = new Set<number>();
 
@@ -34,10 +34,10 @@ function collectCommentSpans(source: string, sourceFile: ts.SourceFile): Array<{
   visit(sourceFile);
   spans.sort((a, b) => a.pos - b.pos);
   return spans;
-}
+};
 
 /** Strips JS comments and safe leading indentation from dist output (preserves sourceMappingURL and multiline literals). */
-export function stripDistCommentsFromCode(source: string, fileName = 'module.js'): string {
+export const stripDistCommentsFromCode = (source: string, fileName = 'module.js'): string => {
   const sourceFile = ts.createSourceFile(fileName, source, ts.ScriptTarget.ES2022, true, ts.ScriptKind.JS);
   const spans = collectCommentSpans(source, sourceFile);
 
@@ -55,9 +55,9 @@ export function stripDistCommentsFromCode(source: string, fileName = 'module.js'
   }
 
   return stripLeadingIndentation(out.replace(/\n{3,}/g, '\n\n'), fileName);
-}
+};
 
-async function listDistJsFiles(dir: string): Promise<string[]> {
+const listDistJsFiles = async (dir: string): Promise<string[]> => {
   let entries;
   try {
     entries = await fs.readdir(dir, { withFileTypes: true });
@@ -76,10 +76,10 @@ async function listDistJsFiles(dir: string): Promise<string[]> {
   }
 
   return results;
-}
+};
 
 /** Strip runtime comments from emitted package dist JavaScript files under rootDir. */
-export async function stripPackageDistComments(rootDir = ROOT): Promise<{ filesProcessed: number; bytesSaved: number }> {
+export const stripPackageDistComments = async (rootDir = ROOT): Promise<{ filesProcessed: number; bytesSaved: number }> => {
   const packagesDir = path.join(rootDir, 'packages');
   const pkgEntries = await fs.readdir(packagesDir, { withFileTypes: true });
   let filesProcessed = 0;
@@ -103,7 +103,7 @@ export async function stripPackageDistComments(rootDir = ROOT): Promise<{ filesP
     }
   }
   return { filesProcessed, bytesSaved };
-}
+};
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const result = await stripPackageDistComments();

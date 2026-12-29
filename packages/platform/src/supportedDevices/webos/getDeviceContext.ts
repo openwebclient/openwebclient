@@ -9,7 +9,7 @@ import { initialDeviceInfoState } from '#src/state/initialState';
 import type { DeviceContext, DeviceContextOptions } from '#src/types';
 import { getScreenSize } from '../default/getScreenSize.ts';
 
-export function getDeviceContext(options: DeviceContextOptions = {}): DeviceContext {
+export const getDeviceContext = (options: DeviceContextOptions = {}): DeviceContext => {
   const screenSize = getScreenSize(options.runtimeGlobal);
   return {
     ...initialDeviceInfoState.deviceContext,
@@ -34,4 +34,4 @@ export function getDeviceContext(options: DeviceContextOptions = {}): DeviceCont
     videoCapabilityProfile: SMART_TV_VIDEO_CAPABILITY_PROFILE,
     playbackProfile: SMART_TV_VIDEO_CAPABILITY_PROFILE,
   };
-}
+};

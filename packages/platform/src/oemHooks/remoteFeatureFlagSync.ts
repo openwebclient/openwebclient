@@ -21,13 +21,13 @@ export interface RemoteFeatureFlagSync {
  * Remote feature-flag sync adapter (Firebase Remote Config / CDN JSON compatible)
  * with TTL cache, conditional ETag support, and offline fallback into `FeatureFlags`.
  */
-export function createRemoteFeatureFlagSync(options: {
+export const createRemoteFeatureFlagSync = (options: {
   featureFlags: Pick<FeatureFlags, 'setOverride' | 'getAll'>;
   fetcher: (ctx: { etag: string | null }) => Promise<RemoteFlagFetchResult>;
   eventBus?: EventBus | null;
   ttlMs?: number;
   now?: () => number;
-}): RemoteFeatureFlagSync {
+}): RemoteFeatureFlagSync => {
   const {
     featureFlags,
     fetcher,
@@ -39,11 +39,11 @@ export function createRemoteFeatureFlagSync(options: {
   let lastSyncAt: number | null = null;
   let lastEtag: string | null = null;
 
-  async function sync(opts: { force?: boolean } = {}): Promise<{
+  const sync = async (opts: { force?: boolean } = {}): Promise<{
     updated: boolean;
     source: 'remote' | 'cache' | 'fallback';
     flags: Record<string, unknown>;
-  }> {
+  }> => {
     const currentNow = now();
     if (!opts.force && lastSyncAt !== null && currentNow - lastSyncAt < ttlMs) {
       return { updated: false, source: 'cache', flags: featureFlags.getAll() };
@@ -70,10 +70,10 @@ export function createRemoteFeatureFlagSync(options: {
       });
       return { updated: false, source: 'fallback', flags: featureFlags.getAll() };
     }
-  }
+  };
 
   return Object.freeze({
     sync,
     getLastSyncAt: () => lastSyncAt,
   });
-}
+};

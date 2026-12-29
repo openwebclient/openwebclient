@@ -6,11 +6,11 @@ import { classifySkipSegment, formatSkipPrompt } from './skipSegments.ts';
  * Synchronizes the skip action, undo affordance, auto-skip mode control, and polite live region.
  * Missing optional HUD nodes are tolerated so partial test shells keep working.
  */
-export function syncSkipControls(
+export const syncSkipControls = (
   els: PlayerElements,
   state: PlayerViewState,
   skipUi?: SkipUiState,
-): void {
+): void => {
   const active = state.activeSkipSegment ?? null;
   const btnSkip = els.btnSkip;
   if (btnSkip) {
@@ -38,4 +38,4 @@ export function syncSkipControls(
 
   const status = els.skipStatus;
   if (status) status.textContent = skipUi?.statusText ?? '';
-}
+};

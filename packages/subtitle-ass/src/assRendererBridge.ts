@@ -29,9 +29,9 @@ export interface LibassSubtitleBridge {
  * Dependency-injected WASM `libass` (`JASSUB` / `JavascriptSubtitlesOctopus`) bridge
  * with live `±ms` subtitle sync delay adjustment and clean DOM fallback.
  */
-export function createAssSubtitleRenderer(options: {
+export const createAssSubtitleRenderer = (options: {
   factory?: ((assContent: string) => LibassRendererInstance) | null;
-} = {}): LibassSubtitleBridge {
+} = {}): LibassSubtitleBridge => {
   const { factory = null } = options;
   let instance: LibassRendererInstance | null = null;
   let delayOffsetMs = 0;
@@ -59,26 +59,26 @@ export function createAssSubtitleRenderer(options: {
       instance = null;
     },
   });
-}
+};
 
-export function applySubtitleDelayOffset(
+export const applySubtitleDelayOffset = (
   cues: ReadonlyArray<SubtitleCue>,
   offsetMs: number,
-): SubtitleCue[] {
+): SubtitleCue[] => {
   const deltaSec = (Number.isFinite(offsetMs) ? offsetMs : 0) / 1000;
   return cues.map((cue) => ({
     ...cue,
     startSec: Math.max(0, cue.startSec + deltaSec),
     endSec: Math.max(0, cue.endSec + deltaSec),
   }));
-}
+};
 
-export function mergeDualSubtitleCues(
+export const mergeDualSubtitleCues = (
   primaryText: string | null,
   secondaryText: string | null,
-): string {
+): string => {
   return [primaryText?.trim(), secondaryText?.trim()].filter(Boolean).join('\n');
-}
+};
 
 /** Raw Jellyfin 10.10+ `/MediaSegments` record using 100-nanosecond server ticks. */
 export interface RawJellyfinMediaSegment {
@@ -92,9 +92,9 @@ export interface RawJellyfinMediaSegment {
  * Normalizes Jellyfin 10.10+ `/MediaSegments/{itemId}` records into
  * standard player `SkipSegment` entries (Intro, Recap, Outro, Commercial).
  */
-export function normalizeMediaSegments(
+export const normalizeMediaSegments = (
   segments: ReadonlyArray<RawJellyfinMediaSegment>,
-): NormalizedMediaSegment[] {
+): NormalizedMediaSegment[] => {
   return segments
     .filter((s) => typeof s.StartTicks === 'number' && typeof s.EndTicks === 'number' && s.EndTicks > s.StartTicks)
     .map((s) => {
@@ -105,13 +105,13 @@ export function normalizeMediaSegments(
         endSec: Math.round((s.EndTicks ?? 0) / 10_000_000),
       };
     });
-}
+};
 
-export function buildExternalPlayerUrl(
+export const buildExternalPlayerUrl = (
   player: 'vlc' | 'mpv' | 'infuse',
   streamUrl: string,
-): string {
+): string => {
   if (player === 'vlc') return `vlc://${streamUrl}`;
   if (player === 'mpv') return `mpv://${streamUrl}`;
   return `infuse://x-callback-url/play?url=${encodeURIComponent(streamUrl)}`;
-}
+};

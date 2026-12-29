@@ -38,60 +38,60 @@ const isTv = (d: DisplayDeviceInput): boolean =>
   d.inputMode === 'dpad' || d.inputMode === 'gamepad' || Boolean(d.targetId && TV_RE.test(d.targetId));
 
 /** Maps normalized `0 -> 1` scale to container width in px. */
-export function scaleToContainerWidth(scale01: number, range: DisplayScaleRange = DEFAULT_SCALE_RANGE): number {
+export const scaleToContainerWidth = (scale01: number, range: DisplayScaleRange = DEFAULT_SCALE_RANGE): number => {
   return Math.round(range.minWidth + clamp01(scale01) * (range.maxWidth - range.minWidth));
-}
+};
 
 /** Maps container width in px to clamped `0 -> 1` scale. */
-export function containerWidthToScale(widthPx: number, range: DisplayScaleRange = DEFAULT_SCALE_RANGE): number {
+export const containerWidthToScale = (widthPx: number, range: DisplayScaleRange = DEFAULT_SCALE_RANGE): number => {
   const span = range.maxWidth - range.minWidth;
   return !Number.isFinite(widthPx) || span <= 0 ? 0 : Number(clamp01((widthPx - range.minWidth) / span).toFixed(4));
-}
+};
 
 /** Generates evenly spaced `0 -> 1` scale/width samples. */
-export function sampleContinuousScaleSteps(steps = 11, range: DisplayScaleRange = DEFAULT_SCALE_RANGE): ReadonlyArray<DisplayScaleSample> {
+export const sampleContinuousScaleSteps = (steps = 11, range: DisplayScaleRange = DEFAULT_SCALE_RANGE): ReadonlyArray<DisplayScaleSample> => {
   const n = Math.max(2, Math.floor(steps));
   return Object.freeze(Array.from({ length: n }, (_, i) => {
     const scale = Number((i / (n - 1)).toFixed(4));
     return Object.freeze({ scale, width: scaleToContainerWidth(scale, range) });
   }));
-}
+};
 
 /** Parses `?layout=<mode|auto>` from URL search string. */
-export function parseLayoutQueryOverride(search: string | null | undefined): DisplayLayoutMode | 'auto' | null {
+export const parseLayoutQueryOverride = (search: string | null | undefined): DisplayLayoutMode | 'auto' | null => {
   if (!search) return null;
   const raw = new URLSearchParams(search).get('layout')?.trim().toLowerCase() ?? '';
   return raw === 'auto' ? 'auto' : (isMode(raw) ? raw : null);
-}
+};
 
 /** Parses clamped `?layoutScale=<0..1>` from URL search string. */
-export function parseLayoutScaleQuery(search: string | null | undefined): number | null {
+export const parseLayoutScaleQuery = (search: string | null | undefined): number | null => {
   if (!search) return null;
   const raw = new URLSearchParams(search).get('layoutScale');
   const num = raw && raw.trim() ? Number(raw) : Number.NaN;
   return Number.isFinite(num) ? Number(clamp01(num).toFixed(4)) : null;
-}
+};
 
 /** Parses explicit `?layoutW=<px>&layoutH=<px>` dimensions from URL search string. */
-export function parseLayoutDimensionsQuery(search: string | null | undefined): ContainerDimensions | null {
+export const parseLayoutDimensionsQuery = (search: string | null | undefined): ContainerDimensions | null => {
   if (!search) return null;
   const params = new URLSearchParams(search);
   const w = Number(params.get('layoutW') ?? '');
   const h = Number(params.get('layoutH') ?? '');
   if (!Number.isFinite(w) || !Number.isFinite(h) || w < 160 || h < 160) return null;
   return Object.freeze({ width: Math.round(w), height: Math.round(h) });
-}
+};
 
-function autoMode(d: DisplayDeviceInput, w: number, h: number): DisplayLayoutMode {
+const autoMode = (d: DisplayDeviceInput, w: number, h: number): DisplayLayoutMode => {
   if (isTv(d)) return w >= 1280 ? 'tv-10ft' : 'tv-compact';
   if (h > 0 && h < 520 && w < 900) return 'mobile-landscape';
   return w < 640 ? 'mobile-compact' : w < 1024 ? 'tablet-split' : w < 1440 ? 'desktop-standard' : 'desktop-wide';
-}
+};
 
-function build(
+const build = (
   mode: DisplayLayoutMode, w: number, h: number, strictBinding: boolean,
   overrideSource: DisplayOverrideSource, scale01: number,
-): ResolvedDisplayLayout {
+): ResolvedDisplayLayout => {
   const p = DISPLAY_LAYOUT_MATRIX[mode];
   return Object.freeze({
     ...p,
@@ -100,12 +100,12 @@ function build(
     strictBinding, isOverridden: overrideSource !== 'none', overrideSource,
     containerWidth: w, containerHeight: h, scale01,
   });
-}
+};
 
 /** Deterministically resolves `(DeviceContext, ContainerDimensions)` with optional `strictBinding` & overrides. */
-export function resolveDisplayLayout(
+export const resolveDisplayLayout = (
   device: DisplayDeviceInput, dimensions: ContainerDimensions, override?: DisplayOverrideOptions,
-): ResolvedDisplayLayout {
+): ResolvedDisplayLayout => {
   const w = Math.max(0, Number.isFinite(dimensions.width) ? Math.round(dimensions.width) : 0);
   const h = Math.max(0, Number.isFinite(dimensions.height) ? Math.round(dimensions.height) : 0);
   const range = override?.scaleRange ?? DEFAULT_SCALE_RANGE;
@@ -143,4 +143,4 @@ export function resolveDisplayLayout(
   }
 
   return build(autoMode(device, w, h), w, h, override?.strictBinding ?? true, 'none', s);
-}
+};

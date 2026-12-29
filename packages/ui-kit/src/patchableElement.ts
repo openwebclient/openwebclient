@@ -7,7 +7,7 @@ interface ConstructableSheetLike {
 
 const sheetCache = new Map<string, ConstructableSheetLike>();
 
-function getOrCreateSheet(cssText: string): ConstructableSheetLike | null {
+const getOrCreateSheet = (cssText: string): ConstructableSheetLike | null => {
   const Ctor: unknown = Reflect.get(globalThis, 'CSSStyleSheet');
   if (typeof Ctor !== 'function') return null;
 
@@ -27,10 +27,10 @@ function getOrCreateSheet(cssText: string): ConstructableSheetLike | null {
   } catch {
     return null;
   }
-}
+};
 
 /** Attaches cached constructable CSSStyleSheet to a ShadowRoot with safe inline `<style>` fallback for SSR/legacy runtimes. */
-export function applyConstructableStyle(root: ShadowRoot, cssText: string): void {
+export const applyConstructableStyle = (root: ShadowRoot, cssText: string): void => {
   const sheet = getOrCreateSheet(cssText);
   const adopted: unknown = Reflect.get(root, 'adoptedStyleSheets');
   if (sheet && Array.isArray(adopted)) {
@@ -53,7 +53,7 @@ export function applyConstructableStyle(root: ShadowRoot, cssText: string): void
   styleEl.setAttribute('data-sbc-sheet', 'true');
   styleEl.textContent = cssText;
   root.prepend(styleEl);
-}
+};
 
 /**
  * Mount-once / patch-in-place Custom Element base preventing destructive `root.innerHTML` wipes

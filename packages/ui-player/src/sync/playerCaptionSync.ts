@@ -6,13 +6,13 @@ import { readNativeTrackCaption, type CaptionSyncContext } from './captionHelper
 
 export { scheduleSubtitleUnavailableReset, type CaptionSyncContext } from './captionHelpers.ts';
 
-function resolveCaptionDiagnostics(
+const resolveCaptionDiagnostics = (
   track: string,
   state: PlayerViewState,
   cueCount: number,
   hasShowingNative: boolean,
   liveCtx?: CaptionSyncContext,
-): SubtitleDiagnostics {
+): SubtitleDiagnostics => {
   const hasStreamTrack = (liveCtx?.streamTextTracks?.length ?? 0) > 0;
   if (liveCtx?.subtitleLoadError) {
     const kind = liveCtx.subtitleLoadError.kind;
@@ -31,16 +31,16 @@ function resolveCaptionDiagnostics(
     ? `CC (${track}) · Broadcast provides no embedded caption track`
     : `CC (${track}) · Source provides no subtitle track for this title`;
   return Object.freeze({ status: 'source-unavailable', track, message: msg, cueCount: 0, sourceKind: 'none' });
-}
+};
 
 /** Synchronizes active WebVTT/native/ASS captions and subtitle status banners into shadow DOM. */
-export function syncCaption(
+export const syncCaption = (
   els: PlayerElements,
   state: PlayerViewState,
   manualCaption: string,
   cues: ReadonlyArray<SubtitleCue>,
   liveCtx?: CaptionSyncContext,
-): SubtitleDiagnostics {
+): SubtitleDiagnostics => {
   const el = els.caption;
   const statusEl = els.subtitleStatus;
   const track = state.subtitleTrack || 'off';
@@ -87,4 +87,4 @@ export function syncCaption(
   el.style.color = css.color;
   el.textContent = text;
   return diag;
-}
+};

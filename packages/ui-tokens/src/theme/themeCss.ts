@@ -5,7 +5,7 @@ import type { ThemeDefinition, ThemeTargetElementLike } from './types.ts';
 const THEME_STYLE_ELEMENT_ID = 'sbc-active-theme-sheet';
 
 /** Maps a `ThemeDefinition` into CSS custom properties (`--sbc-*`) that pierce Shadow DOM. */
-export function themeToCssVariables(theme: ThemeDefinition): Readonly<Record<string, string>> {
+export const themeToCssVariables = (theme: ThemeDefinition): Readonly<Record<string, string>> => {
   const { palette: p, typography: t, shape: s, motion: m } = theme;
 
   return Object.freeze({
@@ -70,10 +70,10 @@ export function themeToCssVariables(theme: ThemeDefinition): Readonly<Record<str
     '--sbc-hover-lift': m.hoverLiftPx,
     '--sbc-hover-scale': m.hoverScale,
   });
-}
+};
 
 /** Renders a complete CSS stylesheet block (`:root` variables, light overrides, keyframes, reduced motion). */
-export function buildThemeStyleSheet(theme: ThemeDefinition): string {
+export const buildThemeStyleSheet = (theme: ThemeDefinition): string => {
   const vars = themeToCssVariables(theme);
   const declarations = Object.entries(vars)
     .map(([key, value]) => `  ${key}: ${value};`)
@@ -102,13 +102,13 @@ export function buildThemeStyleSheet(theme: ThemeDefinition): string {
     --sbc-hover-scale: 1;
   }
 }`;
-}
+};
 
 /** Injects or updates the active `:root` theme stylesheet inside a document `<head>`. */
-export function injectThemeStyleSheet(
+export const injectThemeStyleSheet = (
   doc: ThemeTargetElementLike['ownerDocument'],
   css: string,
-): void {
+): void => {
   if (!doc?.createElement || !doc.head?.appendChild) return;
 
   const existing = doc.getElementById?.(THEME_STYLE_ELEMENT_ID) ?? null;
@@ -121,4 +121,4 @@ export function injectThemeStyleSheet(
   created.id = THEME_STYLE_ELEMENT_ID;
   created.textContent = css;
   appendStyleChildSafe(doc.head, created);
-}
+};

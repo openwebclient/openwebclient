@@ -18,7 +18,7 @@ import {
 
 export type { DrmNavigatorLike } from './licenseExchange.ts';
 
-export function createDrmController({
+export const createDrmController = ({
   deviceContext = null,
   navigatorImpl = resolveDefaultDrmNavigator(),
   fetchImpl = resolveDefaultDrmFetch(),
@@ -30,11 +30,11 @@ export function createDrmController({
   fetchImpl?: DrmFetchLike | null;
   eventBus?: EventBus | null;
   closeTimeoutMs?: number;
-} = {}) {
+} = {}) => {
   let activeKeySystem: string | null = null;
   const activeSessions = new Set<DrmKeySessionLike>();
 
-  async function probeSupportedKeySystem({
+  const probeSupportedKeySystem = async ({
     preferredSystems = deviceContext?.playbackProfile?.drmSystems || [DRM_KEY_SYSTEMS.WIDEVINE],
     videoContentType = 'video/mp4; codecs="avc1.640028"',
     audioContentType = 'audio/mp4; codecs="mp4a.40.2"',
@@ -44,7 +44,7 @@ export function createDrmController({
     videoContentType?: string;
     audioContentType?: string;
     robustness?: string;
-  } = {}) {
+  } = {}) => {
     if (!navigatorImpl || typeof navigatorImpl.requestMediaKeySystemAccess !== 'function') {
       return { supported: false, keySystem: null, access: null, reason: 'EME API unavailable' };
     }
@@ -66,14 +66,14 @@ export function createDrmController({
       }
     }
     return { supported: false, keySystem: null, access: null, reason: 'No matching DRM key system supported' };
-  }
+  };
 
-  async function attachToVideo(
+  const attachToVideo = async (
     videoElement: VideoElementLike,
     {
       licenseUrl, licenseHeaders = {}, initDataType = 'cenc', initData = null,
     }: { licenseUrl?: string; licenseHeaders?: Record<string, string>; initDataType?: string; initData?: BufferSource | null } = {},
-  ) {
+  ) => {
     if (!videoElement || typeof videoElement.setMediaKeys !== 'function') {
       throw new Error('DRM attach requires a media element supporting setMediaKeys().');
     }
@@ -84,7 +84,7 @@ export function createDrmController({
     const mediaKeys = await probe.access.createMediaKeys();
     await videoElement.setMediaKeys(mediaKeys);
 
-    async function openSession(type: string, data: BufferSource): Promise<DrmKeySessionLike> {
+    const openSession = async (type: string, data: BufferSource): Promise<DrmKeySessionLike> => {
       const session = mediaKeys.createSession();
       activeSessions.add(session);
 
@@ -103,7 +103,7 @@ export function createDrmController({
       session.addEventListener?.('keystatuseschange', () => emitDrmKeyStatuses({ session, activeKeySystem, eventBus }));
       await session.generateRequest(type, data);
       return session;
-    }
+    };
 
     const onEncrypted = (rawEv: unknown): void => {
       if (!rawEv || typeof rawEv !== 'object') return;
@@ -132,7 +132,7 @@ export function createDrmController({
         }
       },
     };
-  }
+  };
 
   return Object.freeze({ getActiveKeySystem: () => activeKeySystem, probeSupportedKeySystem, attachToVideo });
-}
+};

@@ -12,10 +12,10 @@ import { bindPlayerSkipPreferences } from './skipSegmentController.ts';
 export type { VideoPlayerHostLike } from '../constants.ts';
 const SCRUB_COMMIT_DELAY_MS = 140;
 
-export function bindControlEvents({ host, els }: {
+export const bindControlEvents = ({ host, els }: {
   host: VideoPlayerHostLike;
   els: PlayerElements;
-}): () => void {
+}): () => void => {
   const { video } = els;
   let pendingScrubSec: number | null = null;
   let scrubCommitTimer: ReturnType<typeof setTimeout> | null = null;
@@ -140,4 +140,4 @@ export function bindControlEvents({ host, els }: {
     unbindSkipPrefs();
     unbindPlaybackPrefs();
   };
-}
+};

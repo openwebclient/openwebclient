@@ -19,20 +19,20 @@ interface ExternalConsumer {
   readonly range: string;
 }
 
-function isRecord(val: unknown): val is Record<string, unknown> {
+const isRecord = (val: unknown): val is Record<string, unknown> => {
   return typeof val === 'object' && val !== null && !Array.isArray(val);
-}
+};
 
-function readStringMap(val: unknown): Record<string, string> {
+const readStringMap = (val: unknown): Record<string, string> => {
   if (!isRecord(val)) return {};
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(val)) {
     if (typeof v === 'string') out[k] = v;
   }
   return out;
-}
+};
 
-async function loadWorkspacePackages(): Promise<ReadonlyArray<WorkspacePkgInfo>> {
+const loadWorkspacePackages = async (): Promise<ReadonlyArray<WorkspacePkgInfo>> => {
   const entries = await fs.readdir(PACKAGES_DIR, { withFileTypes: true });
   const pkgs: WorkspacePkgInfo[] = [];
 
@@ -50,18 +50,18 @@ async function loadWorkspacePackages(): Promise<ReadonlyArray<WorkspacePkgInfo>>
   }
 
   return pkgs;
-}
+};
 
-async function readExampleDirs(sibRoot: string): Promise<ReadonlyArray<string>> {
+const readExampleDirs = async (sibRoot: string): Promise<ReadonlyArray<string>> => {
   try {
     const entries = await fs.readdir(path.join(sibRoot, 'examples'), { withFileTypes: true });
     return entries.filter((e) => e.isDirectory()).map((e) => e.name);
   } catch {
     return [];
   }
-}
+};
 
-async function discoverExternalConsumers(affectedNames: ReadonlySet<string>): Promise<ExternalConsumer[]> {
+const discoverExternalConsumers = async (affectedNames: ReadonlySet<string>): Promise<ExternalConsumer[]> => {
   const workspaceParent = path.resolve(REPO_ROOT, '..');
   const out: ExternalConsumer[] = [];
   let siblings;
@@ -96,10 +96,10 @@ async function discoverExternalConsumers(affectedNames: ReadonlySet<string>): Pr
   }
 
   return out.sort((a, b) => a.repo.localeCompare(b.repo) || a.dependency.localeCompare(b.dependency));
-}
+};
 
 /** Resolves upstream/downstream package impact for a workspace package or file path. */
-export async function computePackageImpact(target: string) {
+export const computePackageImpact = async (target: string) => {
   const specs = await loadWorkspacePackages();
   const clean = target.replace(/\\/g, '/').replace(/^\.\//, '');
   const owner = specs.find((s) => s.name === clean || s.dirName === clean || clean.startsWith(`packages/${s.dirName}/`));
@@ -126,16 +126,16 @@ export async function computePackageImpact(target: string) {
     allAffectedDownstreamPackages: [...transitive],
     externalWorkspaceConsumers: await discoverExternalConsumers(affectedSet),
   };
-}
+};
 
-async function findImpact(target: string): Promise<void> {
+const findImpact = async (target: string): Promise<void> => {
   const report = await computePackageImpact(target);
   if (!report) {
     console.error(`No @openwebclient package owns "${target}". Pass a package name or packages/<pkg>/... path.`);
     process.exit(1);
   }
   console.log(JSON.stringify(report, null, 2));
-}
+};
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const query = process.argv[2];

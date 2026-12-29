@@ -25,7 +25,7 @@ const DEFAULT_QOE_EVENTS = [
 /**
  * Batched Mux/OTel-style QoE beacon transport with retry backoff and unload-safe sendBeacon flush.
  */
-export function createQoeBeaconTransport({
+export const createQoeBeaconTransport = ({
   endpointUrl,
   fetchImpl = typeof fetch !== 'undefined' ? (u, init) => fetch(u, init) : null,
   sendBeaconImpl = typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function'
@@ -38,7 +38,7 @@ export function createQoeBeaconTransport({
   baseDelayMs = 200,
   sleepImpl = defaultSleep,
   windowRef = typeof window !== 'undefined' ? window : null,
-}: CreateQoeBeaconTransportOptions): QoeBeaconTransport {
+}: CreateQoeBeaconTransportOptions): QoeBeaconTransport => {
   if (!endpointUrl) {
     throw new TypeError('createQoeBeaconTransport: endpointUrl is required');
   }
@@ -50,7 +50,7 @@ export function createQoeBeaconTransport({
   let failedCount = 0;
   let droppedCount = 0;
 
-  async function postBatch(batch: QoeBeaconRecord[]): Promise<boolean> {
+  const postBatch = async (batch: QoeBeaconRecord[]): Promise<boolean> => {
     if (typeof fetchImpl !== 'function') return false;
 
     const body = JSON.stringify({ events: batch });
@@ -75,9 +75,9 @@ export function createQoeBeaconTransport({
     }
 
     return retryableFailure ? false : false;
-  }
+  };
 
-  async function flush({ useBeacon = false } = {}): Promise<{ sent: number; failed: number }> {
+  const flush = async ({ useBeacon = false } = {}): Promise<{ sent: number; failed: number }> => {
     if (queue.length === 0) return { sent: 0, failed: 0 };
     const batch = queue.splice(0, queue.length);
 
@@ -96,9 +96,9 @@ export function createQoeBeaconTransport({
     }
     failedCount += batch.length;
     return { sent: 0, failed: batch.length };
-  }
+  };
 
-  function enqueue(eventName: string, payload: unknown): number {
+  const enqueue = (eventName: string, payload: unknown): number => {
     if (maxQueueSize > 0 && queue.length >= maxQueueSize) {
       queue.shift();
       droppedCount += 1;
@@ -106,7 +106,7 @@ export function createQoeBeaconTransport({
     queue.push({ eventName, timestamp: Date.now(), payload });
     if (queue.length >= batchSize) void flush();
     return queue.length;
-  }
+  };
 
   const handleUnload = (): void => { void flush({ useBeacon: true }); };
 
@@ -144,4 +144,4 @@ export function createQoeBeaconTransport({
       windowRef?.removeEventListener?.('pagehide', handleUnload);
     },
   });
-}
+};

@@ -12,7 +12,7 @@ import type {
 let activeDictionary: GlossaryDictionary = Object.freeze({});
 let activeIndex: Map<string, GlossaryEntry> = new Map();
 
-function buildIndex(dict: GlossaryDictionary): Map<string, GlossaryEntry> {
+const buildIndex = (dict: GlossaryDictionary): Map<string, GlossaryEntry> => {
   const index = new Map<string, GlossaryEntry>();
   for (const [key, entry] of Object.entries(dict)) {
     const normKey = normalizeGlossaryKey(key);
@@ -25,26 +25,26 @@ function buildIndex(dict: GlossaryDictionary): Map<string, GlossaryEntry> {
     }
   }
   return index;
-}
+};
 
 /** Registers the canonical single-source glossary dictionary used by `<sbc-glossary-term>` elements. */
-export function registerGlossaryDictionary(dict: GlossaryDictionary): GlossaryDictionary {
+export const registerGlossaryDictionary = (dict: GlossaryDictionary): GlossaryDictionary => {
   activeDictionary = Object.freeze({ ...dict });
   activeIndex = buildIndex(activeDictionary);
   return activeDictionary;
-}
+};
 
 /** Returns the currently registered canonical glossary dictionary. */
-export function getGlossaryDictionary(): GlossaryDictionary { return activeDictionary; }
+export const getGlossaryDictionary = (): GlossaryDictionary => { return activeDictionary; };
 
 /** Looks up a glossary entry by raw key, display term, or alias in `dict` (or the registered dictionary). */
-export function lookupGlossaryEntry(termOrKey: string, dict?: GlossaryDictionary | null): GlossaryEntry | null {
+export const lookupGlossaryEntry = (termOrKey: string, dict?: GlossaryDictionary | null): GlossaryEntry | null => {
   const key = normalizeGlossaryKey(termOrKey);
   if (!key) return null;
   return (dict ? buildIndex(dict) : activeIndex).get(key) ?? null;
-}
+};
 
-function syncGlossaryPanels(root: GlossaryQueryRootLike, dict: GlossaryDictionary): void {
+const syncGlossaryPanels = (root: GlossaryQueryRootLike, dict: GlossaryDictionary): void => {
   const seen = new Set<unknown>();
   const syncIn = (target: GlossaryQueryRootLike | null | undefined): void => {
     if (!target || typeof target.querySelectorAll !== 'function') return;
@@ -56,14 +56,14 @@ function syncGlossaryPanels(root: GlossaryQueryRootLike, dict: GlossaryDictionar
   };
   syncIn(root);
   if (typeof document !== 'undefined' && !Object.is(root, document)) syncIn(document);
-}
+};
 
 /** Registers `dict`, syncs `<sbc-glossary-panel>`, auto-annotates prose (unless disabled), and binds tooltip nodes. */
-export function bindGlossaryTooltips(
+export const bindGlossaryTooltips = (
   root: GlossaryQueryRootLike | null,
   dict: GlossaryDictionary,
   options: GlossaryBindOptions = {},
-): number {
+): number => {
   const registered = registerGlossaryDictionary(dict);
   if (!root || typeof root.querySelectorAll !== 'function') return 0;
 
@@ -85,10 +85,10 @@ export function bindGlossaryTooltips(
     bound += 1;
   }
   return bound;
-}
+};
 
 /** Audits every `<sbc-glossary-term>` and `[data-glossary-term]` under `root` to guarantee 0 empty tooltips. */
-export function auditGlossaryBindings(root: GlossaryQueryRootLike | null, dict?: GlossaryDictionary | null): GlossaryAuditReport {
+export const auditGlossaryBindings = (root: GlossaryQueryRootLike | null, dict?: GlossaryDictionary | null): GlossaryAuditReport => {
   if (!root || typeof root.querySelectorAll !== 'function') {
     return Object.freeze({ total: 0, resolved: 0, issues: Object.freeze([]), passed: true });
   }
@@ -109,4 +109,4 @@ export function auditGlossaryBindings(root: GlossaryQueryRootLike | null, dict?:
   }
 
   return Object.freeze({ total, resolved, issues: Object.freeze(issues), passed: issues.length === 0 });
-}
+};

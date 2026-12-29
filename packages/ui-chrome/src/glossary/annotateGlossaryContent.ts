@@ -24,7 +24,7 @@ interface DomDocumentLike {
 
 const isBoundaryChar = (ch: string | undefined): boolean => !ch || !/[A-Za-z0-9-]/.test(ch);
 
-function buildPhraseRules(dict: GlossaryDictionary): PhraseRule[] {
+const buildPhraseRules = (dict: GlossaryDictionary): PhraseRule[] => {
   const seen = new Set<string>();
   const rules: PhraseRule[] = [];
 
@@ -41,13 +41,13 @@ function buildPhraseRules(dict: GlossaryDictionary): PhraseRule[] {
     }
   }
   return rules.sort((a, b) => b.phrase.length - a.phrase.length);
-}
+};
 
-function isDomNodeLike(value: unknown): value is DomNodeLike {
+const isDomNodeLike = (value: unknown): value is DomNodeLike => {
   return typeof value === 'object' && value !== null && 'nodeType' in value && 'parentNode' in value;
-}
+};
 
-function isDomDocumentLike(value: unknown): value is DomDocumentLike {
+const isDomDocumentLike = (value: unknown): value is DomDocumentLike => {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -56,9 +56,9 @@ function isDomDocumentLike(value: unknown): value is DomDocumentLike {
     'createTextNode' in value &&
     typeof Reflect.get(value, 'createTextNode') === 'function'
   );
-}
+};
 
-function isExcludedElement(el: DomNodeLike, selector: string): boolean {
+const isExcludedElement = (el: DomNodeLike, selector: string): boolean => {
   if (typeof el.matches === 'function') {
     try {
       if (el.matches(selector)) return true;
@@ -71,19 +71,19 @@ function isExcludedElement(el: DomNodeLike, selector: string): boolean {
     || (el.getAttribute?.('data-glossary-skip') !== null && el.getAttribute?.('data-glossary-skip') !== undefined)
     || el.getAttribute?.('contenteditable') === 'true',
   );
-}
+};
 
-function collectTextNodes(root: DomNodeLike, selector: string, out: DomNodeLike[]): void {
+const collectTextNodes = (root: DomNodeLike, selector: string, out: DomNodeLike[]): void => {
   if (!root.childNodes) return;
   for (const child of Array.from(root.childNodes)) {
     if (!isDomNodeLike(child)) continue;
     if (child.nodeType === 3) { if (child.textContent?.trim()) out.push(child); }
     else if (child.nodeType === 1 && !isExcludedElement(child, selector)) collectTextNodes(child, selector, out);
   }
-}
+};
 
 /** Walks prose text nodes under `root` and idempotently wraps dictionary terms in `<sbc-glossary-term>`. */
-export function annotateGlossaryContent(root: unknown, dict: GlossaryDictionary, options: GlossaryBindOptions = {}): number {
+export const annotateGlossaryContent = (root: unknown, dict: GlossaryDictionary, options: GlossaryBindOptions = {}): number => {
   if (!isDomNodeLike(root) || !root.childNodes) return 0;
   const doc: unknown = root.ownerDocument ?? (typeof document !== 'undefined' ? document : null);
   if (!isDomDocumentLike(doc)) return 0;
@@ -145,4 +145,4 @@ export function annotateGlossaryContent(root: unknown, dict: GlossaryDictionary,
     parent.removeChild(textNode);
   }
   return wrapped;
-}
+};

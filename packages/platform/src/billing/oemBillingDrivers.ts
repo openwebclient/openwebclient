@@ -11,19 +11,19 @@ export type {
   WebOsLunaServiceLike,
 } from './types.ts';
 
-function toRecordList(raw: unknown): Record<string, unknown>[] {
+const toRecordList = (raw: unknown): Record<string, unknown>[] => {
   if (!Array.isArray(raw)) return [];
   return raw.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object' && !Array.isArray(item)));
-}
+};
 
 /** Samsung Tizen `webapis.billing` OEM checkout driver implementing `OemStoreBridge`. */
-export function createTizenBillingDriver(options: {
+export const createTizenBillingDriver = (options: {
   billingApi: TizenBillingApiLike;
   appId: string;
   countryCode?: string;
   customId?: string;
   serverType?: 'PRD' | 'DEV';
-}): OemStoreBridge {
+}): OemStoreBridge => {
   const { billingApi, appId, countryCode = 'US', customId = 'user-1', serverType = 'PRD' } = options;
   const toErr = (e: unknown) => (e instanceof Error ? e : new Error(String(e)));
 
@@ -68,13 +68,13 @@ export function createTizenBillingDriver(options: {
   };
 
   return Object.freeze(bridge);
-}
+};
 
 /** LG webOS `luna://com.webos.service.iap` checkout driver implementing `OemStoreBridge`. */
-export function createWebOsBillingDriver(options: {
+export const createWebOsBillingDriver = (options: {
   lunaService: WebOsLunaServiceLike;
   appId: string;
-}): OemStoreBridge {
+}): OemStoreBridge => {
   const { lunaService, appId } = options;
   const call = (method: string, parameters: Record<string, unknown>) =>
     new Promise<Record<string, unknown>>((resolve, reject) => {
@@ -113,10 +113,10 @@ export function createWebOsBillingDriver(options: {
   };
 
   return Object.freeze(bridge);
-}
+};
 
 /** PlayStation / Xbox Console Store SDK driver implementing `OemStoreBridge`. */
-export function createConsoleStoreDriver(options: { storeSdk: ConsoleStoreSdkLike }): OemStoreBridge {
+export const createConsoleStoreDriver = (options: { storeSdk: ConsoleStoreSdkLike }): OemStoreBridge => {
   const { storeSdk } = options;
 
   const bridge: OemStoreBridge = {
@@ -142,4 +142,4 @@ export function createConsoleStoreDriver(options: { storeSdk: ConsoleStoreSdkLik
   };
 
   return Object.freeze(bridge);
-}
+};

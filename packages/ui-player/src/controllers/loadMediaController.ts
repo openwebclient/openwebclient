@@ -41,21 +41,21 @@ export interface LoadPlayerMediaOptions {
   loadTimeoutMs?: number;
 }
 
-function resolveOptionalNetworkSource(
+const resolveOptionalNetworkSource = (
   streamUrl: string,
   options: { streamGatewayUrl?: string | null; autoplay: boolean },
-): ParsedNetworkStream | null {
+): ParsedNetworkStream | null => {
   if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(streamUrl.trim())) return null;
   return resolveNetworkStream(streamUrl, {
     autoplay: options.autoplay,
     ...(options.streamGatewayUrl !== undefined ? { streamGatewayUrl: options.streamGatewayUrl } : {}),
   });
-}
+};
 
-export async function loadPlayerMedia(
+export const loadPlayerMedia = async (
   host: VideoPlayerHostLike,
   opts: LoadPlayerMediaOptions = {},
-) {
+) => {
   const {
     streamUrl, format = 'direct', drm = null, deviceContext = null, eventBus = null,
     shakaModule = null, driverFactory = null, skipSegments = [], autoSkipIntros, bifBuffer = null,
@@ -119,4 +119,4 @@ export async function loadPlayerMedia(
   } catch (err: unknown) {
     return failVideoPlayerMediaLoad(host, err instanceof Error ? err.message : String(err));
   }
-}
+};

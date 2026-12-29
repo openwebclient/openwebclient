@@ -2,13 +2,13 @@ import type { JsonHttpRequest, ProfileRecord } from '@openwebclient/data-types/b
 import type { StreamingOttState } from './types.ts';
 
 /** Creates the Streaming OTT multi-profile CRUD domain slice. */
-export function createStreamingOttProfiles({
+export const createStreamingOttProfiles = ({
   request,
   state,
 }: {
   request: JsonHttpRequest;
   state: StreamingOttState;
-}) {
+}) => {
   return {
     async list(): Promise<ProfileRecord[]> {
       const data = await request<{ profiles?: ProfileRecord[] }>(
@@ -43,4 +43,4 @@ export function createStreamingOttProfiles({
       return { removed: profileId };
     },
   };
-}
+};

@@ -52,7 +52,7 @@ const errStr = (obj: object | null, k: string): string => {
   return typeof v === 'string' ? v : '';
 };
 
-function resolveCategory(code: string, message: string, rawCategory: string, isBiz: boolean): string {
+const resolveCategory = (code: string, message: string, rawCategory: string, isBiz: boolean): string => {
   if (rawCategory !== ERROR_CATEGORIES.UNKNOWN) return rawCategory;
 
   if (isBiz) {
@@ -69,21 +69,21 @@ function resolveCategory(code: string, message: string, rawCategory: string, isB
   if (/network|fetch|offline|timeout/i.test(`${code} ${message}`)) return ERROR_CATEGORIES.NETWORK;
   if (/mse|decode|media|playback|buffer/i.test(`${code} ${message}`)) return ERROR_CATEGORIES.PLAYBACK;
   return rawCategory;
-}
+};
 
 /**
  * Five-tier cross-client error normalizer & event emitter (RFC-001 §8.3).
  * Explicitly separates business policy restrictions (`BEX-*`) from technical faults.
  */
-export function createErrorManager({
+export const createErrorManager = ({
   eventBus = null,
   store = null,
   getCurrentRoute = null,
-}: CreateErrorManagerOptions = {}): ErrorManager {
-  function classify(
+}: CreateErrorManagerOptions = {}): ErrorManager => {
+  const classify = (
     error: unknown,
     fallbackCategory: string = ERROR_CATEGORIES.UNKNOWN,
-  ): NormalizedClientError | null {
+  ): NormalizedClientError | null => {
     if (!error) return null;
 
     const obj = typeof error === 'object' ? error : null;
@@ -116,9 +116,9 @@ export function createErrorManager({
         (category === ERROR_CATEGORIES.NETWORK || category === ERROR_CATEGORIES.PLAYBACK),
       timestamp: Date.now(),
     });
-  }
+  };
 
-  function report(error: unknown, fallbackCategory?: string): NormalizedClientError | null {
+  const report = (error: unknown, fallbackCategory?: string): NormalizedClientError | null => {
     const normalized = classify(error, fallbackCategory);
     if (!normalized) return null;
 
@@ -131,12 +131,12 @@ export function createErrorManager({
       if (normalized.isBusinessRestriction) eventBus.emit('error:reported', normalized);
     }
     return normalized;
-  }
+  };
 
-  function clear(): void {
+  const clear = (): void => {
     if (store) store.dispatch('ERROR/SET', null);
     if (eventBus) eventBus.emit('error:cleared', {});
-  }
+  };
 
   return Object.freeze({ classify, report, clear });
-}
+};

@@ -35,7 +35,7 @@ export const DEFAULT_RECONNECT_MAX_DELAY_MS = 30_000;
 export const DEFAULT_JITTER_RATIO = 0.25;
 
 /** Computes exponential reconnect delay capped at `maxDelayMs` with bounded symmetric jitter. */
-export function computeReconnectDelayMs(
+export const computeReconnectDelayMs = (
   attempt: number,
   {
     baseMs = 1000,
@@ -43,7 +43,7 @@ export function computeReconnectDelayMs(
     jitterRatio = DEFAULT_JITTER_RATIO,
     rng = Math.random,
   }: { baseMs?: number; maxDelayMs?: number; jitterRatio?: number; rng?: () => number } = {},
-): number {
+): number => {
   const safeBase = Math.max(0, baseMs);
   const safeCap = Math.max(safeBase, maxDelayMs);
   const exp = Math.min(safeCap, safeBase * Math.pow(2, Math.max(0, attempt)));
@@ -51,23 +51,23 @@ export function computeReconnectDelayMs(
   const offset = (Math.min(1, Math.max(0, rng())) * 2 - 1) * (exp * clampedRatio);
 
   return Math.max(0, Math.min(safeCap, Math.round(exp + offset)));
-}
+};
 
-export function buildJellyfinSocketUrl(serverUrl: string, accessToken: string, deviceId: string): string {
+export const buildJellyfinSocketUrl = (serverUrl: string, accessToken: string, deviceId: string): string => {
   const parsed = new URL(serverUrl);
   const wsProto = parsed.protocol === 'https:' ? 'wss:' : 'ws:';
   const basePath = parsed.pathname.replace(/\/+$/, '');
   const params = new URLSearchParams({ api_key: accessToken, deviceId });
   return `${wsProto}//${parsed.host}${basePath}/socket?${params.toString()}`;
-}
+};
 
-export function unrefTimer(timer: unknown): void {
+export const unrefTimer = (timer: unknown): void => {
   if (timer && typeof timer === 'object' && 'unref' in timer && typeof timer.unref === 'function') {
     Reflect.apply(timer.unref, timer, []);
   }
-}
+};
 
-export function defaultWebSocketFactory(u: string): WebSocketLike {
+export const defaultWebSocketFactory = (u: string): WebSocketLike => {
   const native = new WebSocket(u);
   return {
     get readyState() { return native.readyState; },
@@ -77,9 +77,9 @@ export function defaultWebSocketFactory(u: string): WebSocketLike {
       native.addEventListener(t, (e) => fn({ data: 'data' in e ? Reflect.get(e, 'data') : undefined }));
     },
   };
-}
+};
 
-export function parseSocketMessage(raw: unknown): JellyfinSocketMessage | null {
+export const parseSocketMessage = (raw: unknown): JellyfinSocketMessage | null => {
   if (typeof raw !== 'string') return null;
   let parsed: unknown;
   try {
@@ -96,12 +96,12 @@ export function parseSocketMessage(raw: unknown): JellyfinSocketMessage | null {
     ...(typeof rawType === 'string' ? { MessageType: rawType } : {}),
     ...(rawData !== undefined ? { Data: rawData } : {}),
   };
-}
+};
 
-export function emitSocketEvent(eventBus: EventBus | null, type: string, data: unknown): void {
+export const emitSocketEvent = (eventBus: EventBus | null, type: string, data: unknown): void => {
   if (type === 'Playstate') eventBus?.emit('jellyfin:playstate', data);
   else if (type === 'GeneralCommand') eventBus?.emit('jellyfin:command', data);
   else if (type === 'SyncPlayGroupUpdate' || type === 'SyncPlayCommand') eventBus?.emit('jellyfin:syncplay', { type, data });
   else if (type === 'LibraryChanged' || type === 'ScheduledTasksInfo') eventBus?.emit('jellyfin:library-changed', { type, data });
   else if (type === 'Sessions') eventBus?.emit('jellyfin:sessions', data);
-}
+};

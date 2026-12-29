@@ -4,7 +4,7 @@ import type { LoadingState, PlayerDriverLike, PlayerViewState, SkipUiState } fro
 import { syncSkipControls } from './skipStatusSync.ts';
 import { formatTimecode, type PlayerElements } from '../template.ts';
 
-function setBtn(btn: HTMLButtonElement | null, ok: boolean, busy: boolean, label: string, title: string, aria = title): void {
+const setBtn = (btn: HTMLButtonElement | null, ok: boolean, busy: boolean, label: string, title: string, aria = title): void => {
   if (!btn) return;
 
   btn.disabled = !ok;
@@ -14,9 +14,9 @@ function setBtn(btn: HTMLButtonElement | null, ok: boolean, busy: boolean, label
   btn.textContent = label;
   btn.title = title;
   btn.setAttribute?.('aria-label', aria);
-}
+};
 
-function syncCmd(els: PlayerElements, state: PlayerViewState, busyCommand?: string | null): void {
+const syncCmd = (els: PlayerElements, state: PlayerViewState, busyCommand?: string | null): void => {
   const dB = busyCommand === 'download';
   const has = Boolean(state.item && typeof state.item.id === 'string' && state.item.id);
   const dT = dB ? 'Preparing download…' : has ? 'Download offline' : 'Load a title to download it';
@@ -27,7 +27,7 @@ function syncCmd(els: PlayerElements, state: PlayerViewState, busyCommand?: stri
   const hasN = Boolean(state.upNextItem?.id && nT);
   const nText = hasN ? `Play next: ${nT}` : 'No next item queued';
   setBtn(els.nb, hasN, nB, nB ? 'Loading…' : 'Play Next', nB ? 'Starting next title…' : nText);
-}
+};
 
 const LOADING_LABELS: Readonly<Record<LoadingState, string>> = Object.freeze({
   idle: '',
@@ -36,16 +36,16 @@ const LOADING_LABELS: Readonly<Record<LoadingState, string>> = Object.freeze({
   buffering: 'Buffering…',
 });
 
-export function hasActiveMedia(els: PlayerElements, state: PlayerViewState): boolean {
+export const hasActiveMedia = (els: PlayerElements, state: PlayerViewState): boolean => {
   return Boolean(state.isLive || state.durationSec > 0 || state.status === 'playing' || state.status === 'paused' || state.status === 'buffering' || state.status === 'ended' || els.video?.currentSrc || els.video?.src);
-}
+};
 
-export function syncStatusAndButtons(
+export const syncStatusAndButtons = (
   els: PlayerElements,
   state: PlayerViewState,
   busyCommand?: string | null,
   skipUi?: SkipUiState,
-): void {
+): void => {
   els.title.textContent = state.item?.title || 'Media Player';
   const liveEdge = state.liveEdgeSec ?? (state.durationSec > 0 ? state.durationSec : null);
   const behindLiveSec = state.isLive && liveEdge !== null ? Math.max(0, liveEdge - (state.positionSec || 0)) : 0;
@@ -105,14 +105,14 @@ export function syncStatusAndButtons(
   }
 
   syncCmd(els, state, busyCommand);
-}
+};
 
-export function syncBanners(
+export const syncBanners = (
   els: PlayerElements,
   state: PlayerViewState,
   errorMessage: string,
   busyCommand?: string | null,
-): void {
+): void => {
   els.adBanner.style.display = state.activeAdBreak ? 'flex' : 'none';
   if (state.activeAdBreak) els.adBanner.textContent = `Ad Break (${state.activeAdBreak.remainingSec || 15}s) — Seek locked`;
 
@@ -125,19 +125,19 @@ export function syncBanners(
 
   els.errBanner.style.display = errorMessage ? 'flex' : 'none';
   if (errorMessage) els.errBanner.textContent = `Playback Error: ${errorMessage}`;
-}
+};
 
-export function syncQos(
+export const syncQos = (
   els: PlayerElements,
   state: PlayerViewState,
   qos: QosMetrics | null,
   driver: PlayerDriverLike | null,
   showQos: boolean,
-): void {
+): void => {
   const q = qos || driver?.getQos?.();
   if (!showQos || !q) { els.qosBar.textContent = ''; return; }
   const stats = driver?.getActiveAdapter?.()?.getStats?.();
   const estBw = stats && typeof stats === 'object' ? readRecordNumber(stats, 'estimatedBandwidth') : undefined;
   const bw = estBw ? ` · estBw=${Math.round(estBw / 1000)}kbps` : '';
   els.qosBar.textContent = `QoS: engine=${q.activeEngine} · playMethod=${state.playMethod || 'DirectStream'} · rebuffers=${q.rebufferCount} · gapJumps=${q.gapJumpCount}${bw}`;
-}
+};

@@ -40,19 +40,19 @@ export interface ShellUtilityActionDeps {
 }
 
 /** Maps a Display Matrix `navChrome` setting to `<sbc-side-nav>` `layout` and `collapsible` state. */
-export function resolveSideNavBinding(navChrome: DisplayNavChrome): SideNavBinding {
+export const resolveSideNavBinding = (navChrome: DisplayNavChrome): SideNavBinding => {
   if (navChrome === 'collapsed-rail') return { layout: 'rail', collapsible: false };
   if (navChrome === 'bottom-bar') return { layout: 'bottom-bar', collapsible: false };
   if (navChrome === 'top-bar-drawer') return { layout: 'drawer', collapsible: true };
   return { layout: 'top-bar', collapsible: false };
-}
+};
 
 /** Projects a resolved Display Matrix layout onto `.shell` and `<sbc-side-nav>`, including dogfood width bounds. */
-export function syncShellDisplayLayout(
+export const syncShellDisplayLayout = (
   shellEl: ShellContainerElementLike | null,
   navEl: Pick<SbcSideNav, 'layout' | 'collapsible'> & Partial<Pick<HTMLElement, 'setAttribute'>> | null,
   layout: Pick<ResolvedDisplayLayout, 'navChrome' | 'strictBinding' | 'overrideSource' | 'isOverridden' | 'containerWidth'>,
-): void {
+): void => {
   const binding = resolveSideNavBinding(layout.navChrome);
   if (navEl) {
     navEl.layout = binding.layout;
@@ -75,16 +75,16 @@ export function syncShellDisplayLayout(
     shellEl.style.removeProperty('margin-inline');
     shellEl.removeAttribute('data-dogfood-preview');
   }
-}
+};
 
 /** Normalizes a toast auto-dismiss timeout in milliseconds (`0` disables auto-dismiss). */
-export function resolveNotificationAutoDismissMs(raw: unknown): number {
+export const resolveNotificationAutoDismissMs = (raw: unknown): number => {
   const num = Number(raw);
   return raw !== null && Number.isFinite(num) ? Math.max(0, Math.floor(num)) : DEFAULT_NOTIFICATION_AUTO_DISMISS_MS;
-}
+};
 
 /** Synchronizes one auto-dismiss timeout per visible notification ID with deterministic `destroy()` cleanup. */
-export function createNotificationAutoDismiss(options: NotificationAutoDismissOptions): NotificationAutoDismissController {
+export const createNotificationAutoDismiss = (options: NotificationAutoDismissOptions): NotificationAutoDismissController => {
   const timeoutMs = resolveNotificationAutoDismissMs(options.ms);
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -109,10 +109,10 @@ export function createNotificationAutoDismiss(options: NotificationAutoDismissOp
       timers.clear();
     },
   };
-}
+};
 
 /** Handles unified `<sbc-side-nav>` utility actions (`toggle-theme`, `toggle-inspector`, `toggle-devtools`). */
-export function handleShellNavUtilityAction(action: string | undefined, deps: ShellUtilityActionDeps): boolean {
+export const handleShellNavUtilityAction = (action: string | undefined, deps: ShellUtilityActionDeps): boolean => {
   if (action === 'toggle-theme') deps.toggleTheme();
   else if (action === 'toggle-inspector' && deps.layoutInspectorEl) {
     if (deps.devTools.isOpen()) deps.devTools.close();
@@ -125,17 +125,17 @@ export function handleShellNavUtilityAction(action: string | undefined, deps: Sh
 
   deps.renderView();
   return true;
-}
+};
 
 /** Creates, configures, and appends a DOM element to `host`, returning the created element. */
-export function mountElement<K extends keyof HTMLElementTagNameMap>(
+export const mountElement = <K extends keyof HTMLElementTagNameMap>(
   host: MountHostElementLike<K>,
   tag: K,
   init?: ((el: Partial<HTMLElementTagNameMap[K]>) => void) | Partial<HTMLElementTagNameMap[K]>,
-): Partial<HTMLElementTagNameMap[K]> {
+): Partial<HTMLElementTagNameMap[K]> => {
   const el = host.ownerDocument.createElement(tag);
   if (typeof init === 'function') init(el);
   else if (init) Object.assign(el, init);
   host.appendChild(el);
   return el;
-}
+};

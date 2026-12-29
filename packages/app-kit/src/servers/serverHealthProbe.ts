@@ -19,16 +19,16 @@ export type ServerHealthFetchLike = (
 ) => Promise<{ readonly ok: boolean; readonly status: number; text(): Promise<string> }>;
 
 /** Normalizes and validates an `http://` or `https://` origin/base URL (returns `null` when invalid). */
-export function normalizeServerUrl(raw: string): string | null {
+export const normalizeServerUrl = (raw: string): string | null => {
   return normalizeOrigin(raw);
-}
+};
 
 /** Sanitizes verbose error strings and classifies CORS/PNA/Mixed-Content browser failures cleanly. */
-export function classifyServerProbeError(
+export const classifyServerProbeError = (
   error: unknown,
   serverUrl: string,
   pageOrigin?: string,
-): { readonly errorCode: ServerProbeErrorCode; readonly message: string } {
+): { readonly errorCode: ServerProbeErrorCode; readonly message: string } => {
   const rawMsg = error instanceof Error ? error.message : String(error || 'Connection failed');
   const isMixedContent = Boolean(
     pageOrigin?.startsWith('https:')
@@ -55,16 +55,16 @@ export function classifyServerProbeError(
   }
 
   return { errorCode: PROBE_ERRORS.HTTP_ERROR, message: rawMsg };
-}
+};
 
 /** Probes `/System/Info/Public` (or custom health path) with bounded timeout and redacted diagnostics. */
-export async function probeServerHealth(options: {
+export const probeServerHealth = async (options: {
   readonly serverUrl: string;
   readonly path?: string;
   readonly pageOrigin?: string;
   readonly timeoutMs?: number;
   readonly fetchImpl?: ServerHealthFetchLike;
-}): Promise<ServerProbeResult> {
+}): Promise<ServerProbeResult> => {
   const t0 = Date.now();
   const normalized = normalizeServerUrl(options.serverUrl);
   if (!normalized) {
@@ -105,4 +105,4 @@ export async function probeServerHealth(options: {
   } finally {
     if (timer !== null) clearTimeout(timer);
   }
-}
+};

@@ -9,11 +9,11 @@ import {
 export type { WorkbenchPlayerActionDetail } from '../../../shared/index.ts';
 
 /** Merges updated engine state without stomping live playhead position or adaptive stream tracks. */
-export function mergeWorkbenchPlayerState(
+export const mergeWorkbenchPlayerState = (
   next: PlaybackState,
   current: { positionSec: number; durationSec: number; audioTracks: string[]; subtitleTracks: string[] },
   streamLoaded: boolean,
-): PlaybackState {
+): PlaybackState => {
   if (!streamLoaded) return next;
   return {
     ...next,
@@ -22,7 +22,7 @@ export function mergeWorkbenchPlayerState(
     audioTracks: current.audioTracks.length > 0 ? current.audioTracks : next.audioTracks,
     subtitleTracks: current.subtitleTracks.length > 0 ? current.subtitleTracks : next.subtitleTracks,
   };
-}
+};
 
 /** Host callbacks that turn player `download` and `play-next` commands into real workbench outcomes. */
 export interface WorkbenchPlayerActionOptions {
@@ -32,13 +32,13 @@ export interface WorkbenchPlayerActionOptions {
   notify?: (message: string) => void;
 }
 
-export async function dispatchWorkbenchPlayerAction(
+export const dispatchWorkbenchPlayerAction = async (
   player: PlaybackEngine,
   detail: WorkbenchPlayerActionDetail | undefined,
   isStreamLoaded: () => boolean,
   startDemoStream: (subtitleLine: string) => Promise<void>,
   options: WorkbenchPlayerActionOptions = {},
-): Promise<void> {
+): Promise<void> => {
   const cmd = detail?.command;
   if (!cmd) return;
 
@@ -88,4 +88,4 @@ export async function dispatchWorkbenchPlayerAction(
   else if (cmd === 'set-audio' && detail.audioTrack) player.setAudioTrack(detail.audioTrack);
   else if (cmd === 'set-rate' && detail.rate !== undefined) player.setPlaybackRate(detail.rate);
   else if (cmd === 'skip') player.skipActiveSegment();
-}
+};

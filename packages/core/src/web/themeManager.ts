@@ -31,9 +31,9 @@ export interface ThemeManager {
  * Jellyfin-parity display preferences, theme preset switcher, and scoped
  * Custom CSS manager projecting presets onto `--sbc-*` design tokens.
  */
-export function createThemeManager(
+export const createThemeManager = (
   initial: Partial<DisplayPreferences> = {},
-): ThemeManager {
+): ThemeManager => {
   let prefs: DisplayPreferences = {
     themeId: initial.themeId ?? 'jellyfin-dark',
     density: initial.density ?? 'comfortable',
@@ -42,18 +42,18 @@ export function createThemeManager(
     customCss: initial.customCss ?? '',
   };
 
-  function sanitizeCss(css: string): string {
+  const sanitizeCss = (css: string): string => {
     return String(css || '').replace(/<\/style/gi, '').slice(0, 16_384);
-  }
+  };
 
-  function renderThemeStyleBlock(): string {
+  const renderThemeStyleBlock = (): string => {
     const vars = BUILT_IN_THEMES[prefs.themeId] ?? BUILT_IN_THEMES['jellyfin-dark'];
     const varLines = Object.entries(vars)
       .map(([k, v]) => `  ${k}: ${v};`)
       .join('\n');
     const custom = sanitizeCss(prefs.customCss);
     return `:root {\n${varLines}\n  --sbc-backdrop-opacity: ${prefs.backdropOpacity};\n}\n${custom}`;
-  }
+  };
 
   return Object.freeze({
     getPreferences: () => ({ ...prefs, homeSections: [...prefs.homeSections] }),
@@ -78,4 +78,4 @@ export function createThemeManager(
     },
     renderThemeStyleBlock,
   });
-}
+};

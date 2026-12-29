@@ -25,11 +25,11 @@ export const BACKEND_ENV_LEVEL_MAP: Readonly<Record<BackendEnvironmentLevel, Can
   });
 
 /** Validates HTTPS/local transport, forbids embedded credentials, and checks optional host allowlist. */
-export function validateRuntimeEndpointUrl(
+export const validateRuntimeEndpointUrl = (
   rawUrl: string,
   field: string,
   allowedHosts?: ReadonlyArray<string>,
-): string {
+): string => {
   let parsed: URL;
   try {
     parsed = new URL(String(rawUrl || '').trim());
@@ -54,13 +54,13 @@ export function validateRuntimeEndpointUrl(
   }
 
   return parsed.toString().replace(/\/+$/, '');
-}
+};
 
 /** Validates secret-hygiene and endpoint rules for a `ServerConnectionProfile` and returns a frozen copy. */
-export function normalizeServerConnectionProfile(
+export const normalizeServerConnectionProfile = (
   profile: ServerConnectionProfile,
   allowedHosts?: ReadonlyArray<string>,
-): ServerConnectionProfile {
+): ServerConnectionProfile => {
   assertNoEmbeddedSecrets(profile, 'serverProfile');
   if (!profile.id.trim() || !profile.name.trim()) {
     throw new ClientEnvConfigError('SCHEMA_VIOLATION', 'ServerConnectionProfile requires non-empty id and name');
@@ -88,14 +88,14 @@ export function normalizeServerConnectionProfile(
     ...(middlewareUrl ? { middlewareUrl } : {}),
     ...(profile.lastConnectedAt ? { lastConnectedAt: profile.lastConnectedAt } : {}),
   });
-}
+};
 
 /** Infers a `BackendEnvironmentLevel` from a browser/runtime URL using `getClientEnvForUrl`. */
-export function inferBackendEnvLevel(href?: string | null): BackendEnvironmentLevel {
+export const inferBackendEnvLevel = (href?: string | null): BackendEnvironmentLevel => {
   const clientEnv = getClientEnvForUrl(undefined, { href: href ?? null, fallbackClientEnv: CANONICAL_CLIENT_ENVS.STG });
   if (clientEnv === CANONICAL_CLIENT_ENVS.LOCAL) return BACKEND_ENV_LEVELS.LOCAL;
   if (clientEnv === CANONICAL_CLIENT_ENVS.DEV) return BACKEND_ENV_LEVELS.DEV;
   if (clientEnv === CANONICAL_CLIENT_ENVS.SBX || clientEnv === CANONICAL_CLIENT_ENVS.STG) return BACKEND_ENV_LEVELS.PR;
   if (clientEnv === CANONICAL_CLIENT_ENVS.PREPROD) return BACKEND_ENV_LEVELS.UAT;
   return BACKEND_ENV_LEVELS.PROD;
-}
+};

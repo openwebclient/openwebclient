@@ -31,7 +31,7 @@ export interface BoundedCache<V> {
 const cap = (n: number): number => (Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0);
 
 /** Creates an O(1) Map-backed LRU cache bounded by entry count and optional byte budget. */
-export function createBoundedCache<V>(options: BoundedCacheOptions<V>): BoundedCache<V> {
+export const createBoundedCache = <V>(options: BoundedCacheOptions<V>): BoundedCache<V> => {
   const maxEntries = cap(options.maxEntries);
   const maxBytes = options.maxBytes !== undefined ? cap(options.maxBytes) : undefined;
   const entries = new Map<string, readonly [V, number]>();
@@ -114,4 +114,4 @@ export function createBoundedCache<V>(options: BoundedCacheOptions<V>): BoundedC
     evictTo,
     stats: () => Object.freeze({ size: entries.size, bytes, maxEntries, maxBytes, hits, misses, evictions }),
   });
-}
+};

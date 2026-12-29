@@ -70,7 +70,7 @@ export interface LiveBroadcastExtension {
 }
 
 /** Runtime guard verifying whether `value` implements `LiveBroadcastExtension`. */
-export function isLiveBroadcastExtension(value: unknown): value is LiveBroadcastExtension {
+export const isLiveBroadcastExtension = (value: unknown): value is LiveBroadcastExtension => {
   if (!value || typeof value !== 'object') return false;
   return (
     typeof Reflect.get(value, 'listChannels') === 'function' &&
@@ -79,4 +79,4 @@ export function isLiveBroadcastExtension(value: unknown): value is LiveBroadcast
     typeof Reflect.get(value, 'scheduleDvrTimer') === 'function' &&
     typeof Reflect.get(value, 'cancelDvrTimer') === 'function'
   );
-}
+};

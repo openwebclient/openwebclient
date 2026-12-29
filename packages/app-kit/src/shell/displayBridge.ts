@@ -17,22 +17,22 @@ export const SHELL_BRIDGE_LAYOUT_MODE_OPTIONS: ReadonlyArray<DevToolsOptionItem>
 export { resolveSideNavBinding };
 
 /** Projects a resolved Display Matrix layout onto `<sbc-side-nav>` and shell container preview bounds. */
-export function applyShellDisplayLayout(
+export const applyShellDisplayLayout = (
   shellEl: ShellContainerElementLike | null,
   navEl: (Pick<SbcSideNav, 'layout' | 'collapsible'> & Partial<Pick<HTMLElement, 'setAttribute'>>) | null,
   layout: Pick<ResolvedDisplayLayout, 'navChrome' | 'strictBinding' | 'overrideSource' | 'isOverridden' | 'containerWidth'>,
-): void {
+): void => {
   syncShellDisplayLayout(shellEl, navEl, layout);
-}
+};
 
-function normalizeOverrideMode(mode: string): DisplayLayoutMode | null {
+const normalizeOverrideMode = (mode: string): DisplayLayoutMode | null => {
   if (!SHELL_BRIDGE_LAYOUT_MODE_OPTIONS.some((o) => o.id !== 'auto' && o.id === mode)) return null;
   const holder: object = { m: mode };
   return Reflect.get(holder, 'm');
-}
+};
 
 /** Creates a live responsive Display Matrix bridge bound to a shell host and `<sbc-side-nav>`. */
-export function createShellDisplayBridge(opts: ShellDisplayBridgeOptions): ShellDisplayBridge {
+export const createShellDisplayBridge = (opts: ShellDisplayBridgeOptions): ShellDisplayBridge => {
   let selectedOverride: DisplayLayoutMode | 'auto' = 'auto';
   const querySearch = opts.querySearch ?? (typeof window !== 'undefined' ? window.location.search : '');
 
@@ -84,4 +84,4 @@ export function createShellDisplayBridge(opts: ShellDisplayBridgeOptions): Shell
     setDeviceContext: (device) => { controller.setDeviceContext(device); },
     disconnect: () => controller.disconnect(),
   };
-}
+};

@@ -18,9 +18,9 @@ export type { CreateInputManagerOptions, DispatchedInputAction, InputManager, Ke
 
 const DIRECTIONAL_ACTIONS = new Set<InputAction>([INPUT_ACTIONS.UP, INPUT_ACTIONS.DOWN, INPUT_ACTIONS.LEFT, INPUT_ACTIONS.RIGHT]);
 
-export function createInputManager({
+export const createInputManager = ({
   eventBus = null, deviceContext = null, initialMode = null, gamepad: gamepadOptions,
-}: CreateInputManagerOptions = {}): InputManager {
+}: CreateInputManagerOptions = {}): InputManager => {
   let activeMode =
     initialMode ||
     (deviceContext?.clientClass === 'console' ? 'gamepad' : deviceContext?.clientClass === 'smart-tv' ? 'spatial' : 'pointer');
@@ -29,7 +29,7 @@ export function createInputManager({
   const savedPageFocus = new Map<string, string>();
   const gamepadPoller = createGamepadPoller(gamepadOptions);
 
-  function setMode(nextMode: string): string {
+  const setMode = (nextMode: string): string => {
     if (activeMode === nextMode) return activeMode;
 
     const prevMode = activeMode;
@@ -38,9 +38,9 @@ export function createInputManager({
     if (eventBus) eventBus.emit('input:mode-change', { mode: activeMode, previous: prevMode });
 
     return activeMode;
-  }
+  };
 
-  function registerFocusable(id: string, meta: Partial<FocusableEntry> = {}): Unsubscribe {
+  const registerFocusable = (id: string, meta: Partial<FocusableEntry> = {}): Unsubscribe => {
     focusRegistry.set(id, { x: 0, y: 0, group: 'default', ...meta, id });
     if (!focusedId) focusedId = id;
 
@@ -48,9 +48,9 @@ export function createInputManager({
       focusRegistry.delete(id);
       if (focusedId === id) focusedId = focusRegistry.keys().next().value ?? null;
     };
-  }
+  };
 
-  function setFocus(id: string): FocusableEntry | null {
+  const setFocus = (id: string): FocusableEntry | null => {
     const entry = focusRegistry.get(id);
     if (!entry) return null;
 
@@ -61,9 +61,9 @@ export function createInputManager({
     if (eventBus) eventBus.emit('focus:change', { focusedId, previous, group: entry.group });
 
     return entry;
-  }
+  };
 
-  function moveSpatial(direction: InputAction): FocusableEntry | null {
+  const moveSpatial = (direction: InputAction): FocusableEntry | null => {
     if (!focusedId || !focusRegistry.has(focusedId)) {
       const first = focusRegistry.keys().next().value ?? null;
       return first ? setFocus(first) : null;
@@ -74,21 +74,21 @@ export function createInputManager({
 
     const best = findBestSpatialTarget(focusRegistry, current, direction);
     return best ? setFocus(best.id) : current;
-  }
+  };
 
-  function dispatchAction(
+  const dispatchAction = (
     action: InputAction | null | undefined,
     source = activeMode,
-  ): DispatchedInputAction | null {
+  ): DispatchedInputAction | null => {
     if (!action) return null;
 
     if (DIRECTIONAL_ACTIONS.has(action)) moveSpatial(action);
     if (eventBus) eventBus.emit('input:action', { action, source, focusedId });
 
     return { action, source, focusedId };
-  }
+  };
 
-  function handleKeyEvent(event: KeyEventLike): DispatchedInputAction | null {
+  const handleKeyEvent = (event: KeyEventLike): DispatchedInputAction | null => {
     if (event?.isComposing) return null;
 
     const composedFirst =
@@ -110,29 +110,29 @@ export function createInputManager({
 
     setMode(deviceContext?.clientClass === 'console' ? 'gamepad' : 'spatial');
     return dispatchAction(action, 'keyboard');
-  }
+  };
 
-  function handleGamepadSnapshot(
+  const handleGamepadSnapshot = (
     gamepad: GamepadSnapshotLike | null | undefined,
     previousButtons: ReadonlyArray<boolean> = [],
-  ): Array<DispatchedInputAction | null> {
+  ): Array<DispatchedInputAction | null> => {
     const extractOpts = gamepadOptions?.deadzone !== undefined ? { deadzone: gamepadOptions.deadzone } : undefined;
 
     return extractGamepadActions(gamepad, previousButtons, extractOpts).map(({ action, source }) => {
       setMode('gamepad');
       return dispatchAction(action, source);
     });
-  }
+  };
 
-  function pollGamepads(
+  const pollGamepads = (
     gamepads: GamepadCollectionLike | null | undefined,
     nowMs?: number,
-  ): Array<DispatchedInputAction | null> {
+  ): Array<DispatchedInputAction | null> => {
     return gamepadPoller.poll(gamepads, nowMs).map(({ action, source }) => {
       setMode('gamepad');
       return dispatchAction(action, source);
     });
-  }
+  };
 
   return Object.freeze({
     getMode: () => activeMode, getFocusedId: () => focusedId,
@@ -146,4 +146,4 @@ export function createInputManager({
       return targetId && focusRegistry.has(targetId) ? setFocus(targetId) : null;
     },
   });
-}
+};

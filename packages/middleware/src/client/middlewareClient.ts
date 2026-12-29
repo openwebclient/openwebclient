@@ -33,7 +33,7 @@ export interface MiddlewareClient {
   checkHealth(): Promise<{ readonly ok: boolean; readonly status: number; readonly payload?: GatewayHealthPayload }>;
 }
 
-function extractRelativePath(upstreamPathOrUrl: string, targetOrigin: string): string {
+const extractRelativePath = (upstreamPathOrUrl: string, targetOrigin: string): string => {
   const trimmed = upstreamPathOrUrl.trim();
   if (!trimmed) return '/';
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
@@ -42,26 +42,26 @@ function extractRelativePath(upstreamPathOrUrl: string, targetOrigin: string): s
   }
   const resolved = new URL(trimmed.startsWith('/') ? trimmed : `/${trimmed}`, targetOrigin);
   return `${resolved.pathname}${resolved.search}`;
-}
+};
 
 /** Creates a lightweight browser/Smart-TV SDK client (`direct` or `gateway` mode). */
-export function createMiddlewareClient(options: MiddlewareClientOptions): MiddlewareClient {
+export const createMiddlewareClient = (options: MiddlewareClientOptions): MiddlewareClient => {
   let targetUrl = options.targetUrl;
   let gatewayUrl = options.gatewayUrl ?? null;
   let preferGateway = options.preferGateway ?? false;
   const fetchFn: MiddlewareFetchLike | null =
     options.fetchImpl ?? (typeof fetch === 'function' ? (u, i) => fetch(u, i) : null);
 
-  function getNegotiation(): CapabilityNegotiationResult {
+  const getNegotiation = (): CapabilityNegotiationResult => {
     return resolveTransportMode({
       targetUrl,
       gatewayUrl,
       preferGateway,
       ...(options.pageOrigin !== undefined ? { pageOrigin: options.pageOrigin } : {}),
     });
-  }
+  };
 
-  function buildRequestUrl(upstreamPathOrUrl: string): string {
+  const buildRequestUrl = (upstreamPathOrUrl: string): string => {
     const neg = getNegotiation();
     const targetOrigin = normalizeOrigin(neg.targetOrigin) ?? neg.targetOrigin;
     const rel = extractRelativePath(upstreamPathOrUrl, targetOrigin);
@@ -69,9 +69,9 @@ export function createMiddlewareClient(options: MiddlewareClientOptions): Middle
       return `${neg.gatewayOrigin}${buildGatewayProxyPath(rel, targetOrigin)}`;
     }
     return `${targetOrigin}${rel}`;
-  }
+  };
 
-  function buildSocketUrl(socketPath = '/socket', queryParams: Readonly<Record<string, string>> = {}): string {
+  const buildSocketUrl = (socketPath = '/socket', queryParams: Readonly<Record<string, string>> = {}): string => {
     const neg = getNegotiation();
     const targetOrigin = normalizeOrigin(neg.targetOrigin) ?? neg.targetOrigin;
     const search = new URLSearchParams(queryParams).toString();
@@ -84,9 +84,9 @@ export function createMiddlewareClient(options: MiddlewareClientOptions): Middle
     }
     const wsTarget = toWebSocketOrigin(targetOrigin) ?? targetOrigin;
     return `${wsTarget}${fullPath}`;
-  }
+  };
 
-  async function request(upstreamPathOrUrl: string, init: RequestInit = {}): Promise<Response> {
+  const request = async (upstreamPathOrUrl: string, init: RequestInit = {}): Promise<Response> => {
     if (!fetchFn) {
       throw new Error('No fetch implementation available for MiddlewareClient.');
     }
@@ -101,7 +101,7 @@ export function createMiddlewareClient(options: MiddlewareClientOptions): Middle
       headers.set(GATEWAY_HEADER_TARGET, neg.targetOrigin);
     }
     return fetchFn(buildRequestUrl(upstreamPathOrUrl), { ...init, headers });
-  }
+  };
 
   const client: MiddlewareClient = {
     getNegotiation,
@@ -124,4 +124,4 @@ export function createMiddlewareClient(options: MiddlewareClientOptions): Middle
   };
 
   return Object.freeze(client);
-}
+};

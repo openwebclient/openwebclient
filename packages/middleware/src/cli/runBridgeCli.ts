@@ -25,10 +25,10 @@ const USAGE = [
 ].join('\n');
 
 /** Executes the `openclient-bridge` CLI and returns an explicit POSIX exit code. */
-export async function runBridgeCli(
+export const runBridgeCli = async (
   argv: readonly string[],
   deps: RunBridgeCliDeps = {},
-): Promise<number> {
+): Promise<number> => {
   const stdout = deps.stdout ?? ((line: string) => console.log(line));
   const stderr = deps.stderr ?? ((line: string) => console.error(line));
   const parsed = parseBridgeArgs(argv, deps.env ?? process.env);
@@ -97,4 +97,4 @@ export async function runBridgeCli(
   });
 
   return 0;
-}
+};

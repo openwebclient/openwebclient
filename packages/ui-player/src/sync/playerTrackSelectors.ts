@@ -1,12 +1,12 @@
 import type { PlayerViewState } from '../constants.ts';
 import type { PlayerElements } from '../template.ts';
 
-export function syncSelectOptions(
+export const syncSelectOptions = (
   selectEl: HTMLSelectElement | null | undefined,
   list: ReadonlyArray<string>,
   selected: string,
   prefix: string,
-): void {
+): void => {
   if (!selectEl) return;
 
   const signature = list.join('|');
@@ -24,9 +24,9 @@ export function syncSelectOptions(
   }
 
   selectEl.value = selected;
-}
+};
 
-export function syncTrackSelectors(els: PlayerElements, state: PlayerViewState): void {
+export const syncTrackSelectors = (els: PlayerElements, state: PlayerViewState): void => {
   const audioList = state.audioTracks && state.audioTracks.length > 0 ? state.audioTracks : ['Default'];
   const subList = state.subtitleTracks && state.subtitleTracks.length > 0 ? state.subtitleTracks : ['off'];
   const selectedAudio = audioList.includes(state.audioTrack) ? state.audioTrack : (audioList[0] ?? 'Default');
@@ -44,4 +44,4 @@ export function syncTrackSelectors(els: PlayerElements, state: PlayerViewState):
   els.selSub.disabled = subLocked;
   els.selSub.setAttribute?.('aria-disabled', subLocked ? 'true' : 'false');
   els.selSub.title = subLocked ? 'No subtitle tracks available for this stream' : 'Subtitles / Captions (C)';
-}
+};

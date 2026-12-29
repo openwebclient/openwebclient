@@ -1,3 +1,3 @@
-export async function loadDeviceScripts(): Promise<void> {
+export const loadDeviceScripts = async (): Promise<void> => {
   return undefined;
-}
+};

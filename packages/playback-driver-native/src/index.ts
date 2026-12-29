@@ -13,6 +13,6 @@ export type {
 } from './types.ts';
 
 /** Registers `createVideoElementDriver` as the active native playback driver for `<sbc-video-player>`. */
-export function registerNativeVideoDriver(): void {
+export const registerNativeVideoDriver = (): void => {
   registerDefaultVideoDriver(createVideoElementDriver);
-}
+};

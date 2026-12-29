@@ -49,7 +49,7 @@ export interface FederatedSocialExtension {
 }
 
 /** Runtime guard verifying whether `value` implements `FederatedSocialExtension`. */
-export function isFederatedSocialExtension(value: unknown): value is FederatedSocialExtension {
+export const isFederatedSocialExtension = (value: unknown): value is FederatedSocialExtension => {
   if (!value || typeof value !== 'object') return false;
   return (
     typeof Reflect.get(value, 'getInstanceMetadata') === 'function' &&
@@ -59,4 +59,4 @@ export function isFederatedSocialExtension(value: unknown): value is FederatedSo
     typeof Reflect.get(value, 'followChannel') === 'function' &&
     typeof Reflect.get(value, 'unfollowChannel') === 'function'
   );
-}
+};

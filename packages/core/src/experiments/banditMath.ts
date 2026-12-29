@@ -14,11 +14,11 @@ export interface MutableArmState {
 }
 
 /** Selects an arm deterministically by normalized weight using FNV-1a bucketing. */
-export function selectDeterministicArm(
+export const selectDeterministicArm = (
   experimentId: string,
   subjectId: string,
   arms: readonly MutableArmState[],
-): MutableArmState {
+): MutableArmState => {
   const fallback = arms[arms.length - 1];
   if (!fallback) throw new RangeError('selectDeterministicArm requires at least one arm.');
 
@@ -34,15 +34,15 @@ export function selectDeterministicArm(
   }
 
   return fallback;
-}
+};
 
 /** Chooses an experiment arm according to the configured A/B or multi-armed bandit strategy. */
-export function selectBanditArm(
+export const selectBanditArm = (
   def: ExperimentDefinition,
   subjectId: string,
   arms: readonly MutableArmState[],
   rng: () => number,
-): MutableArmState {
+): MutableArmState => {
   const firstArm = arms[0];
   if (!firstArm) throw new RangeError('selectBanditArm requires at least one arm.');
 
@@ -95,4 +95,4 @@ export function selectBanditArm(
   }
 
   return bestArm;
-}
+};

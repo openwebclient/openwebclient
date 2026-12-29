@@ -14,17 +14,17 @@ export interface CastBackendLike {
   };
 }
 
-export function createCastController({
+export const createCastController = ({
   backend,
   eventBus = null,
 }: {
   backend?: CastBackendLike;
   eventBus?: EventBus | null;
-} = {}) {
+} = {}) => {
   let sessions: Array<Record<string, unknown>> = [];
   let selectedSessionId: string | null = null;
 
-  function emit(type: string, detail: Record<string, unknown> = {}): void {
+  const emit = (type: string, detail: Record<string, unknown> = {}): void => {
     if (eventBus) {
       eventBus.emit(type, {
         selectedSessionId,
@@ -32,9 +32,9 @@ export function createCastController({
         ...detail,
       });
     }
-  }
+  };
 
-  async function discoverSessions() {
+  const discoverSessions = async () => {
     if (!backend?.capabilities?.remoteCast) {
       sessions = [];
       return [];
@@ -42,15 +42,15 @@ export function createCastController({
     sessions = await backend.sessions.listRemoteSessions();
     emit('cast:sessions-updated');
     return sessions.slice();
-  }
+  };
 
-  function selectTarget(sessionId: string | null) {
+  const selectTarget = (sessionId: string | null) => {
     selectedSessionId = sessionId;
     emit('cast:target-selected', { sessionId });
     return selectedSessionId;
-  }
+  };
 
-  async function castItem(itemId: string, sessionId: string | null = selectedSessionId) {
+  const castItem = async (itemId: string, sessionId: string | null = selectedSessionId) => {
     if (!backend?.capabilities?.remoteCast) {
       throw new Error(`Backend "${backend?.id ?? 'unknown'}" does not support remote casting.`);
     }
@@ -65,15 +65,15 @@ export function createCastController({
     sessions = await backend.sessions.listRemoteSessions();
     emit('cast:command-sent', { sessionId, command: 'playItem', itemId });
     return res;
-  }
+  };
 
-  async function sendCommand(command: string, sessionId: string | null = selectedSessionId) {
+  const sendCommand = async (command: string, sessionId: string | null = selectedSessionId) => {
     if (!backend) throw new Error('Cast backend is not configured.');
     if (!sessionId) throw new Error('Select a target cast session first.');
     const res = await backend.sessions.sendRemoteCommand({ sessionId, command });
     emit('cast:command-sent', { sessionId, command });
     return res;
-  }
+  };
 
   return Object.freeze({
     getState: () => ({
@@ -86,4 +86,4 @@ export function createCastController({
     castItem,
     sendCommand,
   });
-}
+};

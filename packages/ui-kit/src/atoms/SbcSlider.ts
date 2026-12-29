@@ -19,11 +19,11 @@ input[type="range"]{width:100%;min-height:var(--sbc-hit-target-min,40px);margin:
 input[type="range"]:disabled{opacity:.48;cursor:not-allowed}
 `;
 
-function parseFinite(raw: unknown, fallback: number): number {
+const parseFinite = (raw: unknown, fallback: number): number => {
   if (raw === null || raw === undefined || raw === '') return fallback;
   const n = Number(raw);
   return Number.isFinite(n) ? n : fallback;
-}
+};
 
 /**
  * Hardened mount-once range slider (`<sbc-slider>`):

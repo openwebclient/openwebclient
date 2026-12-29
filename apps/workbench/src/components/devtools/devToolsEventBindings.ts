@@ -16,6 +16,6 @@ export interface DevToolsDocumentBindings {
 }
 
 /** Wires all `sbc-devtools-*` CustomEvents cleanly without unsafe casts. */
-export function bindDevToolsDocumentEvents(ctx: DevToolsDocumentBindings): void {
+export const bindDevToolsDocumentEvents = (ctx: DevToolsDocumentBindings): void => {
   bindAppDevToolsEvents(ctx);
-}
+};

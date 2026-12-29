@@ -24,14 +24,14 @@ export interface NetworkMonitor {
  * Connectivity state monitor tracking browser/TV online/offline transitions
  * and emitting normalized `network:online` / `network:offline` EventBus signals.
  */
-export function createNetworkMonitor({
+export const createNetworkMonitor = ({
   eventBus = null,
   windowRef = typeof window !== 'undefined' ? window : null,
   navigatorRef = typeof navigator !== 'undefined' ? navigator : null,
-}: CreateNetworkMonitorOptions = {}): NetworkMonitor {
+}: CreateNetworkMonitorOptions = {}): NetworkMonitor => {
   let online = navigatorRef?.onLine !== false;
 
-  function setOnline(nextOnline: boolean): boolean {
+  const setOnline = (nextOnline: boolean): boolean => {
     const normalized = Boolean(nextOnline);
     if (normalized === online) return online;
     online = normalized;
@@ -42,7 +42,7 @@ export function createNetworkMonitor({
       });
     }
     return online;
-  }
+  };
 
   const handleOnline = (): void => {
     setOnline(true);
@@ -54,14 +54,14 @@ export function createNetworkMonitor({
   windowRef?.addEventListener?.('online', handleOnline);
   windowRef?.addEventListener?.('offline', handleOffline);
 
-  function destroy(): void {
+  const destroy = (): void => {
     windowRef?.removeEventListener?.('online', handleOnline);
     windowRef?.removeEventListener?.('offline', handleOffline);
-  }
+  };
 
   return Object.freeze({
     isOnline: () => online,
     setOnline,
     destroy,
   });
-}
+};

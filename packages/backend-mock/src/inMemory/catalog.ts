@@ -2,7 +2,7 @@ import type { HomeFeedResult, MediaItem } from '@openwebclient/data-types';
 import type { InMemoryStore } from './authAndProfiles.ts';
 
 /** Resolves a catalog, load-test clone, episode, or live-channel item by ID. */
-export function resolveInMemoryItem(store: InMemoryStore, itemId: string): MediaItem | null {
+export const resolveInMemoryItem = (store: InMemoryStore, itemId: string): MediaItem | null => {
   const { catalogItems, liveChannels } = store;
   const direct = catalogItems.find((i) => i.id === itemId);
   if (direct) return direct;
@@ -39,9 +39,9 @@ export function resolveInMemoryItem(store: InMemoryStore, itemId: string): Media
   }
 
   return liveChannels.find((c) => c.id === itemId) ?? null;
-}
+};
 
-function buildHomeRails(hydrated: MediaItem[], isJellyfin: boolean) {
+const buildHomeRails = (hydrated: MediaItem[], isJellyfin: boolean) => {
   const continueWatching = hydrated.filter((i) => i.resumeSec > 0);
   const byGenres = (targets: readonly string[], limit = 16) =>
     hydrated.filter((i) => targets.some((g) => i.genres.includes(g))).slice(0, limit);
@@ -66,10 +66,10 @@ function buildHomeRails(hydrated: MediaItem[], isJellyfin: boolean) {
       items: hydrated.slice(0, 24),
     },
   ].filter((r) => r.items.length > 0);
-}
+};
 
 /** Creates the in-memory catalog domain slice for test and reference adapters. */
-export function createInMemoryCatalog(store: InMemoryStore) {
+export const createInMemoryCatalog = (store: InMemoryStore) => {
   const { catalogItems, watchlistIds, playedIds, isJellyfin } = store;
 
   return {
@@ -133,4 +133,4 @@ export function createInMemoryCatalog(store: InMemoryStore) {
       );
     },
   };
-}
+};

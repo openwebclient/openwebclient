@@ -51,5 +51,22 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/media-ads#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "ads",
+    "vast",
+    "vmap",
+    "ssai",
+    "omid"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

@@ -10,7 +10,7 @@ export interface M3uChannelEntry {
 const ATTR_RE = /([a-zA-Z0-9_-]+)="([^"]*)"/g;
 const SAFE_HTTP_RE = /^https?:\/\//i;
 
-function parseExtinfAttributes(headerLine: string): Record<string, string> {
+const parseExtinfAttributes = (headerLine: string): Record<string, string> => {
   const attrs: Record<string, string> = {};
   ATTR_RE.lastIndex = 0;
 
@@ -22,16 +22,16 @@ function parseExtinfAttributes(headerLine: string): Record<string, string> {
   }
 
   return attrs;
-}
+};
 
 /**
  * Parses an `#EXTM3U` / `#EXTINF` IPTV playlist into normalized channel entries.
  * Filters out unsafe schemes and caps results to keep UI rendering fast on large lists.
  */
-export function parseM3uPlaylist(
+export const parseM3uPlaylist = (
   rawText: string,
   { maxChannels = 60, httpsOnly = false }: { maxChannels?: number; httpsOnly?: boolean } = {},
-): M3uChannelEntry[] {
+): M3uChannelEntry[] => {
   if (typeof rawText !== 'string' || !rawText.trim()) return [];
 
   const lines = rawText.split(/\r?\n/);
@@ -80,4 +80,4 @@ export function parseM3uPlaylist(
   }
 
   return channels;
-}
+};

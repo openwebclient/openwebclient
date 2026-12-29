@@ -2,7 +2,7 @@ import type { MediaElementSourceLike, VideoElementLike } from '@openwebclient/da
 
 export type { MediaElementSourceLike };
 
-function isVideoElementLike(value: unknown): value is VideoElementLike {
+const isVideoElementLike = (value: unknown): value is VideoElementLike => {
   if (!value || typeof value !== 'object') return false;
   if (!('currentTime' in value) || !('duration' in value) || !('playbackRate' in value)) return false;
   return (
@@ -10,14 +10,14 @@ function isVideoElementLike(value: unknown): value is VideoElementLike {
     typeof Reflect.get(value, 'play') === 'function' ||
     typeof Reflect.get(value, 'addEventListener') === 'function'
   );
-}
+};
 
 /**
  * Resolves the real DOM media element behind a structural `VideoElementLike` wrapper.
  * Direct media elements and unwrapped test doubles pass through unchanged; malformed
  * `getMediaElement()` results fail fast instead of hanging inside an adaptive SDK.
  */
-export function resolveMediaElementSource(videoElement: VideoElementLike): VideoElementLike {
+export const resolveMediaElementSource = (videoElement: VideoElementLike): VideoElementLike => {
   const candidate: unknown = videoElement;
   if (!candidate || typeof candidate !== 'object' || !('getMediaElement' in candidate)) return videoElement;
 
@@ -29,4 +29,4 @@ export function resolveMediaElementSource(videoElement: VideoElementLike): Video
     throw new TypeError('getMediaElement() must return a media element compatible with VideoElementLike.');
   }
   return source;
-}
+};

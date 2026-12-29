@@ -51,19 +51,19 @@ const IMAGE_MIME: Readonly<Record<string, string>> = Object.freeze({
   '.avif': 'image/avif',
 });
 
-function getImageMime(name: string): string | null {
+const getImageMime = (name: string): string | null => {
   const lower = name.toLowerCase();
   for (const [ext, mime] of Object.entries(IMAGE_MIME)) {
     if (lower.endsWith(ext)) return mime;
   }
   return null;
-}
+};
 
 /** Decodes a binary `.cbz` comic archive into naturally-sorted image pages with leak-free ObjectURL revocation. */
-export async function decodeCbzArchive(
+export const decodeCbzArchive = async (
   input: Uint8Array | ArrayBuffer,
   options: Pick<DecodeBookArchiveOptions, 'title' | 'urlApi'> = {},
-): Promise<DecodedBookResult> {
+): Promise<DecodedBookResult> => {
   const archive = await parseZipArchive(input);
   const imageEntries = archive.entries
     .filter((e) => !e.name.startsWith('__MACOSX/') && getImageMime(e.name) !== null)
@@ -98,4 +98,4 @@ export async function decodeCbzArchive(
       createdUrls.length = 0;
     },
   });
-}
+};

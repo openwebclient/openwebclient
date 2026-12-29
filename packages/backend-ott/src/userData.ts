@@ -6,7 +6,7 @@ interface OttItemsResponse {
   total?: number;
 }
 
-export function createStreamingOttUserData(request: JsonHttpRequest) {
+export const createStreamingOttUserData = (request: JsonHttpRequest) => {
   return {
     async getWatchlist() {
       const data = await request<OttItemsResponse>('GET', '/content/v2/discover/watchlist');
@@ -50,4 +50,4 @@ export function createStreamingOttUserData(request: JsonHttpRequest) {
       });
     },
   };
-}
+};

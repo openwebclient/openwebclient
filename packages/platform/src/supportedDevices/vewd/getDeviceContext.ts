@@ -22,7 +22,7 @@ export const getIsVewdDevice = ({
         .includes(DeviceUserAgent.VEWD_BASE),
   );
 
-export function getDeviceContext(options: DeviceContextOptions = {}): DeviceContext {
+export const getDeviceContext = (options: DeviceContextOptions = {}): DeviceContext => {
   const screenSize = getScreenSize(options.runtimeGlobal);
   const videoCapabilityProfile = Object.freeze({
     ...LOW_SPEC_VIDEO_CAPABILITY_PROFILE,
@@ -54,4 +54,4 @@ export function getDeviceContext(options: DeviceContextOptions = {}): DeviceCont
     videoCapabilityProfile,
     playbackProfile: videoCapabilityProfile,
   };
-}
+};

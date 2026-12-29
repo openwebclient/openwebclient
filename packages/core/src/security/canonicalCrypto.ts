@@ -2,7 +2,7 @@ export { canonicalJsonStringify } from '@openwebclient/primitives/json';
 export { constantTimeHexEqual } from '@openwebclient/primitives/hash';
 
 /** Signs `message` with `secretKey` using portable WebCrypto HMAC-SHA256 and returns a lowercase hex digest. */
-export async function computeHmacSha256Hex(message: string, secretKey: string): Promise<string> {
+export const computeHmacSha256Hex = async (message: string, secretKey: string): Promise<string> => {
   const subtle = globalThis.crypto?.subtle;
   if (!subtle) {
     throw new Error('WebCrypto SubtleCrypto is unavailable for HMAC-SHA256 signing');
@@ -21,4 +21,4 @@ export async function computeHmacSha256Hex(message: string, secretKey: string): 
   );
   const sig = await subtle.sign('HMAC', key, encoder.encode(message));
   return Array.from(new Uint8Array(sig), (b) => b.toString(16).padStart(2, '0')).join('');
-}
+};

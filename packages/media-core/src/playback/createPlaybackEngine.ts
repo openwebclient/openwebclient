@@ -18,15 +18,15 @@ export interface CreatePlaybackEngineOptions {
   maxConcurrentStreams?: number;
 }
 
-export function createPlaybackEngine({
+export const createPlaybackEngine = ({
   deviceContext,
   eventBus = null,
   store = null,
   maxConcurrentStreams = 4,
-}: CreatePlaybackEngineOptions = {}): PlaybackEngine {
+}: CreatePlaybackEngineOptions = {}): PlaybackEngine => {
   let state: PlaybackState = createInitialPlaybackState(deviceContext);
 
-  function sync(eventName: string, extra: Record<string, unknown> = {}): PlaybackState {
+  const sync = (eventName: string, extra: Record<string, unknown> = {}): PlaybackState => {
     if (store) {
       store.dispatch('PLAYHEAD/UPDATE', {
         itemId: state.item?.id ?? null,
@@ -37,12 +37,12 @@ export function createPlaybackEngine({
     }
     emitPlaybackEvent(eventBus, eventName, state, extra);
     return { ...state };
-  }
+  };
 
-  function load(
+  const load = (
     item: Partial<MediaItem> & { id: string },
     { activeStreams = 1, upNextItem = null, playbackInfo = null }: LoadPlaybackOptions = {},
-  ): PlaybackState {
+  ): PlaybackState => {
     const limit = playbackInfo?.maxConcurrentStreams ?? maxConcurrentStreams;
     const currentStreams = playbackInfo?.activeStreams ?? activeStreams;
     if (currentStreams > limit) {
@@ -70,15 +70,15 @@ export function createPlaybackEngine({
       upNextCountdownSec: 0,
     };
     return sync('player:loaded', { item, playbackInfo });
-  }
+  };
 
-  function seek(targetSec: number): PlaybackState {
+  const seek = (targetSec: number): PlaybackState => {
     if (state.status === 'ad-break') {
       return sync('player:seek-blocked', { reason: 'ad-break-active' });
     }
     state = computeSeekState(state, targetSec);
     return sync('player:timeupdate', { positionSec: state.positionSec });
-  }
+  };
 
   return Object.freeze({
     getState: () => ({ ...state }),
@@ -146,4 +146,4 @@ export function createPlaybackEngine({
       return sync('player:ended', { upNextItem: state.upNextItem });
     },
   });
-}
+};

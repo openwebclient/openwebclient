@@ -23,19 +23,19 @@ interface AppliedPreferences {
 const suppressedHosts = new WeakSet<object>();
 const syncedPreferences = new WeakMap<object, AppliedPreferences>();
 
-function markSynced(host: VideoPlayerHostLike, prefs: PlayerPreferences): void {
+const markSynced = (host: VideoPlayerHostLike, prefs: PlayerPreferences): void => {
   syncedPreferences.set(host, { speed: prefs.playbackSpeed, ceiling: prefs.qualityCeiling });
-}
+};
 
-function qualityStatus(ceiling: PlayerQualityCeiling): string {
+const qualityStatus = (ceiling: PlayerQualityCeiling): string => {
   return ceiling === 'auto' ? 'Quality: Auto' : `Quality: Up to ${ceiling}`;
-}
+};
 
-function applySpeed(
+const applySpeed = (
   host: VideoPlayerHostLike,
   speed: number,
   options: { emit?: boolean; announce?: boolean } = {},
-): number {
+): number => {
   const applied = normalizePlaybackSpeed(speed, 1);
   if (host._els?.video) host._els.video.playbackRate = applied;
   if (host._driver && typeof host._driver.setRate === 'function') host._driver.setRate(applied);
@@ -45,13 +45,13 @@ function applySpeed(
   host.updateStatusAndButtons();
   if (options.emit) emitComponentEvent(host, 'sbc-player-action', { command: 'set-rate', rate: applied });
   return applied;
-}
+};
 
-function applyQuality(
+const applyQuality = (
   host: VideoPlayerHostLike,
   ceiling: PlayerQualityCeiling,
   options: { emit?: boolean; announce?: boolean } = {},
-): void {
+): void => {
   const adapter = host._driver?.getActiveAdapter?.() ?? null;
   let appliedToEngine = false;
   if (adapter && typeof adapter.setQualityCeiling === 'function') {
@@ -71,10 +71,10 @@ function applyQuality(
 
   host.updateStatusAndButtons();
   if (options.emit) emitComponentEvent(host, 'sbc-player-action', { command: 'set-quality', qualityCeiling: ceiling });
-}
+};
 
 /** Applies and persists a playback rate, sanitizing invalid/out-of-range input through the store. */
-export function setPlayerPlaybackSpeed(host: VideoPlayerHostLike, rawRate: unknown): number {
+export const setPlayerPlaybackSpeed = (host: VideoPlayerHostLike, rawRate: unknown): number => {
   suppressedHosts.add(host);
   let prefs: PlayerPreferences;
   try {
@@ -86,10 +86,10 @@ export function setPlayerPlaybackSpeed(host: VideoPlayerHostLike, rawRate: unkno
   const applied = applySpeed(host, prefs.playbackSpeed, { emit: true, announce: true });
   markSynced(host, prefs);
   return applied;
-}
+};
 
 /** Applies and persists an adaptive quality ceiling (Auto or a height cap) without reloading media. */
-export function setPlayerQualityCeiling(host: VideoPlayerHostLike, rawCeiling: unknown): PlayerQualityCeiling {
+export const setPlayerQualityCeiling = (host: VideoPlayerHostLike, rawCeiling: unknown): PlayerQualityCeiling => {
   const candidate: PlayerQualityCeiling = isPlayerQualityCeiling(rawCeiling) ? rawCeiling : 'auto';
   suppressedHosts.add(host);
   let prefs: PlayerPreferences;
@@ -102,18 +102,18 @@ export function setPlayerQualityCeiling(host: VideoPlayerHostLike, rawCeiling: u
   applyQuality(host, prefs.qualityCeiling, { emit: true, announce: true });
   markSynced(host, prefs);
   return prefs.qualityCeiling;
-}
+};
 
 /** Re-applies persisted speed and quality after a new stream/adapter attaches. */
-export function applyStoredPlaybackControls(host: VideoPlayerHostLike): void {
+export const applyStoredPlaybackControls = (host: VideoPlayerHostLike): void => {
   const prefs = getPlayerPreferences();
   applySpeed(host, prefs.playbackSpeed, { emit: false, announce: false });
   applyQuality(host, prefs.qualityCeiling, { emit: false, announce: false });
   markSynced(host, prefs);
-}
+};
 
 /** Keeps a mounted player synchronized with shared preference changes; returns an idempotent unbind. */
-export function bindPlayerPlaybackPreferences(host: VideoPlayerHostLike): () => void {
+export const bindPlayerPlaybackPreferences = (host: VideoPlayerHostLike): () => void => {
   const initial = getPlayerPreferences();
   applySpeed(host, initial.playbackSpeed, { emit: false, announce: false });
   applyQuality(host, initial.qualityCeiling, { emit: false, announce: false });
@@ -136,4 +136,4 @@ export function bindPlayerPlaybackPreferences(host: VideoPlayerHostLike): () => 
     unsubscribe();
     syncedPreferences.delete(host);
   };
-}
+};

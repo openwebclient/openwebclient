@@ -19,7 +19,7 @@ export interface OemNetworkListener {
  * Unified OS-native network listener bridging Samsung `webapis.network`
  * (state codes: 4 = connected, 5 = disconnected) and standard browser online/offline events.
  */
-export function createOemNetworkListener(options: {
+export const createOemNetworkListener = (options: {
   samsungNetworkApi?: SamsungNetworkApiLike | null;
   eventBus?: EventBus | null;
   onChange?: (online: boolean) => void;
@@ -28,7 +28,7 @@ export function createOemNetworkListener(options: {
     addEventListener?(type: string, fn: () => void): void;
     removeEventListener?(type: string, fn: () => void): void;
   } | null;
-} = {}): OemNetworkListener {
+} = {}): OemNetworkListener => {
   const { samsungNetworkApi = null, eventBus = null, onChange, runtimeGlobal } = options;
   const useSamsung = Boolean(samsungNetworkApi?.addNetworkStateChangeListener);
   const win: NonNullable<typeof runtimeGlobal> | null =
@@ -44,7 +44,7 @@ export function createOemNetworkListener(options: {
   let samsungListenerId: number | null = null;
   let stopFn: (() => void) | null = null;
 
-  function emitState(next: boolean): void {
+  const emitState = (next: boolean): void => {
     if (next === online) return;
     online = next;
     eventBus?.emit(online ? 'network:online' : 'network:offline', {
@@ -52,16 +52,16 @@ export function createOemNetworkListener(options: {
       source: useSamsung ? 'samsung-webapis' : 'browser-navigator',
     });
     onChange?.(online);
-  }
+  };
 
-  function stop(): void {
+  const stop = (): void => {
     if (stopFn) {
       stopFn();
       stopFn = null;
     }
-  }
+  };
 
-  function start(): () => void {
+  const start = (): () => void => {
     stop();
     if (useSamsung && samsungNetworkApi?.addNetworkStateChangeListener) {
       samsungListenerId = samsungNetworkApi.addNetworkStateChangeListener((stateCode) => {
@@ -86,7 +86,7 @@ export function createOemNetworkListener(options: {
       win?.removeEventListener?.('offline', onOffline);
     };
     return stop;
-  }
+  };
 
   return Object.freeze({
     source: useSamsung ? 'samsung-webapis' : 'browser-navigator',
@@ -94,4 +94,4 @@ export function createOemNetworkListener(options: {
     start,
     stop,
   });
-}
+};

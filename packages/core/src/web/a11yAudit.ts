@@ -24,7 +24,7 @@ export interface A11yNodeLike {
   querySelectorAll?(selector: string): Iterable<A11yNodeLike>;
 }
 
-function relativeLuminance(hex: string): number {
+const relativeLuminance = (hex: string): number => {
   const clean = hex.replace('#', '');
   const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
 
@@ -34,32 +34,32 @@ function relativeLuminance(hex: string): number {
 
   const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-}
+};
 
 /** Computes WCAG 2.1 contrast ratio between two `#RGB`/`#RRGGBB` hex colors. */
-export function computeContrastRatio(fgHex: string, bgHex: string): number {
+export const computeContrastRatio = (fgHex: string, bgHex: string): number => {
   const l1 = relativeLuminance(fgHex);
   const l2 = relativeLuminance(bgHex);
   const lighter = Math.max(l1, l2);
   const darker = Math.min(l1, l2);
   return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2));
-}
+};
 
 /**
  * Clean-room WCAG 2.1 AA accessibility DOM + Shadow DOM auditor checking image `alt` text,
  * button/input accessible names, per-scope duplicate IDs, and `<main>` landmark presence.
  */
-export function runA11yAudit(
+export const runA11yAudit = (
   root: A11yNodeLike,
   options: { requireMainLandmark?: boolean; includeShadowDom?: boolean } = {},
-): A11yAuditReport {
+): A11yAuditReport => {
   const { requireMainLandmark = false, includeShadowDom = true } = options;
   const violations: A11yViolation[] = [];
   let checkedNodes = 0;
   let shadowRootsVisited = 0;
   let hasMain = false;
 
-  function auditScope(scopeRoot: A11yNodeLike, prefix: string): void {
+  const auditScope = (scopeRoot: A11yNodeLike, prefix: string): void => {
     const nodes = scopeRoot.querySelectorAll ? [...scopeRoot.querySelectorAll('*')] : [];
     const seenIds = new Set<string>();
 
@@ -105,7 +105,7 @@ export function runA11yAudit(
         auditScope(node.shadowRoot, `${selector}::shadow/`);
       }
     }
-  }
+  };
 
   auditScope(root, '');
 
@@ -119,4 +119,4 @@ export function runA11yAudit(
     checkedNodes,
     shadowRootsVisited,
   });
-}
+};

@@ -18,19 +18,19 @@ export interface CreateReactiveStoreOptions<
   eventBus?: EventBus | null;
 }
 
-function buildReactiveStore<TState extends Record<string, unknown>>(
+const buildReactiveStore = <TState extends Record<string, unknown>>(
   initialState: TState,
   reducers: Record<string, StoreReducer<TState>>,
   eventBus: EventBus | null,
   builtInReducers?: Readonly<Record<string, StoreReducer<TState>>>,
-): ReactiveStore<TState> {
+): ReactiveStore<TState> => {
   const stateSignal = createSignal<TState>(structuredClone(initialState));
 
-  function getState(): TState {
+  const getState = (): TState => {
     return stateSignal.get();
-  }
+  };
 
-  function dispatch(actionOrType: string | StoreAction, payload?: unknown): TState {
+  const dispatch = (actionOrType: string | StoreAction, payload?: unknown): TState => {
     const action: StoreAction =
       typeof actionOrType === 'string'
         ? { type: actionOrType, payload }
@@ -54,13 +54,13 @@ function buildReactiveStore<TState extends Record<string, unknown>>(
       eventBus.emit(`store:${action.type}`, { action, state: nextState });
     }
     return nextState;
-  }
+  };
 
-  function select<TSelected>(
+  const select = <TSelected>(
     selectorFn: (state: TState) => TSelected,
     listener: SignalListener<TSelected>,
     { immediate = true }: { immediate?: boolean } = {},
-  ): Unsubscribe {
+  ): Unsubscribe => {
     let lastSelected = selectorFn(stateSignal.get());
     if (immediate) listener(lastSelected, undefined);
     return stateSignal.subscribe((next) => {
@@ -71,7 +71,7 @@ function buildReactiveStore<TState extends Record<string, unknown>>(
         listener(selected, prev);
       }
     });
-  }
+  };
 
   return Object.freeze({
     getState,
@@ -79,9 +79,9 @@ function buildReactiveStore<TState extends Record<string, unknown>>(
     select,
     subscribe: stateSignal.subscribe,
   });
-}
+};
 
-function isClientState(value: Record<string, unknown>): value is ClientState {
+const isClientState = (value: Record<string, unknown>): value is ClientState => {
   return (
     'route' in value &&
     'session' in value &&
@@ -90,15 +90,15 @@ function isClientState(value: Record<string, unknown>): value is ClientState {
     'watchlist' in value &&
     'watchHistory' in value
   );
-}
+};
 
-function isClientStoreOptions<TState extends Record<string, unknown>>(
+const isClientStoreOptions = <TState extends Record<string, unknown>>(
   options:
     | CreateReactiveStoreOptions<ClientState>
     | (CreateReactiveStoreOptions<TState> & { initialState: TState }),
-): options is CreateReactiveStoreOptions<ClientState> {
+): options is CreateReactiveStoreOptions<ClientState> => {
   return options.initialState === undefined || isClientState(options.initialState);
-}
+};
 
 /** Creates a signal-backed reactive store defaulting to `ClientState` when `initialState` is omitted. */
 export function createReactiveStore(

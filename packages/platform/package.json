@@ -26,7 +26,8 @@
       "@openclient/source": "./src/types.ts",
       "types": "./dist/types.d.ts",
       "import": "./dist/types.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "imports": {
     "#src/*": {
@@ -63,5 +64,21 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/platform#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "platform",
+    "smart-tv",
+    "spatial-navigation",
+    "gamepad"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

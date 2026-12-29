@@ -33,7 +33,7 @@ export interface ServerSwitcher {
 }
 
 /** Creates an in-memory runtime server switcher with `openclient:server-switch` event dispatch. */
-export function createServerSwitcher(options: CreateServerSwitcherOptions = {}): ServerSwitcher {
+export const createServerSwitcher = (options: CreateServerSwitcherOptions = {}): ServerSwitcher => {
   const servers = new Map<string, ServerProfileEntry>();
   const listeners = new Set<ServerSwitchListener>();
 
@@ -48,14 +48,14 @@ export function createServerSwitcher(options: CreateServerSwitcherOptions = {}):
       ? options.activeServerId
       : [...servers.keys()][0] ?? null;
 
-  function emitSwitch(detail: MiddlewareServerSwitchEventDetail): void {
+  const emitSwitch = (detail: MiddlewareServerSwitchEventDetail): void => {
     for (const listener of listeners) {
       listener(detail);
     }
     if (options.eventTarget && typeof CustomEvent === 'function') {
       options.eventTarget.dispatchEvent(new CustomEvent(MIDDLEWARE_SERVER_SWITCH_EVENT, { detail }));
     }
-  }
+  };
 
   return Object.freeze({
     list: () =>
@@ -112,4 +112,4 @@ export function createServerSwitcher(options: CreateServerSwitcherOptions = {}):
       };
     },
   });
-}
+};

@@ -31,12 +31,12 @@ const PANEL_LAYOUTS: ReadonlyArray<string> = [
   '<rect x="26" y="74" width="588" height="92" rx="6" fill="#111521" stroke="#fff" stroke-opacity=".2"/><rect x="26" y="176" width="286" height="100" rx="6" fill="#0d1018" stroke="A" stroke-opacity=".45"/><rect x="326" y="176" width="288" height="100" rx="6" fill="#141724" stroke="#fff" stroke-opacity=".24"/>',
 ];
 
-function buildComicPageSvg(
+const buildComicPageSvg = (
   spec: ComicVolumeSpec,
   beat: ComicBeatTuple,
   pageIdx: number,
   total: number,
-): string {
+): string => {
   const [act, heading, dialogue, sfx] = beat;
   const pageLabel = `${String(pageIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
   const layoutTemplate = PANEL_LAYOUTS[pageIdx % PANEL_LAYOUTS.length] ?? '';
@@ -62,9 +62,9 @@ function buildComicPageSvg(
     `</svg>`;
 
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
+};
 
-function buildVolume(spec: ComicVolumeSpec, targetPages: number): OpenComicVolume {
+const buildVolume = (spec: ComicVolumeSpec, targetPages: number): OpenComicVolume => {
   const pages: OpenComicPage[] = Array.from({ length: targetPages }, (_, idx) => {
     const base = spec.beats[idx % spec.beats.length] ?? spec.beats[0];
     if (!base) throw new RangeError(`Comic volume "${spec.id}" requires at least one story beat.`);
@@ -88,7 +88,7 @@ function buildVolume(spec: ComicVolumeSpec, targetPages: number): OpenComicVolum
     summary: spec.summary,
     pages: Object.freeze(pages),
   });
-}
+};
 
 /** Open-source illustrated Manga (RTL) and Action/Sci-Fi/Noir Comic (LTR) library (6 full volumes · 132 pages). */
 export const OPEN_COMICS_AND_MANGA_LIBRARY: ReadonlyArray<OpenComicVolume> = Object.freeze(

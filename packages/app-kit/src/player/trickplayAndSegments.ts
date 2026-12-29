@@ -10,7 +10,7 @@ import type {
 const SEG_TYPES: readonly MediaSegmentRecord['type'][] = ['Intro', 'Outro', 'Recap', 'Commercial', 'Preview'];
 
 /** Resolves the tiled JPEG sprite sheet URL and CSS coordinates for a scrub timestamp. */
-export function resolveTrickplayTile(m: TrickplayManifest, timeSec: number): TrickplayTileFrame {
+export const resolveTrickplayTile = (m: TrickplayManifest, timeSec: number): TrickplayTileFrame => {
   const intervalMs = Math.max(100, m.intervalMs);
   const perSheet = Math.max(1, m.tileWidth * m.tileHeight);
   const clampedRaw = Math.max(0, Number.isFinite(timeSec) ? timeSec : 0);
@@ -34,10 +34,10 @@ export function resolveTrickplayTile(m: TrickplayManifest, timeSec: number): Tri
     backgroundSize: `${m.tileWidth * m.width}px ${m.tileHeight * m.height}px`,
     clampedTimeSec: (idx * intervalMs) / 1000,
   };
-}
+};
 
 /** Normalizes raw `/MediaSegments/{itemId}` tick entries into sorted second-based segments. */
-export function normalizeMediaSegments(items: readonly RawMediaSegmentDto[]): readonly MediaSegmentRecord[] {
+export const normalizeMediaSegments = (items: readonly RawMediaSegmentDto[]): readonly MediaSegmentRecord[] => {
   const out: MediaSegmentRecord[] = [];
   for (let i = 0; i < items.length; i += 1) {
     const raw = items[i];
@@ -51,15 +51,15 @@ export function normalizeMediaSegments(items: readonly RawMediaSegmentDto[]): re
     out.push({ id: String(raw.Id || `seg-${i}`), type: segType, startSec, endSec });
   }
   return out.sort((a, b) => a.startSec - b.startSec);
-}
+};
 
 /** Evaluates active MediaSegment and returns a one-shot auto-skip verdict without trapping manual rewinds. */
-export function evaluateMediaSegmentSkip(
+export const evaluateMediaSegmentSkip = (
   segments: readonly MediaSegmentRecord[],
   positionSec: number,
   policy: SegmentSkipPolicy = {},
   skipped: ReadonlySet<string> = new Set(),
-): SegmentSkipEvaluation {
+): SegmentSkipEvaluation => {
   const active = segments.find((s) => positionSec >= s.startSec && positionSec < s.endSec) ?? null;
   if (!active) return { activeSegment: null, shouldAutoSkip: false, targetSeekSec: null, buttonLabel: null };
 
@@ -70,4 +70,4 @@ export function evaluateMediaSegmentSkip(
     targetSeekSec: active.endSec,
     buttonLabel: `Skip ${active.type}`,
   };
-}
+};

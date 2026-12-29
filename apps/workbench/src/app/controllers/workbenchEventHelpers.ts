@@ -15,15 +15,15 @@ import {
 export { normalizeStreamFormat };
 export { parsePlayerActionDetail, readClosestDataAttr } from '../../shared/index.ts';
 
-export function asSampleItem(value: unknown): WorkbenchSampleItem | null {
+export const asSampleItem = (value: unknown): WorkbenchSampleItem | null => {
   if (!isObjectLike(value) || typeof Reflect.get(value, 'id') !== 'string' || typeof Reflect.get(value, 'streamUrl') !== 'string') {
     return null;
   }
   const holder: object = { item: value };
   return Reflect.get(holder, 'item');
-}
+};
 
-export function bindFilterAndWindowEvents(opts: {
+export const bindFilterAndWindowEvents = (opts: {
   browseFilters: HTMLElement | null;
   browseScale?: HTMLElement | null | undefined;
   comicPicker: HTMLElement | null;
@@ -34,7 +34,7 @@ export function bindFilterAndWindowEvents(opts: {
   onPageHide: () => void;
   router: ClientRouter;
   renderState: () => void;
-}): void {
+}): void => {
   opts.browseFilters?.addEventListener('click', (e) => {
     const cat = readClosestDataAttr(e.target, 'button[data-category]', 'category');
     if (cat) opts.onSelectCategory(cat);
@@ -51,12 +51,12 @@ export function bindFilterAndWindowEvents(opts: {
   window.addEventListener('keydown', opts.onKeyDown);
   window.addEventListener('pagehide', opts.onPageHide);
   window.addEventListener('pageshow', () => { opts.router.resolveCurrent(); opts.renderState(); });
-}
+};
 
-export function bindEpisodeAndLiveEvents(opts: {
+export const bindEpisodeAndLiveEvents = (opts: {
   getActiveItems: () => ReadonlyArray<WorkbenchSampleItem>;
   playItem: (item: WorkbenchSampleItem, source?: PlayItemSource) => Promise<void>;
-}): void {
+}): void => {
   document.addEventListener('sbc-select-episode', async (e) => {
     const detail = getEventDetailRecord(e);
     const rawItem = detail?.['item'];
@@ -91,4 +91,4 @@ export function bindEpisodeAndLiveEvents(opts: {
       synopsis: 'Live 24/7 public IPTV HLS broadcast stream played natively via OpenClient Shaka Player.',
     }, 'live-tv');
   });
-}
+};

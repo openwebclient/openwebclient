@@ -7,6 +7,11 @@ export default defineGovernanceConfig({
     emptyDirs: { enabled: true },
     siblingPaths: { enabled: true },
     strictHygiene: { mode: 'enforce' },
+    functions: {
+      mode: 'enforce',
+      strictness: 1.0,
+      newFilesStrictness: 1.0,
+    },
     boundaryDirs: {
       selectors: ['selectors', 'store', 'state'],
     },

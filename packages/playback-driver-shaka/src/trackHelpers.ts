@@ -2,7 +2,7 @@ import type { EventBus } from '@openwebclient/core/types';
 import type { ShakaPlayerInstanceLike } from './buildShakaConfig.ts';
 
 /** Extracts unique normalized audio language tags from a Shaka Player instance. */
-export function readShakaAudioLanguages(player: ShakaPlayerInstanceLike): string[] {
+export const readShakaAudioLanguages = (player: ShakaPlayerInstanceLike): string[] => {
   if (typeof player.getAudioTracks === 'function') {
     const langs = player
       .getAudioTracks()
@@ -11,10 +11,10 @@ export function readShakaAudioLanguages(player: ShakaPlayerInstanceLike): string
     if (langs.length > 0) return Array.from(new Set(langs));
   }
   return typeof player.getAudioLanguages === 'function' ? player.getAudioLanguages() : [];
-}
+};
 
 /** Selects the best matching audio language track on a Shaka Player instance. */
-export function selectShakaAudioLanguage(player: ShakaPlayerInstanceLike, lang: string): void {
+export const selectShakaAudioLanguage = (player: ShakaPlayerInstanceLike, lang: string): void => {
   if (typeof player.getAudioTracks === 'function' && typeof player.selectAudioTrack === 'function') {
     const tracks = player.getAudioTracks();
     const norm = lang.toLowerCase();
@@ -29,10 +29,10 @@ export function selectShakaAudioLanguage(player: ShakaPlayerInstanceLike, lang: 
     }
   }
   player.selectAudioLanguage?.(lang);
-}
+};
 
 /** Selects or hides a Shaka text/subtitle track by language, ID, or label. */
-export function selectShakaTextTrack(player: ShakaPlayerInstanceLike, lang: string): void {
+export const selectShakaTextTrack = (player: ShakaPlayerInstanceLike, lang: string): void => {
   if (!lang || lang === 'off') {
     player.selectTextTrack?.(null);
     player.setTextTrackVisibility?.(false);
@@ -51,10 +51,10 @@ export function selectShakaTextTrack(player: ShakaPlayerInstanceLike, lang: stri
 
   if (hit) player.selectTextTrack?.(hit);
   player.selectTextLanguage?.(hit?.language || lang);
-}
+};
 
 /** Normalizes a Shaka error event into EventBus error/quota/decode signals. */
-export function emitShakaErrorEvent(eventBus: EventBus | null, ev: unknown): void {
+export const emitShakaErrorEvent = (eventBus: EventBus | null, ev: unknown): void => {
   if (!eventBus) return;
   const rawDetail = ev && typeof ev === 'object' && 'detail' in ev ? Reflect.get(ev, 'detail') : ev;
   const detail = rawDetail && typeof rawDetail === 'object' ? rawDetail : null;
@@ -77,4 +77,4 @@ export function emitShakaErrorEvent(eventBus: EventBus | null, ev: unknown): voi
   } else if (codeNum === 3015 || /MEDIA_ERR_DECODE/i.test(payload.message)) {
     eventBus.emit('playback:decode-error', payload);
   }
-}
+};

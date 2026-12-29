@@ -23,29 +23,29 @@ export interface CreateTelemetryPipelineOptions {
 }
 
 /** Creates an offline-bounded client telemetry pipeline with EventBus and sink fan-out. */
-export function createTelemetryPipeline({
+export const createTelemetryPipeline = ({
   deviceContext = null,
   sinks = [],
   eventBus = null,
   sessionId = `sess-${Date.now().toString(36)}`,
   initialContext = {},
   maxQueueSize = 200,
-}: CreateTelemetryPipelineOptions = {}): TelemetryPipeline {
+}: CreateTelemetryPipelineOptions = {}): TelemetryPipeline => {
   const safeMax = Math.max(1, Math.floor(maxQueueSize));
   const queue: TelemetryEnvelope[] = [];
   let droppedCount = 0;
   let context: Record<string, unknown> = { ...initialContext };
 
-  function setContext(patch: Record<string, unknown> = {}): Record<string, unknown> {
+  const setContext = (patch: Record<string, unknown> = {}): Record<string, unknown> => {
     if (!patch || typeof patch !== 'object') return { ...context };
     context = { ...context, ...patch };
     return { ...context };
-  }
+  };
 
-  function track(
+  const track = (
     eventName: string,
     properties: Record<string, unknown> = {},
-  ): TelemetryEnvelope {
+  ): TelemetryEnvelope => {
     const envelope: TelemetryEnvelope = Object.freeze({
       eventName,
       timestamp: Date.now(),
@@ -75,15 +75,15 @@ export function createTelemetryPipeline({
       eventBus.emit('telemetry:tracked', envelope);
     }
     return envelope;
-  }
+  };
 
-  function flush(): TelemetryEnvelope[] {
+  const flush = (): TelemetryEnvelope[] => {
     const flushed = queue.splice(0, queue.length);
     if (eventBus && flushed.length > 0) {
       eventBus.emit('telemetry:flushed', { count: flushed.length, sessionId });
     }
     return flushed;
-  }
+  };
 
   return Object.freeze({
     sessionId,
@@ -97,7 +97,7 @@ export function createTelemetryPipeline({
       queue.length = 0;
     },
   });
-}
+};
 
 /** Optional TTS callback and EventBus wiring for `createAccessibilityAnnouncer`. */
 export interface CreateAccessibilityAnnouncerOptions {
@@ -106,14 +106,14 @@ export interface CreateAccessibilityAnnouncerOptions {
 }
 
 /** Creates an accessibility live-region / TTS announcement dispatcher. */
-export function createAccessibilityAnnouncer({
+export const createAccessibilityAnnouncer = ({
   ttsAdapter = null,
   eventBus = null,
-}: CreateAccessibilityAnnouncerOptions = {}): AccessibilityAnnouncer {
-  function announce(
+}: CreateAccessibilityAnnouncerOptions = {}): AccessibilityAnnouncer => {
+  const announce = (
     message: string,
     { politeness = 'polite' }: { politeness?: 'polite' | 'assertive' } = {},
-  ): void {
+  ): void => {
     const text = String(message || '').trim();
     if (!text) return;
     if (typeof ttsAdapter === 'function') {
@@ -122,7 +122,7 @@ export function createAccessibilityAnnouncer({
     if (eventBus) {
       eventBus.emit('a11y:announce', { text, politeness });
     }
-  }
+  };
 
   return Object.freeze({ announce });
-}
+};

@@ -2,7 +2,7 @@ import { buildWorkbenchLoadItems } from '../../features/catalog/index.ts';
 import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
 
 /** Renders the `/browse` filter pills, load-test scale controls, and `<sbc-recycler-rail>`. */
-export function renderBrowseView(ctx: WorkbenchViewRenderContext): void {
+export const renderBrowseView = (ctx: WorkbenchViewRenderContext): void => {
   const { els, activeItems, activeCategory, activeScale } = ctx;
   els.browseFiltersEl
     ?.querySelectorAll<HTMLButtonElement>('button[data-category]')
@@ -19,4 +19,4 @@ export function renderBrowseView(ctx: WorkbenchViewRenderContext): void {
       ? `All Open-Source Titles (${filtered.length})`
       : `${activeCategory.toUpperCase()} (${filtered.length})`;
   els.browseEl.items = filtered;
-}
+};

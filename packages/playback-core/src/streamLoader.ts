@@ -31,7 +31,7 @@ export interface AttachStreamOptions {
   loadTimeoutMs?: number;
 }
 
-export async function attachStreamToVideo({
+export const attachStreamToVideo = async ({
   videoElement,
   streamUrl,
   format = 'direct',
@@ -43,7 +43,7 @@ export async function attachStreamToVideo({
   dashFactory,
   hlsFactory,
   loadTimeoutMs = DEFAULT_STREAM_LOAD_TIMEOUT_MS,
-}: AttachStreamOptions): Promise<{ activeEngine: string; adapter: StreamAdapterLike | null }> {
+}: AttachStreamOptions): Promise<{ activeEngine: string; adapter: StreamAdapterLike | null }> => {
   const registered: AdaptiveStreamEngine[] = engines ? [...engines] : [];
 
   if (typeof dashFactory === 'function') {
@@ -87,4 +87,4 @@ export async function attachStreamToVideo({
     profile,
     ...(eventBus !== undefined ? { eventBus } : {}),
   }), loadTimeoutMs);
-}
+};

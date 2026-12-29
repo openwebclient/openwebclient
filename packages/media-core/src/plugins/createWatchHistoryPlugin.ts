@@ -13,7 +13,7 @@ export type {
 
 const DEFAULT_CHECKPOINT_INTERVAL_MS = 30000;
 
-export function createWatchHistoryPlugin(config: WatchHistoryPluginConfig): WatchHistoryPlugin {
+export const createWatchHistoryPlugin = (config: WatchHistoryPluginConfig): WatchHistoryPlugin => {
   if (!config || typeof config.reportProgress !== 'function') {
     throw new TypeError('createWatchHistoryPlugin: config must contain reportProgress function');
   }
@@ -30,7 +30,7 @@ export function createWatchHistoryPlugin(config: WatchHistoryPluginConfig): Watc
   let unloadSent = false;
   let unsubscribers: Unsubscribe[] = [];
 
-  async function submitProgress(payload: WatchProgressPayload | null | undefined): Promise<unknown> {
+  const submitProgress = async (payload: WatchProgressPayload | null | undefined): Promise<unknown> => {
     if (!payload || typeof payload !== 'object') {
       console.warn(new TypeError('setPlaybackProgress: action must include payload'));
       return null;
@@ -66,13 +66,13 @@ export function createWatchHistoryPlugin(config: WatchHistoryPluginConfig): Watc
       console.warn(`Unable to persist playback progress for video ${payload.videoId}:`, error);
       return null;
     }
-  }
+  };
 
-  function handleUnloadFlush(): void {
+  const handleUnloadFlush = (): void => {
     if (unloadSent || !latestPayload) return;
     unloadSent = true;
     void submitProgress(latestPayload);
-  }
+  };
 
   return Object.freeze({
     name: 'watch-history',
@@ -142,4 +142,4 @@ export function createWatchHistoryPlugin(config: WatchHistoryPluginConfig): Watc
       }
     },
   });
-}
+};

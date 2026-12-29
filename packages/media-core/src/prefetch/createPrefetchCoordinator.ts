@@ -17,9 +17,9 @@ const DEFAULT_MAX_PRECONNECT = 6;
  * Creates a focus-intent & next-episode predictive network/manifest pre-warmer with
  * dwell debouncing, `<link rel="preconnect">` hints, `AbortController` blur cancel, and TV-safe LRU caps.
  */
-export function createPrefetchCoordinator(
+export const createPrefetchCoordinator = (
   options: PrefetchCoordinatorOptions = {},
-): PrefetchCoordinator {
+): PrefetchCoordinator => {
   const dwellMs = Math.max(0, options.dwellMs ?? DEFAULT_DWELL_MS);
   const maxBytes = options.maxBytes ?? (options.lowMemoryMode ? TV_DEFAULT_MAX_BYTES : DESKTOP_DEFAULT_MAX_BYTES);
   const ttlMs = options.ttlMs ?? DEFAULT_TTL_MS;
@@ -42,7 +42,7 @@ export function createPrefetchCoordinator(
   let fetchesAborted = 0;
   let destroyed = false;
 
-  function injectPreconnect(url: string): void {
+  const injectPreconnect = (url: string): void => {
     let origin: string | null = null;
     try {
       const parsed = new URL(url);
@@ -57,9 +57,9 @@ export function createPrefetchCoordinator(
     link.crossOrigin = 'anonymous';
     doc.head.appendChild(link);
     preconnected.add(origin);
-  }
+  };
 
-  async function fetchIntoCache(url: string, signal?: AbortSignal): Promise<boolean> {
+  const fetchIntoCache = async (url: string, signal?: AbortSignal): Promise<boolean> => {
     if (destroyed || !url || !fetchFn) return false;
     if (cache.get(url)) return true;
 
@@ -82,22 +82,22 @@ export function createPrefetchCoordinator(
       }
       return false;
     }
-  }
+  };
 
-  function cancelPendingFocus(): void {
+  const cancelPendingFocus = (): void => {
     if (dwellTimer !== null) { clearTimeout(dwellTimer); dwellTimer = null; }
     if (activeFocusAbort) { activeFocusAbort.abort(); activeFocusAbort = null; }
-  }
+  };
 
-  async function executeTargetPrefetch(target: PrefetchTarget, controller: AbortController): Promise<boolean> {
+  const executeTargetPrefetch = async (target: PrefetchTarget, controller: AbortController): Promise<boolean> => {
     const okManifest = await fetchIntoCache(target.manifestUrl, controller.signal);
     if (okManifest && target.initSegmentUrl && !controller.signal.aborted) {
       await fetchIntoCache(target.initSegmentUrl, controller.signal);
     }
     return okManifest;
-  }
+  };
 
-  function scheduleFocusPrefetch(target: PrefetchTarget): void {
+  const scheduleFocusPrefetch = (target: PrefetchTarget): void => {
     if (destroyed || !target?.manifestUrl) return;
     cancelPendingFocus();
 
@@ -112,9 +112,9 @@ export function createPrefetchCoordinator(
 
     if (dwellMs === 0) { run(); return; }
     dwellTimer = setTimeout(run, dwellMs);
-  }
+  };
 
-  async function prewarmNextEpisode(target: PrefetchTarget): Promise<boolean> {
+  const prewarmNextEpisode = async (target: PrefetchTarget): Promise<boolean> => {
     if (destroyed || !target?.manifestUrl) return false;
     if (activeNextAbort) activeNextAbort.abort();
 
@@ -125,19 +125,19 @@ export function createPrefetchCoordinator(
     } finally {
       if (activeNextAbort === controller) activeNextAbort = null;
     }
-  }
+  };
 
-  function shouldTriggerNextEpisode(positionSec: number, durationSec: number, leadSec = 30): boolean {
+  const shouldTriggerNextEpisode = (positionSec: number, durationSec: number, leadSec = 30): boolean => {
     if (!Number.isFinite(positionSec) || !Number.isFinite(durationSec) || durationSec <= 0) return false;
     return durationSec - positionSec <= Math.max(5, leadSec) && positionSec < durationSec;
-  }
+  };
 
-  function destroy(): void {
+  const destroy = (): void => {
     destroyed = true;
     cancelPendingFocus();
     if (activeNextAbort) { activeNextAbort.abort(); activeNextAbort = null; }
     cache.clear();
-  }
+  };
 
   return Object.freeze({
     scheduleFocusPrefetch, cancelPendingFocus, prewarmNextEpisode, shouldTriggerNextEpisode,
@@ -145,4 +145,4 @@ export function createPrefetchCoordinator(
     getStats: () => Object.freeze({ ...cache.getStats(), fetchesStarted, fetchesAborted, preconnectedOrigins: preconnected.size }),
     clear: () => cache.clear(), destroy,
   });
-}
+};

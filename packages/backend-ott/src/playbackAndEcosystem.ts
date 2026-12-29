@@ -16,13 +16,13 @@ interface OttPlayResponse {
   active_streams?: number;
 }
 
-export function createStreamingOttPlaybackAndEcosystem({
+export const createStreamingOttPlaybackAndEcosystem = ({
   request,
   deviceContext,
 }: {
   request: JsonHttpRequest;
   deviceContext?: Pick<DeviceContext, 'playbackProfile'> | null;
-}) {
+}) => {
   return {
     playback: {
       async resolvePlaybackInfo(
@@ -141,4 +141,4 @@ export function createStreamingOttPlaybackAndEcosystem({
       },
     },
   };
-}
+};

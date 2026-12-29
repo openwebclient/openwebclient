@@ -18,7 +18,7 @@ export interface VirtualWindow {
   totalWidthPx: number;
 }
 
-export function computeVirtualWindow(options: ComputeVirtualWindowOptions = {}): VirtualWindow {
+export const computeVirtualWindow = (options: ComputeVirtualWindowOptions = {}): VirtualWindow => {
   const range = computeVirtualWindowRange(options);
   return {
     startIndex: range.startIndex,
@@ -27,4 +27,4 @@ export function computeVirtualWindow(options: ComputeVirtualWindowOptions = {}):
     offsetPx: range.offsetPx,
     totalWidthPx: range.totalSizePx,
   };
-}
+};

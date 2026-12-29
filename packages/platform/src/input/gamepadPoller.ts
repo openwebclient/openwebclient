@@ -32,24 +32,24 @@ interface ControllerState {
   nextRepeatAtMs: number;
 }
 
-function normalizeThreshold(value: number | undefined, fallback: number, min: number): number {
+const normalizeThreshold = (value: number | undefined, fallback: number, min: number): number => {
   return typeof value === 'number' && Number.isFinite(value) && value >= min ? value : fallback;
-}
+};
 
 /**
  * Creates a multi-gamepad poller that isolates button edge-triggers, analog deadzone
  * gating, and directional repeat timers per `gamepad.index`.
  */
-export function createGamepadPoller(options: GamepadPollerOptions = {}): GamepadPoller {
+export const createGamepadPoller = (options: GamepadPollerOptions = {}): GamepadPoller => {
   const deadzone = normalizeThreshold(options.deadzone, DEFAULT_GAMEPAD_DEADZONE, 0);
   const repeatDelayMs = normalizeThreshold(options.repeatDelayMs, DEFAULT_GAMEPAD_REPEAT_DELAY_MS, 0);
   const repeatIntervalMs = normalizeThreshold(options.repeatIntervalMs, DEFAULT_GAMEPAD_REPEAT_INTERVAL_MS, 1);
   const controllers = new Map<number, ControllerState>();
 
-  function poll(
+  const poll = (
     gamepads: GamepadCollectionLike | null | undefined,
     nowMs = Date.now(),
-  ): ExtractedGamepadAction[] {
+  ): ExtractedGamepadAction[] => {
     const actions: ExtractedGamepadAction[] = [];
     const activeIndices = new Set<number>();
 
@@ -106,19 +106,19 @@ export function createGamepadPoller(options: GamepadPollerOptions = {}): Gamepad
     }
 
     return actions;
-  }
+  };
 
-  function reset(gamepadIndex?: number): void {
+  const reset = (gamepadIndex?: number): void => {
     if (gamepadIndex === undefined) {
       controllers.clear();
     } else {
       controllers.delete(gamepadIndex);
     }
-  }
+  };
 
   return Object.freeze({
     poll,
     reset,
     getTrackedIndices: () => Array.from(controllers.keys()),
   });
-}
+};

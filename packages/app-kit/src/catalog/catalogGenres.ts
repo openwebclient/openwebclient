@@ -43,20 +43,20 @@ const CATEGORY_PATTERNS: ReadonlyArray<readonly [CatalogCategoryId, RegExp]> = [
 ];
 
 /** Classifies a catalog item into a canonical OpenClient genre bucket from its `genres` and `isLive` flag. */
-export function inferCatalogCategory(genres: readonly string[] | undefined, isLive = false): CatalogCategoryId {
+export const inferCatalogCategory = (genres: readonly string[] | undefined, isLive = false): CatalogCategoryId => {
   if (isLive) return 'live';
   const joined = (genres ?? []).join(' ').toLowerCase();
   return CATEGORY_PATTERNS.find(([, rx]) => rx.test(joined))?.[0] ?? 'scifi';
-}
+};
 
 /** Normalizes arbitrary backend stream format values onto `'dash' | 'hls' | 'direct'`. */
-export function normalizeStreamFormat(raw: unknown): CatalogStreamFormat {
+export const normalizeStreamFormat = (raw: unknown): CatalogStreamFormat => {
   const s = String(raw ?? 'dash').toLowerCase();
   return s === 'hls' || s === 'direct' ? s : 'dash';
-}
+};
 
 /** Reads a `data-*` attribute from the closest DOM ancestor matching `selector`. */
-export function readClosestDataAttr(target: EventTarget | null, selector: string, attrKey: string): string | undefined {
+export const readClosestDataAttr = (target: EventTarget | null, selector: string, attrKey: string): string | undefined => {
   if (!isObjectLike(target)) return undefined;
   const closestFn: unknown = Reflect.get(target, 'closest');
   if (typeof closestFn !== 'function') return undefined;
@@ -66,4 +66,4 @@ export function readClosestDataAttr(target: EventTarget | null, selector: string
   const dataset: unknown = Reflect.get(matched, 'dataset');
   const val: unknown = isObjectLike(dataset) ? Reflect.get(dataset, attrKey) : undefined;
   return typeof val === 'string' ? val : undefined;
-}
+};

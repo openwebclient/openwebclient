@@ -16,7 +16,8 @@
       "@openclient/source": "./src/driver/index.ts",
       "types": "./dist/driver/index.d.ts",
       "import": "./dist/driver/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "imports": {
     "#src/*": {
@@ -59,5 +60,21 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/media-shaka#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "shaka-player",
+    "dash",
+    "hls",
+    "streaming"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

@@ -32,12 +32,12 @@ export interface PwaManager {
  * PWA offline shell & service-worker lifecycle manager supporting
  * base-path-relative SW registration, update detection, and SKIP_WAITING activation.
  */
-export function createPwaManager(options: {
+export const createPwaManager = (options: {
   scriptUrl?: string;
   scope?: string;
   serviceWorker?: ServiceWorkerContainerLike | null;
   eventBus?: EventBus | null;
-} = {}): PwaManager {
+} = {}): PwaManager => {
   const {
     scriptUrl = './sw.js',
     scope = './',
@@ -52,7 +52,7 @@ export function createPwaManager(options: {
 
   let registration: ServiceWorkerRegistrationLike | null = null;
 
-  async function register(): Promise<{ registered: boolean; reason?: string }> {
+  const register = async (): Promise<{ registered: boolean; reason?: string }> => {
     if (!sw || typeof sw.register !== 'function') {
       return { registered: false, reason: 'SERVICE_WORKER_UNSUPPORTED' };
     }
@@ -72,25 +72,25 @@ export function createPwaManager(options: {
         reason: error instanceof Error ? error.message : String(error),
       };
     }
-  }
+  };
 
-  async function checkForUpdate(): Promise<boolean> {
+  const checkForUpdate = async (): Promise<boolean> => {
     if (!registration?.update) return false;
     await registration.update();
     return Boolean(registration.waiting);
-  }
+  };
 
-  function applyUpdate(): boolean {
+  const applyUpdate = (): boolean => {
     if (!registration?.waiting) return false;
     registration.waiting.postMessage({ type: 'SKIP_WAITING' });
     eventBus?.emit('pwa:update-applied', { scriptUrl });
     return true;
-  }
+  };
 
-  function buildOfflineShellManifest(input: {
+  const buildOfflineShellManifest = (input: {
     version: string;
     assets?: ReadonlyArray<string>;
-  }): OfflineShellManifest {
+  }): OfflineShellManifest => {
     const baseAssets = ['./', './index.html', './version.json'];
     const combined = Array.from(new Set([...baseAssets, ...(input.assets ?? [])]));
     return {
@@ -98,7 +98,7 @@ export function createPwaManager(options: {
       version: input.version,
       precacheUrls: combined,
     };
-  }
+  };
 
   return Object.freeze({
     supported: Boolean(sw && typeof sw.register === 'function'),
@@ -107,4 +107,4 @@ export function createPwaManager(options: {
     applyUpdate,
     buildOfflineShellManifest,
   });
-}
+};

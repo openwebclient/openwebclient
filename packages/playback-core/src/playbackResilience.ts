@@ -14,10 +14,10 @@ export interface AutoplayAttemptResult {
  * Attempts `video.play()` and surfaces `NotAllowedError` instead of swallowing it silently,
  * optionally retrying muted on Safari/iOS/Chromium autoplay-restricted hosts.
  */
-export async function attemptAutoplayWithFallback(
+export const attemptAutoplayWithFallback = async (
   video: VideoElementLike & { muted?: boolean },
   options: { eventBus?: EventBus | null; fallbackMutedAutoplay?: boolean } = {},
-): Promise<AutoplayAttemptResult> {
+): Promise<AutoplayAttemptResult> => {
   if (typeof video.play !== 'function') {
     return { started: false, mutedFallback: false, blockedReason: null };
   }
@@ -42,7 +42,7 @@ export async function attemptAutoplayWithFallback(
 
     return { started: false, mutedFallback: false, blockedReason: reason };
   }
-}
+};
 
 /** Sliding-window cap preventing Smart TV hardware decoders from looping gap-jumps forever. */
 export interface GapJumpGuard {
@@ -51,11 +51,11 @@ export interface GapJumpGuard {
 }
 
 /** Creates a sliding-window guard capping MSE buffered gap jumps per window. */
-export function createGapJumpGuard(options: {
+export const createGapJumpGuard = (options: {
   maxJumps?: number;
   windowMs?: number;
   now?: () => number;
-} = {}): GapJumpGuard {
+} = {}): GapJumpGuard => {
   const maxJumps = options.maxJumps ?? 3;
   const windowMs = options.windowMs ?? 10_000;
   const now = options.now ?? (() => Date.now());
@@ -73,7 +73,7 @@ export function createGapJumpGuard(options: {
       timestamps.length = 0;
     },
   });
-}
+};
 
 /** Bounded stall watchdog signaling when a TV hardware decoder freezes with no progress. */
 export interface StallWatchdog {
@@ -82,19 +82,19 @@ export interface StallWatchdog {
 }
 
 /** Creates a clean timer watchdog that fires if playback remains stalled past `timeoutMs`. */
-export function createStallWatchdog(options: {
+export const createStallWatchdog = (options: {
   timeoutMs?: number;
   onStallTimeout: (stalledAtSec: number) => void;
-}): StallWatchdog {
+}): StallWatchdog => {
   const timeoutMs = options.timeoutMs ?? 0;
   let timer: ReturnType<typeof setTimeout> | null = null;
 
-  function clear(): void {
+  const clear = (): void => {
     if (timer !== null) {
       clearTimeout(timer);
       timer = null;
     }
-  }
+  };
 
   return Object.freeze({
     arm(currentTimeSec: number): void {
@@ -106,4 +106,4 @@ export function createStallWatchdog(options: {
     },
     clear,
   });
-}
+};

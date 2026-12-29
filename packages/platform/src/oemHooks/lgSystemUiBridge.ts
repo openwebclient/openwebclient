@@ -20,7 +20,7 @@ interface LgDocumentTargetLike {
   removeEventListener?(type: string, fn: (ev: { detail?: Record<string, unknown> }) => void): void;
 }
 
-function createNativeLgDocumentTarget(nativeDoc: Document): LgDocumentTargetLike {
+const createNativeLgDocumentTarget = (nativeDoc: Document): LgDocumentTargetLike => {
   const wrappers = new WeakMap<(ev: { detail?: Record<string, unknown> }) => void, EventListener>();
   return {
     addEventListener(type, fn) {
@@ -37,16 +37,16 @@ function createNativeLgDocumentTarget(nativeDoc: Document): LgDocumentTargetLike
       if (wrapped) nativeDoc.removeEventListener(type, wrapped);
     },
   };
-}
+};
 
 /**
  * LG webOS Magic Remote pointer & System UI (`cursorStateChange` + `keyboardStateChange`)
  * bridge with automatic helper-arrow visibility control for leanback rails.
  */
-export function createLgSystemUiBridge(options: {
+export const createLgSystemUiBridge = (options: {
   eventBus?: EventBus | null;
   documentTarget?: LgDocumentTargetLike | null;
-} = {}): LgSystemUiBridge {
+} = {}): LgSystemUiBridge => {
   const { eventBus = null, documentTarget } = options;
   const doc =
     documentTarget !== undefined
@@ -62,19 +62,19 @@ export function createLgSystemUiBridge(options: {
   };
   let cleanup: (() => void) | null = null;
 
-  function update(patch: Partial<LgSystemUiState>): void {
+  const update = (patch: Partial<LgSystemUiState>): void => {
     state = { ...state, ...patch };
     eventBus?.emit('platform:lg-system-ui', { ...state });
-  }
+  };
 
-  function stop(): void {
+  const stop = (): void => {
     if (cleanup) {
       cleanup();
       cleanup = null;
     }
-  }
+  };
 
-  function start(): () => void {
+  const start = (): () => void => {
     stop();
 
     const onCursor = (ev: { detail?: Record<string, unknown> }): void => {
@@ -93,7 +93,7 @@ export function createLgSystemUiBridge(options: {
     };
 
     return stop;
-  }
+  };
 
   return Object.freeze({
     getState: () => ({ ...state }),
@@ -103,4 +103,4 @@ export function createLgSystemUiBridge(options: {
       update({ helperArrowsVisible: Boolean(visible) });
     },
   });
-}
+};

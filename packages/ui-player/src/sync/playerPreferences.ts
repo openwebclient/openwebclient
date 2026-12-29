@@ -29,7 +29,7 @@ export interface PlayerPreferencesStore {
 
 interface SafeStorage { getItem(key: string): string | null; setItem(key: string, value: string): boolean; removeItem(key: string): void; }
 
-function resolve(o: PlayerPreferencesStoreOptions): SafeStorage {
+const resolve = (o: PlayerPreferencesStoreOptions): SafeStorage => {
   const map = new Map<string, string>();
   const m: SafeStorage = {
     getItem: (k) => map.get(k) ?? null,
@@ -68,13 +68,13 @@ function resolve(o: PlayerPreferencesStoreOptions): SafeStorage {
       }
     },
   };
-}
+};
 
 /**
  * Load precedence: valid versioned envelope fields (migrated/sanitized) > legacy autoplay-next key
  * when no valid current envelope exists (or the envelope needs migration/corruption repair) > explicit defaults.
  */
-function load(s: SafeStorage): PlayerPreferences {
+const load = (s: SafeStorage): PlayerPreferences => {
   const parsed = parsePrefs(s.getItem(STORAGE_KEY));
   let prefs = parsed.preferences;
   let rewrite = parsed.needsRewrite;
@@ -92,15 +92,15 @@ function load(s: SafeStorage): PlayerPreferences {
     s.removeItem(LEGACY_KEY);
   }
   return prefs;
-}
+};
 
 /** Creates an isolated preferences store backed by injected, SSR-safe, or memory storage. */
-export function createPlayerPreferencesStore(o: PlayerPreferencesStoreOptions = {}): PlayerPreferencesStore {
+export const createPlayerPreferencesStore = (o: PlayerPreferencesStoreOptions = {}): PlayerPreferencesStore => {
   const s = resolve(o);
   let current = load(s);
   const subs = new Set<PlayerPreferencesListener>();
 
-  function update(p: PlayerPreferencesPatch): PlayerPreferences {
+  const update = (p: PlayerPreferencesPatch): PlayerPreferences => {
     const next = sanitizePrefs({ ...current, ...p });
     if (serializePrefs(current) === serializePrefs(next)) return current;
 
@@ -109,33 +109,33 @@ export function createPlayerPreferencesStore(o: PlayerPreferencesStoreOptions = 
     s.setItem(STORAGE_KEY, serializePrefs(next));
     for (const fn of [...subs]) fn(next, prev);
     return next;
-  }
+  };
 
-  function subscribe(
+  const subscribe = (
     fn: PlayerPreferencesListener,
     { immediate = false }: { readonly immediate?: boolean } = {},
-  ): PlayerPreferencesUnsubscribe {
+  ): PlayerPreferencesUnsubscribe => {
     subs.add(fn);
     if (immediate) fn(current, undefined);
     return () => { subs.delete(fn); };
-  }
+  };
 
   return { get: () => current, update, subscribe };
-}
+};
 
 let defaultStore: PlayerPreferencesStore | null = null;
-function store(): PlayerPreferencesStore { return defaultStore ??= createPlayerPreferencesStore(); }
+const store = (): PlayerPreferencesStore => { return defaultStore ??= createPlayerPreferencesStore(); };
 /** Returns the shared snapshot; precedence: valid persisted envelope > legacy autoplay key > defaults. */
-export function getPlayerPreferences(): PlayerPreferences { return store().get(); }
+export const getPlayerPreferences = (): PlayerPreferences => { return store().get(); };
 /** Applies and persists a partial update on the shared store, notifying subscribers on changes. */
-export function updatePlayerPreferences(patch: PlayerPreferencesPatch): PlayerPreferences { return store().update(patch); }
+export const updatePlayerPreferences = (patch: PlayerPreferencesPatch): PlayerPreferences => { return store().update(patch); };
 /** Subscribes to shared player preference changes; returns the unsubscribe callback. */
-export function subscribePlayerPreferences(
+export const subscribePlayerPreferences = (
   listener: PlayerPreferencesListener,
   options?: { readonly immediate?: boolean },
-): PlayerPreferencesUnsubscribe {
+): PlayerPreferencesUnsubscribe => {
   return store().subscribe(listener, options);
-}
+};
 
 export {
   AUTOPLAY_NEXT_STORAGE_KEY, DEFAULT_PLAYER_PREFERENCES, PLAYER_PREFERENCES_SCHEMA_VERSION, PLAYER_PREFERENCES_STORAGE_KEY,

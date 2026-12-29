@@ -13,14 +13,14 @@ export interface QuarantineVideosResult {
   allCorrupted: boolean;
 }
 
-function isVideoSourceCandidate(value: unknown): value is VideoSourceCandidate {
+const isVideoSourceCandidate = (value: unknown): value is VideoSourceCandidate => {
   return Boolean(value && typeof value === 'object' && !Array.isArray(value));
-}
+};
 
-export function markCorruptVideos(
+export const markCorruptVideos = (
   videoSources: ReadonlyArray<VideoSourceCandidate | null | undefined> | unknown,
   episodeId = 'unknown',
-): QuarantineVideosResult {
+): QuarantineVideosResult => {
   if (!Array.isArray(videoSources)) {
     return { sources: [], validSources: [], allCorrupted: true };
   }
@@ -49,4 +49,4 @@ export function markCorruptVideos(
   }
 
   return { sources, validSources, allCorrupted };
-}
+};

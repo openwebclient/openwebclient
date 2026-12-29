@@ -8,18 +8,18 @@ import type {
 } from './types.ts';
 
 /** Creates an HTTP DI client speaking the OpenClient Security Plane OpenAPI contract. */
-export function createSecurityPlaneClient(options: SecurityPlaneClientOptions): SecurityPlaneClient {
+export const createSecurityPlaneClient = (options: SecurityPlaneClientOptions): SecurityPlaneClient => {
   const baseUrl = typeof options?.baseUrl === 'string' ? options.baseUrl.trim().replace(/\/+$/, '') : '';
   if (!baseUrl) throw new TypeError('baseUrl is required.');
 
   const fetchFn = options.fetchImpl ?? globalThis.fetch;
 
-  async function request(
+  const request = async (
     method: string,
     path: string,
     body?: object,
     headers: Record<string, string> = {},
-  ): Promise<SecurityPlaneEnvelope> {
+  ): Promise<SecurityPlaneEnvelope> => {
     const res = await fetchFn(`${baseUrl}${path}`, {
       method,
       headers: { 'content-type': 'application/json', ...headers },
@@ -35,7 +35,7 @@ export function createSecurityPlaneClient(options: SecurityPlaneClientOptions): 
     const message = r && typeof r['message'] === 'string' ? r['message'] : (raw.slice(0, 160) || res.statusText || 'Error');
     const data = r && isRecord(r['data']) ? r['data'] : undefined;
     return { code, type, message, ...(data !== undefined ? { data } : {}) };
-  }
+  };
 
   const post = (path: string, body: object, headers?: Record<string, string>) => request('POST', path, body, headers);
 
@@ -50,4 +50,4 @@ export function createSecurityPlaneClient(options: SecurityPlaneClientOptions): 
     releaseLease: (userId: string, leaseId: string) =>
       request('DELETE', `/v1/playback/leases/${encodeURIComponent(leaseId)}?userId=${encodeURIComponent(userId)}`),
   };
-}
+};

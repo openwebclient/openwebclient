@@ -1,6 +1,6 @@
 import type { InMemoryStore } from './authAndProfiles.ts';
 
-export function createInMemoryUserData(store: InMemoryStore) {
+export const createInMemoryUserData = (store: InMemoryStore) => {
   const { catalogItems, watchlistIds, playedIds, watchHistory, ratings, playlists } = store;
 
   return {
@@ -38,4 +38,4 @@ export function createInMemoryUserData(store: InMemoryStore) {
       return pl;
     },
   };
-}
+};

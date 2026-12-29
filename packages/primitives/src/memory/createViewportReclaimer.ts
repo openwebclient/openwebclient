@@ -12,18 +12,18 @@ interface ObservedEntry {
   pendingTimer: ReturnType<typeof setTimeout> | null;
 }
 
-function cancelPending(entry: ObservedEntry): void {
+const cancelPending = (entry: ObservedEntry): void => {
   if (entry.pendingTimer !== null) {
     clearTimeout(entry.pendingTimer);
     entry.pendingTimer = null;
   }
-}
+};
 
 /**
  * Coordinates a single shared `IntersectionObserver` across many media cards or catalog rails
  * so off-screen DOM trees and GPU image textures are released safely on constrained devices.
  */
-export function createViewportReclaimer(options: ViewportReclaimerOptions = {}): ViewportReclaimer {
+export const createViewportReclaimer = (options: ViewportReclaimerOptions = {}): ViewportReclaimer => {
   const rootMargin = options.rootMargin ?? '320px 0px';
   const reclaimDelayMs = Math.max(0, options.reclaimDelayMs ?? 1200);
   const entries = new Map<Element, ObservedEntry>();
@@ -31,7 +31,7 @@ export function createViewportReclaimer(options: ViewportReclaimerOptions = {}):
   let totalRestorations = 0;
   let observer: ViewportObserverLike | null = null;
 
-  function evictEntry(target: Element, entry: ObservedEntry): void {
+  const evictEntry = (target: Element, entry: ObservedEntry): void => {
     entry.pendingTimer = null;
     if (!entries.has(target) || entry.state === 'reclaimed') return;
     if (entry.handlers.isPinned?.()) return;
@@ -39,9 +39,9 @@ export function createViewportReclaimer(options: ViewportReclaimerOptions = {}):
     entry.state = 'reclaimed';
     totalReclamations += 1;
     entry.handlers.onLeave();
-  }
+  };
 
-  function processRecord(record: IntersectionObserverEntry): void {
+  const processRecord = (record: IntersectionObserverEntry): void => {
     let target = record.target;
     let entry = target ? entries.get(target) : undefined;
     if (!entry && entries.size === 1) {
@@ -64,13 +64,13 @@ export function createViewportReclaimer(options: ViewportReclaimerOptions = {}):
     if (entry.state === 'reclaimed' || entry.pendingTimer !== null) return;
     if (reclaimDelayMs === 0) evictEntry(target, entry);
     else entry.pendingTimer = setTimeout(() => evictEntry(target, entry), reclaimDelayMs);
-  }
+  };
 
-  function handleIntersections(records: ReadonlyArray<IntersectionObserverEntry>): void {
+  const handleIntersections = (records: ReadonlyArray<IntersectionObserverEntry>): void => {
     for (const record of records) processRecord(record);
-  }
+  };
 
-  function ensureObserver(): ViewportObserverLike | null {
+  const ensureObserver = (): ViewportObserverLike | null => {
     if (observer) return observer;
     if (options.observerFactory) {
       observer = options.observerFactory(handleIntersections, { rootMargin });
@@ -80,9 +80,9 @@ export function createViewportReclaimer(options: ViewportReclaimerOptions = {}):
     if (typeof IntersectionObserver === 'undefined') return null;
     observer = new IntersectionObserver(handleIntersections, { rootMargin });
     return observer;
-  }
+  };
 
-  function unobserve(target: Element): void {
+  const unobserve = (target: Element): void => {
     const entry = entries.get(target);
     if (!entry) return;
     cancelPending(entry);
@@ -93,9 +93,9 @@ export function createViewportReclaimer(options: ViewportReclaimerOptions = {}):
       observer.disconnect();
       observer = null;
     }
-  }
+  };
 
-  function observe(target: Element, handlers: ViewportReclaimHandlers): () => void {
+  const observe = (target: Element, handlers: ViewportReclaimHandlers): () => void => {
     unobserve(target);
     const activeObserver = ensureObserver();
     const entry: ObservedEntry = { handlers, state: activeObserver ? 'pending' : 'active', pendingTimer: null };
@@ -108,9 +108,9 @@ export function createViewportReclaimer(options: ViewportReclaimerOptions = {}):
 
     activeObserver.observe(target);
     return () => unobserve(target);
-  }
+  };
 
-  function getStats(): ViewportReclaimerStats {
+  const getStats = (): ViewportReclaimerStats => {
     let activeCount = 0;
     let reclaimedCount = 0;
     for (const entry of entries.values()) {
@@ -121,28 +121,28 @@ export function createViewportReclaimer(options: ViewportReclaimerOptions = {}):
     return Object.freeze({
       observedCount: entries.size, activeCount, reclaimedCount, totalReclamations, totalRestorations,
     });
-  }
+  };
 
-  function destroy(): void {
+  const destroy = (): void => {
     for (const entry of entries.values()) cancelPending(entry);
     entries.clear();
     observer?.disconnect();
     observer = null;
-  }
+  };
 
   return Object.freeze({ observe, unobserve, getStats, destroy });
-}
+};
 
 let sharedReclaimer: ViewportReclaimer | null = null;
 
 /** Returns the lazily initialized page-wide `ViewportReclaimer` singleton. */
-export function getDefaultViewportReclaimer(): ViewportReclaimer {
+export const getDefaultViewportReclaimer = (): ViewportReclaimer => {
   if (!sharedReclaimer) sharedReclaimer = createViewportReclaimer();
   return sharedReclaimer;
-}
+};
 
 /** Tears down and resets the shared reclaimer (primarily for deterministic test isolation). */
-export function resetDefaultViewportReclaimer(): void {
+export const resetDefaultViewportReclaimer = (): void => {
   sharedReclaimer?.destroy();
   sharedReclaimer = null;
-}
+};

@@ -7,7 +7,7 @@ import {
 } from './playbackPreferencesController.ts';
 
 /** Binds speed/quality HUD selectors and shared preference synchronization with full cleanup. */
-export function bindPlayerPlaybackControls(host: VideoPlayerHostLike, els: PlayerElements): () => void {
+export const bindPlayerPlaybackControls = (host: VideoPlayerHostLike, els: PlayerElements): () => void => {
   const onRateChange = (): void => {
     setPlayerPlaybackSpeed(host, els.selRate.value);
   };
@@ -25,4 +25,4 @@ export function bindPlayerPlaybackControls(host: VideoPlayerHostLike, els: Playe
     els.selQuality.removeEventListener('change', onQualityChange);
     unbindPreferences();
   };
-}
+};

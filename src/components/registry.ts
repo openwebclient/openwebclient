@@ -97,10 +97,10 @@ export const COMPONENT_REGISTRY = /*#__PURE__*/ Object.freeze({
   'sbc-music-hub': Music.SbcMusicHub,
 });
 
-export function registerAllComponents(
+export const registerAllComponents = (
   registry: CustomElementsRegistryLike | null =
     typeof customElements !== 'undefined' ? customElements : null,
-): string[] {
+): string[] => {
   if (!registry || typeof registry.define !== 'function') {
     return [];
   }
@@ -114,4 +114,4 @@ export function registerAllComponents(
   }
 
   return registered;
-}
+};

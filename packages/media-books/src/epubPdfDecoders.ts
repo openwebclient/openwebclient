@@ -6,11 +6,11 @@ import {
 } from './cbzDecoder.ts';
 import { parseZipArchive } from './zipReader.ts';
 
-function toUint8(input: Uint8Array | ArrayBuffer): Uint8Array {
+const toUint8 = (input: Uint8Array | ArrayBuffer): Uint8Array => {
   return input instanceof Uint8Array ? input : new Uint8Array(input);
-}
+};
 
-function stripXhtmlToText(html: string): { title?: string; text: string } {
+const stripXhtmlToText = (html: string): { title?: string; text: string } => {
   const titleMatch = /<title[^>]*>([\s\S]*?)<\/title>|<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html);
   const rawTitle = (titleMatch?.[1] || titleMatch?.[2] || '').replace(/<[^>]+>/g, '').trim();
   const body = html
@@ -20,19 +20,19 @@ function stripXhtmlToText(html: string): { title?: string; text: string } {
     .replace(/\s+/g, ' ')
     .trim();
   return { ...(rawTitle ? { title: rawTitle } : {}), text: body };
-}
+};
 
-function resolveRelativePath(baseDir: string, href: string): string {
+const resolveRelativePath = (baseDir: string, href: string): string => {
   const cleanHref = href.split('#')[0]?.split('?')[0] ?? href;
   if (!baseDir) return cleanHref.replace(/^\/+/, '');
   return `${baseDir}/${cleanHref}`.replace(/\/+/g, '/');
-}
+};
 
 /** Decodes a binary `.epub` archive via `META-INF/container.xml` + OPF spine (or optional DI `epubjsAdapter`). */
-export async function decodeEpubArchive(
+export const decodeEpubArchive = async (
   input: Uint8Array | ArrayBuffer,
   options: Pick<DecodeBookArchiveOptions, 'title' | 'epubjsAdapter'> = {},
-): Promise<DecodedBookResult> {
+): Promise<DecodedBookResult> => {
   const bytes = toUint8(input);
   if (options.epubjsAdapter) {
     return Object.freeze({ state: await options.epubjsAdapter.decode(bytes, options.title), revoke() {} });
@@ -75,13 +75,13 @@ export async function decodeEpubArchive(
     state: Object.freeze({ title: options.title || dcTitle || 'EPUB Book', format: 'epub', pages: Object.freeze(pages), currentPage: 0 }),
     revoke() {},
   });
-}
+};
 
 /** Decodes a binary `.pdf` document cleanly (or delegates to an optional DI `pdfjsAdapter`). */
-export async function decodePdfDocument(
+export const decodePdfDocument = async (
   input: Uint8Array | ArrayBuffer,
   options: Pick<DecodeBookArchiveOptions, 'title' | 'pdfjsAdapter'> = {},
-): Promise<DecodedBookResult> {
+): Promise<DecodedBookResult> => {
   const bytes = toUint8(input);
   if (options.pdfjsAdapter) {
     return Object.freeze({ state: await options.pdfjsAdapter.decode(bytes, options.title), revoke() {} });
@@ -109,13 +109,13 @@ export async function decodePdfDocument(
     state: Object.freeze({ title: options.title || 'PDF Document', format: 'pdf', pages: Object.freeze(pages), currentPage: 0 }),
     revoke() {},
   });
-}
+};
 
 /** Unified binary book/comic archive decoder with magic-byte sniffing (`%PDF-`, EPUB ZIP, CBZ ZIP). */
-export async function decodeBookArchive(
+export const decodeBookArchive = async (
   input: Uint8Array | ArrayBuffer,
   options: DecodeBookArchiveOptions = {},
-): Promise<DecodedBookResult> {
+): Promise<DecodedBookResult> => {
   const bytes = toUint8(input);
   if (options.format === 'pdf' || (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46)) {
     return decodePdfDocument(bytes, options);
@@ -124,4 +124,4 @@ export async function decodeBookArchive(
   if (options.format === 'cbz') return decodeCbzArchive(bytes, options);
   const zip = await parseZipArchive(bytes);
   return zip.get('META-INF/container.xml') ? decodeEpubArchive(bytes, options) : decodeCbzArchive(bytes, options);
-}
+};

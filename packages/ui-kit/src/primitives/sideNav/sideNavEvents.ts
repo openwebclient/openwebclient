@@ -15,7 +15,7 @@ export interface SideNavEventCallbacks {
 }
 
 /** Binds roving focus and click/keyboard handlers inside `<sbc-side-nav>` shadow DOM. */
-export function bindSideNavDomEvents(root: ShadowRoot, cb: SideNavEventCallbacks): () => void {
+export const bindSideNavDomEvents = (root: ShadowRoot, cb: SideNavEventCallbacks): () => void => {
   const navLinks = asInteractiveElement(root.querySelector('.nav-links'));
   const rovingCleanup = bindRovingFocusRow(navLinks, 'button[data-path]', {
     orientation: cb.layout === 'top-bar' || cb.layout === 'bottom-bar' ? 'horizontal' : 'vertical',
@@ -72,4 +72,4 @@ export function bindSideNavDomEvents(root: ShadowRoot, cb: SideNavEventCallbacks
   });
 
   return rovingCleanup;
-}
+};

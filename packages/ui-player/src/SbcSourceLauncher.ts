@@ -7,11 +7,11 @@ import {
 } from './launcher/sourceLauncherHelpers.ts';
 import type { SbcVideoPlayer } from './SbcVideoPlayer.ts';
 
-function asSourcePlayer(node: unknown): SbcVideoPlayer | null {
+const asSourcePlayer = (node: unknown): SbcVideoPlayer | null => {
   if (!node || typeof node !== 'object' || !('loadMedia' in node)) return null;
   const holder: object = { p: node };
   return Reflect.get(holder, 'p');
-}
+};
 
 export class SbcSourceLauncher extends BaseElement {
   private _mounted = false;

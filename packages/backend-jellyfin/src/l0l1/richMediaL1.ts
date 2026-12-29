@@ -11,7 +11,7 @@ import type { JsonHttpRequest, MediaItem } from '@openwebclient/data-types';
 import type { JellyfinAdapterState } from '../authAndProfiles.ts';
 
 /** Creates an L1 `RichMediaExtension` over Jellyfin music albums, playlists, books, comics, and photos. */
-export function createJellyfinRichMediaL1({
+export const createJellyfinRichMediaL1 = ({
   request,
   state,
   origin,
@@ -29,7 +29,7 @@ export function createJellyfinRichMediaL1({
       getPhotoUrl(itemId: string): string;
     };
   };
-}): RichMediaExtension {
+}): RichMediaExtension => {
   const uid = () => encodeURIComponent(state.userId ?? '');
   const cleanOrigin = String(origin || '').replace(/\/+$/, '');
 
@@ -92,4 +92,4 @@ export function createJellyfinRichMediaL1({
       }));
     },
   };
-}
+};

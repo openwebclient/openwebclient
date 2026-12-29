@@ -41,7 +41,7 @@ export interface BindWorkbenchEventsOptions {
 }
 
 /** Wires all workbench CustomElement, category filter, comic picker, keyboard, and page-lifecycle listeners. */
-export function bindWorkbenchEvents(opts: BindWorkbenchEventsOptions): void {
+export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): void => {
   const feedback = opts.feedback ?? createWorkbenchActionFeedback();
   const toggleWatchlist = createToggleWatchlist({
     store: opts.store, feedback,
@@ -139,4 +139,4 @@ export function bindWorkbenchEvents(opts: BindWorkbenchEventsOptions): void {
     onSelectCategory: opts.onSelectCategory, onSelectScale: opts.onSelectScale, onSelectComic: opts.onSelectComic,
     onKeyDown: opts.onKeyDown, onPageHide: opts.onPageHide, router: opts.router, renderState: opts.renderState,
   });
-}
+};

@@ -1,14 +1,14 @@
 import { emitComponentEvent, readElementValue, writeElementValue } from '@openwebclient/ui-kit/dom-utils';
 
 /** Binds IPTV M3U form, file picker, preset buttons, and channel tune/DVR actions. */
-export function bindLiveTvGuideEvents(
+export const bindLiveTvGuideEvents = (
   host: EventTarget,
   root: ShadowRoot,
   actions: {
     onLoadUrl: (url: string, label?: string) => void;
     onImportFileText: (text: string, name: string) => void;
   },
-): void {
+): void => {
   const form = root.querySelector('#iptv-m3u-form');
   const urlInput = root.querySelector('#iptv-m3u-url');
   const fileInput = root.querySelector('#m3u-file-input');
@@ -59,4 +59,4 @@ export function bindLiveTvGuideEvents(
       });
     });
   });
-}
+};

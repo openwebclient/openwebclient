@@ -18,7 +18,7 @@ export interface NegotiateTransportOptions {
 export type MiddlewareFetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
 /** Resolves whether requests should hit the media server directly or route via `openclient-bridge`. */
-export function resolveTransportMode(opts: NegotiateTransportOptions): CapabilityNegotiationResult {
+export const resolveTransportMode = (opts: NegotiateTransportOptions): CapabilityNegotiationResult => {
   const targetOrigin = normalizeOrigin(opts.targetUrl) ?? opts.targetUrl.trim().replace(/\/+$/, '');
   const gatewayOrigin = opts.gatewayUrl ? normalizeOrigin(opts.gatewayUrl) : null;
 
@@ -78,13 +78,13 @@ export function resolveTransportMode(opts: NegotiateTransportOptions): Capabilit
     targetOrigin,
     gatewayOrigin,
   });
-}
+};
 
 /** Probes `<gatewayOrigin>/health` to verify `openclient-bridge` reachability and circuit state. */
-export async function probeGatewayHealth(
+export const probeGatewayHealth = async (
   gatewayUrl: string,
   fetchImpl: MiddlewareFetchLike | null = typeof fetch === 'function' ? (u, i) => fetch(u, i) : null,
-): Promise<{ readonly ok: boolean; readonly status: number; readonly payload?: GatewayHealthPayload }> {
+): Promise<{ readonly ok: boolean; readonly status: number; readonly payload?: GatewayHealthPayload }> => {
   const origin = normalizeOrigin(gatewayUrl);
   if (!origin || !fetchImpl) return { ok: false, status: 0 };
 
@@ -129,4 +129,4 @@ export async function probeGatewayHealth(
   } catch {
     return { ok: false, status: 0 };
   }
-}
+};

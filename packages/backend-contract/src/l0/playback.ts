@@ -53,7 +53,7 @@ export interface CreatePlaybackSourceInput {
 }
 
 /** Constructs an immutable, normalized `PlaybackSourceDescriptor`. */
-export function createPlaybackSourceDescriptor(input: CreatePlaybackSourceInput): PlaybackSourceDescriptor {
+export const createPlaybackSourceDescriptor = (input: CreatePlaybackSourceInput): PlaybackSourceDescriptor => {
   const url = input.url.trim();
   if (!url) throw new Error('PlaybackSourceDescriptor requires a non-empty "url".');
   if (!input.protocol) throw new Error('PlaybackSourceDescriptor requires a non-empty "protocol".');
@@ -77,10 +77,10 @@ export function createPlaybackSourceDescriptor(input: CreatePlaybackSourceInput)
     subtitles,
     trickplay,
   });
-}
+};
 
 /** Runtime type guard verifying whether `value` matches `PlaybackSourceDescriptor`. */
-export function isPlaybackSourceDescriptor(value: unknown): value is PlaybackSourceDescriptor {
+export const isPlaybackSourceDescriptor = (value: unknown): value is PlaybackSourceDescriptor => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
 
   const url = Reflect.get(value, 'url');
@@ -98,4 +98,4 @@ export function isPlaybackSourceDescriptor(value: unknown): value is PlaybackSou
     Array.isArray(subtitles) &&
     (trickplay === null || typeof trickplay === 'object')
   );
-}
+};

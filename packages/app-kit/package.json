@@ -41,7 +41,8 @@
       "@openclient/source": "./src/servers/index.ts",
       "types": "./dist/servers/index.d.ts",
       "import": "./dist/servers/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -74,5 +75,21 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/app-kit#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "app-kit",
+    "web-components",
+    "shell",
+    "smart-tv"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

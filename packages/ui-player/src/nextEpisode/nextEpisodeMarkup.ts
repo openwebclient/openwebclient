@@ -2,7 +2,7 @@ import { escapeHtml, sanitizeCssUrl } from '@openwebclient/ui-kit/dom-utils';
 import type { NextEpisodeItem, NextEpisodeState } from './types.ts';
 
 /** Formats season and episode metadata into a compact badge string (e.g. `S2 E4`). */
-export function formatEpisodeBadge(item: NextEpisodeItem | null | undefined): string {
+export const formatEpisodeBadge = (item: NextEpisodeItem | null | undefined): string => {
   if (!item) return '';
   const explicit = item.episodeLabel?.trim();
   if (explicit) return explicit;
@@ -15,21 +15,21 @@ export function formatEpisodeBadge(item: NextEpisodeItem | null | undefined): st
     parts.push(`E${Math.floor(item.episodeNumber)}`);
   }
   return parts.join(' ');
-}
+};
 
 /** Formats the live countdown or static `Up Next` prompt from the current card state. */
-export function formatNextEpisodeCountdown(state: NextEpisodeState): string {
+export const formatNextEpisodeCountdown = (state: NextEpisodeState): string => {
   if (!state.visible || !state.item) return '';
   return state.autoplayNext ? `Starting in ${Math.max(0, Math.ceil(state.countdownSec))}s` : 'Up Next';
-}
+};
 
 /** Returns a stable identity key for incremental next-episode card DOM updates. */
-export function itemKeyFor(item: NextEpisodeItem | null): string {
+export const itemKeyFor = (item: NextEpisodeItem | null): string => {
   return item ? `${item.id ?? ''}:${item.title}` : '';
-}
+};
 
 /** Builds escaped, sanitized HTML markup for the accessible next-episode card. */
-export function renderNextEpisodeCardMarkup(state: NextEpisodeState): string {
+export const renderNextEpisodeCardMarkup = (state: NextEpisodeState): string => {
   const active = Boolean(state.visible && state.item);
   const item = state.item;
   const title = item?.title ?? '';
@@ -54,4 +54,4 @@ export function renderNextEpisodeCardMarkup(state: NextEpisodeState): string {
     + `<button type="button" data-next-episode-action="cancel" aria-label="Cancel next episode"${disabledAttr}>Cancel</button>`
     + `<button type="button" data-next-episode-action="replay" aria-label="Replay current episode"${disabledAttr}>Replay</button>`
     + `</div></section>`;
-}
+};

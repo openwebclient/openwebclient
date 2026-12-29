@@ -15,10 +15,10 @@ export interface ServerConnectionStore {
   disconnect(): void;
 }
 
-function loadPersistedState(
+const loadPersistedState = (
   storage: ServerConnectionStorageLike | null,
   storageKey: string,
-): { profiles: ManagedServerProfile[]; activeId: string | null } {
+): { profiles: ManagedServerProfile[]; activeId: string | null } => {
   if (!storage) return { profiles: [], activeId: null };
 
   try {
@@ -35,28 +35,28 @@ function loadPersistedState(
   } catch {
     return { profiles: [], activeId: null };
   }
-}
+};
 
 /** Creates a persisted multi-server store with optional seed profiles and safe localStorage fallback. */
-export function createServerConnectionStore(options: {
+export const createServerConnectionStore = (options: {
   readonly storage?: ServerConnectionStorageLike | null;
   readonly storageKey?: string;
   readonly initialProfiles?: readonly ManagedServerProfile[];
-} = {}): ServerConnectionStore {
+} = {}): ServerConnectionStore => {
   const storage = options.storage ?? (typeof localStorage !== 'undefined' ? localStorage : null);
   const storageKey = options.storageKey ?? DEFAULT_SERVERS_STORAGE_KEY;
   const loaded = loadPersistedState(storage, storageKey);
   let profiles = loaded.profiles.length > 0 ? loaded.profiles : [...(options.initialProfiles ?? [])];
   let activeId = loaded.activeId ?? profiles[0]?.id ?? null;
 
-  function persist(): void {
+  const persist = (): void => {
     if (!storage) return;
     try {
       storage.setItem(storageKey, JSON.stringify({ activeId, profiles }));
     } catch {
       return;
     }
-  }
+  };
 
   const getActive = (): ManagedServerProfile | null => profiles.find((p) => p.id === activeId) ?? null;
 
@@ -111,4 +111,4 @@ export function createServerConnectionStore(options: {
       persist();
     },
   });
-}
+};

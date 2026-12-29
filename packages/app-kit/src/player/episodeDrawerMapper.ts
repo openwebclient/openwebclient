@@ -2,10 +2,10 @@ import type { EpisodeDrawerItem, EpisodeDrawerSeason } from '@openwebclient/data
 import type { RawEpisodeLike, RawSeasonLike } from './types.ts';
 
 /** Groups flat raw seasons and episodes into sorted `<sbc-episode-drawer>` season sections. */
-export function buildEpisodeDrawerSeasons(
+export const buildEpisodeDrawerSeasons = (
   rawSeasons: ReadonlyArray<RawSeasonLike>,
   rawEpisodes: ReadonlyArray<RawEpisodeLike>,
-): EpisodeDrawerSeason[] {
+): EpisodeDrawerSeason[] => {
   const bySeason = new Map<number, EpisodeDrawerItem[]>();
   const seasonLabels = new Map<number, string>();
 
@@ -38,4 +38,4 @@ export function buildEpisodeDrawerSeasons(
       label: seasonLabels.get(seasonNumber) ?? `Season ${seasonNumber}`,
       episodes,
     }));
-}
+};

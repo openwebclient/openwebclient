@@ -3,10 +3,10 @@ import { selectPlayerState } from '../../shared/index.ts';
 import type { WorkbenchDevToolsContext } from './types.ts';
 
 /** Installs the thin redacted `globalThis.__OPENCLIENT_DEBUG__` facade for workbench debugging. */
-export function mountWorkbenchDebugBridge(
+export const mountWorkbenchDebugBridge = (
   ctx: WorkbenchDevToolsContext,
   flags: Readonly<Record<string, boolean>>,
-): DebugInspectorHandle {
+): DebugInspectorHandle => {
   const allowMutations =
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === '1';
 
@@ -24,4 +24,4 @@ export function mountWorkbenchDebugBridge(
     getFlagsState: () => ({ ...flags }),
     allowMutations,
   });
-}
+};

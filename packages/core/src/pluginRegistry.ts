@@ -23,13 +23,13 @@ interface RegisteredPluginEntry {
  * Core hosts expose `{ register, destroy, destroyAll, list }` so independent
  * domain plugins attach via `{ name, install, destroy }` without tight imports.
  */
-export function createPluginRegistry({
+export const createPluginRegistry = ({
   eventBus = null,
   store = null,
-}: CreatePluginRegistryOptions = {}): PluginRegistry {
+}: CreatePluginRegistryOptions = {}): PluginRegistry => {
   const plugins = new Map<string, RegisteredPluginEntry>();
 
-  function register(pluginDescriptor: PluginDescriptor): Unsubscribe {
+  const register = (pluginDescriptor: PluginDescriptor): Unsubscribe => {
     if (!pluginDescriptor || typeof pluginDescriptor !== 'object') {
       throw new TypeError('pluginRegistry.register: pluginDescriptor must be an object');
     }
@@ -70,9 +70,9 @@ export function createPluginRegistry({
     }
 
     return () => unregister(name);
-  }
+  };
 
-  function unregister(name: string): boolean {
+  const unregister = (name: string): boolean => {
     const entry = plugins.get(name);
     if (!entry) return false;
 
@@ -87,21 +87,21 @@ export function createPluginRegistry({
       eventBus.emit('plugin:destroyed', { name });
     }
     return true;
-  }
+  };
 
-  function destroyAll(): void {
+  const destroyAll = (): void => {
     for (const name of Array.from(plugins.keys()).reverse()) {
       unregister(name);
     }
-  }
+  };
 
-  function list(): string[] {
+  const list = (): string[] => {
     return Array.from(plugins.keys());
-  }
+  };
 
-  function has(name: string): boolean {
+  const has = (name: string): boolean => {
     return plugins.has(name);
-  }
+  };
 
   return Object.freeze({
     register,
@@ -111,4 +111,4 @@ export function createPluginRegistry({
     list,
     has,
   });
-}
+};

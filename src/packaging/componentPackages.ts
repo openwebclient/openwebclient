@@ -7,11 +7,11 @@ export {
   type PackageSourceKind,
 } from './packageSpecs.ts';
 
-export function buildComponentPackageManifest(
+export const buildComponentPackageManifest = (
   spec: ComponentPackageSpec,
   version: string,
   options: { registryUrl?: string; access?: 'public' | 'restricted' } = {},
-): Record<string, unknown> {
+): Record<string, unknown> => {
   const dependencies: Record<string, string> = { ...spec.externalDeps };
   for (const dep of spec.internalDeps) {
     dependencies[dep] = `^${version}`;
@@ -54,4 +54,4 @@ export function buildComponentPackageManifest(
     },
     license: 'MIT',
   };
-}
+};

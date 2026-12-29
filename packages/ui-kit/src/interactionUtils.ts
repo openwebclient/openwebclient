@@ -15,14 +15,14 @@ export interface ComposedEventLike {
 }
 
 /** Resolves the true originating element of a DOM event across Shadow DOM boundaries. */
-export function resolveEventOrigin(event: ComposedEventLike | null | undefined): (HTMLElement & DomControlLike) | null {
+export const resolveEventOrigin = (event: ComposedEventLike | null | undefined): (HTMLElement & DomControlLike) | null => {
   if (!event) return null;
   const path = typeof event.composedPath === 'function' ? event.composedPath() : null;
   return asInteractiveElement((path && path[0]) || event.target || null);
-}
+};
 
 /** Returns true when a keyboard event originated inside a text-entry control (even inside Shadow DOM). */
-export function isEditableEventTarget(event: ComposedEventLike | null | undefined): boolean {
+export const isEditableEventTarget = (event: ComposedEventLike | null | undefined): boolean => {
   const el = resolveEventOrigin(event);
   if (!el) return false;
 
@@ -35,17 +35,17 @@ export function isEditableEventTarget(event: ComposedEventLike | null | undefine
   }
 
   return false;
-}
+};
 
 /** Returns true when the event originated inside a `<select>` or `<input type="range">` control. */
-export function isNativeArrowControl(event: ComposedEventLike | null | undefined): boolean {
+export const isNativeArrowControl = (event: ComposedEventLike | null | undefined): boolean => {
   const el = resolveEventOrigin(event);
   if (!el) return false;
 
   const tag = el.tagName?.toUpperCase() ?? '';
   if (tag === 'SELECT') return true;
   return tag === 'INPUT' && (readRecordString(el, 'type') || '').toLowerCase() === 'range';
-}
+};
 
 /** Options configuring `bindRovingFocusRow` directional keyboard/LRUD navigation. */
 export interface RovingFocusOptions {
@@ -54,11 +54,11 @@ export interface RovingFocusOptions {
 }
 
 /** Binds roving Arrow/Home/End focus across interactive items inside a container and returns cleanup. */
-export function bindRovingFocusRow(
+export const bindRovingFocusRow = (
   container: HTMLElement | null | undefined,
   itemSelector: string,
   options: RovingFocusOptions = {},
-): () => void {
+): () => void => {
   if (!container || typeof container.addEventListener !== 'function') return () => {};
 
   const horizontal = (options.orientation ?? 'horizontal') === 'horizontal';
@@ -101,10 +101,10 @@ export function bindRovingFocusRow(
 
   container.addEventListener('keydown', onKeyDown);
   return () => container.removeEventListener('keydown', onKeyDown);
-}
+};
 
 /** Traps Tab/Shift+Tab and cycles Left/Right buttons cleanly inside an open modal container. */
-export function trapModalFocusKeyDown(container: ParentNode | null | undefined, event: KeyboardEvent): void {
+export const trapModalFocusKeyDown = (container: ParentNode | null | undefined, event: KeyboardEvent): void => {
   if (!container) return;
   if (event.key !== 'Tab' && event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
 
@@ -121,10 +121,10 @@ export function trapModalFocusKeyDown(container: ParentNode | null | undefined, 
   event.preventDefault?.();
   event.stopPropagation?.();
   focusables[nextIdx]?.focus?.();
-}
+};
 
 /** Captures the focused element and returns a callback that restores it after a shadow DOM update. */
-export function keepShadowFocus(root: ShadowRoot | null | undefined, attrs: ReadonlyArray<string>): (() => void) | null {
+export const keepShadowFocus = (root: ShadowRoot | null | undefined, attrs: ReadonlyArray<string>): (() => void) | null => {
   const a = asInteractiveElement(root && Reflect.get(root, 'activeElement'));
   if (!a) return null;
   for (const k of attrs) {
@@ -135,4 +135,4 @@ export function keepShadowFocus(root: ShadowRoot | null | undefined, attrs: Read
     };
   }
   return null;
-}
+};

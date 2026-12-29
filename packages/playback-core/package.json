@@ -50,5 +50,21 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/playback-core#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "typescript",
+    "esm",
+    "playback",
+    "media-player",
+    "engine",
+    "streaming"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }

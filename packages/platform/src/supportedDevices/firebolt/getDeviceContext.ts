@@ -24,7 +24,7 @@ export const getIsFireboltDevice = ({
         .includes(DeviceUserAgent.FIREBOLT_BASE),
   );
 
-export function getDeviceContext(options: DeviceContextOptions = {}): DeviceContext {
+export const getDeviceContext = (options: DeviceContextOptions = {}): DeviceContext => {
   const screenSize = getScreenSize(options.runtimeGlobal);
   const videoCapabilityProfile = Object.freeze({
     ...SMART_TV_VIDEO_CAPABILITY_PROFILE,
@@ -55,4 +55,4 @@ export function getDeviceContext(options: DeviceContextOptions = {}): DeviceCont
     videoCapabilityProfile,
     playbackProfile: videoCapabilityProfile,
   };
-}
+};
