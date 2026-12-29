@@ -59,3 +59,23 @@ export {
   type ServerProfileStore, type ServerProfileStoreOptions, type ServerProviderFlavor,
   type ServerStorageLike, type ServerSwitchController, type ServerSwitchControllerOptions,
 } from './servers/index.ts';
+export {
+  SHARED_ROUTE_METADATA,
+  canAutoplayHeroPreview,
+  isRuntimeHeroPreviewAllowed,
+  isSharedRouteId,
+  renderSharedHomeHero,
+  renderSharedHomeRails,
+  syncRouteHeaderCopy,
+  syncRouteViewLayout,
+  type HeroPreviewGateInput,
+  type RoutePanelElementLike,
+  type RouteTextElementLike,
+  type RuntimeHeroPreviewContext,
+  type SharedCarouselElementLike,
+  type SharedHeroElementLike,
+  type SharedHomeHeroOptions,
+  type SharedHomeRailDescriptor,
+  type SharedRouteId,
+  type SharedRouteMetadata,
+} from './views/index.ts';

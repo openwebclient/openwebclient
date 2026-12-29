@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-tokens",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Wave-0 zero-backend design tokens, theme presets, display-polarity manager, and constructable stylesheet helpers for OpenClient Web Components.",
   "type": "module",
   "sideEffects": false,
@@ -106,6 +106,11 @@
       "@openclient/source": "./src/surfaces.ts",
       "types": "./dist/surfaces.d.ts",
       "import": "./dist/surfaces.js"
+    },
+    "./shell": {
+      "@openclient/source": "./src/shell/index.ts",
+      "types": "./dist/shell/index.d.ts",
+      "import": "./dist/shell/index.js"
     },
     "./package.json": "./package.json"
   },

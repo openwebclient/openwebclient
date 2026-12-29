@@ -1,3 +1,4 @@
+import { isRuntimeHeroPreviewAllowed, renderSharedHomeHero } from '@openwebclient/app-kit/views';
 import { renderHomeCarousels } from './homeCarousels.ts';
 import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
 
@@ -6,13 +7,21 @@ export const renderHomeView = (ctx: WorkbenchViewRenderContext): void => {
   const { els, deviceContext, activeItems, savedWatchlist } = ctx;
   if (els.heroEl) {
     const heroItem = activeItems[0];
-    els.heroEl.previewGate = {
+    const allowAutoplayPreview = isRuntimeHeroPreviewAllowed({
       clientClass: deviceContext.clientClass,
-      targetId: deviceContext.targetId,
       lowMemoryMode: deviceContext.playbackProfile.lowMemoryMode,
-    };
-    els.heroEl.inWatchlist = Boolean(heroItem && savedWatchlist.some((e) => e.id === heroItem.id));
-    els.heroEl.item = heroItem;
+    });
+    renderSharedHomeHero(els.heroEl, {
+      item: heroItem,
+      inWatchlist: Boolean(heroItem && savedWatchlist.some((e) => e.id === heroItem.id)),
+      allowAutoplayPreview,
+      previewGate: {
+        clientClass: deviceContext.clientClass,
+        targetId: deviceContext.targetId,
+        lowMemoryMode: deviceContext.playbackProfile.lowMemoryMode,
+      },
+      fullBleed: true,
+    });
   }
   renderHomeCarousels(activeItems, els);
 };

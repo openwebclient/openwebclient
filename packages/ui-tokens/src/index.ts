@@ -24,6 +24,12 @@ export {
 export { SBC_SURFACES_CSS, SBC_SURFACE_TOKENS } from './surfaces.ts';
 export { SBC_SHARED_PRIMITIVE_CSS, SBC_SHELL_BASE_CSS, SBC_UI_CONSTANTS } from './styles/index.ts';
 export {
+  SBC_CINEMA_SHELL_CSS,
+  SBC_DARK_VIEWPORT_ISOLATION_CSS,
+  SBC_SHELL_TOKENS,
+  buildCinemaShellStylesheet,
+} from './shell/index.ts';
+export {
   DEFAULT_DISPLAY_THEME_STORAGE_KEY,
   DEFAULT_THEME_ID,
   DEVICE_TARGET_OPTIONS,

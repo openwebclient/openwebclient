@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import {
+  APP_SHELL_STYLES,
+  renderActionPill,
+  renderAppShellMarkup,
+  renderRouteHeader,
+} from '../index.ts';
+
+describe('@openwebclient/ui-chrome/shell', () => {
+  it('exports semantic app-shell CSS with skip-link, safe-area container, slots, and devtools dock', () => {
+    assert.match(APP_SHELL_STYLES, /\.sbc-skip-link/);
+    assert.match(APP_SHELL_STYLES, /\.sbc-shell/);
+    assert.match(APP_SHELL_STYLES, /--sbc-safe-area-inset/);
+    assert.match(APP_SHELL_STYLES, /\.sbc-persona-slot/);
+    assert.match(APP_SHELL_STYLES, /\.sbc-tour-slot/);
+    assert.match(APP_SHELL_STYLES, /\.sbc-devtools-dock/);
+    assert.match(APP_SHELL_STYLES, /\.sbc-action-pill/);
+  });
+
+  it('renders semantic app-shell markup with all required slots and progressive-disclosure dock', () => {
+    const html = renderAppShellMarkup({ safeAreaInsetPx: 32, classPrefix: 'bmsse' });
+    assert.match(html, /class="bmsse-skip-link" href="#bmsse-main"/);
+    assert.match(html, /data-safe-area-inset="32"/);
+    assert.match(html, /<sbc-side-nav id="bmsse-nav"/);
+    assert.match(html, /<sbc-persona-lens id="bmsse-persona-lens"/);
+    assert.match(html, /<sbc-notification-center id="bmsse-notifs"/);
+    assert.match(html, /<sbc-guided-tour id="bmsse-guided-tour"/);
+    assert.match(html, /<sbc-glossary-panel id="bmsse-glossary"/);
+    assert.match(html, /<sbc-audio-mini-player id="bmsse-audio-bar"/);
+    assert.match(html, /<sbc-layout-inspector id="bmsse-layout-inspector" hide-trigger>/);
+    assert.match(html, /<sbc-devtools-overlay id="bmsse-devtools" compact hide-trigger>/);
+  });
+
+  it('renders escaped unified route header and action pills', () => {
+    const header = renderRouteHeader({
+      title: 'Browse <Catalog>',
+      subtitle: '108 titles',
+      actionHtml: renderActionPill({ label: 'Episodes', id: 'btn-episodes', active: true, dataAttrs: { view: 'player' } }),
+    });
+    assert.match(header, /Browse &lt;Catalog&gt;/);
+    assert.match(header, /id="btn-episodes"/);
+    assert.match(header, /data-view="player"/);
+    assert.match(header, /sbc-action-pill active/);
+  });
+});

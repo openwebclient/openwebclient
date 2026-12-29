@@ -90,6 +90,15 @@ export {
   type SideNavBinding,
 } from './chrome/index.ts';
 export {
+  APP_SHELL_STYLES,
+  renderActionPill,
+  renderAppShellMarkup,
+  renderRouteHeader,
+  type ActionPillOptions,
+  type AppShellMarkupOptions,
+  type RouteHeaderOptions,
+} from './shell/index.ts';
+export {
   SbcGlossaryPanel,
   SbcGlossaryTerm,
   annotateGlossaryContent,
