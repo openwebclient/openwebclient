@@ -35,6 +35,10 @@ export const syncWorkbenchPlayerParity = (
 
   const rawSeasons = readRawSeasons(displayItem);
   const rawEpisodes = readRawEpisodes(displayItem);
+  const isEpisodic = displayItem.kind === 'series' || rawEpisodes.length > 1 || rawSeasons.length > 1;
+  if (btn) btn.hidden = !isEpisodic;
+  if (!isEpisodic) drawer.open = false;
+
   const sourceEpisodes = rawEpisodes.length > 0 ? rawEpisodes : buildSeriesEpisodes(displayItem);
   const seasons = buildEpisodeDrawerSeasons(rawSeasons, sourceEpisodes);
 

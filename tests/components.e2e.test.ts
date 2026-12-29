@@ -531,6 +531,9 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
             expression: `(() => {
               const player = document.getElementById('player');
               const video = player?.shadowRoot?.querySelector('video');
+              const btnMute = player?.shadowRoot?.getElementById('btn-mute');
+              const unmuteOverlay = player?.shadowRoot?.getElementById('btn-unmute-overlay');
+              const episodesBtn = document.getElementById('btn-episodes-drawer');
               const heading = document.getElementById('player-heading')?.textContent?.trim() || '';
               const state = player?.playerState || null;
               return {
@@ -541,6 +544,15 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
                 playerTitle: state?.item?.title || state?.title || '',
                 status: state?.status || '',
                 videoSrc: video?.currentSrc || video?.src || '',
+                videoMuted: Boolean(video?.muted),
+                btnMutedAttr: btnMute?.getAttribute('data-muted') || '',
+                unmuteOverlayVisible: Boolean(unmuteOverlay && !unmuteOverlay.hidden),
+                episodesBtnHidden: Boolean(episodesBtn?.hidden),
+                notificationsPosition: (() => {
+                  const n = document.getElementById('notifications');
+                  return n ? getComputedStyle(n).position : '';
+                })(),
+                actionFeedbackHeight: document.getElementById('action-feedback')?.getBoundingClientRect().height ?? 0,
               };
             })()`,
             awaitPromise: true,
@@ -549,7 +561,6 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           const probe = (dlEval['result'] as { value?: { itemId?: string; videoSrc?: string; status?: string } } | undefined)?.value;
           if (probe?.itemId === 'scifi-007' && ((probe.videoSrc?.length ?? 0) > 0 || ['loading', 'playing', 'buffering'].includes(probe.status ?? ''))) break;
         }
-        wsDeepLink.close();
 
         const deepLinkState = (dlEval['result'] as { value?: {
           defined: boolean;
@@ -559,6 +570,12 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           playerTitle: string;
           status: string;
           videoSrc: string;
+          videoMuted: boolean;
+          btnMutedAttr: string;
+          unmuteOverlayVisible: boolean;
+          episodesBtnHidden: boolean;
+          notificationsPosition: string;
+          actionFeedbackHeight: number;
         } } | undefined)?.value;
 
         assert.ok(deepLinkState, 'Deep-link evaluation must return player state');
@@ -568,6 +585,28 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         assert.equal(deepLinkState.itemId, 'scifi-007', `Expected scifi-007 in playerState.item.id, got ${JSON.stringify(deepLinkState)}`);
         assert.ok(deepLinkState.playerTitle.includes('Tears of Steel'), `Expected Tears of Steel playerState title, got ${JSON.stringify(deepLinkState)}`);
         assert.ok(deepLinkState.videoSrc.length > 0 || ['loading', 'playing', 'buffering'].includes(deepLinkState.status), `Expected non-empty video source or active playback status, got ${JSON.stringify(deepLinkState)}`);
+        assert.equal(deepLinkState.episodesBtnHidden, true, '#btn-episodes-drawer must be hidden on standalone movie scifi-007');
+        assert.equal(deepLinkState.notificationsPosition, 'fixed', '#notifications must float fixed without displacing layout');
+        assert.ok(deepLinkState.actionFeedbackHeight <= 1, `#action-feedback must not displace layout (height=${deepLinkState.actionFeedbackHeight})`);
+        assert.equal(deepLinkState.btnMutedAttr, String(deepLinkState.videoMuted), '#btn-mute data-muted must match <video>.muted');
+
+        if (deepLinkState.videoMuted) {
+          assert.equal(deepLinkState.unmuteOverlayVisible, true, '#btn-unmute-overlay must be visible when autoplay falls back to muted');
+          const unmuteRes = await sendDlCdp('Runtime.evaluate', {
+            expression: `(() => {
+              const player = document.getElementById('player');
+              const video = player?.shadowRoot?.querySelector('video');
+              const overlay = player?.shadowRoot?.getElementById('btn-unmute-overlay');
+              overlay?.click();
+              return { videoMuted: Boolean(video?.muted), overlayHidden: Boolean(overlay?.hidden) };
+            })()`,
+            returnByValue: true,
+          });
+          const unmuted = (unmuteRes['result'] as { value?: { videoMuted: boolean; overlayHidden: boolean } } | undefined)?.value;
+          assert.equal(unmuted?.videoMuted, false, 'Clicking #btn-unmute-overlay must unmute <video>');
+          assert.equal(unmuted?.overlayHidden, true, 'Clicking #btn-unmute-overlay must hide the unmute pill');
+        }
+        wsDeepLink.close();
         assert.deepEqual(dlPageErrors, [], `Expected zero page errors on cold /player/scifi-007: ${dlPageErrors.join('; ')}`);
         assert.deepEqual(dlConsoleErrors, [], `Expected zero console errors on cold /player/scifi-007: ${dlConsoleErrors.join('; ')}`);
       } finally {

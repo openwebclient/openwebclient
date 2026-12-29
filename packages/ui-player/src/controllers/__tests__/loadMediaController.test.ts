@@ -280,4 +280,52 @@ describe('loadMediaController', () => {
     assert.equal(localArgs?.['format'], 'direct');
     el.disconnectedCallback();
   });
+
+  it('syncs #btn-mute and #btn-unmute-overlay on autoplay mutedFallback and resets prior forced mute on next load', async () => {
+    const { el } = mountComponent(SbcVideoPlayer);
+    el.ensureDom();
+    const video = el._els?.video;
+    assert.ok(video);
+    video.muted = false;
+    video.volume = 1;
+
+    let simulateMutedFallback = true;
+    Reflect.set(el, '_driver', {
+      async loadStream(args: Record<string, unknown>) {
+        if (simulateMutedFallback) video.muted = true;
+        return {
+          activeEngine: 'shaka',
+          streamUrl: String(args['streamUrl'] ?? ''),
+          adapter: null,
+          autoplay: { started: true, mutedFallback: simulateMutedFallback, blockedReason: simulateMutedFallback ? 'NotAllowedError' : null },
+        };
+      },
+      getQos: () => null,
+      setRate() {},
+      selectAudioTrack() {},
+      selectTextTrack() {},
+      requestPictureInPicture: async () => false,
+      destroy() {},
+    });
+
+    await el.loadMedia({ streamUrl: 'https://example.invalid/one.mpd', format: 'dash', autoplay: true });
+    assert.equal(el._autoplayMuted, true);
+    assert.equal(el._els?.btnMute.getAttribute('data-muted'), 'true');
+    assert.equal(el._els?.btnUnmuteOverlay?.hidden, false);
+
+    el._els?.btnUnmuteOverlay?.click();
+    assert.equal(video.muted, false);
+    assert.equal(el._autoplayMuted, false);
+    assert.equal(el._els?.btnUnmuteOverlay?.hidden, true);
+
+    await el.loadMedia({ streamUrl: 'https://example.invalid/two.mpd', format: 'dash', autoplay: true });
+    assert.equal(el._autoplayMuted, true);
+
+    simulateMutedFallback = false;
+    await el.loadMedia({ streamUrl: 'https://example.invalid/three.mpd', format: 'dash', autoplay: true });
+    assert.equal(video.muted, false);
+    assert.equal(el._autoplayMuted, false);
+    assert.equal(el._els?.btnUnmuteOverlay?.hidden, true);
+    el.disconnectedCallback();
+  });
 });
