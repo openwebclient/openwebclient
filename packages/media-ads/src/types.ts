@@ -1,4 +1,4 @@
-import type { AdCreative, AdPod } from '@openwebclient/media-core/adBreakManager';
+import type { AdCreative, AdPod } from './adBreakManager.ts';
 
 /** Linear video asset variant declared inside a VAST `<MediaFile>` element. */
 export interface VastMediaFile {

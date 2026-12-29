@@ -1,2 +1,44 @@
-export * from '@openwebclient/primitives';
-export * from '@openwebclient/core';
+export {
+  BACKEND_ENV_LEVELS, CANONICAL_BACKEND_ENVS, CANONICAL_CLIENT_ENVS, RETRYABLE_HTTP_STATUSES, SERVER_PROVIDER_FLAVORS,
+  canonicalJsonStringify, compareSemver, computeBackoffDelayMs, constantTimeHexEqual, createBoundedCache, createBoundedPrefetchCache,
+  createMemoryPressureManager, createViewportReclaimer, defaultSleep, escapeHtml, escapeHtmlAttr, fetchTextWithTimeout,
+  findEmbeddedSecretPath, fnv1aHash, formatTimecode, generateQrMatrix, getDefaultViewportReclaimer, isRecord, isSecretKeyName,
+  isSecretStringValue, isSensitiveKey, mockFactory, parseRetryAfterMs, parseSemverTuple, pickStrings, redactSensitiveConfigFields,
+  redactSensitiveValue, renderQrSvg, resetDefaultViewportReclaimer, safeJsonParse, toRecordArray, toStringRecord, type BackoffOptions,
+  type BoundedCache, type BoundedCacheOptions, type BoundedCacheStats, type BoundedPrefetchCache, type FetchTextOptions,
+  type MemoryPressureHandler, type MemoryPressureLevel, type MemoryPressureManager, type MemoryPressureManagerOptions,
+  type PrefetchedResource, type RenderQrSvgOptions, type ViewportObserverLike, type ViewportReclaimHandlers, type ViewportReclaimer,
+  type ViewportReclaimerOptions, type ViewportReclaimerStats
+} from '@openwebclient/primitives';
+export {
+  AppErrorCodes, BUILT_IN_REDUCERS, BUILT_IN_THEMES, BusinessRestrictionErrorCodes, ClientError, DEFAULT_LOCALES, ERROR_CATEGORIES,
+  ErrorCategories, ErrorCodesService, ErrorPrefixes, ROUTE_CATEGORIES, SUPPORTED_SDUI_SCHEMA_VERSION, computeContrastRatio,
+  computeHmacSha256Hex, createAccessibilityAnnouncer, createAppAnalyticsPlugin, createBusinessRestrictionError, createClientRouter,
+  createComputed, createConsentManager, createDeepLinkCoordinator, createDefaultClientState, createErrorManager, createEventBus,
+  createExperimentEngine, createFeatureFlags, createI18n, createLogger, createNetworkMonitor, createObservabilitySinks,
+  createOpsSignalsClient, createPageStateSaver, createPersistedStorage, createPluginRegistry, createPwaManager, createReactiveStore,
+  createSduiLayoutClient, createSeoMetadataManager, createSignal, createTelemetryPipeline, createThemeManager, evaluateComplianceGate,
+  generateServiceWorkerSource, getRouteErrorPrefix, isBusinessRestrictionCode, renderSsrDocument, resolveSduiSections, runA11yAudit,
+  sampleBeta, sanitizeSduiProps, selectBanditArm, selectDeterministicArm, serializeInitialStateSafe, validateSduiDocument,
+  type A11yAuditReport, type A11yNodeLike, type A11yViolation, type AccessibilityAnnouncer, type AppAnalyticsPluginConfig,
+  type BanditAlgorithm, type BuiltInThemeId, type ClientMemoryMetrics, type ClientOpsSignal, type ClientOpsSignalKind, type ClientRouter,
+  type ClientState, type ComplianceGateDecision, type ComplianceGateKind, type ComplianceGateState, type ComputedSignal,
+  type ConsentCategory, type ConsentManager, type ConsentSnapshot, type CreateAccessibilityAnnouncerOptions, type CreateClientRouterOptions,
+  type CreateErrorManagerOptions, type CreateEventBusOptions, type CreateFeatureFlagsOptions, type CreateI18nOptions,
+  type CreateNetworkMonitorOptions, type CreateOpsSignalsClientOptions, type CreatePluginRegistryOptions, type CreateReactiveStoreOptions,
+  type CreateTelemetryPipelineOptions, type DatadogRumLike, type DeepLinkCoordinator, type DeepLinkGateKind, type DeepLinkGateStatus,
+  type DisplayPreferences, type ErrorManager, type EventBus, type EventBusHandler, type EventBusHistoryEntry, type ExperimentArmConfig,
+  type ExperimentArmStats, type ExperimentAssignment, type ExperimentDefinition, type ExperimentEngine, type ExperimentEngineOptions,
+  type FeatureFlags, type HeadDocumentLike, type I18nInstance, type LocaleCatalog, type LocaleDictionary, type LogEntry, type LogLevel,
+  type LogSink, type MuxDataLike, type NetworkMonitor, type NormalizedClientError, type ObservabilitySinks, type OfflineShellManifest,
+  type OneTrustLike, type OpsSignalsClient, type OpsSignalsClientSnapshot, type PageStateInput, type PageStateSaver, type PendingDeepLink,
+  type PersistedStorage, type PluginDescriptor, type PluginInstallContext, type PluginRegistry, type PwaManager, type ReactiveStore,
+  type RouteDefinition, type RouteState, type RuntimeConfigSnapshotLike, type SavedPageState, type SduiAction, type SduiCapabilityContext,
+  type SduiClientOptions, type SduiDiagnosticReason, type SduiFetchImpl, type SduiFetchResponseLike, type SduiFetchResult,
+  type SduiFetchSource, type SduiLayoutClient, type SduiPageDocument, type SduiResolutionDiagnostic, type SduiResolveOptions,
+  type SduiResolveResult, type SduiResolvedSection, type SduiSectionNode, type SduiSectionVariant, type SduiValidationResult,
+  type SduiVisibilityRule, type SegmentLike, type SentryLike, type SeoMetadataInput, type SeoMetadataManager, type ServiceWorkerConfig,
+  type ServiceWorkerContainerLike, type ServiceWorkerRegistrationLike, type Signal, type SignalListener, type SsrDocumentInput,
+  type StorageBackendLike, type StoreAction, type StoreReducer, type StructuredLogger, type TcfApiLike, type TelemetryDeviceContextLike,
+  type TelemetryEnvelope, type TelemetryPipeline, type TextDirection, type ThemeManager, type Unsubscribe
+} from '@openwebclient/core';

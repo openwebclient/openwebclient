@@ -22,10 +22,45 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./episode-drawer": {
+      "@openclient/source": "./src/episodeDrawer/index.ts",
+      "types": "./dist/episodeDrawer/index.d.ts",
+      "import": "./dist/episodeDrawer/index.js"
+    },
+    "./source-launcher": {
+      "@openclient/source": "./src/SbcSourceLauncher.ts",
+      "types": "./dist/SbcSourceLauncher.d.ts",
+      "import": "./dist/SbcSourceLauncher.js"
+    },
+    "./next-episode": {
+      "@openclient/source": "./src/nextEpisode/index.ts",
+      "types": "./dist/nextEpisode/index.d.ts",
+      "import": "./dist/nextEpisode/index.js"
+    },
+    "./qos-hud": {
+      "@openclient/source": "./src/SbcQosHud.ts",
+      "types": "./dist/SbcQosHud.d.ts",
+      "import": "./dist/SbcQosHud.js"
+    },
+    "./subtitles": {
+      "@openclient/source": "./src/subtitlePreviewer/index.ts",
+      "types": "./dist/subtitlePreviewer/index.d.ts",
+      "import": "./dist/subtitlePreviewer/index.js"
+    },
     "./cast": {
       "@openclient/source": "./src/cast/index.ts",
       "types": "./dist/cast/index.d.ts",
       "import": "./dist/cast/index.js"
+    },
+    "./shortcuts": {
+      "@openclient/source": "./src/shortcuts/index.ts",
+      "types": "./dist/shortcuts/index.d.ts",
+      "import": "./dist/shortcuts/index.js"
+    },
+    "./theater": {
+      "@openclient/source": "./src/theater/index.ts",
+      "types": "./dist/theater/index.d.ts",
+      "import": "./dist/theater/index.js"
     },
     "./subtitle-previewer": {
       "@openclient/source": "./src/subtitlePreviewer/index.ts",
@@ -69,6 +104,7 @@
     "@openwebclient/media-parsers": "^0.1.0",
     "@openwebclient/platform": "^0.1.11",
     "@openwebclient/primitives": "^0.1.0",
+    "@openwebclient/subtitle-ass": "^0.1.0",
     "@openwebclient/ui-kit": "^0.1.22",
     "@openwebclient/ui-tokens": "^0.1.0"
   },

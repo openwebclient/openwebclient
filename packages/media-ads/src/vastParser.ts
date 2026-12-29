@@ -1,4 +1,4 @@
-import type { AdPod } from '@openwebclient/media-core/adBreakManager';
+import type { AdPod } from './adBreakManager.ts';
 import type { ParsedVastResponse, VastMediaFile, VastParsedAd } from './types.ts';
 
 export type { ParsedVastResponse, VastMediaFile, VastParsedAd } from './types.ts';

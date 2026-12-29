@@ -18,7 +18,11 @@ import { RUNTIME_CONFIG_EVENTS } from './reactiveConfigSelectors.ts';
 import { selectEnvBackendRoute } from './runtimeProfiles.ts';
 import { applyVerifiedRuntimeOverlay } from './signedOverlay.ts';
 
-export * from './reactiveConfigSelectors.ts';
+export {
+  RUNTIME_CONFIG_EVENTS, selectActiveBackendRoute, selectActiveServerProfile, selectResolvedEnvConfig, selectRuntimeConfig,
+  selectRuntimeConfigFromStore, selectRuntimeConfigRevision, type ReactiveRuntimeConfigSlice, type RuntimeConfigStateHolder,
+  type RuntimeConfigTransitionReason, type RuntimeConfigUpdatedDetail
+} from './reactiveConfigSelectors.ts';
 
 /** Options configuring `createReactiveRuntimeConfig`. */
 export interface CreateReactiveRuntimeConfigOptions {

@@ -1,3 +1,10 @@
+export {
+  createAdBreakManager,
+  type AdBeaconEntry,
+  type AdBreakState,
+  type AdCreative,
+  type AdPod,
+} from './adBreakManager.ts';
 export type { ParsedVastResponse, VastMediaFile, VastParsedAd } from './types.ts';
 export { parseVastTimecodeSec, parseVastXml } from './vastParser.ts';
 export {

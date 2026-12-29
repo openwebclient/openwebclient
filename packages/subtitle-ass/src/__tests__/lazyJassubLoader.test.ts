@@ -4,7 +4,7 @@ import {
   PUBLIC_SHAKA_DEMO_STREAMS,
   SAMPLE_ASS_SUBTITLE_TRACK,
   createLazyJassubBridge,
-} from '#src/jellyfin/lazyJassubLoader';
+} from '#src/lazyJassubLoader';
 
 describe('createLazyJassubBridge', () => {
   it('exposes demo stream descriptors and falls back cleanly when WASM loader is absent', async () => {

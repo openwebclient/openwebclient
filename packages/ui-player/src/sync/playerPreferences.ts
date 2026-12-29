@@ -137,4 +137,9 @@ export function subscribePlayerPreferences(
   return store().subscribe(listener, options);
 }
 
-export * from './playerPreferencesSchema.ts';
+export {
+  AUTOPLAY_NEXT_STORAGE_KEY, DEFAULT_PLAYER_PREFERENCES, PLAYER_PREFERENCES_SCHEMA_VERSION, PLAYER_PREFERENCES_STORAGE_KEY,
+  parseStoredPlayerPreferences, sanitizePlayerPreferences, serializePlayerPreferences, type ParsedPlayerPreferences, type PlayerPreferences,
+  type PlayerPreferencesListener, type PlayerPreferencesPatch, type PlayerPreferencesStorageLike, type PlayerPreferencesUnsubscribe,
+  type PlayerQualityCeiling, type PlayerSkipMode
+} from './playerPreferencesSchema.ts';

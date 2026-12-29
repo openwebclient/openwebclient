@@ -4,7 +4,7 @@ import {
   PUBLIC_SHAKA_DEMO_STREAMS,
   SAMPLE_ASS_SUBTITLE_TRACK,
   createLazyJassubBridge,
-} from '@openwebclient/media-core';
+} from '@openwebclient/subtitle-ass';
 import { buildBifBuffer, parseBif } from '@openwebclient/media-parsers/bif';
 import { computeVirtualWindow } from '@openwebclient/ui-catalog/recycler/computeVirtualWindow';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';

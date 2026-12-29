@@ -1,0 +1,60 @@
+{
+  "name": "@openwebclient/subtitle-ass",
+  "version": "0.1.0",
+  "description": "Opt-in lazy WASM libass (JASSUB) ASS/SSA subtitle renderer bridge and DOM fallback.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "imports": {
+    "#src/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "exports": {
+    ".": {
+      "@openclient/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./assRendererBridge": {
+      "@openclient/source": "./src/assRendererBridge.ts",
+      "types": "./dist/assRendererBridge.d.ts",
+      "import": "./dist/assRendererBridge.js"
+    },
+    "./lazyJassubLoader": {
+      "@openclient/source": "./src/lazyJassubLoader.ts",
+      "types": "./dist/lazyJassubLoader.d.ts",
+      "import": "./dist/lazyJassubLoader.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openwebclient/openwebclient.git",
+    "directory": "packages/subtitle-ass"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@openwebclient/data-types": "^0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

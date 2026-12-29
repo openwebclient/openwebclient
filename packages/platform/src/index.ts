@@ -1,142 +1,48 @@
-export type * from './types.ts';
+export type {
+  ClientClass, DeployedDeviceValue, DeviceContext, DeviceContextOptions, DeviceDetectionProbe, DeviceInfoSlice, DeviceLifecycleHooks,
+  DrmKeySystem, ExitAppResult, FetchDeviceInfoStatusValue, GamepadButtonLabels, RuntimeGlobalLike, VideoCapabilityProfile
+} from './types.ts';
+export { CLIENT_CLASSES, DRM, DeployedDevice, DeployedDeviceKey, DeviceUserAgent, FetchDeviceInfoStatus, WebAPIEnum } from './enums.ts';
 export {
-  CLIENT_CLASSES,
-  DRM,
-  DeployedDevice,
-  DeployedDeviceKey,
-  DeviceUserAgent,
-  FetchDeviceInfoStatus,
-  WebAPIEnum,
-} from './enums.ts';
-export {
-  CONSOLE_VIDEO_CAPABILITY_PROFILE,
-  DEFAULT_DEVICE_TYPE,
-  DEFAULT_VIDEO_CAPABILITY_PROFILE,
-  LOW_SPEC_VIDEO_CAPABILITY_PROFILE,
-  MOBILE_VIDEO_CAPABILITY_PROFILE,
-  NOT_SET_CONSTANT,
-  SMART_TV_VIDEO_CAPABILITY_PROFILE,
+  CONSOLE_VIDEO_CAPABILITY_PROFILE, DEFAULT_DEVICE_TYPE, DEFAULT_VIDEO_CAPABILITY_PROFILE, LOW_SPEC_VIDEO_CAPABILITY_PROFILE,
+  MOBILE_VIDEO_CAPABILITY_PROFILE, NOT_SET_CONSTANT, SMART_TV_VIDEO_CAPABILITY_PROFILE
 } from './constants/device.ts';
 export { initialDeviceInfoState } from './state/initialState.ts';
 export {
-  selectClientClass,
-  selectDRMs,
-  selectDeviceContext,
-  selectDeviceInfo,
-  selectExitAppCallback,
-  selectFetchDeviceInfoStatus,
-  selectIsAnOldDevice,
-  selectIsFetchDeviceInfoDone,
-  selectIsNativeKeyboardPresent,
-  selectIsTTSEnabled,
-  selectLoadDeviceScripts,
-  selectPlaybackProfile,
-  selectRequiresVirtualKeyboard,
-  selectSafeAreaInsetPx,
-  selectSpeakUsingTTS,
-  selectTargetId,
-  selectVideoCapabilityProfile,
-  type DeviceStateLike,
+  selectClientClass, selectDRMs, selectDeviceContext, selectDeviceInfo, selectExitAppCallback, selectFetchDeviceInfoStatus,
+  selectIsAnOldDevice, selectIsFetchDeviceInfoDone, selectIsNativeKeyboardPresent, selectIsTTSEnabled, selectLoadDeviceScripts,
+  selectPlaybackProfile, selectRequiresVirtualKeyboard, selectSafeAreaInsetPx, selectSpeakUsingTTS, selectTargetId,
+  selectVideoCapabilityProfile, type DeviceStateLike
 } from './selectors/index.ts';
+export { DEVICE_CONTEXT_GETTERS, getCurrentDeviceContext, resolveDeviceContextKey } from './supportedDevices/index.ts';
+export { PLATFORM_PROFILES, createDeviceContext, detectTargetPlatform, type CreateDeviceContextOptions } from './deviceContext.ts';
 export {
-  DEVICE_CONTEXT_GETTERS,
-  getCurrentDeviceContext,
-  resolveDeviceContextKey,
-} from './supportedDevices/index.ts';
-export {
-  PLATFORM_PROFILES,
-  createDeviceContext,
-  detectTargetPlatform,
-  type CreateDeviceContextOptions,
-} from './deviceContext.ts';
-export {
-  DEFAULT_GAMEPAD_DEADZONE,
-  DEFAULT_GAMEPAD_REPEAT_DELAY_MS,
-  DEFAULT_GAMEPAD_REPEAT_INTERVAL_MS,
-  INPUT_ACTIONS,
-  bindInputModalityDom,
-  createGamepadPoller,
-  createInputManager,
-  extractGamepadActions,
-  resolveAxisDirection,
-  type BindInputModalityDomOptions,
-  type CreateInputManagerOptions,
-  type ExtractGamepadActionsOptions,
-  type ExtractedGamepadAction,
-  type GamepadCollectionLike,
-  type GamepadPoller,
-  type GamepadPollerOptions,
-  type GamepadSnapshotLike,
-  type InputAction,
-  type InputManager,
-  type KeyEventLike,
-  type ModalityDocumentLike,
+  DEFAULT_GAMEPAD_DEADZONE, DEFAULT_GAMEPAD_REPEAT_DELAY_MS, DEFAULT_GAMEPAD_REPEAT_INTERVAL_MS, INPUT_ACTIONS, bindInputModalityDom,
+  createGamepadPoller, createInputManager, extractGamepadActions, resolveAxisDirection, type BindInputModalityDomOptions,
+  type CreateInputManagerOptions, type ExtractGamepadActionsOptions, type ExtractedGamepadAction, type GamepadCollectionLike,
+  type GamepadPoller, type GamepadPollerOptions, type GamepadSnapshotLike, type InputAction, type InputManager, type KeyEventLike,
+  type ModalityDocumentLike
 } from './input/index.ts';
-export * from './spatialDom/index.ts';
 export {
-  createConsoleStoreDriver,
-  createIapBillingAdapter,
-  createTizenBillingDriver,
-  createWebOsBillingDriver,
-  resolveBillingProvider,
-  type BillingProduct,
-  type BillingProviderKind,
-  type ConsoleStoreSdkLike,
-  type CreateIapBillingAdapterOptions,
-  type IapBillingAdapter,
-  type OemStoreBridge,
-  type PurchaseReceipt,
-  type TizenBillingApiLike,
-  type TrialEligibilityResult,
-  type WebOsLunaServiceLike,
+  collectFocusableElements, createSpatialDomNavigator, findNearestRectInDirection, type SpatialCandidate, type SpatialDirection,
+  type SpatialDomNavigator, type SpatialElementLike, type SpatialNodeLike, type SpatialRectLike
+} from './spatialDom/index.ts';
+export {
+  createConsoleStoreDriver, createIapBillingAdapter, createTizenBillingDriver, createWebOsBillingDriver, resolveBillingProvider,
+  type BillingProduct, type BillingProviderKind, type ConsoleStoreSdkLike, type CreateIapBillingAdapterOptions, type IapBillingAdapter,
+  type OemStoreBridge, type PurchaseReceipt, type TizenBillingApiLike, type TrialEligibilityResult, type WebOsLunaServiceLike
 } from './billing/index.ts';
 export {
-  DEFAULT_TIZEN_MEDIA_KEYS,
-  createAppLifecycleGuard,
-  createLgSystemUiBridge,
-  createOemNetworkListener,
-  createRemoteFeatureFlagSync,
-  createScreenWakeLockController,
-  createTizenPreviewBridge,
-  createTtsEngine,
-  registerTizenMediaKeys,
-  type AppLifecycleGuard,
-  type CreateAppLifecycleGuardOptions,
-  type LgSystemUiBridge,
-  type LgSystemUiState,
-  type LifecycleDocumentLike,
-  type LifecycleWindowLike,
-  type NavigatorWakeLockLike,
-  type OemNetworkListener,
-  type RemoteFeatureFlagSync,
-  type RemoteFlagFetchResult,
-  type SamsungNetworkApiLike,
-  type ScreenWakeLockController,
-  type SpeechSynthesisLike,
-  type TizenAppCommonLike,
-  type TizenMediaKeyRegistration,
-  type TizenPreviewApiLike,
-  type TizenPreviewBridge,
-  type TizenPreviewPayload,
-  type TizenPreviewSection,
-  type TizenPreviewTile,
-  type TizenTvInputDeviceLike,
-  type TtsEngine,
-  type WakeLockDocumentLike,
-  type WakeLockSentinelLike,
+  DEFAULT_TIZEN_MEDIA_KEYS, createAppLifecycleGuard, createLgSystemUiBridge, createOemNetworkListener, createRemoteFeatureFlagSync,
+  createScreenWakeLockController, createTizenPreviewBridge, createTtsEngine, registerTizenMediaKeys, type AppLifecycleGuard,
+  type CreateAppLifecycleGuardOptions, type LgSystemUiBridge, type LgSystemUiState, type LifecycleDocumentLike, type LifecycleWindowLike,
+  type NavigatorWakeLockLike, type OemNetworkListener, type RemoteFeatureFlagSync, type RemoteFlagFetchResult, type SamsungNetworkApiLike,
+  type ScreenWakeLockController, type SpeechSynthesisLike, type TizenAppCommonLike, type TizenMediaKeyRegistration,
+  type TizenPreviewApiLike, type TizenPreviewBridge, type TizenPreviewPayload, type TizenPreviewSection, type TizenPreviewTile,
+  type TizenTvInputDeviceLike, type TtsEngine, type WakeLockDocumentLike, type WakeLockSentinelLike
 } from './oemHooks/index.ts';
+export { installAutomationBridge, type AutomationBridgeApi, type AutomationBridgeTarget } from './automation/index.ts';
 export {
-  installAutomationBridge,
-  type AutomationBridgeApi,
-  type AutomationBridgeTarget,
-} from './automation/index.ts';
-export {
-  installDebugInspector,
-  redactSensitiveValue,
-  type DebugAppInfo,
-  type DebugHelpEntry,
-  type DebugInspectorApi,
-  type DebugInspectorHandle,
-  type DebugInspectorOptions,
-  type DebugStateListener,
+  installDebugInspector, redactSensitiveValue, type DebugAppInfo, type DebugHelpEntry, type DebugInspectorApi, type DebugInspectorHandle,
+  type DebugInspectorOptions, type DebugStateListener
 } from './debug/index.ts';

@@ -6,7 +6,7 @@ import {
   createAssSubtitleRenderer,
   mergeDualSubtitleCues,
   normalizeMediaSegments,
-} from '#src/jellyfin/assRendererBridge';
+} from '#src/assRendererBridge';
 
 describe('assRendererBridge & Jellyfin media segment helpers', () => {
   it('handles WASM libass rendering, delay offset sync, dual subtitle merge, media segments, and external player URLs', () => {

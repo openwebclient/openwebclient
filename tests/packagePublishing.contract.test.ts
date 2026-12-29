@@ -15,7 +15,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const PACKAGES_DIR = path.join(REPO_ROOT, 'packages');
 
 describe('Workspace Package Structure & Injectable Registry Publishing', () => {
-  it('mirrors all 32 granular @openwebclient/* packages directly under packages/ and publishes topologically', async () => {
+  it('mirrors all 34 granular @openwebclient/* packages directly under packages/ and publishes topologically', async () => {
     const published = new Map<string, Record<string, unknown>>();
     const server = http.createServer((req, res) => {
       const pkgName = decodeURIComponent((req.url || '/').slice(1));
@@ -40,8 +40,8 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(plan.ok, true, JSON.stringify(plan.entries, null, 2));
-      assert.equal(plan.counts.total, 32);
-      assert.equal(plan.counts.publish, 32);
+      assert.equal(plan.counts.total, 34);
+      assert.equal(plan.counts.publish, 34);
 
       const order = plan.entries.map((e) => e.name);
       assert.ok(order.indexOf('@openwebclient/data-types') < order.indexOf('@openwebclient/core'));
@@ -70,6 +70,8 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
       assert.ok(order.indexOf('@openwebclient/playback-drm') < order.indexOf('@openwebclient/media-shaka'));
       assert.ok(order.indexOf('@openwebclient/playback-steering') < order.indexOf('@openwebclient/media-shaka'));
       assert.ok(order.indexOf('@openwebclient/media-core') < order.indexOf('@openwebclient/ui-player'));
+      assert.ok(order.indexOf('@openwebclient/subtitle-ass') < order.indexOf('@openwebclient/ui-player'));
+      assert.ok(order.indexOf('@openwebclient/media-syncplay') < order.indexOf('@openwebclient/ui-live'));
       assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-catalog'));
       assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-admin'));
       assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-live'));
@@ -107,7 +109,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
       assert.ok(livePkg.exports['./live-tv'] && livePkg.exports['./syncplay']);
       assert.ok(livePkg.exports['./syncplay'].import.endsWith('SbcSyncPlayPanel.js'));
       assert.ok(booksPkg.exports['./reader']);
-      assert.ok(playerPkg.exports['./cast'] && playerPkg.exports['./subtitle-previewer']);
+      assert.ok(playerPkg.exports['./cast'] && playerPkg.exports['./subtitle-previewer'] && playerPkg.exports['./episode-drawer'] && playerPkg.exports['./source-launcher'] && playerPkg.exports['./next-episode'] && playerPkg.exports['./qos-hud'] && playerPkg.exports['./subtitles'] && playerPkg.exports['./shortcuts'] && playerPkg.exports['./theater']);
       assert.ok(catalogPkg.exports['./photos'] && catalogPkg.exports['./community'] && catalogPkg.exports['./downloads']);
       assert.ok(appKitPkg.exports['./shell'] && appKitPkg.exports['./devtools'] && appKitPkg.exports['./security']);
 
@@ -135,7 +137,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         },
       });
       assert.equal(report.ok, true);
-      assert.equal(report.results.filter((r) => r.status === 'published').length, 32);
+      assert.equal(report.results.filter((r) => r.status === 'published').length, 34);
 
       const secondPlan = await buildPublishPlan({
         packagesDir: PACKAGES_DIR,
@@ -143,7 +145,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(secondPlan.ok, true);
-      assert.equal(secondPlan.counts.skipExisting, 32);
+      assert.equal(secondPlan.counts.skipExisting, 34);
       assert.equal(secondPlan.counts.publish, 0);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
@@ -161,7 +163,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
     ];
     const dirEntries = await fs.readdir(PACKAGES_DIR, { withFileTypes: true });
     const pkgDirs = dirEntries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
-    assert.equal(pkgDirs.length, 32);
+    assert.equal(pkgDirs.length, 34);
 
     for (const dir of pkgDirs) {
       const pkgRaw: unknown = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, dir, 'package.json'), 'utf8'));

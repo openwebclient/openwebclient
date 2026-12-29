@@ -29,4 +29,25 @@ export {
   CANONICAL_CLIENT_ENVS,
   SERVER_PROVIDER_FLAVORS,
 } from './envConstants.ts';
-export * from './memory/index.ts';
+export {
+  createBoundedCache,
+  createBoundedPrefetchCache,
+  createMemoryPressureManager,
+  createViewportReclaimer,
+  getDefaultViewportReclaimer,
+  resetDefaultViewportReclaimer,
+  type BoundedCache,
+  type BoundedCacheOptions,
+  type BoundedCacheStats,
+  type BoundedPrefetchCache,
+  type MemoryPressureHandler,
+  type MemoryPressureLevel,
+  type MemoryPressureManager,
+  type MemoryPressureManagerOptions,
+  type PrefetchedResource,
+  type ViewportObserverLike,
+  type ViewportReclaimHandlers,
+  type ViewportReclaimer,
+  type ViewportReclaimerOptions,
+  type ViewportReclaimerStats,
+} from './memory/index.ts';

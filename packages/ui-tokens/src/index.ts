@@ -1,7 +1,72 @@
-export * from './domStyleHelpers.ts';
-export * from './adoptSharedStyles.ts';
-export * from './tokens.ts';
-export * from './motion.ts';
-export * from './surfaces.ts';
-export * from './styles/index.ts';
-export * from './theme/index.ts';
+export { appendStyleChildSafe, isStyleObjectLike } from './domStyleHelpers.ts';
+export {
+  adoptSharedStyles,
+  clearSharedStyleCache,
+  getSharedStyleCacheSize,
+  type SharedStyleTarget,
+} from './adoptSharedStyles.ts';
+export { SBC_DESIGN_TOKENS, SBC_INTERACTIVE_CSS, renderDesignTokenCssBlock } from './tokens.ts';
+export {
+  SBC_MOTION_CSS,
+  SBC_MOTION_KEYFRAMES_CSS,
+  SBC_MOTION_TOKENS,
+  applyMotionMode,
+  resolveMotionMode,
+  resolveRecommendedMotionMode,
+  startBoundedViewTransition,
+  type BoundedViewTransitionOptions,
+  type MotionMode,
+  type MotionRecommendationInput,
+  type MotionTargetLike,
+  type ViewTransitionDocumentLike,
+  type ViewTransitionLike,
+} from './motion.ts';
+export { SBC_SURFACES_CSS, SBC_SURFACE_TOKENS } from './surfaces.ts';
+export { SBC_SHARED_PRIMITIVE_CSS, SBC_SHELL_BASE_CSS, SBC_UI_CONSTANTS } from './styles/index.ts';
+export {
+  DEFAULT_DISPLAY_THEME_STORAGE_KEY,
+  DEFAULT_THEME_ID,
+  DEVICE_TARGET_OPTIONS,
+  GOLDEN_WIND_THEME,
+  LIGHT_THEME_CSS_VARIABLES,
+  MIDNIGHT_CINEMA_THEME,
+  OBSIDIAN_SKY_THEME,
+  SBC_LIGHT_THEME_CSS,
+  SOLAR_ANIME_THEME,
+  THEME_PRESETS,
+  applyDeviceTargetPresentation,
+  applyDisplayTheme,
+  applyTheme,
+  composeTheme,
+  formatDeviceCapabilitySummary,
+  getActiveTheme,
+  listThemePresets,
+  renderThemeStyleSheet,
+  resetThemeManager,
+  resolveDeviceUiMode,
+  resolveInitialTheme,
+  resolveTheme,
+  subscribeTheme,
+  themeToCssVariables,
+  toggleTheme,
+  type BrandAccentMotif,
+  type DevicePresentationContextLike,
+  type DevicePresentationResult,
+  type DeviceTargetOption,
+  type DeviceUiMode,
+  type DisplayThemeRuntimeOptions,
+  type DisplayThemeStorageLike,
+  type SbcThemeMode,
+  type ThemeBrand,
+  type ThemeChangeListener,
+  type ThemeDefinition,
+  type ThemeDocumentLike,
+  type ThemeMotion,
+  type ThemeOverrides,
+  type ThemePalette,
+  type ThemePresetId,
+  type ThemeShape,
+  type ThemeStyleElementLike,
+  type ThemeTargetElementLike,
+  type ThemeTypography,
+} from './theme/index.ts';
