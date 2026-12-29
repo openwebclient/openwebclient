@@ -251,6 +251,34 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           dt?.shadowRoot?.querySelector('button.close-btn')?.click();
           await new Promise((r) => setTimeout(r, 80));
 
+          const browseBtn = nav?.shadowRoot?.querySelector('button[data-path="/browse"]');
+          browseBtn?.click();
+          await new Promise((r) => setTimeout(r, 350));
+          const browseRail = document.getElementById('browse-carousel');
+          const browseRoot = browseRail?.shadowRoot;
+          const browseCards = Array.from(browseRoot?.querySelectorAll('.card') || []);
+          const browseThumbs = Array.from(browseRoot?.querySelectorAll('.thumb') || []);
+          const browseImgs = Array.from(browseRoot?.querySelectorAll('img.thumb-img') || []);
+          await Promise.all(browseImgs.map((img) => (
+            img.complete
+              ? Promise.resolve()
+              : new Promise((res) => {
+                  img.addEventListener('load', res, { once: true });
+                  img.addEventListener('error', res, { once: true });
+                  setTimeout(res, 1500);
+                })
+          )));
+          const browseMinThumbHeight = browseThumbs.length > 0
+            ? Math.min(...browseThumbs.map((el) => Math.round(el.getBoundingClientRect().height)))
+            : 0;
+          const browseLoadedImages = browseImgs.filter((img) => img.complete && img.naturalWidth > 0).length;
+          const browseViewport = browseRoot?.querySelector('.viewport');
+          const browseScrollBefore = browseViewport ? browseViewport.scrollLeft : -1;
+          const wheelEv = new WheelEvent('wheel', { deltaY: 240, deltaX: 0, bubbles: true, cancelable: true });
+          const browseWheelNotCanceled = browseViewport ? browseViewport.dispatchEvent(wheelEv) : false;
+          const browseWheelDefaultPrevented = wheelEv.defaultPrevented;
+          const browseScrollAfter = browseViewport ? browseViewport.scrollLeft : -1;
+
           const liveBtn = nav?.shadowRoot?.querySelector('button[data-path="/live-tv"]');
           liveBtn?.click();
           await new Promise((r) => setTimeout(r, 150));
@@ -275,6 +303,14 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
             sliderModes,
             drawerHeight,
             appliedTheme,
+            browseCardCount: browseCards.length,
+            browseImgCount: browseImgs.length,
+            browseLoadedImages,
+            browseMinThumbHeight,
+            browseScrollBefore,
+            browseScrollAfter,
+            browseWheelNotCanceled,
+            browseWheelDefaultPrevented,
             liveSubDisabled: Boolean(selSub?.disabled),
             liveSubValue: selSub?.value || '',
             captionDisplay: caption ? getComputedStyle(caption).display : 'none',
@@ -291,6 +327,14 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           sliderModes: string[];
           drawerHeight: number;
           appliedTheme: string;
+          browseCardCount: number;
+          browseImgCount: number;
+          browseLoadedImages: number;
+          browseMinThumbHeight: number;
+          browseScrollBefore: number;
+          browseScrollAfter: number;
+          browseWheelNotCanceled: boolean;
+          browseWheelDefaultPrevented: boolean;
           liveSubDisabled: boolean;
           liveSubValue: string;
           captionDisplay: string;
@@ -318,6 +362,14 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         assert.deepEqual(ux.sliderModes, ['mobile-compact', 'desktop-standard', 'desktop-wide'], 'Sequential scale drags must live-update layout mode readouts');
         assert.ok(ux.drawerHeight >= 400, `DevTools drawer must not be clipped by nav backdrop-filter (got ${ux.drawerHeight}px)`);
         assert.equal(ux.appliedTheme, 'golden-wind', 'Clicking Golden Wind in DevTools must apply golden-wind theme');
+        assert.ok(ux.browseCardCount > 0, 'Expected /browse <sbc-recycler-rail> to render visible cards');
+        assert.equal(ux.browseImgCount, ux.browseCardCount, 'Expected every /browse rail card to render an <img class="thumb-img">');
+        assert.equal(ux.browseLoadedImages, ux.browseCardCount, `Expected all /browse rail images to load with naturalWidth > 0 (loaded ${ux.browseLoadedImages}/${ux.browseCardCount})`);
+        assert.ok(ux.browseMinThumbHeight >= 100, `Expected /browse .thumb height >= 100px (got ${ux.browseMinThumbHeight}px)`);
+        assert.equal(ux.browseScrollBefore, 0, 'Expected /browse rail initial scrollLeft to be 0');
+        assert.equal(ux.browseScrollAfter, 0, 'Expected vertical wheel over /browse rail not to change scrollLeft');
+        assert.equal(ux.browseWheelNotCanceled, true, 'Expected vertical wheel over /browse rail not to be canceled');
+        assert.equal(ux.browseWheelDefaultPrevented, false, 'Expected vertical wheel over /browse rail not to call preventDefault()');
         assert.equal(ux.liveSubValue, 'off', 'Trackless Live TV stream must keep #sel-sub on off');
         assert.equal(ux.captionDisplay, 'none', 'Trackless Live TV stream must not render phantom caption overlay');
 

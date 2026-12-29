@@ -130,6 +130,8 @@ describe('SbcRecyclerRail', () => {
     try {
       const html = mounted.root.innerHTML;
       assert.ok(html.includes("background-image:url('https://cdn.example/sintel.jpg')"));
+      assert.ok(html.includes('<img class="thumb-img" src="https://cdn.example/sintel.jpg"'));
+      assert.ok(html.includes('.thumb{position:relative;width:100%;height:124px;'));
       assert.ok(html.includes('Mounted 1 / 1 nodes'));
 
       const btn = mounted.root.querySelector('button[data-id="m1"]');
@@ -324,7 +326,7 @@ describe('SbcRecyclerRail', () => {
     }
   });
 
-  it('supports Shift+wheel, horizontal wheel, plain wheel, and boundary pass-through', () => {
+  it('supports Shift+wheel and horizontal wheel, preserves vertical page scroll, and passes through at bounds', () => {
     const mounted = mountRail(buildItems());
     try {
       const root = mounted.root;
@@ -342,19 +344,21 @@ describe('SbcRecyclerRail', () => {
       let horizontalPrevented = false;
       dispatchWheel(queryViewport(root), {
         deltaX: 500,
+        deltaY: 20,
         preventDefault: () => { horizontalPrevented = true; },
       });
       assert.equal(horizontalPrevented, true);
       assert.equal(viewportScrollLeft(root), 1000);
       assertVirtualSnapshot(root, 29);
 
-      let plainPrevented = false;
+      let plainVerticalPrevented = false;
       dispatchWheel(queryViewport(root), {
         deltaY: 300,
-        preventDefault: () => { plainPrevented = true; },
+        shiftKey: false,
+        preventDefault: () => { plainVerticalPrevented = true; },
       });
-      assert.equal(plainPrevented, true);
-      assert.equal(viewportScrollLeft(root), 1300);
+      assert.equal(plainVerticalPrevented, false);
+      assert.equal(viewportScrollLeft(root), 1000);
       assertVirtualSnapshot(root, 29);
 
       let jumpPrevented = false;
@@ -368,7 +372,7 @@ describe('SbcRecyclerRail', () => {
 
       let endPrevented = false;
       dispatchWheel(queryViewport(root), {
-        deltaY: 500,
+        deltaX: 500,
         preventDefault: () => { endPrevented = true; },
       });
       assert.equal(endPrevented, false);
@@ -378,6 +382,7 @@ describe('SbcRecyclerRail', () => {
       let startPrevented = false;
       dispatchWheel(queryViewport(root), {
         deltaY: -500,
+        shiftKey: true,
         preventDefault: () => { startPrevented = true; },
       });
       assert.equal(startPrevented, false);
