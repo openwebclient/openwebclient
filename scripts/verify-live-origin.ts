@@ -61,7 +61,17 @@ async function main(): Promise<void> {
   const commitSha = await pollVersionManifest(cfg);
   const dom = await runLiveBrowserCheck(cfg.url);
 
-  console.log(JSON.stringify({ ok: true, url: cfg.url, commitSha, dom, consoleErrors: 0, exceptions: 0, httpFailures: 0 }, null, 2));
+  console.log(JSON.stringify({
+    ok: true,
+    url: cfg.url,
+    commitSha,
+    dom,
+    uiGateSummary: dom.uiGate?.report.summary ?? null,
+    consoleErrors: 0,
+    exceptions: 0,
+    httpFailures: 0,
+  }, null, 2));
+  if (dom.uiGate) process.stderr.write(`\n${dom.uiGate.markdown}\n`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

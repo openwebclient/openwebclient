@@ -6,14 +6,16 @@ import path from 'node:path';
 import { connectCdp, getFreePort, isRecord, sleep } from './cdpClient.ts';
 import { resolveChromeCandidates } from './config/defaults.ts';
 import { runContainmentAudit, type ViewportContainmentReport } from './containmentAudit.ts';
+import { runWorkbenchFourTierGate, type WorkbenchUiGateOutput } from './fourTierUiGate.ts';
 
-/** DOM hydration and box-containment snapshot collected from the live workbench via CDP. */
+/** DOM hydration, box-containment, and 4-tier UI gate snapshot collected from the live workbench via CDP. */
 export interface LiveDomSnapshot {
   readonly title: string;
   readonly hasSideNav: boolean;
   readonly navHtml: number;
   readonly mainLen: number;
   readonly containment?: ReadonlyArray<ViewportContainmentReport>;
+  readonly uiGate?: WorkbenchUiGateOutput;
 }
 
 const CHROME_CANDIDATES = resolveChromeCandidates();
@@ -92,12 +94,15 @@ export async function runLiveBrowserCheck(
     }
 
     const containment = await runContainmentAudit(cdp);
+    const uiGate = await runWorkbenchFourTierGate(cdp, baseUrl);
     cdp.close();
+
     const boxFailures = containment.flatMap((r) => r.violations.map((v) => ({ viewport: r.viewport, ...v })));
-    if (consoleErrors.length > 0 || exceptions.length > 0 || httpFailures.length > 0 || boxFailures.length > 0) {
-      throw new Error(JSON.stringify({ consoleErrors, exceptions, httpFailures, boxFailures }, null, 2));
+    if (consoleErrors.length > 0 || exceptions.length > 0 || httpFailures.length > 0 || boxFailures.length > 0 || !uiGate.report.ok) {
+      throw new Error(JSON.stringify({ consoleErrors, exceptions, httpFailures, boxFailures, uiGate: uiGate.report }, null, 2));
     }
-    return { ...dom, containment };
+
+    return { ...dom, containment, uiGate };
   } finally {
     chrome.kill('SIGKILL');
     await fsp.rm(userDataDir, { recursive: true, force: true }).catch(() => undefined);

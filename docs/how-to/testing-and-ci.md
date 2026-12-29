@@ -72,6 +72,11 @@ After #99/#101 optimized the merge gate, the remaining workflows were audited fo
 ### 2. Integration & Live Browser Smoke Suite (`tests/*.test.ts`)
 - Enforces zero-React / zero-Vue invariants, 60 registered Web Components, 14 publishable `@openwebclient/*` packages, 14 device targets, and `build-once-spa-platform` delegation.
 - Spins up the local CloudFront + S3 edge simulator, serves the built Workbench under a gated subpath preview (`/previews/pr-142/`), and verifies HTTP headers, deep-link fallback, `version.json`, and headless Chromium DOM rendering.
+- **4-Tier UI Verification Gate (`scripts/fourTierUiGate.ts`, `@build-once-spa/governance/ui-gate`):** Wired into `verifyLiveBrowser.ts`, `verify-live-origin.ts`, and `tests/components.e2e.test.ts` to assert:
+  - **Tier 1 (Happy Path):** `/` (`sbc-side-nav`), `/browse`, and `/player/feature-001` route hydration.
+  - **Tier 2 (Boundary Invariants):** `320px` zero-overflow check plus CDP `Emulation.setEmulatedMedia` (`prefers-reduced-motion: reduce`, `forced-colors: active`) via `buildMediaEmulationParams`.
+  - **Tier 3 (Cross-Feature Matrix):** `tv-720p -> inspector` and `dark -> light` Shadow DOM state transitions.
+  - **Tier 4 (Real CDP Drag & Light/Dark Shadow DOM WCAG Contrast):** Pointer drag across `<sbc-layout-inspector>` scale slider via `buildCdpPointerDragSequence` and `assertLightDarkShadowContrast` (`>= 4.5:1`) with Markdown report output (`formatFourTierUiGateMarkdown`).
 
 ---
 
