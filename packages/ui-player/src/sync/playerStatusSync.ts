@@ -3,7 +3,7 @@ import { readRecordNumber } from '@openwebclient/ui-kit/dom-utils';
 import type { LoadingState, PlayerDriverLike, PlayerViewState, SkipUiState } from '../constants.ts';
 import { syncSkipControls } from './skipStatusSync.ts';
 import { formatTimecode, type PlayerElements } from '../template.ts';
-import { syncLoadingOverlay, syncPauseOverlay } from './playerLoading.ts';
+import { syncErrorOverlay, syncLoadingOverlay, syncPauseOverlay } from './playerLoading.ts';
 
 const setBtn = (btn: HTMLButtonElement | null, ok: boolean, busy: boolean, label: string, title: string, aria = title): void => {
   if (!btn) return;
@@ -118,6 +118,7 @@ export const syncBanners = (
 
   els.errBanner.style.display = errorMessage ? 'flex' : 'none';
   if (errorMessage) els.errBanner.textContent = `Playback Error: ${errorMessage}`;
+  syncErrorOverlay(els, errorMessage);
 };
 
 export const syncQos = (

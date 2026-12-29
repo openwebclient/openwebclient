@@ -15,6 +15,10 @@ describe('streamCatalog', () => {
     assert.equal(DEFAULT_EPG.length, DEFAULT_LIVE_CHANNELS.length);
     assert.equal(OPEN_REFERENCE_STREAMS.dash, OPEN_REFERENCE_STREAM_CATALOG.sintel.url);
     assert.equal(LIVE_IPTV_STREAMS.nhkWorld.format, 'hls');
+    const ch102 = DEFAULT_LIVE_CHANNELS.find((ch) => ch.id === 'ch-102');
+    assert.ok(ch102, 'ch-102 must exist in DEFAULT_LIVE_CHANNELS');
+    assert.equal(ch102.streamFormat, 'hls');
+    assert.ok(ch102.streamUrl?.startsWith('https://') && !ch102.streamUrl.includes('live.antenna-tv.com'));
   });
 
   it('should generate continuous full-runtime WebVTT accessibility captions', () => {

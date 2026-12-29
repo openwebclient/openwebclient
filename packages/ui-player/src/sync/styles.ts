@@ -22,6 +22,13 @@ video::-webkit-media-text-track-display{display:none!important}
 .pause-play-circle{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(229,9,20,.92);border:2px solid var(--sbc-hud-border-strong,rgba(255,255,255,.32));box-shadow:0 14px 34px rgba(0,0,0,.72)}
 .pause-play-circle::before{content:'';width:28px;height:28px;background:var(--sbc-on-primary,#fff);-webkit-mask-image:${PLAYER_ICON_MASKS.play};mask-image:${PLAYER_ICON_MASKS.play};-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
 .pause-label{padding:.26rem .78rem;border-radius:999px;background:rgba(8,9,13,.84);backdrop-filter:blur(10px);border:1px solid var(--sbc-hud-border,rgba(255,255,255,.18));color:var(--sbc-text,#f5f7fa);font:700 .78rem/1.3 var(--sbc-font-sans,system-ui,sans-serif);letter-spacing:.02em}
+.error-overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at center,rgba(18,8,12,.88),rgba(4,5,8,.76));backdrop-filter:blur(8px);z-index:7}
+.error-overlay[hidden]{display:none!important}
+.error-card{display:grid;gap:10px;justify-items:center;text-align:center;max-width:min(380px,100%);padding:18px 22px;border-radius:14px;background:rgba(16,18,26,.94);border:1px solid var(--sbc-danger,#e50914);box-shadow:0 20px 48px rgba(0,0,0,.78)}
+.error-title{font:800 1rem/1.25 var(--sbc-font-sans,system-ui,sans-serif);color:var(--sbc-on-primary,#fff)}
+.error-detail{margin:0;font:500 .82rem/1.4 var(--sbc-font-sans,system-ui,sans-serif);color:var(--sbc-danger-text,#ffe4e6)}
+.error-retry-btn{height:36px;padding:0 18px;background:var(--sbc-primary,#e50914);border-color:transparent;color:var(--sbc-on-primary,#fff)}
+.error-retry-btn:hover{background:var(--sbc-primary-hover,#ff2330)}
 .stage[data-hud-hidden="true"] video{cursor:none}
 .hud-top{position:absolute;inset-block-start:0;inset-inline:0;padding:16px 20px 44px;background:linear-gradient(180deg,rgba(4,5,8,.88) 0%,rgba(4,5,8,.42) 55%,transparent 100%);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;z-index:6;transition:opacity 220ms ease}
 .hud-title-group{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}

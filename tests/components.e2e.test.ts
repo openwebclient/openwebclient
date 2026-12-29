@@ -731,6 +731,77 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         assert.deepEqual(dlPageErrors, [], `Expected zero page errors on cold /player/scifi-007: ${dlPageErrors.join('; ')}`);
         assert.deepEqual(dlConsoleErrors, [], `Expected zero console errors on cold /player/scifi-007: ${dlConsoleErrors.join('; ')}`);
 
+        // Cold Live TV ch-102 E2E regression (#280): /player/ch-102 must buffer cleanly (readyState >= 2)
+        // AND failing streams must surface #error-overlay with Retry button instead of hanging at readyState 0.
+        const wsLiveCh102 = new WebSocket(pageWsUrl);
+        await new Promise<void>((resolve, reject) => {
+          wsLiveCh102.addEventListener('open', () => resolve(), { once: true });
+          wsLiveCh102.addEventListener('error', (e) => reject(e), { once: true });
+        });
+        let chSeq = 0;
+        const sendChCdp = (method: string, params: Record<string, unknown> = {}) =>
+          new Promise<Record<string, unknown>>((resolve, reject) => {
+            const id = ++chSeq;
+            const onMsg = (ev: MessageEvent) => {
+              const msg = JSON.parse(String(ev.data)) as { id?: number; result?: Record<string, unknown>; error?: { message: string } };
+              if (msg.id !== id) return;
+              wsLiveCh102.removeEventListener('message', onMsg);
+              if (msg.error) reject(new Error(msg.error.message));
+              else resolve(msg.result ?? {});
+            };
+            wsLiveCh102.addEventListener('message', onMsg);
+            wsLiveCh102.send(JSON.stringify({ id, method, params }));
+          });
+        await sendChCdp('Page.enable');
+        await sendChCdp('Runtime.enable');
+        await sendChCdp('Page.navigate', { url: `${baseUrl}/player/ch-102` });
+        let ch102State: { itemId: string; readyState: number; errorVisible: boolean } | undefined;
+        for (let attempt = 0; attempt < 30; attempt++) {
+          await new Promise((r) => setTimeout(r, 300));
+          const ev = await sendChCdp('Runtime.evaluate', {
+            expression: `(() => {
+              const p = document.getElementById('player');
+              const v = p?.shadowRoot?.querySelector('video');
+              const err = p?.shadowRoot?.getElementById('error-overlay');
+              return { itemId: p?.playerState?.item?.id || '', readyState: Number(v?.readyState ?? 0), errorVisible: Boolean(err && !err.hidden) };
+            })()`,
+            returnByValue: true,
+          });
+          ch102State = (ev['result'] as { value?: { itemId: string; readyState: number; errorVisible: boolean } } | undefined)?.value;
+          if (ch102State?.itemId === 'ch-102' && ch102State.readyState >= 2) break;
+        }
+        assert.equal(ch102State?.itemId, 'ch-102', `Expected ch-102 on cold /player/ch-102, got ${JSON.stringify(ch102State)}`);
+        assert.ok((ch102State?.readyState ?? 0) >= 2, `Expected ch-102 to buffer (readyState >= 2), got ${JSON.stringify(ch102State)}`);
+        assert.equal(ch102State?.errorVisible, false, 'Healthy ch-102 stream must not show #error-overlay');
+
+        // Verify failing stream surfaces Stream Unavailable / Retry overlay instead of hanging at readyState 0
+        await sendChCdp('Runtime.evaluate', {
+          expression: `(() => {
+            const p = document.getElementById('player');
+            void p?.loadMedia({ streamUrl: 'https://127.0.0.1:1/unavailable.m3u8', format: 'hls', autoplay: true, loadTimeoutMs: 250 });
+          })()`,
+        });
+        let failOverlay: { errorVisible: boolean; title: string; hasRetry: boolean } | undefined;
+        for (let attempt = 0; attempt < 20; attempt++) {
+          await new Promise((r) => setTimeout(r, 150));
+          const ev = await sendChCdp('Runtime.evaluate', {
+            expression: `(() => {
+              const p = document.getElementById('player');
+              const err = p?.shadowRoot?.getElementById('error-overlay');
+              const title = p?.shadowRoot?.getElementById('error-title')?.textContent || '';
+              const retry = p?.shadowRoot?.getElementById('btn-retry-stream');
+              return { errorVisible: Boolean(err && !err.hidden), title, hasRetry: Boolean(retry && !retry.disabled) };
+            })()`,
+            returnByValue: true,
+          });
+          failOverlay = (ev['result'] as { value?: { errorVisible: boolean; title: string; hasRetry: boolean } } | undefined)?.value;
+          if (failOverlay?.errorVisible) break;
+        }
+        assert.equal(failOverlay?.errorVisible, true, 'Failing stream must surface #error-overlay');
+        assert.equal(failOverlay?.title, 'Stream Unavailable');
+        assert.equal(failOverlay?.hasRetry, true, 'Stream Unavailable overlay must expose enabled Retry button');
+        wsLiveCh102.close();
+
         // Cold episode deep-link E2E regression: direct navigation / refresh on /player/ep-201
         // must resolve nested series episode ep-201, NOT fall back to Sintel or hang in loading.
         const wsEpDeepLink = new WebSocket(pageWsUrl);
