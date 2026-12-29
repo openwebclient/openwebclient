@@ -133,3 +133,9 @@ button{padding:.45rem .85rem;border-radius:8px;border:none;background:var(--sbc-
     );
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-profile-customization': SbcProfileCustomization;
+  }
+}

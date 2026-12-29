@@ -101,3 +101,9 @@ button.confirm:hover{background:var(--sbc-primary-hover)}
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-modal': SbcModal;
+  }
+}

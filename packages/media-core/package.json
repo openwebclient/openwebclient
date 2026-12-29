@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/media-core",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "description": "Zero-Shaka playback controller, BIF/Trickplay, subtitles, QoE beacons, stream keep-alive, plugins & watchers.",
   "type": "module",
   "sideEffects": false,
@@ -85,5 +85,8 @@
   ],
   "engines": {
     "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@openwebclient/backend-mock": "^0.1.3"
   }
 }

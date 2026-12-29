@@ -27,7 +27,7 @@ describe('SbcDevToolsOverlay', () => {
 
     assert.equal(dev.el.hasAttribute('open'), true);
     const html = dev.root.innerHTML;
-    assert.ok(html.includes(':host([open]){position:relative;z-index:10001}'));
+    assert.ok(html.includes(':host([open]){position:relative;z-index:75}'));
     assert.ok(html.includes('Auto layout is locked to live viewport size'));
     assert.ok(html.includes('data-layout-scale="true" aria-label="Dogfood Scale 0 to 1" disabled aria-disabled="true"'));
 

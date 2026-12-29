@@ -71,3 +71,9 @@ button{padding:.5rem 1rem;border-radius:8px;border:none;font-weight:700;cursor:p
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-onboarding-splash': SbcOnboardingSplash;
+  }
+}

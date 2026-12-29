@@ -20,3 +20,9 @@ button{margin-top:.35rem;padding:.45rem .9rem;border-radius:6px;border:none;back
     root.querySelector('button[data-action="cta"]')?.addEventListener('click', () => { emitComponentEvent(this, 'sbc-empty-action', { title }); });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-empty-state': SbcEmptyState;
+  }
+}

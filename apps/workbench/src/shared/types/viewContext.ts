@@ -1,14 +1,8 @@
 import type { AppViewId } from '@openwebclient/app-kit/routing';
-import type {
-  ClientRouter,
-  ClientState,
-  DeviceContext,
-  EventBus,
-  InputManager,
-  PlaybackEngine,
-  ReactiveStore,
-  SbcVideoPlayer,
-} from '#src/index.js';
+import type { ClientRouter, ClientState, EventBus, ReactiveStore } from '@openwebclient/core';
+import type { DeviceContext, InputManager } from '@openwebclient/platform';
+import type { PlaybackEngine } from '@openwebclient/media-core';
+import type { SbcVideoPlayer } from '@openwebclient/ui-player';
 import type { WorkbenchBackendSnapshot } from './backend.ts';
 import type { WorkbenchSampleItem } from './catalog.ts';
 import type { WorkbenchDomElements } from './domElements.ts';

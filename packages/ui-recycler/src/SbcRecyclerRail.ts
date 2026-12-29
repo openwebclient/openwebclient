@@ -58,3 +58,9 @@ export class SbcRecyclerRail extends BaseElement {
     if (root) this._r.draw(root);
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-recycler-rail': SbcRecyclerRail;
+  }
+}

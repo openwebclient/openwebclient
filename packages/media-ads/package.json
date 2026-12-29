@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/media-ads",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "description": "Opt-in VAST/VMAP/IMA/OMID/TrueX/SSAI/PAL client & server-side ad-insertion modules.",
   "type": "module",
   "sideEffects": false,
@@ -68,5 +68,8 @@
   ],
   "engines": {
     "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@openwebclient/core": "^0.1.16"
   }
 }

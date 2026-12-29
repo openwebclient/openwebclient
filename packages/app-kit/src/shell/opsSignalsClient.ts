@@ -1,4 +1,4 @@
-import { createOpsSignalsClient, type OpsSignalsClient } from '@openwebclient/core';
+import { createOpsSignalsClient, type OpsSignalsClient } from '@openwebclient/core/signals';
 import { createRouteOpsSignalsBridge } from './routeOpsSignalsBridge.ts';
 
 /** Options for creating a shared OpenClient `OpsSignalsClient` + route transition bridge. */

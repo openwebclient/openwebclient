@@ -5,7 +5,7 @@ import type { ClientState, EventBus, ReactiveStore } from '@openwebclient/core';
 import type { PlaybackEngine } from '@openwebclient/media-core';
 import type { DeviceContext } from '@openwebclient/platform';
 import type { SbcVideoPlayer } from '@openwebclient/ui-player';
-import type { PlayItemSource, WorkbenchActionFeedback, WorkbenchSampleItem } from '../../../shared/index.ts';
+import type { PlayItemSource, ActionFeedbackController, WorkbenchSampleItem } from '../../../shared/index.ts';
 import type { WorkbenchActionElements } from '../types.ts';
 
 /** Runtime dependencies required to start playback with pending + settled feedback. */
@@ -13,7 +13,7 @@ export interface PlaybackActionDeps {
   readonly router: ClientRouter;
   readonly store: ReactiveStore<ClientState>;
   readonly eventBus: EventBus;
-  readonly feedback: WorkbenchActionFeedback;
+  readonly feedback: ActionFeedbackController;
   readonly els: WorkbenchActionElements;
   readonly getDeviceContext: () => DeviceContext;
   readonly getActiveItems: () => ReadonlyArray<WorkbenchSampleItem>;

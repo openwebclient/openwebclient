@@ -123,3 +123,9 @@ export class SbcSduiPage extends BaseElement {
     return { activeDoc: null, usedStaticFallback: false };
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-sdui-page': SbcSduiPage;
+  }
+}

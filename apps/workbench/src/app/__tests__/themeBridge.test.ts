@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SbcThemeToggle } from '#src/index.js';
+import { SbcThemeToggle } from '@openwebclient/ui-chrome';
 import { mountComponent } from '#test-harness';
 import { bindWorkbenchThemeToggle, initWorkbenchTheme } from '../themeBridge.ts';
 

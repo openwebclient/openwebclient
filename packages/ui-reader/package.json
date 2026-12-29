@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-reader",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Zero-framework CBZ/EPUB/PDF book reader (<sbc-book-reader>) and photo viewer (<sbc-photo-viewer>) components.",
   "type": "module",
   "sideEffects": false,

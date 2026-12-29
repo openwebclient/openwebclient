@@ -31,3 +31,9 @@ button{background:var(--sbc-surface);border:1px solid var(--sbc-border-strong);b
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-profile-switcher': SbcProfileSwitcher;
+  }
+}

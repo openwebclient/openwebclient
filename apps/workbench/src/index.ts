@@ -35,4 +35,4 @@ export type {
   WorkbenchViewRenderContext,
   WorkbenchViewRenderer,
 } from './shared/index.ts';
-export { WORKBENCH_GLOSSARY } from './shared/index.ts';
+export { OPENCLIENT_GLOSSARY } from '@openwebclient/app-kit/views';

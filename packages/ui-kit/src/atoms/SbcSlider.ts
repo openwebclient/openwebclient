@@ -140,3 +140,9 @@ export class SbcSlider extends PatchableElement {
     this.patchInputValue('input[data-bind="input"]', String(this._value));
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-slider': SbcSlider;
+  }
+}

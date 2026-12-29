@@ -87,3 +87,9 @@ export class SbcCatalogFilterBar extends BaseElement {
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-catalog-filter-bar': SbcCatalogFilterBar;
+  }
+}

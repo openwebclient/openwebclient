@@ -65,3 +65,9 @@ button.sec{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px so
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-metadata-editor': SbcMetadataEditor;
+  }
+}

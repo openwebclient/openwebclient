@@ -78,3 +78,9 @@ export class SbcSetupWizard extends BaseElement {
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-setup-wizard': SbcSetupWizard;
+  }
+}

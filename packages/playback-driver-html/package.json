@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/playback-driver-html",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-Shaka standard HTML5 <video> element playback driver with gap-jump and stall recovery.",
   "type": "module",
   "sideEffects": false,
@@ -63,5 +63,8 @@
   ],
   "engines": {
     "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@openwebclient/core": "^0.1.16"
   }
 }

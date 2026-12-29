@@ -34,3 +34,9 @@ export class SbcQrCode extends BaseElement {
     `;
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-qr-code': SbcQrCode;
+  }
+}

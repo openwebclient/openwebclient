@@ -1,9 +1,11 @@
 export type {
+  ActionFeedbackController,
+  ActionFeedbackOptions,
+  ActionSettlement,
+  ActionSnapshot,
   DownloadItemSource,
   PlayItemSource,
-  WorkbenchActionSettlement,
-  WorkbenchActionSnapshot,
-  WorkbenchPlayerActionDetail,
+  PlayerActionDetail,
 } from './actions.ts';
 export type { WorkbenchBackendSnapshot } from './backend.ts';
 export type { WorkbenchSampleItem } from './catalog.ts';

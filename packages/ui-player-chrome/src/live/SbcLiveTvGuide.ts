@@ -90,3 +90,9 @@ export class SbcLiveTvGuide extends BaseElement {
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-live-tv-guide': SbcLiveTvGuide;
+  }
+}

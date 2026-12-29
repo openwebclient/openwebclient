@@ -1,6 +1,6 @@
 import type { SbcLayoutInspector } from '@openwebclient/ui-chrome';
 import type { SbcSideNav } from '@openwebclient/ui-kit';
-import { DEFAULT_DISPLAY_THEME_STORAGE_KEY, resolveInitialTheme } from '@openwebclient/ui-tokens';
+import { DEFAULT_DISPLAY_THEME_STORAGE_KEY, resolveInitialTheme } from '@openwebclient/ui-tokens/display-theme';
 import type { WorkbenchSampleItem } from '../shared/index.ts';
 import { resolveWorkbenchNavPath } from './routes.ts';
 

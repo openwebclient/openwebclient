@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/primitives",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Wave-0 zero-dependency isomorphic TypeScript primitives: type guards, HTML escaping, semver comparison, FNV-1a/constant-time comparison, and canonical JSON serialization.",
   "type": "module",
   "sideEffects": false,
@@ -16,6 +16,11 @@
       "@openclient/source": "./src/guards.ts",
       "types": "./dist/guards.d.ts",
       "import": "./dist/guards.js"
+    },
+    "./storage-keys": {
+      "@openclient/source": "./src/storageKeys.ts",
+      "types": "./dist/storageKeys.d.ts",
+      "import": "./dist/storageKeys.js"
     },
     "./html": {
       "@openclient/source": "./src/html.ts",

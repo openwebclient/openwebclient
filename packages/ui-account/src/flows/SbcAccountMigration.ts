@@ -98,3 +98,9 @@ export class SbcAccountMigration extends BaseElement {
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-account-migration': SbcAccountMigration;
+  }
+}

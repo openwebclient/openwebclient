@@ -95,3 +95,9 @@ export class SbcMusicHub extends BaseElement {
     );
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-music-hub': SbcMusicHub;
+  }
+}

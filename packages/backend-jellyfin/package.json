@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/backend-jellyfin",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "description": "Opt-in Jellyfin REST + WebSocket /socket backend DI adapter with QuickConnect, Live TV, SyncPlay & admin endpoints.",
   "type": "module",
   "sideEffects": false,
@@ -64,5 +64,8 @@
   ],
   "engines": {
     "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@openwebclient/core": "^0.1.16"
   }
 }

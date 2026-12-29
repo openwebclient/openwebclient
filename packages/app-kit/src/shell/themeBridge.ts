@@ -1,15 +1,13 @@
 import type { SbcThemeToggle } from '@openwebclient/ui-chrome';
+import { SBC_EVENTS } from '@openwebclient/ui-tokens/events';
 import {
   applyDisplayTheme,
-  applyTheme,
   DEFAULT_DISPLAY_THEME_STORAGE_KEY,
-  DEFAULT_THEME_ID,
-  getEventDetailRecord,
-  readRecordString,
   resolveInitialTheme,
   type SbcThemeMode,
-  type ThemeDefinition,
-} from '@openwebclient/ui-kit';
+} from '@openwebclient/ui-tokens/display-theme';
+import { applyTheme, DEFAULT_THEME_ID, type ThemeDefinition } from '@openwebclient/ui-tokens/theme';
+import { getEventDetailRecord, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 
 /** Options configuring `initOpenClientTheme`. */
 export interface InitOpenClientThemeOptions {
@@ -47,7 +45,7 @@ export const bindThemeToggle = (
   toggleEl.storageKey = storageKey;
   if (!onChange) return;
 
-  toggleEl.addEventListener('sbc-theme-change', (ev: Event) => {
+  toggleEl.addEventListener(SBC_EVENTS.THEME_CHANGE, (ev: Event) => {
     const mode = readRecordString(getEventDetailRecord(ev), 'mode');
     if (mode === 'light' || mode === 'dark') onChange(mode);
   });

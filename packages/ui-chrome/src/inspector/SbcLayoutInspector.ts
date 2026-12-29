@@ -6,9 +6,7 @@ import { measureElementBoxLeaks, runContinuousSweepAudit, type ContainmentNodeLi
 import { buildLayoutInspectorQuery, findLayoutInspectorPreset, syncLayoutInspectorUrl } from './layoutInspectorPresets.ts';
 import { patchLayoutInspectorReadouts, renderLayoutInspectorMarkup } from './layoutInspectorStyles.ts';
 import { bindThemeInspectorEvents } from './layoutInspectorThemeSection.ts';
-
 const readNum = (n: unknown): number => { const raw = readElementValue(n, ''); return raw ? Number(raw) : Number.NaN; };
-
 /** Progressive-disclosure DevTools inspector bound to `bindContainerDisplayMatrix` (`<sbc-layout-inspector>`). */
 export class SbcLayoutInspector extends BaseElement {
   private _controller: ContainerDisplayMatrixController | null = null;
@@ -147,3 +145,5 @@ export class SbcLayoutInspector extends BaseElement {
     bindThemeInspectorEvents(root, (themeId) => { this.render(); emitComponentEvent(this, 'sbc-layout-inspector-theme', { themeId }); });
   }
 }
+
+declare global { interface HTMLElementTagNameMap { 'sbc-layout-inspector': SbcLayoutInspector; } }

@@ -1,3 +1,4 @@
+import { SBC_BREAKPOINTS } from '@openwebclient/ui-tokens/constants';
 import { SBC_UI_CONSTANTS } from '@openwebclient/ui-kit/styles';
 import { PLAYER_ICON_MASKS } from './playerIcons.ts';
 
@@ -121,5 +122,5 @@ select{padding:0 10px;max-width:132px;text-overflow:ellipsis}
 .sbc-shortcut-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .sbc-shortcut-row{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;padding:3px 0}
 .sbc-shortcut-key{padding:2px 6px;border-radius:5px;border:1px solid var(--sbc-border-strong,rgba(255,255,255,.22));background:var(--sbc-tint-subtle,rgba(255,255,255,.08));font-family:var(--sbc-font-mono,monospace);font-size:.72rem}
-@media (max-width:640px){.hud-top{padding:10px 12px 24px}.hud-bottom{padding:24px 10px 8px;gap:6px}.vol-wrap #vol-slider,#btn-pip,#btn-theater,button[data-cmd="download"],#sel-rate{display:none}select{max-width:86px;font-size:.72rem;padding:0 6px;height:32px}button.icon-btn{width:34px;height:34px}.caption-overlay{bottom:82px}.stage[data-hud-hidden="false"] .rating-bug{display:none!important}}
+@media (max-width:${SBC_BREAKPOINTS.COMPACT}px){.hud-top{padding:10px 12px 24px}.hud-bottom{padding:24px 10px 8px;gap:6px}.vol-wrap #vol-slider,#btn-pip,#btn-theater,button[data-cmd="download"],#sel-rate{display:none}select{max-width:86px;font-size:.72rem;padding:0 6px;height:32px}button.icon-btn{width:34px;height:34px}.caption-overlay{bottom:82px}.stage[data-hud-hidden="false"] .rating-bug{display:none!important}}
 `;

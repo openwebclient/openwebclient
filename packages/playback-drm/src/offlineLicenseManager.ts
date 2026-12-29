@@ -1,4 +1,5 @@
 import type { PersistedStorage } from '@openwebclient/data-types/runtime';
+import { STORAGE_KEYS } from '@openwebclient/primitives';
 
 /** Persisted EME `persistent-license` session entry tracked with an epoch ms expiry. */
 export interface OfflineLicenseRecord {
@@ -16,7 +17,7 @@ export interface OfflineLicenseManager {
   revokeLicense(itemId: string): boolean;
 }
 
-const STORAGE_KEY = 'drm:offline-licenses';
+const STORAGE_KEY = STORAGE_KEYS.DRM_OFFLINE_LICENSES;
 
 /** Persists EME `persistent-license` session IDs with expiration pruning. */
 export const createOfflineLicenseManager = (options: {

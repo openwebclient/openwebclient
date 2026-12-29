@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SbcContentDetails } from '#src/index.js';
+import { SbcContentDetails } from '@openwebclient/ui-catalog';
 import { MockElement, asDomDouble, mountComponent } from '#test-harness';
 import { SAMPLE_ITEMS } from '#workbench-sample-items';
 import { renderDetailsView } from '../detailsView.ts';

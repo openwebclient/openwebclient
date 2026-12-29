@@ -1,19 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-  createClientRouter,
-  createDeviceContext,
-  createEventBus,
-  createPlaybackEngine,
-  createReactiveStore,
-  type SbcContentDetails,
-  type SbcHero,
-  type SbcVideoPlayer,
-} from '#src/index.js';
+import { createClientRouter, createEventBus, createReactiveStore } from '@openwebclient/core';
+import { createDeviceContext } from '@openwebclient/platform';
+import { createPlaybackEngine } from '@openwebclient/media-core';
+import type { SbcContentDetails, SbcHero } from '@openwebclient/ui-catalog';
+import type { SbcVideoPlayer } from '@openwebclient/ui-player';
 import { asDomDouble } from '#test-harness';
 import { WORKBENCH_ROUTES } from '#workbench-routes';
 import { SAMPLE_ITEMS } from '#workbench-sample-items';
-import { createWorkbenchActionFeedback } from '../../../shared/index.ts';
+import { createActionFeedback } from '../../../shared/index.ts';
 import { bindWorkbenchEvents } from '../bindWorkbenchEvents.ts';
 
 describe('workbench/events/bindWorkbenchEvents', () => {
@@ -124,7 +119,7 @@ describe('workbench/events/bindWorkbenchEvents', () => {
         textContent: '',
         setAttribute(k: string, v: string) { statusAttrs.set(k, v); },
       });
-      const feedback = createWorkbenchActionFeedback({ statusEl });
+      const feedback = createActionFeedback({ statusEl });
       const heroEl = asDomDouble<SbcHero>({ busyAction: null });
       const detailsEl = asDomDouble<SbcContentDetails>({ busyAction: null, busyEpisodeId: null });
       const playerEl = asDomDouble<SbcVideoPlayer>({ busyCommand: null });

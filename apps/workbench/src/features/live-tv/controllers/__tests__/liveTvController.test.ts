@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SbcLiveTvGuide } from '#src/index.js';
+import { SbcLiveTvGuide } from '@openwebclient/ui-player-chrome';
 import { mountComponent } from '#test-harness';
 import { initWorkbenchLiveTv } from '../liveTvController.ts';
 

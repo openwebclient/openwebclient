@@ -129,3 +129,9 @@ button:hover{background:var(--sbc-tint-hover, rgba(255,255,255,.14));color:#fff}
     }
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-notification-center': SbcNotificationCenter;
+  }
+}

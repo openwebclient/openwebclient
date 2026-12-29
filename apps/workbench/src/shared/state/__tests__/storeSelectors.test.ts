@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-  createDeviceContext,
-  createEventBus,
-  createPlaybackEngine,
-  createReactiveStore,
-  SbcGuidedTour,
-} from '#src/index.js';
+import { createDeviceContext } from '@openwebclient/platform';
+import { createEventBus, createReactiveStore } from '@openwebclient/core';
+import { createPlaybackEngine } from '@openwebclient/media-core';
+import { SbcGuidedTour } from '@openwebclient/ui-chrome';
 import { mountComponent } from '#test-harness';
 import { GUIDED_TOUR_STEPS } from '#workbench-guided-tour';
 import {

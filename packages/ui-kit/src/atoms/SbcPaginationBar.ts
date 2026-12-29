@@ -25,3 +25,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-pagination-bar': SbcPaginationBar;
+  }
+}

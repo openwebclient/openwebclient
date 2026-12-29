@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/media-syncplay",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Opt-in SyncPlay watch-party room state and playback command controller.",
   "type": "module",
   "sideEffects": false,
@@ -72,5 +72,9 @@
   ],
   "engines": {
     "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@openwebclient/backend-mock": "^0.1.3",
+    "@openwebclient/core": "^0.1.16"
   }
 }

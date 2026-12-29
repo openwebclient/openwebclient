@@ -7,7 +7,7 @@ import {
   type ReadableCatalogItemLike,
 } from '@openwebclient/app-kit/catalog';
 import { COMIC_CATALOG_ITEMS } from '@openwebclient/backend-mock';
-import type { ContentDetailsItem } from '#src/index.js';
+import type { ContentDetailsItem } from '@openwebclient/ui-catalog';
 import type { WorkbenchSampleItem } from '../../../shared/index.ts';
 
 const CATEGORY_LABELS: Readonly<Record<string, string>> = Object.freeze({

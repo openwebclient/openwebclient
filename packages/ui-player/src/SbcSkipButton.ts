@@ -23,3 +23,9 @@ button:hover{background:#fff;color:#0b0c10;border-color:transparent}
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-skip-button': SbcSkipButton;
+  }
+}

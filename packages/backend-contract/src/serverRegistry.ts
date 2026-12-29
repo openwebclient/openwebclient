@@ -1,5 +1,6 @@
 import type { SavedServerProfile } from '@openwebclient/data-types/env';
 import type { FetchLike, PersistedStorage } from '@openwebclient/data-types/runtime';
+import { STORAGE_KEYS } from '@openwebclient/primitives';
 
 /** Health and discovery metadata returned from probing `/System/Info/Public`. */
 export interface ServerPingResult {
@@ -20,7 +21,7 @@ export interface ServerRegistry {
   pingServer(url: string): Promise<ServerPingResult>;
 }
 
-const STORAGE_KEY = 'backend:server-registry';
+const STORAGE_KEY = STORAGE_KEYS.BACKEND_SERVER_REGISTRY;
 
 /**
  * Multi-server profile registry persisting Jellyfin/OTT server URLs in

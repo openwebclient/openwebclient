@@ -1,4 +1,4 @@
-import type { SbcGuidedTour, SbcLayoutInspector, SbcPersonaLens } from '#src/index.js';
+import type { SbcGuidedTour, SbcLayoutInspector, SbcPersonaLens } from '@openwebclient/ui-chrome';
 import { mountGuidedTourBar, type GuidedTourController } from './guidedTourBar.ts';
 
 /** Wires the cold-start Guided Tour bar and Role Perspective panel in the workbench. */

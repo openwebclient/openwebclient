@@ -1,3 +1,4 @@
+import { STORAGE_KEYS } from '@openwebclient/primitives/storage-keys';
 import {
   isKeyboardEventLike,
   isObjectLike,
@@ -21,9 +22,7 @@ export {
   type LocalMediaEntry,
   type SourceLauncherPreset,
 };
-
-export const STREAM_GATEWAY_KEY = 'openclient.streamGatewayUrl';
-
+export const STREAM_GATEWAY_KEY = STORAGE_KEYS.STREAM_GATEWAY;
 export const isSubtitleFileName = (name: string): boolean => {
   return /\.(?:vtt|srt|ass|ssa)$/i.test(name);
 };

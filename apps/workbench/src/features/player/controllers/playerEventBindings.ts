@@ -7,7 +7,7 @@ import {
   selectPlayerUpNext,
   type DownloadItemSource,
   type PlayItemSource,
-  type WorkbenchActionFeedback,
+  type ActionFeedbackController,
   type WorkbenchSampleItem,
 } from '../../../shared/index.ts';
 import { dispatchWorkbenchPlayerAction } from './playerCommands.ts';
@@ -15,7 +15,7 @@ import { dispatchWorkbenchPlayerAction } from './playerCommands.ts';
 /** Dependencies injected into the player CustomEvent bindings. */
 export interface WorkbenchPlayerEventDeps {
   readonly store: ReactiveStore<ClientState>;
-  readonly feedback: WorkbenchActionFeedback;
+  readonly feedback: ActionFeedbackController;
   readonly getPlayer: () => PlaybackEngine;
   readonly getPlayerEl: () => SbcVideoPlayer | null;
   readonly getActiveItems: () => ReadonlyArray<WorkbenchSampleItem>;

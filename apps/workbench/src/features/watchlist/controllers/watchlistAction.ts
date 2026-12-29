@@ -1,15 +1,16 @@
-import type { ClientState, ReactiveStore, SbcContentDetails, SbcHero } from '#src/index.js';
+import type { ClientState, ReactiveStore } from '@openwebclient/core';
+import type { SbcContentDetails, SbcHero } from '@openwebclient/ui-catalog';
 import {
   selectWatchlist,
   yieldToNextPaint,
-  type WorkbenchActionFeedback,
+  type ActionFeedbackController,
   type WorkbenchSampleItem,
 } from '../../../shared/index.ts';
 
 /** Runtime dependencies for the workbench watchlist toggle action. */
 export interface WatchlistActionDeps {
   readonly store: ReactiveStore<ClientState>;
-  readonly feedback: WorkbenchActionFeedback;
+  readonly feedback: ActionFeedbackController;
   readonly heroEl: SbcHero | null;
   readonly detailsEl: SbcContentDetails | null;
   readonly renderState: () => void;

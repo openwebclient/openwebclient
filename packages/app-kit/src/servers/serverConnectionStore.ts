@@ -1,10 +1,11 @@
+import { STORAGE_KEYS } from '@openwebclient/primitives/storage-keys';
 import { RUNTIME_CONFIG_EVENTS } from '@openwebclient/client-env-config';
 import type { EventBus } from '@openwebclient/data-types/runtime';
 import { isRecord, safeJsonParse } from '@openwebclient/primitives/guards';
 import type { ManagedServerProfile, RedactedServerSummary, ServerConnectionStorageLike } from './types.ts';
 
 /** Canonical default storage key for persisted multi-server profiles. */
-export const DEFAULT_SERVERS_STORAGE_KEY = 'openclient:servers:v1';
+export const DEFAULT_SERVERS_STORAGE_KEY = STORAGE_KEYS.SERVERS;
 
 /** Multi-server profile store shared by Workbench and composer apps with zero token leakage in summaries. */
 export interface ServerConnectionStore {

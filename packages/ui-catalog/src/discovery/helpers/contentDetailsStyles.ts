@@ -1,3 +1,5 @@
+import { SBC_BREAKPOINTS } from '@openwebclient/ui-tokens/constants';
+
 /** Cinema stylesheet for `<sbc-content-details>` with breadcrumbs, artwork, seasons, live schedules & collection grids. */
 export const CONTENT_DETAILS_STYLES = `
 .panel{background:var(--sbc-surface,#14161d);border:1px solid var(--sbc-border-strong,rgba(255,255,255,.16));border-radius:var(--sbc-radius-lg,14px);overflow:hidden;color:var(--sbc-text,#f5f7fa);font-family:var(--sbc-font-sans,system-ui,sans-serif);box-shadow:var(--sbc-hero-shadow,0 22px 54px rgba(0,0,0,.72))}
@@ -31,5 +33,5 @@ button:focus-visible,button:hover{border-color:var(--sbc-border-accent,#fff);box
 .col-fallback{display:grid;place-items:center;font:700 .78rem ui-monospace,monospace;color:var(--sbc-text-muted,#8b93a4)}
 .col-body{padding:.65rem .78rem;display:grid;gap:.2rem}
 .col-meta{font-size:.75rem;color:var(--sbc-text-muted,#8b93a4);font-weight:500}
-@media (max-width:620px){.hero-band{grid-template-columns:1fr}.poster{width:110px}}
+@media (max-width:${SBC_BREAKPOINTS.MOBILE}px){.hero-band{grid-template-columns:1fr}.poster{width:110px}}
 `;

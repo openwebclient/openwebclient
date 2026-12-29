@@ -1,14 +1,14 @@
 import { mergePlayerViewState } from '@openwebclient/app-kit/player';
 import type { LoadingState } from '@openwebclient/ui-player';
-import type { PlaybackEngine, PlaybackState } from '#src/index.js';
+import type { PlaybackEngine, PlaybackState } from '@openwebclient/media-core';
 import {
   selectPlayerState,
   selectPlayerUpNext,
-  type WorkbenchPlayerActionDetail,
+  type PlayerActionDetail,
   type WorkbenchSampleItem,
 } from '../../../shared/index.ts';
 
-export type { WorkbenchPlayerActionDetail } from '../../../shared/index.ts';
+export type { PlayerActionDetail } from '../../../shared/index.ts';
 
 /** Merges updated engine state without stomping live playhead position or adaptive stream tracks. */
 export const mergeWorkbenchPlayerState = (
@@ -36,7 +36,7 @@ export interface WorkbenchPlayerActionOptions {
 
 export const dispatchWorkbenchPlayerAction = async (
   player: PlaybackEngine,
-  detail: WorkbenchPlayerActionDetail | undefined,
+  detail: PlayerActionDetail | undefined,
   isStreamLoaded: () => boolean,
   startDemoStream: (subtitleLine: string) => Promise<void>,
   options: WorkbenchPlayerActionOptions = {},

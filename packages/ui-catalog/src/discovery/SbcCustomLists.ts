@@ -64,3 +64,9 @@ export class SbcCustomLists extends BaseElement {
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-custom-lists': SbcCustomLists;
+  }
+}

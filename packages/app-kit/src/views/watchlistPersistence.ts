@@ -1,5 +1,7 @@
+import { STORAGE_KEYS } from '@openwebclient/primitives/storage-keys';
+
 /** Default `localStorage` key for persisted OpenClient watchlist items. */
-export const DEFAULT_WATCHLIST_STORAGE_KEY = 'openwebclient.watchlist.v1';
+export const DEFAULT_WATCHLIST_STORAGE_KEY = STORAGE_KEYS.WATCHLIST;
 
 /** Minimal persisted watchlist record shape. */
 export interface PersistedWatchlistItem {

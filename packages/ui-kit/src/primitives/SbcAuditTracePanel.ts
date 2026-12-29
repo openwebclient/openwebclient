@@ -71,3 +71,9 @@ export class SbcAuditTracePanel extends BaseElement {
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-audit-trace-panel': SbcAuditTracePanel;
+  }
+}

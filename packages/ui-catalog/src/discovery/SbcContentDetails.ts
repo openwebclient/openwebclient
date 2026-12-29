@@ -75,3 +75,9 @@ export class SbcContentDetails extends BaseElement {
   }
 
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-content-details': SbcContentDetails;
+  }
+}

@@ -6,6 +6,7 @@ import type {
   ServerConnectionProfile,
 } from '@openwebclient/data-types';
 import type { PersistedStorage } from '@openwebclient/core/web/persistedStorage';
+import { STORAGE_KEYS } from '@openwebclient/primitives';
 import { DEFAULT_ROOT_CONFIG } from './defaults.ts';
 import { chooseClientEnvConfig } from './resolver.ts';
 import {
@@ -48,7 +49,7 @@ export interface SelectEnvBackendRouteOptions {
   readonly providerKind?: 'jellyfin' | 'ott';
 }
 
-const DEFAULT_STORAGE_KEY = 'client-env-config:runtime-profiles';
+const DEFAULT_STORAGE_KEY = STORAGE_KEYS.RUNTIME_PROFILES;
 
 /** Creates a secret-safe `RuntimeServerProfileStore` backed by optional `PersistedStorage`. */
 export const createRuntimeServerProfileStore = (options: CreateRuntimeServerProfileStoreOptions = {}): RuntimeServerProfileStore => {

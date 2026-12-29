@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SbcCarousel } from '#src/index.js';
+import { SbcCarousel } from '@openwebclient/ui-catalog';
 import { mountComponent } from '#test-harness';
 import { SAMPLE_ITEMS } from '#workbench-sample-items';
 import { renderHomeCarousels } from '../homeCarousels.ts';

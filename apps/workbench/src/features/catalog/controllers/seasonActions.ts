@@ -1,12 +1,12 @@
 import type { ClientRouter } from '@build-once-spa/client-router';
 import type { SbcContentDetails } from '@openwebclient/ui-catalog';
 import { isObjectLike, readRecordString } from '@openwebclient/ui-kit/dom-utils';
-import type { WorkbenchActionFeedback, WorkbenchSampleItem } from '../../../shared/index.ts';
+import type { ActionFeedbackController, WorkbenchSampleItem } from '../../../shared/index.ts';
 
 /** Runtime dependencies for active-season selection in details views. */
 export interface SeasonActionDeps {
   readonly router: ClientRouter;
-  readonly feedback: WorkbenchActionFeedback;
+  readonly feedback: ActionFeedbackController;
   readonly detailsEl: SbcContentDetails | null;
   readonly libraryDetailsEl: SbcContentDetails | null;
   readonly getActiveItems: () => ReadonlyArray<WorkbenchSampleItem>;

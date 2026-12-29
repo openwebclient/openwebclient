@@ -3,7 +3,7 @@ import type { DownloadEntry } from '@openwebclient/media-core';
 import type { SbcContentDetails } from '@openwebclient/ui-catalog';
 import type {
   DownloadItemSource,
-  WorkbenchActionFeedback,
+  ActionFeedbackController,
   WorkbenchSampleItem,
 } from '../../../shared/index.ts';
 import type { WorkbenchDownloads } from '../state/downloads.ts';
@@ -11,7 +11,7 @@ import type { WorkbenchDownloads } from '../state/downloads.ts';
 /** Runtime dependencies for in-memory offline download queue actions. */
 export interface DownloadActionDeps {
   readonly store: ReactiveStore<ClientState>;
-  readonly feedback: WorkbenchActionFeedback;
+  readonly feedback: ActionFeedbackController;
   readonly detailsEl: SbcContentDetails | null;
   readonly renderState: () => void;
 }

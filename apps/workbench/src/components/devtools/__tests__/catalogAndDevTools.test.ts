@@ -1,13 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-  createClientRouter,
-  createDeviceContext,
-  createEventBus,
-  createInputManager,
-  createPlaybackEngine,
-  SbcDevToolsOverlay,
-} from '#src/index.js';
+import { createClientRouter, createEventBus } from '@openwebclient/core';
+import { createDeviceContext, createInputManager } from '@openwebclient/platform';
+import { createPlaybackEngine } from '@openwebclient/media-core';
+import { SbcDevToolsOverlay } from '@openwebclient/ui-chrome';
 import { mountComponent } from '#test-harness';
 import { WORKBENCH_ROUTES } from '#workbench-routes';
 import { mountWorkbenchDevTools } from '../catalogAndDevTools.ts';

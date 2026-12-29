@@ -22,3 +22,9 @@ button:hover{background:var(--sbc-surface-elevated);border-color:var(--sbc-borde
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-virtual-keyboard': SbcVirtualKeyboard;
+  }
+}

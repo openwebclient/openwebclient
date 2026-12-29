@@ -1,5 +1,5 @@
 import { ensureSharedChildEl, renderSharedDetailsView } from '@openwebclient/app-kit/views';
-import type { SbcContentDetails } from '#src/index.js';
+import type { SbcContentDetails } from '@openwebclient/ui-catalog';
 import { buildWorkbenchItemDetails, resolveWorkbenchCatalogPool } from '../../features/catalog/index.ts';
 import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
 

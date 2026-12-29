@@ -3,6 +3,7 @@
   "compilerOptions": {
     "noEmit": true,
     "rootDir": ".",
+    "customConditions": ["@openclient/source"],
     "types": ["node"]
   },
   "include": [

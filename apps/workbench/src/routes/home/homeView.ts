@@ -1,7 +1,7 @@
-import { ensureSharedChildEl } from '@openwebclient/app-kit/views';
+import { ensureSharedChildEl } from '@openwebclient/app-kit/views/dom';
 import { isRuntimeHeroPreviewAllowed } from '@openwebclient/app-kit/views/hero-gate';
 import { renderSharedHomeHero } from '@openwebclient/app-kit/views/home';
-import type { SbcCarousel, SbcHero } from '#src/index.js';
+import type { SbcCarousel, SbcHero } from '@openwebclient/ui-catalog';
 import { renderHomeCarousels } from './homeCarousels.ts';
 import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
 

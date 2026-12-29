@@ -87,3 +87,9 @@ button{margin-top:.35rem;padding:.5rem .85rem;border-radius:8px;border:none;back
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-paywall-plans': SbcPaywallPlans;
+  }
+}

@@ -141,3 +141,9 @@ export class SbcDevToolsOverlay extends BaseElement {
     restoreFocus?.();
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-devtools-overlay': SbcDevToolsOverlay;
+  }
+}

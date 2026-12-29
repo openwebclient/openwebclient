@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-tokens",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Wave-0 zero-backend design tokens, theme presets, display-polarity manager, and constructable stylesheet helpers for OpenClient Web Components.",
   "type": "module",
   "sideEffects": false,
@@ -17,6 +17,26 @@
       "types": "./dist/tokens.d.ts",
       "import": "./dist/tokens.js"
     },
+    "./constants": {
+      "@openclient/source": "./src/constants.ts",
+      "types": "./dist/constants.d.ts",
+      "import": "./dist/constants.js"
+    },
+    "./layout": {
+      "@openclient/source": "./src/layoutConstants.ts",
+      "types": "./dist/layoutConstants.d.ts",
+      "import": "./dist/layoutConstants.js"
+    },
+    "./tags": {
+      "@openclient/source": "./src/sbcTags.ts",
+      "types": "./dist/sbcTags.d.ts",
+      "import": "./dist/sbcTags.js"
+    },
+    "./events": {
+      "@openclient/source": "./src/sbcEvents.ts",
+      "types": "./dist/sbcEvents.d.ts",
+      "import": "./dist/sbcEvents.js"
+    },
     "./styles": {
       "@openclient/source": "./src/styles/index.ts",
       "types": "./dist/styles/index.d.ts",
@@ -31,6 +51,16 @@
       "@openclient/source": "./src/theme/index.ts",
       "types": "./dist/theme/index.d.ts",
       "import": "./dist/theme/index.js"
+    },
+    "./display-theme": {
+      "@openclient/source": "./src/theme/displayTheme.ts",
+      "types": "./dist/theme/displayTheme.d.ts",
+      "import": "./dist/theme/displayTheme.js"
+    },
+    "./device-presentation": {
+      "@openclient/source": "./src/theme/devicePresentation.ts",
+      "types": "./dist/theme/devicePresentation.d.ts",
+      "import": "./dist/theme/devicePresentation.js"
     },
     "./catalog": {
       "@openclient/source": "./src/theme/catalog.ts",

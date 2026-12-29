@@ -1,15 +1,23 @@
 import { createClientRouter, parseQuery } from '@build-once-spa/client-router';
 import { mountOpenClientShell } from '@openwebclient/app-kit/app';
 import { needsPlaybackEngine } from '@openwebclient/app-kit/routing';
-import { createAppOpsSignalsClient, handleShellKeyDown } from '@openwebclient/app-kit/shell';
-import { createEventBus, createReactiveStore, getDefaultViewportReclaimer } from '@openwebclient/core';
-import { bindInputModalityDom, createDeviceContext, createInputManager, createSpatialDomNavigator } from '@openwebclient/platform';
+import { createAppOpsSignalsClient } from '@openwebclient/app-kit/shell/ops';
+import { handleShellKeyDown } from '@openwebclient/app-kit/shell/keys';
+import { createEventBus } from '@openwebclient/core/eventBus';
+import { getDefaultViewportReclaimer } from '@openwebclient/core/memory';
+import { createReactiveStore } from '@openwebclient/core/store/index';
+import { createDeviceContext } from '@openwebclient/platform/deviceContext';
+import { bindInputModalityDom, createInputManager } from '@openwebclient/platform/input';
+import { createSpatialDomNavigator } from '@openwebclient/platform/spatialDomNavigator';
 import { getComponentMemoryStats } from '@openwebclient/ui-kit/dom-utils';
 import type { SbcVideoPlayer } from '@openwebclient/ui-player';
-import { applyDeviceTargetPresentation, applyDisplayTheme, DEFAULT_DISPLAY_THEME_STORAGE_KEY, resolveInitialTheme } from '@openwebclient/ui-tokens';
+import { applyDeviceTargetPresentation } from '@openwebclient/ui-tokens/device-presentation';
+import { applyDisplayTheme, DEFAULT_DISPLAY_THEME_STORAGE_KEY, resolveInitialTheme } from '@openwebclient/ui-tokens/display-theme';
 import { areComponentsLoadedForView, ensureComponentsForView, registerComponentGroup } from '#src/components/lazyRegistry.js';
-import type { SbcSearchView, SbcSourceLauncher } from '#src/index.js';
-import { createWorkbenchActionFeedback, type WorkbenchBackendSnapshot, type WorkbenchSampleItem } from '../shared/index.ts';
+import { createActionFeedback } from '@openwebclient/ui-chrome/action-feedback';
+import type { SbcSearchView } from '@openwebclient/ui-catalog';
+import type { SbcSourceLauncher } from '@openwebclient/ui-player-chrome';
+import type { WorkbenchBackendSnapshot, WorkbenchSampleItem } from '../shared/index.ts';
 import { createDynamicActionElements, createLazyDevToolsProxy, createLazyRuntimeConfigBridge, createLazyTourAndRole, createWorkbenchLazyPlayback, loadWorkbenchGlossary } from './appBootHelpers.ts';
 import { mountPlayerInSlot, queryWorkbenchElements, unmountPlayerFromSlot } from './appElements.ts';
 import { renderWorkbenchState } from './appRender.ts';
@@ -19,7 +27,6 @@ import { resolveWorkbenchRoute, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES } from './
 import { initWorkbenchTheme } from './themeBridge.ts';
 import { workbenchViewRegistry } from './viewRegistry.ts';
 import { createWorkbenchActions } from './workbenchActions.ts';
-
 /** Initializes and mounts the OpenClient Component Workbench SPA in browser environments. */
 export const bootWorkbench = async (): Promise<void> => {
   await registerComponentGroup('shell');
@@ -28,25 +35,22 @@ export const bootWorkbench = async (): Promise<void> => {
 
   const els = queryWorkbenchElements();
   const urlQuery = parseQuery(window.location.search);
-  const eventBus = createEventBus();
-  const store = createReactiveStore({ eventBus });
+  const eventBus = createEventBus(), store = createReactiveStore({ eventBus });
 
   let stopWatchlistPersistence = (): void => {};
   void import('@openwebclient/app-kit/views/watchlist').then((m) => { stopWatchlistPersistence = m.bindWatchlistPersistence(store); });
-  const actionFeedback = createWorkbenchActionFeedback({ statusEl: els.actionStatusEl });
-
+  const actionFeedback = createActionFeedback({ statusEl: els.actionStatusEl });
   let deviceContext = createDeviceContext({ targetId: urlQuery['target'] || 'desktop-web' });
   let inputManager = createInputManager({ eventBus, deviceContext });
+
   const playback = createWorkbenchLazyPlayback({ getDeviceContext: () => deviceContext, eventBus, store, onReady: () => renderState() });
   let player = playback.proxy;
-
   let activeItems: ReadonlyArray<WorkbenchSampleItem> = [], activeBackend: WorkbenchBackendSnapshot | null = null, activePlayingItem: WorkbenchSampleItem | null = null, activeCategory = 'all';
 
   let activeScale = 0, activeComicId = '', streamLoaded = false, searchQuery = '';
   let playerEl: SbcVideoPlayer | null = null;
 
-  const router = createClientRouter({ eventBus, routes: WORKBENCH_ROUTES });
-  const spatialNav = createSpatialDomNavigator({ rootContainer: els.shellEl, eventBus });
+  const router = createClientRouter({ eventBus, routes: WORKBENCH_ROUTES }), spatialNav = createSpatialDomNavigator({ rootContainer: els.shellEl, eventBus });
   const runtimeCfg = createLazyRuntimeConfigBridge({ store, eventBus, deviceTargetId: deviceContext.targetId });
   const { opsSignals } = createAppOpsSignalsClient({ app: 'openclient-workbench', targetId: deviceContext.targetId, getMountedCount: () => getComponentMemoryStats().mountedCount, getReclaimedCount: () => getDefaultViewportReclaimer().getStats().reclaimedCount });
   let cleanupModality = bindInputModalityDom({ targetDocument: document, inputManager, eventBus });

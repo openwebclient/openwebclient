@@ -1,3 +1,5 @@
+import { SBC_BREAKPOINTS } from '@openwebclient/ui-tokens/constants';
+
 /** Cinema-grade billboard stylesheet for `<sbc-hero>` with video preview and multi-stop scrims. */
 export const HERO_STYLES = `
 :host{display:block;max-width:100%}
@@ -25,7 +27,7 @@ button[aria-disabled=true]{opacity:.7}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;height:36px;padding:0 .75rem;border-radius:999px;border:1px solid var(--sbc-hud-border, rgba(255,255,255,.22));background:rgba(11,12,16,.64);backdrop-filter:blur(12px);color:var(--sbc-text,#f5f7fa);font-family:inherit;font-size:.76rem;font-weight:600;cursor:pointer;transition:background 140ms ease,border-color 140ms ease,transform 140ms ease}
 .icon-btn:hover{background:var(--sbc-hud-hover, rgba(255,255,255,.16));border-color:var(--sbc-hud-border-strong, rgba(255,255,255,.45))}
 button:focus-visible{outline:none;border-color:var(--sbc-border-accent,#fff);box-shadow:var(--sbc-focus-glow,0 0 0 2px var(--sbc-border-hover, rgba(255,255,255,.92)))}
-@media (max-width:560px){.preview-controls{top:.9rem;bottom:auto}.hero{min-height:340px}}
+@media (max-width:${SBC_BREAKPOINTS.MOBILE_SM}px){.preview-controls{top:.9rem;bottom:auto}.hero{min-height:340px}}
 @media (prefers-reduced-motion:reduce){button.cta,.icon-btn{transition:none}button.play:hover,button.secondary:hover,button.cta:active,.icon-btn:active{transform:none}}
 `;
 

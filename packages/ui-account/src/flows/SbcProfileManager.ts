@@ -85,3 +85,9 @@ button.danger{background:rgba(229,9,20,.2);border-color:var(--sbc-danger,#e50914
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-profile-manager': SbcProfileManager;
+  }
+}

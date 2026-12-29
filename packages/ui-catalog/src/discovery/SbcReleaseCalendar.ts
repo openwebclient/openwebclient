@@ -84,3 +84,9 @@ export class SbcReleaseCalendar extends BaseElement {
     });
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-release-calendar': SbcReleaseCalendar;
+  }
+}

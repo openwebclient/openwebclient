@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/transport",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Wave-0 resilient JSON HTTP client, AbortSignal/timeout attempt runner, structured HttpApiError, and persistent Jellyfin WebSocket transport.",
   "type": "module",
   "sideEffects": false,
@@ -73,5 +73,8 @@
   ],
   "engines": {
     "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@openwebclient/core": "^0.1.16"
   }
 }

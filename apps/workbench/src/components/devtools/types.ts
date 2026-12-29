@@ -1,12 +1,7 @@
-import type {
-  ClientRouter,
-  DevToolsLayoutControl,
-  DeviceContext,
-  EventBus,
-  InputManager,
-  PlaybackEngine,
-  SbcDevToolsOverlay,
-} from '#src/index.js';
+import type { ClientRouter, EventBus } from '@openwebclient/core';
+import type { DevToolsLayoutControl, SbcDevToolsOverlay } from '@openwebclient/ui-chrome';
+import type { DeviceContext, InputManager } from '@openwebclient/platform';
+import type { PlaybackEngine } from '@openwebclient/media-core';
 
 /** Runtime accessors passed to the workbench DevTools overlay and automation bridge. */
 export interface WorkbenchDevToolsContext {

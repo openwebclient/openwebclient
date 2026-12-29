@@ -1,4 +1,5 @@
 export { isRecord, pickStrings, safeJsonParse, toRecordArray, toStringRecord } from './guards.ts';
+export { STORAGE_KEYS, type StorageKey } from './storageKeys.ts';
 export { escapeHtml, escapeHtmlAttr } from './html.ts';
 export { compareSemver, parseSemverTuple } from './semver.ts';
 export { constantTimeHexEqual, fnv1aHash } from './hash.ts';

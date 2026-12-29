@@ -1,4 +1,5 @@
-import type { SbcContentDetails, SbcHero, SbcLiveTvGuide } from '#src/index.js';
+import type { SbcContentDetails, SbcHero } from '@openwebclient/ui-catalog';
+import type { SbcLiveTvGuide } from '@openwebclient/ui-player-chrome';
 
 /** Workbench DOM elements updated directly by action handlers for busy and season state. */
 export interface WorkbenchActionElements {

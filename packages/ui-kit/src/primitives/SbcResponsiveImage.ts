@@ -115,3 +115,9 @@ img{opacity:0;transition:opacity 220ms ease}
     }
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sbc-responsive-image': SbcResponsiveImage;
+  }
+}

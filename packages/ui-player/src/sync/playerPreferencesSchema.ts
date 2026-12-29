@@ -1,3 +1,4 @@
+import { STORAGE_KEYS } from '@openwebclient/primitives';
 import { isRecord } from '@openwebclient/primitives/guards';
 
 /** Automatic skip behavior persisted for `<sbc-video-player>` intro/outro segments. */
@@ -39,9 +40,9 @@ const VERSION = 1;
 /** Schema version persisted inside the player preferences JSON envelope. */
 export const PLAYER_PREFERENCES_SCHEMA_VERSION = VERSION;
 /** `localStorage` key holding the versioned player preferences envelope. */
-export const PLAYER_PREFERENCES_STORAGE_KEY = 'sbc-player-preferences';
+export const PLAYER_PREFERENCES_STORAGE_KEY = STORAGE_KEYS.PLAYER_PREFERENCES;
 /** Legacy `localStorage` key migrated once into the versioned preferences store. */
-export const AUTOPLAY_NEXT_STORAGE_KEY = 'sbc-player-autoplay-next';
+export const AUTOPLAY_NEXT_STORAGE_KEY = STORAGE_KEYS.PLAYER_AUTOPLAY_NEXT_LEGACY;
 /** Explicit first-run defaults; also applied per-field when persisted data is invalid. */
 export const DEFAULT_PLAYER_PREFERENCES: PlayerPreferences = Object.freeze({
   subtitleLanguage: 'off', preferredAudioTrack: 'default', playbackSpeed: 1,

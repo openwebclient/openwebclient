@@ -1,9 +1,4 @@
-import type {
-  GuidedTourSnapshot,
-  GuidedTourStep,
-  GuidedTourStorageLike,
-  SbcGuidedTour,
-} from '#src/index.js';
+import type { GuidedTourSnapshot, GuidedTourStep, GuidedTourStorageLike, SbcGuidedTour } from '@openwebclient/ui-chrome';
 import { selectTourSnapshot } from '../shared/index.ts';
 import type { GuidedTourController, GuidedTourStepId } from '../shared/index.ts';
 

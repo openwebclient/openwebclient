@@ -1,3 +1,4 @@
+import { STORAGE_KEYS } from '@openwebclient/primitives/storage-keys';
 import { RUNTIME_CONFIG_EVENTS } from '@openwebclient/client-env-config';
 import type { EventBus, Unsubscribe } from '@openwebclient/data-types/runtime';
 import type { ContainerDisplayMatrixController } from '@openwebclient/ui-chrome';
@@ -17,9 +18,9 @@ import {
 export type { PresentationOverrideState, ServerPresentationProfileLike };
 
 /** Default storage key for the `autoThemeOnServerSwitch` user preference. */
-export const DEFAULT_AUTO_THEME_STORAGE_KEY = 'openclient:auto-theme-on-server-switch';
+export const DEFAULT_AUTO_THEME_STORAGE_KEY = STORAGE_KEYS.AUTO_THEME_ON_SERVER_SWITCH;
 /** Default storage key for manual presentation overrides. */
-export const DEFAULT_PRESENTATION_OVERRIDES_KEY = 'openclient:presentation-overrides:v1';
+export const DEFAULT_PRESENTATION_OVERRIDES_KEY = STORAGE_KEYS.PRESENTATION_OVERRIDES;
 
 /** Options configuring `createServerPresentationBridge`. */
 export interface ServerPresentationBridgeOptions {
