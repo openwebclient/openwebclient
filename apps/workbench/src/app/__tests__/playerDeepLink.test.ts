@@ -17,87 +17,142 @@ import { SAMPLE_ITEMS, type WorkbenchSampleItem } from '../../features/catalog/i
 import { createWorkbenchActionFeedback, selectPlayerState } from '../../shared/index.ts';
 import { syncPlayerDeepLink } from '../playerDeepLink.ts';
 import { createWorkbenchActions } from '../workbenchActions.ts';
+import { resolveWorkbenchRoute } from '../routes.ts';
+
+const createBootHarness = (pathname: string) => {
+  const statusEl = asDomDouble<HTMLElement>({ textContent: '', setAttribute() {} });
+  const feedback = createWorkbenchActionFeedback({ statusEl });
+  const eventBus = createEventBus();
+  const store = createReactiveStore({ eventBus });
+  const deviceContext = createDeviceContext({ targetId: 'desktop-web' });
+  const player = createPlaybackEngine({ deviceContext, eventBus, store });
+  const router = createClientRouter({
+    eventBus,
+    routes: WORKBENCH_ROUTES,
+    runtimeGlobal: { location: { protocol: 'https:', pathname, search: '' } },
+  });
+
+  let activeItems: ReadonlyArray<WorkbenchSampleItem> = SAMPLE_ITEMS;
+  let activePlayingItem: WorkbenchSampleItem | null = null;
+  let streamLoaded = false;
+  const loadMediaCalls: Array<Record<string, unknown>> = [];
+
+  const mountedPlayer = asDomDouble<SbcVideoPlayer>({
+    loadMedia: async (opts: Record<string, unknown>) => {
+      loadMediaCalls.push(opts);
+      return { activeEngine: 'shaka', streamUrl: opts['streamUrl'], adapter: null };
+    },
+  });
+
+  const actions = createWorkbenchActions({
+    router,
+    store,
+    eventBus,
+    feedback,
+    els: {
+      heroEl: asDomDouble<SbcHero>({ busyAction: null }),
+      detailsEl: asDomDouble<SbcContentDetails>({ busyAction: null, busyEpisodeId: null, selectSeason: () => false }),
+      libraryDetailsEl: asDomDouble<SbcContentDetails>({ selectSeason: () => false }),
+      liveTvGuideEl: asDomDouble<SbcLiveTvGuide>({ busyChannelId: null }),
+      playerHeadingEl: asDomDouble<HTMLElement>({ focus() {} }),
+    },
+    getDeviceContext: () => deviceContext,
+    getActiveItems: () => activeItems,
+    setActiveItems: (items) => { activeItems = items; },
+    setActiveBackend: () => {},
+    setActivePlayingItem: (item) => { activePlayingItem = item; },
+    getPlayer: () => player,
+    setStreamLoaded: (loaded) => { streamLoaded = loaded; },
+    ensurePlayerMounted: () => mountedPlayer,
+    renderState: () => {},
+    syncDevTools: () => {},
+  });
+
+  return {
+    router,
+    player,
+    actions,
+    loadMediaCalls,
+    getState: () => ({ activeItems, activePlayingItem, streamLoaded }),
+  };
+};
 
 describe('workbench/playerDeepLink', () => {
   it('triggers playback on direct boot at /player/scifi-007 without a prior Home click', async () => {
     const scifi = SAMPLE_ITEMS.find((item) => item.id === 'scifi-007');
     assert.ok(scifi, 'Expected scifi-007 in SAMPLE_ITEMS');
 
-    const statusEl = asDomDouble<HTMLElement>({ textContent: '', setAttribute() {} });
-    const feedback = createWorkbenchActionFeedback({ statusEl });
-    const eventBus = createEventBus();
-    const store = createReactiveStore({ eventBus });
-    const deviceContext = createDeviceContext({ targetId: 'desktop-web' });
-    const player = createPlaybackEngine({ deviceContext, eventBus, store });
-    const router = createClientRouter({
-      eventBus,
-      routes: WORKBENCH_ROUTES,
-      runtimeGlobal: { location: { protocol: 'https:', pathname: '/player/scifi-007', search: '' } },
-    });
-
-    let activeItems: ReadonlyArray<WorkbenchSampleItem> = SAMPLE_ITEMS;
-    let activePlayingItem: WorkbenchSampleItem | null = null;
-    const getActivePlayingItem = (): WorkbenchSampleItem | null => activePlayingItem;
-    let streamLoaded = false;
-    const loadMediaCalls: Array<Record<string, unknown>> = [];
-
-    const mountedPlayer = asDomDouble<SbcVideoPlayer>({
-      loadMedia: async (opts: Record<string, unknown>) => {
-        loadMediaCalls.push(opts);
-        return { activeEngine: 'shaka', streamUrl: opts['streamUrl'], adapter: null };
-      },
-    });
-
-    const actions = createWorkbenchActions({
-      router,
-      store,
-      eventBus,
-      feedback,
-      els: {
-        heroEl: asDomDouble<SbcHero>({ busyAction: null }),
-        detailsEl: asDomDouble<SbcContentDetails>({ busyAction: null, busyEpisodeId: null, selectSeason: () => false }),
-        libraryDetailsEl: asDomDouble<SbcContentDetails>({ selectSeason: () => false }),
-        liveTvGuideEl: asDomDouble<SbcLiveTvGuide>({ busyChannelId: null }),
-        playerHeadingEl: asDomDouble<HTMLElement>({ focus() {} }),
-      },
-      getDeviceContext: () => deviceContext,
-      getActiveItems: () => activeItems,
-      setActiveItems: (items) => { activeItems = items; },
-      setActiveBackend: () => {},
-      setActivePlayingItem: (item) => { activePlayingItem = item; },
-      getPlayer: () => player,
-      setStreamLoaded: (loaded) => { streamLoaded = loaded; },
-      ensurePlayerMounted: () => mountedPlayer,
-      renderState: () => {},
-      syncDevTools: () => {},
-    });
-
-    router.start();
-    await actions.applyBackendFlavor('jellyfin');
+    const harness = createBootHarness('/player/scifi-007');
+    harness.router.start();
+    await harness.actions.applyBackendFlavor('jellyfin');
     // applyBackendFlavor preloads catalog[0]; deep-link sync must override and start scifi-007.
+    const stateBefore = harness.getState();
     await syncPlayerDeepLink({
-      path: router.getCurrent().path,
-      activeItems,
-      activePlayingItem: getActivePlayingItem(),
-      streamLoaded,
-      playItem: actions.playItem,
+      path: harness.router.getCurrent().path,
+      activeItems: stateBefore.activeItems,
+      activePlayingItem: stateBefore.activePlayingItem,
+      streamLoaded: stateBefore.streamLoaded,
+      playItem: harness.actions.playItem,
     });
 
-    assert.equal(getActivePlayingItem()?.id, 'scifi-007');
-    assert.equal(selectPlayerState(player).item?.id, 'scifi-007');
-    assert.equal(streamLoaded, true);
-    assert.equal(loadMediaCalls.length, 1);
-    assert.equal(loadMediaCalls[0]?.['streamUrl'], scifi.streamUrl);
-    assert.equal(loadMediaCalls[0]?.['autoplay'], true);
+    const stateAfter = harness.getState();
+    assert.equal(stateAfter.activePlayingItem?.id, 'scifi-007');
+    assert.equal(selectPlayerState(harness.player).item?.id, 'scifi-007');
+    assert.equal(stateAfter.streamLoaded, true);
+    assert.equal(harness.loadMediaCalls.length, 1);
+    assert.equal(harness.loadMediaCalls[0]?.['streamUrl'], scifi.streamUrl);
+    assert.equal(harness.loadMediaCalls[0]?.['autoplay'], true);
   });
 
-  it('skips redundant playItem when stream is already loaded for the target item, and ignores non-player or unknown routes', async () => {
+  it('triggers live playback on direct boot at /player/ch-102 without synthetic subtitles', async () => {
+    const harness = createBootHarness('/player/ch-102');
+    harness.router.start();
+    await harness.actions.applyBackendFlavor('jellyfin');
+
+    const stateBefore = harness.getState();
+    const ch102 = stateBefore.activeItems.find((item) => item.id === 'ch-102');
+    assert.ok(ch102, 'Expected ch-102 in jellyfin activeItems');
+
+    await syncPlayerDeepLink({
+      path: harness.router.getCurrent().path,
+      activeItems: stateBefore.activeItems,
+      activePlayingItem: stateBefore.activePlayingItem,
+      streamLoaded: stateBefore.streamLoaded,
+      playItem: harness.actions.playItem,
+    });
+
+    const stateAfter = harness.getState();
+    assert.equal(stateAfter.activePlayingItem?.id, 'ch-102');
+    assert.equal(selectPlayerState(harness.player).item?.id, 'ch-102');
+    assert.equal(stateAfter.streamLoaded, true);
+    assert.equal(harness.loadMediaCalls.length, 1);
+    assert.equal(harness.loadMediaCalls[0]?.['streamUrl'], ch102.streamUrl);
+    assert.equal(harness.loadMediaCalls[0]?.['autoplay'], true);
+    assert.equal(harness.loadMediaCalls[0]?.['subtitlesText'], null);
+  });
+
+  it('gracefully skips unknown /player/missing, already-loaded streams, and nested non-player deep links', async () => {
     const scifi = SAMPLE_ITEMS.find((item) => item.id === 'scifi-007');
     assert.ok(scifi);
 
+    const harness = createBootHarness('/player/missing');
+    harness.router.start();
+    await harness.actions.applyBackendFlavor('jellyfin');
+
+    const stateBefore = harness.getState();
+    const missingResult = syncPlayerDeepLink({
+      path: harness.router.getCurrent().path,
+      activeItems: stateBefore.activeItems,
+      activePlayingItem: stateBefore.activePlayingItem,
+      streamLoaded: stateBefore.streamLoaded,
+      playItem: harness.actions.playItem,
+    });
+    assert.equal(missingResult, null);
+    assert.equal(harness.loadMediaCalls.length, 0);
+    assert.equal(harness.getState().streamLoaded, false);
+
     let calls = 0;
     const playItem = async (): Promise<void> => { calls += 1; };
-
     assert.equal(
       syncPlayerDeepLink({ path: '/player/scifi-007', activeItems: SAMPLE_ITEMS, activePlayingItem: scifi, streamLoaded: true, playItem }),
       null,
@@ -107,13 +162,15 @@ describe('workbench/playerDeepLink', () => {
       null,
     );
     assert.equal(
-      syncPlayerDeepLink({ path: '/player', activeItems: SAMPLE_ITEMS, activePlayingItem: null, streamLoaded: false, playItem }),
+      syncPlayerDeepLink({ path: '/library/sci-fi', activeItems: SAMPLE_ITEMS, activePlayingItem: null, streamLoaded: false, playItem }),
       null,
     );
     assert.equal(
-      syncPlayerDeepLink({ path: '/player/missing-999', activeItems: SAMPLE_ITEMS, activePlayingItem: null, streamLoaded: false, playItem }),
+      syncPlayerDeepLink({ path: '/player', activeItems: SAMPLE_ITEMS, activePlayingItem: null, streamLoaded: false, playItem }),
       null,
     );
     assert.equal(calls, 0);
+    assert.equal(resolveWorkbenchRoute('/details/scifi-007').matched.view, 'details');
+    assert.equal(resolveWorkbenchRoute('/library/sci-fi').matched.view, 'library');
   });
 });
