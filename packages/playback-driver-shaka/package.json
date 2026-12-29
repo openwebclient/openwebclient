@@ -1,0 +1,55 @@
+{
+  "name": "@openwebclient/playback-driver-shaka",
+  "version": "0.1.0",
+  "description": "Opt-in Shaka Player DASH/HLS engine adapter, stream engine, prefetch cache hook, quality ceiling, and config builder.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "imports": {
+    "#playback-driver-shaka/*": {
+      "@openclient/source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "exports": {
+    ".": {
+      "@openclient/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openwebclient/openwebclient.git",
+    "directory": "packages/playback-driver-shaka"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "shaka-player": "^5.3.8",
+    "@openwebclient/core": "^0.1.13",
+    "@openwebclient/data-types": "^0.1.0",
+    "@openwebclient/media-core": "^0.1.11",
+    "@openwebclient/platform": "^0.1.11",
+    "@openwebclient/playback-core": "^0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

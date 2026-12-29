@@ -49,7 +49,12 @@
     "@openwebclient/core": "^0.1.13",
     "@openwebclient/data-types": "^0.1.0",
     "@openwebclient/media-core": "^0.1.11",
-    "@openwebclient/platform": "^0.1.11"
+    "@openwebclient/platform": "^0.1.11",
+    "@openwebclient/playback-core": "^0.1.0",
+    "@openwebclient/playback-driver-native": "^0.1.0",
+    "@openwebclient/playback-driver-shaka": "^0.1.0",
+    "@openwebclient/playback-drm": "^0.1.0",
+    "@openwebclient/playback-steering": "^0.1.0"
   },
   "publishConfig": {
     "access": "public"

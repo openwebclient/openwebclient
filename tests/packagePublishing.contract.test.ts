@@ -15,7 +15,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const PACKAGES_DIR = path.join(REPO_ROOT, 'packages');
 
 describe('Workspace Package Structure & Injectable Registry Publishing', () => {
-  it('mirrors all 27 granular @openwebclient/* packages directly under packages/ and publishes topologically', async () => {
+  it('mirrors all 32 granular @openwebclient/* packages directly under packages/ and publishes topologically', async () => {
     const published = new Map<string, Record<string, unknown>>();
     const server = http.createServer((req, res) => {
       const pkgName = decodeURIComponent((req.url || '/').slice(1));
@@ -40,8 +40,8 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(plan.ok, true, JSON.stringify(plan.entries, null, 2));
-      assert.equal(plan.counts.total, 27);
-      assert.equal(plan.counts.publish, 27);
+      assert.equal(plan.counts.total, 32);
+      assert.equal(plan.counts.publish, 32);
 
       const order = plan.entries.map((e) => e.name);
       assert.ok(order.indexOf('@openwebclient/data-types') < order.indexOf('@openwebclient/core'));
@@ -61,7 +61,14 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
       assert.ok(order.indexOf('@openwebclient/backend-mock') < order.indexOf('@openwebclient/backend-conformance'));
       assert.ok(order.indexOf('@openwebclient/backend-contract') < order.indexOf('@openwebclient/backend-jellyfin'));
       assert.ok(order.indexOf('@openwebclient/backend-contract') < order.indexOf('@openwebclient/client-env-config'));
-      assert.ok(order.indexOf('@openwebclient/media-core') < order.indexOf('@openwebclient/media-shaka'));
+      assert.ok(order.indexOf('@openwebclient/media-core') < order.indexOf('@openwebclient/playback-core'));
+      assert.ok(order.indexOf('@openwebclient/playback-drm') < order.indexOf('@openwebclient/playback-core'));
+      assert.ok(order.indexOf('@openwebclient/playback-core') < order.indexOf('@openwebclient/playback-driver-native'));
+      assert.ok(order.indexOf('@openwebclient/playback-core') < order.indexOf('@openwebclient/playback-driver-shaka'));
+      assert.ok(order.indexOf('@openwebclient/playback-driver-native') < order.indexOf('@openwebclient/media-shaka'));
+      assert.ok(order.indexOf('@openwebclient/playback-driver-shaka') < order.indexOf('@openwebclient/media-shaka'));
+      assert.ok(order.indexOf('@openwebclient/playback-drm') < order.indexOf('@openwebclient/media-shaka'));
+      assert.ok(order.indexOf('@openwebclient/playback-steering') < order.indexOf('@openwebclient/media-shaka'));
       assert.ok(order.indexOf('@openwebclient/media-core') < order.indexOf('@openwebclient/ui-player'));
       assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-catalog'));
       assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-admin'));
@@ -73,7 +80,17 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
 
       const mediaCorePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'media-core', 'package.json'), 'utf8'));
       const mediaShakaPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'media-shaka', 'package.json'), 'utf8'));
+      const playbackDrmPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'playback-drm', 'package.json'), 'utf8'));
+      const playbackSteeringPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'playback-steering', 'package.json'), 'utf8'));
+      const playbackCorePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'playback-core', 'package.json'), 'utf8'));
+      const playbackNativePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'playback-driver-native', 'package.json'), 'utf8'));
+      const playbackShakaPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'playback-driver-shaka', 'package.json'), 'utf8'));
       assert.equal(mediaCorePkg.dependencies['shaka-player'], undefined);
+      assert.equal(playbackDrmPkg.dependencies['shaka-player'], undefined);
+      assert.equal(playbackSteeringPkg.dependencies['shaka-player'], undefined);
+      assert.equal(playbackCorePkg.dependencies['shaka-player'], undefined);
+      assert.equal(playbackNativePkg.dependencies['shaka-player'], undefined);
+      assert.ok(playbackShakaPkg.dependencies['shaka-player']);
       assert.ok(mediaShakaPkg.dependencies['shaka-player']);
 
       const corePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'core', 'package.json'), 'utf8'));
@@ -118,7 +135,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         },
       });
       assert.equal(report.ok, true);
-      assert.equal(report.results.filter((r) => r.status === 'published').length, 27);
+      assert.equal(report.results.filter((r) => r.status === 'published').length, 32);
 
       const secondPlan = await buildPublishPlan({
         packagesDir: PACKAGES_DIR,
@@ -126,7 +143,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(secondPlan.ok, true);
-      assert.equal(secondPlan.counts.skipExisting, 27);
+      assert.equal(secondPlan.counts.skipExisting, 32);
       assert.equal(secondPlan.counts.publish, 0);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
@@ -144,7 +161,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
     ];
     const dirEntries = await fs.readdir(PACKAGES_DIR, { withFileTypes: true });
     const pkgDirs = dirEntries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
-    assert.equal(pkgDirs.length, 27);
+    assert.equal(pkgDirs.length, 32);
 
     for (const dir of pkgDirs) {
       const pkgRaw: unknown = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, dir, 'package.json'), 'utf8'));

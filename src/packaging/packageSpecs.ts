@@ -1,3 +1,4 @@
+import { PLAYBACK_PACKAGE_SPECS } from './playbackPackageSpecs.ts';
 import { UI_COMPONENT_PACKAGE_SPECS } from './uiPackageSpecs.ts';
 
 export type PackageSourceKind =
@@ -22,7 +23,6 @@ export const COMPONENT_PACKAGE_SCOPE = '@openwebclient';
 
 const BOSP_RUNTIME_DEP: Readonly<Record<string, string>> = { '@build-once-spa/runtime-base-path': '^0.1.2' };
 const BOSP_MATH_DEP: Readonly<Record<string, string>> = { '@build-once-spa/math': '^0.2.0' };
-const SHAKA_DEP: Readonly<Record<string, string>> = { 'shaka-player': '^5.3.8' };
 const NO_DEPS: Readonly<Record<string, string>> = {};
 
 const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
@@ -121,12 +121,7 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
     source: { type: 'domain-slice', domain: 'media', subdirs: ['ads'] },
     internalDeps: ['@openwebclient/core', '@openwebclient/media-core'], externalDeps: NO_DEPS,
   },
-  {
-    id: 'media-shaka', name: '@openwebclient/media-shaka', dirName: 'media-shaka',
-    description: 'Opt-in Shaka MSE/EME engine, FairPlay/HDCP/offline DRM & Tizen AVPlay hardware driver.',
-    source: { type: 'domain-slice', domain: 'media', subdirs: ['shaka', 'drm', 'driver'] },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/core', '@openwebclient/platform', '@openwebclient/media-core'], externalDeps: SHAKA_DEP,
-  },
+  ...PLAYBACK_PACKAGE_SPECS,
   ...UI_COMPONENT_PACKAGE_SPECS,
 ];
 
