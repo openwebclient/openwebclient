@@ -1,5 +1,8 @@
+import {
+  buildCatalogCollectionDetails,
+  buildCatalogItemDetails,
+} from '@openwebclient/app-kit/catalog';
 import type { ContentDetailsItem } from '#src/index.js';
-import { buildSeriesEpisodes, readRawEpisodes, readRawSeasons } from '../data/detailsSeasons.ts';
 import type { WorkbenchSampleItem } from '../../../shared/index.ts';
 
 const CATEGORY_LABELS: Readonly<Record<string, string>> = Object.freeze({
@@ -18,86 +21,20 @@ export const buildWorkbenchItemDetails = (
   item: WorkbenchSampleItem,
   inWatchlist: boolean,
   activeSeasonId?: string,
-): ContentDetailsItem => {
-  const catLabel = CATEGORY_LABELS[item.category] ?? 'Catalog';
-  const upperKind = item.kind.toUpperCase();
-  const isSeries = upperKind.includes('SERIES') || upperKind.includes('ANIME') || upperKind.includes('OVA');
-  const isLive = Boolean(item.isLive) || upperKind.includes('LIVE');
-
-  const base: ContentDetailsItem = {
-    id: item.id,
-    title: item.title,
-    kind: item.kind,
-    contentKind: isLive ? 'live' : isSeries ? 'series' : 'movie',
-    rating: item.rating,
-    year: item.year,
-    durationLabel: item.durationLabel,
-    synopsis: item.synopsis,
-    ...(item.posterUrl !== undefined ? { posterUrl: item.posterUrl } : {}),
-    ...(item.backdropUrl !== undefined ? { backdropUrl: item.backdropUrl } : {}),
-    inWatchlist,
-    breadcrumbs: [
-      { label: 'Home', path: '/' },
-      { label: catLabel, path: `/library/${item.category}` },
-      { label: item.title },
-    ],
-  };
-
-  if (isSeries) {
-    const rawSeasons = readRawSeasons(item);
-    const rawEpisodes = readRawEpisodes(item);
-    const seasons = rawSeasons.length > 0 ? rawSeasons : [{ id: 's1', title: 'Season 1' }];
-    base.seasons = seasons;
-    base.episodes = rawEpisodes.length > 0 ? rawEpisodes : buildSeriesEpisodes(item);
-
-    const selected = activeSeasonId && seasons.some((season) => season.id === activeSeasonId)
-      ? activeSeasonId
-      : seasons[0]?.id;
-    if (selected !== undefined) base.activeSeasonId = selected;
-  } else if (isLive) {
-    base.liveChannelName = item.title;
-    base.liveSchedule = [
-      { timeLabel: 'NOW', title: `${item.title} — Live Global Feed` },
-      { timeLabel: '+30m', title: 'Engineering & Open Media Spotlight' },
-      { timeLabel: '+60m', title: 'Continuous 24/7 Broadcast Stream' },
-    ];
-  }
-
-  return base;
-};
+): ContentDetailsItem =>
+  buildCatalogItemDetails(item, inWatchlist, {
+    categoryLabels: CATEGORY_LABELS,
+    defaultCategoryLabel: 'Catalog',
+    libraryPathPrefix: '/library/',
+    ...(activeSeasonId !== undefined ? { activeSeasonId } : {}),
+  });
 
 /** Builds a titled library collection `<sbc-content-details>` page showing all matching titles. */
 export const buildWorkbenchCollectionDetails = (
   category: string,
   allItems: ReadonlyArray<WorkbenchSampleItem>,
-): ContentDetailsItem => {
-  const normalized = category.toLowerCase();
-  const matches = normalized === 'all' ? allItems : allItems.filter((item) => item.category === normalized);
-  const title = CATEGORY_LABELS[normalized] ?? `${category.toUpperCase()} Collection`;
-  const lead = matches[0];
-
-  return {
-    id: `collection-${normalized}`,
-    title,
-    contentKind: 'collection',
-    synopsis: `Browse all ${matches.length} curated open-source titles in ${title}. Select any title card to open its full details page or start playback immediately.`,
-    ...(lead?.posterUrl !== undefined ? { posterUrl: lead.posterUrl } : {}),
-    ...(lead?.backdropUrl !== undefined ? { backdropUrl: lead.backdropUrl } : {}),
-    genres: [title],
-    breadcrumbs: [
-      { label: 'Home', path: '/' },
-      { label: 'Browse Catalog', path: '/browse' },
-      { label: title },
-    ],
-    collectionItems: matches.map((entry) => ({
-      id: entry.id,
-      title: entry.title,
-      kind: entry.kind,
-      year: entry.year,
-      rating: entry.rating,
-      durationLabel: entry.durationLabel,
-      ...(entry.posterUrl !== undefined ? { posterUrl: entry.posterUrl } : {}),
-      ...(entry.backdropUrl !== undefined ? { backdropUrl: entry.backdropUrl } : {}),
-    })),
-  };
-};
+): ContentDetailsItem =>
+  buildCatalogCollectionDetails(category, allItems, {
+    categoryLabels: CATEGORY_LABELS,
+    browsePath: '/browse',
+  });

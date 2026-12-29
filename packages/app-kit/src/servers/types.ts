@@ -55,3 +55,34 @@ export interface ServerProbeResult {
   readonly errorCode?: ServerProbeErrorCode;
   readonly message: string;
 }
+
+/** Inputs for registering or updating a custom server profile. */
+export interface SaveCustomServerInput {
+  readonly name: string;
+  readonly targetUrl: string;
+  readonly gatewayUrl?: string;
+  readonly flavor: 'jellyfin' | 'ott';
+}
+
+/** Runtime server switcher controller coordinating profile store, gateway probes, and flavor sync. */
+export interface ServerSwitchController {
+  readonly store: {
+    list(): readonly import('@openwebclient/middleware/protocol').ServerProfileEntry[];
+    getActive(): import('@openwebclient/middleware/protocol').ServerProfileEntry | null;
+    getNegotiation(): import('@openwebclient/middleware/protocol').CapabilityNegotiationResult | null;
+    upsert(entry: import('@openwebclient/middleware/protocol').ServerProfileEntry): import('@openwebclient/middleware/protocol').ServerProfileEntry;
+    remove(serverId: string): boolean;
+    switchServer(serverId: string): import('@openwebclient/middleware/client').MiddlewareServerSwitchEventDetail | null;
+    createClient(fetchImpl?: import('@openwebclient/middleware/client').MiddlewareFetchLike | null): import('@openwebclient/middleware/client').MiddlewareClient | null;
+    subscribe(listener: import('@openwebclient/middleware/client').ServerSwitchListener): () => void;
+  };
+  getSummary(): string;
+  getProbeStatus(): string;
+  listProfiles(): readonly import('@openwebclient/middleware/protocol').ServerProfileEntry[];
+  getActiveProfile(): import('@openwebclient/middleware/protocol').ServerProfileEntry | null;
+  getNegotiation(): import('@openwebclient/middleware/protocol').CapabilityNegotiationResult | null;
+  selectServer(serverId: string): Promise<boolean>;
+  saveCustomServer(input: SaveCustomServerInput): Promise<{ readonly ok: boolean; readonly error?: string }>;
+  removeServer(serverId: string): boolean;
+  probeActiveGateway(): Promise<{ readonly ok: boolean; readonly message: string }>;
+}

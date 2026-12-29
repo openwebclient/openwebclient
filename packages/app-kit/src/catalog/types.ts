@@ -25,6 +25,7 @@ export interface CollectionCardPayload {
   readonly durationLabel?: string;
   readonly posterUrl?: string;
   readonly backdropUrl?: string;
+  readonly [key: string]: unknown;
 }
 
 /** Structural input accepted by `buildCollectionDetailsPayload`. */
@@ -48,4 +49,70 @@ export interface CollectionDetailsPayload {
   readonly collectionItems: ReadonlyArray<CollectionCardPayload>;
   readonly posterUrl?: string;
   readonly backdropUrl?: string;
+  readonly [key: string]: unknown;
+}
+
+/** Structural catalog item input accepted by `buildCatalogItemDetails` and `buildCatalogCollectionDetails`. */
+export interface CatalogItemInput extends Readonly<Record<string, unknown>> {
+  readonly id: string;
+  readonly title: string;
+  readonly kind: string;
+  readonly category: string;
+  readonly rating?: string;
+  readonly year?: number | string | null;
+  readonly durationLabel?: string;
+  readonly synopsis?: string;
+  readonly posterUrl?: string;
+  readonly backdropUrl?: string;
+  readonly isLive?: boolean;
+  readonly progressPct?: number;
+}
+
+/** Options controlling category labels and library path prefixes in `buildCatalogItemDetails`. */
+export interface CatalogItemDetailsOptions {
+  readonly categoryLabels?: Readonly<Record<string, string>>;
+  readonly defaultCategoryLabel?: string;
+  readonly libraryPathPrefix?: string;
+  readonly activeSeasonId?: string;
+}
+
+/** Options controlling category labels and browse path in `buildCatalogCollectionDetails`. */
+export interface CatalogCollectionDetailsOptions {
+  readonly categoryLabels?: Readonly<Record<string, string>>;
+  readonly defaultCategoryLabel?: string;
+  readonly browsePath?: string;
+}
+
+/** Structural `<sbc-content-details>` item view model returned by `buildCatalogItemDetails`. */
+export interface CatalogItemDetailsPayload {
+  id: string;
+  title: string;
+  kind?: string;
+  contentKind: 'movie' | 'series' | 'live';
+  rating?: string;
+  year?: number | string | null;
+  durationLabel?: string;
+  synopsis?: string;
+  posterUrl?: string;
+  backdropUrl?: string;
+  inWatchlist: boolean;
+  breadcrumbs: ReadonlyArray<{ readonly label: string; readonly path?: string }>;
+  seasons?: { readonly id: string; readonly title: string }[];
+  episodes?: {
+    id: string;
+    title: string;
+    seasonId?: string;
+    episodeNumber?: number;
+    durationLabel?: string;
+    durationSec?: number;
+    watched?: boolean;
+    progressPct?: number;
+    streamUrl?: string;
+    streamFormat?: string;
+    [key: string]: unknown;
+  }[];
+  activeSeasonId?: string;
+  liveChannelName?: string;
+  liveSchedule?: ReadonlyArray<{ readonly timeLabel: string; readonly title: string }>;
+  [key: string]: unknown;
 }

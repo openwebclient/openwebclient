@@ -79,3 +79,70 @@ export interface SegmentSkipEvaluation {
   readonly targetSeekSec: number | null;
   readonly buttonLabel: string | null;
 }
+
+/** Structural media item accepted by `createPlaybackActionController`. */
+export interface PlaybackActionItemLike {
+  readonly id: string;
+  readonly title: string;
+  readonly streamUrl: string;
+  readonly streamFormat: string;
+  readonly durationSec: number;
+  readonly synopsis?: string;
+  readonly posterUrl?: string;
+  readonly isLive?: boolean;
+  readonly hasEmbeddedSubtitles?: boolean;
+  readonly skipSegments?: ReadonlyArray<import('@openwebclient/data-types').SkipSegment>;
+}
+
+/** Structural action feedback guard tracking pending/settled/failed playback transitions. */
+export interface PlaybackFeedbackLike {
+  begin(action: string, message: string): boolean;
+  settle(action: string, message: string): void;
+  fail(action: string, message: string): void;
+}
+
+/** Structural mounted player element interface decoupled from `@openwebclient/ui-player`. */
+export interface MountedPlaybackTargetLike<TDevice = unknown, TEventBus = unknown, TResult = unknown> {
+  loadMedia(options: {
+    readonly streamUrl: string;
+    readonly format: string;
+    readonly deviceContext: TDevice;
+    readonly eventBus: TEventBus;
+    readonly autoplay: boolean;
+    readonly posterUrl: string | null;
+    readonly subtitlesText: string | null;
+  }): Promise<TResult>;
+}
+
+/** Structural playback engine interface decoupled from `@openwebclient/media-core`. */
+export interface PlaybackEngineTargetLike<TItem extends PlaybackActionItemLike = PlaybackActionItemLike> {
+  load(item: TItem, options?: unknown): void;
+}
+
+/** Dependencies injected into `createPlaybackActionController`. */
+export interface PlaybackActionControllerOptions<
+  TItem extends PlaybackActionItemLike = PlaybackActionItemLike,
+  TSource extends string = string,
+  TDevice = unknown,
+  TEventBus = unknown,
+  TResult = unknown,
+> {
+  readonly navigate: (path: string) => void;
+  readonly notify: (message: string) => void;
+  readonly feedback: PlaybackFeedbackLike;
+  readonly getDeviceContext: () => TDevice;
+  readonly eventBus: TEventBus;
+  readonly getActiveItems: () => ReadonlyArray<TItem>;
+  readonly setActivePlayingItem: (item: TItem | null) => void;
+  readonly getPlayer: () => PlaybackEngineTargetLike<TItem>;
+  readonly setStreamLoaded: (loaded: boolean) => void;
+  readonly ensurePlayerMounted: () =>
+    | Promise<MountedPlaybackTargetLike<TDevice, TEventBus, TResult> | null>
+    | MountedPlaybackTargetLike<TDevice, TEventBus, TResult>
+    | null;
+  readonly renderState: () => void;
+  readonly setBusy?: (source: TSource, itemId: string, busy: boolean) => void;
+  readonly focusPlayerHeading?: () => void;
+  readonly buildSubtitlesText?: (item: TItem) => Promise<string | null> | string | null;
+  readonly defaultSource?: TSource;
+}

@@ -1,5 +1,6 @@
 import { ensureComponentsForView } from '#src/components/lazyRegistry.js';
 import type { ClientRouter } from '@build-once-spa/client-router';
+import { createPlaybackActionController } from '@openwebclient/app-kit/player';
 import type { ClientState, EventBus, ReactiveStore } from '@openwebclient/core';
 import type { PlaybackEngine } from '@openwebclient/media-core';
 import type { DeviceContext } from '@openwebclient/platform';
@@ -40,74 +41,32 @@ export const applyPlayBusy = (
 export const createPlayItem = (deps: PlaybackActionDeps): (
   item: WorkbenchSampleItem,
   source?: PlayItemSource,
-) => Promise<void> => {
-  const { feedback, els, store } = deps;
-  const pushToast = (message: string): void => {
-    store.dispatch('NOTIFICATION/PUSH', { message });
-  };
-
-  return async (item, source = 'details') => {
-    const pending = item.isLive ? `Tuning ${item.title}…` : `Loading ${item.title}…`;
-    if (!feedback.begin('play', pending)) return;
-
-    applyPlayBusy(els, source, item.id, true);
-    try {
-      const activeItems = deps.getActiveItems();
-      const fullItem = activeItems.find((entry) => entry.id === item.id) ?? item;
-      const idx = activeItems.findIndex((entry) => entry.id === fullItem.id);
-      deps.setActivePlayingItem(fullItem);
-
-      deps.getPlayer().load(fullItem, {
-        upNextItem: activeItems[(idx + 1) % activeItems.length] ?? null,
-        playbackInfo: {
-          itemId: fullItem.id, streamUrl: fullItem.streamUrl, format: fullItem.streamFormat, playMethod: 'DirectStream',
-          audioTracks: fullItem.hasEmbeddedSubtitles ? ['en-US'] : ['Default'],
-          subtitleTracks: fullItem.isLive ? ['off'] : fullItem.hasEmbeddedSubtitles ? ['off', 'en'] : ['off', 'en-US'],
-          skipSegments: fullItem.skipSegments ?? [], trickplayCues: [], adBreaks: [],
-        },
-      });
-
-      deps.router.navigate(`/player/${fullItem.id}`);
-      deps.renderState();
-      els.playerHeadingEl?.focus?.();
-
+) => Promise<void> =>
+  createPlaybackActionController<WorkbenchSampleItem, PlayItemSource, DeviceContext, EventBus, unknown>({
+    defaultSource: 'details',
+    navigate: (path) => { deps.router.navigate(path); },
+    notify: (message) => { deps.store.dispatch('NOTIFICATION/PUSH', { message }); },
+    feedback: deps.feedback,
+    getDeviceContext: deps.getDeviceContext,
+    eventBus: deps.eventBus,
+    getActiveItems: deps.getActiveItems,
+    setActivePlayingItem: deps.setActivePlayingItem,
+    getPlayer: deps.getPlayer,
+    setStreamLoaded: deps.setStreamLoaded,
+    renderState: deps.renderState,
+    setBusy: (source, itemId, busy) => { applyPlayBusy(deps.els, source, itemId, busy); },
+    focusPlayerHeading: () => { deps.els.playerHeadingEl?.focus?.(); },
+    ensurePlayerMounted: async () => {
       if (typeof customElements !== 'undefined' && !customElements.get('sbc-video-player')) {
         await ensureComponentsForView('player');
       }
-      const mounted = deps.ensurePlayerMounted();
-      if (!mounted) {
-        const message = `Could not open player for: ${fullItem.title}`;
-        feedback.fail('play', message);
-        pushToast(message);
-        return;
-      }
-
-      deps.setStreamLoaded(true);
-      const subtitlesText = fullItem.isLive || fullItem.hasEmbeddedSubtitles
-        ? null
-        : (await import('@openwebclient/backend-mock')).buildSampleWebVtt(fullItem.title, fullItem.streamFormat.toUpperCase(), fullItem.durationSec, fullItem.synopsis);
-      const loaded = await mounted.loadMedia({
-        streamUrl: fullItem.streamUrl, format: fullItem.streamFormat, deviceContext: deps.getDeviceContext(),
-        eventBus: deps.eventBus, autoplay: true, posterUrl: fullItem.posterUrl ?? null,
-        subtitlesText,
-      });
-
-      if (loaded) {
-        const message = fullItem.isLive ? `Now tuned to: ${fullItem.title}` : `Now playing: ${fullItem.title}`;
-        feedback.settle('play', message);
-        pushToast(message);
-      } else {
-        const message = `Playback failed: ${fullItem.title}`;
-        feedback.fail('play', message);
-        pushToast(message);
-      }
-    } catch (err) {
-      const message = `Playback failed: ${item.title}`;
-      feedback.fail('play', message);
-      pushToast(message);
-    } finally {
-      applyPlayBusy(els, source, item.id, false);
-      deps.renderState();
-    }
-  };
-};
+      return deps.ensurePlayerMounted();
+    },
+    buildSubtitlesText: async (fullItem) =>
+      (await import('@openwebclient/backend-mock')).buildSampleWebVtt(
+        fullItem.title,
+        fullItem.streamFormat.toUpperCase(),
+        fullItem.durationSec,
+        fullItem.synopsis,
+      ),
+  });

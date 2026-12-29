@@ -1,34 +1,19 @@
 import {
-  createMiddlewareClient,
-  createServerSwitcher,
-  resolveTransportMode,
-  type MiddlewareClient,
-  type MiddlewareFetchLike,
-  type MiddlewareServerSwitchEventDetail,
-  type ServerSwitchListener,
-  type ServerSwitcher,
-} from '@openwebclient/middleware/client';
+  createServerProfileStore,
+  type ServerProfileStore,
+} from '@openwebclient/app-kit/servers';
+import type { MiddlewareServerSwitchEventDetail } from '@openwebclient/middleware/client';
 import type {
   CapabilityNegotiationResult,
   ServerProfileEntry,
 } from '@openwebclient/middleware/protocol';
 import {
-  readPersistedServerState,
-  writePersistedServerState,
+  WORKBENCH_SERVERS_STORAGE_KEY,
   type ServerStorageLike,
 } from './serverStorage.ts';
 
-/** Stateful Workbench multi-server profile store backed by `@openwebclient/middleware/client`. */
-export interface WorkbenchServerStore {
-  list(): readonly ServerProfileEntry[];
-  getActive(): ServerProfileEntry | null;
-  getNegotiation(): CapabilityNegotiationResult | null;
-  upsert(entry: ServerProfileEntry): ServerProfileEntry;
-  remove(serverId: string): boolean;
-  switchServer(serverId: string): MiddlewareServerSwitchEventDetail | null;
-  createClient(fetchImpl?: MiddlewareFetchLike | null): MiddlewareClient | null;
-  subscribe(listener: ServerSwitchListener): () => void;
-}
+/** Stateful Workbench multi-server profile store backed by `@openwebclient/app-kit/servers`. */
+export type WorkbenchServerStore = ServerProfileStore;
 
 const DEFAULT_WORKBENCH_SERVERS: readonly ServerProfileEntry[] = Object.freeze([
   {
@@ -52,71 +37,15 @@ export const createWorkbenchServerStore = (options: {
   readonly storage?: ServerStorageLike | null;
   readonly pageOrigin?: string;
   readonly eventTarget?: EventTarget | null;
-} = {}): WorkbenchServerStore => {
-  const storage = options.storage ?? (typeof localStorage !== 'undefined' ? localStorage : null);
-  const persisted = readPersistedServerState(storage);
-  const initialServers = persisted.servers ?? DEFAULT_WORKBENCH_SERVERS;
-
-  const switcher: ServerSwitcher = createServerSwitcher({
-    initialServers,
-    ...(persisted.activeId !== undefined ? { activeServerId: persisted.activeId } : {}),
+} = {}): WorkbenchServerStore =>
+  createServerProfileStore({
+    storageKey: WORKBENCH_SERVERS_STORAGE_KEY,
+    defaultServers: DEFAULT_WORKBENCH_SERVERS,
+    protectedServerIds: ['demo-jellyfin', 'demo-ott'],
+    ...(options.storage !== undefined ? { storage: options.storage } : {}),
     ...(options.pageOrigin !== undefined ? { pageOrigin: options.pageOrigin } : {}),
     ...(options.eventTarget !== undefined ? { eventTarget: options.eventTarget } : {}),
   });
-
-  const persist = (): void => {
-    writePersistedServerState(storage, switcher.getActive()?.id ?? null, switcher.list());
-  };
-
-  const getNegotiation = (): CapabilityNegotiationResult | null => {
-    const active = switcher.getActive();
-    if (!active) return null;
-
-    return resolveTransportMode({
-      targetUrl: active.targetUrl,
-      ...(active.gatewayUrl !== undefined ? { gatewayUrl: active.gatewayUrl } : {}),
-      preferGateway: active.mode === 'gateway',
-      ...(options.pageOrigin !== undefined ? { pageOrigin: options.pageOrigin } : {}),
-    });
-  };
-
-  const store: WorkbenchServerStore = {
-    list: () => switcher.list(),
-    getActive: () => switcher.getActive(),
-    getNegotiation,
-    upsert(entry) {
-      const saved = switcher.upsert(entry);
-      persist();
-      return saved;
-    },
-    remove(serverId) {
-      if (serverId === 'demo-jellyfin' || serverId === 'demo-ott') return false;
-      const removed = switcher.remove(serverId);
-      if (removed) persist();
-      return removed;
-    },
-    switchServer(serverId) {
-      const detail = switcher.switchServer(serverId, options.pageOrigin);
-      if (detail) persist();
-      return detail;
-    },
-    createClient(fetchImpl) {
-      const active = switcher.getActive();
-      if (!active) return null;
-
-      return createMiddlewareClient({
-        targetUrl: active.targetUrl,
-        ...(active.gatewayUrl !== undefined ? { gatewayUrl: active.gatewayUrl } : {}),
-        preferGateway: active.mode === 'gateway',
-        ...(options.pageOrigin !== undefined ? { pageOrigin: options.pageOrigin } : {}),
-        ...(fetchImpl !== undefined ? { fetchImpl } : {}),
-      });
-    },
-    subscribe: (listener) => switcher.subscribe(listener),
-  };
-
-  return Object.freeze(store);
-};
 
 export type {
   CapabilityNegotiationResult,
