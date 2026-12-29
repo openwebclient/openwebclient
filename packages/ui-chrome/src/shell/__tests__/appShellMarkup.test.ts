@@ -17,7 +17,14 @@ describe('@openwebclient/ui-chrome/shell', () => {
     assert.match(APP_SHELL_STYLES, /\.sbc-tour-slot > sbc-guided-tour\{position:absolute;[^}]*pointer-events:auto/);
     assert.match(APP_SHELL_STYLES, /\.sbc-main:not\(\[data-active-view="home"\]\) \.sbc-tour-slot/);
     assert.match(APP_SHELL_STYLES, /\.sbc-devtools-dock/);
-    assert.match(APP_SHELL_STYLES, /\.sbc-action-pill/);
+    assert.match(APP_SHELL_STYLES, /\.sbc-action-pill,\.filter-pill\{/);
+    assert.match(APP_SHELL_STYLES, /\.sbc-action-pill\.active,\.filter-pill\.active\{/);
+    assert.match(APP_SHELL_STYLES, /\.sbc-empty-card,\.empty-card\{/);
+    assert.match(APP_SHELL_STYLES, /#openclient-view-host:not\(\[data-panel="home"\]\)/);
+    assert.match(APP_SHELL_STYLES, /\.capability-strip\{/);
+    assert.match(APP_SHELL_STYLES, /\.downloads-slot\[hidden\]\{display:none\}/);
+    assert.match(APP_SHELL_STYLES, /\.player-header\{/);
+    assert.match(APP_SHELL_STYLES, /\.comics-series-grid\{/);
   });
 
   it('renders semantic app-shell markup with all required slots and progressive-disclosure dock', () => {
