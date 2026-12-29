@@ -110,7 +110,7 @@ async function main() {
   await fs.mkdir(path.join(DIST, 'vendor', 'shaka-player'), { recursive: true });
   await fs.copyFile(shakaSrc, path.join(DIST, 'vendor', 'shaka-player', 'shaka-player.compiled.js'));
 
-  const artworkSrcDir = path.join(ROOT, 'apps', 'workbench', 'src', 'assets', 'artwork');
+  const artworkSrcDir = path.join(ROOT, 'packages', 'backend-mock', 'assets', 'artwork');
   const artworkDistDir = path.join(DIST, 'artwork');
   await fs.mkdir(artworkDistDir, { recursive: true });
   for (const file of await fs.readdir(artworkSrcDir)) {

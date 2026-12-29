@@ -1,4 +1,14 @@
-import { matchRoutePattern, type RouteDefinition } from '@build-once-spa/client-router';
+import type { RouteDefinition } from '@build-once-spa/client-router';
+import {
+  CORE_APP_ROUTES,
+  CORE_HOME_ROUTE,
+  buildAppNavItems,
+  resolveAppRoute,
+  resolveMatchedAppRoute,
+  resolveNavPath,
+  type AppNavItem,
+  type AppRouteMatch,
+} from '@openwebclient/app-kit/routing';
 import { renderHomeView } from '../routes/home/index.ts';
 import type { WorkbenchViewId, WorkbenchViewRenderer } from '../shared/index.ts';
 
@@ -10,98 +20,59 @@ export interface WorkbenchRouteDefinition extends RouteDefinition<WorkbenchViewI
 }
 
 /** Primary navigation destination rendered inside `<sbc-side-nav>`. */
-export interface WorkbenchNavItem {
-  readonly path: string;
-  readonly label: string;
-}
+export type WorkbenchNavItem = AppNavItem;
+
+const WORKBENCH_ROUTE_PATHS: ReadonlyArray<string> = [
+  '/',
+  '/browse',
+  '/live-tv',
+  '/open-media',
+  '/comics',
+  '/details/:id',
+  '/library/:category',
+  '/player',
+  '/player/:id',
+  '/search',
+  '/watchlist',
+  '/profiles',
+  '/settings',
+];
+
+const CORE_BY_PATH = new Map(CORE_APP_ROUTES.map((route) => [route.path, route]));
 
 const HOME_ROUTE: WorkbenchRouteDefinition = Object.freeze({
-  path: '/',
+  path: CORE_HOME_ROUTE.path,
   view: 'home',
   render: renderHomeView,
 });
 
-/** Canonical 1:1 Workbench route table mapping every URL to its view ID (non-home views lazy-loaded). */
-export const WORKBENCH_ROUTES: ReadonlyArray<WorkbenchRouteDefinition> = Object.freeze([
-  HOME_ROUTE,
-  Object.freeze({ path: '/browse', view: 'browse' }),
-  Object.freeze({ path: '/live-tv', view: 'live-tv' }),
-  Object.freeze({ path: '/open-media', view: 'open-media' }),
-  Object.freeze({ path: '/comics', view: 'comics' }),
-  Object.freeze({ path: '/details/:id', view: 'details' }),
-  Object.freeze({ path: '/library/:category', view: 'library' }),
-  Object.freeze({ path: '/player', view: 'player' }),
-  Object.freeze({ path: '/player/:id', view: 'player' }),
-  Object.freeze({ path: '/search', view: 'search' }),
-  Object.freeze({ path: '/watchlist', view: 'watchlist' }),
-  Object.freeze({ path: '/profiles', view: 'profiles' }),
-  Object.freeze({ path: '/settings', view: 'settings' }),
-]);
+/** Canonical 1:1 Workbench route table derived from `@openwebclient/app-kit/routing`. */
+export const WORKBENCH_ROUTES: ReadonlyArray<WorkbenchRouteDefinition> = Object.freeze(
+  WORKBENCH_ROUTE_PATHS.map((path) => {
+    if (path === '/') return HOME_ROUTE;
+    const core = CORE_BY_PATH.get(path);
+    const holder: object = { view: core?.view ?? 'home' };
+    const view: WorkbenchViewId = Reflect.get(holder, 'view');
+    return Object.freeze({ path, view });
+  }),
+);
 
 /** Primary navigation links surfaced in the Workbench `<sbc-side-nav>`. */
-export const WORKBENCH_NAV_ITEMS: ReadonlyArray<WorkbenchNavItem> = Object.freeze([
-  Object.freeze({ path: '/', label: 'Home' }),
-  Object.freeze({ path: '/browse', label: 'Browse' }),
-  Object.freeze({ path: '/live-tv', label: 'Live TV' }),
-  Object.freeze({ path: '/comics', label: 'Comics & Manga' }),
-  Object.freeze({ path: '/watchlist', label: 'My List' }),
-  Object.freeze({ path: '/open-media', label: 'Open Media' }),
-  Object.freeze({ path: '/player', label: 'Video Player' }),
-  Object.freeze({ path: '/search', label: 'Search' }),
-  Object.freeze({ path: '/settings', label: 'Settings' }),
-]);
+export const WORKBENCH_NAV_ITEMS: ReadonlyArray<WorkbenchNavItem> = Object.freeze(
+  buildAppNavItems({ includePlayer: true }).map((item) => Object.freeze(item)),
+);
 
 /** Canonical Workbench route match with decoded params, defaulting to Home when unmatched. */
-export interface WorkbenchRouteMatch {
-  readonly matched: WorkbenchRouteDefinition;
-  readonly params: Readonly<Record<string, string>>;
-}
+export type WorkbenchRouteMatch = AppRouteMatch<WorkbenchRouteDefinition>;
 
-const WORKBENCH_ROUTES_BY_PATH: ReadonlyMap<string, WorkbenchRouteDefinition> = new Map(
-  WORKBENCH_ROUTES.map((route) => [route.path, route]),
-);
-const WORKBENCH_ROUTES_BY_VIEW: ReadonlyMap<string, WorkbenchRouteDefinition> = new Map(
-  WORKBENCH_ROUTES.map((route) => [route.view, route]),
-);
-
-/** Resolves an application path through shared route matching onto its canonical Workbench route. */
-export const resolveWorkbenchRoute = (appPath: string): WorkbenchRouteMatch => {
-  const { matched, params } = matchRoutePattern(WORKBENCH_ROUTES, appPath);
-  const canonical =
-    matched !== null
-      ? WORKBENCH_ROUTES_BY_PATH.get(matched.path) ??
-        WORKBENCH_ROUTES_BY_VIEW.get(matched.view ?? '') ??
-        HOME_ROUTE
-      : HOME_ROUTE;
-  return { matched: canonical, params };
-};
+/** Resolves an application path through shared `@openwebclient/app-kit/routing` matching. */
+export const resolveWorkbenchRoute = (appPath: string): WorkbenchRouteMatch =>
+  resolveAppRoute(WORKBENCH_ROUTES, appPath, HOME_ROUTE);
 
 /** Resolves a router match onto its canonical `WorkbenchRouteDefinition`, defaulting to Home. */
-export const resolveMatchedWorkbenchRoute = (matched: RouteDefinition | null): WorkbenchRouteDefinition => {
-  if (!matched) return HOME_ROUTE;
-  return (
-    WORKBENCH_ROUTES_BY_PATH.get(matched.path) ??
-    WORKBENCH_ROUTES_BY_VIEW.get(matched.view ?? '') ??
-    HOME_ROUTE
-  );
-};
+export const resolveMatchedWorkbenchRoute = (matched: RouteDefinition | null): WorkbenchRouteDefinition =>
+  resolveMatchedAppRoute(WORKBENCH_ROUTES, matched, HOME_ROUTE);
 
 /** Maps the active path and playback state onto the canonical `<sbc-side-nav>` active path. */
-export const resolveWorkbenchNavPath = (route: string, isLivePlayback: boolean): string => {
-  const { matched } = resolveWorkbenchRoute(route);
-
-  if (matched.view === 'player' || route === '/player' || route.startsWith('/player/')) {
-    return isLivePlayback ? '/live-tv' : '/player';
-  }
-
-  if (
-    matched.view === 'details' ||
-    matched.view === 'library' ||
-    route.startsWith('/details/') ||
-    route.startsWith('/library/')
-  ) {
-    return '/browse';
-  }
-
-  return route;
-};
+export const resolveWorkbenchNavPath = (route: string, isLivePlayback: boolean): string =>
+  resolveNavPath(WORKBENCH_ROUTES, route, isLivePlayback);

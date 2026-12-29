@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/backend-mock",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-network InMemory MediaBackendContract adapter, seed catalog, artwork & open comics fixtures.",
   "type": "module",
   "sideEffects": false,
@@ -28,6 +28,7 @@
   },
   "files": [
     "dist",
+    "assets",
     "README.md",
     "!dist/**/__tests__/**",
     "!dist/**/__fixtures__/**",

@@ -39,6 +39,6 @@ export const COMPONENT_VIEW_GROUPS: Readonly<Record<string, readonly ComponentGr
   'live-tv': ['shell', 'player', 'live'], comics: ['shell', 'books'], music: ['shell', 'music'],
   photos: ['shell', 'discovery'], downloads: ['shell', 'discovery'], admin: ['shell', 'admin'],
   wizard: ['shell', 'admin'], community: ['shell', 'discovery'], syncplay: ['shell', 'live'],
-  profiles: ['shell', 'account'], 'profile-customize': ['shell', 'account'], settings: ['shell', 'account'],
+  profiles: ['shell', 'account'], 'profile-customize': ['shell', 'account'], settings: ['shell', 'account', 'player'],
   auth: ['shell', 'account'], plans: ['shell', 'account'], servers: ['shell', 'account'], error: ['shell', 'account'],
 });

@@ -10,7 +10,10 @@ export const toVideoElementLike = (video: HTMLVideoElement): VideoElementLike & 
   return {
     getMediaElement: () => video,
     get src() { return video.src; },
-    set src(val: string) { video.src = val; },
+    set src(val: string) {
+      if (!val) video.removeAttribute('src');
+      else video.src = val;
+    },
     get currentTime() { return video.currentTime; },
     set currentTime(val: number) { video.currentTime = val; },
     get duration() { return video.duration; },

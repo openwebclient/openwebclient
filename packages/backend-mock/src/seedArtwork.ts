@@ -41,3 +41,35 @@ export const buildCinemaArtworkDataUri = (scene: CinemaArtworkScene): string => 
 
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 };
+
+/** Canonical mapping from anchor seed item IDs to studio raster artwork slugs in `assets/artwork/`. */
+export const ANCHOR_SEED_ARTWORK_SLUGS: Readonly<Record<string, string>> = Object.freeze({
+  'feature-001': 'sintel',
+  'series-002': 'fleischer',
+  'music-003': 'concert',
+  'doc-004': 'boxing',
+  'doc-005': 'boxing',
+  'combat-006': 'arena',
+  'scifi-001': 'scifi',
+  'scifi-007': 'cyberpunk',
+  'scifi-008': 'cosmos',
+  'anime-009': 'clockwork',
+  'anime-010': 'forest',
+  'doc-011': 'cosmos',
+});
+
+/** Valid studio raster artwork slugs shipped under `@openwebclient/backend-mock/assets/artwork/`. */
+export const KNOWN_SEED_ARTWORK_SLUGS: ReadonlySet<string> = new Set([
+  ...Object.values(ANCHOR_SEED_ARTWORK_SLUGS),
+  'noir',
+  'nature',
+]);
+
+/** Resolves a relative `artwork/<slug>.jpg` path for built-in seed items when available. */
+export const resolveSeedArtworkFile = (id: string, artSlug?: unknown): string | null => {
+  const slug =
+    (typeof artSlug === 'string' && KNOWN_SEED_ARTWORK_SLUGS.has(artSlug) ? artSlug : null) ??
+    ANCHOR_SEED_ARTWORK_SLUGS[id] ??
+    null;
+  return slug ? `artwork/${slug}.jpg` : null;
+};

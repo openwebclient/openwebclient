@@ -87,7 +87,10 @@ export const createNativeVideoDriver = (
     loadStream,
     destroy: () => {
       video.pause?.();
-      video.src = '';
+      const removeAttr = Reflect.get(video, 'removeAttribute');
+      if (typeof removeAttr === 'function') Reflect.apply(removeAttr, video, ['src']);
+      else video.src = '';
+      video.load?.();
     },
   });
 };

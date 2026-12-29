@@ -7,6 +7,7 @@ import {
   buildLoadTestCatalog,
   DEFAULT_SEED_ITEMS,
   OPEN_REFERENCE_STREAM_CATALOG,
+  resolveSeedArtworkFile,
 } from '@openwebclient/backend-mock';
 import type { RawMediaItemInput } from '@openwebclient/data-types/media';
 import type { WorkbenchSampleItem } from '../../../shared/index.ts';
@@ -15,29 +16,8 @@ export type { WorkbenchSampleItem } from '../../../shared/index.ts';
 
 export const WORKBENCH_DEMO_STREAM = OPEN_REFERENCE_STREAM_CATALOG.sintel.url;
 
-const ANCHOR_ART_FILES: Readonly<Record<string, string>> = Object.freeze({
-  'feature-001': 'artwork/sintel.jpg',
-  'series-002': 'artwork/fleischer.jpg',
-  'music-003': 'artwork/concert.jpg',
-  'doc-004': 'artwork/boxing.jpg',
-  'doc-005': 'artwork/boxing.jpg',
-  'combat-006': 'artwork/arena.jpg',
-  'scifi-007': 'artwork/cyberpunk.jpg',
-  'scifi-008': 'artwork/cosmos.jpg',
-  'anime-009': 'artwork/clockwork.jpg',
-  'anime-010': 'artwork/forest.jpg',
-  'doc-011': 'artwork/cosmos.jpg',
-});
-
-const KNOWN_SLUGS = new Set([
-  'sintel', 'fleischer', 'boxing', 'scifi', 'clockwork', 'forest',
-  'noir', 'cosmos', 'cyberpunk', 'concert', 'nature', 'arena',
-]);
-
 const resolveWorkbenchArt = (id: string, artSlug: unknown, fallback: unknown): string | undefined => {
-  const slugFile = typeof artSlug === 'string' && KNOWN_SLUGS.has(artSlug) ? `artwork/${artSlug}.jpg` : null;
-  const file = slugFile ?? ANCHOR_ART_FILES[id] ?? null;
-
+  const file = resolveSeedArtworkFile(id, artSlug);
   if (file) {
     return typeof window !== 'undefined' ? resolveStaticAssetUrl(file) : `./${file}`;
   }

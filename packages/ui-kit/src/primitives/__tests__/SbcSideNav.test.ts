@@ -56,5 +56,9 @@ describe('SbcSideNav', () => {
     assert.equal(el.layout, 'bottom-bar');
     assert.ok(root.innerHTML.includes(':host([layout="bottom-bar"])'));
     assert.equal(root.querySelectorAll('button[data-path]').length, 5);
+    assert.ok(root.querySelector('[data-nav-toggle="true"]'));
+    el.openMenu();
+    assert.equal(root.querySelectorAll('button[data-path]').length, 6);
+    assert.ok(root.querySelector('button[data-path="/history"]'));
   });
 });

@@ -64,9 +64,9 @@ export const resetVideoElementPipeline = (video: VideoElementLike): void => {
   }
 
   try {
-    if ('src' in video) video.src = '';
     const removeAttr = Reflect.get(video, 'removeAttribute');
     if (typeof removeAttr === 'function') Reflect.apply(removeAttr, video, ['src']);
+    if ('src' in video && video.src) video.src = '';
     video.load?.();
   } catch {
     /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore synthetic mock reset errors */

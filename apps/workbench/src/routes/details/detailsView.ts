@@ -1,7 +1,8 @@
+import { renderSharedDetailsView } from '@openwebclient/app-kit/views';
 import { buildWorkbenchItemDetails } from '../../features/catalog/index.ts';
 import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
 
-/** Hydrates `<sbc-content-details>` for `/details/:id` item pages. */
+/** Hydrates `<sbc-content-details>` or a clean "Title not found" state for `/details/:id`. */
 export const renderDetailsView = (ctx: WorkbenchViewRenderContext): void => {
   const detailsEl = ctx.els.detailsEl;
   if (!detailsEl) return;
@@ -9,10 +10,14 @@ export const renderDetailsView = (ctx: WorkbenchViewRenderContext): void => {
   const id =
     ctx.params['id'] ??
     (ctx.route.startsWith('/details/') ? decodeURIComponent(ctx.route.slice('/details/'.length)) : '');
-  const target = ctx.activeItems.find((e) => e.id === id) ?? ctx.activeItems[0];
-  if (!target) return;
+  const host = ctx.els.panels.find((panel) => panel.dataset['panel'] === 'details') ?? detailsEl.parentElement ?? null;
 
-  const isSaved = ctx.savedWatchlist.some((e) => e.id === target.id);
-  detailsEl.inWatchlist = isSaved;
-  detailsEl.item = buildWorkbenchItemDetails(target, isSaved, ctx.getActiveSeasonId(target.id));
+  renderSharedDetailsView({
+    host,
+    detailsEl,
+    items: ctx.activeItems,
+    routeId: id,
+    isInWatchlist: (item) => ctx.savedWatchlist.some((entry) => entry.id === item.id),
+    buildItemDetails: (item, isSaved) => buildWorkbenchItemDetails(item, isSaved, ctx.getActiveSeasonId(item.id)),
+  });
 };

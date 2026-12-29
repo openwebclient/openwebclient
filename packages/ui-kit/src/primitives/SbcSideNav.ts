@@ -123,7 +123,7 @@ export class SbcSideNav extends BaseElement {
       brand: getActiveTheme().brand,
       activePath: active,
       activeLabel: activeItem?.label ?? 'Home',
-      primaryItems: this._layout === 'bottom-bar' || useTopBarOverflow ? items.slice(0, TOP_BAR_PRIMARY_LIMIT) : items,
+      primaryItems: (this._layout === 'bottom-bar' && !this._menuOpen) || useTopBarOverflow ? items.slice(0, TOP_BAR_PRIMARY_LIMIT) : items,
       overflowItems: useTopBarOverflow ? items.slice(TOP_BAR_PRIMARY_LIMIT) : [],
       menuOpen: this._menuOpen,
       moreOpen: this._moreOpen,
