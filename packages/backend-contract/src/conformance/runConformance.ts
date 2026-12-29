@@ -1,8 +1,8 @@
+import type { MediaBackendContract } from '@openwebclient/data-types/backend';
 import { isRecord } from '@openwebclient/primitives/guards';
 import { assertMediaBackendContract } from '../contract.ts';
 import { HttpApiError } from '../httpErrors.ts';
 import { createL0CollectionEnvelope, isL0ResourceEnvelope, normalizeContractError } from '../l0/index.ts';
-import type { MediaBackendContract } from '../types/backend.ts';
 import {
   recordConformanceCheck,
   resolveConformanceSampleItemId,

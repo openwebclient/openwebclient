@@ -1,4 +1,4 @@
-import type { JsonHttpRequest, PlaybackInfoResult } from '@openwebclient/backend-contract/types';
+import type { JsonHttpRequest, PlaybackInfoResult } from '@openwebclient/data-types/backend';
 import type { JellyfinAdapterState } from './authAndProfiles.ts';
 import type { JellyfinMediaSource } from './playbackMetadata.ts';
 import { createJellyfinPlayStateReporter } from './streaming/playState.ts';

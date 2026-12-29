@@ -1,5 +1,5 @@
 import { normalizeMediaItem, type RawMediaItemInput } from '@openwebclient/backend-contract/contract';
-import type { JsonHttpRequest } from '@openwebclient/backend-contract/types';
+import type { JsonHttpRequest } from '@openwebclient/data-types/backend';
 
 interface OttItemsResponse {
   items?: RawMediaItemInput[];

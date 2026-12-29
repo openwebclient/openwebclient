@@ -1,4 +1,4 @@
-import type { SkipSegment } from '#src/index.js';
+import type { SkipSegment } from '@openwebclient/data-types/media';
 
 /** Cross-layer catalog item contract consumed by workbench routes, features, and shared selectors. */
 export interface WorkbenchSampleItem {

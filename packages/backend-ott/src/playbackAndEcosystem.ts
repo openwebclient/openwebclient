@@ -1,6 +1,6 @@
 import type { DeviceContext } from '@openwebclient/platform/types';
 import { normalizeMediaItem, type RawMediaItemInput } from '@openwebclient/backend-contract/contract';
-import type { JsonHttpRequest, PlaybackInfoResult, SkipSegment } from '@openwebclient/backend-contract/types';
+import type { JsonHttpRequest, PlaybackInfoResult, SkipSegment } from '@openwebclient/data-types';
 
 interface OttPlayResponse {
   url?: string;

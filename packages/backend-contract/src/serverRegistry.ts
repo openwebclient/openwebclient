@@ -1,18 +1,6 @@
+import type { SavedServerProfile } from '@openwebclient/data-types/env';
 import type { PersistedStorage } from '@openwebclient/data-types/runtime';
 import type { FetchLike } from './httpClient.ts';
-import type { BackendEnvironmentLevel } from './types/reactiveRuntimeConfig.ts';
-
-/** Persisted server endpoint metadata for multi-server Jellyfin or OTT switching. */
-export interface SavedServerProfile {
-  readonly id: string;
-  readonly name: string;
-  readonly url: string;
-  readonly flavor: 'jellyfin' | 'ott';
-  readonly version?: string;
-  readonly viaMiddleware?: boolean;
-  readonly middlewareUrl?: string;
-  readonly env?: BackendEnvironmentLevel;
-}
 
 /** Health and discovery metadata returned from probing `/System/Info/Public`. */
 export interface ServerPingResult {

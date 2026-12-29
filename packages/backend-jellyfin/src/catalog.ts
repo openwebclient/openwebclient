@@ -1,5 +1,5 @@
 import type { RawMediaItemInput } from '@openwebclient/backend-contract/contract';
-import type { HomeFeedResult, JsonHttpRequest } from '@openwebclient/backend-contract/types';
+import type { HomeFeedResult, JsonHttpRequest } from '@openwebclient/data-types/backend';
 import type { JellyfinAdapterState } from './authAndProfiles.ts';
 import { enrichJellyfinItem } from './itemEnricher.ts';
 

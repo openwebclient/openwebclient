@@ -1,6 +1,6 @@
 import { normalizeMediaItem, type RawMediaItemInput } from '@openwebclient/backend-contract/contract';
 import { createPlaybackSourceDescriptor, type PlaybackSourceDescriptor } from '@openwebclient/backend-contract/l0';
-import type { JsonHttpRequest } from '@openwebclient/backend-contract/types';
+import type { JsonHttpRequest } from '@openwebclient/data-types/backend';
 import type { JellyfinAdapterState } from '../authAndProfiles.ts';
 import { normalizeEpgProgram, type NormalizedEpgProgram } from './epg.ts';
 

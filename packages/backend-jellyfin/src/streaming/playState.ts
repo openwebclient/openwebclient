@@ -1,4 +1,4 @@
-import type { JsonHttpRequest } from '@openwebclient/backend-contract/types';
+import type { JsonHttpRequest } from '@openwebclient/data-types/backend';
 
 const TICKS_PER_SECOND = 10_000_000;
 

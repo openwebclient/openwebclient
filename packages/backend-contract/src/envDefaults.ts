@@ -1,3 +1,11 @@
+import type {
+  CanonicalBackendEnvId,
+  ClientEnvToBackendEnvMap,
+  OpenClientEnvConfig,
+  OpenClientRootEnvConfig,
+  SavedServerProfile,
+  UrlToClientEnvMap,
+} from '@openwebclient/data-types/env';
 import {
   CANONICAL_BACKEND_ENVS,
   CANONICAL_CLIENT_ENVS,
@@ -5,14 +13,6 @@ import {
 } from '@openwebclient/primitives/env';
 import { buildDefaultDeployments } from './envDeployments.ts';
 import { JELLYFIN_CAPABILITIES, STREAMING_OTT_CAPABILITIES } from './providerCapabilities.ts';
-import type { SavedServerProfile } from './serverRegistry.ts';
-import type {
-  CanonicalBackendEnvId,
-  ClientEnvToBackendEnvMap,
-  OpenClientEnvConfig,
-  OpenClientRootEnvConfig,
-  UrlToClientEnvMap,
-} from './types/index.ts';
 
 const IPV4_RE = /^(?:https?:\/\/)?(?!0)(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?::\d+)?(?:\/|$)/;
 const PROD_OPS_URL = 'https://dru0yryfj9.execute-api.us-east-1.amazonaws.com/v1/ops/signals';

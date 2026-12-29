@@ -8,7 +8,7 @@ import {
   type L0TrickplayDescriptor,
   type PlaybackSourceDescriptor,
 } from '@openwebclient/backend-contract/l0';
-import type { BackendCapabilities, MediaItem } from '@openwebclient/backend-contract/types';
+import type { BackendCapabilities, MediaItem } from '@openwebclient/data-types';
 import { JELLYFIN_CAPABILITIES } from '../capabilities.ts';
 import { enrichJellyfinItem } from '../itemEnricher.ts';
 import type { JellyfinMediaSource } from '../playbackMetadata.ts';

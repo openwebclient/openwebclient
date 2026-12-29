@@ -6,7 +6,7 @@ import type {
   LiveBroadcastExtension,
   LiveChannelDescriptor,
 } from '@openwebclient/backend-contract/l1';
-import type { MediaItem } from '@openwebclient/backend-contract/types';
+import type { MediaItem } from '@openwebclient/data-types/media';
 import type { NormalizedEpgProgram } from '../domains/liveBroadcast.ts';
 
 function readStr(obj: unknown, key: string, fallback = ''): string {

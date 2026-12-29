@@ -1,4 +1,4 @@
-import type { HttpRequestOptions } from './types/index.ts';
+import type { HttpRequestOptions } from '@openwebclient/data-types/backend';
 
 /** Minimal Fetch `Response` subset consumed by the DI JSON HTTP client. */
 export interface HttpResponseLike {

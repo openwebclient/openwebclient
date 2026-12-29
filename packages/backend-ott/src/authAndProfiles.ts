@@ -1,4 +1,4 @@
-import type { JsonHttpRequest } from '@openwebclient/backend-contract/types';
+import type { JsonHttpRequest } from '@openwebclient/data-types/backend';
 import { createStreamingOttProfiles } from './profiles.ts';
 import type { StreamingOttState } from './types.ts';
 

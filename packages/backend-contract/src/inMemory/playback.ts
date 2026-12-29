@@ -1,5 +1,5 @@
+import type { PlaybackInfoResult } from '@openwebclient/data-types/backend';
 import { OPEN_REFERENCE_STREAMS, buildSampleWebVtt } from '../seedData.ts';
-import type { PlaybackInfoResult } from '../types/index.ts';
 import type { InMemoryStore } from './authAndProfiles.ts';
 import { resolveInMemoryItem } from './catalog.ts';
 

@@ -4,7 +4,7 @@ import type {
   OpenClientEnvConfig,
   ResolvedClientEnvConfig,
   SignedRuntimeConfigOverlay,
-} from '@openwebclient/backend-contract/types';
+} from '@openwebclient/data-types/env';
 import {
   canonicalJsonStringify,
   computeHmacSha256Hex,

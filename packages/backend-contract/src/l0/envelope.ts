@@ -1,4 +1,4 @@
-import type { BackendCapabilities } from '../types/backend.ts';
+import type { BackendCapabilities } from '@openwebclient/data-types/backend';
 
 /** Canonical L0 contract wire version stamped onto all envelopes. */
 export const L0_CONTRACT_VERSION = '1.0' as const;

@@ -20,4 +20,3 @@ export * from './seedArtwork.ts';
 export * from './seed/expandedDemoCatalog.ts';
 export * from './seedData.ts';
 export * from './serverRegistry.ts';
-export * from './types/index.ts';

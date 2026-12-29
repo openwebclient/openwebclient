@@ -1,3 +1,4 @@
+import type { HttpRequestOptions, JsonHttpRequest } from '@openwebclient/data-types/backend';
 import {
   buildRequestUrl,
   executeHttpAttempt,
@@ -12,7 +13,6 @@ import {
   computeBackoffDelayMs,
   defaultSleep,
 } from './httpRetry.ts';
-import type { HttpRequestOptions, JsonHttpRequest } from './types/index.ts';
 
 export { HttpApiError } from './httpErrors.ts';
 export type { CreateJsonHttpClientOptions, FetchLike, HttpResponseLike };

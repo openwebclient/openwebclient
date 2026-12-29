@@ -1,6 +1,6 @@
+import type { MediaBackendContract } from '@openwebclient/data-types/backend';
 import { createInMemoryBackendAdapter, type CreateInMemoryBackendOptions } from '../inMemory/index.ts';
 import type { L1ExtensionRegistry } from '../l1/index.ts';
-import type { MediaBackendContract } from '../types/backend.ts';
 
 /** Options for creating a deterministic zero-network conformance test adapter. */
 export interface CreateMockConformanceOptions extends CreateInMemoryBackendOptions {

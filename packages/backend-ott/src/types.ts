@@ -1,4 +1,4 @@
-import type { BackendUser } from '@openwebclient/backend-contract/types';
+import type { BackendUser } from '@openwebclient/data-types/backend';
 
 /** Mutable OAuth token and active profile state shared across Streaming OTT adapter domains. */
 export interface StreamingOttState {

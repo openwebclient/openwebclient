@@ -1,4 +1,4 @@
-import type { BackendUser, JsonHttpRequest, ProfileRecord } from '@openwebclient/backend-contract/types';
+import type { BackendUser, JsonHttpRequest, ProfileRecord } from '@openwebclient/data-types/backend';
 
 /** Mutable authentication session state shared across Jellyfin REST domain factories. */
 export interface JellyfinAdapterState {

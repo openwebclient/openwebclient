@@ -1,5 +1,5 @@
+import type { MediaItem } from '@openwebclient/data-types/media';
 import { mockFactory } from '@openwebclient/primitives/mock';
-import type { MediaItem } from '../types/index.ts';
 
 export const mockMediaItem = (overrides: Partial<MediaItem> = {}): MediaItem =>
   mockFactory<MediaItem>({

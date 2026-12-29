@@ -1,4 +1,4 @@
-import type { JsonHttpRequest, SkipSegment } from '@openwebclient/backend-contract/types';
+import type { JsonHttpRequest, SkipSegment } from '@openwebclient/data-types';
 
 /** Normalized media segment type mapped from Jellyfin `/MediaSegments` or IntroSkipper. */
 export type MediaSegmentKind = 'intro' | 'outro' | 'recap' | 'preview' | 'ad' | 'unknown';
