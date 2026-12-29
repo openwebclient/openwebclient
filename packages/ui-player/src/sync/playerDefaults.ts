@@ -50,6 +50,7 @@ export const DEFAULT_SUBTITLE_DIAGNOSTICS: SubtitleDiagnostics = Object.freeze({
 /** Renderable view state synchronized into `SbcVideoPlayer` shadow DOM controls. */
 export interface PlayerViewState {
   status: string;
+  autoplayBlocked?: boolean;
   item?: { id?: string; title?: string; rating?: string; [key: string]: unknown } | null;
   positionSec: number;
   durationSec: number;

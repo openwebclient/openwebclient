@@ -7,11 +7,13 @@ export const renderPlayerView = (ctx: WorkbenchViewRenderContext): void => {
   ctx.guidedTour.completeStep('player');
   const mounted = ctx.ensurePlayerMounted();
   if (mounted) {
-    mounted.playerState = mergeWorkbenchPlayerState(
+    const merged = mergeWorkbenchPlayerState(
       selectPlayerState(ctx.player),
       mounted.playerState,
       ctx.streamLoaded,
     );
+    const awaitingDeepLink = !ctx.streamLoaded && Boolean(ctx.params['id'] || ctx.activePlayingItem);
+    mounted.playerState = awaitingDeepLink ? { ...merged, status: 'buffering', loadingState: 'loading' } : merged;
   }
 
   const routeId = ctx.params['id'];

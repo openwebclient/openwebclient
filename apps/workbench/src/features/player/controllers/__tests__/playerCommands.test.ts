@@ -15,12 +15,18 @@ describe('workbench/playerCommands', () => {
 
     const merged = mergeWorkbenchPlayerState(
       player.getState(),
-      { positionSec: 42, durationSec: 500, audioTracks: ['en-US'], subtitleTracks: ['off', 'en-US'] },
+      {
+        positionSec: 42, durationSec: 500, audioTracks: ['en-US'], subtitleTracks: ['off', 'en-US'],
+        status: 'paused', loadingState: 'loading', autoplayBlocked: true,
+      },
       true,
     );
     assert.equal(merged.positionSec, 42);
     assert.equal(merged.durationSec, 500);
     assert.deepEqual(merged.audioTracks, ['en-US']);
+    assert.equal(merged.status, 'paused');
+    assert.equal(merged.loadingState, 'loading');
+    assert.equal(merged.autoplayBlocked, true);
 
     let started = 0;
     await dispatchWorkbenchPlayerAction(player, { command: 'toggle-play' }, () => false, async () => {

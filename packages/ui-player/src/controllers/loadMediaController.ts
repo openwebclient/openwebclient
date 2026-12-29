@@ -37,6 +37,7 @@ export interface LoadPlayerMediaOptions {
   autoSkipIntros?: boolean;
   bifBuffer?: Uint8Array | ArrayBuffer | ArrayBufferView | null;
   autoplay?: boolean;
+  posterUrl?: string | null;
   streamGatewayUrl?: string | null;
   /** Bounded startup timeout for driver/adaptive attach/load; non-positive disables it. */
   loadTimeoutMs?: number;
@@ -60,11 +61,12 @@ export const loadPlayerMedia = async (
   const {
     streamUrl, format = 'direct', drm = null, deviceContext = null, eventBus = null,
     shakaModule = null, driverFactory = null, skipSegments = [], autoSkipIntros, bifBuffer = null,
-    autoplay = false, streamGatewayUrl = null, loadTimeoutMs = DEFAULT_STREAM_LOAD_TIMEOUT_MS,
+    autoplay = false, posterUrl, streamGatewayUrl = null, loadTimeoutMs = DEFAULT_STREAM_LOAD_TIMEOUT_MS,
   } = opts;
 
   host.ensureDom();
   if (!host._els?.video || !streamUrl) return null;
+  if (posterUrl !== undefined) host._els.video.poster = posterUrl || '';
   resetHostForMediaLoad(host, skipSegments, autoSkipIntros);
   const effectiveGateway = streamGatewayUrl ?? host._streamGatewayUrl ?? (readStoredGatewayUrl() || null);
 
@@ -120,7 +122,16 @@ export const loadPlayerMedia = async (
     host._unbindTracks = () => { unbindBus?.(); unbindNative(); };
 
     if (host._state.isLive) syncLiveSeekBounds(host);
-    if (readVideoReadyState(host._els.video) >= 2) host._state = { ...host._state, loadingState: 'idle' };
+
+    const autoplayBlocked = Boolean(autoplay && (result.autoplay?.started === false || host._els.video.paused));
+    host._autoplayBlocked = autoplayBlocked;
+    if (autoplayBlocked) {
+      host._state = { ...host._state, status: 'paused', loadingState: 'idle', autoplayBlocked: true };
+    } else if (!autoplay && readVideoReadyState(host._els.video) >= 2 && host._els.video.paused !== false) {
+      host._state = { ...host._state, status: 'paused', loadingState: 'idle', autoplayBlocked: false };
+    } else if (readVideoReadyState(host._els.video) >= 2 && !host._els.video.paused) {
+      host._state = { ...host._state, status: 'playing', loadingState: 'idle', autoplayBlocked: false };
+    }
     host.updateView();
     return resolved ? { ...result, resolved } : result;
   } catch (err: unknown) {

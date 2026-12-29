@@ -88,7 +88,7 @@ export const createPlayItem = (deps: PlaybackActionDeps): (
         : (await import('@openwebclient/backend-mock')).buildSampleWebVtt(fullItem.title, fullItem.streamFormat.toUpperCase(), fullItem.durationSec, fullItem.synopsis);
       const loaded = await mounted.loadMedia({
         streamUrl: fullItem.streamUrl, format: fullItem.streamFormat, deviceContext: deps.getDeviceContext(),
-        eventBus: deps.eventBus, autoplay: true,
+        eventBus: deps.eventBus, autoplay: true, posterUrl: fullItem.posterUrl ?? null,
         subtitlesText,
       });
 

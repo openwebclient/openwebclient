@@ -6,7 +6,7 @@ import type { PlayerElements } from '../template.ts';
 import { executePlayerButtonCommand, updatePlayerScrubPreview } from './controlCommands.ts';
 import { bindPlayerKeyboardAndHud } from './playerKeyboardController.ts';
 import { bindPlayerPlaybackControls } from './playback/playbackPreferenceEvents.ts';
-import { togglePlayerFullscreen } from './playerHudController.ts';
+import { bindPlayerOverlayActions, togglePlayerFullscreen } from './playerHudController.ts';
 import { clampSeekTarget, isMediaAvailable, seekPlayerTo } from './playerSeek.ts';
 import { bindPlayerSkipPreferences } from './skipSegmentController.ts';
 
@@ -113,27 +113,7 @@ export const bindControlEvents = ({ host, els }: {
 
   els.btnPip.addEventListener('click', () => { void host._driver?.requestPictureInPicture().catch(() => false); });
   els.btnFs.addEventListener('click', () => { togglePlayerFullscreen(els); });
-
-  els.btnToggleUrl?.addEventListener('click', () => {
-    const nextOpen = els.stage.getAttribute?.('data-url-open') !== 'true';
-    els.stage.setAttribute?.('data-url-open', nextOpen ? 'true' : 'false');
-    if (nextOpen) els.networkUrlInput?.focus?.();
-  });
-
-  els.btnToggleQos?.addEventListener('click', () => {
-    host._showQos = !host._showQos;
-    els.stage.setAttribute?.('data-qos-open', host._showQos ? 'true' : 'false');
-    host.updateQos();
-  });
-
-  els.networkUrlForm?.addEventListener('submit', (e: Event) => {
-    e.preventDefault();
-    const url = els.networkUrlInput?.value?.trim() ?? '';
-    if (!url) return;
-    els.stage.setAttribute?.('data-url-open', 'false');
-    emitComponentEvent(host, 'sbc-player-open-url', { url });
-    void host.loadMedia?.({ streamUrl: url, autoplay: true, streamGatewayUrl: host._streamGatewayUrl ?? null });
-  });
+  bindPlayerOverlayActions(host, els);
 
   const unbindKeyboard = bindPlayerKeyboardAndHud(host, els);
   const unbindSkipPrefs = bindPlayerSkipPreferences(host);

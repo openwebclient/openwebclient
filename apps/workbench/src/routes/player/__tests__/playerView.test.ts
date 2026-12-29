@@ -56,5 +56,7 @@ describe('workbench/views/playerView', () => {
     assert.deepEqual(completed, ['player']);
     assert.equal(playerHeadingEl.textContent, item.title);
     assert.ok(playerSubEl.textContent?.includes(item.streamFormat.toUpperCase()));
+    assert.equal(mountedPlayer.playerState.status, 'buffering');
+    assert.equal(mountedPlayer.playerState.loadingState, 'loading');
   });
 });

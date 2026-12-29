@@ -25,7 +25,7 @@ export const mergeVideoPlayerState = (
 /** Reports a stream load failure in the player banner and returns `null` for callers. */
 export const failVideoPlayerMediaLoad = (host: VideoPlayerHostLike, message: string): null => {
   host._errorMessage = message;
-  host._state = { ...host._state, loadingState: 'idle' };
+  host._state = { ...host._state, status: 'idle', loadingState: 'idle' };
   host.updateView();
   return null;
 };
@@ -37,6 +37,7 @@ export const resetHostForMediaLoad = (
   autoSkipIntros?: boolean,
 ): void => {
   host._errorMessage = '';
+  host._autoplayBlocked = false;
   host._hasMediaSource = true;
   host._resolvedMediaDurationSec = 0;
 
@@ -47,11 +48,13 @@ export const resetHostForMediaLoad = (
 
   host._state = {
     ...host._state,
+    status: 'buffering',
     positionSec: 0,
     durationSec: host._state.isLive ? host._state.durationSec : 0,
     audioTracks: [],
     subtitleTracks: ['off'],
     loadingState: 'loading',
+    autoplayBlocked: false,
     activeSkipSegment: null,
     ...(host._state.isLive ? { liveEdgeSec: null, seekableStartSec: null } : {}),
   };

@@ -1,5 +1,7 @@
+import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import type { PlayerElements } from '../template.ts';
+import { executePlayerButtonCommand } from './controlCommands.ts';
 
 const HUD_IDLE_HIDE_MS = 3000;
 const TOAST_MS = 1100;
@@ -66,10 +68,10 @@ export const createPlayerHudController = (host: VideoPlayerHostLike, els: Player
   const wakeHud = (): void => {
     els.stage.setAttribute?.('data-hud-hidden', 'false');
     if (hudTimer) clearTimeout(hudTimer);
-    if (host._state.status !== 'playing' || els.stage.getAttribute?.('data-url-open') === 'true') return;
+    if (host._state.status !== 'playing' || els.stage.getAttribute?.('data-url-open') === 'true' || els.stage.getAttribute?.('data-settings-open') === 'true') return;
 
     hudTimer = setTimeout(() => {
-      if (host._state.status === 'playing' && els.stage.getAttribute?.('data-url-open') !== 'true') {
+      if (host._state.status === 'playing' && els.stage.getAttribute?.('data-url-open') !== 'true' && els.stage.getAttribute?.('data-settings-open') !== 'true') {
         els.stage.setAttribute?.('data-hud-hidden', 'true');
       }
     }, HUD_IDLE_HIDE_MS);
@@ -85,4 +87,41 @@ export const createPlayerHudController = (host: VideoPlayerHostLike, els: Player
   };
 
   return Object.freeze({ showToast, wakeHud, onFsChange, destroy });
+};
+
+/** Wires URL bar, diagnostics QoS, settings popover, and center pause-overlay clicks. */
+export const bindPlayerOverlayActions = (host: VideoPlayerHostLike, els: PlayerElements): void => {
+  els.btnToggleUrl?.addEventListener('click', () => {
+    const nextOpen = els.stage.getAttribute?.('data-url-open') !== 'true';
+    els.stage.setAttribute?.('data-url-open', nextOpen ? 'true' : 'false');
+    if (nextOpen) els.networkUrlInput?.focus?.();
+  });
+
+  els.btnToggleQos?.addEventListener('click', () => {
+    host._showQos = !host._showQos;
+    els.stage.setAttribute?.('data-qos-open', host._showQos ? 'true' : 'false');
+    host.updateQos();
+  });
+
+  els.networkUrlForm?.addEventListener('submit', (e: Event) => {
+    e.preventDefault();
+    const url = els.networkUrlInput?.value?.trim() ?? '';
+    if (!url) return;
+    els.stage.setAttribute?.('data-url-open', 'false');
+    emitComponentEvent(host, 'sbc-player-open-url', { url });
+    void host.loadMedia?.({ streamUrl: url, autoplay: true, streamGatewayUrl: host._streamGatewayUrl ?? null });
+  });
+
+  els.btnSettings?.addEventListener('click', () => {
+    const nextOpen = els.settingsMenu ? els.settingsMenu.hidden : els.stage.getAttribute?.('data-settings-open') !== 'true';
+    if (els.settingsMenu) els.settingsMenu.hidden = !nextOpen;
+    els.btnSettings?.setAttribute?.('aria-expanded', nextOpen ? 'true' : 'false');
+    els.stage.setAttribute?.('data-settings-open', nextOpen ? 'true' : 'false');
+  });
+
+  els.pauseOverlay?.addEventListener('click', () => {
+    host._autoplayBlocked = false;
+    host._state = { ...host._state, autoplayBlocked: false };
+    executePlayerButtonCommand(host, els, 'toggle-play');
+  });
 };

@@ -91,6 +91,17 @@ describe('playerStatusSync', () => {
     assert.equal(els.db?.getAttribute('aria-disabled'), 'true');
     assert.equal(els.db?.getAttribute('aria-busy'), 'true');
     assert.equal(els.db?.textContent, 'Downloading…');
+
+    syncStatusAndButtons(els, { ...readyState, status: 'paused', loadingState: 'idle', durationSec: 100, autoplayBlocked: true });
+    assert.equal(els.pauseOverlay?.hidden, false);
+    assert.equal(els.pauseLabel?.textContent, 'Click to Play');
+
+    syncStatusAndButtons(els, { ...readyState, status: 'paused', loadingState: 'idle', durationSec: 100, autoplayBlocked: false });
+    assert.equal(els.pauseOverlay?.hidden, false);
+    assert.equal(els.pauseLabel?.textContent, 'Paused');
+
+    syncStatusAndButtons(els, { ...readyState, status: 'paused', loadingState: 'loading', durationSec: 100, autoplayBlocked: true });
+    assert.equal(els.pauseOverlay?.hidden, true);
     el.disconnectedCallback();
   });
 });

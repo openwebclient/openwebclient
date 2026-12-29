@@ -78,7 +78,7 @@ export const handleVideoPlayState = (host: VideoPlayerHostLike, status: 'playing
 
 export const handleVideoError = (host: VideoPlayerHostLike, video: HTMLVideoElement): void => {
   host._errorMessage = video.error?.message || `Media decode error (code ${video.error?.code ?? 'unknown'})`;
-  host._state = { ...host._state, loadingState: 'idle' };
+  host._state = { ...host._state, status: 'idle', loadingState: 'idle' };
   host.updateBanners();
   host.updateStatusAndButtons();
 };

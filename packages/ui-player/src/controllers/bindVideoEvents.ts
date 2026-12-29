@@ -38,11 +38,20 @@ export const bindVideoEvents = ({
     setPlayerLoadingState(host, 'idle');
     if (boundsChanged) { host.updateTimeline(); host.updateStatusAndButtons(); }
   };
-  const onPlay = (): void => handleVideoPlayState(host, 'playing', false);
-  const onPlaying = (): void => handleVideoPlayState(host, 'playing', true);
+
+  const onPlay = (): void => {
+    host._autoplayBlocked = false;
+    host._state = { ...host._state, autoplayBlocked: false };
+    handleVideoPlayState(host, 'playing', false);
+  };
+  const onPlaying = (): void => {
+    host._autoplayBlocked = false;
+    host._state = { ...host._state, autoplayBlocked: false };
+    handleVideoPlayState(host, 'playing', true);
+  };
 
   const onPause = (): void => {
-    if (host._state.status !== 'ad-break') { host._state = { ...host._state, status: 'paused' }; host.updateStatusAndButtons(); }
+    if (host._state.status !== 'ad-break') { host._state = { ...host._state, status: 'paused', loadingState: 'idle' }; host.updateStatusAndButtons(); }
   };
   const onWaiting = (): void => handleVideoBuffering(host);
   const onEnded = (): void => handleVideoEnded(host);
