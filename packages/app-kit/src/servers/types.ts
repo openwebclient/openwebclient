@@ -20,6 +20,9 @@ export interface ManagedServerProfile {
   readonly accessToken?: string | null;
   readonly serverVersion?: string;
   readonly connectedAt?: number;
+  readonly defaultThemeId?: string;
+  readonly defaultDisplayMode?: string;
+  readonly autoApplyPresentation?: boolean;
 }
 
 /** Secret-free server connection summary safe for UI status badges, devtools, and telemetry. */

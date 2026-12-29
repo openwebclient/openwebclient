@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { measureJsDirectory, runTvBudgetBenchmark, TV_BUDGETS_GZIP_KB } from '../benchmark-tv-budgets.ts';
+import { measureJsDirectory, resolveTvBudgetMode, runTvBudgetBenchmark, TV_BUDGETS_GZIP_KB } from '../benchmark-tv-budgets.ts';
 
 describe('benchmark-tv-budgets', () => {
   it('measures raw and gzip sizes while ignoring __tests__ and __fixtures__', async () => {
@@ -39,5 +39,11 @@ describe('benchmark-tv-budgets', () => {
     } finally {
       await fs.rm(tmpRoot, { recursive: true, force: true });
     }
+  });
+
+  it('defaults TV_BUDGET_MODE to enforce and allows explicit warn override', () => {
+    assert.equal(resolveTvBudgetMode(undefined), 'enforce');
+    assert.equal(resolveTvBudgetMode('enforce'), 'enforce');
+    assert.equal(resolveTvBudgetMode('warn'), 'warn');
   });
 });

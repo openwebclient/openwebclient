@@ -12,8 +12,8 @@ export const optimizeDistJs = (source: string, fileName = 'module.js'): string =
   const result = minifySync(fileName, source, {
     module: true,
     compress: true,
-    mangle: { keepNames: { class: true, function: true } },
-    codegen: { removeWhitespace: false },
+    mangle: { keepNames: { class: true, function: false } },
+    codegen: { removeWhitespace: true },
   });
 
   if (result.errors.length > 0) {

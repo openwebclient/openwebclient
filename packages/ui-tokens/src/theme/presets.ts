@@ -85,8 +85,8 @@ export const MIDNIGHT_CINEMA_THEME: ThemeDefinition = Object.freeze({
 /** Default active preset identifier applied across OpenClient browser and TV apps. */
 export const DEFAULT_THEME_ID: ThemePresetId = 'midnight-cinema';
 
-/** Immutable lookup registry mapping built-in preset identifiers to theme definitions. */
-export const THEME_PRESETS: Readonly<Record<ThemePresetId, ThemeDefinition>> = Object.freeze({
+/** Immutable lookup registry mapping core synchronous preset identifiers to theme definitions. */
+export const THEME_PRESETS: Readonly<Record<string, ThemeDefinition>> = Object.freeze({
   'midnight-cinema': MIDNIGHT_CINEMA_THEME,
   'solar-anime': SOLAR_ANIME_THEME,
   'golden-wind': GOLDEN_WIND_THEME,

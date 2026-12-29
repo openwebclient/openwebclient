@@ -1,9 +1,14 @@
+/** Surface polarity mode for a theme preset. */
+export type ThemePolarity = 'dark' | 'light';
+
+/** Styling variant metadata classifying a theme preset's visual tone. */
+export type ThemeStylingVariant = 'cinema' | 'editorial' | 'broadcast' | 'reading' | 'high-contrast';
+
 /** Built-in theme preset identifiers supported by the granular styling layer. */
 export type ThemePresetId =
-  | 'golden-wind'
-  | 'solar-anime'
-  | 'midnight-cinema'
-  | 'obsidian-sky';
+  | 'golden-wind' | 'solar-anime' | 'midnight-cinema' | 'obsidian-sky'
+  | 'velvet-noir' | 'high-contrast-dark' | 'daylight-cinema' | 'paper-editorial'
+  | 'studio-broadcast' | 'warm-sepia' | 'sakura-day' | 'high-contrast-light';
 
 /** Visual motif style governing subtle decorative accents and surface sheen. */
 export type BrandAccentMotif = 'baroque-gold' | 'cinema-glow' | 'minimal';
@@ -88,6 +93,8 @@ export interface ThemeDefinition {
   readonly id: string;
   readonly label: string;
   readonly description: string;
+  readonly polarity?: ThemePolarity;
+  readonly variant?: ThemeStylingVariant;
   readonly palette: ThemePalette;
   readonly typography: ThemeTypography;
   readonly shape: ThemeShape;
@@ -100,6 +107,8 @@ export interface ThemeOverrides {
   readonly id?: string;
   readonly label?: string;
   readonly description?: string;
+  readonly polarity?: ThemePolarity;
+  readonly variant?: ThemeStylingVariant;
   readonly palette?: Partial<ThemePalette>;
   readonly typography?: Partial<ThemeTypography>;
   readonly shape?: Partial<ThemeShape>;

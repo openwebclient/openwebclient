@@ -13,6 +13,12 @@ export {
   toggleTheme,
 } from './displayTheme.ts';
 export {
+  getThemeCatalogEntry,
+  loadThemePreset,
+  THEME_CATALOG,
+  type ThemeCatalogEntry,
+} from './catalog.ts';
+export {
   DEFAULT_THEME_ID,
   GOLDEN_WIND_THEME,
   MIDNIGHT_CINEMA_THEME,
@@ -51,9 +57,11 @@ export type {
   ThemeMotion,
   ThemeOverrides,
   ThemePalette,
+  ThemePolarity,
   ThemePresetId,
   ThemeShape,
   ThemeStyleElementLike,
+  ThemeStylingVariant,
   ThemeTargetElementLike,
   ThemeTypography,
 } from './types.ts';

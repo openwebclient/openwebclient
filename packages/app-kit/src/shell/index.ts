@@ -10,6 +10,15 @@ export {
   type RouteOpsSignalsSinkLike,
 } from './routeOpsSignalsBridge.ts';
 export {
+  DEFAULT_AUTO_THEME_STORAGE_KEY,
+  DEFAULT_PRESENTATION_OVERRIDES_KEY,
+  createServerPresentationBridge,
+  type PresentationOverrideState,
+  type ServerPresentationBridge,
+  type ServerPresentationBridgeOptions,
+  type ServerPresentationProfileLike,
+} from './serverPresentationBridge.ts';
+export {
   TV_BACK_KEY_CODES,
   bindAppVisibilityLifecycle,
   createTvExitConfirmationGuard,

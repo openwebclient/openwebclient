@@ -21,6 +21,9 @@ export interface ServerConnectionProfile {
   readonly middlewareUrl?: string;
   readonly env: BackendEnvironmentLevel;
   readonly lastConnectedAt?: string;
+  readonly defaultThemeId?: string;
+  readonly defaultDisplayMode?: string;
+  readonly autoApplyPresentation?: boolean;
 }
 
 /** Resolved runtime route pointing directly to a backend or through a middleware URL. */
