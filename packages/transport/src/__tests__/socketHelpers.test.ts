@@ -7,7 +7,7 @@ import {
   emitSocketEvent,
   parseSocketMessage,
   unrefTimer,
-} from '#jellyfin/socketHelpers';
+} from '#transport/socketHelpers';
 
 describe('socketHelpers', () => {
   it('should build wss/ws socket URLs with api_key and deviceId', () => {

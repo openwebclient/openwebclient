@@ -4,7 +4,7 @@ import {
   buildRequestUrl,
   executeHttpAttempt,
   isAbortError,
-} from '#contract/httpAttempt';
+} from '#transport/httpAttempt';
 
 describe('httpAttempt', () => {
   it('should build normalized request URLs omitting empty query params', () => {

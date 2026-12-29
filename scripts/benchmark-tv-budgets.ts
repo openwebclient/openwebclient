@@ -74,13 +74,13 @@ export async function runTvBudgetBenchmark(rootDir = ROOT) {
   const [core, platform, backend, media, components, chrome, fullLibrary] = await Promise.all([
     measureJsDirectory(path.join(pkgs, 'core', 'dist')),
     measureJsDirectory(path.join(pkgs, 'platform', 'dist')),
-    measureJsDirectories(distDirs(['backend-contract', 'backend-jellyfin', 'backend-ott', 'client-env-config'])),
+    measureJsDirectories(distDirs(['transport', 'backend-contract', 'backend-jellyfin', 'backend-ott', 'client-env-config'])),
     measureJsDirectories(distDirs(['media-core', 'media-shaka', 'media-ads', 'media-books'])),
     measureJsDirectories(distDirs(['ui-tokens', 'ui-kit', 'ui-player', 'ui-catalog', 'ui-admin', 'ui-live', 'ui-books', 'ui-music'])),
     measureJsDirectory(path.join(pkgs, 'ui-chrome', 'dist')),
     measureJsDirectories(
       distDirs([
-        'data-types', 'primitives', 'ui-tokens', 'core', 'platform',
+        'data-types', 'primitives', 'transport', 'ui-tokens', 'core', 'platform',
         'backend-contract', 'backend-jellyfin', 'backend-ott', 'client-env-config',
         'media-core', 'media-shaka', 'media-ads', 'media-books',
         'ui-kit', 'ui-player', 'ui-catalog', 'ui-admin', 'ui-live', 'ui-books', 'ui-music',

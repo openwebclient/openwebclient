@@ -4,7 +4,7 @@ import {
   HttpApiError,
   createJsonHttpClient,
   type FetchLike,
-} from '#contract/httpClient';
+} from '#transport/httpClient';
 
 function makeHeaders(entries: Record<string, string> = {}): { get(name: string): string | null } {
   return {

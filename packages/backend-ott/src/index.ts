@@ -3,7 +3,7 @@ import {
   assertMediaBackendContract,
 } from '@openwebclient/backend-contract/contract';
 import { STREAMING_OTT_CAPABILITIES } from '@openwebclient/backend-contract/providerCapabilities';
-import { createJsonHttpClient, type FetchLike } from '@openwebclient/backend-contract/httpClient';
+import { createJsonHttpClient, type FetchLike } from '@openwebclient/transport/http';
 import { isTerminalAuthFailure } from '@openwebclient/backend-contract/httpErrors';
 import {
   createStreamingOttAuthAndProfiles,

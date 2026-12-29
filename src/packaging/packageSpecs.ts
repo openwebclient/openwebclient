@@ -60,10 +60,17 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
     internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives'], externalDeps: { ...BOSP_RUNTIME_DEP, ...BOSP_MATH_DEP },
   },
   {
+    id: 'transport', name: '@openwebclient/transport', dirName: 'transport',
+    description: 'Wave-0 resilient JSON HTTP client, AbortSignal/timeout attempt runner, structured HttpApiError, and persistent Jellyfin WebSocket transport.',
+    source: { type: 'domain-slice', domain: 'backend', subdirs: [] },
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives'], externalDeps: NO_DEPS,
+    subpathExports: { './http': './dist/httpClient', './socket': './dist/socketClient' },
+  },
+  {
     id: 'backend-contract', name: '@openwebclient/backend-contract', dirName: 'backend-contract',
     description: 'MediaBackendContract, HTTP client/sanitizer, L0/L1 protocols, ServerRegistry & InMemory test adapter.',
     source: { type: 'domain-slice', domain: 'backend', subdirs: ['inMemory', 'l0', 'l1', 'conformance'] },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives'], externalDeps: NO_DEPS,
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/primitives', '@openwebclient/transport'], externalDeps: NO_DEPS,
   },
   {
     id: 'media-core', name: '@openwebclient/media-core', dirName: 'media-core',
@@ -75,13 +82,13 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
     id: 'backend-ott', name: '@openwebclient/backend-ott', dirName: 'backend-ott',
     description: 'Opt-in Streaming OTT / SVOD backend DI adapter with 401 single-flight refresh, catalog & profile APIs.',
     source: { type: 'domain-slice', domain: 'backend', subdirs: ['streamingOtt'] },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/backend-contract', '@openwebclient/platform'], externalDeps: NO_DEPS,
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/transport', '@openwebclient/backend-contract', '@openwebclient/platform'], externalDeps: NO_DEPS,
   },
   {
     id: 'backend-jellyfin', name: '@openwebclient/backend-jellyfin', dirName: 'backend-jellyfin',
     description: 'Opt-in Jellyfin REST + WebSocket /socket backend DI adapter with QuickConnect, Live TV, SyncPlay & admin endpoints.',
     source: { type: 'domain-slice', domain: 'backend', subdirs: ['jellyfin', 'l0l1', 'syncplay', 'streaming'] },
-    internalDeps: ['@openwebclient/data-types', '@openwebclient/backend-contract', '@openwebclient/platform'], externalDeps: NO_DEPS,
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/transport', '@openwebclient/backend-contract', '@openwebclient/platform'], externalDeps: NO_DEPS,
   },
   {
     id: 'client-env-config', name: '@openwebclient/client-env-config', dirName: 'client-env-config',

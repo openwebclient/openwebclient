@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { FetchLike } from '@openwebclient/backend-contract/httpClient';
+import type { FetchLike } from '@openwebclient/transport/http';
 import { createStreamingOttBackendAdapter } from '#ott/index';
 
 function makeHeaders(entries: Record<string, string> = {}): { get(name: string): string | null } {
