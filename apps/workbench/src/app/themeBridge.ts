@@ -2,10 +2,24 @@ import {
   bindThemeToggle,
   initOpenClientTheme,
 } from '@openwebclient/app-kit/shell';
+import { APP_SHELL_STYLES } from '@openwebclient/ui-chrome/shell';
+import { SBC_CINEMA_SHELL_CSS } from '@openwebclient/ui-tokens/shell';
 import type { SbcThemeMode, SbcThemeToggle, ThemeDefinition } from '#src/index.js';
+
+const LIFTED_SHELL_STYLE_ID = 'workbench-lifted-shell-styles';
+
+/** Mounts the lifted cinema shell CSS tokens and chrome rules once into `document.head` (SSR-safe). */
+export const ensureWorkbenchLiftedShellStyles = (): void => {
+  if (typeof document === 'undefined' || !document.head || document.getElementById(LIFTED_SHELL_STYLE_ID)) return;
+  const style = document.createElement('style');
+  style.id = LIFTED_SHELL_STYLE_ID;
+  style.textContent = `${SBC_CINEMA_SHELL_CSS}\n${APP_SHELL_STYLES}`;
+  document.head.appendChild(style);
+};
 
 /** Initializes the active brand preset and display polarity (respecting `?theme=` and saved preference). */
 export const initWorkbenchTheme = (): ThemeDefinition => {
+  ensureWorkbenchLiftedShellStyles();
   return initOpenClientTheme();
 };
 
