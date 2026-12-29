@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { SbcSettingsPanel } from '#src/index.js';
 import { MockElement, asDomDouble } from '#test-harness';
 import { renderSettingsView } from '../settingsView.ts';
 import { createViewTestContext } from '../../../__fixtures__/viewTestContext.ts';
@@ -25,22 +24,22 @@ describe('workbench/views/settingsView', () => {
       const panelMock = new TestPanelEl('section');
       panelMock.dataset['panel'] = 'settings';
       const panel = asDomDouble<HTMLElement>(panelMock);
-      const settingsEl = asDomDouble<SbcSettingsPanel>({ settings: {}, deviceInfo: null });
-      const serverSwitcherEl = asDomDouble<HTMLElement>({});
       let renderedHost: HTMLElement | null = null;
       const ctx = createViewTestContext({
+        view: 'settings',
         route: '/settings',
-        els: { settingsEl, serverSwitcherEl, panels: [panel] },
+        viewHost: panel,
         renderServerSwitcher: (host) => {
           renderedHost = host;
         },
       });
 
       renderSettingsView(ctx);
-      assert.equal(settingsEl.deviceInfo?.['targetId'], ctx.deviceContext.targetId);
-      assert.equal(settingsEl.deviceInfo?.['clientClass'], ctx.deviceContext.clientClass);
-      assert.equal(settingsEl.deviceInfo?.['packaged'], ctx.router.packaged);
-      assert.equal(renderedHost, serverSwitcherEl);
+      const routerEl = asDomDouble<{ deviceInfo?: Record<string, unknown> }>(panel.querySelector('sbc-settings-router'));
+      assert.equal(routerEl?.deviceInfo?.['targetId'], ctx.deviceContext.targetId);
+      assert.equal(routerEl?.deviceInfo?.['clientClass'], ctx.deviceContext.clientClass);
+      assert.equal(routerEl?.deviceInfo?.['packaged'], ctx.router.packaged);
+      assert.ok(renderedHost);
       assert.ok(panel.querySelector('sbc-settings-router'));
       assert.ok(panel.querySelector('sbc-subtitle-previewer'));
       assert.ok(panel.querySelector('sbc-theme-toggle'));

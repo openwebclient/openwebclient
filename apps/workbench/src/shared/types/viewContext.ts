@@ -1,4 +1,4 @@
-import type { SharedAppViewId } from '@openwebclient/app-kit/routing';
+import type { AppViewId } from '@openwebclient/app-kit/routing';
 import type {
   ClientRouter,
   ClientState,
@@ -14,13 +14,12 @@ import type { WorkbenchSampleItem } from './catalog.ts';
 import type { WorkbenchDomElements } from './domElements.ts';
 import type { GuidedTourController } from './guidedTour.ts';
 
-/** Canonical 1:1 view/panel identifier union for all Workbench routes. */
-export type WorkbenchViewId = SharedAppViewId;
-
-/** Resolved view-rendering snapshot passed into each 1-file-per-route Workbench view renderer. */
+/** Resolved view-rendering snapshot passed into each Workbench view renderer. */
 export interface WorkbenchViewRenderContext {
+  readonly view: AppViewId;
   readonly route: string;
   readonly params: Readonly<Record<string, string>>;
+  readonly viewHost: HTMLElement | null;
   readonly els: WorkbenchDomElements;
   readonly router: ClientRouter;
   readonly store: ReactiveStore<ClientState>;
@@ -44,5 +43,5 @@ export interface WorkbenchViewRenderContext {
   readonly renderServerSwitcher?: ((host: HTMLElement) => void) | null;
 }
 
-/** Strict 1-file-per-route view renderer contract for Workbench panels. */
+/** View renderer contract for Workbench views. */
 export type WorkbenchViewRenderer = (ctx: WorkbenchViewRenderContext) => void;

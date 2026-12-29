@@ -1,4 +1,9 @@
-/** Canonical shared route view identifiers across OpenClient workbench and composer apps. */
+import type { APP_VIEW_ID } from './viewIds.ts';
+
+/** Canonical union of all 39 shared OpenClient application route view identifiers. */
+export type AppViewId = (typeof APP_VIEW_ID)[keyof typeof APP_VIEW_ID];
+
+/** Canonical core shared route view identifiers across OpenClient workbench and composer apps. */
 export type CoreAppViewId =
   | 'home'
   | 'browse'
@@ -15,36 +20,32 @@ export type CoreAppViewId =
   | 'settings';
 
 /** Extended shared route view identifiers lifted from composer applications. */
-export type ExtendedAppViewId =
-  | 'libraries'
-  | 'music'
-  | 'photos'
-  | 'downloads'
-  | 'history'
-  | 'lists'
-  | 'calendar'
-  | 'cast'
-  | 'community'
-  | 'syncplay'
-  | 'live-countdown'
-  | 'end-slate'
-  | 'auth'
-  | 'profile-customize'
-  | 'plans'
-  | 'onboarding'
-  | 'migration'
-  | 'soft-register'
-  | 'tos'
-  | 'servers'
-  | 'admin'
-  | 'wizard'
-  | 'metadata'
-  | 'force-update'
-  | 'session-expired'
-  | 'error';
+export type ExtendedAppViewId = Exclude<AppViewId, CoreAppViewId>;
 
-/** Full union of all 39 shared OpenClient application route view identifiers. */
-export type SharedAppViewId = CoreAppViewId | ExtendedAppViewId;
+/** Backwards-compatible alias for `AppViewId`. */
+export type SharedAppViewId = AppViewId;
+
+/** Layout variant applied to `<main>` for a given route view. */
+export type RouteLayoutVariant = 'cinema-bleed' | 'catalog-grid' | 'theater' | 'utility';
+
+/** View host lifecycle policy governing DOM preservation across route transitions. */
+export type RouteMountPolicy = 'replace' | 'keep-alive' | 'managed-slot';
+
+/** Logical Web Component domain group for on-demand registration and chunk splitting. */
+export type ComponentGroupId = 'shell' | 'discovery' | 'player' | 'account' | 'live' | 'books' | 'music' | 'admin';
+
+/** Single-source-of-truth descriptor for a canonical OpenClient route view. */
+export interface RouteDescriptor<TView extends AppViewId = AppViewId> {
+  readonly id: TView;
+  readonly tier: 'core' | 'extended';
+  readonly paths: readonly [string, ...string[]];
+  readonly label: string;
+  readonly navGroup: string | null;
+  readonly componentGroups: readonly ComponentGroupId[];
+  readonly layoutVariant: RouteLayoutVariant;
+  readonly mountPolicy: RouteMountPolicy;
+  readonly needsPlaybackEngine: boolean;
+}
 
 /** Route metadata entry pairing a URL pattern with its view ID and optional label. */
 export interface AppRouteMeta<TView extends string = string> {
@@ -85,3 +86,18 @@ export interface BuildAppNavItemsOptions {
   readonly includeAdminOrPlans?: boolean;
   readonly extraItems?: ReadonlyArray<AppNavItem>;
 }
+
+/** Lifecycle-capable view module returned by lazy view loaders. */
+export interface ViewLifecycleModule<TCtx = unknown> {
+  mount(host: HTMLElement, ctx: TCtx): void | Promise<void>;
+  update?(host: HTMLElement, ctx: TCtx): void | Promise<void>;
+  unmount?(host: HTMLElement): void;
+}
+
+/** Function-style or lifecycle-object view renderer accepted by `createTieredViewRegistry`. */
+export type ViewRendererOrModule<TCtx = unknown> =
+  | ((ctx: TCtx) => void | Promise<void>)
+  | ViewLifecycleModule<TCtx>;
+
+/** Lazy dynamic-import loader for a single route view. */
+export type LazyViewLoader<TCtx = unknown> = () => Promise<ViewRendererOrModule<TCtx>>;

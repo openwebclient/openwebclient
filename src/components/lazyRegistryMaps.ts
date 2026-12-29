@@ -1,5 +1,6 @@
-/** Logical Web Component domain group for on-demand registration and chunk splitting. */
-export type ComponentGroupId = 'shell' | 'discovery' | 'player' | 'account' | 'live' | 'books' | 'music' | 'admin';
+import { VIEW_COMPONENT_GROUPS, type ComponentGroupId } from '@openwebclient/app-kit/routing';
+
+export type { ComponentGroupId };
 
 /** Maps every `sbc-*` Custom Element tag name (73 total) to its lazy-load domain group. */
 export const COMPONENT_GROUP_MAP: Readonly<Record<string, ComponentGroupId>> = /*#__PURE__*/ Object.freeze({
@@ -31,20 +32,5 @@ export const COMPONENT_GROUP_MAP: Readonly<Record<string, ComponentGroupId>> = /
   'sbc-admin-dashboard': 'admin', 'sbc-server-admin-console': 'admin', 'sbc-setup-wizard': 'admin',
 });
 
-/** Maps shared route view IDs across workbench and composer apps to minimal component groups. */
-export const COMPONENT_VIEW_GROUPS: Readonly<Record<string, readonly ComponentGroupId[]>> = /*#__PURE__*/ Object.freeze({
-  home: ['shell', 'discovery'], browse: ['shell', 'discovery'], details: ['shell', 'discovery'],
-  search: ['shell', 'discovery'], watchlist: ['shell', 'discovery'], library: ['shell', 'discovery'],
-  libraries: ['shell', 'discovery'], calendar: ['shell', 'discovery'], lists: ['shell', 'discovery'],
-  history: ['shell', 'discovery'], photos: ['shell', 'discovery'], downloads: ['shell', 'discovery'],
-  community: ['shell', 'discovery'],
-  player: ['shell', 'player'], 'open-media': ['shell', 'player'], cast: ['shell', 'player'],
-  'live-tv': ['shell', 'player', 'live'], 'live-countdown': ['shell', 'live'], syncplay: ['shell', 'live'],
-  comics: ['shell', 'books'], reader: ['shell', 'books'], music: ['shell', 'music'],
-  admin: ['shell', 'admin'], wizard: ['shell', 'admin'],
-  profiles: ['shell', 'account'], 'profile-customize': ['shell', 'account'], settings: ['shell', 'account', 'player'],
-  auth: ['shell', 'account'], plans: ['shell', 'account'], servers: ['shell', 'account'],
-  'end-slate': ['shell', 'account'], metadata: ['shell', 'account'], onboarding: ['shell', 'account'],
-  migration: ['shell', 'account'], 'soft-register': ['shell', 'account'], tos: ['shell', 'account'],
-  'force-update': ['shell', 'account'], 'session-expired': ['shell', 'account'], error: ['shell', 'account'],
-});
+/** Maps shared route view IDs across workbench and composer apps to minimal component groups, derived from `APP_ROUTE_MANIFEST`. */
+export const COMPONENT_VIEW_GROUPS: Readonly<Record<string, readonly ComponentGroupId[]>> = VIEW_COMPONENT_GROUPS;

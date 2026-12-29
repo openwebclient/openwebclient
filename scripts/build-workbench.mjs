@@ -7,6 +7,8 @@ import { rolldown } from 'rolldown';
 import { stampVersionManifest } from '@build-once-spa/deploy-cli';
 import { transformAppShellHtml } from '@build-once-spa/runtime-base-path';
 import { createViteRuntimeBootstrapScript } from '@build-once-spa/vite';
+import { APP_SHELL_STYLES, renderAppShellMarkup } from '@openwebclient/ui-chrome/shell';
+import { SBC_CINEMA_SHELL_CSS } from '@openwebclient/ui-tokens';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -24,8 +26,36 @@ export function buildWorkbenchHtml(rawHtml, hashedRel, preloadHrefs = []) {
     ? `<script>(function(){var r=window.__BUILD_ONCE_RESOLVE_ASSET__;if(typeof r!=='function')return;${JSON.stringify(preloadHrefs)}.forEach(function(h){var l=document.createElement('link');l.rel='modulepreload';l.href=r(h);document.head.appendChild(l);});})();</script>`
     : '';
   const headInjection = preloadScript ? `${bootstrapScript}\n  ${preloadScript}` : bootstrapScript;
+  const shellCss = `<style id="openclient-shell-css">${SBC_CINEMA_SHELL_CSS}\n${APP_SHELL_STYLES}</style>`;
+  const shellMarkup = renderAppShellMarkup({
+    navId: 'nav',
+    mainId: 'main-content',
+    personaId: 'role-perspective-panel',
+    notificationsId: 'notifications',
+    tourSlotId: 'tour-slot',
+    tourId: 'guided-tour-bar',
+    viewHostId: 'openclient-view-host',
+    glossaryId: 'workbench-glossary',
+    audioBarId: 'workbench-audio-bar',
+    diagnosticsId: 'diagnostics',
+    layoutInspectorId: 'layout-inspector',
+    devToolsId: 'devtools-overlay',
+    navLayout: 'top-bar',
+    extraMainTopHtml: [
+      '<span class="sbc-sr-only">OpenClient Component Workbench</span>',
+      '<div class="capability-strip" id="capability-strip">',
+      '<span id="device-capability-summary">Desktop Browser · Widescreen</span>',
+      '<span id="backend-capability-summary">Jellyfin Server DI</span>',
+      '</div>',
+      '<div class="sbc-action-feedback sbc-sr-only" id="action-feedback" role="status" aria-live="polite" aria-atomic="true" data-state="idle"></div>',
+    ].join(''),
+    extraFooterTopHtml: '<div class="downloads-slot" id="downloads-slot" hidden><sbc-downloads-panel id="downloads-panel"></sbc-downloads-panel></div>',
+  });
+
   const hydratedHtml = rawHtml
     .replace('<!-- __BUILD_ONCE_BOOTSTRAP__ -->', headInjection)
+    .replace('<!-- __OPENCLIENT_SHELL_CSS__ -->', shellCss)
+    .replace('<!-- __OPENCLIENT_APP_SHELL__ -->', shellMarkup)
     .replace('assets/workbench-app.js', hashedRel);
 
   return transformAppShellHtml(hydratedHtml, {

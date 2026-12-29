@@ -32,19 +32,18 @@ export const createViewTestContext = (overrides: ViewTestContextOverrides = {}):
   });
 
   const els = asDomDouble<WorkbenchDomElements>({
-    shellEl: null, navEl: null, heroEl: null, continueEl: null, animeEl: null, combatEl: null,
-    scifiEl: null, noirEl: null, docsEl: null, musicEl: null, browseEl: null, browseFiltersEl: null,
-    browseScaleEl: null, comicPickerEl: null, bookReaderEl: null, watchlistEl: null, watchlistEmptyEl: null,
-    searchViewEl: null, profilesEl: null, detailsEl: null, libraryDetailsEl: null, playerHeadingEl: null,
-    playerSubEl: null, playerSlot: null, sourceLauncherEl: null, liveTvGuideEl: null, settingsEl: null,
-    serverSwitcherEl: null, notifEl: null, devToolsEl: null, layoutInspectorEl: null, rolePanelEl: null, guidedTourEl: null,
-    diagEl: null, deviceCapEl: null, backendCapEl: null, panels: [],
+    shellEl: null, mainEl: null, viewHostEl: null, navEl: null, notifEl: null,
+    devToolsEl: null, layoutInspectorEl: null, rolePanelEl: null, guidedTourEl: null,
+    diagEl: null, actionStatusEl: null, downloadsSlotEl: null, downloadsPanelEl: null,
+    deviceCapEl: null, backendCapEl: null,
     ...overrides.els,
   });
 
   return {
+    view: 'home',
     route: '/',
     params: {},
+    viewHost: null,
     router,
     store,
     eventBus,

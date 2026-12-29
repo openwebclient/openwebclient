@@ -1,4 +1,5 @@
 import { CORE_HOME_ROUTE } from './coreRoutes.ts';
+import { APP_ROUTE_MANIFEST, isAppViewId } from './manifest.ts';
 import type { AppRouteMatch, AppRouteMeta } from './types.ts';
 
 const normalizePath = (rawPath: string): string => {
@@ -76,35 +77,19 @@ export const resolveMatchedAppRoute = <TRoute extends AppRouteMeta>(
   );
 };
 
-/** Maps the active URL path and playback state onto the canonical `<sbc-side-nav>` active path. */
+/** Maps the active URL path and playback state onto the canonical `<sbc-side-nav>` active path using `APP_ROUTE_MANIFEST`. */
 export const resolveNavPath = (
   routes: ReadonlyArray<AppRouteMeta>,
   route: string,
   isLivePlayback: boolean,
 ): string => {
   const { matched } = resolveAppRoute(routes, route);
-
-  if (
-    matched.view === 'player' ||
-    route === '/player' ||
-    route.startsWith('/player/') ||
-    route.startsWith('/watch/')
-  ) {
+  if (matched.view === 'player') {
     return isLivePlayback ? '/live-tv' : '/player';
   }
-
-  if (
-    matched.view === 'details' ||
-    matched.view === 'library' ||
-    route.startsWith('/details/') ||
-    route.startsWith('/library/')
-  ) {
-    return '/browse';
+  if (isAppViewId(matched.view)) {
+    const navGroup = APP_ROUTE_MANIFEST[matched.view].navGroup;
+    if (navGroup) return navGroup;
   }
-
-  if (matched.view === 'reader' || route === '/reader' || route.startsWith('/reader/')) {
-    return '/comics';
-  }
-
   return route;
 };

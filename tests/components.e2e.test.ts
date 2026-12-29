@@ -112,7 +112,7 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
   await fs.access(path.join(distDir, hashedMatch[0]));
   assert.equal(distHtml.includes('<select'), false, 'Workbench top bar must not contain native <select> traps');
   assert.ok(distHtml.includes('<sbc-devtools-overlay'), 'Workbench must mount blended <sbc-devtools-overlay>');
-  assert.ok(distHtml.includes('<sbc-source-launcher'), 'Workbench must mount dedicated Open Media <sbc-source-launcher>');
+  assert.ok(distHtml.includes('id="openclient-view-host"'), 'Workbench must mount dynamic #openclient-view-host');
   const server = createLocalEdgeServer({
     stableRoot: distDir,
     previewAccessControl: { allowedTokens: ['workbench-qa'] },
@@ -475,7 +475,7 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           return {
             scrollWidth: document.documentElement.scrollWidth,
             innerWidth: window.innerWidth,
-            navChrome: document.querySelector('.shell')?.getAttribute('data-nav-chrome') ?? null,
+            navChrome: document.querySelector('.sbc-shell, .shell')?.getAttribute('data-nav-chrome') ?? null,
             dock: topBar,
             themeToggle: utilRect ? { width: utilRect.width, height: utilRect.height, ariaLabel: utilBtn?.getAttribute('aria-label') ?? null } : null,
             initialMobileTheme,
@@ -1157,9 +1157,10 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
               if (!router || !tab) return null;
               tab.click();
               const pane = router.shadowRoot?.querySelector('div[data-pane="servers"]');
-              const slotHost = router.querySelector('#server-switcher-host[slot="servers"]');
+              const slotHost = router.querySelector('[data-settings-server-slot][slot="servers"], #server-switcher-host[slot="servers"]');
+              const switcher = slotHost?.querySelector('sbc-server-switcher');
               return {
-                hasHeading: Boolean(pane?.textContent?.includes('Runtime Server & LAN Gateway')),
+                hasHeading: Boolean(switcher?.shadowRoot?.textContent?.includes('Connected Jellyfin Servers')),
                 paneVisible: pane ? !pane.hasAttribute('hidden') : false,
                 hasSlotHost: Boolean(slotHost),
               };
@@ -1172,7 +1173,7 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
             break;
           }
         }
-        assert.equal(settingsRouterOk, true, '/settings must render Runtime Server & LAN Gateway inside <sbc-settings-router> servers tab');
+        assert.equal(settingsRouterOk, true, '/settings must render <sbc-server-switcher> inside <sbc-settings-router> servers tab');
 
         for (const [routePath, panelId, expectedTag] of [
           ['/libraries', 'libraries', 'sbc-carousel'],

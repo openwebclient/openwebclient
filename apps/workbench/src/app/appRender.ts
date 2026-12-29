@@ -1,29 +1,28 @@
-import { areComponentsLoadedForView, ensureComponentsForView } from '#src/components/lazyRegistry.js';
+import type { MountedOpenClientShell } from '@openwebclient/app-kit/app';
+import { applyDeviceTargetPresentation } from '@openwebclient/ui-tokens';
 import type { ClientRouter } from '@build-once-spa/client-router';
-import { getDefaultViewportReclaimer, type ClientState, type EventBus, type OpsSignalsClient, type ReactiveStore } from '@openwebclient/core';
+import type { ClientState, EventBus, ReactiveStore } from '@openwebclient/core';
 import type { DownloadEntry, PlaybackEngine } from '@openwebclient/media-core';
 import type { DeviceContext, InputManager } from '@openwebclient/platform';
-import { getComponentMemoryStats } from '@openwebclient/ui-kit/dom-utils';
 import type { SbcVideoPlayer } from '@openwebclient/ui-player';
-import { applyRoutePanelVisibility } from '@openwebclient/app-kit/views/layout';
-import { applyDeviceTargetPresentation } from '@openwebclient/ui-tokens';
 import {
-  selectNotifications, selectWatchlist, type GuidedTourController, type WorkbenchBackendSnapshot,
-  type WorkbenchDomElements, type WorkbenchSampleItem, type WorkbenchViewRenderContext,
+  selectNotifications,
+  selectWatchlist,
+  type GuidedTourController,
+  type WorkbenchBackendSnapshot,
+  type WorkbenchDomElements,
+  type WorkbenchSampleItem,
+  type WorkbenchViewRenderContext,
 } from '../shared/index.ts';
-import type { WorkbenchDisplayBridge } from './displayMatrixBridge.ts';
-import { getCachedWorkbenchRouteRenderer, loadWorkbenchRouteRenderer } from './lazyRouteLoaders.ts';
 import { resolveWorkbenchRoute } from './routes.ts';
-import { syncWorkbenchSideNav } from './workbenchNavRender.ts';
 
 /** Runtime mutable state passed into `renderWorkbenchState`. */
 export interface WorkbenchRenderContext {
   readonly els: WorkbenchDomElements;
+  readonly shell: MountedOpenClientShell<WorkbenchViewRenderContext>;
   readonly router: ClientRouter;
   readonly store: ReactiveStore<ClientState>;
   readonly eventBus: EventBus;
-  readonly opsSignals: OpsSignalsClient;
-  readonly displayBridge: WorkbenchDisplayBridge;
   readonly guidedTour: GuidedTourController;
   readonly devTools: { sync(): void; isOpen(): boolean };
   readonly getDeviceContext: () => DeviceContext;
@@ -40,50 +39,28 @@ export interface WorkbenchRenderContext {
   readonly getDownloads: () => ReadonlyArray<DownloadEntry>;
   readonly getActiveSeasonId: (itemId: string) => string | undefined;
   readonly ensurePlayerMounted: () => SbcVideoPlayer | null;
-  readonly unmountPlayer: () => void;
   readonly renderServerSwitcher?: ((host: HTMLElement) => void) | null;
 }
 
-/** Renders the active 1:1 Workbench route panel and syncs shared navigation, notifications, and diagnostics. */
+/** Renders the active Workbench view into `#openclient-view-host` and syncs shell diagnostics. */
 export const renderWorkbenchState = (ctx: WorkbenchRenderContext): void => {
   const { els, router, store } = ctx;
   const current = router.getCurrent();
-  const matchedRoute = resolveWorkbenchRoute(current.path).matched;
-  const activePanel = matchedRoute.view;
-  const routeChunkTask = ensureComponentsForView(activePanel);
+  const activePanel = resolveWorkbenchRoute(current.path).matched.view;
 
   const deviceContext = ctx.getDeviceContext();
-  const activeItems = ctx.getActiveItems();
   const activeBackend = ctx.getActiveBackend();
   const activePlayingItem = ctx.getActivePlayingItem();
-
-  applyRoutePanelVisibility(
-    typeof document !== 'undefined' ? document.getElementById('main-content') : null,
-    activePanel,
-    els.panels,
-  );
-
   const deviceCap = applyDeviceTargetPresentation(deviceContext);
+
   if (els.deviceCapEl) els.deviceCapEl.textContent = deviceCap.summary;
   if (els.backendCapEl && activeBackend) els.backendCapEl.textContent = activeBackend.capabilitiesSummary;
 
-  if (activePanel !== 'player') ctx.unmountPlayer();
-  if (activePanel !== 'open-media') els.sourceLauncherEl?.stop?.();
-
-  const layout = ctx.displayBridge.applyCurrent();
-  const savedWatchlist = [...selectWatchlist(store)];
-  syncWorkbenchSideNav(
-    els.navEl,
-    current.path,
-    activePlayingItem,
-    els.layoutInspectorEl,
-    ctx.devTools.isOpen(),
-    activeBackend?.profiles[0]?.name || 'Household Profile',
-  );
-
   const viewCtx: WorkbenchViewRenderContext = {
+    view: activePanel,
     route: current.path,
     params: current.params,
+    viewHost: els.viewHostEl,
     els,
     router,
     store,
@@ -92,10 +69,10 @@ export const renderWorkbenchState = (ctx: WorkbenchRenderContext): void => {
     deviceContext,
     inputManager: ctx.getInputManager(),
     player: ctx.getPlayer(),
-    activeItems,
+    activeItems: ctx.getActiveItems(),
     activeBackend,
     activePlayingItem,
-    savedWatchlist,
+    savedWatchlist: [...selectWatchlist(store)],
     activeCategory: ctx.getActiveCategory(),
     activeScale: ctx.getActiveScale(),
     activeComicId: ctx.getActiveComicId(),
@@ -106,34 +83,28 @@ export const renderWorkbenchState = (ctx: WorkbenchRenderContext): void => {
     ensurePlayerMounted: ctx.ensurePlayerMounted,
     renderServerSwitcher: ctx.renderServerSwitcher ?? null,
   };
-  const cachedRenderer = matchedRoute.render ?? getCachedWorkbenchRouteRenderer(activePanel);
-  if (areComponentsLoadedForView(activePanel) && cachedRenderer) {
-    cachedRenderer(viewCtx);
-  } else {
-    void Promise.all([routeChunkTask, loadWorkbenchRouteRenderer(activePanel)]).then(([, renderView]) => {
-      if (router.getCurrent().path === current.path) renderView(viewCtx);
-    });
-  }
+
+  void ctx.shell.renderRoute({
+    view: activePanel,
+    route: current.path,
+    ctx: viewCtx,
+    isLivePlayback: Boolean(activePlayingItem?.isLive),
+  });
 
   if (els.notifEl) els.notifEl.notifications = selectNotifications(store);
-
   const downloads = ctx.getDownloads();
   if (els.downloadsSlotEl) els.downloadsSlotEl.hidden = downloads.length === 0;
   if (els.downloadsPanelEl) els.downloadsPanelEl.downloads = [...downloads];
 
-  const memStats = getComponentMemoryStats();
-  const reclaimStats = getDefaultViewportReclaimer().getStats();
-  ctx.opsSignals.recordRouteView(current.path);
-  ctx.opsSignals.recordMemorySnapshot({ mountedComponents: memStats.mountedCount, reclaimedRegions: reclaimStats.reclaimedCount });
-
+  const layout = ctx.shell.displayBridge?.applyCurrent();
   if (els.diagEl) {
     els.diagEl.textContent = JSON.stringify({
       route: current.path,
       activePanel,
       targetId: deviceContext.targetId,
-      layoutMode: layout.mode,
-      navChrome: layout.navChrome,
-      strictBinding: layout.strictBinding,
+      layoutMode: layout?.mode ?? 'desktop',
+      navChrome: layout?.navChrome ?? 'top-bar',
+      strictBinding: layout?.strictBinding ?? true,
       backendId: activeBackend?.backendId ?? 'local',
     });
   }

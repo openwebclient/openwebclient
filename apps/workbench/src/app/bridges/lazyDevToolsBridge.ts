@@ -7,8 +7,8 @@ import type { PlaybackEngine } from '@openwebclient/media-core';
 import type { SbcDevToolsOverlay } from '@openwebclient/ui-chrome';
 import { getDefaultViewportReclaimer } from '@openwebclient/core';
 import type { OpsSignalsClient } from '@openwebclient/core';
+import type { ShellDisplayBridge } from '@openwebclient/app-kit/shell';
 import { selectStoreSnapshot, type WorkbenchBackendSnapshot } from '../../shared/index.ts';
-import type { WorkbenchDisplayBridge } from '../displayMatrixBridge.ts';
 
 /** Dependencies for lazy-loading and syncing the Workbench DevTools overlay. */
 export interface LazyDevToolsDeps {
@@ -20,7 +20,7 @@ export interface LazyDevToolsDeps {
   readonly getActiveBackend: () => WorkbenchBackendSnapshot | null;
   readonly getServerSummary: () => string;
   readonly getPendingBackendFlavor: () => string | null;
-  readonly displayBridge: WorkbenchDisplayBridge;
+  readonly displayBridge: ShellDisplayBridge;
   readonly opsSignals: OpsSignalsClient;
   readonly applyBackendFlavor: (flavor: string, persist?: boolean) => Promise<void>;
   readonly switchDeviceTarget: (targetId: string) => void;

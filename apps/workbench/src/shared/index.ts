@@ -9,7 +9,6 @@ export type {
   WorkbenchDomElements,
   WorkbenchPlayerActionDetail,
   WorkbenchSampleItem,
-  WorkbenchViewId,
   WorkbenchViewRenderContext,
   WorkbenchViewRenderer,
 } from './types/index.ts';

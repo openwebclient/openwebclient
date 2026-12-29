@@ -5,7 +5,7 @@ import { mountPlayerInSlot, queryWorkbenchElements, unmountPlayerFromSlot } from
 import type { SbcVideoPlayer } from '#src/index.js';
 
 describe('workbench/appElements', () => {
-  it('mounts and unmounts player slot elements and queries workbench DOM containers safely', () => {
+  it('mounts and unmounts player slot elements and queries persistent shell DOM containers safely', () => {
     const appended: unknown[] = [];
     const createdEl = { id: '', stopCalls: 0, removeCalls: 0, stop() { this.stopCalls += 1; }, remove() { this.removeCalls += 1; } };
     const slot = asDomDouble<HTMLElement>({
@@ -35,7 +35,7 @@ describe('workbench/appElements', () => {
       assert.equal(slot.innerHTML, '');
 
       const els = queryWorkbenchElements();
-      assert.deepEqual(els.panels, []);
+      assert.equal(els.viewHostEl, null);
       assert.equal(els.navEl, null);
     } finally {
       Reflect.set(globalThis, 'document', prevDoc);

@@ -24,6 +24,28 @@ export {
   type SharedEventBinder,
 } from './eventBinder.ts';
 export {
+  createAppOpsSignalsClient,
+  type AppOpsSignalsClientOptions,
+  type AppOpsSignalsHandle,
+} from './opsSignalsClient.ts';
+export {
+  createShellKeyHandler,
+  handleShellKeyDown,
+  type ShellKeyHandlerDeps,
+  type ShellKeyInputManagerLike,
+  type ShellKeyRouterLike,
+  type ShellSpatialNavigatorLike,
+} from './shellKeyHandler.ts';
+export {
+  selectNotifications,
+  selectPlayerState,
+  selectPlayerStatus,
+  selectSettings,
+  selectStoreSnapshot,
+  selectWatchlist,
+  type SelectorPlaybackEngineLike,
+} from './selectors/storeSelectors.ts';
+export {
   TV_BACK_KEY_CODES,
   bindAppVisibilityLifecycle,
   createTvExitConfirmationGuard,

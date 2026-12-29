@@ -1,8 +1,8 @@
-import type { WorkbenchViewId, WorkbenchViewRenderContext } from './types/index.ts';
+import type { AppViewId } from '@openwebclient/app-kit/routing';
+import type { WorkbenchViewRenderContext } from './types/index.ts';
 
-/** Resolves the `.panel` host element for `viewId` from `WorkbenchViewRenderContext`. */
+/** Resolves the active dynamic view host container for `viewId`. */
 export const resolvePanelHost = (
   ctx: WorkbenchViewRenderContext,
-  viewId: WorkbenchViewId,
-): HTMLElement | null =>
-  ctx.els.panels.find((panel) => panel.dataset['panel'] === viewId) ?? null;
+  _viewId: AppViewId,
+): HTMLElement | null => ctx.viewHost;
