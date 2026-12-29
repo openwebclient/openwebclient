@@ -23,6 +23,9 @@ describe('SbcGuidedTour', () => {
     });
 
     assert.equal(el.getState().totalCount, 1);
+    assert.match(root.innerHTML, /box-sizing:border-box/);
+    assert.match(root.innerHTML, /@media \(max-width:640px\)/);
+    assert.match(root.innerHTML, /focus-visible/);
     root.querySelector('button[data-tour-action="step-1"]')?.click();
     assert.equal(dispatched[0]?.type, 'sbc-tour-step');
     assert.equal(dispatched[0]?.detail['stepId'], 'step-1');

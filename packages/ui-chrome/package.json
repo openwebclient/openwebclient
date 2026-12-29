@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-chrome",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Opt-in walk-in SPA chrome Web Components & Display Matrix utilities: <sbc-layout-inspector>, <sbc-devtools-overlay>, <sbc-guided-tour>, <sbc-persona-lens>, <sbc-theme-toggle>, glossary tooltips & action feedback.",
   "type": "module",
   "sideEffects": false,
