@@ -1,3 +1,4 @@
+import { mergePlayerViewState } from '@openwebclient/app-kit/player';
 import type { LoadingState } from '@openwebclient/ui-player';
 import type { PlaybackEngine, PlaybackState } from '#src/index.js';
 import {
@@ -22,20 +23,8 @@ export const mergeWorkbenchPlayerState = (
     autoplayBlocked?: boolean;
   },
   streamLoaded: boolean,
-): PlaybackState & { loadingState?: LoadingState; autoplayBlocked?: boolean } => {
-  if (!streamLoaded) return next;
-  const keepStatus = current.status === 'paused' || current.status === 'buffering' || current.status === 'playing' || current.status === 'ended';
-  return {
-    ...next,
-    ...(keepStatus ? { status: current.status } : {}),
-    ...(current.loadingState ? { loadingState: current.loadingState } : {}),
-    ...(typeof current.autoplayBlocked === 'boolean' ? { autoplayBlocked: current.autoplayBlocked } : {}),
-    positionSec: current.positionSec,
-    durationSec: current.durationSec > 0 ? current.durationSec : next.durationSec,
-    audioTracks: current.audioTracks.length > 0 ? current.audioTracks : next.audioTracks,
-    subtitleTracks: current.subtitleTracks.length > 0 ? current.subtitleTracks : next.subtitleTracks,
-  };
-};
+): PlaybackState & { loadingState?: LoadingState; autoplayBlocked?: boolean } =>
+  mergePlayerViewState<PlaybackState, LoadingState>(next, current, streamLoaded);
 
 /** Host callbacks that turn player `download` and `play-next` commands into real workbench outcomes. */
 export interface WorkbenchPlayerActionOptions {

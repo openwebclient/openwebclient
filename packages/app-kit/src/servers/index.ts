@@ -9,11 +9,28 @@ export {
   probeServerHealth,
   type ServerHealthFetchLike,
 } from './serverHealthProbe.ts';
+export {
+  readPersistedServerState,
+  writePersistedServerState,
+  type PersistedServerState,
+  type ServerStorageLike,
+} from './serverStorage.ts';
+export {
+  createServerProfileStore,
+  type ServerProfileStore,
+  type ServerProfileStoreOptions,
+} from './serverProfileStore.ts';
+export {
+  createServerSwitchController,
+  type ServerSwitchControllerOptions,
+} from './serverSwitchController.ts';
 export type {
   ManagedServerProfile,
   RedactedServerSummary,
+  SaveCustomServerInput,
   ServerConnectionStorageLike,
   ServerProbeErrorCode,
   ServerProbeResult,
   ServerProviderFlavor,
+  ServerSwitchController,
 } from './types.ts';

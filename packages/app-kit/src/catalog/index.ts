@@ -8,6 +8,18 @@ export {
 } from './catalogGenres.ts';
 export { buildCollectionDetailsPayload, formatCatalogDurationLabel } from './detailsMapper.ts';
 export {
+  buildCatalogCollectionDetails,
+  buildCatalogItemDetails,
+} from './itemDetailsMapper.ts';
+export {
+  buildSeriesEpisodes,
+  readRawEpisodes,
+  readRawSeasons,
+  type CatalogEpisodeLike,
+  type CatalogSeasonLike,
+  type CatalogSeriesSourceLike,
+} from './seriesMetadata.ts';
+export {
   createEpisodeSelectors,
   episodeSelectors,
   type EpisodeSelectorStateLike,
@@ -22,7 +34,11 @@ export {
 } from './catalogWatchers.ts';
 export type {
   CatalogCategoryId,
+  CatalogCollectionDetailsOptions,
   CatalogFilterOption,
+  CatalogItemDetailsOptions,
+  CatalogItemDetailsPayload,
+  CatalogItemInput,
   CatalogStreamFormat,
   CollectionCardPayload,
   CollectionDetailsInput,

@@ -5,8 +5,26 @@ export {
   normalizeMediaSegments,
   resolveTrickplayTile,
 } from './trickplayAndSegments.ts';
+export {
+  mergePlayerViewState,
+  type LivePlayerViewSnapshot,
+} from './playerStateMerge.ts';
+export { createPlaybackActionController } from './playbackActionController.ts';
+export {
+  syncPlayerEpisodeDrawer,
+  type EpisodeDrawerButtonLike,
+  type EpisodeDrawerElementLike,
+  type EpisodicDisplayItemLike,
+  type PlayerUpNextTargetLike,
+  type SyncPlayerEpisodeDrawerOptions,
+} from './episodeDrawerSync.ts';
 export type {
   MediaSegmentRecord,
+  MountedPlaybackTargetLike,
+  PlaybackActionControllerOptions,
+  PlaybackActionItemLike,
+  PlaybackEngineTargetLike,
+  PlaybackFeedbackLike,
   PlayerActionDetail,
   RawEpisodeLike,
   RawMediaSegmentDto,
