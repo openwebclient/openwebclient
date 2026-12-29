@@ -39,7 +39,20 @@ export interface LazyPlaybackDeps {
   readonly getDeviceContext: () => DeviceContext;
   readonly eventBus: EventBus;
   readonly store: ReactiveStore<ClientState>;
+  readonly onReady?: () => void;
+  readonly loadModules?: () => Promise<readonly [
+    Pick<typeof import('@openwebclient/media-core'), 'createPlaybackEngine' | 'registerDefaultVideoDriver'>,
+    Pick<typeof import('@openwebclient/playback-driver-html'), 'createVideoElementDriver'>,
+    Pick<typeof import('@openwebclient/playback-driver-shaka'), 'createShakaStreamEngine'>,
+  ]>;
 }
+
+const defaultLoadModules = () =>
+  Promise.all([
+    import('@openwebclient/media-core'),
+    import('@openwebclient/playback-driver-html'),
+    import('@openwebclient/playback-driver-shaka'),
+  ]);
 
 /** Creates a lazy `PlaybackEngine` proxy that defers `media-core` and Shaka/HTML drivers until playback is needed. */
 export const createLazyPlaybackController = (deps: LazyPlaybackDeps) => {
@@ -52,11 +65,7 @@ export const createLazyPlaybackController = (deps: LazyPlaybackDeps) => {
 
     if (!loadPromise) {
       loadPromise = (async () => {
-        const [{ createPlaybackEngine, registerDefaultVideoDriver }, { createVideoElementDriver }, { createShakaStreamEngine }] = await Promise.all([
-          import('@openwebclient/media-core'),
-          import('@openwebclient/playback-driver-html'),
-          import('@openwebclient/playback-driver-shaka'),
-        ]);
+        const [{ createPlaybackEngine, registerDefaultVideoDriver }, { createVideoElementDriver }, { createShakaStreamEngine }] = await (deps.loadModules ?? defaultLoadModules)();
 
         const shakaEngine = createShakaStreamEngine();
         registerDefaultVideoDriver((opts) => createVideoElementDriver({ ...opts, engines: [shakaEngine] }));
@@ -67,6 +76,7 @@ export const createLazyPlaybackController = (deps: LazyPlaybackDeps) => {
           pendingLoad = null;
         }
 
+        deps.onReady?.();
         return realPlayer;
       })();
     }
@@ -80,8 +90,14 @@ export const createLazyPlaybackController = (deps: LazyPlaybackDeps) => {
     realPlayer = createPlaybackEngine({ deviceContext: deps.getDeviceContext(), eventBus: deps.eventBus, store: deps.store });
   };
 
+  const getPendingState = (): PlaybackState => (
+    pendingLoad
+      ? { ...IDLE_PLAYBACK_STATE, item: { id: pendingLoad.item.id, title: pendingLoad.item.title ?? '' }, status: 'loading', upNextItem: pendingLoad.options?.upNextItem ?? null }
+      : IDLE_PLAYBACK_STATE
+  );
+
   const proxy: PlaybackEngine = {
-    getState: () => (realPlayer ? realPlayer.getState() : IDLE_PLAYBACK_STATE),
+    getState: () => (realPlayer ? realPlayer.getState() : getPendingState()),
     load: (item, options) => {
       if (realPlayer) return realPlayer.load(item, options);
       pendingLoad = { item, options };
