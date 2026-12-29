@@ -21,8 +21,6 @@ import type { WorkbenchBackendSnapshot, WorkbenchSampleItem } from '../shared/in
 import { createDynamicActionElements, createLazyDevToolsProxy, createLazyRuntimeConfigBridge, createLazyTourAndRole, createWorkbenchLazyPlayback, loadWorkbenchGlossary } from './appBootHelpers.ts';
 import { mountPlayerInSlot, queryWorkbenchElements, unmountPlayerFromSlot } from './appElements.ts';
 import { renderWorkbenchState } from './appRender.ts';
-import { bindWorkbenchEvents } from './controllers/index.ts';
-import { syncPlayerDeepLink } from './playerDeepLink.ts';
 import { resolveWorkbenchRoute, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES } from './routes.ts';
 import { initWorkbenchTheme } from './themeBridge.ts';
 import { workbenchViewRegistry } from './viewRegistry.ts';
@@ -36,6 +34,9 @@ export const bootWorkbench = async (): Promise<void> => {
   const els = queryWorkbenchElements();
   const urlQuery = parseQuery(window.location.search);
   const eventBus = createEventBus(), store = createReactiveStore({ eventBus });
+  const lazyPrefsPromise = import('./bridges/lazyPreferencesAndDeepLink.ts').then((m) => m.initLazyWorkbenchPreferences(store));
+  let prefsHandle: Awaited<typeof lazyPrefsPromise> | null = null;
+  void lazyPrefsPromise.then((h) => { prefsHandle = h; });
 
   let stopWatchlistPersistence = (): void => {};
   void import('@openwebclient/app-kit/views/watchlist').then((m) => { stopWatchlistPersistence = m.bindWatchlistPersistence(store); });
@@ -47,7 +48,7 @@ export const bootWorkbench = async (): Promise<void> => {
   let player = playback.proxy;
   let activeItems: ReadonlyArray<WorkbenchSampleItem> = [], activeBackend: WorkbenchBackendSnapshot | null = null, activePlayingItem: WorkbenchSampleItem | null = null, activeCategory = 'all';
 
-  let activeScale = 0, activeComicId = '', streamLoaded = false, searchQuery = '';
+  let activeScale = 0, activeComicId = '', streamLoaded = false, searchQuery = (urlQuery['q'] ?? '').trim().slice(0, 256);
   let playerEl: SbcVideoPlayer | null = null;
 
   const router = createClientRouter({ eventBus, routes: WORKBENCH_ROUTES }), spatialNav = createSpatialDomNavigator({ rootContainer: els.shellEl, eventBus });
@@ -118,8 +119,14 @@ export const bootWorkbench = async (): Promise<void> => {
   });
 
   const syncDeepLink = async (path = router.getCurrent().path): Promise<void> => {
-    if (needsPlaybackEngine(resolveWorkbenchRoute(path).matched.view)) await playback.ensurePlaybackEngine();
-    await syncPlayerDeepLink({ path, activeItems, activePlayingItem, streamLoaded, playItem: actions.playItem });
+    const resolved = resolveWorkbenchRoute(path);
+    if (needsPlaybackEngine(resolved.matched.view)) await playback.ensurePlaybackEngine();
+    const handle = prefsHandle ?? (await lazyPrefsPromise);
+    if (resolved.matched.view === 'search') {
+      const q = handle.getSearchQuery(path);
+      if (q) searchQuery = q;
+    }
+    await handle.syncDeepLink({ path, activeItems, activePlayingItem, streamLoaded, playItem: actions.playItem });
   };
 
   const initialView = resolveWorkbenchRoute(router.resolveCurrent().path).matched.view;
@@ -127,21 +134,34 @@ export const bootWorkbench = async (): Promise<void> => {
   document.getElementById('workbench-boot-shell')?.remove();
 
   router.start();
-  router.subscribe((route) => { runtimeCfg.notifyLocation(window.location.href); renderState(); void syncDeepLink(route.path); });
+  router.subscribe((route) => {
+    runtimeCfg.notifyLocation(window.location.href);
+    if (prefsHandle && resolveWorkbenchRoute(route.path).matched.view === 'search') {
+      searchQuery = prefsHandle.getSearchQuery(route.path);
+    }
+    renderState();
+    void syncDeepLink(route.path);
+  });
 
+  const { bindWorkbenchEvents } = await import('./controllers/index.ts');
   bindWorkbenchEvents({
     router, store, getPlayer: () => player, getActiveItems: () => activeItems, getActivePlayingItem: () => activePlayingItem,
     getStreamLoaded: () => streamLoaded, getPlayerEl: () => playerEl, feedback: actionFeedback, downloadItem: actions.downloadItem, removeDownload: actions.removeDownload,
     onSelectSeason: actions.selectSeason, setSearchQuery: (q) => { searchQuery = q; }, playItem: actions.playItem,
     renderState, browseFilters: null, browseScale: null, comicPicker: null, openDetails: (item) => { router.navigate(`/details/${item.id}`); },
     onUtilityAction: (action) => {
-      if (action === 'toggle-theme') { applyDisplayTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light', DEFAULT_DISPLAY_THEME_STORAGE_KEY); renderState(); }
+      if (action === 'toggle-theme') {
+        const nextTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        prefsHandle?.updateTheme(nextTheme);
+        applyDisplayTheme(nextTheme, DEFAULT_DISPLAY_THEME_STORAGE_KEY);
+        renderState();
+      }
       else if (action === 'toggle-inspector' && els.layoutInspectorEl) { if (devTools.isOpen()) devTools.close(); els.layoutInspectorEl.open = !els.layoutInspectorEl.open; renderState(); }
       else if (action === 'toggle-devtools') { if (els.layoutInspectorEl?.open) els.layoutInspectorEl.open = false; devTools.toggle(); renderState(); }
     },
     onSelectCategory: (cat) => { activeCategory = cat; renderState(); }, onSelectScale: (scale) => { activeScale = scale; renderState(); }, onSelectComic: (id) => { activeComicId = id; renderState(); },
     onKeyDown: (e) => handleShellKeyDown(e, { getInputManager: () => inputManager, spatialNav, router, devTools, getLayoutInspectorEl: () => els.layoutInspectorEl, getNavEl: () => els.navEl, getSearchViewEl: () => els.viewHostEl?.querySelector<SbcSearchView>('sbc-search-view') ?? null }),
-    onPageHide: () => { stopWatchlistPersistence(); cleanupModality(); runtimeCfg.dispose(); shell.unmount(); unmountPlayer(); },
+    onPageHide: () => { prefsHandle?.dispose(); stopWatchlistPersistence(); cleanupModality(); runtimeCfg.dispose(); shell.unmount(); unmountPlayer(); },
   });
 
   await actions.applyBackendFlavor(urlQuery['backend'] || 'jellyfin');

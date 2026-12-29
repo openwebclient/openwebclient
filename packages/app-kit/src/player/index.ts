@@ -30,6 +30,7 @@ export type {
   MountedPlaybackTargetLike,
   PlaybackActionControllerOptions,
   PlaybackActionItemLike,
+  PlaybackActionPlayOptions,
   PlaybackEngineTargetLike,
   PlaybackFeedbackLike,
   PlayerActionDetail,

@@ -1349,6 +1349,78 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           assert.equal(mounted, true, `Lifted route ${routePath} must mount ${expectedTag} inside active panel`);
         }
 
+        // 8. Preference reload persistence & cold deep-link restoration
+        await sendComicsCdp('Runtime.evaluate', {
+          expression: `document.dispatchEvent(new CustomEvent('sbc-nav-utility', { detail: { action: 'toggle-theme' }, bubbles: true }))`,
+        });
+        await new Promise((r) => setTimeout(r, 150));
+        const persistedPrefRes = await sendComicsCdp('Runtime.evaluate', {
+          expression: `(() => {
+            const raw = localStorage.getItem('openclient:preferences:v1');
+            const parsed = raw ? JSON.parse(raw) : null;
+            return { theme: document.documentElement.getAttribute('data-theme'), schemaVersion: parsed?.schemaVersion, prefTheme: parsed?.preferences?.theme };
+          })()`,
+          returnByValue: true,
+        });
+        const prefVal = (persistedPrefRes['result'] as { value?: { theme: string; schemaVersion: number; prefTheme: string } } | undefined)?.value;
+        assert.equal(prefVal?.schemaVersion, 1);
+        assert.equal(prefVal?.theme, 'light');
+        assert.equal(prefVal?.prefTheme, 'light');
+
+        await sendComicsCdp('Page.reload');
+        let reloadedLight = false;
+        const reloadDeadline = Date.now() + 8000;
+        while (Date.now() < reloadDeadline) {
+          await new Promise((r) => setTimeout(r, 150));
+          const res = await sendComicsCdp('Runtime.evaluate', {
+            expression: `document.documentElement.getAttribute('data-theme') === 'light' && Boolean(document.querySelector('main[data-active-view]'))`,
+            returnByValue: true,
+          });
+          if ((res['result'] as { value?: boolean } | undefined)?.value) {
+            reloadedLight = true;
+            break;
+          }
+        }
+        assert.equal(reloadedLight, true, 'Persisted light theme must survive full page reload');
+
+        await sendComicsCdp('Page.navigate', { url: `${baseUrl}/search?q=Sintel` });
+        let searchRestored = false;
+        const searchDeadline = Date.now() + 8000;
+        while (Date.now() < searchDeadline) {
+          await new Promise((r) => setTimeout(r, 150));
+          const res = await sendComicsCdp('Runtime.evaluate', {
+            expression: `(() => {
+              const el = document.querySelector('section[data-panel="search"].active sbc-search-view');
+              const input = el?.shadowRoot?.querySelector('input');
+              const text = el?.shadowRoot?.textContent || '';
+              return el ? { query: input?.value ?? '', hasMatch: text.includes('Sintel') } : null;
+            })()`,
+            returnByValue: true,
+          });
+          const val = (res['result'] as { value?: { query: string; hasMatch: boolean } | null } | undefined)?.value;
+          if (val && val.query === 'Sintel' && val.hasMatch) {
+            searchRestored = true;
+            break;
+          }
+        }
+        assert.equal(searchRestored, true, 'Cold deep-link /search?q=Sintel must restore search query and results');
+
+        await sendComicsCdp('Page.navigate', { url: `${baseUrl}/reader/comic-pepper-carrot-ep01?page=2` });
+        let readerPageRestored = false;
+        const readerPageDeadline = Date.now() + 8000;
+        while (Date.now() < readerPageDeadline) {
+          await new Promise((r) => setTimeout(r, 150));
+          const res = await sendComicsCdp('Runtime.evaluate', {
+            expression: `document.querySelector('section[data-panel="reader"].active sbc-book-reader')?.bookState?.currentPage === 1`,
+            returnByValue: true,
+          });
+          if ((res['result'] as { value?: boolean } | undefined)?.value) {
+            readerPageRestored = true;
+            break;
+          }
+        }
+        assert.equal(readerPageRestored, true, 'Cold deep-link /reader/comic-pepper-carrot-ep01?page=2 must restore page index 1');
+
         wsComics.close();
         assert.deepEqual(comicsPageErrors, [], `Expected zero page errors on comics/reader E2E: ${comicsPageErrors.join('; ')}`);
         assert.deepEqual(comicsConsoleErrors, [], `Expected zero console errors on comics/reader E2E: ${comicsConsoleErrors.join('; ')}`);

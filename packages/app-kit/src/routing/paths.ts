@@ -6,7 +6,12 @@ export const APP_PATHS = /*#__PURE__*/ Object.freeze({
   browse: (): string => '/browse',
   library: (id: string): string => `/library/${seg(id)}`,
   details: (id: string): string => `/details/${seg(id)}`,
-  player: (id?: string): string => (id ? `/player/${seg(id)}` : '/player'),
+  player: (id?: string, startTimeSec?: number): string => {
+    const base = id ? `/player/${seg(id)}` : '/player';
+    return typeof startTimeSec === 'number' && Number.isFinite(startTimeSec) && startTimeSec > 0
+      ? `${base}?t=${Math.floor(startTimeSec)}`
+      : base;
+  },
   watch: (id: string): string => `/watch/${seg(id)}`,
   liveTv: (): string => '/live-tv',
   comics: (): string => '/comics',
@@ -16,7 +21,10 @@ export const APP_PATHS = /*#__PURE__*/ Object.freeze({
   },
   watchlist: (): string => '/watchlist',
   openMedia: (): string => '/open-media',
-  search: (): string => '/search',
+  search: (query?: string): string => {
+    const trimmed = typeof query === 'string' ? query.trim() : '';
+    return trimmed ? `/search?q=${seg(trimmed)}` : '/search';
+  },
   profiles: (): string => '/profiles',
   settings: (): string => '/settings',
   libraries: (): string => '/libraries',

@@ -2,6 +2,7 @@ import { resolveNextPlayableItem, resolvePlayableCatalogItem } from '../catalog/
 import type {
   PlaybackActionControllerOptions,
   PlaybackActionItemLike,
+  PlaybackActionPlayOptions,
 } from './types.ts';
 
 /** Creates a headless playback action controller with busy-state, routing, mount, and toast lifecycle. */
@@ -13,10 +14,10 @@ export const createPlaybackActionController = <
   TResult = unknown,
 >(
   deps: PlaybackActionControllerOptions<TItem, TSource, TDevice, TEventBus, TResult>,
-): ((item: TItem, source?: TSource) => Promise<void>) => {
+): ((item: TItem, source?: TSource, playOptions?: PlaybackActionPlayOptions) => Promise<void>) => {
   const { feedback } = deps;
 
-  return async (item, source = deps.defaultSource) => {
+  return async (item, source = deps.defaultSource, playOptions) => {
     const pending = item.isLive ? `Tuning ${item.title}…` : `Loading ${item.title}…`;
     if (!feedback.begin('play', pending)) return;
 
@@ -42,7 +43,14 @@ export const createPlaybackActionController = <
         },
       });
 
-      deps.navigate(`/player/${fullItem.id}`);
+      const startSec =
+        typeof playOptions?.startTimeSec === 'number' &&
+        Number.isFinite(playOptions.startTimeSec) &&
+        playOptions.startTimeSec > 0
+          ? Math.floor(playOptions.startTimeSec)
+          : null;
+
+      deps.navigate(startSec !== null ? `/player/${fullItem.id}?t=${startSec}` : `/player/${fullItem.id}`);
       deps.renderState();
       deps.focusPlayerHeading?.();
 
@@ -71,6 +79,9 @@ export const createPlaybackActionController = <
       });
 
       if (loaded) {
+        if (startSec !== null && !fullItem.isLive) {
+          deps.getPlayer().seek?.(startSec);
+        }
         const message = fullItem.isLive ? `Now tuned to: ${fullItem.title}` : `Now playing: ${fullItem.title}`;
         feedback.settle('play', message);
         deps.notify(message);

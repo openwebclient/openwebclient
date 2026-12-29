@@ -49,5 +49,8 @@ describe('app-kit/player/playbackActionController', () => {
     assert.ok(events.includes('nav:/player/ep-1'));
     assert.ok(events.includes('loadMedia:https://cdn.invalid/p.jpg:WEBVTT'));
     assert.ok(events.includes('settle:Now playing: Episode 1'));
+
+    await playItem(item, 'details', { startTimeSec: 120 });
+    assert.ok(events.includes('nav:/player/ep-1?t=120'));
   });
 });

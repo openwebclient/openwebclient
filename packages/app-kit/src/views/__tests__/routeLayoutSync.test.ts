@@ -2,10 +2,15 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   SHARED_ROUTE_METADATA,
+  isSharedRouteId,
+  renderSharedBrowseView,
+  renderSharedSearchView,
+  renderSharedWatchlistView,
   syncRouteHeaderCopy,
   syncRouteViewLayout,
   type RoutePanelElementLike,
 } from '../index.ts';
+import { selectPlayerStatus } from '../../shell/selectors/storeSelectors.ts';
 
 describe('@openwebclient/app-kit/views routeLayoutSync', () => {
   it('defines metadata for all 39 canonical routes', () => {
@@ -35,5 +40,25 @@ describe('@openwebclient/app-kit/views routeLayoutSync', () => {
     syncRouteHeaderCopy(h1, p, 'browse');
     assert.equal(h1.textContent, 'Browse Full Catalog');
     assert.match(p.textContent, /Filter titles/);
+    assert.equal(isSharedRouteId('browse'), true);
+
+    const results = renderSharedSearchView({
+      query: 'Sintel',
+      showVirtualKeyboard: false,
+      items: [{ title: 'Sintel', kind: 'Movie', category: 'scifi', synopsis: 'Dragon' }],
+    });
+    assert.equal(results.length, 1);
+
+    const browsed = renderSharedBrowseView({
+      activeCategory: 'scifi',
+      activeScale: 10,
+      baseItems: [{ id: '1', category: 'scifi' }],
+      buildScaledItems: (n) => Array.from({ length: n }, (_, i) => ({ id: String(i), category: i % 2 === 0 ? 'scifi' : 'anime' })),
+      matchesCategory: (item, cat) => item.category === cat,
+    });
+    assert.equal(browsed.length, 5);
+
+    renderSharedWatchlistView({ items: [{ id: '1' }] });
+    assert.equal(selectPlayerStatus({ getState: () => ({ status: 'playing' }) }), 'playing');
   });
 });

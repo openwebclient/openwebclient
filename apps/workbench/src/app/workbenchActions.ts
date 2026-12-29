@@ -1,4 +1,5 @@
 import type { ClientRouter, ClientState, EventBus, ReactiveStore } from '@openwebclient/core';
+import type { PlaybackActionPlayOptions } from '@openwebclient/app-kit/player';
 import type { DeviceContext } from '@openwebclient/platform';
 import type { DownloadEntry, PlaybackEngine } from '@openwebclient/media-core';
 import type { SbcVideoPlayer } from '@openwebclient/ui-player';
@@ -34,7 +35,7 @@ export interface WorkbenchActionDeps {
 
 /** Playback, download, season, and backend actions coordinated with pending + settled feedback. */
 export interface WorkbenchActions {
-  playItem: (item: WorkbenchSampleItem, source?: PlayItemSource) => Promise<void>;
+  playItem: (item: WorkbenchSampleItem, source?: PlayItemSource, options?: PlaybackActionPlayOptions) => Promise<void>;
   downloadItem: (item: WorkbenchSampleItem, source?: DownloadItemSource) => Promise<void>;
   removeDownload: (itemId: string) => void;
   selectSeason: (itemId: string, seasonId: string) => void;

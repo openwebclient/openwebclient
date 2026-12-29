@@ -1,6 +1,6 @@
 import { ensureComponentsForView } from '#src/components/lazyRegistry.js';
 import type { ClientRouter } from '@build-once-spa/client-router';
-import { createPlaybackActionController } from '@openwebclient/app-kit/player';
+import { createPlaybackActionController, type PlaybackActionPlayOptions } from '@openwebclient/app-kit/player';
 import type { ClientState, EventBus, ReactiveStore } from '@openwebclient/core';
 import type { PlaybackEngine } from '@openwebclient/media-core';
 import type { DeviceContext } from '@openwebclient/platform';
@@ -41,6 +41,7 @@ export const applyPlayBusy = (
 export const createPlayItem = (deps: PlaybackActionDeps): (
   item: WorkbenchSampleItem,
   source?: PlayItemSource,
+  options?: PlaybackActionPlayOptions,
 ) => Promise<void> =>
   createPlaybackActionController<WorkbenchSampleItem, PlayItemSource, DeviceContext, EventBus, unknown>({
     defaultSource: 'details',

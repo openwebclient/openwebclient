@@ -117,6 +117,12 @@ export interface MountedPlaybackTargetLike<TDevice = unknown, TEventBus = unknow
 /** Structural playback engine interface decoupled from `@openwebclient/media-core`. */
 export interface PlaybackEngineTargetLike<TItem extends PlaybackActionItemLike = PlaybackActionItemLike> {
   load(item: TItem, options?: unknown): void;
+  seek?(targetSec: number): unknown;
+}
+
+/** Optional per-invocation playback options (e.g., deep-link start time). */
+export interface PlaybackActionPlayOptions {
+  readonly startTimeSec?: number | null | undefined;
 }
 
 /** Dependencies injected into `createPlaybackActionController`. */
