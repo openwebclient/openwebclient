@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-recycler",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-framework domain-agnostic virtualized rail and sliding-window calculation primitive (<sbc-recycler-rail>).",
   "type": "module",
   "sideEffects": false,

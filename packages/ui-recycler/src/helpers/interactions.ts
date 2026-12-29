@@ -34,11 +34,17 @@ const wheel = (r: ShadowRoot, c: RailView, e: Event): void => {
   const w = c.vw();
   const m = num(e, 'deltaMode') ?? 0;
   const f = m === 1 ? 16 : m === 2 ? Math.max(1, w) : 1;
+
   const x = (num(e, 'deltaX') ?? 0) * f;
   const y = (num(e, 'deltaY') ?? 0) * f;
-  const d = bool(e, 'shiftKey') && Math.abs(y) >= Math.abs(x) ? y : Math.abs(x) >= Math.abs(y) ? x : y;
+  const shift = bool(e, 'shiftKey');
+  const isHorizontal = Math.abs(x) > Math.abs(y);
 
-  if (!c.to(r, c.x + d, w)) return;
+  // Preserve vertical trackpad page scrolling unless Shift+wheel or horizontal swipe
+  if (!shift && !isHorizontal) return;
+
+  const d = shift && Math.abs(y) >= Math.abs(x) ? y : x;
+  if (d === 0 || !c.to(r, c.x + d, w)) return;
   e.preventDefault?.();
   e.stopPropagation?.();
 };
