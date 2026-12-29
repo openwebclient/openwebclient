@@ -18,7 +18,7 @@ export const renderPlayerMarkup = (): string => {
     <div id="caption" class="caption-overlay" aria-live="polite"></div>
     <div id="scrub-preview" class="scrub-preview"><img id="scrub-thumb" alt="Seek preview thumbnail" hidden style="display:none"/><span id="scrub-label"></span></div>
     <div id="ad-banner" class="banner" role="status"></div>
-    <div id="upnext-banner" class="banner" role="region" aria-label="Up Next"><span id="upnext-text"></span><button type="button" class="text-pill" data-cmd="play-next">Play Next</button></div>
+    <div id="upnext-banner" class="banner" role="region" aria-label="Up Next"><span id="upnext-text"></span><button type="button" class="text-pill" data-cmd="play-next">Play Next</button><button type="button" class="text-pill" data-cmd="dismiss-upnext" aria-label="Dismiss Up Next">Dismiss</button></div>
     <div id="next-episode-slot" class="next-episode-slot" hidden></div>
     <div id="err-banner" class="banner error" role="alert"></div>
     <div class="skip-actions"><button id="btn-skip" type="button" class="text-pill" data-cmd="skip" style="display:none">Skip</button><button id="btn-undo-skip" type="button" class="text-pill" data-cmd="undo-skip" style="display:none">Undo</button></div>

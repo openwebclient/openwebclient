@@ -38,6 +38,13 @@ export const executePlayerButtonCommand = (
 ): void => {
   const { video } = els;
 
+  if (cmd === 'dismiss-upnext') {
+    host._dismissedUpNextKey = `${host._state.item?.id ?? ''}::${host._state.upNextItem?.id ?? ''}`;
+    host.updateBanners();
+    emitComponentEvent(host, 'sbc-player-action', { command: cmd });
+    return;
+  }
+
   if (cmd === 'toggle-autoplay') {
     const nextAuto = !Boolean(host._autoplayNext ?? host._state.autoplayNext);
     host._autoplayNext = nextAuto;

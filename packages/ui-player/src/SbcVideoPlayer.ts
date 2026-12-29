@@ -45,16 +45,12 @@ export class SbcVideoPlayer extends BaseElement {
   _qos: QosMetrics | null = null; _errorMessage = '';
   _showQos = false;
   _busyCommand: string | null = null;
+  _dismissedUpNextKey: string | null = null;
   _parity: PlayerParityControllers | null = null;
   _pendingNextEpisode: NextEpisodeItem | null = null;
   set playerState(val: Partial<PlayerViewState> | null | undefined) {
     const prevItemId = this._state.item?.id ?? null;
-    this._state = mergeVideoPlayerState(this._state, val, {
-      autoplayNext: this._autoplayNext,
-      frameRate: this._frameRate,
-      resolvedDurationSec: this._resolvedMediaDurationSec,
-      streamTextTracks: this._streamTextTracks,
-    });
+    this._state = mergeVideoPlayerState(this._state, val, { autoplayNext: this._autoplayNext, frameRate: this._frameRate, resolvedDurationSec: this._resolvedMediaDurationSec, streamTextTracks: this._streamTextTracks });
 
     if ((this._state.item?.id ?? null) !== prevItemId) {
       clearSkipTracking(this); this._skipItemId = this._state.item?.id ?? null;
@@ -136,13 +132,17 @@ export class SbcVideoPlayer extends BaseElement {
     this._parity?.syncPlayback();
   }
   updateTrackSelectors(): void { if (this._els) syncTrackSelectors(this._els, this._state); }
-  updateBanners(): void { if (this._els) syncBanners(this._els, this._state, this._errorMessage, this._busyCommand); }
+  updateBanners(): void {
+    if (!this._els) return;
+    const key = `${this._state.item?.id ?? ''}::${this._state.upNextItem?.id ?? ''}`;
+    syncBanners(this._els, this._state, this._errorMessage, this._busyCommand, this._dismissedUpNextKey === key);
+  }
   updateQos(): void { if (this._els) syncQos(this._els, this._state, this._qos, this._driver, this._showQos); }
   updateView(): void {
     this.ensureDom();
     if (!this._els) return;
-
     this.updateStatusAndButtons(); this.updateTimeline(); this.updateTrackSelectors();
+
     this.updateCaption(); this.updateBanners(); this.updateQos();
   }
 }

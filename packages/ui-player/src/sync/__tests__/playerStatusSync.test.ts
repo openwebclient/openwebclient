@@ -64,12 +64,21 @@ describe('playerStatusSync', () => {
     };
     syncStatusAndButtons(els, readyState);
     syncBanners(els, readyState, '');
-    assert.equal(els.upNextBanner.style.display, 'flex');
-    assert.ok(els.upNextText.textContent?.includes('Up Next: Next Item'));
+    assert.equal(els.upNextBanner.style.display, 'none', 'banner stays hidden during normal playback before countdown');
     assert.equal(els.nb?.disabled, false);
     assert.equal(els.nb?.title, 'Play next: Next Item');
     assert.equal(els.db?.disabled, false);
     assert.equal(els.db?.title, 'Download offline');
+
+    syncBanners(els, { ...readyState, isLive: true, upNextCountdownSec: 10 }, '');
+    assert.equal(els.upNextBanner.style.display, 'none', 'live streams never show Up Next banner');
+
+    syncBanners(els, { ...readyState, upNextCountdownSec: 5 }, '');
+    assert.equal(els.upNextBanner.style.display, 'flex');
+    assert.ok(els.upNextText.textContent?.includes('Up Next: Next Item in 5s'));
+
+    syncBanners(els, { ...readyState, upNextCountdownSec: 5 }, '', null, true);
+    assert.equal(els.upNextBanner.style.display, 'none', 'dismissing Up Next hides banner');
 
     syncBanners(els, readyState, '', 'play-next');
     assert.equal(els.nb?.disabled, false, 'busy play-next stays focusable while guarded');

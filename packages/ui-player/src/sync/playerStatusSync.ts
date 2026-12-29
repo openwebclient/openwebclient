@@ -112,6 +112,7 @@ export const syncBanners = (
   state: PlayerViewState,
   errorMessage: string,
   busyCommand?: string | null,
+  upNextDismissed = false,
 ): void => {
   els.adBanner.style.display = state.activeAdBreak ? 'flex' : 'none';
   if (state.activeAdBreak) els.adBanner.textContent = `Ad Break (${state.activeAdBreak.remainingSec || 15}s) — Seek locked`;
@@ -119,8 +120,11 @@ export const syncBanners = (
   const upNext = state.upNextItem;
   const title = typeof upNext?.title === 'string' ? upNext.title : '';
   const hasUpNext = Boolean(upNext?.id && title);
-  els.upNextBanner.style.display = hasUpNext ? 'flex' : 'none';
-  els.upNextText.textContent = hasUpNext ? `Up Next: ${title}${state.upNextCountdownSec > 0 ? ` in ${state.upNextCountdownSec}s` : ''}` : '';
+  const nextSlotVisible = els.nextEpisodeSlot?.hidden === false;
+
+  const showUpNext = hasUpNext && !upNextDismissed && !state.isLive && !state.activeAdBreak && !nextSlotVisible && (state.upNextCountdownSec > 0 || state.status === 'ended');
+  els.upNextBanner.style.display = showUpNext ? 'flex' : 'none';
+  els.upNextText.textContent = showUpNext ? `Up Next: ${title}${state.upNextCountdownSec > 0 ? ` in ${state.upNextCountdownSec}s` : ''}` : '';
   syncCmd(els, state, busyCommand);
 
   els.errBanner.style.display = errorMessage ? 'flex' : 'none';
