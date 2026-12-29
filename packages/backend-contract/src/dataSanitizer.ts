@@ -1,6 +1,6 @@
+import type { MediaItem } from '@openwebclient/data-types/media';
 import type { StructuredLogger } from '@openwebclient/data-types/runtime';
 import { normalizeMediaItem, type RawMediaItemInput } from './contract.ts';
-import type { MediaItem } from './types/index.ts';
 
 /** Summary of healthy, healed, and quarantined entries after catalog sanitization. */
 export interface QuarantineCatalogResult {

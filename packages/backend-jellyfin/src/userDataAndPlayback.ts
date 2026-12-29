@@ -1,4 +1,4 @@
-import type { JsonHttpRequest } from '@openwebclient/backend-contract/types';
+import type { JsonHttpRequest } from '@openwebclient/data-types/backend';
 import type { JellyfinAdapterState } from './authAndProfiles.ts';
 import { createJellyfinPlayback } from './playback.ts';
 import { createJellyfinUserData } from './userData.ts';

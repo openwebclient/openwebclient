@@ -28,4 +28,4 @@ export type {
   SpaSurfaceId,
   UrlToClientEnvEntry,
   UrlToClientEnvMap,
-} from '@openwebclient/backend-contract/types';
+} from '@openwebclient/data-types';

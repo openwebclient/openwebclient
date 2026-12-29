@@ -19,11 +19,6 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./types": {
-      "@openclient/source": "./src/types/index.ts",
-      "types": "./dist/types/index.d.ts",
-      "import": "./dist/types/index.js"
-    },
     "./l0": {
       "@openclient/source": "./src/l0/index.ts",
       "types": "./dist/l0/index.d.ts",

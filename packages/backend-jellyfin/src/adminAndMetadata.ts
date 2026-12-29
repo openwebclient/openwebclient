@@ -1,4 +1,4 @@
-import type { JsonHttpRequest } from '@openwebclient/backend-contract/types';
+import type { JsonHttpRequest } from '@openwebclient/data-types/backend';
 import type { JellyfinAdapterState } from './authAndProfiles.ts';
 
 /** Extended Jellyfin REST surface for server administration, metadata editing, and setup wizard flows. */

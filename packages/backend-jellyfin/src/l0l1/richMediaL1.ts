@@ -7,7 +7,7 @@ import type {
   RichMediaExtension,
   RichPlaylistDescriptor,
 } from '@openwebclient/backend-contract/l1';
-import type { JsonHttpRequest, MediaItem } from '@openwebclient/backend-contract/types';
+import type { JsonHttpRequest, MediaItem } from '@openwebclient/data-types';
 import type { JellyfinAdapterState } from '../authAndProfiles.ts';
 
 /** Creates an L1 `RichMediaExtension` over Jellyfin music albums, playlists, books, comics, and photos. */

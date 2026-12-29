@@ -2,9 +2,9 @@ import type {
   BackendCapabilities,
   MediaItem,
   RawMediaItemInput,
-} from './types/index.ts';
+} from '@openwebclient/data-types';
 
-export type { RawMediaItemInput } from './types/index.ts';
+export type { RawMediaItemInput } from '@openwebclient/data-types/media';
 
 export const REQUIRED_BACKEND_DOMAINS = Object.freeze([
   'auth',

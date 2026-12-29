@@ -1,4 +1,4 @@
-import type { SkipSegment } from '@openwebclient/backend-contract/types';
+import type { SkipSegment } from '@openwebclient/data-types/media';
 import { isRecord } from '@openwebclient/core';
 
 /** Semantic classification inferred from a {@link SkipSegment} label. */

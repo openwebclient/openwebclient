@@ -1,4 +1,4 @@
-import type { ProfileRecord } from '#src/index.js';
+import type { ProfileRecord } from '@openwebclient/data-types/backend';
 import type { WorkbenchSampleItem } from './catalog.ts';
 
 /** Resolved catalog, profile, and metadata snapshot loaded from the active workbench DI backend. */

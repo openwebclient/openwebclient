@@ -5,7 +5,7 @@ import {
   isSecretStringValue,
   redactSensitiveConfigFields,
 } from '@openwebclient/core/security';
-import type { RuntimeEnvSignals } from '@openwebclient/backend-contract/types';
+import type { RuntimeEnvSignals } from '@openwebclient/data-types/env';
 import { ClientEnvConfigError } from './validators.ts';
 
 export { DEFAULT_ENV_ALLOWLIST };

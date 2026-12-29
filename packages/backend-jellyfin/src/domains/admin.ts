@@ -1,4 +1,4 @@
-import type { JsonHttpRequest } from '@openwebclient/backend-contract/types';
+import type { JsonHttpRequest } from '@openwebclient/data-types/backend';
 
 function toRecordArray(res: unknown): Array<Record<string, unknown>> {
   if (!Array.isArray(res)) return [];

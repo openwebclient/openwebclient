@@ -1,4 +1,4 @@
-import type { JsonHttpRequest, ProfileRecord } from '@openwebclient/backend-contract/types';
+import type { JsonHttpRequest, ProfileRecord } from '@openwebclient/data-types/backend';
 import type { StreamingOttState } from './types.ts';
 
 /** Creates the Streaming OTT multi-profile CRUD domain slice. */

@@ -1,4 +1,4 @@
-import type { HomeFeedResult, MediaItem } from '../types/index.ts';
+import type { HomeFeedResult, MediaItem } from '@openwebclient/data-types';
 import type { InMemoryStore } from './authAndProfiles.ts';
 
 /** Resolves a catalog, load-test clone, episode, or live-channel item by ID. */

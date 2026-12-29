@@ -7,7 +7,7 @@ import type {
   VodSeriesSummary,
   VodTrickplaySheet,
 } from '@openwebclient/backend-contract/l1';
-import type { MediaItem } from '@openwebclient/backend-contract/types';
+import type { MediaItem } from '@openwebclient/data-types/media';
 import type { TrickplayInfoResult } from '../streaming/trickplayNormalize.ts';
 import type { NormalizedMediaSegment } from '../skipSegments.ts';
 

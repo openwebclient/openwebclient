@@ -1,5 +1,5 @@
+import type { BackendUser, MediaItem, ProfileRecord } from '@openwebclient/data-types';
 import type { EpgProgram } from '../seedData.ts';
-import type { BackendUser, MediaItem, ProfileRecord } from '../types/index.ts';
 
 /** Mutable local state container shared across all domains of the in-memory DI backend. */
 export interface InMemoryStore {

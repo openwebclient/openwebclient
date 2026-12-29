@@ -1,3 +1,4 @@
+import type { MediaBackendContract } from '@openwebclient/data-types/backend';
 import { isRecord } from '@openwebclient/primitives/guards';
 import {
   createL0Envelope,
@@ -5,7 +6,6 @@ import {
   isL0ResourceEnvelope,
   isPlaybackSourceDescriptor,
 } from '../l0/index.ts';
-import type { MediaBackendContract } from '../types/backend.ts';
 
 /** Outcome recorded for a single conformance assertion step. */
 export interface ConformanceCheckResult {

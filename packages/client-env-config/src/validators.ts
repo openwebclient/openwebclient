@@ -3,7 +3,7 @@ import type {
   ClientEnvToBackendEnvMap,
   OpenClientRootEnvConfig,
   UrlToClientEnvMap,
-} from '@openwebclient/backend-contract/types';
+} from '@openwebclient/data-types/env';
 
 export type { ClientEnvConfigErrorCode };
 

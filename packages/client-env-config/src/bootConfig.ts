@@ -2,7 +2,7 @@ import type {
   OpenClientRuntimeConfig,
   ResolvedRuntimeBootConfig,
   ResolveRuntimeBootConfigInput,
-} from '@openwebclient/backend-contract/types';
+} from '@openwebclient/data-types/env';
 import { assertNoEmbeddedSecrets } from './envAllowlist.ts';
 import { DEFAULT_ROOT_CONFIG } from './defaults.ts';
 

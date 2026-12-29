@@ -4,7 +4,7 @@ import type {
   OpenClientEnvConfig,
   OpenClientRootEnvConfig,
   ServerConnectionProfile,
-} from '@openwebclient/backend-contract/types';
+} from '@openwebclient/data-types';
 import type { PersistedStorage } from '@openwebclient/core/web/persistedStorage';
 import { DEFAULT_ROOT_CONFIG } from './defaults.ts';
 import { chooseClientEnvConfig } from './resolver.ts';

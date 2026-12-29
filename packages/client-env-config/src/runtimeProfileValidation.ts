@@ -2,7 +2,7 @@ import type {
   BackendEnvironmentLevel,
   CanonicalBackendEnvId,
   ServerConnectionProfile,
-} from '@openwebclient/backend-contract/types';
+} from '@openwebclient/data-types';
 import {
   BACKEND_ENV_LEVELS,
   CANONICAL_BACKEND_ENVS,

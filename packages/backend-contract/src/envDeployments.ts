@@ -2,7 +2,7 @@ import type {
   CanonicalBackendEnvId,
   SpaDeploymentSurfaceConfig,
   SpaSurfaceId,
-} from './types/index.ts';
+} from '@openwebclient/data-types/env';
 
 function pickOrigin(env: CanonicalBackendEnvId, prodOrigin: string, slug: string): string {
   if (env === 'prod') return prodOrigin;

@@ -75,7 +75,7 @@ const RAW_SPECS: ReadonlyArray<ComponentPackageSpec> = [
     id: 'backend-ott', name: '@openwebclient/backend-ott', dirName: 'backend-ott',
     description: 'Opt-in Streaming OTT / SVOD backend DI adapter with 401 single-flight refresh, catalog & profile APIs.',
     source: { type: 'domain-slice', domain: 'backend', subdirs: ['streamingOtt'] },
-    internalDeps: ['@openwebclient/backend-contract', '@openwebclient/platform'], externalDeps: NO_DEPS,
+    internalDeps: ['@openwebclient/data-types', '@openwebclient/backend-contract', '@openwebclient/platform'], externalDeps: NO_DEPS,
   },
   {
     id: 'backend-jellyfin', name: '@openwebclient/backend-jellyfin', dirName: 'backend-jellyfin',

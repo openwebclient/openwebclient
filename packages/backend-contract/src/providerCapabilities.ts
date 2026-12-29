@@ -1,5 +1,5 @@
+import type { BackendCapabilities } from '@openwebclient/data-types/backend';
 import { createCapabilityMap } from './contract.ts';
-import type { BackendCapabilities } from './types/index.ts';
 
 /** Canonical Jellyfin server capability flags shared across adapters and environment configs. */
 export const JELLYFIN_CAPABILITIES: BackendCapabilities = /*#__PURE__*/ createCapabilityMap({

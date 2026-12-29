@@ -1,5 +1,5 @@
 import { normalizeMediaItem, type RawMediaItemInput } from '@openwebclient/backend-contract/contract';
-import type { MediaItem } from '@openwebclient/backend-contract/types';
+import type { MediaItem } from '@openwebclient/data-types/media';
 
 function readStringMap(obj: object, key: string): Record<string, string> {
   const raw = Reflect.get(obj, key);

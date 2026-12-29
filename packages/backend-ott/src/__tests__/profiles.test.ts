@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createJsonHttpClient } from '@openwebclient/backend-contract/httpClient';
-import type { ProfileRecord } from '@openwebclient/backend-contract/types';
+import type { ProfileRecord } from '@openwebclient/data-types/backend';
 import type { StreamingOttState } from '#ott/authAndProfiles';
 import { createStreamingOttProfiles } from '#ott/profiles';
 
