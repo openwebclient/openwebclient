@@ -3,7 +3,7 @@ import type {
   PlaybackActionControllerOptions,
   PlaybackActionItemLike,
   PlaybackActionPlayOptions,
-} from './types.ts';
+} from './types/index.ts';
 
 /** Creates a headless playback action controller with busy-state, routing, mount, and toast lifecycle. */
 export const createPlaybackActionController = <

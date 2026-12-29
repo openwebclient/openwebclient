@@ -1,81 +1,14 @@
-import type { SubtitleStyleOptions } from '@openwebclient/data-types';
-import { STORAGE_KEYS } from '@openwebclient/primitives/storage-keys';
 import { isRecord } from '@openwebclient/primitives/guards';
-
-/** Supported display theme polarities persisted in `AppPreferences`. */
-export type AppThemeMode = 'dark' | 'light';
-
-/** Normalized subtitle appearance preferences persisted in `AppPreferences`. */
-export interface AppSubtitleStylePreferences extends SubtitleStyleOptions {
-  readonly fontSize: string;
-  readonly color: string;
-  readonly backgroundOpacity: number;
-  readonly edgeStyle: string;
-}
-
-/** Complete schema-versioned persistent user preferences snapshot. */
-export interface AppPreferences {
-  readonly theme: AppThemeMode;
-  readonly brandTheme: string;
-  readonly subtitleStyle: AppSubtitleStylePreferences;
-  readonly audioLang: string;
-  readonly subtitleLang: string;
-  readonly playbackRate: number;
-  readonly volume: number;
-  readonly muted: boolean;
-  readonly autoplayNext: boolean;
-  readonly maxBandwidthBps: number | null;
-  readonly activeServerId: string | null;
-  readonly activeProfileId: string | null;
-}
-
-/** Partial update accepted by `AppPreferencesStore.update()`. */
-export interface AppPreferencesPatch {
-  readonly theme?: AppThemeMode | undefined;
-  readonly brandTheme?: string | undefined;
-  readonly subtitleStyle?: Partial<AppSubtitleStylePreferences> | undefined;
-  readonly audioLang?: string | undefined;
-  readonly subtitleLang?: string | undefined;
-  readonly playbackRate?: number | undefined;
-  readonly volume?: number | undefined;
-  readonly muted?: boolean | undefined;
-  readonly autoplayNext?: boolean | undefined;
-  readonly maxBandwidthBps?: number | null | undefined;
-  readonly activeServerId?: string | null | undefined;
-  readonly activeProfileId?: string | null | undefined;
-}
-
-/** Parsed storage envelope with migration signal. */
-export interface ParsedAppPreferences {
-  readonly preferences: AppPreferences;
-  readonly needsRewrite: boolean;
-}
-
-export const APP_PREFERENCES_SCHEMA_VERSION = 1;
-export const APP_PREFERENCES_STORAGE_KEY = STORAGE_KEYS.APP_PREFERENCES;
-
-const DEFAULT_SUBTITLE_STYLE: AppSubtitleStylePreferences = Object.freeze({
-  fontSize: 'medium',
-  color: '#ffffff',
-  backgroundOpacity: 0.75,
-  edgeStyle: 'drop-shadow',
-});
-
-/** Explicit first-run defaults applied when no persisted data is valid. */
-export const DEFAULT_APP_PREFERENCES: AppPreferences = Object.freeze({
-  theme: 'dark',
-  brandTheme: 'default',
-  subtitleStyle: DEFAULT_SUBTITLE_STYLE,
-  audioLang: 'default',
-  subtitleLang: 'off',
-  playbackRate: 1,
-  volume: 1,
-  muted: false,
-  autoplayNext: false,
-  maxBandwidthBps: null,
-  activeServerId: null,
-  activeProfileId: null,
-});
+import {
+  APP_PREFERENCES_SCHEMA_VERSION,
+  DEFAULT_APP_PREFERENCES,
+  DEFAULT_SUBTITLE_STYLE,
+} from './preferencesDefaults.ts';
+import type {
+  AppPreferences,
+  AppSubtitleStylePreferences,
+  ParsedAppPreferences,
+} from './types.ts';
 
 const sanitizeLabel = (value: unknown, fallback: string, maxLen = 64): string => {
   if (typeof value !== 'string') return fallback;

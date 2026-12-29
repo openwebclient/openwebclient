@@ -1,5 +1,5 @@
 import { getEventDetailRecord, readRecordNumber, readRecordString } from '@openwebclient/ui-kit';
-import type { PlayerActionDetail } from './types.ts';
+import type { PlayerActionDetail } from './types/index.ts';
 
 /** Parses a `<sbc-video-player>` CustomEvent detail into a typed player action payload. */
 export const parsePlayerActionDetail = (ev: Event): PlayerActionDetail | undefined => {

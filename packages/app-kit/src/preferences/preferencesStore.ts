@@ -1,20 +1,16 @@
 import { STORAGE_KEYS } from '@openwebclient/primitives/storage-keys';
-import { isRecord } from '@openwebclient/primitives/guards';
 import {
-  APP_PREFERENCES_STORAGE_KEY,
   parseStoredAppPreferences,
   sanitizeAppPreferences,
   serializeAppPreferences,
-  type AppPreferences,
-  type AppPreferencesPatch,
 } from './preferencesSchema.ts';
-
-/** Minimal synchronous Web Storage subset accepted by `createAppPreferencesStore`. */
-export interface AppPreferencesStorageLike {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-  removeItem?(key: string): void;
-}
+import { createSafeStorage, migrateLegacyPreferences } from './preferencesStorage.ts';
+import { APP_PREFERENCES_STORAGE_KEY } from './preferencesDefaults.ts';
+import type {
+  AppPreferences,
+  AppPreferencesPatch,
+  AppPreferencesStorageLike,
+} from './types.ts';
 
 /** Listener invoked when `AppPreferences` changes. */
 export type AppPreferencesListener = (next: AppPreferences, previous: AppPreferences | undefined) => void;
@@ -36,103 +32,6 @@ export interface AppPreferencesStore {
   subscribe(listener: AppPreferencesListener, options?: { readonly immediate?: boolean }): AppPreferencesUnsubscribe;
   isStorageDegraded(): boolean;
 }
-
-interface SafeStorage {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): boolean;
-  isDegraded(): boolean;
-}
-
-const createSafeStorage = (injected?: AppPreferencesStorageLike | null): SafeStorage => {
-  const memory = new Map<string, string>();
-  let degraded = false;
-  let backend: AppPreferencesStorageLike | null = null;
-
-  if (injected !== undefined) {
-    backend = injected;
-  } else {
-    try {
-      backend = typeof localStorage === 'undefined' ? null : localStorage;
-    } catch {
-      degraded = true;
-      backend = null;
-    }
-  }
-
-  return {
-    getItem(key: string): string | null {
-      if (!backend) return memory.get(key) ?? null;
-      try {
-        return backend.getItem(key);
-      } catch {
-        degraded = true;
-        return memory.get(key) ?? null;
-      }
-    },
-    setItem(key: string, value: string): boolean {
-      memory.set(key, value);
-      if (!backend) return true;
-      try {
-        backend.setItem(key, value);
-        return true;
-      } catch {
-        degraded = true;
-        return false;
-      }
-    },
-    isDegraded: () => degraded,
-  };
-};
-
-const readLegacyJson = (storage: SafeStorage, key: string): Record<string, unknown> | null => {
-  const raw = storage.getItem(key);
-  if (!raw) return null;
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return isRecord(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
-};
-
-const migrateLegacyPreferences = (storage: SafeStorage, base: AppPreferences): AppPreferences => {
-  const patch: Record<string, unknown> = { ...base };
-
-  const displayTheme = storage.getItem(STORAGE_KEYS.DISPLAY_THEME);
-  if (displayTheme === 'light' || displayTheme === 'dark') {
-    patch['theme'] = displayTheme;
-  }
-
-  const brandTheme = storage.getItem(STORAGE_KEYS.BRAND_THEME);
-  if (brandTheme && brandTheme.trim()) {
-    patch['brandTheme'] = brandTheme.trim();
-  }
-
-  const playerEnvelope = readLegacyJson(storage, STORAGE_KEYS.PLAYER_PREFERENCES);
-  const playerPrefs = playerEnvelope && isRecord(playerEnvelope['preferences'])
-    ? playerEnvelope['preferences']
-    : playerEnvelope;
-  if (playerPrefs) {
-    if (typeof playerPrefs['subtitleLanguage'] === 'string') patch['subtitleLang'] = playerPrefs['subtitleLanguage'];
-    if (typeof playerPrefs['preferredAudioTrack'] === 'string') patch['audioLang'] = playerPrefs['preferredAudioTrack'];
-    if (typeof playerPrefs['playbackSpeed'] === 'number') patch['playbackRate'] = playerPrefs['playbackSpeed'];
-    if (typeof playerPrefs['autoplayNext'] === 'boolean') patch['autoplayNext'] = playerPrefs['autoplayNext'];
-  }
-
-  const legacyAutoplay = storage.getItem(STORAGE_KEYS.PLAYER_AUTOPLAY_NEXT_LEGACY);
-  if (!playerPrefs && (legacyAutoplay === 'true' || legacyAutoplay === 'false')) {
-    patch['autoplayNext'] = legacyAutoplay === 'true';
-  }
-
-  const serversEnvelope = readLegacyJson(storage, STORAGE_KEYS.SERVERS)
-    ?? readLegacyJson(storage, STORAGE_KEYS.WORKBENCH_SERVERS);
-  if (serversEnvelope) {
-    const activeId = serversEnvelope['activeServerId'] ?? serversEnvelope['activeId'];
-    if (typeof activeId === 'string' && activeId.trim()) patch['activeServerId'] = activeId.trim();
-  }
-
-  return sanitizeAppPreferences(patch);
-};
 
 /** Creates a schema-versioned persistent preferences store with legacy migration and quota/security fallback. */
 export const createAppPreferencesStore = (options: AppPreferencesStoreOptions = {}): AppPreferencesStore => {

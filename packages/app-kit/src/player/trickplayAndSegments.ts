@@ -5,7 +5,7 @@ import type {
   SegmentSkipPolicy,
   TrickplayManifest,
   TrickplayTileFrame,
-} from './types.ts';
+} from './types/index.ts';
 
 const SEG_TYPES: readonly MediaSegmentRecord['type'][] = ['Intro', 'Outro', 'Recap', 'Commercial', 'Preview'];
 

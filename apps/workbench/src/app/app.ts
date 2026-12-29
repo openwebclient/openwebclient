@@ -12,7 +12,6 @@ import { createSpatialDomNavigator } from '@openwebclient/platform/spatialDomNav
 import { getComponentMemoryStats } from '@openwebclient/ui-kit/dom-utils';
 import type { SbcVideoPlayer } from '@openwebclient/ui-player';
 import { applyDeviceTargetPresentation } from '@openwebclient/ui-tokens/device-presentation';
-import { applyDisplayTheme, DEFAULT_DISPLAY_THEME_STORAGE_KEY, resolveInitialTheme } from '@openwebclient/ui-tokens/display-theme';
 import { areComponentsLoadedForView, ensureComponentsForView, registerComponentGroup } from '#src/components/lazyRegistry.js';
 import { createActionFeedback } from '@openwebclient/ui-chrome/action-feedback';
 import type { SbcSearchView } from '@openwebclient/ui-catalog';
@@ -21,10 +20,12 @@ import type { WorkbenchBackendSnapshot, WorkbenchSampleItem } from '../shared/in
 import { createDynamicActionElements, createLazyDevToolsProxy, createLazyRuntimeConfigBridge, createLazyTourAndRole, createWorkbenchLazyPlayback, loadWorkbenchGlossary } from './appBootHelpers.ts';
 import { mountPlayerInSlot, queryWorkbenchElements, unmountPlayerFromSlot } from './appElements.ts';
 import { renderWorkbenchState } from './appRender.ts';
+import { createWorkbenchPreferencesProxy } from './bridges/workbenchPreferencesProxy.ts';
 import { resolveWorkbenchRoute, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES } from './routes.ts';
 import { initWorkbenchTheme } from './themeBridge.ts';
 import { workbenchViewRegistry } from './viewRegistry.ts';
 import { createWorkbenchActions } from './workbenchActions.ts';
+import { handleWorkbenchUtilityAction, readWorkbenchUtilityState } from './workbenchUtilityAction.ts';
 /** Initializes and mounts the OpenClient Component Workbench SPA in browser environments. */
 export const bootWorkbench = async (): Promise<void> => {
   await registerComponentGroup('shell');
@@ -34,9 +35,7 @@ export const bootWorkbench = async (): Promise<void> => {
   const els = queryWorkbenchElements();
   const urlQuery = parseQuery(window.location.search);
   const eventBus = createEventBus(), store = createReactiveStore({ eventBus });
-  const lazyPrefsPromise = import('./bridges/lazyPreferencesAndDeepLink.ts').then((m) => m.initLazyWorkbenchPreferences(store));
-  let prefsHandle: Awaited<typeof lazyPrefsPromise> | null = null;
-  void lazyPrefsPromise.then((h) => { prefsHandle = h; });
+  const prefs = createWorkbenchPreferencesProxy(store);
 
   let stopWatchlistPersistence = (): void => {};
   void import('@openwebclient/app-kit/views/watchlist').then((m) => { stopWatchlistPersistence = m.bindWatchlistPersistence(store); });
@@ -48,9 +47,7 @@ export const bootWorkbench = async (): Promise<void> => {
   let player = playback.proxy;
   let activeItems: ReadonlyArray<WorkbenchSampleItem> = [], activeBackend: WorkbenchBackendSnapshot | null = null, activePlayingItem: WorkbenchSampleItem | null = null, activeCategory = 'all';
 
-  let activeScale = 0, activeComicId = '', streamLoaded = false, searchQuery = (urlQuery['q'] ?? '').trim().slice(0, 256);
-  let playerEl: SbcVideoPlayer | null = null;
-
+  let activeScale = 0, activeComicId = '', streamLoaded = false, searchQuery = (urlQuery['q'] ?? '').trim().slice(0, 256), playerEl: SbcVideoPlayer | null = null;
   const router = createClientRouter({ eventBus, routes: WORKBENCH_ROUTES }), spatialNav = createSpatialDomNavigator({ rootContainer: els.shellEl, eventBus });
   const runtimeCfg = createLazyRuntimeConfigBridge({ store, eventBus, deviceTargetId: deviceContext.targetId });
   const { opsSignals } = createAppOpsSignalsClient({ app: 'openclient-workbench', targetId: deviceContext.targetId, getMountedCount: () => getComponentMemoryStats().mountedCount, getReclaimedCount: () => getDefaultViewportReclaimer().getStats().reclaimedCount });
@@ -65,10 +62,7 @@ export const bootWorkbench = async (): Promise<void> => {
     ensureComponentsForView, areComponentsLoadedForView, getDeviceContext: () => deviceContext, onDisplaySync: () => devTools.sync(), opsSignals,
     getMountedCount: () => getComponentMemoryStats().mountedCount, getReclaimedCount: () => getDefaultViewportReclaimer().getStats().reclaimedCount,
     onLeaveView: (prev) => { if (prev === 'player') unmountPlayer(); if (prev === 'open-media') els.viewHostEl?.querySelector<SbcSourceLauncher>('sbc-source-launcher')?.stop?.(); },
-    onUtilityState: () => {
-      const t = document.documentElement.getAttribute('data-theme');
-      return { themeMode: t === 'light' || t === 'dark' ? t : resolveInitialTheme(DEFAULT_DISPLAY_THEME_STORAGE_KEY), inspectorOpen: Boolean(els.layoutInspectorEl?.open), devToolsOpen: devTools.isOpen(), profileName: activeBackend?.profiles[0]?.name || 'Household Profile' };
-    },
+    onUtilityState: () => readWorkbenchUtilityState({ layoutInspectorEl: els.layoutInspectorEl, devTools, profileName: activeBackend?.profiles[0]?.name }),
   });
   const displayBridge = shell.displayBridge;
   if (displayBridge) els.layoutInspectorEl?.attachController(displayBridge.controller, els.shellEl);
@@ -82,9 +76,7 @@ export const bootWorkbench = async (): Promise<void> => {
   });
 
   let serverSummary = 'Local Mock';
-  const renderServerSwitcher = (host: HTMLElement): void => {
-    void import('./bridges/lazyServerSwitcher.ts').then(({ createLazyServerSwitcher }) => createLazyServerSwitcher({ store, applyBackendFlavor: actions.applyBackendFlavor, onSummaryChange: (s) => { serverSummary = s; }, renderState: () => renderState() })(host));
-  };
+  const renderServerSwitcher = (host: HTMLElement): void => { void import('./bridges/lazyServerSwitcher.ts').then(({ createLazyServerSwitcher }) => createLazyServerSwitcher({ store, applyBackendFlavor: actions.applyBackendFlavor, onSummaryChange: (s) => { serverSummary = s; }, renderState: () => renderState() })(host)); };
   const renderState = (): void => renderWorkbenchState({
     els, shell, router, store, eventBus, guidedTour, devTools, getDeviceContext: () => deviceContext, getInputManager: () => inputManager, getPlayer: () => player,
     getActiveItems: () => activeItems, getActiveBackend: () => activeBackend, getActivePlayingItem: () => activePlayingItem,
@@ -99,8 +91,8 @@ export const bootWorkbench = async (): Promise<void> => {
   const switchDeviceTarget = (targetId: string): void => {
     guidedTour.completeStep('layout'); cleanupModality();
     deviceContext = createDeviceContext({ targetId }); inputManager = createInputManager({ eventBus, deviceContext });
-
     cleanupModality = bindInputModalityDom({ targetDocument: document, inputManager, eventBus });
+
     player = playback.proxy; void playback.resetForTarget(); displayBridge?.setDeviceContext(deviceContext); runtimeCfg.notifyDeviceTarget(targetId);
 
     if (activeItems[0]) player.load(activeItems[0], { upNextItem: activeItems[1] ?? null });
@@ -121,12 +113,8 @@ export const bootWorkbench = async (): Promise<void> => {
   const syncDeepLink = async (path = router.getCurrent().path): Promise<void> => {
     const resolved = resolveWorkbenchRoute(path);
     if (needsPlaybackEngine(resolved.matched.view)) await playback.ensurePlaybackEngine();
-    const handle = prefsHandle ?? (await lazyPrefsPromise);
-    if (resolved.matched.view === 'search') {
-      const q = handle.getSearchQuery(path);
-      if (q) searchQuery = q;
-    }
-    await handle.syncDeepLink({ path, activeItems, activePlayingItem, streamLoaded, playItem: actions.playItem });
+    const q = await prefs.syncDeepLink({ path, activeItems, activePlayingItem, streamLoaded, playItem: actions.playItem });
+    if (resolved.matched.view === 'search' && q) searchQuery = q;
   };
 
   const initialView = resolveWorkbenchRoute(router.resolveCurrent().path).matched.view;
@@ -136,9 +124,8 @@ export const bootWorkbench = async (): Promise<void> => {
   router.start();
   router.subscribe((route) => {
     runtimeCfg.notifyLocation(window.location.href);
-    if (prefsHandle && resolveWorkbenchRoute(route.path).matched.view === 'search') {
-      searchQuery = prefsHandle.getSearchQuery(route.path);
-    }
+    const q = resolveWorkbenchRoute(route.path).matched.view === 'search' ? prefs.getSearchQuery(route.path) : null;
+    if (q !== null) searchQuery = q;
     renderState();
     void syncDeepLink(route.path);
   });
@@ -149,19 +136,10 @@ export const bootWorkbench = async (): Promise<void> => {
     getStreamLoaded: () => streamLoaded, getPlayerEl: () => playerEl, feedback: actionFeedback, downloadItem: actions.downloadItem, removeDownload: actions.removeDownload,
     onSelectSeason: actions.selectSeason, setSearchQuery: (q) => { searchQuery = q; }, playItem: actions.playItem,
     renderState, browseFilters: null, browseScale: null, comicPicker: null, openDetails: (item) => { router.navigate(`/details/${item.id}`); },
-    onUtilityAction: (action) => {
-      if (action === 'toggle-theme') {
-        const nextTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-        applyDisplayTheme(nextTheme, DEFAULT_DISPLAY_THEME_STORAGE_KEY);
-        void lazyPrefsPromise.then((h) => h.updateTheme(nextTheme));
-        renderState();
-      }
-      else if (action === 'toggle-inspector' && els.layoutInspectorEl) { if (devTools.isOpen()) devTools.close(); els.layoutInspectorEl.open = !els.layoutInspectorEl.open; renderState(); }
-      else if (action === 'toggle-devtools') { if (els.layoutInspectorEl?.open) els.layoutInspectorEl.open = false; devTools.toggle(); renderState(); }
-    },
+    onUtilityAction: (action) => handleWorkbenchUtilityAction(action, { layoutInspectorEl: els.layoutInspectorEl, devTools, updateTheme: prefs.updateTheme, renderState }),
     onSelectCategory: (cat) => { activeCategory = cat; renderState(); }, onSelectScale: (scale) => { activeScale = scale; renderState(); }, onSelectComic: (id) => { activeComicId = id; renderState(); },
     onKeyDown: (e) => handleShellKeyDown(e, { getInputManager: () => inputManager, spatialNav, router, devTools, getLayoutInspectorEl: () => els.layoutInspectorEl, getNavEl: () => els.navEl, getSearchViewEl: () => els.viewHostEl?.querySelector<SbcSearchView>('sbc-search-view') ?? null }),
-    onPageHide: () => { prefsHandle?.dispose(); stopWatchlistPersistence(); cleanupModality(); runtimeCfg.dispose(); shell.unmount(); unmountPlayer(); },
+    onPageHide: () => { prefs.dispose(); stopWatchlistPersistence(); cleanupModality(); runtimeCfg.dispose(); shell.unmount(); unmountPlayer(); },
   });
 
   await actions.applyBackendFlavor(urlQuery['backend'] || 'jellyfin');
