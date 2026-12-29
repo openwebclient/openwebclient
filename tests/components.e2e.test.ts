@@ -702,6 +702,102 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         wsDeepLink.close();
         assert.deepEqual(dlPageErrors, [], `Expected zero page errors on cold /player/scifi-007: ${dlPageErrors.join('; ')}`);
         assert.deepEqual(dlConsoleErrors, [], `Expected zero console errors on cold /player/scifi-007: ${dlConsoleErrors.join('; ')}`);
+
+        // Cold episode deep-link E2E regression: direct navigation / refresh on /player/ep-201
+        // must resolve nested series episode ep-201, NOT fall back to Sintel or hang in loading.
+        const wsEpDeepLink = new WebSocket(pageWsUrl);
+        await new Promise<void>((resolve, reject) => {
+          wsEpDeepLink.addEventListener('open', () => resolve(), { once: true });
+          wsEpDeepLink.addEventListener('error', (e) => reject(e), { once: true });
+        });
+
+        let epSeq = 0;
+        const epConsoleErrors: string[] = [];
+        const epPageErrors: string[] = [];
+        wsEpDeepLink.addEventListener('message', (ev) => {
+          const msg = JSON.parse(String(ev.data)) as { method?: string; params?: Record<string, unknown> };
+          if (msg.method === 'Runtime.exceptionThrown') {
+            epPageErrors.push(JSON.stringify(msg.params ?? {}));
+          } else if (msg.method === 'Runtime.consoleAPICalled' && msg.params?.['type'] === 'error') {
+            epConsoleErrors.push(JSON.stringify(msg.params?.['args'] ?? []));
+          }
+        });
+        const sendEpCdp = (method: string, params: Record<string, unknown> = {}) =>
+          new Promise<Record<string, unknown>>((resolve, reject) => {
+            const id = ++epSeq;
+            const onMsg = (ev: MessageEvent) => {
+              const msg = JSON.parse(String(ev.data)) as { id?: number; result?: Record<string, unknown>; error?: { message?: string } };
+              if (msg.id !== id) return;
+              wsEpDeepLink.removeEventListener('message', onMsg);
+              if (msg.error) reject(new Error(msg.error.message || 'CDP error'));
+              else resolve(msg.result ?? {});
+            };
+            wsEpDeepLink.addEventListener('message', onMsg);
+            wsEpDeepLink.send(JSON.stringify({ id, method, params }));
+          });
+
+        await sendEpCdp('Page.enable');
+        await sendEpCdp('Runtime.enable');
+        await sendEpCdp('Emulation.setDeviceMetricsOverride', {
+          width: 1280,
+          height: 820,
+          deviceScaleFactor: 1,
+          mobile: false,
+        });
+        await sendEpCdp('Page.navigate', { url: `${baseUrl}/player/ep-201` });
+        let epEval: Record<string, unknown> = {};
+        const epDeadline = Date.now() + 8000;
+        while (Date.now() < epDeadline) {
+          await new Promise((r) => setTimeout(r, 120));
+          epEval = await sendEpCdp('Runtime.evaluate', {
+            expression: `(() => {
+              const player = document.getElementById('player');
+              const root = player?.shadowRoot;
+              const video = root?.querySelector('video');
+              const loadingOverlay = root?.getElementById('loading-overlay');
+              const episodesBtn = document.getElementById('btn-episodes-drawer');
+              const heading = document.getElementById('player-heading')?.textContent?.trim() || '';
+              const state = player?.playerState || null;
+              return {
+                heading,
+                itemId: state?.item?.id || '',
+                loadingState: state?.loadingState || 'idle',
+                loadingOverlayVisible: Boolean(loadingOverlay && loadingOverlay.style.display !== 'none'),
+                episodesBtnHidden: Boolean(episodesBtn?.hidden),
+                videoSrc: video?.currentSrc || video?.src || '',
+              };
+            })()`,
+            awaitPromise: true,
+            returnByValue: true,
+          });
+          const probe = (epEval['result'] as { value?: { itemId?: string; videoSrc?: string; loadingState?: string } } | undefined)?.value;
+          if (probe?.itemId === 'ep-201' && (probe.videoSrc?.length ?? 0) > 0 && probe.loadingState === 'idle') break;
+        }
+
+        const epState = (epEval['result'] as { value?: {
+          heading: string;
+          itemId: string;
+          loadingState: string;
+          loadingOverlayVisible: boolean;
+          episodesBtnHidden: boolean;
+          videoSrc: string;
+        } } | undefined)?.value;
+
+        assert.ok(epState, 'Episode deep-link evaluation must return player state');
+        assert.ok(
+          epState.heading.includes('Fleischer') || epState.heading.includes('Mad Scientist'),
+          `Expected Fleischer / Mad Scientist heading on cold /player/ep-201, got "${epState.heading}"`,
+        );
+        assert.equal(epState.heading.includes('Sintel'), false, `Cold /player/ep-201 must NOT render Sintel heading, got "${epState.heading}"`);
+        assert.equal(epState.itemId, 'ep-201', `Expected ep-201 in playerState.item.id, got ${JSON.stringify(epState)}`);
+        assert.equal(epState.loadingState, 'idle', `Expected loadingState to settle to idle on /player/ep-201, got ${JSON.stringify(epState)}`);
+        assert.equal(epState.loadingOverlayVisible, false, '#loading-overlay must hide once ep-201 stream load settles');
+        assert.equal(epState.episodesBtnHidden, false, '#btn-episodes-drawer must remain visible on episode ep-201');
+        assert.ok(epState.videoSrc.length > 0 && !epState.videoSrc.toLowerCase().includes('sintel'), `Expected ep-201 stream URL (not Sintel), got "${epState.videoSrc}"`);
+
+        wsEpDeepLink.close();
+        assert.deepEqual(epPageErrors, [], `Expected zero page errors on cold /player/ep-201: ${epPageErrors.join('; ')}`);
+        assert.deepEqual(epConsoleErrors, [], `Expected zero console errors on cold /player/ep-201: ${epConsoleErrors.join('; ')}`);
       } finally {
         chrome.kill('SIGKILL');
       }

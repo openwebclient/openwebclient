@@ -173,4 +173,32 @@ describe('workbench/playerDeepLink', () => {
     assert.equal(resolveWorkbenchRoute('/details/scifi-007').matched.view, 'details');
     assert.equal(resolveWorkbenchRoute('/library/sci-fi').matched.view, 'library');
   });
+
+  it('triggers episode playback on direct boot at /player/ep-201 with series metadata and upNext ep-202', async () => {
+    const series = SAMPLE_ITEMS.find((item) => item.id === 'series-002');
+    const sintel = SAMPLE_ITEMS[0];
+    assert.ok(series && sintel);
+
+    const harness = createBootHarness('/player/ep-201');
+    harness.router.start();
+    await harness.actions.applyBackendFlavor('jellyfin');
+
+    const stateBefore = harness.getState();
+    await syncPlayerDeepLink({
+      path: harness.router.getCurrent().path,
+      activeItems: stateBefore.activeItems,
+      activePlayingItem: stateBefore.activePlayingItem,
+      streamLoaded: stateBefore.streamLoaded,
+      playItem: harness.actions.playItem,
+    });
+
+    const stateAfter = harness.getState();
+    assert.equal(stateAfter.activePlayingItem?.id, 'ep-201');
+    assert.equal(selectPlayerState(harness.player).item?.id, 'ep-201');
+    assert.equal(selectPlayerState(harness.player).upNextItem?.['id'], 'ep-202');
+    assert.equal(stateAfter.streamLoaded, true);
+    assert.equal(harness.loadMediaCalls.length, 1);
+    assert.equal(harness.loadMediaCalls[0]?.['streamUrl'], series.streamUrl);
+    assert.notEqual(harness.loadMediaCalls[0]?.['streamUrl'], sintel.streamUrl);
+  });
 });

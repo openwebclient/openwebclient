@@ -59,4 +59,65 @@ describe('workbench/views/playerView', () => {
     assert.equal(mountedPlayer.playerState.status, 'buffering');
     assert.equal(mountedPlayer.playerState.loadingState, 'loading');
   });
+
+  it('resolves nested episode /player/ep-201 over preloaded activePlayingItem and avoids infinite loading on unknown ids', () => {
+    const sintel = SAMPLE_ITEMS[0];
+    assert.ok(sintel);
+
+    const createMounted = () =>
+      asDomDouble<SbcVideoPlayer>({
+        playerState: {
+          status: 'idle',
+          loadingState: 'idle',
+          positionSec: 0,
+          durationSec: 0,
+          audioTracks: [],
+          subtitleTracks: [],
+          activeAudioTrack: '',
+          activeSubtitleTrack: 'off',
+          playbackRate: 1,
+          volume: 1,
+          muted: false,
+          title: '',
+          error: null,
+          itemId: null,
+          upNextItem: null,
+          skipSegments: [],
+          activeSkipSegment: null,
+        },
+      });
+
+    const epMounted = createMounted();
+    const epHeading = asDomDouble<HTMLElement>({ textContent: '' });
+    const epSub = asDomDouble<HTMLElement>({ textContent: '' });
+    renderPlayerView(
+      createViewTestContext({
+        route: '/player/ep-201',
+        params: { id: 'ep-201' },
+        activeItems: SAMPLE_ITEMS,
+        activePlayingItem: sintel,
+        streamLoaded: false,
+        ensurePlayerMounted: () => epMounted,
+        els: { playerHeadingEl: epHeading, playerSubEl: epSub },
+      }),
+    );
+
+    assert.match(epHeading.textContent ?? '', /Fleischer/);
+    assert.match(epHeading.textContent ?? '', /Mad Scientist/);
+    assert.ok(!epHeading.textContent?.includes('Sintel'));
+    assert.equal(epMounted.playerState.loadingState, 'loading');
+
+    const missingMounted = createMounted();
+    renderPlayerView(
+      createViewTestContext({
+        route: '/player/missing-episode',
+        params: { id: 'missing-episode' },
+        activeItems: SAMPLE_ITEMS,
+        activePlayingItem: null,
+        streamLoaded: false,
+        ensurePlayerMounted: () => missingMounted,
+      }),
+    );
+    assert.notEqual(missingMounted.playerState.loadingState, 'loading');
+  });
 });
