@@ -1,3 +1,4 @@
+import { BRIDGE_SERVICE_NAME } from '../protocol/constants.ts';
 import {
   GATEWAY_HEALTH_PATH,
   isPrivateOrLoopbackHost,
@@ -104,7 +105,7 @@ export const probeGatewayHealth = async (
     const circuitState = Reflect.get(parsed, 'circuitState');
 
     if (
-      service !== 'openclient-bridge' ||
+      service !== BRIDGE_SERVICE_NAME ||
       typeof version !== 'string' ||
       typeof targetOrigin !== 'string' ||
       typeof uptimeMs !== 'number' ||

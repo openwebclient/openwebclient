@@ -32,13 +32,14 @@ describe('@openwebclient/ui-chrome/shell', () => {
     assert.match(html, /<sbc-devtools-overlay id="bmsse-devtools" compact hide-trigger>/);
   });
 
-  it('renders escaped unified route header and action pills', () => {
+  it('renders escaped unified route header and action pills including single quotes', () => {
     const header = renderRouteHeader({
-      title: 'Browse <Catalog>',
-      subtitle: '108 titles',
+      title: "Browse 'Catalog' & <More>",
+      subtitle: "User's 108 titles",
       actionHtml: renderActionPill({ label: 'Episodes', id: 'btn-episodes', active: true, dataAttrs: { view: 'player' } }),
     });
-    assert.match(header, /Browse &lt;Catalog&gt;/);
+    assert.match(header, /Browse &#39;Catalog&#39; &amp; &lt;More&gt;/);
+    assert.match(header, /User&#39;s 108 titles/);
     assert.match(header, /id="btn-episodes"/);
     assert.match(header, /data-view="player"/);
     assert.match(header, /sbc-action-pill active/);

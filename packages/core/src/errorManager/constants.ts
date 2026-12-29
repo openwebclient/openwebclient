@@ -103,6 +103,7 @@ export const ROUTE_CATEGORIES: Readonly<Record<string, ErrorPrefix>> = Object.fr
   '/': ErrorPrefixes.HOME_SCREEN,
   '/home': ErrorPrefixes.HOME_SCREEN,
   '/detail': ErrorPrefixes.CONTENT_DETAILS,
+  '/details': ErrorPrefixes.CONTENT_DETAILS,
   '/items': ErrorPrefixes.CONTENT_DETAILS,
   '/watch': ErrorPrefixes.PLAYER,
   '/video': ErrorPrefixes.PLAYER,

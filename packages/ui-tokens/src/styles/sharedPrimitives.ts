@@ -9,10 +9,10 @@ export const SBC_UI_CONSTANTS = Object.freeze({
   HOVER_INTENT_CLOSE_MS: 140,
   KEYFRAME_LIVE_PULSE: '@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}',
   STORAGE_KEYS: Object.freeze({
-    DISPLAY_THEME: 'sbc-display-theme',
+    DISPLAY_THEME: 'openclient-theme',
     BRAND_THEME: 'sbc-brand-theme',
     PLAYER_PREFERENCES: 'sbc-player-preferences',
-    GUIDED_TOUR_PREFIX: 'sbc-guided-tour',
+    GUIDED_TOUR_PREFIX: 'openclient.guidedTourDismissed.v1',
   }),
   DATA_ATTRS: Object.freeze({
     THEME: 'data-theme',

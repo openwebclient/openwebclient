@@ -21,7 +21,7 @@ export const COMPONENT_GROUP_MAP: Readonly<Record<string, ComponentGroupId>> = /
   'sbc-server-switcher': 'account', 'sbc-metadata-editor': 'account', 'sbc-paywall-plans': 'account',
   'sbc-settings-panel': 'account', 'sbc-settings-router': 'account', 'sbc-compliance-gate': 'account',
   'sbc-account-migration': 'account', 'sbc-onboarding-splash': 'account', 'sbc-end-slate': 'account',
-  'sbc-error-screen': 'account',
+  'sbc-error-screen': 'shell',
   'sbc-video-player': 'player', 'sbc-episode-drawer': 'player', 'sbc-source-launcher': 'player',
   'sbc-content-rating-bug': 'player', 'sbc-live-badge': 'player', 'sbc-skip-button': 'player',
   'sbc-qos-hud': 'player', 'sbc-cast-picker': 'player', 'sbc-subtitle-previewer': 'player',

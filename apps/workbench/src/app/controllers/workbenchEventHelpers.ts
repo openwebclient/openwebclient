@@ -44,7 +44,6 @@ export const bindFilterAndWindowEvents = (opts: {
     if (navTarget) {
       e.preventDefault?.();
       opts.router.navigate(navTarget);
-      opts.renderState();
       return;
     }
     const comic = readClosestDataAttr(e.target, 'button[data-comic]', 'comic');
@@ -53,7 +52,7 @@ export const bindFilterAndWindowEvents = (opts: {
 
   window.addEventListener('keydown', opts.onKeyDown);
   window.addEventListener('pagehide', opts.onPageHide);
-  window.addEventListener('pageshow', () => { opts.router.resolveCurrent(); opts.renderState(); });
+  window.addEventListener('pageshow', () => { opts.router.resolveCurrent(); });
 };
 
 export const bindEpisodeAndLiveEvents = (opts: {
@@ -72,7 +71,6 @@ export const bindEpisodeAndLiveEvents = (opts: {
 
     if (isReadableCatalogKind(rawKind) && epId && opts.router) {
       opts.router.navigate(`/reader/${encodeURIComponent(epId)}`);
-      opts.renderState?.();
       return;
     }
 
@@ -126,7 +124,6 @@ export const bindDetailsActionEvent = (opts: {
 
     if (action === 'play' && (isReadableCatalogKind(rawKind) || readChapterId)) {
       opts.router.navigate(`/reader/${encodeURIComponent(readChapterId || targetId || '')}`);
-      opts.renderState();
       return;
     }
 

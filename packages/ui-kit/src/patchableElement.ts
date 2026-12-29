@@ -1,58 +1,10 @@
-import { isObjectLike, readElementValue, writeElementValue } from './domGuards.ts';
+import { adoptSharedStyles } from '@openwebclient/ui-tokens';
+import { readElementValue, writeElementValue } from './domGuards.ts';
 import { BaseElement, ensureShadowRoot } from './domUtils.ts';
-
-interface ConstructableSheetLike {
-  replaceSync(text: string): void;
-}
-
-const sheetCache = new Map<string, ConstructableSheetLike>();
-
-const getOrCreateSheet = (cssText: string): ConstructableSheetLike | null => {
-  const Ctor: unknown = Reflect.get(globalThis, 'CSSStyleSheet');
-  if (typeof Ctor !== 'function') return null;
-
-  const cached = sheetCache.get(cssText);
-  if (cached) return cached;
-
-  try {
-    const sheet: unknown = Reflect.construct(Ctor, []);
-    if (!isObjectLike(sheet)) return null;
-    const replaceSync: unknown = Reflect.get(sheet, 'replaceSync');
-    if (typeof replaceSync !== 'function') return null;
-
-    Reflect.apply(replaceSync, sheet, [cssText]);
-    const typed: ConstructableSheetLike = { replaceSync: (text) => Reflect.apply(replaceSync, sheet, [text]) };
-    sheetCache.set(cssText, typed);
-    return typed;
-  } catch {
-    return null;
-  }
-};
 
 /** Attaches cached constructable CSSStyleSheet to a ShadowRoot with safe inline `<style>` fallback for SSR/legacy runtimes. */
 export const applyConstructableStyle = (root: ShadowRoot, cssText: string): void => {
-  const sheet = getOrCreateSheet(cssText);
-  const adopted: unknown = Reflect.get(root, 'adoptedStyleSheets');
-  if (sheet && Array.isArray(adopted)) {
-    if (!adopted.includes(sheet)) {
-      Reflect.set(root, 'adoptedStyleSheets', [...adopted, sheet]);
-    }
-    return;
-  }
-
-  const existing = root.querySelector('style[data-sbc-sheet="true"]');
-  if (existing) {
-    if (existing.textContent !== cssText) existing.textContent = cssText;
-    return;
-  }
-
-  const doc = root.ownerDocument ?? (typeof document !== 'undefined' ? document : null);
-  if (!doc || typeof doc.createElement !== 'function') return;
-
-  const styleEl = doc.createElement('style');
-  styleEl.setAttribute('data-sbc-sheet', 'true');
-  styleEl.textContent = cssText;
-  root.prepend(styleEl);
+  adoptSharedStyles(root, `sbc-patchable:${cssText}`, cssText);
 };
 
 /**

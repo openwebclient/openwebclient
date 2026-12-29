@@ -57,7 +57,6 @@ export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): void => {
 
   document.addEventListener('sbc-navigate', (e) => {
     opts.router.navigate(readRecordString(getEventDetailRecord(e), 'path') || '/');
-    opts.renderState();
   });
 
   document.addEventListener('sbc-nav-utility', (e) => {

@@ -291,6 +291,25 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           const selSub = player?.shadowRoot?.querySelector('#sel-sub');
           await new Promise((r) => setTimeout(r, 120));
           const caption = player?.shadowRoot?.querySelector('#caption');
+
+          let sbcSliderError = null;
+          let sbcSliderMounted = false;
+          let sbcSliderHasAdoptedSheets = false;
+          try {
+            const sliderEl = document.createElement('sbc-slider');
+            sliderEl.setAttribute('min', '0');
+            sliderEl.setAttribute('max', '100');
+            sliderEl.setAttribute('value', '42');
+            document.body.appendChild(sliderEl);
+            await new Promise((r) => setTimeout(r, 30));
+            sbcSliderMounted = Boolean(sliderEl.shadowRoot && sliderEl.shadowRoot.querySelector('input[type="range"]'));
+            const sheets = sliderEl.shadowRoot?.adoptedStyleSheets;
+            sbcSliderHasAdoptedSheets = Array.isArray(sheets) && sheets.length > 0 && sheets.every((s) => s instanceof CSSStyleSheet);
+            sliderEl.remove();
+          } catch (err) {
+            sbcSliderError = err instanceof Error ? err.name + ': ' + err.message : String(err);
+          }
+
           return {
             initialTheme,
             initialBg,
@@ -314,6 +333,9 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
             liveSubDisabled: Boolean(selSub?.disabled),
             liveSubValue: selSub?.value || '',
             captionDisplay: caption ? getComputedStyle(caption).display : 'none',
+            sbcSliderError,
+            sbcSliderMounted,
+            sbcSliderHasAdoptedSheets,
           };
         })()`)) as {
           initialTheme: string | null;
@@ -338,6 +360,9 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           liveSubDisabled: boolean;
           liveSubValue: string;
           captionDisplay: string;
+          sbcSliderError: string | null;
+          sbcSliderMounted: boolean;
+          sbcSliderHasAdoptedSheets: boolean;
         };
 
         ws.close();
@@ -368,6 +393,9 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         assert.ok(ux.browseMinThumbHeight >= 100, `Expected /browse .thumb height >= 100px (got ${ux.browseMinThumbHeight}px)`);
         assert.equal(ux.browseScrollBefore, 0, 'Expected /browse rail initial scrollLeft to be 0');
         assert.equal(ux.browseScrollAfter, 0, 'Expected vertical wheel over /browse rail not to change scrollLeft');
+        assert.equal(ux.sbcSliderError, null, `Mounting <sbc-slider> in Chromium must not throw (got ${ux.sbcSliderError})`);
+        assert.equal(ux.sbcSliderMounted, true, 'Expected <sbc-slider> to mount ShadowRoot with input[type="range"]');
+        assert.equal(ux.sbcSliderHasAdoptedSheets, true, 'Expected <sbc-slider> ShadowRoot.adoptedStyleSheets to contain real CSSStyleSheet instances');
         assert.equal(ux.browseWheelNotCanceled, true, 'Expected vertical wheel over /browse rail not to be canceled');
         assert.equal(ux.browseWheelDefaultPrevented, false, 'Expected vertical wheel over /browse rail not to call preventDefault()');
         assert.equal(ux.liveSubValue, 'off', 'Trackless Live TV stream must keep #sel-sub on off');

@@ -21,5 +21,7 @@ describe('errorManager constants', () => {
     assert.equal(BusinessRestrictionErrorCodes.STREAM_LIMIT_REACHED, 'BEX-STREAM-LIMIT-REACHED');
     assert.equal(ROUTE_CATEGORIES['/watch'], ErrorPrefixes.PLAYER);
     assert.equal(ROUTE_CATEGORIES['/browse'], ErrorPrefixes.BROWSE);
+    assert.equal(ROUTE_CATEGORIES['/detail'], ErrorPrefixes.CONTENT_DETAILS);
+    assert.equal(ROUTE_CATEGORIES['/details'], ErrorPrefixes.CONTENT_DETAILS);
   });
 });
