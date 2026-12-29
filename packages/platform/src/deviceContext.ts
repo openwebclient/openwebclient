@@ -1,9 +1,10 @@
 import { isPackagedAppRuntime } from '@build-once-spa/runtime-base-path';
-import { CLIENT_CLASSES, PLATFORM_PROFILES } from './profiles.ts';
 import {
+  CLIENT_CLASSES,
   DEVICE_CONTEXT_GETTERS,
+  PLATFORM_PROFILES,
   resolveDeviceContextKey,
-} from './supportedDevices/index.ts';
+} from '@openwebclient/device-profiles';
 import type {
   DeviceContext,
   DeviceContextOptions,
@@ -11,7 +12,7 @@ import type {
   DeviceLifecycleHooks,
   RuntimeGlobalLike,
   VideoCapabilityProfile,
-} from './types.ts';
+} from '@openwebclient/data-types/device';
 
 export { CLIENT_CLASSES, PLATFORM_PROFILES };
 

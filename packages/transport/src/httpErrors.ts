@@ -1,7 +1,14 @@
-export {
+import {
+  extractErrorStatus,
   fetchTextWithTimeout,
   type FetchTextOptions,
 } from '@openwebclient/primitives/http';
+
+export {
+  extractErrorStatus,
+  fetchTextWithTimeout,
+  type FetchTextOptions,
+};
 
 /** Structured options for constructing a domain-distinguishable `HttpApiError`. */
 export interface HttpApiErrorOptions {
@@ -36,26 +43,6 @@ export class HttpApiError extends Error {
     }
   }
 }
-
-/** Extracts an HTTP status code from either the root error object or its nested `cause`. */
-export const extractErrorStatus = (error: unknown): number | null => {
-  if (!error || typeof error !== 'object') return null;
-
-  const status = Reflect.get(error, 'status');
-  if (typeof status === 'number' && Number.isFinite(status)) {
-    return status;
-  }
-
-  const cause = Reflect.get(error, 'cause');
-  if (cause && typeof cause === 'object') {
-    const causeStatus = Reflect.get(cause, 'status');
-    if (typeof causeStatus === 'number' && Number.isFinite(causeStatus)) {
-      return causeStatus;
-    }
-  }
-
-  return null;
-};
 
 /**
  * Classifies terminal 4xx auth failures (excluding 408 timeout and 429 rate-limit)

@@ -1,5 +1,5 @@
-import type { EventBus } from '@openwebclient/core/types';
-import type { QosMetrics } from '@openwebclient/media-core/types';
+import type { EventBus } from '@openwebclient/data-types/runtime';
+import type { QosMetrics } from '@openwebclient/data-types/player';
 
 export const createQosTracker = ({ eventBus = null }: { eventBus?: EventBus | null } = {}) => {
   let loadStartedAt = 0;

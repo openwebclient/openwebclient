@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { HttpApiError } from '#contract/httpErrors';
 import { ContractError, isContractError, normalizeContractError } from '../errors.ts';
 
 describe('L0 ContractError normalization (#168)', () => {
@@ -37,7 +36,13 @@ describe('L0 ContractError normalization (#168)', () => {
     });
     assert.equal(normalizeContractError(existing, { providerId: 'other' }), existing);
 
-    const httpErr = new HttpApiError('Unauthorized', { status: 401, code: 'UNAUTHORIZED', domain: 'auth', retryable: false });
+    const httpErr = Object.assign(new Error('Unauthorized'), {
+      name: 'HttpApiError',
+      status: 401,
+      code: 'UNAUTHORIZED',
+      domain: 'auth',
+      retryable: false,
+    });
     const normHttp = normalizeContractError(httpErr, { providerId: 'jf-1', correlationId: 'corr-auth' });
     assert.equal(normHttp.status, 401);
     assert.equal(normHttp.retryable, false);

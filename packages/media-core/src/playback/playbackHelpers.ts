@@ -1,4 +1,4 @@
-import type { EventBus } from '@openwebclient/core/types';
+import type { EventBus } from '@openwebclient/data-types/runtime';
 import type { PlaybackState } from '../types/index.ts';
 
 export const computeSeekState = (state: PlaybackState, targetSec: number): PlaybackState => {

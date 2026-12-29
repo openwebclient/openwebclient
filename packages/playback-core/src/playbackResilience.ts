@@ -1,5 +1,5 @@
-import type { EventBus } from '@openwebclient/core/types';
-import type { VideoElementLike } from '@openwebclient/media-core/types';
+import type { EventBus } from '@openwebclient/data-types/runtime';
+import type { VideoElementLike } from '@openwebclient/data-types/player';
 
 export { resetVideoElementPipeline, selectNativeVideoTextTrack } from './nativeTextTracks.ts';
 

@@ -1,21 +1,18 @@
-import * as Account from '@openwebclient/ui-catalog/account/index';
-import * as Admin from '@openwebclient/ui-admin';
+import * as Account from '@openwebclient/ui-account';
 import * as Atoms from '@openwebclient/ui-kit/atoms/index';
-import * as Books from '@openwebclient/ui-books';
 import * as Chrome from '@openwebclient/ui-chrome/chrome';
 import * as Community from '@openwebclient/ui-catalog/community';
 import * as DevTools from '@openwebclient/ui-chrome/devtools';
 import * as Discovery from '@openwebclient/ui-catalog/discovery/index';
 import * as Downloads from '@openwebclient/ui-catalog/downloads';
-import * as Flows from '@openwebclient/ui-catalog/flows/index';
 import * as Glossary from '@openwebclient/ui-chrome/glossary';
 import * as Inspector from '@openwebclient/ui-chrome/inspector';
-import * as Live from '@openwebclient/ui-live';
-import * as Music from '@openwebclient/ui-music';
-import * as Photos from '@openwebclient/ui-catalog/photos';
-import * as Primitives from '@openwebclient/ui-kit/primitives/index';
-import * as Recycler from '@openwebclient/ui-catalog/recycler/index';
+import * as Music from '@openwebclient/ui-catalog/music';
 import * as Player from '@openwebclient/ui-player';
+import * as PlayerChrome from '@openwebclient/ui-player-chrome';
+import * as Primitives from '@openwebclient/ui-kit/primitives/index';
+import * as Reader from '@openwebclient/ui-reader';
+import * as Recycler from '@openwebclient/ui-recycler';
 import type { CustomElementsRegistryLike } from '@openwebclient/ui-kit/lazy-registry';
 
 export type { CustomElementsRegistryLike };
@@ -48,6 +45,7 @@ export const COMPONENT_REGISTRY = /*#__PURE__*/ Object.freeze({
   'sbc-guided-tour': Chrome.SbcGuidedTour,
   'sbc-theme-toggle': Chrome.SbcThemeToggle,
   'sbc-persona-lens': Chrome.SbcPersonaLens,
+  'sbc-error-screen': Chrome.SbcErrorScreen,
   'sbc-hero': Discovery.SbcHero,
   'sbc-carousel': Discovery.SbcCarousel,
   'sbc-catalog-filter-bar': Discovery.SbcCatalogFilterBar,
@@ -62,38 +60,37 @@ export const COMPONENT_REGISTRY = /*#__PURE__*/ Object.freeze({
   'sbc-avatar-picker': Account.SbcAvatarPicker,
   'sbc-backdrop-picker': Account.SbcBackdropPicker,
   'sbc-profile-switcher': Account.SbcProfileSwitcher,
-  'sbc-profile-manager': Flows.SbcProfileManager,
+  'sbc-profile-manager': Account.SbcProfileManager,
   'sbc-profile-customization': Account.SbcProfileCustomization,
   'sbc-server-switcher': Account.SbcServerSwitcher,
   'sbc-metadata-editor': Account.SbcMetadataEditor,
-  'sbc-paywall-plans': Flows.SbcPaywallPlans,
+  'sbc-paywall-plans': Account.SbcPaywallPlans,
   'sbc-settings-panel': Account.SbcSettingsPanel,
-  'sbc-settings-router': Flows.SbcSettingsRouter,
-  'sbc-compliance-gate': Flows.SbcComplianceGate,
-  'sbc-account-migration': Flows.SbcAccountMigration,
-  'sbc-onboarding-splash': Flows.SbcOnboardingSplash,
-  'sbc-end-slate': Flows.SbcEndSlate,
-  'sbc-error-screen': Flows.SbcErrorScreen,
+  'sbc-settings-router': Account.SbcSettingsRouter,
+  'sbc-compliance-gate': Account.SbcComplianceGate,
+  'sbc-account-migration': Account.SbcAccountMigration,
+  'sbc-onboarding-splash': Account.SbcOnboardingSplash,
+  'sbc-end-slate': PlayerChrome.SbcEndSlate,
   'sbc-video-player': Player.SbcVideoPlayer,
-  'sbc-episode-drawer': Player.SbcEpisodeDrawer,
-  'sbc-source-launcher': Player.SbcSourceLauncher,
+  'sbc-episode-drawer': PlayerChrome.SbcEpisodeDrawer,
+  'sbc-source-launcher': PlayerChrome.SbcSourceLauncher,
   'sbc-content-rating-bug': Player.SbcContentRatingBug,
   'sbc-live-badge': Player.SbcLiveBadge,
   'sbc-skip-button': Player.SbcSkipButton,
-  'sbc-qos-hud': Player.SbcQosHud,
-  'sbc-live-countdown': Live.SbcLiveCountdown,
-  'sbc-live-tv-guide': Live.SbcLiveTvGuide,
-  'sbc-syncplay-panel': Live.SbcSyncPlayPanel,
-  'sbc-audio-mini-player': Music.SbcAudioMiniPlayer,
+  'sbc-qos-hud': PlayerChrome.SbcQosHud,
+  'sbc-live-countdown': PlayerChrome.SbcLiveCountdown,
+  'sbc-live-tv-guide': PlayerChrome.SbcLiveTvGuide,
+  'sbc-syncplay-panel': PlayerChrome.SbcSyncPlayPanel,
+  'sbc-audio-mini-player': PlayerChrome.SbcAudioMiniPlayer,
   'sbc-downloads-panel': Downloads.SbcDownloadsPanel,
-  'sbc-cast-picker': Player.SbcCastPicker,
+  'sbc-cast-picker': PlayerChrome.SbcCastPicker,
   'sbc-community-panel': Community.SbcCommunityPanel,
-  'sbc-subtitle-previewer': Player.SbcSubtitlePreviewer,
-  'sbc-admin-dashboard': Admin.SbcAdminDashboard,
-  'sbc-server-admin-console': Admin.SbcServerAdminConsole,
-  'sbc-setup-wizard': Admin.SbcSetupWizard,
-  'sbc-book-reader': Books.SbcBookReader,
-  'sbc-photo-viewer': Photos.SbcPhotoViewer,
+  'sbc-subtitle-previewer': PlayerChrome.SbcSubtitlePreviewer,
+  'sbc-admin-dashboard': Account.SbcAdminDashboard,
+  'sbc-server-admin-console': Account.SbcServerAdminConsole,
+  'sbc-setup-wizard': Account.SbcSetupWizard,
+  'sbc-book-reader': Reader.SbcBookReader,
+  'sbc-photo-viewer': Reader.SbcPhotoViewer,
   'sbc-music-hub': Music.SbcMusicHub,
 });
 

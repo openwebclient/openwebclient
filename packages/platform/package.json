@@ -1,7 +1,7 @@
 {
   "name": "@openwebclient/platform",
   "version": "0.1.13",
-  "description": "14-target DeviceContext, LRUD/Gamepad input, spatial nav, OEM hooks/TTS, Tizen/webOS/Console IAP billing & automation.",
+  "description": "Slim platform runtime: DeviceContext composition, LRUD/Gamepad input, spatial DOM nav, selectors, debug & automation.",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
@@ -16,11 +16,6 @@
       "@openclient/source": "./src/spatialDom/index.ts",
       "types": "./dist/spatialDom/index.d.ts",
       "import": "./dist/spatialDom/index.js"
-    },
-    "./billing/index": {
-      "@openclient/source": "./src/billing/index.ts",
-      "types": "./dist/billing/index.d.ts",
-      "import": "./dist/billing/index.js"
     },
     "./types": {
       "@openclient/source": "./src/types.ts",
@@ -58,7 +53,8 @@
   "dependencies": {
     "@build-once-spa/math": "^0.2.0",
     "@build-once-spa/runtime-base-path": "^0.1.2",
-    "@openwebclient/data-types": "^0.1.0",
+    "@openwebclient/data-types": "^0.1.1",
+    "@openwebclient/device-profiles": "^0.1.0",
     "@openwebclient/primitives": "^0.1.0"
   },
   "publishConfig": {

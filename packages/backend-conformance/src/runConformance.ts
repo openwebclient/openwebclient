@@ -1,7 +1,7 @@
 import type { MediaBackendContract } from '@openwebclient/data-types/backend';
 import { isRecord } from '@openwebclient/primitives/guards';
 import { assertMediaBackendContract } from '@openwebclient/backend-contract/contract';
-import { HttpApiError } from '@openwebclient/backend-contract/httpErrors';
+import { HttpApiError } from '@openwebclient/transport/http';
 import { createL0CollectionEnvelope, isL0ResourceEnvelope, normalizeContractError } from '@openwebclient/backend-contract/l0';
 import {
   recordConformanceCheck,

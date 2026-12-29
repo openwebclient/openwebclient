@@ -1,3 +1,4 @@
+export { SbcErrorScreen, type ErrorScreenInfo } from './SbcErrorScreen.ts';
 export { SbcGuidedTour } from './SbcGuidedTour.ts';
 export { SbcThemeToggle } from './SbcThemeToggle.ts';
 export { SbcPersonaLens } from './SbcPersonaLens.ts';

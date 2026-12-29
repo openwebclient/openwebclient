@@ -1,10 +1,9 @@
-import type { DeviceContext } from '@openwebclient/platform/types';
+import type { DeviceContext } from '@openwebclient/data-types/device';
 import {
   assertMediaBackendContract,
 } from '@openwebclient/backend-contract/contract';
 import { STREAMING_OTT_CAPABILITIES } from '@openwebclient/backend-contract/providerCapabilities';
-import { createJsonHttpClient, type FetchLike } from '@openwebclient/transport/http';
-import { isTerminalAuthFailure } from '@openwebclient/backend-contract/httpErrors';
+import { createJsonHttpClient, isTerminalAuthFailure, type FetchLike } from '@openwebclient/transport/http';
 import {
   createStreamingOttAuthAndProfiles,
   type StreamingOttState,

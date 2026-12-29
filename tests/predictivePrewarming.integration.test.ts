@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createEventBus } from '@openwebclient/core';
 import { createPrefetchCoordinator } from '@openwebclient/media-core';
-import { resolvePrefetchedShakaResponse, wrapShakaRequestWithPrefetchCache } from '@openwebclient/media-shaka';
+import { resolvePrefetchedShakaResponse, wrapShakaRequestWithPrefetchCache } from '@openwebclient/playback-driver-shaka';
 
 describe('Predictive Network, Manifest & Next-Episode Pre-Warming (#25)', () => {
   it('should fire 0 fetches during rapid 20-card D-pad scrolling, 1 fetch after dwell, and abort on blur', async () => {

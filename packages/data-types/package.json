@@ -37,6 +37,11 @@
       "types": "./dist/runtime.d.ts",
       "import": "./dist/runtime.js"
     },
+    "./device": {
+      "@openclient/source": "./src/device.ts",
+      "types": "./dist/device.d.ts",
+      "import": "./dist/device.js"
+    },
     "./l0": {
       "@openclient/source": "./src/l0.ts",
       "types": "./dist/l0.d.ts",

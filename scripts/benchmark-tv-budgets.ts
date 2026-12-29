@@ -75,15 +75,15 @@ export const runTvBudgetBenchmark = async (rootDir = ROOT) => {
     measureJsDirectory(path.join(pkgs, 'core', 'dist')),
     measureJsDirectory(path.join(pkgs, 'platform', 'dist')),
     measureJsDirectories(distDirs(['transport', 'backend-contract', 'backend-mock', 'backend-conformance', 'backend-jellyfin', 'backend-ott', 'client-env-config'])),
-    measureJsDirectories(distDirs(['media-parsers', 'media-core', 'media-syncplay', 'subtitle-ass', 'playback-drm', 'playback-steering', 'playback-core', 'playback-driver-native', 'playback-driver-shaka', 'media-shaka', 'media-ads', 'media-books'])),
-    measureJsDirectories(distDirs(['ui-tokens', 'ui-kit', 'ui-player', 'ui-catalog', 'ui-admin', 'ui-live', 'ui-books', 'ui-music'])),
+    measureJsDirectories(distDirs(['media-parsers', 'media-core', 'media-syncplay', 'subtitle-ass', 'playback-drm', 'playback-steering', 'playback-core', 'playback-driver-html', 'playback-driver-tizen', 'playback-driver-shaka', 'media-ads'])),
+    measureJsDirectories(distDirs(['ui-tokens', 'ui-kit', 'ui-player', 'ui-player-chrome', 'ui-catalog', 'ui-account', 'ui-recycler', 'ui-reader'])),
     measureJsDirectory(path.join(pkgs, 'ui-chrome', 'dist')),
     measureJsDirectories(
       distDirs([
-        'data-types', 'primitives', 'transport', 'media-parsers', 'ui-tokens', 'core', 'platform',
+        'data-types', 'primitives', 'transport', 'media-parsers', 'ui-tokens', 'core', 'platform', 'device-profiles', 'platform-billing',
         'backend-contract', 'backend-mock', 'backend-conformance', 'backend-jellyfin', 'backend-ott', 'client-env-config',
-        'media-core', 'media-syncplay', 'subtitle-ass', 'playback-drm', 'playback-steering', 'playback-core', 'playback-driver-native', 'playback-driver-shaka', 'media-shaka', 'media-ads', 'media-books',
-        'ui-kit', 'ui-player', 'ui-catalog', 'ui-admin', 'ui-live', 'ui-books', 'ui-music',
+        'media-core', 'media-syncplay', 'subtitle-ass', 'playback-drm', 'playback-steering', 'playback-core', 'playback-driver-html', 'playback-driver-tizen', 'playback-driver-shaka', 'media-ads',
+        'ui-kit', 'ui-player', 'ui-player-chrome', 'ui-catalog', 'ui-account', 'ui-recycler', 'ui-reader',
       ]),
     ),
   ]);

@@ -133,4 +133,15 @@ export interface PersistedStorage {
   hydrateSlice<T extends Record<string, unknown>>(key: string, defaults: T): T;
 }
 
+/** Minimal Fetch `Response` subset consumed by DI JSON HTTP clients and backend registries. */
+export interface HttpResponseLike {
+  ok: boolean;
+  status: number;
+  headers?: { get?(name: string): string | null };
+  json(): Promise<unknown>;
+}
+
+/** Injectable fetch-compatible HTTP transport function signature. */
+export type FetchLike = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignal }) => Promise<HttpResponseLike>;
+
 export type { LogEntry, LogLevel, LogSink, StructuredLogger } from './logger.ts';

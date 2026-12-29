@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SbcReleaseCalendar } from '../SbcReleaseCalendar.ts';
+import { SbcReleaseCalendar } from '@openwebclient/ui-catalog';
 import { mountComponent } from '#test-harness';
 
 describe('SbcReleaseCalendar', () => {

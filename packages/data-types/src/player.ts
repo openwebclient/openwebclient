@@ -145,3 +145,5 @@ export interface PlayerDriverPort {
 export type PlayerDriverFactory<TOptions = Record<string, unknown>> = (
   options?: TOptions & { readonly videoElement?: VideoElementLike },
 ) => PlayerDriverPort;
+
+export type { AudioQueueState, AudioTrackItem, RepeatMode } from './audio.ts';

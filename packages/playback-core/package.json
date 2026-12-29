@@ -41,11 +41,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/core": "^0.1.13",
-    "@openwebclient/data-types": "^0.1.0",
-    "@openwebclient/media-core": "^0.1.11",
-    "@openwebclient/platform": "^0.1.11",
-    "@openwebclient/playback-drm": "^0.1.0"
+    "@openwebclient/data-types": "^0.1.1",
+    "@openwebclient/playback-drm": "^0.1.0",
+    "@openwebclient/primitives": "^0.1.1"
   },
   "publishConfig": {
     "access": "public"

@@ -1,4 +1,4 @@
-import type { DeviceContext } from '@openwebclient/platform/types';
+import type { DeviceContext } from '@openwebclient/data-types/device';
 import { JELLYFIN_CAPABILITIES } from '@openwebclient/backend-contract/providerCapabilities';
 
 export { JELLYFIN_CAPABILITIES };

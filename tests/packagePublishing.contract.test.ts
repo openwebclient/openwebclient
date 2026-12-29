@@ -15,7 +15,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const PACKAGES_DIR = path.join(REPO_ROOT, 'packages');
 
 describe('Workspace Package Structure & Injectable Registry Publishing', () => {
-  it('mirrors all 34 granular @openwebclient/* packages directly under packages/ and publishes topologically', async () => {
+  it('mirrors all 35 granular @openwebclient/* packages directly under packages/ and publishes topologically', async () => {
     const published = new Map<string, Record<string, unknown>>();
     const server = http.createServer((req, res) => {
       const pkgName = decodeURIComponent((req.url || '/').slice(1));
@@ -40,18 +40,20 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(plan.ok, true, JSON.stringify(plan.entries, null, 2));
-      assert.equal(plan.counts.total, 34);
-      assert.equal(plan.counts.publish, 34);
+      assert.equal(plan.counts.total, 35);
+      assert.equal(plan.counts.publish, 35);
 
       const order = plan.entries.map((e) => e.name);
       assert.ok(order.indexOf('@openwebclient/data-types') < order.indexOf('@openwebclient/core'));
       assert.ok(order.indexOf('@openwebclient/data-types') < order.indexOf('@openwebclient/media-parsers'));
+      assert.ok(order.indexOf('@openwebclient/data-types') < order.indexOf('@openwebclient/device-profiles'));
+      assert.ok(order.indexOf('@openwebclient/device-profiles') < order.indexOf('@openwebclient/platform'));
+      assert.ok(order.indexOf('@openwebclient/data-types') < order.indexOf('@openwebclient/platform-billing'));
       assert.ok(order.indexOf('@openwebclient/media-parsers') < order.indexOf('@openwebclient/media-core'));
       assert.ok(order.indexOf('@openwebclient/media-parsers') < order.indexOf('@openwebclient/ui-player'));
-      assert.ok(order.indexOf('@openwebclient/media-parsers') < order.indexOf('@openwebclient/ui-live'));
+      assert.ok(order.indexOf('@openwebclient/media-parsers') < order.indexOf('@openwebclient/ui-player-chrome'));
       assert.ok(order.indexOf('@openwebclient/data-types') < order.indexOf('@openwebclient/transport'));
       assert.ok(order.indexOf('@openwebclient/primitives') < order.indexOf('@openwebclient/transport'));
-      assert.ok(order.indexOf('@openwebclient/transport') < order.indexOf('@openwebclient/backend-contract'));
       assert.ok(order.indexOf('@openwebclient/transport') < order.indexOf('@openwebclient/backend-jellyfin'));
       assert.ok(order.indexOf('@openwebclient/transport') < order.indexOf('@openwebclient/backend-ott'));
       assert.ok(order.indexOf('@openwebclient/primitives') < order.indexOf('@openwebclient/ui-kit'));
@@ -61,44 +63,43 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
       assert.ok(order.indexOf('@openwebclient/backend-mock') < order.indexOf('@openwebclient/backend-conformance'));
       assert.ok(order.indexOf('@openwebclient/backend-contract') < order.indexOf('@openwebclient/backend-jellyfin'));
       assert.ok(order.indexOf('@openwebclient/backend-contract') < order.indexOf('@openwebclient/client-env-config'));
-      assert.ok(order.indexOf('@openwebclient/media-core') < order.indexOf('@openwebclient/playback-core'));
       assert.ok(order.indexOf('@openwebclient/playback-drm') < order.indexOf('@openwebclient/playback-core'));
-      assert.ok(order.indexOf('@openwebclient/playback-core') < order.indexOf('@openwebclient/playback-driver-native'));
+      assert.ok(order.indexOf('@openwebclient/playback-core') < order.indexOf('@openwebclient/playback-driver-html'));
       assert.ok(order.indexOf('@openwebclient/playback-core') < order.indexOf('@openwebclient/playback-driver-shaka'));
-      assert.ok(order.indexOf('@openwebclient/playback-driver-native') < order.indexOf('@openwebclient/media-shaka'));
-      assert.ok(order.indexOf('@openwebclient/playback-driver-shaka') < order.indexOf('@openwebclient/media-shaka'));
-      assert.ok(order.indexOf('@openwebclient/playback-drm') < order.indexOf('@openwebclient/media-shaka'));
-      assert.ok(order.indexOf('@openwebclient/playback-steering') < order.indexOf('@openwebclient/media-shaka'));
+      assert.ok(order.indexOf('@openwebclient/data-types') < order.indexOf('@openwebclient/playback-driver-tizen'));
       assert.ok(order.indexOf('@openwebclient/media-core') < order.indexOf('@openwebclient/ui-player'));
       assert.ok(order.indexOf('@openwebclient/subtitle-ass') < order.indexOf('@openwebclient/ui-player'));
-      assert.ok(order.indexOf('@openwebclient/media-syncplay') < order.indexOf('@openwebclient/ui-live'));
+      assert.ok(order.indexOf('@openwebclient/ui-player-chrome') < order.indexOf('@openwebclient/ui-player'));
+      assert.ok(order.indexOf('@openwebclient/media-syncplay') < order.indexOf('@openwebclient/ui-player-chrome'));
       assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-catalog'));
-      assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-admin'));
-      assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-live'));
-      assert.ok(order.indexOf('@openwebclient/media-books') < order.indexOf('@openwebclient/ui-books'));
-      assert.ok(order.indexOf('@openwebclient/media-core') < order.indexOf('@openwebclient/ui-music'));
+      assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-account'));
+      assert.ok(order.indexOf('@openwebclient/platform-billing') < order.indexOf('@openwebclient/ui-account'));
+      assert.ok(order.indexOf('@openwebclient/ui-kit') < order.indexOf('@openwebclient/ui-recycler'));
+      assert.ok(order.indexOf('@openwebclient/media-parsers') < order.indexOf('@openwebclient/ui-reader'));
       assert.equal(order.includes('@openwebclient/all'), false);
       assert.equal(order.includes('@openwebclient/ui-ecosystem'), false);
+      assert.equal(order.includes('@openwebclient/media-shaka'), false);
 
       const mediaCorePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'media-core', 'package.json'), 'utf8'));
-      const mediaShakaPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'media-shaka', 'package.json'), 'utf8'));
       const playbackDrmPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'playback-drm', 'package.json'), 'utf8'));
       const playbackSteeringPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'playback-steering', 'package.json'), 'utf8'));
       const playbackCorePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'playback-core', 'package.json'), 'utf8'));
-      const playbackNativePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'playback-driver-native', 'package.json'), 'utf8'));
+      const playbackHtmlPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'playback-driver-html', 'package.json'), 'utf8'));
+      const playbackTizenPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'playback-driver-tizen', 'package.json'), 'utf8'));
       const playbackShakaPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'playback-driver-shaka', 'package.json'), 'utf8'));
       assert.equal(mediaCorePkg.dependencies['shaka-player'], undefined);
       assert.equal(playbackDrmPkg.dependencies['shaka-player'], undefined);
       assert.equal(playbackSteeringPkg.dependencies['shaka-player'], undefined);
       assert.equal(playbackCorePkg.dependencies['shaka-player'], undefined);
-      assert.equal(playbackNativePkg.dependencies['shaka-player'], undefined);
+      assert.equal(playbackHtmlPkg.dependencies['shaka-player'], undefined);
+      assert.equal(playbackTizenPkg.dependencies['shaka-player'], undefined);
       assert.ok(playbackShakaPkg.dependencies['shaka-player']);
-      assert.ok(mediaShakaPkg.dependencies['shaka-player']);
 
       const corePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'core', 'package.json'), 'utf8'));
       const tokensPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-tokens', 'package.json'), 'utf8'));
-      const livePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-live', 'package.json'), 'utf8'));
-      const booksPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-books', 'package.json'), 'utf8'));
+      const playerChromePkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-player-chrome', 'package.json'), 'utf8'));
+      const readerPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-reader', 'package.json'), 'utf8'));
+      const accountPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-account', 'package.json'), 'utf8'));
       const playerPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-player', 'package.json'), 'utf8'));
       const catalogPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'ui-catalog', 'package.json'), 'utf8'));
       const appKitPkg = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, 'app-kit', 'package.json'), 'utf8'));
@@ -106,23 +107,25 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
       assert.ok(corePkg.dependencies['@build-once-spa/math']);
       assert.ok(corePkg.exports['./consent'] && corePkg.exports['./ssr']);
       assert.ok(tokensPkg.exports['./motion'] && tokensPkg.exports['./surfaces']);
-      assert.ok(livePkg.exports['./live-tv'] && livePkg.exports['./syncplay']);
-      assert.ok(livePkg.exports['./syncplay'].import.endsWith('SbcSyncPlayPanel.js'));
-      assert.ok(booksPkg.exports['./reader']);
-      assert.ok(playerPkg.exports['./cast'] && playerPkg.exports['./subtitle-previewer'] && playerPkg.exports['./episode-drawer'] && playerPkg.exports['./source-launcher'] && playerPkg.exports['./next-episode'] && playerPkg.exports['./qos-hud'] && playerPkg.exports['./subtitles'] && playerPkg.exports['./shortcuts'] && playerPkg.exports['./theater']);
-      assert.ok(catalogPkg.exports['./photos'] && catalogPkg.exports['./community'] && catalogPkg.exports['./downloads']);
+      assert.ok(playerChromePkg.exports['./live-tv'] && playerChromePkg.exports['./syncplay']);
+      assert.ok(playerChromePkg.exports['./syncplay'].import.endsWith('SbcSyncPlayPanel.js'));
+      assert.ok(playerChromePkg.exports['./cast'] && playerChromePkg.exports['./subtitle-previewer'] && playerChromePkg.exports['./episode-drawer'] && playerChromePkg.exports['./source-launcher'] && playerChromePkg.exports['./next-episode'] && playerChromePkg.exports['./qos-hud'] && playerChromePkg.exports['./shortcuts'] && playerChromePkg.exports['./theater']);
+      assert.ok(readerPkg.exports['./books'] && readerPkg.exports['./photos']);
+      assert.ok(accountPkg.exports['./admin'] && accountPkg.exports['./admin/dashboard']);
+      assert.ok(playerPkg.exports['./SbcVideoPlayer'] && playerPkg.exports['./bifThumbPreview']);
+      assert.ok(catalogPkg.exports['./community'] && catalogPkg.exports['./downloads'] && catalogPkg.exports['./music']);
       assert.ok(appKitPkg.exports['./shell'] && appKitPkg.exports['./devtools'] && appKitPkg.exports['./security']);
 
-      // Filesystem-to-package bijection: SbcAuthGate lives directly in packages/ui-catalog/src/account/
+      // Filesystem-to-package bijection: SbcAuthGate lives directly in packages/ui-account/src/account/
       const authGateSrc = await fs.readFile(
-        path.join(PACKAGES_DIR, 'ui-catalog', 'src', 'account', 'SbcAuthGate.ts'),
+        path.join(PACKAGES_DIR, 'ui-account', 'src', 'account', 'SbcAuthGate.ts'),
         'utf8',
       );
       assert.ok(authGateSrc.includes('@openwebclient/primitives/qr'));
       assert.ok(authGateSrc.includes('@openwebclient/ui-kit/dom-utils'));
 
       const authGateJs = await fs.readFile(
-        path.join(PACKAGES_DIR, 'ui-catalog', 'dist', 'account', 'SbcAuthGate.js'),
+        path.join(PACKAGES_DIR, 'ui-account', 'dist', 'account', 'SbcAuthGate.js'),
         'utf8',
       );
       assert.ok(authGateJs.includes('@openwebclient/primitives/qr'));
@@ -137,7 +140,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         },
       });
       assert.equal(report.ok, true);
-      assert.equal(report.results.filter((r) => r.status === 'published').length, 34);
+      assert.equal(report.results.filter((r) => r.status === 'published').length, 35);
 
       const secondPlan = await buildPublishPlan({
         packagesDir: PACKAGES_DIR,
@@ -145,7 +148,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(secondPlan.ok, true);
-      assert.equal(secondPlan.counts.skipExisting, 34);
+      assert.equal(secondPlan.counts.skipExisting, 35);
       assert.equal(secondPlan.counts.publish, 0);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
@@ -163,7 +166,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
     ];
     const dirEntries = await fs.readdir(PACKAGES_DIR, { withFileTypes: true });
     const pkgDirs = dirEntries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
-    assert.equal(pkgDirs.length, 34);
+    assert.equal(pkgDirs.length, 35);
 
     for (const dir of pkgDirs) {
       const pkgRaw: unknown = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, dir, 'package.json'), 'utf8'));

@@ -23,20 +23,6 @@ export {
 } from './envDefaults.ts';
 export { buildDefaultDeployments } from './envDeployments.ts';
 export {
-  createJsonHttpClient,
-  type CreateJsonHttpClientOptions,
-  type FetchLike,
-  type HttpResponseLike,
-} from '@openwebclient/transport/http';
-export {
-  HttpApiError,
-  extractErrorStatus,
-  fetchTextWithTimeout,
-  isTerminalAuthFailure,
-  type FetchTextOptions,
-  type HttpApiErrorOptions,
-} from './httpErrors.ts';
-export {
   RETRYABLE_HTTP_STATUSES,
   computeBackoffDelayMs,
   defaultSleep,

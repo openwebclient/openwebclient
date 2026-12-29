@@ -1,4 +1,4 @@
-import type { EventBus } from '@openwebclient/core/types';
+import type { EventBus } from '@openwebclient/data-types/runtime';
 import type { ShakaPlayerInstanceLike } from './buildShakaConfig.ts';
 
 /** Extracts unique normalized audio language tags from a Shaka Player instance. */

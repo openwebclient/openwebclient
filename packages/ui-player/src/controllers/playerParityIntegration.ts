@@ -1,11 +1,19 @@
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
-import { createNextEpisodeController } from '../nextEpisode/nextEpisodeController.ts';
-import { bindNextEpisodeView, updateNextEpisodeView } from '../nextEpisode/nextEpisodeView.ts';
-import type { NextEpisodeController, NextEpisodeItem } from '../nextEpisode/types.ts';
-import { DEFAULT_PLAYER_SHORTCUTS } from '../shortcuts/shortcutRegistry.ts';
-import { ShortcutOverlayController } from '../shortcuts/shortcutOverlay.ts';
-import { TheaterController } from '../theater/theaterController.ts';
+import {
+  getPlayerPreferences,
+  subscribePlayerPreferences,
+  updatePlayerPreferences,
+} from '../sync/playerPreferences.ts';
+import {
+  bindNextEpisodeView,
+  createNextEpisodeController,
+  updateNextEpisodeView,
+  type NextEpisodeController,
+  type NextEpisodeItem,
+} from '@openwebclient/ui-player-chrome/next-episode';
+import { DEFAULT_PLAYER_SHORTCUTS, ShortcutOverlayController } from '@openwebclient/ui-player-chrome/shortcuts';
+import { TheaterController } from '@openwebclient/ui-player-chrome/theater';
 import type { PlayerElements } from '../template.ts';
 import { bindControlEvents } from './bindControlEvents.ts';
 import { bindVideoEvents } from './bindVideoEvents.ts';
@@ -48,6 +56,9 @@ export const createPlayerParityIntegration = (
 
   const nextEpisode = createNextEpisodeController({
     eventTarget: host,
+    getAutoplayNext: () => getPlayerPreferences().autoplayNext,
+    subscribeAutoplayNext: (listener) => subscribePlayerPreferences((prefs) => listener(prefs.autoplayNext)),
+    setAutoplayNext: (enabled) => updatePlayerPreferences({ autoplayNext: enabled }).autoplayNext,
     onStateChange: (nextState) => {
       updateNextEpisodeView(els.nextEpisodeSlot, nextState);
       if (nextState.visible) els.upNextBanner.style.display = 'none';

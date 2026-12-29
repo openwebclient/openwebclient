@@ -1,17 +1,7 @@
 import type { HttpRequestOptions } from '@openwebclient/data-types/backend';
+import type { FetchLike, HttpResponseLike } from '@openwebclient/data-types/runtime';
 
-/** Minimal Fetch `Response` subset consumed by the DI JSON HTTP client. */
-export interface HttpResponseLike {
-  ok: boolean;
-  status: number;
-  headers?: { get?(name: string): string | null };
-  json(): Promise<unknown>;
-}
-
-export type FetchLike = (
-  url: string,
-  init?: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignal },
-) => Promise<HttpResponseLike>;
+export type { FetchLike, HttpResponseLike };
 
 /** Configuration for `createJsonHttpClient` including origin, headers, 401 refresh, timeout, and retry backoff. */
 export interface CreateJsonHttpClientOptions {

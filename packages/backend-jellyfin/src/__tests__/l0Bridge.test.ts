@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { HttpApiError } from '@openwebclient/backend-contract/httpErrors';
+import { HttpApiError } from '@openwebclient/transport/http';
 import { isContractError, isL0ResourceEnvelope, isPlaybackSourceDescriptor } from '@openwebclient/backend-contract/l0';
 import {
   describeJellyfinL0Capabilities,

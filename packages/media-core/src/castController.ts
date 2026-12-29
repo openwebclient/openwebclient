@@ -1,4 +1,4 @@
-import type { EventBus } from '@openwebclient/core/types';
+import type { EventBus } from '@openwebclient/data-types/runtime';
 
 /** Structural backend contract required to discover remote cast targets and dispatch commands. */
 export interface CastBackendLike {

@@ -1,5 +1,5 @@
-import type { EventBus } from '@openwebclient/core/types';
-import type { DeviceContext } from '@openwebclient/platform/types';
+import type { EventBus } from '@openwebclient/data-types/runtime';
+import type { DeviceContext } from '@openwebclient/data-types/device';
 import type { VideoElementLike } from '@openwebclient/data-types';
 import {
   DRM_KEY_SYSTEMS,

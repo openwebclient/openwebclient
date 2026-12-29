@@ -39,6 +39,21 @@
       "types": "./dist/parseYouTubeUrl.d.ts",
       "import": "./dist/parseYouTubeUrl.js"
     },
+    "./cbz": {
+      "@openclient/source": "./src/books/cbzDecoder.ts",
+      "types": "./dist/books/cbzDecoder.d.ts",
+      "import": "./dist/books/cbzDecoder.js"
+    },
+    "./epub": {
+      "@openclient/source": "./src/books/epubPdfDecoders.ts",
+      "types": "./dist/books/epubPdfDecoders.d.ts",
+      "import": "./dist/books/epubPdfDecoders.js"
+    },
+    "./zip": {
+      "@openclient/source": "./src/books/zipReader.ts",
+      "types": "./dist/books/zipReader.d.ts",
+      "import": "./dist/books/zipReader.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

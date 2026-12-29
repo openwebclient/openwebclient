@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createPersistedStorage } from '@openwebclient/core/web/persistedStorage';
-import type { FetchLike } from '@openwebclient/transport/http';
+import type { FetchLike } from '@openwebclient/data-types/runtime';
 import { createServerRegistry } from '#contract/serverRegistry';
 
 function createMemoryStorageDriver() {

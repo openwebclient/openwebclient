@@ -1,6 +1,6 @@
-import type { EventBus } from '@openwebclient/core/types';
-import type { VideoCapabilityProfile } from '@openwebclient/platform/types';
-import type { DrmConfigInput, StreamAdapterLike, VideoElementLike } from '@openwebclient/media-core/types';
+import type { EventBus } from '@openwebclient/data-types/runtime';
+import type { VideoCapabilityProfile } from '@openwebclient/data-types/device';
+import type { DrmConfigInput, StreamAdapterLike, VideoElementLike } from '@openwebclient/data-types/player';
 import {
   buildShakaConfig,
   resolveShakaModule,

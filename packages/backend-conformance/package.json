@@ -44,7 +44,8 @@
     "@openwebclient/backend-contract": "^0.1.16",
     "@openwebclient/backend-mock": "^0.1.0",
     "@openwebclient/data-types": "^0.1.0",
-    "@openwebclient/primitives": "^0.1.0"
+    "@openwebclient/primitives": "^0.1.0",
+    "@openwebclient/transport": "^0.1.0"
   },
   "publishConfig": {
     "access": "public"

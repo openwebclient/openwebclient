@@ -15,3 +15,24 @@ export {
   getActiveCues,
   parseSubtitles,
 } from './subtitleParser.ts';
+export {
+  decodeCbzArchive,
+  type BookUrlApiLike,
+  type DecodeBookArchiveOptions,
+  type DecodedBookPage,
+  type DecodedBookResult,
+  type DecodedBookState,
+  type ExternalBookDecoderAdapter,
+} from './books/cbzDecoder.ts';
+export {
+  decodeBookArchive,
+  decodeEpubArchive,
+  decodePdfDocument,
+} from './books/epubPdfDecoders.ts';
+export { buildStoredZipArchive } from './books/zipBuilder.ts';
+export {
+  parseZipArchive,
+  sanitizeZipPath,
+  type ZipArchive,
+  type ZipEntry,
+} from './books/zipReader.ts';
