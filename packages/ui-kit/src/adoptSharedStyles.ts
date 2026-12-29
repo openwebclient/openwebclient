@@ -1,1 +1,6 @@
-export * from '@openwebclient/ui-tokens/adopt';
+export {
+  adoptSharedStyles,
+  clearSharedStyleCache,
+  getSharedStyleCacheSize,
+  type SharedStyleTarget,
+} from '@openwebclient/ui-tokens/adopt';

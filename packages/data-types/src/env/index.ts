@@ -1,2 +1,29 @@
-export * from './envConfig.ts';
-export * from './envRuntime.ts';
+export type {
+  BackendEnvId,
+  BackendEnvironmentLevel,
+  CanonicalBackendEnvId,
+  CanonicalClientEnvId,
+  ClientEnvId,
+  ClientEnvToBackendEnvMap,
+  ClientRuntimeDefaults,
+  JellyfinProviderEnvConfig,
+  OpenClientEnvConfig,
+  OpenClientRootEnvConfig,
+  OttProviderEnvConfig,
+  PlatformServicesEnvConfig,
+  SavedServerProfile,
+  SpaDeploymentSurfaceConfig,
+  SpaSurfaceId,
+  UrlToClientEnvEntry,
+  UrlToClientEnvMap,
+} from './envConfig.ts';
+export type {
+  ChooseClientEnvConfigOptions,
+  ClientEnvConfigErrorCode,
+  OpenClientRuntimeConfig,
+  ResolveRuntimeBootConfigInput,
+  ResolvedClientEnvConfig,
+  ResolvedRuntimeBootConfig,
+  RuntimeEnvSignals,
+  SignedRuntimeConfigOverlay,
+} from './envRuntime.ts';

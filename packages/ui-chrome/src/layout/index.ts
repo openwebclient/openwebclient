@@ -1,3 +1,32 @@
-export * from './types.ts';
-export * from './displayMatrix.ts';
-export * from './containerLayoutObserver.ts';
+export type {
+  ContainerDimensions,
+  DisplayDensity,
+  DisplayDeviceInput,
+  DisplayDiagramMode,
+  DisplayHeroDensity,
+  DisplayLayoutMode,
+  DisplayLayoutPreset,
+  DisplayNavChrome,
+  DisplayOverrideOptions,
+  DisplayOverrideSource,
+  DisplayScaleRange,
+  DisplayScaleSample,
+  ResolvedDisplayLayout,
+} from './types.ts';
+export {
+  DEFAULT_SCALE_RANGE,
+  DISPLAY_LAYOUT_MATRIX,
+  containerWidthToScale,
+  parseLayoutDimensionsQuery,
+  parseLayoutQueryOverride,
+  parseLayoutScaleQuery,
+  resolveDisplayLayout,
+  sampleContinuousScaleSteps,
+  scaleToContainerWidth,
+} from './displayMatrix.ts';
+export {
+  bindContainerDisplayMatrix,
+  type ContainerDisplayMatrixController,
+  type ContainerDisplayMatrixOptions,
+  type ContainerLayoutTarget,
+} from './containerLayoutObserver.ts';

@@ -2,7 +2,7 @@ import { fetchTextWithTimeout } from '@openwebclient/primitives/http';
 import {
   createLazyJassubBridge,
   type JassubConstructorLike,
-} from '@openwebclient/media-core/jellyfin/lazyJassubLoader';
+} from '@openwebclient/subtitle-ass/lazyJassubLoader';
 import { parseSubtitles } from '@openwebclient/media-parsers/subtitles';
 import type { VideoPlayerHostLike } from '../constants.ts';
 

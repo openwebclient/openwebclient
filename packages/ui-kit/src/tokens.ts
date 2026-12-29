@@ -1,1 +1,1 @@
-export * from '@openwebclient/ui-tokens/tokens';
+export { SBC_DESIGN_TOKENS, SBC_INTERACTIVE_CSS, renderDesignTokenCssBlock } from '@openwebclient/ui-tokens/tokens';

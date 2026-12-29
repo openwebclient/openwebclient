@@ -4,11 +4,60 @@ import { LIVE_BROADCAST_CAPABILITY, type LiveBroadcastExtension } from './liveBr
 import { RICH_MEDIA_CAPABILITY, type RichMediaExtension } from './richMedia.ts';
 import { VOD_LIBRARY_CAPABILITY, type VodLibraryExtension } from './vodLibrary.ts';
 
-export * from './adminIngest.ts';
-export * from './federatedSocial.ts';
-export * from './liveBroadcast.ts';
-export * from './richMedia.ts';
-export * from './vodLibrary.ts';
+export {
+  ADMIN_INGEST_CAPABILITY,
+  type AdminIngestStorageExtension,
+  type LibraryScanTriggerResult,
+  type MultipartCompletedPart,
+  type MultipartPartSignInput,
+  type MultipartPartSignResult,
+  type MultipartUploadAbortInput,
+  type MultipartUploadAbortResult,
+  type MultipartUploadCompleteInput,
+  type MultipartUploadCompleteResult,
+  type MultipartUploadInitInput,
+  type MultipartUploadInitResult,
+  type ScheduledTaskSummary,
+} from './adminIngest.ts';
+export {
+  FEDERATED_SOCIAL_CAPABILITY,
+  type FederatedChannelSummary,
+  type FederatedCommentRecord,
+  type FederatedInstanceInfo,
+  type FederatedSocialExtension,
+  type FederationFollowResult,
+} from './federatedSocial.ts';
+export {
+  LIVE_BROADCAST_CAPABILITY,
+  type DvrScheduleInput,
+  type DvrTimerRecord,
+  type DvrTimerStatus,
+  type EpgProgramEntry,
+  type LiveBroadcastExtension,
+  type LiveChannelDescriptor,
+  type LiveChatMessage,
+} from './liveBroadcast.ts';
+export {
+  RICH_MEDIA_CAPABILITY,
+  type BookChapterDescriptor,
+  type BookDescriptor,
+  type ComicArchiveDescriptor,
+  type MusicAlbumDescriptor,
+  type MusicTrackDescriptor,
+  type PhotoAssetDescriptor,
+  type RichMediaExtension,
+  type RichPlaylistDescriptor,
+} from './richMedia.ts';
+export {
+  VOD_LIBRARY_CAPABILITY,
+  type VodEpisodeSummary,
+  type VodLibraryExtension,
+  type VodMediaSegment,
+  type VodPlayState,
+  type VodSeasonSummary,
+  type VodSeriesSummary,
+  type VodTrickplaySheet,
+} from './vodLibrary.ts';
 
 /** Canonical keys for all L1 opt-in capability extensions. */
 export type L1CapabilityKey =

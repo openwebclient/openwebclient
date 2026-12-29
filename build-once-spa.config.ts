@@ -17,6 +17,16 @@ export default defineGovernanceConfig({
         mode: 'enforce',
         roots: ['apps/workbench/src'],
       },
+      granularImports: {
+        mode: 'error',
+        scope: 'all',
+        checkNoWildcardReexport: true,
+        checkNoLocalWildcardReexport: true,
+        checkPreferSubpath: false,
+        checkNoNamespaceImport: false,
+        checkStrictTypeOnlyImports: false,
+        checkNoSelfBarrelImport: false,
+      },
     },
     allowedCastFiles: [
       'registry.ts',

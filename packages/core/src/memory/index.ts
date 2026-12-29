@@ -1,1 +1,22 @@
-export * from '@openwebclient/primitives/memory';
+export {
+  createBoundedCache,
+  createBoundedPrefetchCache,
+  createMemoryPressureManager,
+  createViewportReclaimer,
+  getDefaultViewportReclaimer,
+  resetDefaultViewportReclaimer,
+  type BoundedCache,
+  type BoundedCacheOptions,
+  type BoundedCacheStats,
+  type BoundedPrefetchCache,
+  type MemoryPressureHandler,
+  type MemoryPressureLevel,
+  type MemoryPressureManager,
+  type MemoryPressureManagerOptions,
+  type PrefetchedResource,
+  type ViewportObserverLike,
+  type ViewportReclaimHandlers,
+  type ViewportReclaimer,
+  type ViewportReclaimerOptions,
+  type ViewportReclaimerStats,
+} from '@openwebclient/primitives/memory';

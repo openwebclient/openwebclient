@@ -1,4 +1,4 @@
-import type { SyncPlayGroup } from '@openwebclient/media-core/syncPlayController';
+import type { SyncPlayGroup } from '@openwebclient/media-syncplay/syncplay';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 
 /** SyncPlay support flag, active room, and joinable watch-party list for `SbcSyncPlayPanel`. */

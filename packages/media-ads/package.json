@@ -11,7 +11,13 @@
       "@openclient/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./adBreakManager": {
+      "@openclient/source": "./src/adBreakManager.ts",
+      "types": "./dist/adBreakManager.d.ts",
+      "import": "./dist/adBreakManager.js"
+    },
+    "./package.json": "./package.json"
   },
   "imports": {
     "#src/*": {
@@ -40,8 +46,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/core": "^0.1.10",
-    "@openwebclient/media-core": "^0.1.10"
+    "@openwebclient/core": "^0.1.13"
   },
   "publishConfig": {
     "access": "public"

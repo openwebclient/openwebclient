@@ -4,19 +4,132 @@ export {
   CANONICAL_CLIENT_ENVS,
   SERVER_PROVIDER_FLAVORS,
 } from '@openwebclient/primitives/env';
-export * from './contract.ts';
-export * from './dataSanitizer.ts';
-export * from './envDefaults.ts';
-export * from './envDeployments.ts';
+export {
+  DEFAULT_BACKEND_CAPABILITIES,
+  REQUIRED_BACKEND_DOMAINS,
+  assertMediaBackendContract,
+  createCapabilityMap,
+  normalizeMediaItem,
+  type RawMediaItemInput,
+} from './contract.ts';
+export { normalizeCatalogItem, quarantineCorruptCatalogItems, type QuarantineCatalogResult } from './dataSanitizer.ts';
+export {
+  CLIENT_ENV_CONFIG_JSON_SCHEMA,
+  CLIENT_ENV_CONFIG_SCHEMA_VERSION,
+  DEFAULT_CLIENT_ENV_TO_BACKEND_ENV_MAP,
+  DEFAULT_ENV_ALLOWLIST,
+  DEFAULT_ROOT_CONFIG,
+  DEFAULT_URL_TO_CLIENT_ENV_MAP,
+} from './envDefaults.ts';
+export { buildDefaultDeployments } from './envDeployments.ts';
 export {
   createJsonHttpClient,
   type CreateJsonHttpClientOptions,
   type FetchLike,
   type HttpResponseLike,
 } from '@openwebclient/transport/http';
-export * from './httpErrors.ts';
-export * from './httpRetry.ts';
-export * from './l0/index.ts';
-export * from './l1/index.ts';
-export * from './providerCapabilities.ts';
-export * from './serverRegistry.ts';
+export {
+  HttpApiError,
+  extractErrorStatus,
+  fetchTextWithTimeout,
+  isTerminalAuthFailure,
+  type FetchTextOptions,
+  type HttpApiErrorOptions,
+} from './httpErrors.ts';
+export {
+  RETRYABLE_HTTP_STATUSES,
+  computeBackoffDelayMs,
+  defaultSleep,
+  parseRetryAfterMs,
+  type BackoffOptions,
+} from './httpRetry.ts';
+export {
+  ContractError,
+  L0_CONTRACT_VERSION,
+  L0_JSON_SCHEMA,
+  buildL0OpenApiDocument,
+  createL0CollectionEnvelope,
+  createL0Envelope,
+  createPlaybackSourceDescriptor,
+  isContractError,
+  isL0ResourceEnvelope,
+  isPlaybackSourceDescriptor,
+  normalizeContractError,
+  normalizeL0Pagination,
+  type ContractErrorOptions,
+  type CreateL0CollectionEnvelopeInput,
+  type CreateL0EnvelopeInput,
+  type CreatePlaybackSourceInput,
+  type L0Capabilities,
+  type L0DrmScheme,
+  type L0EnvelopeMeta,
+  type L0ErrorCode,
+  type L0OpenApiDocument,
+  type L0OpenApiOptions,
+  type L0PaginationMeta,
+  type L0PlaybackProtocol,
+  type L0ResourceEnvelope,
+  type L0ResourceType,
+  type L0SubtitleDescriptor,
+  type L0TrickplayDescriptor,
+  type PlaybackSourceDescriptor,
+} from './l0/index.ts';
+export {
+  ADMIN_INGEST_CAPABILITY,
+  FEDERATED_SOCIAL_CAPABILITY,
+  LIVE_BROADCAST_CAPABILITY,
+  RICH_MEDIA_CAPABILITY,
+  VOD_LIBRARY_CAPABILITY,
+  getL1Extension,
+  hasL1Capability,
+  isAdminIngestStorageExtension,
+  isFederatedSocialExtension,
+  isLiveBroadcastExtension,
+  isRichMediaExtension,
+  isVodLibraryExtension,
+  type AdminIngestStorageExtension,
+  type BookChapterDescriptor,
+  type BookDescriptor,
+  type ComicArchiveDescriptor,
+  type DvrScheduleInput,
+  type DvrTimerRecord,
+  type DvrTimerStatus,
+  type EpgProgramEntry,
+  type FederatedChannelSummary,
+  type FederatedCommentRecord,
+  type FederatedInstanceInfo,
+  type FederatedSocialExtension,
+  type FederationFollowResult,
+  type L1CapabilityFlags,
+  type L1CapabilityKey,
+  type L1CapableAdapter,
+  type L1ExtensionRegistry,
+  type LibraryScanTriggerResult,
+  type LiveBroadcastExtension,
+  type LiveChannelDescriptor,
+  type LiveChatMessage,
+  type MultipartCompletedPart,
+  type MultipartPartSignInput,
+  type MultipartPartSignResult,
+  type MultipartUploadAbortInput,
+  type MultipartUploadAbortResult,
+  type MultipartUploadCompleteInput,
+  type MultipartUploadCompleteResult,
+  type MultipartUploadInitInput,
+  type MultipartUploadInitResult,
+  type MusicAlbumDescriptor,
+  type MusicTrackDescriptor,
+  type PhotoAssetDescriptor,
+  type RichMediaExtension,
+  type RichPlaylistDescriptor,
+  type ScheduledTaskSummary,
+  type VodEpisodeSummary,
+  type VodLibraryExtension,
+  type VodMediaSegment,
+  type VodPlayState,
+  type VodSeasonSummary,
+  type VodSeriesSummary,
+  type VodTrickplaySheet,
+} from './l1/index.ts';
+export { JELLYFIN_CAPABILITIES, STREAMING_OTT_CAPABILITIES } from './providerCapabilities.ts';
+export { createServerRegistry, type ServerPingResult, type ServerRegistry } from './serverRegistry.ts';
