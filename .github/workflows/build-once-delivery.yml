@@ -31,9 +31,9 @@ jobs:
       typecheck-command: ''
       lint-command: ''
       parallel-check-scripts: 'typecheck lint'
-      build-command: 'npm run build:ci'
-      test-command: 'npm run test:coverage:gate:run'
-      extra-command: 'npm run bench:tv:run && npm run publish:plan:run && npm run context:check'
+      build-command: 'npm run build:lib && npm run build:ci'
+      test-command: 'npm run test:coverage:gate'
+      extra-command: 'npm run test:e2e:run && npm run bench:tv:run && npm run publish:plan:run && npm run context:check'
       run-quality-check: true
       upload-artifact-name: openwebclient-dist-${{ github.sha }}
       upload-artifact-path: dist
