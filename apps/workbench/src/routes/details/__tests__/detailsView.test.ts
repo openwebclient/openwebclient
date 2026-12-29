@@ -16,6 +16,9 @@ class TestPanelEl extends MockElement {
     if (sel.includes('data-details-not-found')) {
       return this.children.find((c) => c.attrs?.get('data-details-not-found') === 'true') ?? null;
     }
+    if (sel.includes('sbc-content-details')) {
+      return this.children.find((c) => c instanceof SbcContentDetails || c.tagName === 'SBC-CONTENT-DETAILS') ?? null;
+    }
     return this.children.find((c) => c.tagName === sel.toUpperCase()) ?? super.querySelector(sel);
   }
 }
@@ -35,10 +38,11 @@ describe('workbench/views/detailsView', () => {
 
       renderDetailsView(
         createViewTestContext({
+          view: 'details',
           route: `/details/${target.id}`,
           params: { id: target.id },
+          viewHost: panel,
           savedWatchlist: [target],
-          els: { detailsEl, panels: [panel] },
         }),
       );
 
@@ -47,10 +51,11 @@ describe('workbench/views/detailsView', () => {
 
       renderDetailsView(
         createViewTestContext({
+          view: 'details',
           route: '/details/nonexistent',
           params: { id: 'nonexistent' },
+          viewHost: panel,
           savedWatchlist: [target],
-          els: { detailsEl, panels: [panel] },
         }),
       );
 

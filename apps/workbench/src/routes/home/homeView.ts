@@ -1,28 +1,69 @@
+import { ensureSharedChildEl } from '@openwebclient/app-kit/views';
 import { isRuntimeHeroPreviewAllowed } from '@openwebclient/app-kit/views/hero-gate';
 import { renderSharedHomeHero } from '@openwebclient/app-kit/views/home';
+import type { SbcCarousel, SbcHero } from '#src/index.js';
 import { renderHomeCarousels } from './homeCarousels.ts';
 import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
 
-/** Renders the `/` Home hero banner and discovery genre carousels. */
+const HOME_CAROUSEL_SPECS: ReadonlyArray<readonly [id: string, title: string]> = [
+  ['carousel-continue', 'Continue Watching'],
+  ['carousel-anime', 'Open Anime & Classic Animation'],
+  ['carousel-combat', 'Classic Boxing & Combat Sports'],
+  ['carousel-scifi', 'Sci-Fi & Cyberpunk Cinema'],
+  ['carousel-noir', 'Classic Cinema & Film Noir'],
+  ['carousel-docs', 'Space, Science & Nature Documentaries'],
+  ['carousel-music', 'Music, Concerts & Sports Arena'],
+];
+
+const ensureHomeCarousel = (rails: HTMLElement, id: string, title: string): SbcCarousel =>
+  ensureSharedChildEl<SbcCarousel>(rails, `#${id}`, 'sbc-carousel', (el) => {
+    el.id = id;
+    el.setAttribute('title', title);
+  });
+
+/** Renders the `/` Home hero banner and discovery genre carousels inside `ctx.viewHost`. */
 export const renderHomeView = (ctx: WorkbenchViewRenderContext): void => {
-  const { els, deviceContext, activeItems, savedWatchlist } = ctx;
-  if (els.heroEl) {
-    const heroItem = activeItems[0];
-    const allowAutoplayPreview = isRuntimeHeroPreviewAllowed({
-      clientClass: deviceContext.clientClass,
-      lowMemoryMode: deviceContext.playbackProfile.lowMemoryMode,
-    });
-    renderSharedHomeHero(els.heroEl, {
-      item: heroItem,
-      inWatchlist: Boolean(heroItem && savedWatchlist.some((e) => e.id === heroItem.id)),
-      allowAutoplayPreview,
-      previewGate: {
-        clientClass: deviceContext.clientClass,
-        targetId: deviceContext.targetId,
-        lowMemoryMode: deviceContext.playbackProfile.lowMemoryMode,
-      },
-      fullBleed: true,
-    });
-  }
-  renderHomeCarousels(activeItems, els);
+  const host = ctx.viewHost;
+  if (!host) return;
+
+  const heroEl = ensureSharedChildEl<SbcHero>(host, 'sbc-hero', 'sbc-hero', (el) => {
+    el.id = 'hero';
+    el.setAttribute('full-bleed', '');
+  });
+
+  const heroItem = ctx.activeItems[0];
+  const allowAutoplayPreview = isRuntimeHeroPreviewAllowed({
+    clientClass: ctx.deviceContext.clientClass,
+    lowMemoryMode: ctx.deviceContext.playbackProfile.lowMemoryMode,
+  });
+
+  renderSharedHomeHero(heroEl, {
+    item: heroItem,
+    inWatchlist: Boolean(heroItem && ctx.savedWatchlist.some((e) => e.id === heroItem.id)),
+    allowAutoplayPreview,
+    previewGate: {
+      clientClass: ctx.deviceContext.clientClass,
+      targetId: ctx.deviceContext.targetId,
+      lowMemoryMode: ctx.deviceContext.playbackProfile.lowMemoryMode,
+    },
+    fullBleed: true,
+  });
+
+  const rails = ensureSharedChildEl(host, '.sbc-home-rails', 'div', (el) => {
+    el.className = 'sbc-home-rails home-rails';
+  });
+
+  const [continueEl, animeEl, combatEl, scifiEl, noirEl, docsEl, musicEl] = HOME_CAROUSEL_SPECS.map(
+    ([id, title]) => ensureHomeCarousel(rails, id, title),
+  );
+
+  renderHomeCarousels(ctx.activeItems, {
+    continueEl: continueEl ?? null,
+    animeEl: animeEl ?? null,
+    combatEl: combatEl ?? null,
+    scifiEl: scifiEl ?? null,
+    noirEl: noirEl ?? null,
+    docsEl: docsEl ?? null,
+    musicEl: musicEl ?? null,
+  });
 };

@@ -10,11 +10,11 @@ import {
 
 describe('workbench/routes', () => {
   it('maps every canonical URL 1:1 to a view and direct renderer without legacy aliases', () => {
-    assert.equal(WORKBENCH_ROUTES.length, 42);
+    assert.equal(WORKBENCH_ROUTES.length, 43);
     const paths = WORKBENCH_ROUTES.map((r) => r.path);
     for (const expected of [
       '/', '/browse', '/live-tv', '/open-media', '/comics', '/reader', '/reader/:id',
-      '/details/:id', '/library/:category', '/player', '/player/:id', '/watch/:id',
+      '/details/:id', '/library/:id', '/library/:category', '/player', '/player/:id', '/watch/:id',
       '/search', '/watchlist', '/profiles', '/settings',
       '/libraries', '/music', '/photos', '/downloads', '/history', '/lists', '/calendar',
       '/cast', '/community/:id', '/syncplay', '/live-countdown/:id', '/end-slate',
@@ -57,7 +57,7 @@ describe('workbench/routes', () => {
       ['/open-media', 'open-media', {}],
       ['/comics', 'comics', {}],
       ['/details/movie-7', 'details', { id: 'movie-7' }],
-      ['/library/anime', 'library', { category: 'anime' }],
+      ['/library/anime', 'library', { id: 'anime' }],
       ['/player', 'player', {}],
       ['/player/movie-7', 'player', { id: 'movie-7' }],
       ['/search', 'search', {}],
@@ -83,7 +83,7 @@ describe('workbench/routes', () => {
     assert.equal(resolveWorkbenchNavPath('/reader/comic-pepper-carrot-ep01', false), '/comics');
     assert.equal(resolveWorkbenchNavPath('/details/movie-1', false), '/browse');
     assert.equal(resolveWorkbenchNavPath('/library/anime', false), '/browse');
-    assert.equal(resolveWorkbenchNavPath('/library/', false), '/browse');
+    assert.equal(resolveWorkbenchNavPath('/library/collections', false), '/browse');
     assert.equal(resolveWorkbenchNavPath('/open-media', false), '/open-media');
     assert.equal(resolveWorkbenchNavPath('/unknown', false), '/unknown');
   });

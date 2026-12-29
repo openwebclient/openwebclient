@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/app-kit",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "Subpath-lazy SPA shell bridges, DevTools/debug facade, catalog mappers, player helpers, and security-plane client shared across OpenClient apps.",
   "type": "module",
   "sideEffects": false,
@@ -56,6 +56,16 @@
       "@openclient/source": "./src/routing/index.ts",
       "types": "./dist/routing/index.d.ts",
       "import": "./dist/routing/index.js"
+    },
+    "./routing/copy": {
+      "@openclient/source": "./src/routing/routeCopy.ts",
+      "types": "./dist/routing/routeCopy.d.ts",
+      "import": "./dist/routing/routeCopy.js"
+    },
+    "./app": {
+      "@openclient/source": "./src/app/index.ts",
+      "types": "./dist/app/index.d.ts",
+      "import": "./dist/app/index.js"
     },
     "./views": {
       "@openclient/source": "./src/views/index.ts",

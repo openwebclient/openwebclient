@@ -11,6 +11,13 @@ export {
 } from './playerStateMerge.ts';
 export { createPlaybackActionController } from './playbackActionController.ts';
 export {
+  createLazyPlaybackController,
+  type LazyPlaybackBaseState,
+  type LazyPlaybackController,
+  type LazyPlaybackControllerDeps,
+  type LazyPlaybackEngineLike,
+} from './lazyPlaybackController.ts';
+export {
   syncPlayerEpisodeDrawer,
   type EpisodeDrawerButtonLike,
   type EpisodeDrawerElementLike,

@@ -12,4 +12,3 @@ export {
   type ServerStorageLike,
   type WorkbenchServerStore,
 } from './state/index.ts';
-export { renderServerSwitcherCard } from './ui/renderServerSwitcher.ts';

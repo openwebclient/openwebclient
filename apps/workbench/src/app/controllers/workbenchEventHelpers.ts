@@ -31,24 +31,28 @@ export const bindFilterAndWindowEvents = (opts: {
   router: ClientRouter;
   renderState: () => void;
 }): void => {
-  opts.browseFilters?.addEventListener('click', (e) => {
-    const cat = readClosestDataAttr(e.target, 'button[data-category]', 'category');
-    if (cat) opts.onSelectCategory(cat);
-  });
-  opts.browseScale?.addEventListener('click', (e) => {
-    const n = Number(readClosestDataAttr(e.target, 'button[data-scale]', 'scale'));
-    if (Number.isFinite(n) && n >= 0) opts.onSelectScale?.(n);
-  });
-  opts.comicPicker?.addEventListener('click', (e) => {
-    const navTarget = readClosestDataAttr(e.target, '[data-nav-path]', 'navPath');
-    if (navTarget) {
-      e.preventDefault?.();
-      opts.router.navigate(navTarget);
-      return;
-    }
+  const onCategory = (e: Event): void => { const cat = readClosestDataAttr(e.target, 'button[data-category]', 'category'); if (cat) opts.onSelectCategory(cat); };
+  const onScale = (e: Event): void => { const n = Number(readClosestDataAttr(e.target, 'button[data-scale]', 'scale')); if (Number.isFinite(n) && n >= 0) opts.onSelectScale?.(n); };
+  const onComic = (e: Event): void => {
+    const nav = readClosestDataAttr(e.target, '[data-nav-path]', 'navPath');
+    if (nav) { e.preventDefault?.(); opts.router.navigate(nav); return; }
     const comic = readClosestDataAttr(e.target, 'button[data-comic]', 'comic');
     if (comic) opts.onSelectComic(comic);
-  });
+  };
+
+  opts.browseFilters?.addEventListener('click', onCategory);
+  opts.browseScale?.addEventListener('click', onScale);
+  opts.comicPicker?.addEventListener('click', onComic);
+
+  if (!opts.browseFilters || !opts.browseScale || !opts.comicPicker) {
+    document.addEventListener('click', (e) => {
+      const el = e.target instanceof Element ? e.target : null;
+      if (!el) return;
+      if (!opts.browseFilters && el.closest('#browse-filters')) onCategory(e);
+      if (!opts.browseScale && el.closest('#browse-scale')) onScale(e);
+      if (!opts.comicPicker && el.closest('#comic-picker')) onComic(e);
+    });
+  }
 
   window.addEventListener('keydown', opts.onKeyDown);
   window.addEventListener('pagehide', opts.onPageHide);

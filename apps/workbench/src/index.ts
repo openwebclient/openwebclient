@@ -21,9 +21,7 @@ export {
   resolveWorkbenchRoute,
   WORKBENCH_NAV_ITEMS,
   WORKBENCH_ROUTES,
-  type WorkbenchNavItem,
   type WorkbenchRouteDefinition,
-  type WorkbenchRouteMatch,
 } from './app/routes.ts';
 export { loadWorkbenchBackendSnapshot } from './features/catalog/api/backendBridge.ts';
 export {
@@ -34,7 +32,6 @@ export {
 export type {
   WorkbenchBackendSnapshot,
   WorkbenchSampleItem,
-  WorkbenchViewId,
   WorkbenchViewRenderContext,
   WorkbenchViewRenderer,
 } from './shared/index.ts';
