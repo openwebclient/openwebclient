@@ -480,6 +480,91 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         assert.equal(mobilePlayer.overlapsPlayer, false, 'Mobile top bar must not overlap <sbc-video-player>');
         assert.equal(mobilePlayer.overlapsBottomNav, false, 'Mobile top bar must not overlap bottom nav on Player');
         assert.ok(mobilePlayer.dock.bottom <= mobilePlayer.bottomNav.top, `Mobile Player top bar (${mobilePlayer.dock.bottom}) must sit above bottom nav (${mobilePlayer.bottomNav.top})`);
+
+        // Cold deep-link E2E regression: direct navigation to /player/scifi-007 must mount
+        // <sbc-video-player>, load the deep-linked stream, and initiate playback with 0 errors.
+        const wsDeepLink = new WebSocket(pageWsUrl);
+        await new Promise<void>((resolve, reject) => {
+          wsDeepLink.addEventListener('open', () => resolve(), { once: true });
+          wsDeepLink.addEventListener('error', (e) => reject(e), { once: true });
+        });
+
+        let dlSeq = 0;
+        const dlConsoleErrors: string[] = [];
+        const dlPageErrors: string[] = [];
+        wsDeepLink.addEventListener('message', (ev) => {
+          const msg = JSON.parse(String(ev.data)) as { method?: string; params?: Record<string, unknown> };
+          if (msg.method === 'Runtime.exceptionThrown') {
+            dlPageErrors.push(JSON.stringify(msg.params ?? {}));
+          } else if (msg.method === 'Runtime.consoleAPICalled' && msg.params?.['type'] === 'error') {
+            dlConsoleErrors.push(JSON.stringify(msg.params?.['args'] ?? []));
+          }
+        });
+        const sendDlCdp = (method: string, params: Record<string, unknown> = {}) =>
+          new Promise<Record<string, unknown>>((resolve, reject) => {
+            const id = ++dlSeq;
+            const onMsg = (ev: MessageEvent) => {
+              const msg = JSON.parse(String(ev.data)) as { id?: number; result?: Record<string, unknown>; error?: { message?: string } };
+              if (msg.id !== id) return;
+              wsDeepLink.removeEventListener('message', onMsg);
+              if (msg.error) reject(new Error(msg.error.message || 'CDP error'));
+              else resolve(msg.result ?? {});
+            };
+            wsDeepLink.addEventListener('message', onMsg);
+            wsDeepLink.send(JSON.stringify({ id, method, params }));
+          });
+
+        await sendDlCdp('Page.enable');
+        await sendDlCdp('Runtime.enable');
+        await sendDlCdp('Emulation.setDeviceMetricsOverride', {
+          width: 1280,
+          height: 820,
+          deviceScaleFactor: 1,
+          mobile: false,
+        });
+        await sendDlCdp('Page.navigate', { url: `${baseUrl}/player/scifi-007` });
+        await new Promise((r) => setTimeout(r, 1200));
+
+        const dlEval = await sendDlCdp('Runtime.evaluate', {
+          expression: `(() => {
+            const player = document.getElementById('player');
+            const video = player?.shadowRoot?.querySelector('video');
+            const heading = document.getElementById('player-heading')?.textContent?.trim() || '';
+            const state = player?.playerState || null;
+            return {
+              defined: Boolean(customElements.get('sbc-video-player')),
+              mounted: Boolean(player),
+              heading,
+              itemId: state?.item?.id || '',
+              playerTitle: state?.item?.title || state?.title || '',
+              status: state?.status || '',
+              videoSrc: video?.currentSrc || video?.src || '',
+            };
+          })()`,
+          awaitPromise: true,
+          returnByValue: true,
+        });
+        wsDeepLink.close();
+
+        const deepLinkState = (dlEval['result'] as { value?: {
+          defined: boolean;
+          mounted: boolean;
+          heading: string;
+          itemId: string;
+          playerTitle: string;
+          status: string;
+          videoSrc: string;
+        } } | undefined)?.value;
+
+        assert.ok(deepLinkState, 'Deep-link evaluation must return player state');
+        assert.equal(deepLinkState.defined, true, '<sbc-video-player> must be defined on cold /player/scifi-007');
+        assert.equal(deepLinkState.mounted, true, '<sbc-video-player id="player"> must be mounted on cold /player/scifi-007');
+        assert.ok(deepLinkState.heading.includes('Tears of Steel'), `Expected Tears of Steel heading, got "${deepLinkState.heading}"`);
+        assert.equal(deepLinkState.itemId, 'scifi-007', `Expected scifi-007 in playerState.item.id, got ${JSON.stringify(deepLinkState)}`);
+        assert.ok(deepLinkState.playerTitle.includes('Tears of Steel'), `Expected Tears of Steel playerState title, got ${JSON.stringify(deepLinkState)}`);
+        assert.ok(deepLinkState.videoSrc.length > 0 || ['loading', 'playing', 'buffering'].includes(deepLinkState.status), `Expected non-empty video source or active playback status, got ${JSON.stringify(deepLinkState)}`);
+        assert.deepEqual(dlPageErrors, [], `Expected zero page errors on cold /player/scifi-007: ${dlPageErrors.join('; ')}`);
+        assert.deepEqual(dlConsoleErrors, [], `Expected zero console errors on cold /player/scifi-007: ${dlConsoleErrors.join('; ')}`);
       } finally {
         chrome.kill('SIGKILL');
       }

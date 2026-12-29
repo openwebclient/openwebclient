@@ -95,6 +95,7 @@ export interface VideoPlayerHostLike extends EventTarget {
   _bifPreview: BifThumbPreviewController;
   _qos: QosMetrics | null;
   _errorMessage: string;
+  _dismissedUpNextKey?: string | null;
   _showQos?: boolean;
   loadMedia?(options: Record<string, unknown>): Promise<unknown>;
   ensureDom(): void;

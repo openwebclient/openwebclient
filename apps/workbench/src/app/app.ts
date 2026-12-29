@@ -14,6 +14,7 @@ import { createLazyDevToolsBridge } from './bridges/lazyDevToolsBridge.ts';
 import { createLazyPlaybackController } from './bridges/lazyPlaybackBridge.ts';
 import { loadWorkbenchRouteRenderer } from './lazyRouteLoaders.ts';
 import { createLazyServerSwitcher } from './bridges/lazyServerSwitcher.ts';
+import { syncPlayerDeepLink } from './playerDeepLink.ts';
 import { resolveWorkbenchRoute, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES } from './routes.ts';
 import { createWorkbenchTelemetryBridge } from './bridges/runtimeTelemetryBridge.ts';
 import { initWorkbenchTheme } from './themeBridge.ts';
@@ -76,32 +77,22 @@ const actions = createWorkbenchActions({
 });
 
 let serverSummary = 'Local Mock';
-const renderServerSwitcher = createLazyServerSwitcher({
-  store,
-  applyBackendFlavor: actions.applyBackendFlavor,
-  onSummaryChange: (summary) => { serverSummary = summary; },
-  renderState: () => renderState(),
-});
+const renderServerSwitcher = createLazyServerSwitcher({ store, applyBackendFlavor: actions.applyBackendFlavor, onSummaryChange: (s) => { serverSummary = s; }, renderState: () => renderState() });
 const renderState = (): void => renderWorkbenchState({ els, router, store, eventBus, opsSignals, displayBridge, guidedTour, devTools, getDeviceContext: () => deviceContext, getInputManager: () => inputManager, getPlayer: () => player, getActiveItems: () => activeItems, getActiveBackend: () => activeBackend, getActivePlayingItem: () => activePlayingItem, getActiveCategory: () => activeCategory, getActiveScale: () => activeScale, getActiveComicId: () => activeComicId, getSearchQuery: () => searchQuery, getStreamLoaded: () => streamLoaded, getDownloads: actions.getDownloads, getActiveSeasonId: actions.getActiveSeasonId, ensurePlayerMounted, unmountPlayer, renderServerSwitcher });
 
 const guidedTour = initWorkbenchTourAndRole({ guidedTourEl: els.guidedTourEl, rolePanelEl: els.rolePanelEl, layoutInspectorEl: els.layoutInspectorEl, onPlayFirstItem: () => { if (activeItems[0]) void actions.playItem(activeItems[0], 'tour'); else { router.navigate('/player'); renderState(); } } });
 document.addEventListener('sbc-layout-inspector-change', () => { guidedTour.completeStep('layout'); displayBridge.applyCurrent(); devTools.sync(); });
 
 const switchDeviceTarget = (targetId: string): void => {
-  guidedTour.completeStep('layout');
-  cleanupModality();
-  deviceContext = createDeviceContext({ targetId });
-  inputManager = createInputManager({ eventBus, deviceContext });
+  guidedTour.completeStep('layout'); cleanupModality();
+  deviceContext = createDeviceContext({ targetId }); inputManager = createInputManager({ eventBus, deviceContext });
   cleanupModality = bindInputModalityDom({ targetDocument: document, inputManager, eventBus });
 
-  player = playback.proxy;
-  void playback.resetForTarget();
-  displayBridge.setDeviceContext(deviceContext);
+  player = playback.proxy; void playback.resetForTarget(); displayBridge.setDeviceContext(deviceContext);
   telemetryBridge.notifyDeviceTarget(targetId);
 
   if (activeItems[0]) player.load(activeItems[0], { upNextItem: activeItems[1] ?? null });
-  store.dispatch('NOTIFICATION/PUSH', { message: `Device target: ${applyDeviceTargetPresentation(deviceContext).summary}` });
-  renderState();
+  store.dispatch('NOTIFICATION/PUSH', { message: `Device target: ${applyDeviceTargetPresentation(deviceContext).summary}` }); renderState();
 };
 
 const devTools = createLazyDevToolsBridge({
@@ -115,17 +106,20 @@ const devTools = createLazyDevToolsBridge({
   spatialNav, router, eventBus, renderState,
 });
 
+const syncDeepLink = (path = router.getCurrent().path): Promise<void> | null => syncPlayerDeepLink({ path, activeItems, activePlayingItem, streamLoaded, playItem: actions.playItem });
+const needsPlayback = (v: string | undefined): boolean => v === 'player' || v === 'live-tv' || v === 'open-media';
 const initialView = resolveWorkbenchRoute(router.getCurrent().path).matched.view;
-await Promise.all([ensureComponentsForView(initialView), loadWorkbenchRouteRenderer(initialView)]);
+await Promise.all([ensureComponentsForView(initialView), loadWorkbenchRouteRenderer(initialView), ...(needsPlayback(initialView) ? [playback.ensurePlaybackEngine()] : [])]);
 document.getElementById('workbench-boot-shell')?.remove();
 router.start();
 
 router.subscribe((route) => {
   telemetryBridge.notifyLocation(window.location.href);
   const view = route.matched?.view;
-  if (view === 'player' || view === 'live-tv' || view === 'open-media') void playback.ensurePlaybackEngine();
   if (view) void Promise.all([ensureComponentsForView(view), loadWorkbenchRouteRenderer(view)]);
   renderState();
+  if (needsPlayback(view)) void playback.ensurePlaybackEngine().then(() => syncDeepLink(route.path));
+  else void syncDeepLink(route.path);
 });
 
 bindWorkbenchEvents({
@@ -144,6 +138,6 @@ bindWorkbenchEvents({
   onKeyDown: (e) => handleWorkbenchKeyDown(e, { getInputManager: () => inputManager, spatialNav, router, devTools, layoutInspectorEl: els.layoutInspectorEl, navEl: els.navEl, searchViewEl: els.searchViewEl }),
   onPageHide: () => { cleanupModality(); telemetryBridge.dispose(); displayBridge.disconnect(); unmountPlayer(); els.sourceLauncherEl?.stop?.(); },
 });
-
-void actions.applyBackendFlavor(urlQuery['backend'] || 'jellyfin');
+await actions.applyBackendFlavor(urlQuery['backend'] || 'jellyfin');
+await syncDeepLink();
 };
