@@ -50,45 +50,6 @@
       })();
     </script>
     <!-- __OPENCLIENT_SHELL_CSS__ -->
-    <style>
-      #openclient-view-host:not([data-panel="home"]) { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; max-width: 100%; padding: 1.5rem 2.25rem 3rem; }
-      #openclient-view-host[data-panel="home"] { display: flex; flex-direction: column; gap: 0; min-width: 0; max-width: 100%; }
-      .capability-strip {
-        display: none; align-items: center; justify-content: space-between; flex-wrap: wrap;
-        gap: 0.6rem; padding: 0.55rem 0.9rem; border-radius: var(--sbc-radius-md, 10px);
-        background: rgba(255, 255, 255, 0.03); border: 1px solid var(--sbc-border, rgba(255, 255, 255, 0.08));
-        font-size: 0.78rem; font-weight: 600; color: var(--sbc-text-muted, #8b93a4);
-      }
-      .downloads-slot { margin-bottom: 1rem; }
-      .downloads-slot[hidden] { display: none; }
-      .player-panel-actions { display: flex; justify-content: flex-end; margin: 0 0 0.75rem; gap: 0.5rem; }
-      .player-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-      .player-header-copy { min-width: 0; flex: 1 1 280px; }
-      #btn-episodes-drawer[hidden] { display: none; }
-      .filter-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-      .filter-pill {
-        min-height: 40px; padding: 0.48rem 0.96rem; border-radius: var(--sbc-radius-pill, 999px);
-        border: 1px solid var(--sbc-border, rgba(255, 255, 255, 0.14));
-        background: var(--sbc-surface, #14161d); color: var(--sbc-text, #f5f7fa);
-        font-size: 0.84rem; font-weight: 700; cursor: pointer; touch-action: manipulation;
-      }
-      .filter-pill.active { background: var(--sbc-text, #ffffff); color: var(--sbc-canvas, #0b0c10); border-color: var(--sbc-text, #ffffff); }
-      .empty-card {
-        background: var(--sbc-surface, #170d30); border: 1px dashed var(--sbc-border-strong, rgba(255, 42, 133, 0.5));
-        border-radius: var(--sbc-radius-md, 14px); padding: 2rem; text-align: center; color: var(--sbc-text-secondary, #f3d9ff);
-      }
-      .comics-series-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.1rem; margin-top: 0.75rem; }
-      .comic-series-card { display: flex; flex-direction: column; background: var(--sbc-surface, #161124); border: 1px solid var(--sbc-border, rgba(255,255,255,0.12)); border-radius: 12px; overflow: hidden; transition: transform .16s ease, border-color .16s ease; }
-      .comic-series-card:hover { transform: translateY(-2px); border-color: var(--sbc-accent, #e11d48); }
-      .comic-cover-link { position: relative; display: block; aspect-ratio: 3 / 4; background: #09090b; overflow: hidden; }
-      .comic-cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-      .comic-dir-badge { position: absolute; top: 0.65rem; right: 0.65rem; padding: 0.22rem 0.55rem; border-radius: 999px; background: rgba(9,9,11,0.86); color: #fafafa; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; border: 1px solid rgba(255,255,255,0.2); }
-      .comic-card-body { display: grid; gap: 0.45rem; padding: 0.9rem; flex: 1; }
-      .comic-card-body h3 { margin: 0; font-size: 1.02rem; }
-      .comic-card-body h3 a { color: inherit; text-decoration: none; }
-      .comic-meta, .comic-attribution { margin: 0; font-size: 0.8rem; color: var(--sbc-text-muted, #c5a8e6); }
-      .comic-card-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: auto; padding-top: 0.35rem; }
-    </style>
   </head>
   <body>
     <!-- __OPENCLIENT_APP_SHELL__ -->
