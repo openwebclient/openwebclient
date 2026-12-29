@@ -36,6 +36,7 @@ permissions:
 
 jobs:
   publish-npm:
+    name: Packages
     uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-npm-publish.yml@main
     with:
       scope: '@openwebclient'
