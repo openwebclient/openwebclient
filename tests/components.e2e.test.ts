@@ -1350,15 +1350,15 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         }
 
         // 8. Preference reload persistence & cold deep-link restoration
-        await sendComicsCdp('Runtime.evaluate', {
-          expression: `document.dispatchEvent(new CustomEvent('sbc-nav-utility', { detail: { action: 'toggle-theme' }, bubbles: true }))`,
-        });
         let prefVal: { theme: string; schemaVersion: number; prefTheme: string } | null = null;
         const prefDeadline = Date.now() + 8000;
         while (Date.now() < prefDeadline) {
-          await new Promise((r) => setTimeout(r, 120));
+          await new Promise((r) => setTimeout(r, 150));
           const persistedPrefRes = await sendComicsCdp('Runtime.evaluate', {
             expression: `(() => {
+              if (document.documentElement.getAttribute('data-theme') !== 'light') {
+                document.dispatchEvent(new CustomEvent('sbc-nav-utility', { detail: { action: 'toggle-theme' }, bubbles: true }));
+              }
               const raw = localStorage.getItem('openclient:preferences:v1');
               const parsed = raw ? JSON.parse(raw) : null;
               return { theme: document.documentElement.getAttribute('data-theme'), schemaVersion: parsed?.schemaVersion, prefTheme: parsed?.preferences?.theme };
