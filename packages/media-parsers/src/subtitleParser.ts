@@ -18,8 +18,10 @@ const sanitizeCueText = (raw: string | undefined): string => {
     .trim();
 };
 
+const stripBom = (raw: string): string => (raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw);
+
 const parseVttOrSrt = (text: string): SubtitleCue[] => {
-  const normalized = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const normalized = stripBom(String(text || '')).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   const blocks = normalized.split(/\n{2,}/);
   const cues: SubtitleCue[] = [];
 
@@ -54,7 +56,7 @@ const parseVttOrSrt = (text: string): SubtitleCue[] => {
 };
 
 const parseAss = (text: string): SubtitleCue[] => {
-  const lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+  const lines = stripBom(String(text || '')).replace(/\r\n/g, '\n').split('\n');
   const cues: SubtitleCue[] = [];
   let inEvents = false;
   let formatFields = ['Layer', 'Start', 'End', 'Style', 'Name', 'MarginL', 'MarginR', 'MarginV', 'Effect', 'Text'];
@@ -96,7 +98,7 @@ const parseAss = (text: string): SubtitleCue[] => {
 };
 
 export const detectSubtitleFormat = (rawText: string): 'vtt' | 'srt' | 'ass' => {
-  const text = String(rawText || '').trimStart();
+  const text = stripBom(String(rawText || '')).trimStart();
   if (text.startsWith('WEBVTT')) return 'vtt';
   if (/\[Script Info\]|\[Events\]/i.test(text)) return 'ass';
   if (/\d{2}:\d{2}:\d{2},\d{3}\s*-->/.test(text)) return 'srt';
