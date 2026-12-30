@@ -2,6 +2,7 @@ import type { ClientRouter } from '@build-once-spa/client-router';
 import { isReadableCatalogKind, normalizeStreamFormat } from '@openwebclient/app-kit/catalog';
 import { getEventDetailRecord, isObjectLike, readRecordNumber, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 import {
+  isWorkbenchSampleItem,
   readClosestDataAttr,
   type PlayItemSource,
   type WorkbenchSampleItem,
@@ -10,13 +11,9 @@ import {
 export { normalizeStreamFormat };
 export { parsePlayerActionDetail, readClosestDataAttr } from '../../shared/index.ts';
 
-export const asSampleItem = (value: unknown): WorkbenchSampleItem | null => {
-  if (!isObjectLike(value) || typeof Reflect.get(value, 'id') !== 'string' || typeof Reflect.get(value, 'streamUrl') !== 'string') {
-    return null;
-  }
-  const holder: object = { item: value };
-  return Reflect.get(holder, 'item');
-};
+/** Parses and validates an unknown event payload into a `WorkbenchSampleItem`, returning `null` if invalid. */
+export const parseSampleItem = (value: unknown): WorkbenchSampleItem | null =>
+  isWorkbenchSampleItem(value) ? value : null;
 
 export const bindFilterAndWindowEvents = (opts: {
   browseFilters: HTMLElement | null;

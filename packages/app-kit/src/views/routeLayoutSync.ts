@@ -26,14 +26,19 @@ export interface RouteTextElementLike {
   textContent: string | null;
 }
 
+const isSharedRouteMetadataMap = (
+  map: Record<string, SharedRouteMetadata>,
+): map is Record<SharedRouteId, SharedRouteMetadata> =>
+  Object.values(APP_ROUTE_MANIFEST).every((d) => d.id in map);
+
 const buildMetadataMap = (): Readonly<Record<SharedRouteId, SharedRouteMetadata>> => {
   const map: Record<string, SharedRouteMetadata> = {};
   for (const desc of Object.values(APP_ROUTE_MANIFEST)) {
     const copy = SHARED_ROUTE_COPY[desc.id];
     map[desc.id] = Object.freeze({ id: desc.id, title: copy.title, subtitle: copy.subtitle, layoutVariant: desc.layoutVariant });
   }
-  const holder: object = { map };
-  return Object.freeze(Reflect.get(holder, 'map'));
+  if (!isSharedRouteMetadataMap(map)) throw new Error();
+  return Object.freeze(map);
 };
 
 /** Canonical route metadata for all 39 shared OpenClient SPA views. */

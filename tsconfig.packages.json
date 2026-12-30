@@ -1,0 +1,113 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "packages/app-kit"
+    },
+    {
+      "path": "packages/backend-conformance"
+    },
+    {
+      "path": "packages/backend-contract"
+    },
+    {
+      "path": "packages/backend-jellyfin"
+    },
+    {
+      "path": "packages/backend-mock"
+    },
+    {
+      "path": "packages/backend-ott"
+    },
+    {
+      "path": "packages/client-env-config"
+    },
+    {
+      "path": "packages/core"
+    },
+    {
+      "path": "packages/data-types"
+    },
+    {
+      "path": "packages/device-profiles"
+    },
+    {
+      "path": "packages/media-ads"
+    },
+    {
+      "path": "packages/media-core"
+    },
+    {
+      "path": "packages/media-parsers"
+    },
+    {
+      "path": "packages/media-syncplay"
+    },
+    {
+      "path": "packages/middleware/tsconfig.build.json"
+    },
+    {
+      "path": "packages/platform-billing"
+    },
+    {
+      "path": "packages/platform"
+    },
+    {
+      "path": "packages/playback-core"
+    },
+    {
+      "path": "packages/playback-driver-html"
+    },
+    {
+      "path": "packages/playback-driver-shaka"
+    },
+    {
+      "path": "packages/playback-driver-tizen"
+    },
+    {
+      "path": "packages/playback-drm"
+    },
+    {
+      "path": "packages/playback-steering"
+    },
+    {
+      "path": "packages/primitives"
+    },
+    {
+      "path": "packages/subtitle-ass"
+    },
+    {
+      "path": "packages/transport"
+    },
+    {
+      "path": "packages/ui-account"
+    },
+    {
+      "path": "packages/ui-catalog"
+    },
+    {
+      "path": "packages/ui-chrome"
+    },
+    {
+      "path": "packages/ui-kit"
+    },
+    {
+      "path": "packages/ui-player-chrome"
+    },
+    {
+      "path": "packages/ui-player"
+    },
+    {
+      "path": "packages/ui-reader"
+    },
+    {
+      "path": "packages/ui-recycler"
+    },
+    {
+      "path": "packages/ui-tokens"
+    },
+    {
+      "path": "packages/web-security"
+    }
+  ]
+}

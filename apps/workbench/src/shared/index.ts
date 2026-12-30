@@ -21,6 +21,7 @@ export {
   yieldToNextPaint,
 } from '@openwebclient/ui-chrome/action-feedback';
 export {
+  isWorkbenchSampleItem,
   selectNotifications,
   selectPlayerState,
   selectPlayerStatus,

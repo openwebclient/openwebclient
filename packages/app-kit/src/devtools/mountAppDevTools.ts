@@ -19,8 +19,7 @@ const DEFAULT_BACKEND_OPTIONS: ReadonlyArray<DevToolsOptionItem> = Object.freeze
 ]);
 
 const createOverlayElement = (): SbcDevToolsOverlay => {
-  const holder: object = { el: document.createElement('sbc-devtools-overlay') };
-  const overlay: SbcDevToolsOverlay = Reflect.get(holder, 'el');
+  const overlay = document.createElement('sbc-devtools-overlay');
   document.body.appendChild(overlay);
   return overlay;
 };

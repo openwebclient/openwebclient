@@ -47,7 +47,7 @@ const getAttr = (el: Record<string, unknown>, name: string): string | null => {
 
 const setAttr = (el: Record<string, unknown>, name: string, value: string): void => {
   if (typeof el['setAttribute'] === 'function') callMethod(el, 'setAttribute', name, value);
-  else Reflect.set(el, name, value);
+  else el[name] = value;
 };
 
 const removeAttr = (el: Record<string, unknown>, name: string): void => {

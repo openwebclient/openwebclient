@@ -3,17 +3,20 @@ import { describe, it } from 'node:test';
 import { asDomDouble } from '#test-harness';
 import { SAMPLE_ITEMS } from '#workbench-sample-items';
 import {
-  asSampleItem,
   bindEpisodeAndLiveEvents,
   normalizeStreamFormat,
   parsePlayerActionDetail,
+  parseSampleItem,
   readClosestDataAttr,
 } from '../workbenchEventHelpers.ts';
 
 describe('workbench/events/workbenchEventHelpers', () => {
   it('validates sample items, parses player action payloads, and handles live TV tune events', async () => {
-    assert.equal(asSampleItem(null), null);
-    assert.equal(asSampleItem({ id: '1', streamUrl: 'https://a.mp4' })?.id, '1');
+    assert.equal(parseSampleItem(null), null);
+    assert.equal(parseSampleItem({ id: '1', streamUrl: 'https://a.mp4' }), null);
+    const sample = SAMPLE_ITEMS[0];
+    assert.ok(sample);
+    assert.equal(parseSampleItem(sample)?.id, sample.id);
     assert.equal(normalizeStreamFormat('hls'), 'hls');
     assert.equal(normalizeStreamFormat('unknown'), 'dash');
 

@@ -5,7 +5,9 @@
       "@openclient/source"
     ],
     "rootDir": "src",
-    "outDir": "dist"
+    "outDir": "dist",
+    "composite": true,
+    "tsBuildInfoFile": "./dist/tsconfig.tsbuildinfo"
   },
   "include": [
     "src/**/*.ts"
@@ -14,5 +16,19 @@
     "src/**/__tests__/**",
     "src/__tests__",
     "src/**/__fixtures__/**"
+  ],
+  "references": [
+    {
+      "path": "../backend-contract"
+    },
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../data-types"
+    },
+    {
+      "path": "../primitives"
+    }
   ]
 }

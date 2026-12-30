@@ -62,9 +62,10 @@ export const createTieredViewRegistry = <TCtx = unknown>(
       return config.core[view];
     }
     const extended = await getExtendedLoaders();
-    const holder: object = extended;
-    const loader: LazyViewLoader<TCtx> | undefined = Reflect.get(holder, view);
-    return loader ?? config.core.home;
+    for (const [k, loader] of Object.entries(extended)) {
+      if (k === view) return loader;
+    }
+    return config.core.home;
   };
 
   const load = (view: AppViewId): Promise<ResolvedViewEntry<TCtx>> => {

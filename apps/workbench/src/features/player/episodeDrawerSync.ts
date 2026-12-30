@@ -12,6 +12,14 @@ import {
   type WorkbenchSampleItem,
 } from '../../shared/index.ts';
 
+const isEpisodeDrawerElement = (el: HTMLElement | null): el is SbcEpisodeDrawer =>
+  el !== null &&
+  (typeof el.tagName !== 'string' || el.tagName.toLowerCase() === 'sbc-episode-drawer') &&
+  'open' in el &&
+  'seasons' in el &&
+  'activeSeasonNumber' in el &&
+  'currentEpisodeId' in el;
+
 /** Syncs `SbcVideoPlayer.nextEpisodeItem` and `<sbc-episode-drawer>` on the workbench player route. */
 export const syncWorkbenchPlayerParity = (
   mounted: SbcVideoPlayer | null,
@@ -19,10 +27,8 @@ export const syncWorkbenchPlayerParity = (
   displayItem: WorkbenchSampleItem | null | undefined,
 ): void => {
   const upNext = mounted ? selectPlayerUpNext(player) : null;
-  const drawerHolder: object = {
-    el: typeof document !== 'undefined' ? document.getElementById('episode-drawer') : null,
-  };
-  const drawer: SbcEpisodeDrawer | null = Reflect.get(drawerHolder, 'el');
+  const drawerEl = typeof document !== 'undefined' ? document.getElementById('episode-drawer') : null;
+  const drawer = isEpisodeDrawerElement(drawerEl) ? drawerEl : null;
   const btn = typeof document !== 'undefined' ? document.getElementById('btn-episodes-drawer') : null;
 
   syncPlayerEpisodeDrawer({

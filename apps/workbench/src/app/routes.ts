@@ -30,9 +30,7 @@ const HOME_ROUTE: WorkbenchRouteDefinition = Object.freeze({
 export const WORKBENCH_ROUTES: ReadonlyArray<WorkbenchRouteDefinition> = Object.freeze(
   ALL_APP_ROUTES.map((route) => {
     if (route.path === '/') return HOME_ROUTE;
-    const holder: object = { view: route.view };
-    const view: AppViewId = Reflect.get(holder, 'view');
-    return Object.freeze({ path: route.path, view });
+    return Object.freeze({ path: route.path, view: route.view });
   }),
 );
 

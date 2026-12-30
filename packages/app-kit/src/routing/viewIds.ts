@@ -10,13 +10,16 @@ export type AppViewIdMap = {
   readonly [K in AppViewId as UpperSnakeCase<K>]: K;
 };
 
+const isAppViewIdMap = (map: Record<string, string>): map is AppViewIdMap =>
+  ALL_ROUTE_SLICES.every((slice) => slice.id.toUpperCase().replace(/-/g, '_') in map);
+
 const buildAppViewIds = (): AppViewIdMap => {
   const map: Record<string, string> = {};
   for (const slice of ALL_ROUTE_SLICES) {
     map[slice.id.toUpperCase().replace(/-/g, '_')] = slice.id;
   }
-  const holder: object = { map };
-  return Object.freeze(Reflect.get(holder, 'map'));
+  if (!isAppViewIdMap(map)) throw new Error();
+  return Object.freeze(map);
 };
 
 /** Canonical 39-route view identifier constants derived mechanically from `ALL_ROUTE_SLICES`. */

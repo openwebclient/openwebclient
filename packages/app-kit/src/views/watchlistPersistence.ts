@@ -33,7 +33,7 @@ const resolveStorage = (storage?: WatchlistStorageLike | null): WatchlistStorage
   if (typeof globalThis === 'undefined') return null;
 
   try {
-    const ls: unknown = Reflect.get(globalThis, 'localStorage');
+    const ls: unknown = 'localStorage' in globalThis ? globalThis.localStorage : undefined;
     return isWatchlistStorageLike(ls) ? ls : null;
   } catch {
     return null;

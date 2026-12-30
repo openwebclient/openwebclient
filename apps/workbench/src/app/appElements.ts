@@ -6,9 +6,12 @@ import type { WorkbenchDomElements } from '../shared/index.ts';
 
 export type { WorkbenchDomElements } from '../shared/index.ts';
 
-const byId = <T extends HTMLElement>(id: string): T | null => {
-  const holder: object = { el: document.getElementById(id) };
-  return Reflect.get(holder, 'el');
+const isTaggedElement = <T extends HTMLElement>(el: HTMLElement | null, tag: string): el is T =>
+  el !== null && typeof el.tagName === 'string' && el.tagName.toLowerCase() === tag;
+
+const byTagId = <T extends HTMLElement>(id: string, tag: string): T | null => {
+  const el = document.getElementById(id);
+  return isTaggedElement<T>(el, tag) ? el : null;
 };
 
 /** Ensures `<sbc-video-player>` is mounted inside `slot`, creating it once if needed. */
@@ -16,8 +19,7 @@ export const mountPlayerInSlot = (slot: HTMLElement | null, current: SbcVideoPla
   if (!slot) return null;
   if (current && slot.contains(current)) return current;
   slot.innerHTML = '';
-  const holder: object = { p: document.createElement('sbc-video-player') };
-  const created: SbcVideoPlayer = Reflect.get(holder, 'p');
+  const created = document.createElement('sbc-video-player');
 
   created.id = 'player';
   slot.appendChild(created);
@@ -34,18 +36,18 @@ export const unmountPlayerFromSlot = (slot: HTMLElement | null, current: SbcVide
 /** Queries persistent Workbench shell elements outside the dynamic `#openclient-view-host`. */
 export const queryWorkbenchElements = (): WorkbenchDomElements => ({
   shellEl: document.querySelector<HTMLElement>('.sbc-shell, .shell'),
-  mainEl: byId<HTMLElement>('main-content'),
-  viewHostEl: byId<HTMLElement>('openclient-view-host'),
-  navEl: byId<SbcSideNav>('nav'),
-  notifEl: byId<SbcNotificationCenter>('notifications'),
-  devToolsEl: byId<SbcDevToolsOverlay>('devtools-overlay'),
-  layoutInspectorEl: byId<SbcLayoutInspector>('layout-inspector'),
-  rolePanelEl: byId<SbcPersonaLens>('role-perspective-panel'),
-  guidedTourEl: byId<SbcGuidedTour>('guided-tour-bar'),
-  diagEl: byId<HTMLElement>('diagnostics'),
-  actionStatusEl: byId<HTMLElement>('action-feedback'),
-  downloadsSlotEl: byId<HTMLElement>('downloads-slot'),
-  downloadsPanelEl: byId<SbcDownloadsPanel>('downloads-panel'),
-  deviceCapEl: byId<HTMLElement>('device-capability-summary'),
-  backendCapEl: byId<HTMLElement>('backend-capability-summary'),
+  mainEl: document.getElementById('main-content'),
+  viewHostEl: document.getElementById('openclient-view-host'),
+  navEl: byTagId<SbcSideNav>('nav', 'sbc-side-nav'),
+  notifEl: byTagId<SbcNotificationCenter>('notifications', 'sbc-notification-center'),
+  devToolsEl: byTagId<SbcDevToolsOverlay>('devtools-overlay', 'sbc-devtools-overlay'),
+  layoutInspectorEl: byTagId<SbcLayoutInspector>('layout-inspector', 'sbc-layout-inspector'),
+  rolePanelEl: byTagId<SbcPersonaLens>('role-perspective-panel', 'sbc-persona-lens'),
+  guidedTourEl: byTagId<SbcGuidedTour>('guided-tour-bar', 'sbc-guided-tour'),
+  diagEl: document.getElementById('diagnostics'),
+  actionStatusEl: document.getElementById('action-feedback'),
+  downloadsSlotEl: document.getElementById('downloads-slot'),
+  downloadsPanelEl: byTagId<SbcDownloadsPanel>('downloads-panel', 'sbc-downloads-panel'),
+  deviceCapEl: document.getElementById('device-capability-summary'),
+  backendCapEl: document.getElementById('backend-capability-summary'),
 });

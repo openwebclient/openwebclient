@@ -38,9 +38,12 @@ const matchSegmentPattern = (
   return params;
 };
 
+const isTargetRoute = <TRoute extends AppRouteMeta>(r: AppRouteMeta): r is TRoute =>
+  typeof r.path === 'string' && typeof r.view === 'string';
+
 const defaultFallbackRoute = <TRoute extends AppRouteMeta>(): TRoute => {
-  const holder: object = { r: CORE_HOME_ROUTE };
-  return Reflect.get(holder, 'r');
+  if (isTargetRoute<TRoute>(CORE_HOME_ROUTE)) return CORE_HOME_ROUTE;
+  throw new Error();
 };
 
 /** Matches `appPath` against `routes`, returning the canonical route and decoded params. */

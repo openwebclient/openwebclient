@@ -3,10 +3,10 @@ export {
   type BindWorkbenchEventsOptions,
 } from './bindWorkbenchEvents.ts';
 export {
-  asSampleItem,
   bindEpisodeAndLiveEvents,
   bindFilterAndWindowEvents,
   normalizeStreamFormat,
   parsePlayerActionDetail,
+  parseSampleItem,
   readClosestDataAttr,
 } from './workbenchEventHelpers.ts';
