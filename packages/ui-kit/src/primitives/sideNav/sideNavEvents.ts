@@ -27,10 +27,12 @@ export const bindSideNavDomEvents = (root: ShadowRoot, cb: SideNavEventCallbacks
   root.querySelector('[data-more-toggle]')?.addEventListener('click', () => cb.onToggleMore());
 
   root.querySelectorAll('[data-brand-home]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (ev: Event) => {
+      ev.preventDefault?.();
       if (cb.isMenuOpen()) cb.onCloseUserMenu();
       cb.onCloseDropdowns();
-      emitComponentEvent(cb.host, 'sbc-navigate', { path: '/' });
+      const href = btn.getAttribute('data-brand-href');
+      emitComponentEvent(cb.host, 'sbc-navigate', { path: href || '/' });
     });
   });
 

@@ -1,3 +1,10 @@
+export {
+  renderBrandHomeHtml,
+  resolveSideNavBrand,
+  syncSideNavBrandAttributes,
+  type ResolvedSideNavBrand,
+  type SideNavBrandConfig,
+} from './sideNavBrand.ts';
 export { bindSideNavDomEvents, type SideNavEventCallbacks } from './sideNavEvents.ts';
 export {
   CHEVRON_DOWN_SVG,
@@ -18,6 +25,7 @@ export {
   type SideNavUtilityState,
 } from './sideNavMarkup.ts';
 export {
+  areBrandsEqual,
   areNavItemsEqual,
   areProfilesEqual,
   areUtilityStatesEqual,

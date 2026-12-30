@@ -41,6 +41,14 @@ describe('@openwebclient/ui-chrome/shell', () => {
     assert.match(html, /<sbc-devtools-overlay id="bmsse-devtools" compact hide-trigger>/);
   });
 
+  it('allows consumer apps to opt out of personaSlot and tourSlot top-chrome overlays', () => {
+    const html = renderAppShellMarkup({ classPrefix: 'port', personaSlot: false, tourSlot: false });
+    assert.doesNotMatch(html, /port-persona-slot/);
+    assert.doesNotMatch(html, /<sbc-persona-lens/);
+    assert.doesNotMatch(html, /port-tour-slot/);
+    assert.doesNotMatch(html, /<sbc-guided-tour/);
+  });
+
   it('renders escaped unified route header and action pills including single quotes', () => {
     const header = renderRouteHeader({
       title: "Browse 'Catalog' & <More>",

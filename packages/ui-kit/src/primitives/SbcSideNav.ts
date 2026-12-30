@@ -1,16 +1,12 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '../domUtils.ts';
 import { getActiveTheme, subscribeTheme } from '../theme/index.ts';
-import { bindSideNavDomEvents } from './sideNav/sideNavEvents.ts';
 import {
-  DEFAULT_NAV_ITEMS,
-  renderSideNavMarkup,
-  type SideNavItem,
-  type SideNavProfileConfig,
-  type SideNavUtilityState,
-} from './sideNav/sideNavMarkup.ts';
-import { areNavItemsEqual, areProfilesEqual, areUtilityStatesEqual, patchSideNavActivePath } from './sideNav/sideNavPatch.ts';
-import { SIDE_NAV_STYLES } from './sideNav/sideNavStyles.ts';
-export type { SideNavItem, SideNavProfileConfig, SideNavUtilityState } from './sideNav/sideNavMarkup.ts';
+  areBrandsEqual, areNavItemsEqual, areProfilesEqual, areUtilityStatesEqual,
+  bindSideNavDomEvents, DEFAULT_NAV_ITEMS, patchSideNavActivePath, renderSideNavMarkup,
+  resolveSideNavBrand, SIDE_NAV_STYLES, syncSideNavBrandAttributes,
+  type SideNavBrandConfig, type SideNavItem, type SideNavProfileConfig, type SideNavUtilityState,
+} from './sideNav/index.ts';
+export type { SideNavBrandConfig, SideNavItem, SideNavProfileConfig, SideNavUtilityState } from './sideNav/index.ts';
 
 /** Adaptive navigation layout mode for desktop web, 10-foot TV, mobile bottom bar/drawer, and classic sidebar shells. */
 export type SideNavLayout = 'top-bar' | 'rail' | 'drawer' | 'bottom-bar' | 'sidebar';
@@ -19,8 +15,10 @@ const TOP_BAR_PRIMARY_LIMIT = 5;
 const normalizeLayout = (v: string | null | undefined): SideNavLayout =>
   v === 'top-bar' || v === 'rail' || v === 'drawer' || v === 'bottom-bar' ? v : 'sidebar';
 
+const BRAND_ATTRS = new Set(['brand-label', 'brand-badge', 'brand-href', 'hide-brand']);
+
 export class SbcSideNav extends BaseElement {
-  static get observedAttributes(): string[] { return ['layout']; }
+  static get observedAttributes(): string[] { return ['layout', 'brand-label', 'brand-badge', 'brand-href', 'hide-brand']; }
 
   private _items: ReadonlyArray<SideNavItem> | null = null;
   private _activePath = '/';
@@ -31,10 +29,13 @@ export class SbcSideNav extends BaseElement {
   private _utilityOpen = false;
   private _utilityState: SideNavUtilityState | null = null;
   private _profile: SideNavProfileConfig | null = null;
+  private _brand: SideNavBrandConfig | null = null;
+  private _syncingBrandAttrs = false;
   private _rovingCleanup: (() => void) | null = null;
 
-  attributeChangedCallback(name: string, _old: string | null, next: string | null): void {
-    if (name === 'layout' && next) this.layout = normalizeLayout(next);
+  attributeChangedCallback(name: string, oldVal: string | null, next: string | null): void {
+    if (name === 'layout' && next) { this.layout = normalizeLayout(next); return; }
+    if (!this._syncingBrandAttrs && BRAND_ATTRS.has(name) && oldVal !== next) this.render();
   }
   set items(list: ReadonlyArray<SideNavItem> | null | undefined) {
     const next = Array.isArray(list) ? list : [];
@@ -54,6 +55,15 @@ export class SbcSideNav extends BaseElement {
     const next = val ?? null;
     if (!areProfilesEqual(this._profile, next)) { this._profile = next; this.render(); }
   }
+  get brand(): SideNavBrandConfig | null { return this._brand; }
+  set brand(val: SideNavBrandConfig | null | undefined) {
+    const next = val ?? null;
+    if (areBrandsEqual(this._brand, next)) return;
+    this._brand = next;
+    this._syncingBrandAttrs = true;
+    try { syncSideNavBrandAttributes(this, next); } finally { this._syncingBrandAttrs = false; }
+    this.render();
+  }
 
   get layout(): SideNavLayout { return this._layout; }
   set layout(value: SideNavLayout) {
@@ -72,19 +82,15 @@ export class SbcSideNav extends BaseElement {
   set collapsible(value: boolean) {
     const next = Boolean(value);
     if (this._collapsible === next) return;
-    this._collapsible = next;
-    this.toggleAttribute?.('collapsible', next);
+    this._collapsible = next; this.toggleAttribute?.('collapsible', next);
     if (!next && this._menuOpen) { this._menuOpen = false; this.toggleAttribute?.('menu-open', false); }
     this.render();
   }
-
   get menuOpen(): boolean { return this._menuOpen; }
   set menuOpen(value: boolean) {
     const next = Boolean(value);
     if (this._menuOpen === next) return;
-    this._menuOpen = next;
-    this.toggleAttribute?.('menu-open', next);
-    this.render();
+    this._menuOpen = next; this.toggleAttribute?.('menu-open', next); this.render();
   }
 
   openMenu(): void { this.setUserMenuOpen(true); }
@@ -119,25 +125,18 @@ export class SbcSideNav extends BaseElement {
 
     root.innerHTML = renderSideNavMarkup({
       styles: SIDE_NAV_STYLES,
-      brand: getActiveTheme().brand,
-      activePath: active,
-      activeLabel: activeItem?.label ?? 'Home',
+      brand: resolveSideNavBrand(this, this._brand, getActiveTheme().brand),
+      activePath: active, activeLabel: activeItem?.label ?? 'Home',
       primaryItems: (this._layout === 'bottom-bar' && !this._menuOpen) || useTopBarOverflow ? items.slice(0, TOP_BAR_PRIMARY_LIMIT) : items,
       overflowItems: useTopBarOverflow ? items.slice(TOP_BAR_PRIMARY_LIMIT) : [],
-      menuOpen: this._menuOpen,
-      moreOpen: this._moreOpen,
-      utilityOpen: this._utilityOpen,
-      utilityState: this._utilityState,
-      profile: this._profile,
+      menuOpen: this._menuOpen, moreOpen: this._moreOpen, utilityOpen: this._utilityOpen,
+      utilityState: this._utilityState, profile: this._profile,
     });
 
     this._rovingCleanup = bindSideNavDomEvents(root, {
-      host: this,
-      layout: this._layout,
-      isMenuOpen: () => this._menuOpen,
-      isDropdownOpen: () => this._moreOpen || this._utilityOpen,
-      onToggleMenu: () => this.toggleMenu(),
-      onCloseMenu: () => this.closeMenu(),
+      host: this, layout: this._layout,
+      isMenuOpen: () => this._menuOpen, isDropdownOpen: () => this._moreOpen || this._utilityOpen,
+      onToggleMenu: () => this.toggleMenu(), onCloseMenu: () => this.closeMenu(),
       onCloseUserMenu: () => this.setUserMenuOpen(false),
       onToggleMore: () => { this._moreOpen = !this._moreOpen; this._utilityOpen = false; this.render(); },
       onToggleUtility: () => { this._utilityOpen = !this._utilityOpen; this._moreOpen = false; this.render(); },

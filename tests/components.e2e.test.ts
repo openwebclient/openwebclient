@@ -590,8 +590,8 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           );
           assert.equal(
             tourCheck.overlapsHero,
-            true,
-            `${vp.name} walkthrough banner must overlay <sbc-hero>`,
+            false,
+            `${vp.name} walkthrough banner must not occlude <sbc-hero>`,
           );
           assert.equal(
             Math.round(tourCheck.heroAfter?.top ?? -1),

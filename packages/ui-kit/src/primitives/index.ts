@@ -16,6 +16,7 @@ export {
 } from './SbcResponsiveImage.ts';
 export {
   SbcSideNav,
+  type SideNavBrandConfig,
   type SideNavItem,
   type SideNavLayout,
   type SideNavProfileConfig,
