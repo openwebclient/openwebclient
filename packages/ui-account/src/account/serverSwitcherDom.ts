@@ -1,5 +1,5 @@
 import { escapeHtml, readElementValue, tComponent, writeElementValue } from '@openwebclient/ui-kit/dom-utils';
-import type { QuickConnectUiState, SavedServerRecord } from './SbcServerSwitcher.ts';
+import type { QuickConnectUiState, SavedServerRecord } from './types.ts';
 import { SERVER_SWITCHER_STYLES } from './serverSwitcherStyles.ts';
 
 const INPUT_NAMES = ['serverUrl', 'username', 'password'] as const;
