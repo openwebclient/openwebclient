@@ -8,6 +8,9 @@ import {
   renderRouteIconSvg,
 } from './sideNavIcons.ts';
 
+import { renderBrandHomeHtml, type ResolvedSideNavBrand } from './sideNavBrand.ts';
+export type { ResolvedSideNavBrand, SideNavBrandConfig } from './sideNavBrand.ts';
+
 /** Route path and label entry rendered as a navigation destination in `SbcSideNav`. */
 export interface SideNavItem {
   path: string;
@@ -82,7 +85,7 @@ export const renderUtilityAndProfileHtml = (
 /** Input snapshot required to render the full Shadow DOM markup for `<sbc-side-nav>`. */
 export interface SideNavMarkupState {
   readonly styles: string;
-  readonly brand: { readonly logoMark: string; readonly appName: string; readonly tagline: string };
+  readonly brand: ResolvedSideNavBrand;
   readonly activePath: string;
   readonly activeLabel: string;
   readonly primaryItems: ReadonlyArray<SideNavItem>;
@@ -99,16 +102,17 @@ export const renderSideNavMarkup = (s: SideNavMarkupState): string => {
   const overflowHasActive = s.overflowItems.some((item) => item.path === s.activePath);
   const desktopUtilities = renderUtilityAndProfileHtml(s.utilityState, s.profile, s.utilityOpen, false);
   const mobileUtilities = renderUtilityAndProfileHtml(s.utilityState, s.profile, s.utilityOpen, true);
+  const mobileBrandHtml = s.brand.hideBrand ? '' : renderBrandHomeHtml(s.brand, false);
+  const navBrandHtml = s.brand.hideBrand
+    ? `<div class="brand brand-hidden"><button type="button" class="close-btn" data-nav-close="true" aria-label="Close navigation menu">${CLOSE_ICON_SVG}</button></div>`
+    : `<div class="brand"><slot name="brand">${renderBrandHomeHtml(s.brand, true)}</slot><button type="button" class="close-btn" data-nav-close="true" aria-label="Close navigation menu">${CLOSE_ICON_SVG}</button></div>`;
 
   return `
     <style>${s.styles}</style>
     <div class="mobile-bar">
       <div class="mobile-start">
         <button type="button" class="menu-btn" data-nav-toggle="true" aria-expanded="${s.menuOpen ? 'true' : 'false'}" aria-controls="sbc-primary-nav" aria-label="${s.menuOpen ? 'Close navigation menu' : 'Open navigation menu'}">${MENU_ICON_SVG}<span>Menu</span></button>
-        <button type="button" class="brand-home" data-brand-home="true" aria-label="${escapeHtml(s.brand.appName)} — Home">
-          <span class="emblem" aria-hidden="true">${escapeHtml(s.brand.logoMark)}</span>
-          <span class="brand-name">${escapeHtml(s.brand.appName)}</span>
-        </button>
+        ${mobileBrandHtml}
       </div>
       <div class="mobile-end">
         <span class="mobile-active-pill">${escapeHtml(s.activeLabel)}</span>
@@ -117,16 +121,7 @@ export const renderSideNavMarkup = (s: SideNavMarkupState): string => {
     </div>
     <div class="drawer-backdrop" data-nav-backdrop="true" aria-hidden="true"></div>
     <nav id="sbc-primary-nav" aria-label="Primary Navigation">
-      <div class="brand">
-        <button type="button" class="brand-home" data-brand-home="true" aria-label="${escapeHtml(s.brand.appName)} — Home">
-          <span class="emblem" aria-hidden="true">${escapeHtml(s.brand.logoMark)}</span>
-          <span class="brand-copy">
-            <span class="brand-name">${escapeHtml(s.brand.appName)}</span>
-            <span class="brand-sub">${escapeHtml(s.brand.tagline)}</span>
-          </span>
-        </button>
-        <button type="button" class="close-btn" data-nav-close="true" aria-label="Close navigation menu">${CLOSE_ICON_SVG}</button>
-      </div>
+      ${navBrandHtml}
       <div class="nav-links">
         ${s.primaryItems.map((item) => renderNavButtonHtml(item, s.activePath)).join('')}
         ${

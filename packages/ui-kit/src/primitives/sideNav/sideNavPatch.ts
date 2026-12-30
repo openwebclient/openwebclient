@@ -1,4 +1,4 @@
-import type { SideNavItem, SideNavProfileConfig, SideNavUtilityState } from './sideNavMarkup.ts';
+import type { SideNavBrandConfig, SideNavItem, SideNavProfileConfig, SideNavUtilityState } from './sideNavMarkup.ts';
 
 /** Shallow equality check for navigation item lists to skip no-op Shadow DOM rebuilds. */
 export const areNavItemsEqual = (
@@ -39,6 +39,24 @@ export const areProfilesEqual = (
   if (!a || !b) return false;
 
   return a.label === b.label && a.initials === b.initials && a.path === b.path;
+};
+
+/** Shallow equality check for `SideNavBrandConfig` overrides. */
+export const areBrandsEqual = (
+  a: SideNavBrandConfig | null,
+  b: SideNavBrandConfig | null,
+): boolean => {
+  if (a === b) return true;
+  if (!a || !b) return false;
+
+  return (
+    a.label === b.label &&
+    a.badge === b.badge &&
+    a.tagline === b.tagline &&
+    a.href === b.href &&
+    a.svg === b.svg &&
+    Boolean(a.hideBrand) === Boolean(b.hideBrand)
+  );
 };
 
 /**

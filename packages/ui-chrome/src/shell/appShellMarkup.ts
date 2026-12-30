@@ -6,8 +6,10 @@ export interface AppShellMarkupOptions {
   readonly classPrefix?: string;
   readonly navId?: string;
   readonly mainId?: string;
+  readonly personaSlot?: boolean;
   readonly personaId?: string;
   readonly notificationsId?: string;
+  readonly tourSlot?: boolean;
   readonly tourId?: string;
   readonly tourSlotId?: string;
   readonly viewHostId?: string;
@@ -93,6 +95,8 @@ export const renderAppShellMarkup = (opts: AppShellMarkupOptions = {}): string =
   const navLayout = escapeHtml(opts.navLayout ?? 'top-bar');
   const activeView = escapeHtml(opts.activeView ?? 'home');
   const viewContent = opts.viewHostHtml ?? '';
+  const includePersonaSlot = opts.personaSlot ?? true;
+  const includeTourSlot = opts.tourSlot ?? true;
 
   return [
     `<a class="${p}-skip-link" href="#${mainId}">Skip to main content</a>`,
@@ -100,9 +104,9 @@ export const renderAppShellMarkup = (opts: AppShellMarkupOptions = {}): string =
     `<sbc-side-nav id="${navId}" layout="${navLayout}"></sbc-side-nav>`,
     `<main id="${mainId}" class="${p}-main" data-active-view="${activeView}">`,
     opts.extraMainTopHtml ?? '',
-    `<div class="${p}-persona-slot"><sbc-persona-lens id="${personaId}" aria-label="Role-Perspective Deep Dive"></sbc-persona-lens></div>`,
+    includePersonaSlot ? `<div class="${p}-persona-slot"><sbc-persona-lens id="${personaId}" aria-label="Role-Perspective Deep Dive"></sbc-persona-lens></div>` : '',
     `<sbc-notification-center id="${notifsId}"></sbc-notification-center>`,
-    `<div id="${tourSlotId}" class="${p}-tour-slot"><sbc-guided-tour id="${tourId}" aria-label="Interactive Guided Walkthrough"></sbc-guided-tour></div>`,
+    includeTourSlot ? `<div id="${tourSlotId}" class="${p}-tour-slot"><sbc-guided-tour id="${tourId}" aria-label="Interactive Guided Walkthrough"></sbc-guided-tour></div>` : '',
     opts.viewHostHtml ? viewContent : `<section id="${viewId}"></section>`,
     `<footer class="${p}-surface-bottom">${opts.extraFooterTopHtml ?? ''}<sbc-glossary-panel id="${glossaryId}" heading="${glossaryHeading}"></sbc-glossary-panel></footer>`,
     `<sbc-audio-mini-player id="${audioId}"></sbc-audio-mini-player>`,

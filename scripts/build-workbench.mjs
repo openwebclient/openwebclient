@@ -30,10 +30,9 @@ export function buildWorkbenchHtml(rawHtml, hashedRel, preloadHrefs = []) {
   const shellMarkup = renderAppShellMarkup({
     navId: 'nav',
     mainId: 'main-content',
-    personaId: 'role-perspective-panel',
+    personaSlot: false,
     notificationsId: 'notifications',
-    tourSlotId: 'tour-slot',
-    tourId: 'guided-tour-bar',
+    tourSlot: false,
     viewHostId: 'openclient-view-host',
     glossaryId: 'workbench-glossary',
     audioBarId: 'workbench-audio-bar',
@@ -49,7 +48,13 @@ export function buildWorkbenchHtml(rawHtml, hashedRel, preloadHrefs = []) {
       '</div>',
       '<div class="sbc-action-feedback sbc-sr-only" id="action-feedback" role="status" aria-live="polite" aria-atomic="true" data-state="idle"></div>',
     ].join(''),
-    extraFooterTopHtml: '<div class="downloads-slot" id="downloads-slot" hidden><sbc-downloads-panel id="downloads-panel"></sbc-downloads-panel></div>',
+    extraFooterTopHtml: [
+      '<div class="downloads-slot" id="downloads-slot" hidden><sbc-downloads-panel id="downloads-panel"></sbc-downloads-panel></div>',
+      '<div class="workbench-lab-panels" id="workbench-lab-panels">',
+      '<sbc-guided-tour id="guided-tour-bar" aria-label="Interactive Guided Walkthrough"></sbc-guided-tour>',
+      '<sbc-persona-lens id="role-perspective-panel" aria-label="Role-Perspective Deep Dive"></sbc-persona-lens>',
+      '</div>',
+    ].join(''),
   });
 
   const hydratedHtml = rawHtml
