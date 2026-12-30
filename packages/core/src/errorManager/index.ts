@@ -1,5 +1,5 @@
-import type { EventBus, ReactiveStore } from '../types.ts';
-import type { NormalizedClientError } from './helpers.ts';
+import { toUserSafeError } from '@openwebclient/data-types/error';
+import { classifyErrorWithRoute } from './classify.ts';
 import {
   AppErrorCodes,
   BusinessRestrictionErrorCodes,
@@ -15,7 +15,14 @@ import {
   getRouteErrorPrefix,
   isBusinessRestrictionCode,
   type ErrorInputLike,
+  type NormalizedClientError,
 } from './helpers.ts';
+import type {
+  CreateErrorManagerOptions,
+  ErrorManager,
+  ErrorTelemetryPort,
+  UserSafeError,
+} from './types.ts';
 
 export {
   AppErrorCodes,
@@ -29,46 +36,12 @@ export {
   createBusinessRestrictionError,
   getRouteErrorPrefix,
   isBusinessRestrictionCode,
+  type CreateErrorManagerOptions,
   type ErrorInputLike,
+  type ErrorManager,
+  type ErrorTelemetryPort,
   type NormalizedClientError,
-};
-
-/** Dependency-injection options wiring `createErrorManager` to EventBus, store, and router. */
-export interface CreateErrorManagerOptions {
-  eventBus?: EventBus | null;
-  store?: ReactiveStore | null;
-  getCurrentRoute?: (() => string) | null;
-}
-
-/** Client error classifier and reporter distinguishing technical faults from policy gates. */
-export interface ErrorManager {
-  classify(error: unknown, fallbackCategory?: string): NormalizedClientError | null;
-  report(error: unknown, fallbackCategory?: string): NormalizedClientError | null;
-  clear(): void;
-}
-
-const errStr = (obj: object | null, k: string): string => {
-  const v = obj ? Reflect.get(obj, k) : undefined;
-  return typeof v === 'string' ? v : '';
-};
-
-const resolveCategory = (code: string, message: string, rawCategory: string, isBiz: boolean): string => {
-  if (rawCategory !== ERROR_CATEGORIES.UNKNOWN) return rawCategory;
-
-  if (isBiz) {
-    return code === BusinessRestrictionErrorCodes.MATURE_CONTENT
-      ? ERROR_CATEGORIES.MATURITY
-      : code === BusinessRestrictionErrorCodes.STREAM_LIMIT_REACHED
-        ? ERROR_CATEGORIES.CONCURRENCY
-        : ERROR_CATEGORIES.AUTH;
-  }
-
-  if (/401|403|token|session|auth/i.test(`${code} ${message}`)) return ERROR_CATEGORIES.AUTH;
-  if (/drm|widevine|playready|eme|license/i.test(`${code} ${message}`)) return ERROR_CATEGORIES.DRM;
-  if (/concurrent|stream.?limit/i.test(`${code} ${message}`)) return ERROR_CATEGORIES.CONCURRENCY;
-  if (/network|fetch|offline|timeout/i.test(`${code} ${message}`)) return ERROR_CATEGORIES.NETWORK;
-  if (/mse|decode|media|playback|buffer/i.test(`${code} ${message}`)) return ERROR_CATEGORIES.PLAYBACK;
-  return rawCategory;
+  type UserSafeError,
 };
 
 /**
@@ -79,50 +52,20 @@ export const createErrorManager = ({
   eventBus = null,
   store = null,
   getCurrentRoute = null,
+  telemetryPort = null,
 }: CreateErrorManagerOptions = {}): ErrorManager => {
   const classify = (
     error: unknown,
     fallbackCategory: string = ERROR_CATEGORIES.UNKNOWN,
-  ): NormalizedClientError | null => {
-    if (!error) return null;
-
-    const obj = typeof error === 'object' ? error : null;
-    const rawCode = obj ? Reflect.get(obj, 'code') : undefined;
-    const code = error instanceof ClientError ? error.code : typeof rawCode === 'string' && rawCode ? rawCode : 'ERR_UNKNOWN';
-    const message = errStr(obj, 'message') || String(error);
-    const isBusinessRestriction =
-      Boolean(obj && Reflect.get(obj, 'isBusinessRestriction')) || isBusinessRestrictionCode(code);
-
-    const category = resolveCategory(code, message, errStr(obj, 'category') || fallbackCategory, isBusinessRestriction);
-    const activeRoute = errStr(obj, 'routePath') || (typeof getCurrentRoute === 'function' ? getCurrentRoute() : '');
-    const routePrefix = errStr(obj, 'routePrefix') || getRouteErrorPrefix(activeRoute);
-    const serviceCode = errStr(obj, 'serviceCode') || ErrorCodesService.GENERIC_ERROR;
-    const rawAppCode = obj ? Reflect.get(obj, 'appErrorCode') : undefined;
-    const appErrorCode = typeof rawAppCode === 'number' ? rawAppCode : null;
-
-    return Object.freeze({
-      code,
-      category,
-      serviceCode,
-      appErrorCode,
-      routePrefix,
-      supportCode: `${routePrefix}-${serviceCode}-${appErrorCode ?? code}`,
-      isBusinessRestriction,
-      shouldAlertTechnicalOps: !isBusinessRestriction,
-      message,
-      recoverable: (obj ? Reflect.get(obj, 'recoverable') : undefined) !== false && category !== ERROR_CATEGORIES.AUTH,
-      retryable:
-        !isBusinessRestriction &&
-        (category === ERROR_CATEGORIES.NETWORK || category === ERROR_CATEGORIES.PLAYBACK),
-      timestamp: Date.now(),
-    });
-  };
+  ): NormalizedClientError | null => classifyErrorWithRoute(error, fallbackCategory, getCurrentRoute)?.normalized ?? null;
 
   const report = (error: unknown, fallbackCategory?: string): NormalizedClientError | null => {
-    const normalized = classify(error, fallbackCategory);
-    if (!normalized) return null;
+    const classified = classifyErrorWithRoute(error, fallbackCategory, getCurrentRoute);
+    if (!classified) return null;
 
+    const { normalized, routePath } = classified;
     if (store) store.dispatch('ERROR/SET', normalized);
+
     if (eventBus) {
       eventBus.emit(
         normalized.isBusinessRestriction ? 'error:business-restriction' : 'error:reported',
@@ -130,6 +73,28 @@ export const createErrorManager = ({
       );
       if (normalized.isBusinessRestriction) eventBus.emit('error:reported', normalized);
     }
+
+    if (telemetryPort) {
+      const safe = toUserSafeError({
+        code: normalized.code,
+        category: normalized.category,
+        ...(normalized.correlationId ? { correlationId: normalized.correlationId } : {}),
+        retryable: normalized.retryable,
+        timestamp: normalized.timestamp,
+      });
+
+      void telemetryPort.emitError({
+        correlationId: safe.correlationId,
+        errorCode: normalized.code,
+        category: normalized.category,
+        severity: safe.severity,
+        routePath,
+        isBusinessRestriction: normalized.isBusinessRestriction,
+        recoverable: normalized.recoverable,
+        timestamp: normalized.timestamp,
+      });
+    }
+
     return normalized;
   };
 

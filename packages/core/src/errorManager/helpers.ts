@@ -55,6 +55,7 @@ export interface NormalizedClientError {
   readonly appErrorCode: number | null;
   readonly routePrefix: string;
   readonly supportCode: string;
+  readonly correlationId?: string;
   readonly isBusinessRestriction: boolean;
   readonly shouldAlertTechnicalOps: boolean;
   readonly message: string;

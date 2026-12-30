@@ -1,36 +1,103 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import type { ErrorScreenActionConfig, ErrorScreenInfo } from './types.ts';
 
-/** Structured error code, category, user message, and retry flag rendered by `SbcErrorScreen`. */
-export interface ErrorScreenInfo {
-  code?: string;
-  category?: string;
-  message?: string;
-  retryable?: boolean;
-}
+export type { ErrorScreenActionConfig, ErrorScreenInfo, ErrorScreenRecoveryAction } from './types.ts';
+
+const DEFAULT_ERROR: ErrorScreenInfo = {
+  code: 'ERR-SRV-500',
+  category: 'unknown',
+  title: 'Something Went Wrong',
+  message: 'Something went wrong while loading this view.',
+  retryable: true,
+};
+
+const resolveErrorActions = (err: ErrorScreenInfo): ReadonlyArray<ErrorScreenActionConfig> => {
+  if (err.actions && err.actions.length > 0) return err.actions;
+
+  const list: ErrorScreenActionConfig[] = [];
+
+  if (err.category === 'network' || err.code?.startsWith('ERR-NET-')) {
+    list.push({ action: 'reconnect', label: 'Reconnect Server', primary: true });
+  }
+
+  if (err.category === 'auth' || err.code?.startsWith('ERR-AUTH-')) {
+    list.push({ action: 'reauth', label: 'Sign In Again', primary: list.length === 0 });
+  }
+
+  if (err.retryable) {
+    list.push({ action: 'retry', label: 'Retry', primary: list.length === 0 });
+  }
+
+  list.push({ action: 'home', label: 'Return Home', primary: list.length === 0 });
+
+  if (err.correlationId || err.code) {
+    list.push({ action: 'copy-code', label: 'Copy Diagnostic Code' });
+  }
+
+  return list;
+};
+
+const renderActionButton = (cfg: ErrorScreenActionConfig): string =>
+  `<button type="button"${cfg.primary ? ' class="primary"' : ''} data-recovery="${escapeHtml(cfg.action)}">${escapeHtml(cfg.label)}</button>`;
+
+const copyDiagnosticCode = (err: ErrorScreenInfo): void => {
+  const diagnostic = err.correlationId ? `${err.code || 'ERR'} (${err.correlationId})` : (err.code || 'ERR');
+  const clipboard = typeof navigator !== 'undefined' ? navigator.clipboard : undefined;
+  if (clipboard && typeof clipboard.writeText === 'function') {
+    void clipboard.writeText(diagnostic).catch(() => undefined);
+  }
+};
 
 export class SbcErrorScreen extends BaseElement {
   private _error: ErrorScreenInfo | null = null;
 
-  set errorInfo(val: ErrorScreenInfo | null | undefined) { this._error = val || null; this.render(); }
-  connectedCallback(): void { this.render(); }
+  set errorInfo(val: ErrorScreenInfo | null | undefined) {
+    this._error = val || null;
+    this.render();
+  }
+
+  get errorInfo(): ErrorScreenInfo | null {
+    return this._error;
+  }
+
+  connectedCallback(): void {
+    this.render();
+  }
 
   render(): void {
     const root = ensureShadowRoot(this);
     if (!root) return;
-    const err: ErrorScreenInfo = this._error || { code: 'ERR_GENERIC', category: 'unknown', message: 'Something went wrong while loading this view.', retryable: true };
+    const err: ErrorScreenInfo = this._error || DEFAULT_ERROR;
+    const actions = resolveErrorActions(err);
+    const titleHtml = err.title ? `<h2 class="title">${escapeHtml(err.title)}</h2>` : '';
+    const corrHtml = err.correlationId
+      ? `<span class="corr" data-correlation-id="${escapeHtml(err.correlationId)}">Ref: ${escapeHtml(err.correlationId)}</span>`
+      : '';
 
-    root.innerHTML = `<style>.box{background:var(--sbc-surface);border:1px solid var(--sbc-danger,#e50914);border-radius:12px;padding:1.5rem;max-width:520px;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.65rem}
-.code{font:700 .78rem var(--sbc-font-mono,monospace);color:var(--sbc-accent-soft,#fda4af)}
+    root.innerHTML = `<style>.box{background:var(--sbc-surface);border:1px solid var(--sbc-danger,#e50914);border-radius:12px;padding:1.5rem;max-width:540px;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.65rem}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.code,.corr{font:700 .78rem var(--sbc-font-mono,monospace);color:var(--sbc-accent-soft,#fda4af)}
+.corr{opacity:.85}
+.title{margin:0;font-size:1.1rem;font-weight:700;color:var(--sbc-text)}
 .actions{display:flex;gap:.6rem;margin-top:.5rem;flex-wrap:wrap}
 button{padding:.5rem .9rem;border-radius:8px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface-alt);color:var(--sbc-text);font-weight:700;cursor:pointer}
 button.primary{background:var(--sbc-primary);color:var(--sbc-on-primary,#fff);border-color:transparent}
-</style><div class="box" role="alert"><div class="code">${escapeHtml(err.category?.toUpperCase())} · ${escapeHtml(err.code)}</div><strong>${escapeHtml(err.message)}</strong><div class="actions">${err.retryable ? '<button type="button" class="primary" data-recovery="retry">Retry</button>' : ''}${err.category === 'auth' ? '<button type="button" class="primary" data-recovery="reauth">Sign In Again</button>' : ''}<button type="button" data-recovery="home">Back to Home</button></div></div>`;
+</style><div class="box" role="alert" aria-live="assertive"><div class="meta"><span class="code">${escapeHtml((err.category || 'error').toUpperCase())} · ${escapeHtml(err.code || 'ERR-SRV-500')}</span>${corrHtml}</div>${titleHtml}<strong class="message">${escapeHtml(err.message || DEFAULT_ERROR.message)}</strong><div class="actions">${actions.map(renderActionButton).join('')}</div></div>`;
 
     root.querySelectorAll('button[data-recovery]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        emitComponentEvent(this, 'sbc-error-recovery', { action: btn.getAttribute('data-recovery'), error: err });
+        const action = btn.getAttribute('data-recovery');
+        if (action === 'copy-code') copyDiagnosticCode(err);
+        emitComponentEvent(this, 'sbc-error-recovery', { action, error: err });
       });
     });
+
+    if (err.autoFocus !== false) {
+      const target = root.querySelector('button.primary') ?? root.querySelector('button[data-recovery]');
+      if (target && 'focus' in target && typeof target.focus === 'function') {
+        target.focus();
+      }
+    }
   }
 }
 

@@ -64,4 +64,23 @@ describe('createErrorManager', () => {
     sut.clear();
     assert.equal(store.getState()['activeError'], null);
   });
+
+  it('emits correlated events to ErrorTelemetryPort with 1:1 correlationId parity', () => {
+    const emitted: Array<{ correlationId: string; errorCode: string; routePath: string }> = [];
+    const manager = createErrorManager({
+      getCurrentRoute: () => '/player/item-42',
+      telemetryPort: {
+        emitError(ev) {
+          emitted.push({ correlationId: ev.correlationId, errorCode: ev.errorCode, routePath: ev.routePath });
+        },
+      },
+    });
+
+    const normalized = manager.report(new ClientError({ code: 'ERR-NET-001', category: 'network', message: 'Offline' }));
+    assert.ok(normalized?.correlationId);
+    assert.equal(emitted.length, 1);
+    assert.equal(emitted[0]?.correlationId, normalized.correlationId);
+    assert.equal(emitted[0]?.errorCode, 'ERR-NET-001');
+    assert.equal(emitted[0]?.routePath, '/player/item-42');
+  });
 });

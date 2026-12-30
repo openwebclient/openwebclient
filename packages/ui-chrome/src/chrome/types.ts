@@ -12,3 +12,26 @@ export interface PersonaLensMetric { readonly label: string; readonly value: str
 
 /** Declarative stakeholder persona entry rendered by `<sbc-persona-lens>`. */
 export interface PersonaLensEntry { readonly id: string; readonly label: string; readonly headline: string; readonly summary: string; readonly metrics: ReadonlyArray<PersonaLensMetric>; readonly highlights: ReadonlyArray<string> }
+
+/** Supported recovery CTA actions emitted by `<sbc-error-screen>`. */
+export type ErrorScreenRecoveryAction = 'retry' | 'reconnect' | 'reauth' | 'home' | 'copy-code' | 'dismiss';
+
+/** Declarative CTA button configuration for `<sbc-error-screen>`. */
+export interface ErrorScreenActionConfig {
+  readonly action: ErrorScreenRecoveryAction;
+  readonly label: string;
+  readonly primary?: boolean;
+}
+
+/** Structured error code, category, user message, correlation ID, and recovery CTA config rendered by `SbcErrorScreen`. */
+export interface ErrorScreenInfo {
+  readonly code?: string;
+  readonly category?: string;
+  readonly title?: string;
+  readonly severity?: 'info' | 'warn' | 'error' | 'fatal';
+  readonly message?: string;
+  readonly correlationId?: string;
+  readonly retryable?: boolean;
+  readonly actions?: ReadonlyArray<ErrorScreenActionConfig>;
+  readonly autoFocus?: boolean;
+}

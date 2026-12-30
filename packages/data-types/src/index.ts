@@ -46,6 +46,11 @@ export type {
   PersistedStorage, PluginDescriptor, PluginInstallContext, PluginRegistry, ReactiveStore, Signal, SignalListener, StorageBackendLike,
   StoreAction, StoreReducer, TelemetryEnvelope, TelemetryPipeline, Unsubscribe
 } from './runtime.ts';
+export {
+  ERROR_REGISTRY, lookupErrorRegistryEntry, toUserSafeError, type ErrorDomain, type ErrorRecoveryAction, type ErrorRegistryEntry,
+  type ErrorSeverity, type ErrorTaxonomyCode, type ErrorTelemetryEvent, type ErrorTelemetryPort, type ToUserSafeErrorInput,
+  type UserSafeError
+} from './error/index.ts';
 export type {
   ClientClass, DeployedDeviceValue, DeviceContext, DeviceContextOptions, DeviceDetectionProbe, DeviceInfoSlice, DeviceLifecycleHooks,
   DrmKeySystem, ExitAppResult, FetchDeviceInfoStatusValue, GamepadButtonLabels, RuntimeGlobalLike, VideoCapabilityProfile

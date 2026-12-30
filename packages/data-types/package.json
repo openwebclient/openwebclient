@@ -42,6 +42,11 @@
       "types": "./dist/device.d.ts",
       "import": "./dist/device.js"
     },
+    "./error": {
+      "@openclient/source": "./src/error/index.ts",
+      "types": "./dist/error/index.d.ts",
+      "import": "./dist/error/index.js"
+    },
     "./l0": {
       "@openclient/source": "./src/l0.ts",
       "types": "./dist/l0.d.ts",
