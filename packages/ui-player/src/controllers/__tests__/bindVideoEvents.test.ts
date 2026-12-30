@@ -156,4 +156,28 @@ describe('bindVideoEvents', () => {
     assert.equal(asMockElement(el._els.caption).style['display'], 'none');
     el.disconnectedCallback();
   });
+
+  it('should clear buffering overlay on timeupdate and ignore spurious stalled events while readyState >= 3', () => {
+    const { el } = mountComponent(SbcVideoPlayer);
+    assert.ok(el._els);
+    const video = asMockElement(el._els.video);
+    const overlay = asMockElement(el._els.loadingOverlay);
+
+    el._state = { ...el._state, status: 'buffering', loadingState: 'buffering', positionSec: 5 };
+    Reflect.set(video, 'paused', false);
+    Reflect.set(video, 'ended', false);
+    Reflect.set(video, 'readyState', 4);
+    video.currentTime = 6;
+
+    video.dispatchEvent({ type: 'timeupdate' });
+    assert.equal(el._state.loadingState, 'idle');
+    assert.equal(el._state.status, 'playing');
+    assert.equal(overlay.style['display'], 'none');
+
+    video.dispatchEvent({ type: 'stalled' });
+    assert.equal(el._state.loadingState, 'idle');
+    assert.equal(el._state.status, 'playing');
+    assert.equal(overlay.style['display'], 'none');
+    el.disconnectedCallback();
+  });
 });

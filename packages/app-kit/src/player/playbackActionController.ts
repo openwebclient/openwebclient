@@ -26,20 +26,39 @@ export const createPlaybackActionController = <
       const activeItems = deps.getActiveItems();
       const fullItem = resolvePlayableCatalogItem(activeItems, item.id) ?? item;
       const upNextItem = resolveNextPlayableItem(activeItems, fullItem);
+
+      const resolvedInfo = deps.resolvePlaybackInfo
+        ? await Promise.resolve(deps.resolvePlaybackInfo(fullItem)).catch(() => null)
+        : null;
+      const streamUrl = resolvedInfo?.streamUrl ?? fullItem.streamUrl;
+      const streamFormat = resolvedInfo?.format ?? fullItem.streamFormat;
+
+      const assSubtitleUrl = resolvedInfo?.assSubtitleUrl ?? fullItem.assSubtitleUrl ?? null;
+      const subtitlesUrl = resolvedInfo?.subtitlesUrl ?? fullItem.subtitlesUrl ?? null;
+      const fontAttachmentUrls = resolvedInfo?.fontAttachmentUrls ?? fullItem.fontAttachmentUrls;
+      const subtitleTracks = resolvedInfo?.subtitleTracks
+        ?? fullItem.subtitleTracks
+        ?? (fullItem.isLive ? ['off'] : fullItem.hasEmbeddedSubtitles ? ['off', 'en'] : ['off', 'en-US']);
+
       deps.setActivePlayingItem(fullItem);
 
       deps.getPlayer().load(fullItem, {
         upNextItem,
         playbackInfo: {
           itemId: fullItem.id,
-          streamUrl: fullItem.streamUrl,
-          format: fullItem.streamFormat,
-          playMethod: 'DirectStream',
-          audioTracks: fullItem.hasEmbeddedSubtitles ? ['en-US'] : ['Default'],
-          subtitleTracks: fullItem.isLive ? ['off'] : fullItem.hasEmbeddedSubtitles ? ['off', 'en'] : ['off', 'en-US'],
-          skipSegments: fullItem.skipSegments ?? [],
-          trickplayCues: [],
-          adBreaks: [],
+          ...(resolvedInfo?.mediaSourceId ? { mediaSourceId: resolvedInfo.mediaSourceId } : {}),
+          ...(resolvedInfo?.playSessionId !== undefined ? { playSessionId: resolvedInfo.playSessionId } : {}),
+          streamUrl,
+          format: streamFormat,
+          playMethod: resolvedInfo?.playMethod ?? 'DirectStream',
+          audioTracks: resolvedInfo?.audioTracks ? [...resolvedInfo.audioTracks] : (fullItem.hasEmbeddedSubtitles ? ['en-US'] : ['Default']),
+          subtitleTracks: [...subtitleTracks],
+          ...(assSubtitleUrl !== null ? { assSubtitleUrl } : {}),
+          ...(subtitlesUrl !== null ? { subtitlesUrl } : {}),
+          ...(fontAttachmentUrls ? { fontAttachmentUrls: [...fontAttachmentUrls] } : {}),
+          skipSegments: resolvedInfo?.skipSegments ? [...resolvedInfo.skipSegments] : (fullItem.skipSegments ?? []),
+          trickplayCues: resolvedInfo?.trickplayCues ? [...resolvedInfo.trickplayCues] : [],
+          adBreaks: resolvedInfo?.adBreaks ? [...resolvedInfo.adBreaks] : [],
         },
       });
 
@@ -64,18 +83,22 @@ export const createPlaybackActionController = <
 
       deps.setStreamLoaded(true);
       const subtitlesText =
-        fullItem.isLive || fullItem.hasEmbeddedSubtitles || !deps.buildSubtitlesText
+        fullItem.isLive || fullItem.hasEmbeddedSubtitles || assSubtitleUrl || subtitlesUrl || !deps.buildSubtitlesText
           ? null
           : await deps.buildSubtitlesText(fullItem);
 
       const loaded = await mounted.loadMedia({
-        streamUrl: fullItem.streamUrl,
-        format: fullItem.streamFormat,
+        streamUrl,
+        format: streamFormat,
         deviceContext: deps.getDeviceContext(),
         eventBus: deps.eventBus,
         autoplay: true,
         posterUrl: fullItem.posterUrl ?? null,
         subtitlesText,
+        ...(assSubtitleUrl !== null ? { assSubtitleUrl } : {}),
+        ...(subtitlesUrl !== null ? { subtitlesUrl } : {}),
+        ...(fontAttachmentUrls?.length ? { fontAttachmentUrls: [...fontAttachmentUrls] } : {}),
+        subtitleTracks: [...subtitleTracks],
       });
 
       if (loaded) {

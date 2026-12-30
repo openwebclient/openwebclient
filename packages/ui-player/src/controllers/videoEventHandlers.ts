@@ -13,6 +13,7 @@ export const handleVideoTimeUpdate = (
   skippedSegmentKeys: Set<string>,
 ): void => {
   const pos = video.currentTime || 0;
+  const prevPos = host._state.positionSec ?? 0;
   if (host._state.isLive) syncLiveSeekBounds(host);
   if (host._state.isLive && pos > 0 && (host._liveStartPosSec === null || host._liveStartPosSec === undefined)) {
     host._liveStartPosSec = pos;
@@ -22,13 +23,28 @@ export const handleVideoTimeUpdate = (
 
   const activeSeg = skip.activeSkipSegment;
   const prevSeg = host._state.activeSkipSegment;
-  host._state = { ...host._state, positionSec: skip.positionSec, durationSec: skip.durationSec, activeSkipSegment: activeSeg };
+  const isActivelyPlaying = !video.paused && !video.ended && ((video.readyState ?? 0) >= 3 || pos > prevPos);
+  const shouldClearBuffering = isActivelyPlaying
+    && (host._state.status === 'buffering' || (host._state.loadingState ?? 'idle') !== 'idle');
+
+  host._state = {
+    ...host._state,
+    positionSec: skip.positionSec,
+    durationSec: skip.durationSec,
+    activeSkipSegment: activeSeg,
+    ...(shouldClearBuffering
+      ? {
+          loadingState: 'idle',
+          ...(host._state.status === 'buffering' ? { status: 'playing' as const } : {}),
+        }
+      : {}),
+  };
   host.updateTimeline();
   host.updateCaption();
 
   const activeChanged = Boolean(prevSeg) !== Boolean(activeSeg)
     || Boolean(prevSeg && activeSeg && skipSegmentKey(prevSeg) !== skipSegmentKey(activeSeg));
-  if (activeChanged) host.updateStatusAndButtons();
+  if (activeChanged || shouldClearBuffering) host.updateStatusAndButtons();
   emitComponentEvent(host, 'sbc-player-timeupdate', { positionSec: skip.positionSec, durationSec: skip.durationSec });
 };
 
@@ -62,8 +78,13 @@ export const handleVideoEnded = (host: VideoPlayerHostLike): void => {
   });
 };
 
-export const handleVideoBuffering = (host: VideoPlayerHostLike): void => {
+export const handleVideoBuffering = (
+  host: VideoPlayerHostLike,
+  video?: Pick<HTMLVideoElement, 'paused' | 'readyState'>,
+  isStalled = false,
+): void => {
   if (host._state.status === 'ad-break' || host._state.status === 'ended') return;
+  if (isStalled && video && !video.paused && (video.readyState ?? 0) >= 3) return;
   const currentLoading = host._state.loadingState ?? 'idle';
   const loadingState = currentLoading === 'loading' || currentLoading === 'seeking' ? currentLoading : 'buffering';
   host._state = { ...host._state, status: 'buffering', loadingState };

@@ -50,4 +50,30 @@ describe('SbcHero', () => {
 
     el.disconnectedCallback();
   });
+
+  it('renders authenticated H.264/AAC MP4 previewUrl on hero video without raw .mkv', () => {
+    const previewUrl = 'https://jf.local/Videos/mov-1/stream.mp4?Static=false&VideoCodec=h264&AudioCodec=aac&MaxHeight=720&api_key=tok-hero';
+    const { el, root } = mountComponent(SbcHero, {
+      props: {
+        item: {
+          id: 'mov-1',
+          title: 'Hero Film',
+          rating: 'PG-13',
+          year: 2026,
+          synopsis: 'Authenticated hero preview.',
+          backdropUrl: 'https://jf.local/Items/mov-1/Images/Backdrop/0',
+          previewUrl,
+        },
+      },
+    });
+
+    const toggleBtn = root.querySelector('button[data-preview-toggle="true"]');
+    assert.ok(toggleBtn);
+    toggleBtn.click();
+    assert.match(root.innerHTML, /<video class="hero-video"/);
+    assert.ok(root.innerHTML.includes('stream.mp4?'));
+    assert.ok(root.innerHTML.includes('api_key=tok-hero'));
+    assert.ok(!root.innerHTML.includes('.mkv'));
+    el.disconnectedCallback();
+  });
 });

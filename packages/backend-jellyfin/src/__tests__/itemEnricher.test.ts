@@ -41,5 +41,26 @@ describe('enrichJellyfinItem', () => {
     };
     const item = enrichJellyfinItem('https://jf.local', rawFallback);
     assert.equal(item.backdropUrl, 'https://jf.local/Items/series-9/Images/Backdrop/0?fillWidth=1280&quality=88');
+    assert.equal(item.previewUrl, undefined);
+  });
+
+  it('should populate authenticated browser-playable H.264/AAC MP4 previewUrl when serverUrl and accessToken are present', () => {
+    const item = enrichJellyfinItem('https://jf.local', { Id: 'mov-1', Name: 'Movie 1' }, 'tok-hero');
+    assert.equal(
+      item.previewUrl,
+      'https://jf.local/Videos/mov-1/stream.mp4?Static=false&VideoCodec=h264&AudioCodec=aac&MaxHeight=720&api_key=tok-hero',
+    );
+    assert.ok(!item.previewUrl.includes('.mkv'));
+
+    const rawTrailerItem = { Id: 'mov-2', Name: 'Movie 2', LocalTrailers: [{ Id: 'trl-9' }] };
+    const trailerItem = enrichJellyfinItem(
+      'https://jf.local',
+      rawTrailerItem,
+      'tok-hero',
+    );
+    assert.equal(
+      trailerItem.previewUrl,
+      'https://jf.local/Videos/trl-9/stream.mp4?Static=false&VideoCodec=h264&AudioCodec=aac&MaxHeight=720&api_key=tok-hero',
+    );
   });
 });

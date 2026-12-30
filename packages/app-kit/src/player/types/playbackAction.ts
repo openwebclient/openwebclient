@@ -9,7 +9,28 @@ export interface PlaybackActionItemLike {
   readonly posterUrl?: string;
   readonly isLive?: boolean;
   readonly hasEmbeddedSubtitles?: boolean;
+  readonly assSubtitleUrl?: string | null;
+  readonly subtitlesUrl?: string | null;
+  readonly fontAttachmentUrls?: ReadonlyArray<string>;
+  readonly subtitleTracks?: ReadonlyArray<string>;
   readonly skipSegments?: ReadonlyArray<import('@openwebclient/data-types').SkipSegment>;
+}
+
+/** Structural resolved playback metadata returned by an optional backend `resolvePlaybackInfo` hook. */
+export interface ResolvedPlaybackInfoLike {
+  readonly mediaSourceId?: string;
+  readonly playSessionId?: string | null;
+  readonly streamUrl?: string;
+  readonly format?: string;
+  readonly playMethod?: string;
+  readonly assSubtitleUrl?: string | null;
+  readonly subtitlesUrl?: string | null;
+  readonly fontAttachmentUrls?: ReadonlyArray<string>;
+  readonly audioTracks?: ReadonlyArray<string>;
+  readonly subtitleTracks?: ReadonlyArray<string>;
+  readonly skipSegments?: ReadonlyArray<import('@openwebclient/data-types').SkipSegment>;
+  readonly trickplayCues?: ReadonlyArray<Record<string, unknown>>;
+  readonly adBreaks?: ReadonlyArray<Record<string, unknown>>;
 }
 
 /** Structural action feedback guard tracking pending/settled/failed playback transitions. */
@@ -29,6 +50,10 @@ export interface MountedPlaybackTargetLike<TDevice = unknown, TEventBus = unknow
     readonly autoplay: boolean;
     readonly posterUrl: string | null;
     readonly subtitlesText: string | null;
+    readonly subtitlesUrl?: string | null;
+    readonly assSubtitleUrl?: string | null;
+    readonly fontAttachmentUrls?: ReadonlyArray<string>;
+    readonly subtitleTracks?: ReadonlyArray<string>;
   }): Promise<TResult>;
 }
 
@@ -68,5 +93,6 @@ export interface PlaybackActionControllerOptions<
   readonly setBusy?: (source: TSource, itemId: string, busy: boolean) => void;
   readonly focusPlayerHeading?: () => void;
   readonly buildSubtitlesText?: (item: TItem) => Promise<string | null> | string | null;
+  readonly resolvePlaybackInfo?: (item: TItem) => Promise<ResolvedPlaybackInfoLike | null> | ResolvedPlaybackInfoLike | null;
   readonly defaultSource?: TSource;
 }

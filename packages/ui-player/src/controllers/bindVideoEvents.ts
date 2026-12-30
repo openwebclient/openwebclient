@@ -54,6 +54,7 @@ export const bindVideoEvents = ({
     if (host._state.status !== 'ad-break') { host._state = { ...host._state, status: 'paused', loadingState: 'idle' }; host.updateStatusAndButtons(); }
   };
   const onWaiting = (): void => handleVideoBuffering(host);
+  const onStalled = (): void => handleVideoBuffering(host, video, true);
   const onEnded = (): void => handleVideoEnded(host);
 
   const onError = (): void => handleVideoError(host, video);
@@ -66,7 +67,7 @@ export const bindVideoEvents = ({
     ['timeupdate', onTimeUpdate], ['loadedmetadata', onDuration], ['durationchange', onDuration],
     ['canplay', onCanPlay], ['seeking', onSeeking], ['seeked', onSeeked],
     ['play', onPlay], ['playing', onPlaying], ['pause', onPause],
-    ['waiting', onWaiting], ['stalled', onWaiting], ['ended', onEnded], ['error', onError],
+    ['waiting', onWaiting], ['stalled', onStalled], ['ended', onEnded], ['error', onError],
     ['volumechange', onVolumeChange],
   ];
   for (const [ev, fn] of listeners) video.addEventListener(ev, fn);

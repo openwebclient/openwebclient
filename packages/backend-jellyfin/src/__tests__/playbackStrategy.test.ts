@@ -35,8 +35,8 @@ describe('selectPlaybackStrategy', () => {
     assert.deepEqual(result.transcodeReasons, []);
     assert.equal(result.headers['Authorization'], 'MediaBrowser Client="Test", Token="tok-dp"');
     assert.equal(result.audioTracks[0]?.language, 'jpn');
-    assert.equal(result.subtitleTracks[0]?.deliveryUrl, 'https://jf.example.invalid/Videos/ep-42/src-dp/Subtitles/2/Stream.ass');
-    assert.equal(result.assSubtitleUrl, 'https://jf.example.invalid/Videos/ep-42/src-dp/Subtitles/2/Stream.ass');
+    assert.equal(result.subtitleTracks[0]?.deliveryUrl, 'https://jf.example.invalid/Videos/ep-42/src-dp/Subtitles/2/Stream.ass?api_key=tok-dp');
+    assert.equal(result.assSubtitleUrl, 'https://jf.example.invalid/Videos/ep-42/src-dp/Subtitles/2/Stream.ass?api_key=tok-dp');
     assert.equal(isPlaybackSourceDescriptor(result.sourceDescriptor), true);
     assert.equal(result.sourceDescriptor.protocol, 'mkv');
   });

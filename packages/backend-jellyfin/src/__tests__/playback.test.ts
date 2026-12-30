@@ -125,8 +125,9 @@ describe('createJellyfinPlayback', () => {
     assert.equal(anime['container'], 'mkv');
     assert.equal(anime['videoCodec'], 'hevc');
     assert.equal(anime['audioCodec'], 'flac');
-    assert.equal(anime['assSubtitleUrl'], 'https://jf.local/Videos/anime-ep-1/src-anime-1/Subtitles/2/Stream.ass');
-    assert.deepEqual(anime['fontAttachmentUrls'], ['https://jf.local/Videos/anime-ep-1/src-anime-1/Attachments/3']);
+    assert.equal(anime['assSubtitleUrl'], 'https://jf.local/Videos/anime-ep-1/src-anime-1/Subtitles/2/Stream.ass?api_key=tok-pb');
+    assert.equal(anime['subtitlesUrl'], null);
+    assert.deepEqual(anime['fontAttachmentUrls'], ['https://jf.local/Videos/anime-ep-1/src-anime-1/Attachments/3?api_key=tok-pb']);
     assert.deepEqual(anime.skipSegments, [
       { label: 'Skip Intro', startSec: 90, endSec: 180 },
       { label: 'Skip Credits', startSec: 1320, endSec: 1410 },
@@ -158,5 +159,53 @@ describe('createJellyfinPlayback', () => {
     assert.ok(calls.some((c) => c.path === '/Sessions/Playing'));
     assert.ok(calls.some((c) => c.path === '/Sessions/Playing/Progress'));
     assert.ok(calls.some((c) => c.path === '/Sessions/Playing/Stopped'));
+  });
+
+  it('should preserve authenticated WebVTT subtitlesUrl and track descriptors for non-ASS MKV text tracks', async () => {
+    const state: JellyfinAdapterState = { accessToken: 'tok-mkv', userId: 'u-1', currentUser: null };
+    const request = createJsonHttpClient({
+      origin: 'https://jf.local',
+      maxRetries: 0,
+      fetchImpl: async (url) => {
+        const parsed = new URL(url);
+        if (parsed.pathname === '/Items/mkv-srt/PlaybackInfo') {
+          return {
+            ok: true,
+            status: 200,
+            headers: { get: () => 'application/json' },
+            json: async () => ({
+              PlaySessionId: 'ps-mkv',
+              MediaSources: [
+                {
+                  Id: 'src-mkv',
+                  Container: 'mkv',
+                  SupportsDirectPlay: true,
+                  MediaStreams: [
+                    { Type: 'Video', Codec: 'h264', Index: 0 },
+                    { Type: 'Audio', Codec: 'aac', Language: 'eng', IsDefault: true, Index: 1 },
+                    { Type: 'Subtitle', Codec: 'pgssub', Language: 'jpn', IsDefault: true, Index: 2 },
+                    { Type: 'Subtitle', Codec: 'srt', Language: 'eng', IsDefault: false, Index: 3 },
+                  ],
+                },
+              ],
+            }),
+          };
+        }
+        return { ok: false, status: 404, headers: { get: () => null }, json: async () => ({}) };
+      },
+    });
+
+    const playback = createJellyfinPlayback({
+      request,
+      state,
+      origin: 'https://jf.local',
+      buildDeviceProfile: () => ({ Name: 'TestDevice' }),
+    });
+
+    const info = await playback.resolvePlaybackInfo('mkv-srt');
+    assert.equal(info.assSubtitleUrl, null);
+    assert.equal(info.subtitlesUrl, 'https://jf.local/Videos/mkv-srt/src-mkv/Subtitles/3/0/Stream.vtt?api_key=tok-mkv');
+    assert.deepEqual(info.subtitleTracks, ['off', 'jpn', 'eng']);
+    assert.equal(info.subtitleTrackDescriptors?.length, 2);
   });
 });
