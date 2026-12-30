@@ -6,7 +6,7 @@ export const SOLAR_ANIME_THEME: ThemeDefinition = Object.freeze({
   ...GOLDEN_WIND_THEME,
   id: 'solar-anime',
   label: 'Solar Anime',
-  description: 'Vibrant anime-orange primary actions over crisp deep-obsidian cinema surfaces.',
+  description: 'Anime-orange accents on deep-obsidian surfaces.',
   palette: Object.freeze({
     ...GOLDEN_WIND_THEME.palette,
     canvas: '#0b0b12',
@@ -55,7 +55,7 @@ export const OBSIDIAN_SKY_THEME: ThemeDefinition = Object.freeze({
   ...GOLDEN_WIND_THEME,
   id: 'obsidian-sky',
   label: 'Obsidian Sky',
-  description: 'Minimal cool-slate baseline with sky-blue highlights.',
+  description: 'Cool-slate baseline with sky-blue highlights.',
   palette: Object.freeze({
     ...GOLDEN_WIND_THEME.palette,
     canvas: '#060911',

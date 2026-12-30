@@ -49,48 +49,30 @@ export const LIVE_IPTV_STREAMS = Object.freeze({
   },
 } as const);
 
+const chItem = (id: string, number: string, title: string, rating: string, genres: string[], stream: { url: string; format: 'hls' }): RawMediaItemInput =>
+  ({ id, number, title, kind: 'LIVE', isLive: true, posterUrl: LIVE_ART, backdropUrl: LIVE_ART, rating, genres, streamUrl: stream.url, streamFormat: stream.format });
+
 /** Live linear IPTV channels mapped to verified real-time 24/7 public HLS broadcasts. */
 export const DEFAULT_LIVE_CHANNELS: ReadonlyArray<RawMediaItemInput> = Object.freeze([
-  {
-    id: 'ch-101', number: '101', title: 'NHK World-Japan (Live IPTV)', kind: 'LIVE', isLive: true,
-    posterUrl: LIVE_ART, backdropUrl: LIVE_ART, rating: 'NR', genres: ['Japan', 'News', 'Culture'],
-    streamUrl: LIVE_IPTV_STREAMS.nhkWorld.url, streamFormat: LIVE_IPTV_STREAMS.nhkWorld.format,
-  },
-  {
-    id: 'ch-102', number: '102', title: 'ANTENNA Anime 24/7 (Live IPTV)', kind: 'LIVE', isLive: true,
-    posterUrl: LIVE_ART, backdropUrl: LIVE_ART, rating: 'PG', genres: ['Anime', 'Animation'],
-    streamUrl: LIVE_IPTV_STREAMS.antennaAnime.url, streamFormat: LIVE_IPTV_STREAMS.antennaAnime.format,
-  },
-  {
-    id: 'ch-103', number: '103', title: 'ADN TV+ Animation (Live IPTV)', kind: 'LIVE', isLive: true,
-    posterUrl: LIVE_ART, backdropUrl: LIVE_ART, rating: 'PG', genres: ['Anime', 'Animation'],
-    streamUrl: LIVE_IPTV_STREAMS.adnAnimation.url, streamFormat: LIVE_IPTV_STREAMS.adnAnimation.format,
-  },
-  {
-    id: 'ch-104', number: '104', title: 'Red Bull TV Sports (Live IPTV)', kind: 'LIVE', isLive: true,
-    posterUrl: LIVE_ART, backdropUrl: LIVE_ART, rating: 'PG', genres: ['Sports', 'Action'],
-    streamUrl: LIVE_IPTV_STREAMS.redBullTv.url, streamFormat: LIVE_IPTV_STREAMS.redBullTv.format,
-  },
-  {
-    id: 'ch-105', number: '105', title: 'DW English (Live IPTV)', kind: 'LIVE', isLive: true,
-    posterUrl: LIVE_ART, backdropUrl: LIVE_ART, rating: 'NR', genres: ['News', 'Global'],
-    streamUrl: LIVE_IPTV_STREAMS.dwEnglish.url, streamFormat: LIVE_IPTV_STREAMS.dwEnglish.format,
-  },
-  {
-    id: 'ch-106', number: '106', title: 'Al Jazeera English (Live IPTV)', kind: 'LIVE', isLive: true,
-    posterUrl: LIVE_ART, backdropUrl: LIVE_ART, rating: 'NR', genres: ['News', 'Global'],
-    streamUrl: LIVE_IPTV_STREAMS.alJazeeraEnglish.url, streamFormat: LIVE_IPTV_STREAMS.alJazeeraEnglish.format,
-  },
+  chItem('ch-101', '101', 'NHK World-Japan (Live IPTV)', 'NR', ['Japan', 'News', 'Culture'], LIVE_IPTV_STREAMS.nhkWorld),
+  chItem('ch-102', '102', 'ANTENNA Anime 24/7 (Live IPTV)', 'PG', ['Anime', 'Animation'], LIVE_IPTV_STREAMS.antennaAnime),
+  chItem('ch-103', '103', 'ADN TV+ Animation (Live IPTV)', 'PG', ['Anime', 'Animation'], LIVE_IPTV_STREAMS.adnAnimation),
+  chItem('ch-104', '104', 'Red Bull TV Sports (Live IPTV)', 'PG', ['Sports', 'Action'], LIVE_IPTV_STREAMS.redBullTv),
+  chItem('ch-105', '105', 'DW English (Live IPTV)', 'NR', ['News', 'Global'], LIVE_IPTV_STREAMS.dwEnglish),
+  chItem('ch-106', '106', 'Al Jazeera English (Live IPTV)', 'NR', ['News', 'Global'], LIVE_IPTV_STREAMS.alJazeeraEnglish),
 ]);
+
+const epg = (id: string, channelId: string, title: string): EpgProgram =>
+  ({ id, channelId, title, startIso: '2026-12-16T18:00:00Z', endIso: '2026-12-16T20:00:00Z' });
 
 /** Electronic Program Guide entries mapped to the live 24/7 IPTV broadcast channels. */
 export const DEFAULT_EPG: ReadonlyArray<EpgProgram> = Object.freeze([
-  { id: 'prog-1', channelId: 'ch-101', title: 'NHK Newsline & Japanology Live', startIso: '2026-12-16T18:00:00Z', endIso: '2026-12-16T20:00:00Z' },
-  { id: 'prog-2', channelId: 'ch-102', title: '24/7 Continuous Anime Broadcast', startIso: '2026-12-16T18:00:00Z', endIso: '2026-12-16T20:00:00Z' },
-  { id: 'prog-3', channelId: 'ch-103', title: 'ADN Animation Live Linear Feed', startIso: '2026-12-16T18:00:00Z', endIso: '2026-12-16T20:00:00Z' },
-  { id: 'prog-4', channelId: 'ch-104', title: 'Red Bull Live Motorsport & Action Arena', startIso: '2026-12-16T18:00:00Z', endIso: '2026-12-16T20:00:00Z' },
-  { id: 'prog-5', channelId: 'ch-105', title: 'DW News Global Broadcast', startIso: '2026-12-16T18:00:00Z', endIso: '2026-12-16T20:00:00Z' },
-  { id: 'prog-6', channelId: 'ch-106', title: 'Al Jazeera English Live Desk', startIso: '2026-12-16T18:00:00Z', endIso: '2026-12-16T20:00:00Z' },
+  epg('prog-1', 'ch-101', 'NHK Newsline & Japanology Live'),
+  epg('prog-2', 'ch-102', '24/7 Continuous Anime Broadcast'),
+  epg('prog-3', 'ch-103', 'ADN Animation Live Linear Feed'),
+  epg('prog-4', 'ch-104', 'Red Bull Live Motorsport & Action Arena'),
+  epg('prog-5', 'ch-105', 'DW News Global Broadcast'),
+  epg('prog-6', 'ch-106', 'Al Jazeera English Live Desk'),
 ]);
 
 const formatVttTimestamp = (sec: number): string => {
@@ -116,8 +98,8 @@ export const buildSampleWebVtt = (
   const cleanSynopsis = synopsis.trim();
   const lines = [
     `Now playing: ${itemTitle}`,
-    cleanSynopsis ? cleanSynopsis.slice(0, 110) : `Archival open-source stream (${protocolLabel})`,
-    `${itemTitle} · WebVTT captions synced to active playhead`,
+    cleanSynopsis ? cleanSynopsis.slice(0, 110) : `Archival stream (${protocolLabel})`,
+    `${itemTitle} · WebVTT`,
   ];
   const blocks: string[] = ['WEBVTT'];
 

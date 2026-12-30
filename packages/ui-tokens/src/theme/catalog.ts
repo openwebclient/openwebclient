@@ -10,20 +10,24 @@ export interface ThemeCatalogEntry {
   readonly swatches: readonly [string, string, string];
 }
 
+const entry = (
+  id: ThemePresetId, label: string, polarity: ThemePolarity, variant: ThemeStylingVariant, pairedId: ThemePresetId, swatches: readonly [string, string, string],
+): ThemeCatalogEntry => Object.freeze({ id, label, polarity, variant, pairedId, swatches });
+
 /** Lightweight metadata catalog for all 12 built-in dark and light WCAG AA theme presets. */
 export const THEME_CATALOG: ReadonlyArray<ThemeCatalogEntry> = Object.freeze([
-  Object.freeze({ id: 'midnight-cinema', label: 'Midnight Cinema', polarity: 'dark', variant: 'cinema', pairedId: 'daylight-cinema', swatches: ['#0b0c10', '#14161d', '#e50914'] as const }),
-  Object.freeze({ id: 'daylight-cinema', label: 'Daylight Cinema', polarity: 'light', variant: 'cinema', pairedId: 'midnight-cinema', swatches: ['#f8fafc', '#ffffff', '#b91c1c'] as const }),
-  Object.freeze({ id: 'solar-anime', label: 'Solar Anime', polarity: 'dark', variant: 'cinema', pairedId: 'sakura-day', swatches: ['#0b0b12', '#161622', '#ff6b00'] as const }),
-  Object.freeze({ id: 'sakura-day', label: 'Sakura Day', polarity: 'light', variant: 'cinema', pairedId: 'solar-anime', swatches: ['#fff8f5', '#ffffff', '#c2410c'] as const }),
-  Object.freeze({ id: 'golden-wind', label: 'Golden Wind', polarity: 'dark', variant: 'editorial', pairedId: 'paper-editorial', swatches: ['#0c0a09', '#1c1917', '#eab308'] as const }),
-  Object.freeze({ id: 'paper-editorial', label: 'Paper Editorial', polarity: 'light', variant: 'editorial', pairedId: 'golden-wind', swatches: ['#faf8f5', '#ffffff', '#9a3412'] as const }),
-  Object.freeze({ id: 'obsidian-sky', label: 'Obsidian Sky', polarity: 'dark', variant: 'broadcast', pairedId: 'studio-broadcast', swatches: ['#060911', '#0f172a', '#38bdf8'] as const }),
-  Object.freeze({ id: 'studio-broadcast', label: 'Studio Broadcast', polarity: 'light', variant: 'broadcast', pairedId: 'obsidian-sky', swatches: ['#f1f5f9', '#ffffff', '#0369a1'] as const }),
-  Object.freeze({ id: 'velvet-noir', label: 'Velvet Noir', polarity: 'dark', variant: 'reading', pairedId: 'warm-sepia', swatches: ['#120f0d', '#1c1714', '#d97706'] as const }),
-  Object.freeze({ id: 'warm-sepia', label: 'Warm Sepia', polarity: 'light', variant: 'reading', pairedId: 'velvet-noir', swatches: ['#f5efe6', '#fdfaf5', '#92400e'] as const }),
-  Object.freeze({ id: 'high-contrast-dark', label: 'High Contrast Dark', polarity: 'dark', variant: 'high-contrast', pairedId: 'high-contrast-light', swatches: ['#000000', '#0a0a0a', '#ffd400'] as const }),
-  Object.freeze({ id: 'high-contrast-light', label: 'High Contrast Light', polarity: 'light', variant: 'high-contrast', pairedId: 'high-contrast-dark', swatches: ['#ffffff', '#ffffff', '#003399'] as const }),
+  entry('midnight-cinema', 'Midnight Cinema', 'dark', 'cinema', 'daylight-cinema', ['#0b0c10', '#14161d', '#e50914']),
+  entry('daylight-cinema', 'Daylight Cinema', 'light', 'cinema', 'midnight-cinema', ['#f8fafc', '#ffffff', '#b91c1c']),
+  entry('solar-anime', 'Solar Anime', 'dark', 'cinema', 'sakura-day', ['#0b0b12', '#161622', '#ff6b00']),
+  entry('sakura-day', 'Sakura Day', 'light', 'cinema', 'solar-anime', ['#fff8f5', '#ffffff', '#c2410c']),
+  entry('golden-wind', 'Golden Wind', 'dark', 'editorial', 'paper-editorial', ['#0c0a09', '#1c1917', '#eab308']),
+  entry('paper-editorial', 'Paper Editorial', 'light', 'editorial', 'golden-wind', ['#faf8f5', '#ffffff', '#9a3412']),
+  entry('obsidian-sky', 'Obsidian Sky', 'dark', 'broadcast', 'studio-broadcast', ['#060911', '#0f172a', '#38bdf8']),
+  entry('studio-broadcast', 'Studio Broadcast', 'light', 'broadcast', 'obsidian-sky', ['#f1f5f9', '#ffffff', '#0369a1']),
+  entry('velvet-noir', 'Velvet Noir', 'dark', 'reading', 'warm-sepia', ['#120f0d', '#1c1714', '#d97706']),
+  entry('warm-sepia', 'Warm Sepia', 'light', 'reading', 'velvet-noir', ['#f5efe6', '#fdfaf5', '#92400e']),
+  entry('high-contrast-dark', 'High Contrast Dark', 'dark', 'high-contrast', 'high-contrast-light', ['#000000', '#0a0a0a', '#ffd400']),
+  entry('high-contrast-light', 'High Contrast Light', 'light', 'high-contrast', 'high-contrast-dark', ['#ffffff', '#ffffff', '#003399']),
 ]);
 
 const THEME_LOADERS: Readonly<Record<ThemePresetId, () => Promise<{ readonly THEME_PRESET: ThemeDefinition }>>> = {

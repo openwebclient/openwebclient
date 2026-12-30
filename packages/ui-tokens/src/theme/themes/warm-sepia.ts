@@ -4,7 +4,7 @@ import type { ThemeDefinition } from '../types.ts';
 export const THEME_PRESET: ThemeDefinition = createThemePreset({
   id: 'warm-sepia',
   label: 'Warm Sepia',
-  description: 'Low-glare warm sepia reading theme for long-form books and comics.',
+  description: 'Warm sepia reading theme for books and comics.',
   polarity: 'light',
   variant: 'reading',
   palette: {

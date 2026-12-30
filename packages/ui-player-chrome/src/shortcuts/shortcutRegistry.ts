@@ -5,18 +5,18 @@ import type {
 } from './types.ts';
 
 const ARROW_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
-const SHIFT_SYMBOLS = new Set(['?', '<', '>', '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '_', '+', '{', '}', '|', ':', '"', '~']);
+const SHIFT_SYMBOLS = new Set([...'?<>!@#$%^&*()_+{}|:"~']);
 const DEFAULT_SPECS: ReadonlyArray<readonly [PlayerShortcutAction, string, string, string]> = [
   ['play-pause', ' ', 'Play / Pause', 'Playback'], ['play-pause', 'k', 'Play / Pause', 'Playback'],
-  ['seek-back', 'ArrowLeft', 'Seek backward', 'Playback'], ['seek-back', 'j', 'Seek backward', 'Playback'],
-  ['seek-forward', 'ArrowRight', 'Seek forward', 'Playback'], ['seek-forward', 'l', 'Seek forward', 'Playback'],
-  ['speed-down', '<', 'Decrease speed', 'Playback'], ['speed-down', '[', 'Decrease speed', 'Playback'],
-  ['speed-up', '>', 'Increase speed', 'Playback'], ['speed-up', ']', 'Increase speed', 'Playback'],
-  ['skip', 's', 'Skip segment', 'Playback'], ['mute', 'm', 'Mute / Unmute', 'Audio'],
+  ['seek-back', 'ArrowLeft', 'Rewind', 'Playback'], ['seek-back', 'j', 'Rewind', 'Playback'],
+  ['seek-forward', 'ArrowRight', 'Forward', 'Playback'], ['seek-forward', 'l', 'Forward', 'Playback'],
+  ['speed-down', '<', 'Slower', 'Playback'], ['speed-down', '[', 'Slower', 'Playback'],
+  ['speed-up', '>', 'Faster', 'Playback'], ['speed-up', ']', 'Faster', 'Playback'],
+  ['skip', 's', 'Skip segment', 'Playback'], ['mute', 'm', 'Mute', 'Audio'],
   ['volume-up', 'ArrowUp', 'Volume up', 'Audio'], ['volume-down', 'ArrowDown', 'Volume down', 'Audio'],
-  ['captions', 'c', 'Toggle captions', 'Display'], ['theater', 't', 'Toggle theater mode', 'Display'],
-  ['pip', 'p', 'Toggle Picture-in-Picture', 'Display'], ['fullscreen', 'f', 'Toggle fullscreen', 'Display'],
-  ['shortcut-help', '?', 'Keyboard shortcuts', 'Help'],
+  ['captions', 'c', 'Captions', 'Display'], ['theater', 't', 'Theater', 'Display'],
+  ['pip', 'p', 'PiP', 'Display'], ['fullscreen', 'f', 'Fullscreen', 'Display'],
+  ['shortcut-help', '?', 'Shortcuts', 'Help'],
 ];
 
 /** Canonical default player shortcut bindings covering playback, audio, display, and help. */

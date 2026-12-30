@@ -1,7 +1,7 @@
 const PLAYER_ICON_MASKS = (() => {
   const svgMask = (paths: string): string => {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
-    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'>${paths}</svg>`;
+    return `url("data:image/svg+xml,${svg.replace(/#/g, '%23').replace(/"/g, "'")}")`;
   };
 
   return {

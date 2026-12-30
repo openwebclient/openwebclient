@@ -11,12 +11,9 @@ export interface LiveProgramLike { id: string; channelId: string; title: string;
 /** Active or scheduled DVR recording timer displayed in the live TV guide. */
 export interface LiveTimerLike { id: string; name?: string; status?: string; }
 
-const PUBLIC_IPTV_PLAYLISTS: ReadonlyArray<{ label: string; url: string }> = Object.freeze([
-  { label: 'iptv-org · Animation', url: 'https://iptv-org.github.io/iptv/categories/animation.m3u' },
-  { label: 'iptv-org · Sports', url: 'https://iptv-org.github.io/iptv/categories/sports.m3u' },
-  { label: 'iptv-org · News', url: 'https://iptv-org.github.io/iptv/categories/news.m3u' },
-  { label: 'iptv-org · Science', url: 'https://iptv-org.github.io/iptv/categories/science.m3u' },
-]);
+const PUBLIC_IPTV_PLAYLISTS: ReadonlyArray<{ label: string; url: string }> = Object.freeze(
+  ['Animation', 'Sports', 'News', 'Science'].map((c) => ({ label: `iptv-org · ${c}`, url: `https://iptv-org.github.io/iptv/categories/${c.toLowerCase()}.m3u` })),
+);
 
 export class SbcLiveTvGuide extends BaseElement {
   private _channels: ReadonlyArray<LiveChannelLike> = [];
@@ -25,7 +22,7 @@ export class SbcLiveTvGuide extends BaseElement {
   private _timers: ReadonlyArray<LiveTimerLike> = [];
   private _supportsDvr = false;
   private _busyCh: string | null = null;
-  private _playlistStatus = 'Showing verified 24/7 live public IPTV broadcasts — or import any .m3u playlist below.';
+  private _playlistStatus = 'Showing 24/7 public IPTV broadcasts — or import any .m3u playlist.';
 
   set busyChannelId(v: string | null | undefined) { const n = typeof v === 'string' && v ? v : null; if (n !== this._busyCh) { this._busyCh = n; this.render(); } }
 

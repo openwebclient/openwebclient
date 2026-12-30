@@ -4,8 +4,7 @@ import type { ThemeDefinition } from './types.ts';
 export const GOLDEN_WIND_THEME: ThemeDefinition = Object.freeze({
   id: 'golden-wind',
   label: 'Golden Wind',
-  description:
-    'Velvet-plum Italian baroque surfaces with metallic gold, Passione magenta, and cobalt-cyan energy.',
+  description: 'Velvet-plum baroque surfaces with gold and magenta.',
   palette: Object.freeze({
     canvas: '#0b0617',
     canvasGradient:

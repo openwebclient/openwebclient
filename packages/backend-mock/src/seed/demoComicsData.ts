@@ -25,7 +25,7 @@ export const REAL_COMIC_SERIES_SPECS: ReadonlyArray<ComicSeriesSpec> = Object.fr
     attribution: 'David Revoy — CC-BY 4.0 (peppercarrot.com)',
     coverUrl: PEPPER_CARROT_EP1_URLS[0] ?? '',
     backdropUrl: PEPPER_CARROT_EP2_URLS[1] ?? '',
-    synopsis: 'Open-source fantasy webcomic following young witch Pepper and her cat Carrot in Hereva. Created by David Revoy under CC-BY 4.0.',
+    synopsis: 'CC-BY 4.0 fantasy webcomic by David Revoy.',
     chapters: [
       {
         id: 'comic-pepper-carrot-ep01',
@@ -36,7 +36,7 @@ export const REAL_COMIC_SERIES_SPECS: ReadonlyArray<ComicSeriesSpec> = Object.fr
         readingDirection: 'ltr',
         year: 2014,
         coverUrl: PEPPER_CARROT_EP1_URLS[0] ?? '',
-        summary: 'Pepper brews a levitation potion with unexpected results for Carrot.',
+        summary: 'Pepper brews a levitation potion.',
         pages: buildComicPages(PEPPER_CARROT_EP1_URLS, 'Ep. 1: The Potion of Flight'),
       },
       {
@@ -48,7 +48,7 @@ export const REAL_COMIC_SERIES_SPECS: ReadonlyArray<ComicSeriesSpec> = Object.fr
         readingDirection: 'ltr',
         year: 2014,
         coverUrl: PEPPER_CARROT_EP2_URLS[0] ?? '',
-        summary: 'Pepper experiments with colorful alchemical mixtures across her workshop.',
+        summary: 'Pepper experiments with alchemical mixtures.',
         pages: buildComicPages(PEPPER_CARROT_EP2_URLS, 'Ep. 2: Rainbow Potions'),
       },
       {
@@ -60,7 +60,7 @@ export const REAL_COMIC_SERIES_SPECS: ReadonlyArray<ComicSeriesSpec> = Object.fr
         readingDirection: 'ltr',
         year: 2014,
         coverUrl: PEPPER_CARROT_EP3_URLS[0] ?? '',
-        summary: 'Pepper and Carrot venture out before dawn to gather rare potion ingredients.',
+        summary: 'Pepper and Carrot gather rare ingredients.',
         pages: buildComicPages(PEPPER_CARROT_EP3_URLS, 'Ep. 3: The Secret Ingredients'),
       },
     ],
@@ -76,7 +76,7 @@ export const REAL_COMIC_SERIES_SPECS: ReadonlyArray<ComicSeriesSpec> = Object.fr
     attribution: 'Fawcett Comics (1942–1944) — Public Domain via Internet Archive',
     coverUrl: CAPTAIN_MARVEL_10_URLS[0] ?? '',
     backdropUrl: CAPTAIN_MARVEL_39_URLS[0] ?? '',
-    synopsis: 'Golden Age superhero comic series from Fawcett Publications, preserved in the public domain via Internet Archive IIIF.',
+    synopsis: 'Public-domain Golden Age Fawcett superhero comic.',
     chapters: [
       {
         id: 'comic-captain-marvel-010',
@@ -87,7 +87,7 @@ export const REAL_COMIC_SERIES_SPECS: ReadonlyArray<ComicSeriesSpec> = Object.fr
         readingDirection: 'ltr',
         year: 1942,
         coverUrl: CAPTAIN_MARVEL_10_URLS[0] ?? '',
-        summary: 'Classic 1942 Golden Age issue featuring Billy Batson and Captain Marvel.',
+        summary: '1942 Golden Age issue.',
         pages: buildComicPages(CAPTAIN_MARVEL_10_URLS, 'Captain Marvel Adventures #10'),
       },
       {
@@ -99,7 +99,7 @@ export const REAL_COMIC_SERIES_SPECS: ReadonlyArray<ComicSeriesSpec> = Object.fr
         readingDirection: 'ltr',
         year: 1944,
         coverUrl: CAPTAIN_MARVEL_39_URLS[0] ?? '',
-        summary: '1944 Golden Age adventure preserved via Internet Archive IIIF.',
+        summary: '1944 Golden Age adventure.',
         pages: buildComicPages(CAPTAIN_MARVEL_39_URLS, 'Captain Marvel Adventures #39'),
       },
     ],
@@ -115,7 +115,7 @@ export const REAL_COMIC_SERIES_SPECS: ReadonlyArray<ComicSeriesSpec> = Object.fr
     attribution: 'Katsushika Hokusai (1814–1878, 1912 ed.) — Public Domain via Internet Archive',
     coverUrl: HOKUSAI_VOL5_URLS[0] ?? '',
     backdropUrl: HOKUSAI_VOL7_URLS[1] ?? '',
-    synopsis: 'Right-to-left Edo-period illustrated narrative plates and sequential sketches by Katsushika Hokusai.',
+    synopsis: 'Right-to-left Edo-period plates by Katsushika Hokusai.',
     chapters: [
       {
         id: 'comic-hokusai-manga-vol05',
@@ -126,7 +126,7 @@ export const REAL_COMIC_SERIES_SPECS: ReadonlyArray<ComicSeriesSpec> = Object.fr
         readingDirection: 'rtl',
         year: 1912,
         coverUrl: HOKUSAI_VOL5_URLS[0] ?? '',
-        summary: 'Right-to-left plates depicting temples, shrines, and mythical figures.',
+        summary: 'Temples, shrines, and mythical figures.',
         pages: buildComicPages(HOKUSAI_VOL5_URLS, 'Hokusai Manga Vol. 5'),
       },
       {
@@ -138,7 +138,7 @@ export const REAL_COMIC_SERIES_SPECS: ReadonlyArray<ComicSeriesSpec> = Object.fr
         readingDirection: 'rtl',
         year: 1912,
         coverUrl: HOKUSAI_VOL7_URLS[0] ?? '',
-        summary: 'Right-to-left plates exploring storms, waves, and mountain passes.',
+        summary: 'Storms, waves, and mountain passes.',
         pages: buildComicPages(HOKUSAI_VOL7_URLS, 'Hokusai Manga Vol. 7'),
       },
     ],
