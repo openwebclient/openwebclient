@@ -1,0 +1,67 @@
+import type { L0PlaybackProtocol, L0SubtitleDescriptor } from '@openwebclient/backend-contract/l0';
+import type { JellyfinMediaSource, JellyfinMediaStream } from '../playbackMetadata.ts';
+
+/** Normalized audio or subtitle track descriptor returned by `selectPlaybackStrategy`. */
+export interface PlaybackTrackDescriptor {
+  readonly index: number;
+  readonly language: string;
+  readonly displayTitle: string;
+  readonly codec?: string;
+  readonly isDefault: boolean;
+  readonly isExternal?: boolean;
+  readonly deliveryUrl?: string;
+  readonly label: string;
+}
+
+export const chooseMediaSource = (
+  mediaSources?: ReadonlyArray<JellyfinMediaSource>,
+  source?: JellyfinMediaSource,
+  preferredMediaSourceId?: string,
+): JellyfinMediaSource => {
+  if (source) return source;
+  const list = mediaSources ?? [];
+  if (preferredMediaSourceId) {
+    const matched = list.find((s) => s.Id === preferredMediaSourceId);
+    if (matched) return matched;
+  }
+  return list.find((s) => s.SupportsDirectPlay) ?? list.find((s) => s.SupportsDirectStream) ?? list[0] ?? {};
+};
+
+export const resolveProtocol = (format: 'direct' | 'hls', container: string | undefined): L0PlaybackProtocol => {
+  if (format === 'hls') return 'hls';
+  return String(container || 'mp4').toLowerCase() || 'mp4';
+};
+
+export const toL0SubtitleFormat = (codec: string | undefined): L0SubtitleDescriptor['format'] => {
+  const lowered = String(codec || 'vtt').toLowerCase();
+  if (lowered === 'ass' || lowered === 'ssa') return 'ass';
+  if (lowered === 'srt' || lowered === 'subrip') return 'srt';
+  return lowered === 'ttml' ? 'ttml' : 'vtt';
+};
+
+export const mapPlaybackTrack = (
+  stream: JellyfinMediaStream,
+  prefix: string,
+  origin: string,
+  accessToken?: string | null,
+): PlaybackTrackDescriptor => {
+  const index = typeof stream.Index === 'number' ? stream.Index : 0;
+  const label = stream.Language || stream.DisplayTitle || `${prefix}-${String(index)}`;
+
+  const rawDeliveryUrl = stream.DeliveryUrl
+    ? (/^https?:\/\//i.test(stream.DeliveryUrl) ? stream.DeliveryUrl : `${origin}${stream.DeliveryUrl.startsWith('/') ? '' : '/'}${stream.DeliveryUrl}`)
+    : undefined;
+  const deliveryUrl = rawDeliveryUrl && accessToken && !/[?&]api_key=/i.test(rawDeliveryUrl)
+    ? `${rawDeliveryUrl}${rawDeliveryUrl.includes('?') ? '&' : '?'}api_key=${encodeURIComponent(accessToken)}`
+    : rawDeliveryUrl;
+
+  return {
+    index,
+    language: stream.Language || 'und',
+    displayTitle: stream.DisplayTitle || label,
+    ...(stream.Codec ? { codec: stream.Codec } : {}),
+    isDefault: Boolean(stream.IsDefault),
+    ...(deliveryUrl ? { isExternal: true, deliveryUrl } : {}),
+    label,
+  };
+};

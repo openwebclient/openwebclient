@@ -46,6 +46,41 @@ describe('playbackMetadata helpers', () => {
       ],
     );
     assert.equal(assets.assSubtitleUrl, 'https://jf.local/Videos/ep-1/src-1/Subtitles/2/Stream.ass');
+    assert.equal(assets.subtitlesUrl, null);
     assert.deepEqual(assets.fontAttachmentUrls, ['https://jf.local/Videos/ep-1/src-1/Attachments/3']);
+  });
+
+  it('should append api_key, skip image-only subtitles, and extract Stream.vtt for non-ASS text tracks', () => {
+    const assWithToken = extractJellyfinSubtitleAssets(
+      'https://jf.local',
+      'ep-2',
+      'src-2',
+      [
+        { Type: 'Subtitle', Codec: 'ass', Index: 1, IsDefault: true, DeliveryUrl: '/Videos/ep-2/src-2/Subtitles/1/Stream.ass' },
+        { Type: 'Attachment', Path: 'Font.ttf', DeliveryUrl: '/Videos/ep-2/src-2/Attachments/4' },
+      ],
+      undefined,
+      'tok-sub',
+    );
+    assert.equal(assWithToken.assSubtitleUrl, 'https://jf.local/Videos/ep-2/src-2/Subtitles/1/Stream.ass?api_key=tok-sub');
+    assert.equal(assWithToken.subtitlesUrl, null);
+    assert.deepEqual(assWithToken.fontAttachmentUrls, ['https://jf.local/Videos/ep-2/src-2/Attachments/4?api_key=tok-sub']);
+
+    const srtAfterPgs = extractJellyfinSubtitleAssets(
+      'https://jf.local',
+      'ep-3',
+      'src-3',
+      [
+        { Type: 'Subtitle', Codec: 'pgssub', Index: 1, IsDefault: true },
+        { Type: 'Subtitle', Codec: 'subrip', Index: 2, IsDefault: false },
+      ],
+      undefined,
+      'tok-vtt',
+    );
+    assert.equal(srtAfterPgs.assSubtitleUrl, null);
+    assert.equal(
+      srtAfterPgs.subtitlesUrl,
+      'https://jf.local/Videos/ep-3/src-3/Subtitles/2/0/Stream.vtt?api_key=tok-vtt',
+    );
   });
 });

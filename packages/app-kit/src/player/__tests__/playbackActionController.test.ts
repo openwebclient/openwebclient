@@ -53,4 +53,48 @@ describe('app-kit/player/playbackActionController', () => {
     await playItem(item, 'details', { startTimeSec: 120 });
     assert.ok(events.includes('nav:/player/ep-1?t=120'));
   });
+
+  it('resolves playbackInfo and forwards authenticated ASS/VTT subtitle URLs when hasEmbeddedSubtitles is true', async () => {
+    let loadedOpts: Record<string, unknown> | null = null;
+    const item = {
+      id: 'mkv-1',
+      title: 'MKV Episode',
+      streamUrl: 'https://jf.local/Videos/mkv-1/stream?Static=true',
+      streamFormat: 'direct',
+      durationSec: 1400,
+      hasEmbeddedSubtitles: true,
+    };
+
+    const playItem = createPlaybackActionController({
+      defaultSource: 'details',
+      navigate: () => {},
+      notify: () => {},
+      feedback: { begin: () => true, settle: () => {}, fail: () => {} },
+      getDeviceContext: () => ({ profile: 'desktop' }),
+      eventBus: {},
+      getActiveItems: () => [item],
+      setActivePlayingItem: () => {},
+      getPlayer: () => ({ load: () => {} }),
+      setStreamLoaded: () => {},
+      ensurePlayerMounted: async () => ({
+        loadMedia: async (opts) => {
+          loadedOpts = { ...opts };
+          return true;
+        },
+      }),
+      renderState: () => {},
+      resolvePlaybackInfo: async () => ({
+        assSubtitleUrl: 'https://jf.local/Videos/mkv-1/src-1/Subtitles/2/Stream.ass?api_key=tok',
+        subtitlesUrl: 'https://jf.local/Videos/mkv-1/src-1/Subtitles/3/0/Stream.vtt?api_key=tok',
+        fontAttachmentUrls: ['https://jf.local/Videos/mkv-1/src-1/Attachments/4?api_key=tok'],
+        subtitleTracks: ['off', 'eng'],
+      }),
+    });
+
+    await playItem(item);
+    assert.equal(loadedOpts?.['assSubtitleUrl'], 'https://jf.local/Videos/mkv-1/src-1/Subtitles/2/Stream.ass?api_key=tok');
+    assert.equal(loadedOpts?.['subtitlesUrl'], 'https://jf.local/Videos/mkv-1/src-1/Subtitles/3/0/Stream.vtt?api_key=tok');
+    assert.deepEqual(loadedOpts?.['fontAttachmentUrls'], ['https://jf.local/Videos/mkv-1/src-1/Attachments/4?api_key=tok']);
+    assert.deepEqual(loadedOpts?.['subtitleTracks'], ['off', 'eng']);
+  });
 });

@@ -71,7 +71,18 @@ export interface PlaybackInfoResult {
   videoCodec?: string;
   audioCodec?: string;
   assSubtitleUrl?: string | null;
+  subtitlesUrl?: string | null;
   fontAttachmentUrls?: string[];
+  subtitleTrackDescriptors?: ReadonlyArray<{
+    readonly index: number;
+    readonly language: string;
+    readonly displayTitle: string;
+    readonly codec?: string;
+    readonly isDefault: boolean;
+    readonly isExternal?: boolean;
+    readonly deliveryUrl?: string;
+    readonly label: string;
+  }>;
   sessionToken?: string;
   drm?: unknown;
   audioTracks: string[];

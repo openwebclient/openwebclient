@@ -35,7 +35,7 @@ export const createJellyfinCatalog = ({
   origin?: string;
 }) => {
   const uid = () => encodeURIComponent(state.userId ?? '');
-  const mapItem = (raw: RawMediaItemInput) => enrichJellyfinItem(origin, raw);
+  const mapItem = (raw: RawMediaItemInput) => enrichJellyfinItem(origin, raw, state.accessToken);
 
   return {
     async getLibraries() {

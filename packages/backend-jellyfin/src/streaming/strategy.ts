@@ -1,17 +1,14 @@
-import { createPlaybackSourceDescriptor, type L0PlaybackProtocol, type L0SubtitleDescriptor, type L0TrickplayDescriptor, type PlaybackSourceDescriptor } from '@openwebclient/backend-contract/l0';
-import { extractDirectPlayDiagnostics, extractJellyfinSubtitleAssets, type JellyfinMediaSource, type JellyfinMediaStream } from '../playbackMetadata.ts';
+import { createPlaybackSourceDescriptor, type L0TrickplayDescriptor, type PlaybackSourceDescriptor } from '@openwebclient/backend-contract/l0';
+import { extractDirectPlayDiagnostics, extractJellyfinSubtitleAssets, type JellyfinMediaSource } from '../playbackMetadata.ts';
+import {
+  chooseMediaSource,
+  mapPlaybackTrack,
+  resolveProtocol,
+  toL0SubtitleFormat,
+  type PlaybackTrackDescriptor,
+} from './strategyHelpers.ts';
 
-/** Normalized audio or subtitle track descriptor returned by `selectPlaybackStrategy`. */
-export interface PlaybackTrackDescriptor {
-  readonly index: number;
-  readonly language: string;
-  readonly displayTitle: string;
-  readonly codec?: string;
-  readonly isDefault: boolean;
-  readonly isExternal?: boolean;
-  readonly deliveryUrl?: string;
-  readonly label: string;
-}
+export type { PlaybackTrackDescriptor };
 
 /** Input parameters for negotiating Direct Play vs. HLS transcode playback strategy. */
 export interface SelectPlaybackStrategyInput {
@@ -43,60 +40,27 @@ export interface PlaybackStrategyResult {
   readonly audioTracks: PlaybackTrackDescriptor[];
   readonly subtitleTracks: PlaybackTrackDescriptor[];
   readonly assSubtitleUrl: string | null;
+  readonly subtitlesUrl: string | null;
   readonly fontAttachmentUrls: string[];
   readonly sourceDescriptor: PlaybackSourceDescriptor;
 }
 
-const chooseMediaSource = (input: SelectPlaybackStrategyInput): JellyfinMediaSource => {
-  if (input.source) return input.source;
-  const list = input.mediaSources ?? [];
-  if (input.preferredMediaSourceId) {
-    const matched = list.find((s) => s.Id === input.preferredMediaSourceId);
-    if (matched) return matched;
-  }
-  return list.find((s) => s.SupportsDirectPlay) ?? list.find((s) => s.SupportsDirectStream) ?? list[0] ?? {};
-};
-
-const resolveProtocol = (format: 'direct' | 'hls', container: string | undefined): L0PlaybackProtocol => {
-  if (format === 'hls') return 'hls';
-  return String(container || 'mp4').toLowerCase() || 'mp4';
-};
-
-const toL0SubtitleFormat = (codec: string | undefined): L0SubtitleDescriptor['format'] => {
-  const lowered = String(codec || 'vtt').toLowerCase();
-  if (lowered === 'ass' || lowered === 'ssa') return 'ass';
-  if (lowered === 'srt' || lowered === 'subrip') return 'srt';
-  return lowered === 'ttml' ? 'ttml' : 'vtt';
-};
-
-const mapTrack = (stream: JellyfinMediaStream, prefix: string, origin: string): PlaybackTrackDescriptor => {
-  const index = typeof stream.Index === 'number' ? stream.Index : 0;
-  const label = stream.Language || stream.DisplayTitle || `${prefix}-${String(index)}`;
-
-  const deliveryUrl = stream.DeliveryUrl
-    ? (/^https?:\/\//i.test(stream.DeliveryUrl) ? stream.DeliveryUrl : `${origin}${stream.DeliveryUrl.startsWith('/') ? '' : '/'}${stream.DeliveryUrl}`)
-    : undefined;
-
-  return {
-    index,
-    language: stream.Language || 'und',
-    displayTitle: stream.DisplayTitle || label,
-    ...(stream.Codec ? { codec: stream.Codec } : {}),
-    isDefault: Boolean(stream.IsDefault),
-    ...(deliveryUrl ? { isExternal: true, deliveryUrl } : {}),
-    label,
-  };
-};
-
 /** Negotiates Direct Play, Direct Stream, or HLS transcode strategy from Jellyfin `MediaSources`. */
 export const selectPlaybackStrategy = (input: SelectPlaybackStrategyInput): PlaybackStrategyResult => {
   const origin = String(input.origin || '').replace(/\/+$/, '');
-  const source = chooseMediaSource(input);
+  const source = chooseMediaSource(input.mediaSources, input.source, input.preferredMediaSourceId);
   const streams = Array.isArray(source.MediaStreams) ? source.MediaStreams : [];
   const mediaSourceId = source.Id || input.itemId;
 
   const diagnostics = extractDirectPlayDiagnostics(source, streams);
-  const subtitleAssets = extractJellyfinSubtitleAssets(origin, input.itemId, mediaSourceId, streams, input.subtitleStreamIndex);
+  const subtitleAssets = extractJellyfinSubtitleAssets(
+    origin,
+    input.itemId,
+    mediaSourceId,
+    streams,
+    input.subtitleStreamIndex,
+    input.accessToken,
+  );
   const format: 'direct' | 'hls' = diagnostics.playMethod === 'Transcode' ? 'hls' : 'direct';
 
   const apiKeyParam = input.accessToken ? `&api_key=${encodeURIComponent(input.accessToken)}` : '';
@@ -105,8 +69,8 @@ export const selectPlaybackStrategy = (input: SelectPlaybackStrategyInput): Play
     : `${origin}/Videos/${encodeURIComponent(input.itemId)}/stream?Static=true&MediaSourceId=${encodeURIComponent(mediaSourceId)}${apiKeyParam}`;
   const headers: Record<string, string> = input.authHeader ? { Authorization: input.authHeader, 'X-Emby-Authorization': input.authHeader } : {};
 
-  const audioTracks = streams.filter((s) => s.Type === 'Audio').map((s) => mapTrack(s, 'audio', origin));
-  const subtitleTracks = streams.filter((s) => s.Type === 'Subtitle').map((s) => mapTrack(s, 'sub', origin));
+  const audioTracks = streams.filter((s) => s.Type === 'Audio').map((s) => mapPlaybackTrack(s, 'audio', origin, input.accessToken));
+  const subtitleTracks = streams.filter((s) => s.Type === 'Subtitle').map((s) => mapPlaybackTrack(s, 'sub', origin, input.accessToken));
 
   const sourceDescriptor = createPlaybackSourceDescriptor({
     url: streamUrl,
@@ -141,6 +105,7 @@ export const selectPlaybackStrategy = (input: SelectPlaybackStrategyInput): Play
     audioTracks,
     subtitleTracks,
     assSubtitleUrl: subtitleAssets.assSubtitleUrl,
+    subtitlesUrl: subtitleAssets.subtitlesUrl,
     fontAttachmentUrls: subtitleAssets.fontAttachmentUrls,
     sourceDescriptor,
   };

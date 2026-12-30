@@ -16,8 +16,56 @@ const readStringList = (obj: object, key: string): string[] => {
   return Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string') : [];
 };
 
-/** Attaches real Jellyfin Primary/Backdrop artwork URLs, episode numbering, and watched progress. */
-export const enrichJellyfinItem = (origin: string, raw: RawMediaItemInput): MediaItem => {
+const BROWSER_PLAYABLE_TRAILER_RE = /\.(mp4|m4v|webm|m3u8)(\?.*)?$/i;
+const RAW_MKV_RE = /\.mkv(\?.*)?$/i;
+
+const buildTranscodedMp4PreviewUrl = (origin: string, itemId: string, accessToken: string): string =>
+  `${origin}/Videos/${encodeURIComponent(itemId)}/stream.mp4?Static=false&VideoCodec=h264&AudioCodec=aac&MaxHeight=720&api_key=${encodeURIComponent(accessToken)}`;
+
+const resolvePreviewUrl = (
+  origin: string,
+  id: string,
+  raw: RawMediaItemInput,
+  fallbackPreviewUrl: string | undefined,
+  accessToken?: string | null,
+): string | undefined => {
+  const cleanOrigin = origin.trim().replace(/\/+$/, '');
+  const cleanToken = typeof accessToken === 'string' ? accessToken.trim() : '';
+  if (!cleanOrigin || !cleanToken || !id) {
+    return fallbackPreviewUrl && !RAW_MKV_RE.test(fallbackPreviewUrl) ? fallbackPreviewUrl : undefined;
+  }
+
+  const localTrailers = Reflect.get(raw, 'LocalTrailers');
+  if (Array.isArray(localTrailers)) {
+    for (const entry of localTrailers) {
+      if (!entry || typeof entry !== 'object') continue;
+      const trailerId = Reflect.get(entry, 'Id');
+      if (typeof trailerId === 'string' && trailerId.trim()) {
+        return buildTranscodedMp4PreviewUrl(cleanOrigin, trailerId.trim(), cleanToken);
+      }
+    }
+  }
+
+  const remoteTrailers = Reflect.get(raw, 'RemoteTrailers');
+  if (Array.isArray(remoteTrailers)) {
+    for (const entry of remoteTrailers) {
+      if (!entry || typeof entry !== 'object') continue;
+      const url = Reflect.get(entry, 'Url');
+      if (typeof url === 'string' && BROWSER_PLAYABLE_TRAILER_RE.test(url) && !RAW_MKV_RE.test(url)) {
+        return url;
+      }
+    }
+  }
+
+  return buildTranscodedMp4PreviewUrl(cleanOrigin, id, cleanToken);
+};
+
+/** Attaches real Jellyfin Primary/Backdrop artwork URLs, previewUrl, episode numbering, and watched progress. */
+export const enrichJellyfinItem = (
+  origin: string,
+  raw: RawMediaItemInput,
+  accessToken?: string | null,
+): MediaItem => {
   const base = normalizeMediaItem(raw);
   const rawId = Reflect.get(raw, 'Id');
   const id = String(typeof rawId === 'string' || typeof rawId === 'number' ? rawId : (raw.id ?? base.id));
@@ -50,11 +98,13 @@ export const enrichJellyfinItem = (origin: string, raw: RawMediaItemInput): Medi
   const progressPct = typeof rawPct === 'number' ? Math.min(100, Math.max(0, Math.round(rawPct))) : 0;
   const rawEp = Reflect.get(raw, 'IndexNumber');
   const rawSeason = Reflect.get(raw, 'ParentIndexNumber');
+  const previewUrl = resolvePreviewUrl(origin, id, raw, base.previewUrl, accessToken);
 
   return {
     ...base,
     ...(posterUrl !== undefined ? { posterUrl } : {}),
     ...(backdropUrl !== undefined ? { backdropUrl } : {}),
+    ...(previewUrl !== undefined ? { previewUrl } : {}),
     durationSec,
     durationLabel: durationSec > 0 ? `${Math.max(1, Math.round(durationSec / 60))}m` : base.durationLabel,
     watched: Boolean(userData ? Reflect.get(userData, 'Played') : false),

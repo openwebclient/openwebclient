@@ -34,17 +34,25 @@ export interface DirectPlayDiagnostics {
   readonly audioCodec: string | undefined;
 }
 
-/** Extracted anime ASS/SSA subtitle stream URL and embedded font attachment URLs for JASSUB. */
+/** Extracted anime ASS/SSA or WebVTT subtitle stream URLs and embedded font attachment URLs. */
 export interface JellyfinSubtitleAssets {
   readonly assSubtitleUrl: string | null;
+  readonly subtitlesUrl: string | null;
   readonly fontAttachmentUrls: string[];
 }
 
 const FONT_EXT_RE = /\.(ttf|otf|woff|woff2|ttc)$/i;
+const IMAGE_SUBTITLE_CODECS = new Set(['pgssub', 'dvdsub', 'dvbsub', 'hdmv_pgs_subtitle', 'dvd_subtitle', 'xsub']);
+const TEXT_SUBTITLE_CODECS = new Set(['srt', 'subrip', 'vtt', 'webvtt', 'mov_text', 'ttml', 'smi']);
 
 const buildAbsoluteUrl = (origin: string, maybeRelative: string): string => {
   if (/^https?:\/\//i.test(maybeRelative)) return maybeRelative;
   return `${origin}${maybeRelative.startsWith('/') ? '' : '/'}${maybeRelative}`;
+};
+
+const appendApiKey = (url: string, accessToken?: string | null): string => {
+  if (!accessToken || /[?&]api_key=/i.test(url)) return url;
+  return `${url}${url.includes('?') ? '&' : '?'}api_key=${encodeURIComponent(accessToken)}`;
 };
 
 const parseTranscodeUrlReasons = (transcodingUrl: string): string[] => {
@@ -93,26 +101,34 @@ export const extractJellyfinSubtitleAssets = (
   mediaSourceId: string,
   streams: ReadonlyArray<JellyfinMediaStream>,
   selectedSubtitleIndex?: number,
+  accessToken?: string | null,
 ): JellyfinSubtitleAssets => {
   const subtitles = streams.filter((s) => s.Type === 'Subtitle');
+  const textSubtitles = subtitles.filter((s) => !IMAGE_SUBTITLE_CODECS.has(String(s.Codec || '').toLowerCase()));
   const preferred = selectedSubtitleIndex !== undefined
     ? subtitles.find((s) => s.Index === selectedSubtitleIndex)
-    : subtitles.find((s) => s.IsDefault) ?? subtitles[0];
+    : textSubtitles.find((s) => s.IsDefault) ?? textSubtitles[0];
 
   const codec = String(preferred?.Codec || '').toLowerCase();
   const isAss = codec === 'ass' || codec === 'ssa';
+  const isText = TEXT_SUBTITLE_CODECS.has(codec);
   let assSubtitleUrl: string | null = null;
+  let subtitlesUrl: string | null = null;
 
   if (preferred && isAss) {
-    assSubtitleUrl = preferred.DeliveryUrl
+    const rawAssUrl = preferred.DeliveryUrl
       ? buildAbsoluteUrl(origin, preferred.DeliveryUrl)
       : `${origin}/Videos/${encodeURIComponent(itemId)}/${encodeURIComponent(mediaSourceId)}/Subtitles/${String(preferred.Index ?? 0)}/Stream.${codec}`;
+    assSubtitleUrl = appendApiKey(rawAssUrl, accessToken);
+  } else if (preferred && isText) {
+    const rawVttUrl = `${origin}/Videos/${encodeURIComponent(itemId)}/${encodeURIComponent(mediaSourceId)}/Subtitles/${String(preferred.Index ?? 0)}/0/Stream.vtt`;
+    subtitlesUrl = appendApiKey(rawVttUrl, accessToken);
   }
 
   const fontAttachmentUrls = streams
     .filter((s) => s.Type === 'Attachment' || FONT_EXT_RE.test(String(s.Path || s.DeliveryUrl || '')))
-    .map((s) => (s.DeliveryUrl ? buildAbsoluteUrl(origin, s.DeliveryUrl) : null))
+    .map((s) => (s.DeliveryUrl ? appendApiKey(buildAbsoluteUrl(origin, s.DeliveryUrl), accessToken) : null))
     .filter((u): u is string => Boolean(u));
 
-  return { assSubtitleUrl, fontAttachmentUrls };
+  return { assSubtitleUrl, subtitlesUrl, fontAttachmentUrls };
 };

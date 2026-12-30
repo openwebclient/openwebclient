@@ -43,4 +43,26 @@ describe('videoEventHandlers', () => {
     assert.ok(dispatched.some((e) => e.type === 'sbc-player-ended'));
     el.disconnectedCallback();
   });
+
+  it('clears buffering loadingState and transitions buffering -> playing on timeupdate when playback advances', () => {
+    const { el } = mountComponent(SbcVideoPlayer);
+    assert.ok(el._els);
+    el._state = { ...el._state, status: 'buffering', loadingState: 'buffering', positionSec: 10 };
+    Reflect.set(el._els.video, 'paused', false);
+    Reflect.set(el._els.video, 'ended', false);
+    Reflect.set(el._els.video, 'readyState', 3);
+    el._els.video.currentTime = 11;
+
+    handleVideoTimeUpdate(el, el._els.video, new Set());
+    assert.equal(el._state.loadingState, 'idle');
+    assert.equal(el._state.status, 'playing');
+    assert.ok(el._els.loadingOverlay);
+    assert.equal(el._els.loadingOverlay.style.display, 'none');
+
+    // Spurious stalled event while readyState >= 3 && !paused must not trap overlay in buffering
+    handleVideoBuffering(el, el._els.video, true);
+    assert.equal(el._state.loadingState, 'idle');
+    assert.equal(el._state.status, 'playing');
+    el.disconnectedCallback();
+  });
 });
