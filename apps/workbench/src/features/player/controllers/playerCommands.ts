@@ -11,7 +11,7 @@ import {
 export type { PlayerActionDetail } from '../../../shared/index.ts';
 
 /** Merges updated engine state without stomping live playhead position or adaptive stream tracks. */
-export const mergeWorkbenchPlayerState = (
+export const mergeWorkbenchPlayerState: (
   next: PlaybackState,
   current: {
     positionSec: number;
@@ -23,8 +23,7 @@ export const mergeWorkbenchPlayerState = (
     autoplayBlocked?: boolean;
   },
   streamLoaded: boolean,
-): PlaybackState & { loadingState?: LoadingState; autoplayBlocked?: boolean } =>
-  mergePlayerViewState<PlaybackState, LoadingState>(next, current, streamLoaded);
+) => PlaybackState & { loadingState?: LoadingState; autoplayBlocked?: boolean } = mergePlayerViewState;
 
 /** Host callbacks that turn player `download` and `play-next` commands into real workbench outcomes. */
 export interface WorkbenchPlayerActionOptions {

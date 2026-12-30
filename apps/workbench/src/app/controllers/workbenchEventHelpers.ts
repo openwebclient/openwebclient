@@ -10,13 +10,13 @@ import {
 export { normalizeStreamFormat };
 export { parsePlayerActionDetail, readClosestDataAttr } from '../../shared/index.ts';
 
-export const asSampleItem = (value: unknown): WorkbenchSampleItem | null => {
-  if (!isObjectLike(value) || typeof Reflect.get(value, 'id') !== 'string' || typeof Reflect.get(value, 'streamUrl') !== 'string') {
-    return null;
-  }
-  const holder: object = { item: value };
-  return Reflect.get(holder, 'item');
-};
+const isWorkbenchSampleItem = (value: unknown): value is WorkbenchSampleItem =>
+  isObjectLike(value) &&
+  'id' in value && typeof value.id === 'string' &&
+  'streamUrl' in value && typeof value.streamUrl === 'string';
+
+export const asSampleItem = (value: unknown): WorkbenchSampleItem | null =>
+  isWorkbenchSampleItem(value) ? value : null;
 
 export const bindFilterAndWindowEvents = (opts: {
   browseFilters: HTMLElement | null;

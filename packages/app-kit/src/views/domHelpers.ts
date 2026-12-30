@@ -1,11 +1,13 @@
+const isTypedElement = <T extends HTMLElement>(el: Element | null): el is T => el !== null;
+
 /** Creates a custom or native element, configures it via callback or property map, appends it to `host`, and returns it. */
 export const mountSharedEl = <T extends HTMLElement = HTMLElement>(
   host: { appendChild?(node: T): unknown; append?(...nodes: T[]): void },
   tag: string,
   init?: ((el: T) => void) | Partial<T>,
 ): T => {
-  const holder: object = { el: document.createElement(tag) };
-  const el: T = Reflect.get(holder, 'el');
+  const el = document.createElement(tag);
+  if (!isTypedElement<T>(el)) throw new Error();
   if (typeof init === 'function') init(el);
   else if (init) Object.assign(el, init);
   if (typeof host.appendChild === 'function') host.appendChild(el);
@@ -21,12 +23,10 @@ export const ensureSharedChildEl = <T extends HTMLElement = HTMLElement>(
   init?: ((el: T) => void) | Partial<T>,
 ): T => {
   const existing = host.querySelector(selector);
-  if (existing) {
-    const holder: object = { el: existing };
-    const el: T = Reflect.get(holder, 'el');
-    if (typeof init === 'function') init(el);
-    else if (init) Object.assign(el, init);
-    return el;
+  if (isTypedElement<T>(existing)) {
+    if (typeof init === 'function') init(existing);
+    else if (init) Object.assign(existing, init);
+    return existing;
   }
   return mountSharedEl<T>(host, tag, init);
 };
@@ -46,12 +46,11 @@ export const renderSharedPanelHeader = (
   subtitle: string,
   className = 'sbc-panel-header',
 ): HTMLElement => {
-  const existing = host.querySelector?.('.sbc-panel-header, .panel-header, .bmsse-panel-header');
+  const existing = host.querySelector?.('.sbc-panel-header, .panel-header, .bmsse-panel-header') ?? null;
   const html = `<h1>${escapeText(title)}</h1><p>${escapeText(subtitle)}</p>`;
-  if (existing) {
+  if (isTypedElement<HTMLElement>(existing)) {
     existing.innerHTML = html;
-    const holder: object = { el: existing };
-    return Reflect.get(holder, 'el');
+    return existing;
   }
   return mountSharedEl(host, 'div', { className, innerHTML: html });
 };

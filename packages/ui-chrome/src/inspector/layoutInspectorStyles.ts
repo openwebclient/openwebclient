@@ -84,7 +84,7 @@ export const patchLayoutInspectorReadouts = (
   if (!modeEl) return false;
 
   const { layout, activePresetId, boxLeaks, shareableQuery } = state;
-  const activeEl: unknown = Reflect.get(root, 'activeElement');
+  const activeEl: Element | null = root.activeElement;
   const readouts: ReadonlyArray<readonly [string, string]> = [
     ['navChrome', layout.navChrome], ['gridColumns', String(layout.gridColumns)], ['heroDensity', layout.heroDensity],
     ['strictBinding', String(layout.strictBinding)], ['query', `URL: ${shareableQuery || '(auto — clean URL)'}`],

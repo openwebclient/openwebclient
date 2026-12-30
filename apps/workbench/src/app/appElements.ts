@@ -6,9 +6,11 @@ import type { WorkbenchDomElements } from '../shared/index.ts';
 
 export type { WorkbenchDomElements } from '../shared/index.ts';
 
+const isElementInstance = <T extends HTMLElement>(el: HTMLElement | null): el is T => el !== null;
+
 const byId = <T extends HTMLElement>(id: string): T | null => {
-  const holder: object = { el: document.getElementById(id) };
-  return Reflect.get(holder, 'el');
+  const el = document.getElementById(id);
+  return isElementInstance<T>(el) ? el : null;
 };
 
 /** Ensures `<sbc-video-player>` is mounted inside `slot`, creating it once if needed. */
@@ -16,8 +18,7 @@ export const mountPlayerInSlot = (slot: HTMLElement | null, current: SbcVideoPla
   if (!slot) return null;
   if (current && slot.contains(current)) return current;
   slot.innerHTML = '';
-  const holder: object = { p: document.createElement('sbc-video-player') };
-  const created: SbcVideoPlayer = Reflect.get(holder, 'p');
+  const created = document.createElement('sbc-video-player');
 
   created.id = 'player';
   slot.appendChild(created);

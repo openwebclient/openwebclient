@@ -5,7 +5,9 @@
       "@openclient/source"
     ],
     "rootDir": "src",
-    "outDir": "dist"
+    "outDir": "dist",
+    "composite": true,
+    "tsBuildInfoFile": "./dist/tsconfig.tsbuildinfo"
   },
   "include": [
     "src/**/*.ts"
@@ -14,5 +16,37 @@
     "src/**/__tests__/**",
     "src/__tests__",
     "src/**/__fixtures__/**"
+  ],
+  "references": [
+    {
+      "path": "../backend-jellyfin"
+    },
+    {
+      "path": "../client-env-config"
+    },
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../data-types"
+    },
+    {
+      "path": "../middleware/tsconfig.build.json"
+    },
+    {
+      "path": "../platform"
+    },
+    {
+      "path": "../primitives"
+    },
+    {
+      "path": "../ui-chrome"
+    },
+    {
+      "path": "../ui-kit"
+    },
+    {
+      "path": "../ui-tokens"
+    }
   ]
 }

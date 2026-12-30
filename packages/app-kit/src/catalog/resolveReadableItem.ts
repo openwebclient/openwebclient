@@ -22,6 +22,10 @@ export const isReadableCatalogKind = (kind: string | undefined): boolean =>
 const sortChapters = <T extends { readonly chapterNumber?: number | undefined }>(list: ReadonlyArray<T>): T[] =>
   [...list].sort((a, b) => (a.chapterNumber ?? 0) - (b.chapterNumber ?? 0));
 
+const isResolvedReadableItem = <TItem extends ReadableCatalogItemLike>(
+  val: unknown,
+): val is TItem => typeof val === 'object' && val !== null && 'id' in val && typeof val.id === 'string';
+
 const toResolvedChapter = <TItem extends ReadableCatalogItemLike>(
   chapter: MediaChapter | TItem,
   series?: TItem | null,
@@ -36,29 +40,28 @@ const toResolvedChapter = <TItem extends ReadableCatalogItemLike>(
   const pages = Array.isArray(chapter.pages) ? chapter.pages : [];
   const kind = ('kind' in chapter && typeof chapter.kind === 'string' && chapter.kind) ? chapter.kind : 'ComicChapter';
 
-  const merged: object = {
-    ...(series ?? {}),
-    ...chapter,
+  const merged: Record<string, unknown> = {};
+  Object.assign(merged, series ?? {}, chapter, {
     id: chapter.id,
     title: chapter.title,
     kind,
     readingDirection,
     format,
     pages,
-  };
+  });
 
   if (seriesId) {
-    Reflect.set(merged, 'seriesId', seriesId);
-    Reflect.set(merged, 'parentId', seriesId);
+    merged['seriesId'] = seriesId;
+    merged['parentId'] = seriesId;
   }
-  if (seriesName) Reflect.set(merged, 'seriesName', seriesName);
+  if (seriesName) merged['seriesName'] = seriesName;
   if (imageUrl) {
-    Reflect.set(merged, 'imageUrl', imageUrl);
-    Reflect.set(merged, 'posterUrl', imageUrl);
+    merged['imageUrl'] = imageUrl;
+    merged['posterUrl'] = imageUrl;
   }
 
-  const holder: object = { val: merged };
-  return Reflect.get(holder, 'val');
+  if (!isResolvedReadableItem<TItem>(merged)) throw new Error();
+  return merged;
 };
 
 /** Resolves the parent series `CatalogItem` for a series ID or linked chapter ID. */

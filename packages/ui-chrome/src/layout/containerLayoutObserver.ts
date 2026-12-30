@@ -49,22 +49,28 @@ const stamp = (el: ContainerLayoutTarget, l: ResolvedDisplayLayout): void => {
   el.style?.setProperty?.('--sbc-min-hit-target', `${l.minHitTargetPx}px`);
 };
 
+interface ResizeObserverLike {
+  observe(target: object): void;
+  disconnect(): void;
+}
+
+interface ResizeObserverCtorLike {
+  new (cb: (entries: ReadonlyArray<{ readonly contentRect?: ContainerDimensions }>) => void): ResizeObserverLike;
+}
+
+const isResizeObserverCtor = (value: unknown): value is ResizeObserverCtorLike => typeof value === 'function';
+
 const attachRO = (el: ContainerLayoutTarget, cb: (d?: ContainerDimensions) => void): (() => void) | null => {
-  const ro: unknown = Reflect.get(globalThis, 'ResizeObserver');
-  if (typeof ro !== 'function') return null;
+  const ro: unknown = typeof globalThis !== 'undefined' && 'ResizeObserver' in globalThis ? globalThis.ResizeObserver : undefined;
+  if (!isResizeObserverCtor(ro)) return null;
 
-  const inst: object = Reflect.construct(ro, [
-    (es: ReadonlyArray<{ readonly contentRect?: ContainerDimensions }>) => {
-      const r = es[0]?.contentRect;
-      cb(r ? { width: r.width, height: r.height } : undefined);
-    },
-  ]);
+  const inst = new ro((es) => {
+    const r = es[0]?.contentRect;
+    cb(r ? { width: r.width, height: r.height } : undefined);
+  });
 
-  const obs: unknown = Reflect.get(inst, 'observe');
-  const disc: unknown = Reflect.get(inst, 'disconnect');
-  if (typeof obs !== 'function') return null;
-  Reflect.apply(obs, inst, [el]);
-  return () => { if (typeof disc === 'function') Reflect.apply(disc, inst, []); };
+  inst.observe(el);
+  return () => inst.disconnect();
 };
 
 /** Observes a container via `ResizeObserver` (`window.resize` fallback) and stamps Display Matrix state. */

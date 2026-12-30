@@ -25,11 +25,11 @@ export const applyShellDisplayLayout = (
   syncShellDisplayLayout(shellEl, navEl, layout);
 };
 
-const normalizeOverrideMode = (mode: string): DisplayLayoutMode | null => {
-  if (!SHELL_BRIDGE_LAYOUT_MODE_OPTIONS.some((o) => o.id !== 'auto' && o.id === mode)) return null;
-  const holder: object = { m: mode };
-  return Reflect.get(holder, 'm');
-};
+const isDisplayLayoutMode = (mode: string): mode is DisplayLayoutMode =>
+  SHELL_BRIDGE_LAYOUT_MODE_OPTIONS.some((o) => o.id !== 'auto' && o.id === mode);
+
+const normalizeOverrideMode = (mode: string): DisplayLayoutMode | null =>
+  isDisplayLayoutMode(mode) ? mode : null;
 
 /** Creates a live responsive Display Matrix bridge bound to a shell host and `<sbc-side-nav>`. */
 export const createShellDisplayBridge = (opts: ShellDisplayBridgeOptions): ShellDisplayBridge => {

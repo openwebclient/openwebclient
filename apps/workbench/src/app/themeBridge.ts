@@ -36,9 +36,7 @@ export const initWorkbenchTheme = (): ThemeDefinition => {
 };
 
 /** Binds the canonical `<sbc-theme-toggle>` dock control to Workbench display theme state. */
-export const bindWorkbenchThemeToggle = (
+export const bindWorkbenchThemeToggle: (
   toggleEl: SbcThemeToggle | null,
   onChange?: (mode: SbcThemeMode) => void,
-): void => {
-  bindThemeToggle(toggleEl, onChange);
-};
+) => void = bindThemeToggle;

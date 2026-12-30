@@ -20,15 +20,16 @@ export {
 };
 
 /** Reads the user's saved watchlist items through the reactive store selector boundary. */
-export const selectWatchlist = (store: ReactiveStore<ClientState>): ReadonlyArray<WorkbenchSampleItem> =>
-  selectSharedWatchlist<WorkbenchSampleItem>(store);
+export const selectWatchlist: (store: ReactiveStore<ClientState>) => ReadonlyArray<WorkbenchSampleItem> =
+  selectSharedWatchlist;
+
+const isWorkbenchSampleItem = (raw: unknown): raw is WorkbenchSampleItem =>
+  Boolean(raw && typeof raw === 'object' && 'id' in raw && 'streamUrl' in raw);
 
 /** Reads the next-up queue item from playback state through the selector boundary. */
 export const selectPlayerUpNext = (player: PlaybackEngine): WorkbenchSampleItem | null => {
   const raw: unknown = player.getState().upNextItem;
-  if (!raw || typeof raw !== 'object' || !('id' in raw) || !('streamUrl' in raw)) return null;
-  const holder: object = { item: raw };
-  return Reflect.get(holder, 'item');
+  return isWorkbenchSampleItem(raw) ? raw : null;
 };
 
 /** Reads guided tour progress snapshot through the selector boundary. */

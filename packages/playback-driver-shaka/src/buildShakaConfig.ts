@@ -80,21 +80,19 @@ export const buildShakaConfig = (
   return config;
 };
 
-const isShakaModuleLike = (value: unknown): value is ShakaModuleLike => {
-  return Boolean(value && typeof value === 'object' && 'Player' in value && typeof value.Player === 'function');
-};
+const isShakaModuleLike = (value: unknown): value is ShakaModuleLike =>
+  Boolean(value && typeof value === 'object' && 'Player' in value && typeof value.Player === 'function');
 
 export const resolveShakaModule = async (explicitModule: ShakaModuleLike | null = null): Promise<ShakaModuleLike | null> => {
   if (explicitModule) return explicitModule;
 
-  const globalShaka = typeof globalThis !== 'undefined' ? Reflect.get(globalThis, 'shaka') : undefined;
+  const g: unknown = globalThis;
+  const globalShaka: unknown = g && typeof g === 'object' && 'shaka' in g ? g.shaka : undefined;
   if (isShakaModuleLike(globalShaka)) return globalShaka;
 
   try {
-    const moduleName = 'shaka-player';
-    const imported: unknown = await import(moduleName);
-    const defaultExport = imported && typeof imported === 'object' ? Reflect.get(imported, 'default') : undefined;
-    const candidate = defaultExport ?? imported;
+    const imported: unknown = await import('shaka-player');
+    const candidate = imported && typeof imported === 'object' && 'default' in imported ? imported.default ?? imported : imported;
     if (isShakaModuleLike(candidate)) return candidate;
   } catch {
     /* rfc-allow RFC-001-NO-EMPTY-CATCH: Caller falls back cleanly when Shaka is not installed in bare mode */

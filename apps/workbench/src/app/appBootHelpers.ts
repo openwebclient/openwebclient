@@ -8,7 +8,7 @@ import type { SbcLiveTvGuide } from '@openwebclient/ui-player-chrome';
 import type { SbcLayoutInspector } from '@openwebclient/ui-chrome';
 import type { GuidedTourController } from '../shared/index.ts';
 
-const IDLE_STATE_RAW = Object.freeze({
+const IDLE_STATE: PlaybackState = Object.freeze({
   item: null, status: 'idle', positionSec: 0, durationSec: 0, bufferedSec: 0, playbackRate: 1, volume: 1, muted: false,
   streamUrl: null, audioTrack: 'default', audioTracks: [], activeStreams: 0, subtitleTrack: 'off', subtitleTracks: ['off'],
   subtitleStyle: { fontSizePx: 18, color: '#ffffff', backgroundColor: 'rgba(0,0,0,0.7)', delaySec: 0 },
@@ -18,8 +18,6 @@ const IDLE_STATE_RAW = Object.freeze({
   hardwareConfig: { maxBitrateKbps: 12000, bufferGoalSec: 20, gapJumpToleranceSec: 0.8, lowMemoryMode: false, preferredDrm: null },
   diagnostics: { engine: 'idle', droppedFrames: 0, rebufferCount: 0, bitrateKbps: 0 },
 });
-
-const IDLE_STATE: PlaybackState = Reflect.get({ s: IDLE_STATE_RAW }, 's');
 
 /** Creates the lazy playback controller that defers `media-core` and Shaka/HTML drivers until playback routes. */
 export const createWorkbenchLazyPlayback = (deps: {

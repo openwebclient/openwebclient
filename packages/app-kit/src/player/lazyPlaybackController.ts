@@ -119,7 +119,9 @@ export const createLazyPlaybackController = <
     complete: () => (realPlayer ? realPlayer.complete() : deps.idleState),
   };
 
-  const holder: object = { proxy: proxyImpl };
-  const proxy: TEngine = Reflect.get(holder, 'proxy');
-  return { proxy, ensurePlaybackEngine, resetForTarget };
+  const isTargetEngine = (val: LazyPlaybackEngineLike<TState>): val is TEngine =>
+    typeof val.getState === 'function';
+
+  if (!isTargetEngine(proxyImpl)) throw new Error();
+  return { proxy: proxyImpl, ensurePlaybackEngine, resetForTarget };
 };
