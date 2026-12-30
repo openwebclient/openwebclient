@@ -28,13 +28,13 @@ npm install @openwebclient/ui-player
 
 ## Configuration & Data Contracts
 
-> **Plain-Language Key Terms:** **QoS HUD** = Quality-of-Service Heads-Up Display showing live bitrate, resolution, stalls, and dropped frames · **Remux Gateway** = HTTP(S) proxy (e.g., MediaMTX/FFmpeg) translating non-browser VLC streams (`rtsp://`, `rtmp://`, `srt://`) into browser-playable HLS/DASH · **Auto-Skip Intro** = automatically seeking past `Intro` segments when `autoSkipIntros` is enabled.
+> **Plain-Language Key Terms:** **QoS HUD** = Quality-of-Service Heads-Up Display showing live bitrate, resolution, stalls, and dropped frames · **Remux Gateway** = HTTP(S) proxy (e.g., MediaMTX/FFmpeg) translating non-browser open network streams (VLC-compatible `rtsp://`, `rtmp://`, `srt://`) into browser-playable HLS/DASH · **Auto-Skip Intro** = automatically seeking past `Intro` segments when `autoSkipIntros` is enabled.
 
 ### `LoadPlayerMediaOptions` (`SbcVideoPlayer.loadMedia(options)`)
 
 | Field | Type | Default | Valid Values / Semantics |
 | :--- | :--- | :--- | :--- |
-| `streamUrl` | `string` | `undefined` | Stream URL (HTTP(S) direct, `.m3u8`, `.mpd`, YouTube URL, `blob:`, or VLC network URL). Empty/missing returns `null`. |
+| `streamUrl` | `string` | `undefined` | Stream URL (HTTP(S) direct, `.m3u8`, `.mpd`, privacy-enhanced official YouTube embed URL, `blob:`, or open network-stream URL). Empty/missing returns `null`. |
 | `format` | `string` | `'direct'` | Format hint (`'direct'`, `'hls'`, `'dash'`, `'smooth'`); overridden when `resolveNetworkStream()` classifies an adaptive or YouTube URL. |
 | `drm` | `DrmConfigInput \| null` | `null` | Forwarded to `createVideoElementDriver` / Shaka DRM server map. |
 | `deviceContext` | `Pick<DeviceContext, 'playbackProfile'> \| null` | `null` | Tunes Shaka ABR caps, buffer goals, and MSE gap-recovery tolerance. |
@@ -45,8 +45,8 @@ npm install @openwebclient/ui-player
 | `skipSegments` | `ReadonlyArray<SkipSegment>` | `[]` | Active intro/recap/outro segments driving `<sbc-skip-button>` and optional auto-skip. |
 | `autoSkipIntros` | `boolean` | `false` (element default) | When `true`, automatically seeks past any segment whose `label` contains `'intro'` and emits `sbc-auto-skip`. |
 | `bifBuffer` | `Uint8Array \| ArrayBuffer \| ArrayBufferView \| null` | `null` | Parsed via `parseBif()` for live JPEG scrub-bar previews (ObjectURLs revoked on stop/disconnect). |
-| `autoplay` | `boolean` | `false` | Passed to driver and YouTube embed resolution. |
-| `streamGatewayUrl` | `string \| null` | `null` | Per-call gateway override for non-HTTP VLC streams; falls back to `player.streamGatewayUrl` then stored gateway URL. |
+| `autoplay` | `boolean` | `false` | Passed to driver and privacy-enhanced official YouTube embed resolution. |
+| `streamGatewayUrl` | `string \| null` | `null` | Per-call gateway override for non-HTTP open network streams; falls back to `player.streamGatewayUrl` then stored gateway URL. |
 
 ### `DEFAULT_PLAYER_STATE` (`PlayerViewState`)
 

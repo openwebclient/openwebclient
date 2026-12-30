@@ -26,6 +26,7 @@
 <summary><b>Table of Contents</b></summary>
 
 - [Problems Solved](#problems-solved)
+- [Clean-Core Open Media System & 3-Tier Compatibility Model](#clean-core-open-media-system--3-tier-compatibility-model)
 - [Multi-Perspective Value & Cost-Benefit Summary](#multi-perspective-value--cost-benefit-summary)
 - [Architecture Overview](#architecture-overview)
 - [Prerequisites](#prerequisites)
@@ -46,6 +47,21 @@ Multi-platform streaming clients routinely duplicate UI primitives, spatial navi
 - **Vendor-coupled backend calls:** Components hardcoding a single REST API cannot run against both commercial SVOD/OTT backends and self-hosted Jellyfin servers. Every controller consumes an injected `MediaBackendContract` (`packages/backend-contract/`).
 - **Fragmented playback, ad & QoE stacks:** Unifying DASH/HLS playback (`packages/media-shaka/`), Widevine/PlayReady/FairPlay EME, VAST/VMAP/IMA/OMID/TrueX/SSAI/PAL ads (`packages/media-ads/`), BIF thumbnail scrubbing, concurrent-stream leases, and unload-safe QoE beacons (`packages/media-core/`) prevents regressions across 14 target devices.
 - **Re-implemented deployment plumbing:** Rather than duplicating base-path routing, subpath deep links, or PR preview gates, all runtime and CI/CD platform concerns delegate directly to [`build-once-spa-platform`](https://github.com/build-once-spa/Build-Once-SPA-Platform).
+
+---
+
+## Clean-Core Open Media System & 3-Tier Compatibility Model
+
+`openwebclient` is designed as a **Generic Clean-Core Open Media System**: a store-safe, vendor-neutral client library that separates core playback/UI primitives from optional external integrations:
+
+| Tier | Scope & Supported Sources | Distribution & Security Posture |
+| :--- | :--- | :--- |
+| **Tier 1 — Core In-Box (Store-Safe)** | Local media files, generic HLS/DASH/MP4/M3U streams, public-domain / Creative Commons demo catalogs, Jellyfin, PeerTube, Owncast, OvenMediaEngine, and Custom OpenClient OTT. | Ships in-box with zero third-party trademarks, zero bundled scrapers, and zero proprietary secrets. |
+| **Tier 2 — Opt-In Official Developer-API Adapters** | Separate, opt-in integrations using official public APIs and privacy-enhanced embeds (`youtube-nocookie.com`) with bring-your-own (BYO) or self-hosted OAuth credentials (`openclient-security-plane`). | Strictly opt-in; DRM (`@openwebclient/playback-drm`) and Ads (`@openwebclient/media-ads`) are wired as pluggable composition-root adapters. Operators remain responsible for configuring modules and content sources under applicable laws and provider terms. |
+| **Tier 3 — Remote HTTP/JSON Provider Protocol** | `@openwebclient/backend-contract` L0/L1 REST/JSON + WebSocket contract for remote catalog, auth, and playback adapters. | Keeps distributed web, Smart TV, and mobile clients 100% static, decoupled, and vendor-neutral. |
+
+> [!NOTE]
+> **Non-Affiliation / No-Hosted-Content Notice:** `openwebclient` (`shared-browser-client-components`) is open-source media player software. It hosts no media content and is unaffiliated with any third-party streaming service.
 
 ---
 
