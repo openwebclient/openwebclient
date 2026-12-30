@@ -8,7 +8,13 @@ export {
 } from './SbcProfileCustomization.ts';
 export { SbcProfileSwitcher } from './SbcProfileSwitcher.ts';
 export { SbcServerSwitcher } from './SbcServerSwitcher.ts';
-export type { QuickConnectUiState, SavedServerRecord } from './types.ts';
+export type {
+  ConnectionStepPhase,
+  InlineErrorBannerState,
+  QuickConnectUiState,
+  SavedServerRecord,
+  ServerConnectionStepState,
+} from './types.ts';
 export { SbcSettingsPanel } from './SbcSettingsPanel.ts';
 export {
   PROFILE_AVATARS,

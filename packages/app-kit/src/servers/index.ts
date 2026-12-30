@@ -1,4 +1,16 @@
 export {
+  handleServerActionEvent,
+  handleServerAuthEvent,
+  probeActiveServerEntry,
+  type SwitcherErrorBanner,
+  type SwitcherHostState,
+} from './lazySwitcherHandlers.ts';
+export {
+  mapAuthErrorToUserSafe,
+  mapProbeErrorToUserSafe,
+  type MappedServerError,
+} from './serverErrorMapper.ts';
+export {
   DEFAULT_SERVERS_STORAGE_KEY,
   createServerConnectionStore,
   type ServerConnectionStore,
@@ -25,9 +37,15 @@ export {
   type ServerSwitchControllerOptions,
 } from './serverSwitchController.ts';
 export type {
+  ConnectionStepPhase,
   ManagedServerProfile,
+  QuickConnectPollResult,
+  QuickConnectStartResult,
   RedactedServerSummary,
   SaveCustomServerInput,
+  ServerAuthResult,
+  ServerAuthState,
+  ServerAuthUser,
   ServerConnectionStorageLike,
   ServerProbeErrorCode,
   ServerProbeResult,
