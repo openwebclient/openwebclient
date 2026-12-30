@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/playback-steering",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Zero-Shaka Multi-CDN content steering engine, CMSD header parser, and steering manifest parser.",
   "type": "module",
   "sideEffects": false,
