@@ -21,6 +21,7 @@ import type {
   MediaBootPresetMounted,
   MediaBootPresetOptions,
   MediaBootPresetServices,
+  ShellUtilityStateInput,
 } from './types.ts';
 
 /**
@@ -109,8 +110,18 @@ export const createMediaBootPreset = <TEnv = undefined, TCtx = unknown>(
       ...(options.ensureComponentsForView ? { ensureComponentsForView: options.ensureComponentsForView } : {}),
       ...(options.areComponentsLoadedForView ? { areComponentsLoadedForView: options.areComponentsLoadedForView } : {}),
       ...(options.onDisplaySync ? { onDisplaySync: options.onDisplaySync } : {}),
-      ...(options.onLeaveView ? { onLeaveView: options.onLeaveView } : {}),
-      ...(options.onUtilityState ? { onUtilityState: options.onUtilityState } : {}),
+      ...(options.onLeaveView
+        ? {
+            onLeaveView: (previousView: AppViewId, nextView: AppViewId) => {
+              options.onLeaveView?.(previousView, nextView, ctx.env);
+            },
+          }
+        : {}),
+      ...(options.onUtilityState
+        ? {
+            onUtilityState: (opts: ShellUtilityStateInput) => options.onUtilityState?.(opts, ctx.env),
+          }
+        : {}),
     });
 
     ctx.onDispose(() => shell.unmount());
