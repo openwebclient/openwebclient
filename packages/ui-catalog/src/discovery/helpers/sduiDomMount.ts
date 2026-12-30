@@ -1,4 +1,4 @@
-import type { SduiResolvedSection, SduiResolveResult } from '@openwebclient/core';
+import type { SduiResolvedSection, SduiResolveResult } from '@openwebclient/core/sdui';
 import { emitComponentEvent, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
   SDUI_FORWARDED_EVENTS,

@@ -1,4 +1,4 @@
-import type { ProfileRecord } from '@openwebclient/data-types';
+import type { ProfileRecord } from '@openwebclient/data-types/backend';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue } from '@openwebclient/ui-kit/dom-utils';
 
 export class SbcProfileManager extends BaseElement {

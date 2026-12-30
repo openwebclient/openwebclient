@@ -1,6 +1,6 @@
 import type { EventBus } from '@openwebclient/data-types/runtime';
 import type { DeviceContext } from '@openwebclient/data-types/device';
-import type { VideoElementLike } from '@openwebclient/data-types';
+import type { VideoElementLike } from '@openwebclient/data-types/player';
 import {
   DRM_KEY_SYSTEMS,
   createCodedError,

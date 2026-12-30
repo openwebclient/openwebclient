@@ -1,4 +1,5 @@
-import type { MediaElementSourceLike, StreamAdapterLike, VideoElementLike } from '@openwebclient/data-types';
+import type { StreamAdapterLike, VideoElementLike } from '@openwebclient/data-types/player';
+import type { MediaElementSourceLike } from '@openwebclient/data-types/player-ui';
 import { readRecordNumber } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { extractTextTrackLabels } from '../playerViewSync.ts';

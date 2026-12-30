@@ -1,5 +1,5 @@
 import type { PersistedStorage } from '@openwebclient/data-types/runtime';
-import { STORAGE_KEYS } from '@openwebclient/primitives';
+import { STORAGE_KEYS } from '@openwebclient/primitives/storage-keys';
 
 /** Persisted EME `persistent-license` session entry tracked with an epoch ms expiry. */
 export interface OfflineLicenseRecord {

@@ -1,5 +1,5 @@
-import { sanitizeSduiProps } from '@openwebclient/core';
-import type { SduiAction, SduiResolvedSection } from '@openwebclient/core';
+import { sanitizeSduiProps } from '@openwebclient/core/sdui';
+import type { SduiAction, SduiResolvedSection } from '@openwebclient/core/sdui';
 import { isObjectLike, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 
 /** Strict Custom Element tag allowlist pattern preventing arbitrary HTML/script tag creation. */
