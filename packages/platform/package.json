@@ -65,7 +65,8 @@
     "@build-once-spa/runtime-base-path": "^0.1.2",
     "@openwebclient/data-types": "^0.1.1",
     "@openwebclient/device-profiles": "^0.1.0",
-    "@openwebclient/primitives": "^0.1.0"
+    "@openwebclient/primitives": "^0.1.0",
+    "@openwebclient/spatial-nav": "^0.1.0"
   },
   "publishConfig": {
     "access": "public"

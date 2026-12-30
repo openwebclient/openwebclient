@@ -1,5 +1,8 @@
-export { collectFocusableElements, findNearestRectInDirection } from './geometry.ts';
-export { createSpatialDomNavigator } from './navigator.ts';
+export {
+  collectFocusableElements,
+  createSpatialDomNavigator,
+  findNearestRectInDirection,
+} from '@openwebclient/spatial-nav/spatialDom';
 export type {
   SpatialCandidate,
   SpatialDirection,

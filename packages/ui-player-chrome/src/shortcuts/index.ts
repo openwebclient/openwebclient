@@ -1,10 +1,11 @@
-export { DEFAULT_PLAYER_SHORTCUTS, ShortcutRegistry } from './shortcutRegistry.ts';
 export {
-  ShortcutOverlayController,
+  DEFAULT_PLAYER_SHORTCUTS,
   groupShortcutsByCategory,
   prefersReducedMotion,
   renderShortcutOverlayHtml,
-} from './shortcutOverlay.ts';
+  ShortcutOverlayController,
+  ShortcutRegistry,
+} from '@openwebclient/shortcut-registry';
 export type {
   CorePlayerShortcutAction,
   NormalizedModifiers,

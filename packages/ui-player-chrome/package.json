@@ -121,6 +121,7 @@
     "@openwebclient/media-parsers": "^0.1.0",
     "@openwebclient/media-syncplay": "^0.1.0",
     "@openwebclient/primitives": "^0.1.0",
+    "@openwebclient/shortcut-registry": "^0.1.0",
     "@openwebclient/ui-kit": "^0.1.24"
   },
   "publishConfig": {
