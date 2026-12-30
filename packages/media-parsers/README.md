@@ -1,6 +1,6 @@
 # `@openwebclient/media-parsers`
 
-Zero-DOM, zero-framework, `sideEffects: false` media parsers for **WebVTT / SRT / ASS** subtitles, binary **BIF** trickplay archives, **M3U/M3U8** IPTV playlists, **YouTube** URLs, and **CBZ / EPUB / PDF / ZIP** archives.
+Zero-DOM, zero-framework, `sideEffects: false` media parsers for **WebVTT / SRT / ASS** subtitles, binary **BIF** trickplay archives, **M3U/M3U8** IPTV playlists, **privacy-enhanced official YouTube embed** URLs, and **CBZ / EPUB / PDF / ZIP** archives.
 
 Runs identically in **Node >= 22.18**, **Web Workers**, and **browsers** using standard `Uint8Array`, `ArrayBuffer`, `DataView`, `TextDecoder`, and `DecompressionStream`.
 
@@ -73,7 +73,9 @@ const channels = parseM3uPlaylist(m3uText, { httpsOnly: true, maxChannels: 100 }
 // Filters javascript:/data: schemes and preserves tvg-id, tvg-logo, group-title
 ```
 
-### 4. YouTube URLs (`./youtube`)
+### 4. Privacy-Enhanced Official YouTube Embed URLs (`./youtube`)
+
+Tier 2 opt-in helper that normalizes public URLs into official privacy-enhanced `youtube-nocookie.com` iframe embeds (zero scraping, zero ad-stripping, zero DRM bypass):
 
 ```ts
 import { parseYouTubeUrl } from '@openwebclient/media-parsers/youtube';

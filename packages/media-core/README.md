@@ -13,7 +13,7 @@
 
 ---
 
-**Problem Solved:** Many streaming features—playback state machines, stream-concurrency leases, watch-history checkpoints, QoE beacons, BIF/Trickplay scrubbing, WebVTT/SRT/ASS subtitles, and VLC/YouTube network stream resolution—do not need to pay the bundle cost of Shaka Player. `@openwebclient/media-core` ships the entire zero-Shaka media control plane as modular, tree-shakeable TypeScript primitives.
+**Problem Solved:** Many streaming features—playback state machines, stream-concurrency leases, watch-history checkpoints, QoE beacons, BIF/Trickplay scrubbing, WebVTT/SRT/ASS subtitles, and open network-stream (VLC-compatible) or privacy-enhanced official embed resolution—do not need to pay the bundle cost of Shaka Player. `@openwebclient/media-core` ships the entire zero-Shaka media control plane as modular, tree-shakeable TypeScript primitives.
 
 - **Package Directory:** `packages/media-core/`
 - **Dependencies:** `@openwebclient/backend-contract`, `@openwebclient/core`, `@openwebclient/platform`
@@ -61,7 +61,7 @@ npm install @openwebclient/media-core
 | `LazyJassubOptions` | `workerUrl` / `wasmUrl` / `fonts` | `string` / `string` / `ReadonlyArray<string>` | `undefined` | Forwarded to dynamically constructed `jassub` worker when loaded. |
 | `buildBifBuffer(frames, options)` | `timestampMultiplierMs` | `number` | `1000` | Milliseconds per frame index in generated binary `.bif` header. |
 | `ResolveNetworkStreamOptions` | `streamGatewayUrl` | `string \| null` | `undefined` | HTTP(S) HLS/DASH remux gateway template (replaces `{url}` or appends `?source=<encoded>`). |
-| `ResolveNetworkStreamOptions` | `autoplay` / `origin` | `boolean` / `string \| null` | `false` / `undefined` | Controls YouTube privacy-enhanced iframe embed parameters. |
+| `ResolveNetworkStreamOptions` | `autoplay` / `origin` | `boolean` / `string \| null` | `false` / `undefined` | Controls Tier 2 privacy-enhanced official YouTube iframe embed (`youtube-nocookie.com`) parameters with zero ad-stripping or DRM bypass. |
 | `PrefetchCoordinatorOptions` (`createPrefetchCoordinator`) | `dwellMs` / `ttlMs` / `maxPreconnectOrigins` | `number` / `number` / `number` | `180` / `30000` / `6` | Dwell debounce before focus-intent prefetching (zero fetches during fast D-pad scrolling), LRU freshness TTL, and deduplicated `<link rel="preconnect">` origin cap. |
 | `PrefetchCoordinatorOptions` (`createPrefetchCoordinator`) | `lowMemoryMode` / `maxBytes` | `boolean` / `number` | `false` / `4 MB` (TV) or `16 MB` (desktop) | Strictly bounds LRU cache bytes (`createBoundedPrefetchCache`) evicting oldest entries on overflow and cancelling in-flight focus fetches via `AbortController` on blur/destroy. |
 
@@ -71,8 +71,8 @@ npm install @openwebclient/media-core
 - **Ad-Break Seek Lock:** Calling `seek()`, `play()`, or `pause()` while `status === 'ad-break'` is blocked (`seek()` emits `player:seek-blocked` with `{ reason: 'ad-break-active' }`).
 - **Stream Keep-Alive Eviction (`409` or `{ evicted: true }`):** Immediately stops heartbeat timer, emits `player:concurrency-limit` + `playback:evicted`, and reports a business restriction error (`BusinessRestrictionErrorCodes.STREAM_LIMIT_REACHED`, route `/watch/<itemId>`) without triggering technical crash alerts.
 - **Network Stream Security & Protocol Classification (`resolveNetworkStream`):**
-  - Throws `TypeError` on empty URLs, unsafe schemes (`javascript:`, `data:`, `vbscript:`, `file:`), or schemes outside the 22 `SUPPORTED_VLC_PROTOCOLS`.
-  - Non-HTTP VLC protocols (`rtsp`, `rtmp`, `srt`, `rtp`, `udp`, `mms`, `smb`, `ftp`, `sftp`, `nfs`) return `requiresGateway: true` with `gatewayGuidance` unless `streamGatewayUrl` is supplied.
+  - Throws `TypeError` on empty URLs, unsafe schemes (`javascript:`, `data:`, `vbscript:`, `file:`), or schemes outside the 22 open network-stream protocols (`SUPPORTED_VLC_PROTOCOLS`).
+  - Non-HTTP open network-stream protocols (`rtsp`, `rtmp`, `srt`, `rtp`, `udp`, `mms`, `smb`, `ftp`, `sftp`, `nfs`) return `requiresGateway: true` with `gatewayGuidance` unless `streamGatewayUrl` is supplied.
 - **Subtitle XSS Sanitization (`parseSubtitles`):** Strips HTML tags (`<[^>]+>`) and ASS override tags (`{\...}`), rejecting cues where `endSec <= startSec`.
 - **BIF Validation (`parseBif`):** Throws `Error` if buffer is smaller than header+index or fails BIF magic-byte validation.
 
