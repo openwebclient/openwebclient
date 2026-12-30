@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { collectFocusableElements, findNearestRectInDirection } from '#src/spatialDom/geometry';
+import { collectFocusableElements, findNearestRectInDirection } from '#src/spatialDom/index';
 
 describe('spatialDom/geometry', () => {
   it('collects visible focusable elements and finds nearest directional rect', () => {

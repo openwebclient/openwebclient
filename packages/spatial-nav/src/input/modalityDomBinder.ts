@@ -14,15 +14,12 @@ export interface BindInputModalityDomOptions {
   eventBus?: Pick<InputEventBusLike, 'on'> | null;
 }
 
-const readPointerCoords = (
-  ev: Event,
-): { movementX: number; movementY: number; clientX?: number | undefined; clientY?: number | undefined } => {
-  const movementX = 'movementX' in ev && typeof ev.movementX === 'number' ? ev.movementX : 0;
-  const movementY = 'movementY' in ev && typeof ev.movementY === 'number' ? ev.movementY : 0;
-  const clientX = 'clientX' in ev && typeof ev.clientX === 'number' ? ev.clientX : undefined;
-  const clientY = 'clientY' in ev && typeof ev.clientY === 'number' ? ev.clientY : undefined;
-  return { movementX, movementY, clientX, clientY };
-};
+const readPointerCoords = (ev: Event) => ({
+  movementX: 'movementX' in ev && typeof ev.movementX === 'number' ? ev.movementX : 0,
+  movementY: 'movementY' in ev && typeof ev.movementY === 'number' ? ev.movementY : 0,
+  clientX: 'clientX' in ev && typeof ev.clientX === 'number' ? ev.clientX : undefined,
+  clientY: 'clientY' in ev && typeof ev.clientY === 'number' ? ev.clientY : undefined,
+});
 
 /** Binds pointer/wheel activity to `inputManager.handlePointerActivity()` and mirrors active modality on `<html>`. */
 export const bindInputModalityDom = ({

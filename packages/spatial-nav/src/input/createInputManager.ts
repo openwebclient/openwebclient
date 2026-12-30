@@ -94,22 +94,22 @@ export const createInputManager = ({
     return dispatchAction(action, 'keyboard');
   };
 
+  const dispatchGamepadList = (items: ReadonlyArray<{ action: InputAction; source: string }>): Array<DispatchedInputAction | null> =>
+    items.map(({ action, source }) => {
+      setMode('gamepad');
+      return dispatchAction(action, source);
+    });
+
   const handleGamepadSnapshot = (
     gamepad: GamepadSnapshotLike | null | undefined,
     previousButtons: ReadonlyArray<boolean> = [],
   ): Array<DispatchedInputAction | null> => {
     const extractOpts = gamepadOptions?.deadzone !== undefined ? { deadzone: gamepadOptions.deadzone } : undefined;
-    return extractGamepadActions(gamepad, previousButtons, extractOpts).map(({ action, source }) => {
-      setMode('gamepad');
-      return dispatchAction(action, source);
-    });
+    return dispatchGamepadList(extractGamepadActions(gamepad, previousButtons, extractOpts));
   };
 
   const pollGamepads = (gamepads: GamepadCollectionLike | null | undefined, nowMs?: number): Array<DispatchedInputAction | null> =>
-    gamepadPoller.poll(gamepads, nowMs).map(({ action, source }) => {
-      setMode('gamepad');
-      return dispatchAction(action, source);
-    });
+    dispatchGamepadList(gamepadPoller.poll(gamepads, nowMs));
 
   return Object.freeze({
     getMode: () => activeMode, getFocusedId: () => focusedId,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createSpatialDomNavigator } from '#src/spatialDom/navigator';
+import { createSpatialDomNavigator } from '#src/spatialDom/index';
 import type { SpatialRectLike } from '#src/spatialDom/types';
 
 describe('createSpatialDomNavigator', () => {

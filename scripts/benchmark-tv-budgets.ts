@@ -80,7 +80,8 @@ export const runTvBudgetBenchmark = async (rootDir = ROOT) => {
     measureJsDirectory(path.join(pkgs, 'ui-chrome', 'dist')),
     measureJsDirectories(
       distDirs([
-        'data-types', 'primitives', 'transport', 'media-parsers', 'ui-tokens', 'core', 'platform', 'device-profiles', 'platform-billing',
+        'data-types', 'primitives', 'spatial-nav', 'viewport-reclaimer', 'shortcut-registry', 'qr-svg',
+        'transport', 'media-parsers', 'ui-tokens', 'core', 'platform', 'device-profiles', 'platform-billing',
         'backend-contract', 'backend-jellyfin', 'backend-ott', 'client-env-config',
         'media-core', 'media-syncplay', 'subtitle-ass', 'playback-drm', 'playback-steering', 'playback-core', 'playback-driver-html', 'playback-driver-tizen', 'playback-driver-shaka', 'media-ads',
         'ui-kit', 'ui-player', 'ui-player-chrome', 'ui-catalog', 'ui-account', 'ui-recycler', 'ui-reader',

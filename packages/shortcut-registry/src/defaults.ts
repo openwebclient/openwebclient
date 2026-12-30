@@ -2,7 +2,7 @@ import { resolveEventOrigin, isEditableEventTarget, isNativeArrowControl, type K
 import type { NormalizedModifiers, PlayerShortcutAction, ShortcutBinding, ShortcutModifiers } from './types.ts';
 
 const ARROW_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
-const SHIFT_SYMBOLS = new Set(['?', '<', '>', '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '_', '+', '{', '}', '|', ':', '"', '~']);
+const SHIFT_SYMBOLS = '?<>!@#$%^&*()_+{}|:"\~';
 
 const DEFAULT_SPECS: ReadonlyArray<readonly [PlayerShortcutAction, string, string, string]> = [
   ['play-pause', ' ', 'Play / Pause', 'Playback'], ['play-pause', 'k', 'Play / Pause', 'Playback'],
@@ -31,7 +31,7 @@ export const normalizeMods = (key: string, mods?: ShortcutModifiers): Normalized
   ctrl: Boolean(mods?.ctrl),
   meta: Boolean(mods?.meta),
   alt: Boolean(mods?.alt),
-  shift: SHIFT_SYMBOLS.has(key) ? false : Boolean(mods?.shift),
+  shift: SHIFT_SYMBOLS.includes(key) ? false : Boolean(mods?.shift),
 });
 
 export const toComboKey = (key: string, mods?: ShortcutModifiers): string => {
@@ -44,7 +44,6 @@ export const isIgnoredShortcutOrigin = (event: KeyboardEventLike, normKey: strin
   if (isEditableEventTarget(event)) return true;
   const origin = resolveEventOrigin(event);
   if (origin?.tagName?.toUpperCase() === 'SELECT') return true;
-
   const ce = origin?.getAttribute?.('contenteditable');
   if (ce === 'true' || ce === '') return true;
   return ARROW_KEYS.has(normKey) && (lrudMode || isNativeArrowControl(event));

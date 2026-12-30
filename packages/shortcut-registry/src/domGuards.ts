@@ -44,41 +44,34 @@ export const resolveEventOrigin = (
   return isOriginLike(first) ? first : null;
 };
 
+const originInfo = (event: Pick<KeyboardEventLike, 'target' | 'composedPath'> | null | undefined) => {
+  const el = resolveEventOrigin(event);
+  if (!el) return null;
+  return { el, tag: el.tagName?.toUpperCase() ?? '', type: (typeof el.type === 'string' ? el.type : '').toLowerCase() };
+};
+
 /** Returns `true` when a keyboard event originated inside a text-entry control (even inside Shadow DOM). */
 export const isEditableEventTarget = (
   event: Pick<KeyboardEventLike, 'target' | 'composedPath'> | null | undefined,
 ): boolean => {
-  const el = resolveEventOrigin(event);
-  if (!el) return false;
-
-  const tag = el.tagName?.toUpperCase() ?? '';
-  if (tag === 'TEXTAREA') return true;
-  if (el.isContentEditable) return true;
-  if (tag === 'INPUT') {
-    const inputType = (typeof el.type === 'string' ? el.type : 'text').toLowerCase();
-    return !NON_TEXT_INPUT_TYPES.has(inputType);
-  }
-  return false;
+  const info = originInfo(event);
+  if (!info) return false;
+  if (info.tag === 'TEXTAREA' || info.el.isContentEditable) return true;
+  return info.tag === 'INPUT' && !NON_TEXT_INPUT_TYPES.has(info.type || 'text');
 };
 
 /** Returns `true` when the event originated inside a `<select>` or `<input type="range">` control. */
 export const isNativeArrowControl = (
   event: Pick<KeyboardEventLike, 'target' | 'composedPath'> | null | undefined,
 ): boolean => {
-  const el = resolveEventOrigin(event);
-  if (!el) return false;
+  const info = originInfo(event);
+  return Boolean(info && (info.tag === 'SELECT' || (info.tag === 'INPUT' && info.type === 'range')));
+};
 
-  const tag = el.tagName?.toUpperCase() ?? '';
-  if (tag === 'SELECT') return true;
-  return tag === 'INPUT' && (typeof el.type === 'string' ? el.type : '').toLowerCase() === 'range';
+const HTML_ESC: Readonly<Record<string, string>> = {
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 };
 
 /** Escapes HTML special characters for safe string interpolation. */
-export const escapeHtml = (value: unknown): string => {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-};
+export const escapeHtml = (value: unknown): string =>
+  String(value ?? '').replace(/[&<>"']/g, (ch) => HTML_ESC[ch] ?? ch);

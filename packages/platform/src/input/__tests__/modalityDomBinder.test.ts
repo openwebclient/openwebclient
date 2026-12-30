@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createEventBus } from '@openwebclient/core/eventBus';
-import { createInputManager } from '#src/input/createInputManager';
-import { bindInputModalityDom } from '#src/input/modalityDomBinder';
+import { createInputManager } from '#src/input/index';
+import { bindInputModalityDom } from '#src/input/index';
 
 describe('bindInputModalityDom', () => {
   it('mirrors input modality onto documentElement.dataset and tears down listeners cleanly', () => {
