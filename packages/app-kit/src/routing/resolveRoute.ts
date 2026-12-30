@@ -77,7 +77,7 @@ export const resolveMatchedAppRoute = <TRoute extends AppRouteMeta>(
   );
 };
 
-/** Maps the active URL path and playback state onto the canonical `<sbc-side-nav>` active path using `APP_ROUTE_MANIFEST`. */
+/** Maps the active URL path and playback state onto the canonical `<sbc-side-nav>` active path using 1-hop `navGroup` when compiled. */
 export const resolveNavPath = (
   routes: ReadonlyArray<AppRouteMeta>,
   route: string,
@@ -87,9 +87,15 @@ export const resolveNavPath = (
   if (matched.view === 'player') {
     return isLivePlayback ? '/live-tv' : '/player';
   }
+
+  if ('navGroup' in matched) {
+    return typeof matched.navGroup === 'string' ? matched.navGroup : route;
+  }
+
   if (isAppViewId(matched.view)) {
     const navGroup = APP_ROUTE_MANIFEST[matched.view].navGroup;
     if (navGroup) return navGroup;
   }
+
   return route;
 };

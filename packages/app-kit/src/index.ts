@@ -60,10 +60,13 @@ export {
   type ServerStorageLike, type ServerSwitchController, type ServerSwitchControllerOptions,
 } from './servers/index.ts';
 export {
-  ALL_APP_ROUTES, CORE_APP_ROUTES, CORE_HOME_ROUTE, EXTENDED_APP_ROUTES,
-  buildAppNavItems, extendAppRoutes, resolveAppRoute, resolveMatchedAppRoute, resolveNavPath,
+  ALL_APP_ROUTES, ALL_ROUTE_SLICES, CORE_APP_ROUTES, CORE_HOME_ROUTE, CORE_ROUTE_SLICES,
+  EXTENDED_APP_ROUTES, EXTENDED_ROUTE_SLICES,
+  bindRouteLoaders, buildAppNavItems, compileRoutes, defineRoute, extendAppRoutes,
+  resolveAppRoute, resolveMatchedAppRoute, resolveNavPath,
   type AppNavCapabilityFlags, type AppNavItem, type AppRouteMatch, type AppRouteMeta,
-  type BuildAppNavItemsOptions, type CoreAppViewId, type ExtendedAppViewId, type SharedAppViewId,
+  type BoundRoute, type BuildAppNavItemsOptions, type CompiledRoute,
+  type CoreAppViewId, type ExtendedAppViewId, type RouteSlice, type SharedAppViewId,
 } from './routing/index.ts';
 export {
   parsePlaybackStartTimeSec, parseReaderPageNumber, parseSearchQueryParam,
