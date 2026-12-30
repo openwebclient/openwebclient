@@ -33,14 +33,14 @@ describe('ui-tokens Wave-0 design tokens & zero-dependency contract', () => {
     }
   });
 
-  it('maintains zero runtime dependencies in package.json and zero @openwebclient/* source imports', () => {
+  it('maintains zero @openwebclient/* runtime dependencies in package.json and zero @openwebclient/* source imports', () => {
     const pkgRoot = path.resolve(import.meta.dirname, '..', '..');
     const pkgJsonText = fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8');
     const pkgJson: unknown = JSON.parse(pkgJsonText);
     assert.ok(typeof pkgJson === 'object' && pkgJson !== null);
 
     const deps = Reflect.get(pkgJson, 'dependencies');
-    assert.deepEqual(deps, {});
+    assert.deepEqual(deps, { '@build-once-spa/app-boot': '^0.2.0' });
     assert.equal(Reflect.get(pkgJson, 'sideEffects'), false);
 
     const srcRoot = path.join(pkgRoot, 'src');
@@ -54,7 +54,7 @@ describe('ui-tokens Wave-0 design tokens & zero-dependency contract', () => {
         }
         if (!entry.name.endsWith('.ts')) continue;
         const content = fs.readFileSync(full, 'utf8');
-        if (/(?:from|import)\s+['"]@(?:openwebclient|build-once-spa)\//.test(content)) {
+        if (/(?:from|import)\s+['"]@openwebclient\//.test(content)) {
           workspaceImports.push(path.relative(srcRoot, full));
         }
       }

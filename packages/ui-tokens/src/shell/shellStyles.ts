@@ -1,3 +1,4 @@
+import { BASE_RESET_CSS } from '@build-once-spa/app-boot/styles';
 import { SBC_SHELL_BASE_CSS } from '../styles/sharedPrimitives.ts';
 import { SBC_LIGHT_THEME_CSS } from '../theme/displayTheme.ts';
 import { SBC_DESIGN_TOKENS } from '../tokens.ts';
@@ -34,16 +35,12 @@ export const SBC_DARK_VIEWPORT_ISOLATION_CSS = [
  * - safe-area inset rules, reduced-motion, forced-colors, and `.sbc-sr-only` zero-layout-shift utility
  */
 export const SBC_CINEMA_SHELL_CSS = [
-  `*,*::before,*::after{box-sizing:border-box}`,
+  BASE_RESET_CSS,
   `:root{color-scheme:dark;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;scrollbar-width:thin;scrollbar-color:${SBC_SHELL_TOKENS.scrollbarThumb} transparent}`,
   SBC_LIGHT_THEME_CSS,
   SBC_DARK_VIEWPORT_ISOLATION_CSS,
   `html{font-size:16px;line-height:normal}`,
-  `body{margin:0;background:${SBC_SHELL_TOKENS.canvas};background-image:${SBC_SHELL_TOKENS.canvasGradient};color:${SBC_SHELL_TOKENS.text};font-family:${SBC_DESIGN_TOKENS.fontSans};overflow-x:clip}`,
-  `h1,h2,h3{text-wrap:balance}`,
-  `p{text-wrap:pretty}`,
-  `:focus:not(:focus-visible){outline:none}`,
-  `@media (forced-colors:active){:focus-visible{outline:2px solid Highlight;outline-offset:2px}}`,
+  `body{background:${SBC_SHELL_TOKENS.canvas};background-image:${SBC_SHELL_TOKENS.canvasGradient};color:${SBC_SHELL_TOKENS.text};font-family:${SBC_DESIGN_TOKENS.fontSans}}`,
   `@media (prefers-reduced-motion:reduce){:root{--sbc-duration-fast:0ms!important;--sbc-duration-base:0ms!important;--sbc-duration-slow:0ms!important}*:not([data-boot-shell]),*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}`,
   `.sbc-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}`,
   `.sbc-action-feedback{padding:0 2.25rem;font-size:.8rem;font-weight:600;color:${SBC_SHELL_TOKENS.textSecondary}}`,

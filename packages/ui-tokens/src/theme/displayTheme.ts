@@ -1,3 +1,4 @@
+import { ensureHeadStylesheet } from '@build-once-spa/app-boot/styles';
 import { appendStyleChildSafe } from '../domStyleHelpers.ts';
 import type { ThemeDocumentLike, ThemeTargetElementLike } from './types.ts';
 
@@ -69,13 +70,11 @@ const resolveRoot = (options?: DisplayThemeRuntimeOptions): ThemeTargetElementLi
 const ensureDisplaySheet = (doc: ThemeDocumentLike | null | undefined): void => {
   if (!doc?.createElement || !doc.head?.appendChild) return;
 
-  const existing = doc.getElementById?.(DISPLAY_THEME_STYLE_ID) ?? null;
-  if (existing) { existing.textContent = SBC_LIGHT_THEME_CSS; return; }
-
-  const created = doc.createElement('style');
-  created.id = DISPLAY_THEME_STYLE_ID;
-  created.textContent = SBC_LIGHT_THEME_CSS;
-  appendStyleChildSafe(doc.head, created);
+  ensureHeadStylesheet(DISPLAY_THEME_STYLE_ID, SBC_LIGHT_THEME_CSS, {
+    head: { appendChild: (node) => appendStyleChildSafe(doc.head, node) },
+    getElementById: (id) => doc.getElementById?.(id) ?? null,
+    createElement: doc.createElement.bind(doc),
+  });
 };
 
 /** Resolves the initial display theme from persisted storage, falling back to `prefers-color-scheme`. */

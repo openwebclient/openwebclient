@@ -163,7 +163,9 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@build-once-spa/app-boot": "^0.2.0"
+  },
   "publishConfig": {
     "access": "public"
   },

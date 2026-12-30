@@ -1,3 +1,4 @@
+export { createMediaBootPreset } from './createMediaBootPreset.ts';
 export { createOpenClientApp } from './createOpenClientApp.ts';
 export { mountOpenClientShell } from './mountOpenClientShell.ts';
 export {
@@ -10,6 +11,10 @@ export {
   type StandardShellEventBinderHandle,
 } from './standardShellEventBinder.ts';
 export type {
+  MediaBootPresetMounted,
+  MediaBootPresetOptions,
+  MediaBootPresetServices,
+  MediaBootShellElements,
   MountOpenClientShellOptions,
   MountedOpenClientShell,
   OpenClientAppHandle,
