@@ -5,7 +5,20 @@ export {
   type AdCreative,
   type AdPod,
 } from './adBreakManager.ts';
-export type { ParsedVastResponse, VastMediaFile, VastParsedAd } from './types.ts';
+export type {
+  ActiveAdBreakSnapshot,
+  AdDateRangeBound,
+  BufferedChannelTransition,
+  ChannelLivenessResult,
+  LiveAdTransitionBuffer,
+  ParsedVastResponse,
+  VastMediaFile,
+  VastParsedAd,
+} from './types.ts';
+export {
+  createLiveAdTransitionBuffer,
+  reconcileActiveAdBreak,
+} from './adBreakReconciler.ts';
 export { parseVastTimecodeSec, parseVastXml } from './vastParser.ts';
 export {
   createSsaiTimeline,

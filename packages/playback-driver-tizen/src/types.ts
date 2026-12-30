@@ -25,15 +25,29 @@ export interface TizenAvPlayApiLike {
   getDuration?(): number;
 }
 
+/** DRM configuration passed to `TizenAvPlayDriver.load`. */
+export interface TizenAvPlayDrmConfig {
+  type: 'PLAYREADY' | 'WIDEVINE';
+  licenseServer: string;
+  customData?: string;
+}
+
+/** Structural contract for `createAppLifecycleGuard` wired into `createTizenAvPlayDriver`. */
+export interface TizenLifecycleGuardLike {
+  isSuspended(): boolean;
+  start(): () => void;
+  stop(): void;
+}
+
 /** Normalized playback driver wrapping Samsung Tizen AVPlay with seconds-based controls. */
 export interface TizenAvPlayDriver {
   readonly available: boolean;
-  load(streamUrl: string, drm?: { type: 'PLAYREADY' | 'WIDEVINE'; licenseServer: string; customData?: string }): Promise<void>;
+  load(streamUrl: string, drm?: TizenAvPlayDrmConfig, loadOptions?: { isLive?: boolean }): Promise<void>;
   play(): void;
   pause(): void;
   seekToSec(sec: number): void;
   suspend(): void;
-  restore(): void;
+  restore(): Promise<void>;
   stop(): void;
   destroy(): void;
   getCurrentTimeSec(): number;

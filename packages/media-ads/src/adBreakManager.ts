@@ -1,51 +1,26 @@
 import type { EventBus } from '@openwebclient/data-types/runtime';
+import type { AdBeaconEntry, AdBreakState, AdCreative, AdPod } from './types.ts';
 
-/** Single linear ad creative with duration in seconds and optional skip threshold. */
-export interface AdCreative {
-  id: string;
-  durationSec: number;
-  skippableAfterSec?: number | null;
-}
+export type { AdBeaconEntry, AdBreakState, AdCreative, AdPod } from './types.ts';
 
-/** Ordered sequence of ad creatives scheduled within one ad break pod. */
-export interface AdPod {
-  id: string;
-  ads: AdCreative[];
-}
-
-/** Timestamped tracking beacon emitted during ad pod playback lifecycle. */
-export interface AdBeaconEntry {
-  eventType: string;
-  adId: string | null;
-  podId: string | null;
-  timestamp: number;
-}
-
-/** Snapshot of active ad pod progress, remaining duration, and skip eligibility. */
-export interface AdBreakState {
-  active: boolean;
-  podId: string | null;
-  adIndex: number;
-  totalAds: number;
-  currentAd: AdCreative | null;
-  elapsedSec: number;
-  remainingSec: number;
-  canSkip: boolean;
-  skipCountdownSec: number | null;
-}
+const MAX_POD_ADS = 20;
+const DEFAULT_MAX_BEACONS = 200;
 
 export const createAdBreakManager = ({
   eventBus = null,
   beaconSink = null,
+  maxBeacons = DEFAULT_MAX_BEACONS,
 }: {
   eventBus?: EventBus | null;
   beaconSink?: ((entry: AdBeaconEntry) => void) | null;
+  maxBeacons?: number;
 } = {}) => {
   let activePod: AdPod | null = null;
   let adIndex = 0;
   let elapsedSec = 0;
   const firedQuartiles = new Set<string>();
   const beacons: AdBeaconEntry[] = [];
+  const beaconCap = Number.isFinite(maxBeacons) && maxBeacons > 0 ? Math.floor(maxBeacons) : DEFAULT_MAX_BEACONS;
 
   const fireBeacon = (eventType: string, ad: AdCreative | null): AdBeaconEntry => {
     const entry: AdBeaconEntry = {
@@ -54,6 +29,7 @@ export const createAdBreakManager = ({
       podId: activePod?.id ?? null,
       timestamp: Date.now(),
     };
+    if (beacons.length >= beaconCap) beacons.shift();
     beacons.push(entry);
     if (typeof beaconSink === 'function') beaconSink(entry);
     if (eventBus) eventBus.emit(`ads:${eventType}`, entry);
@@ -85,11 +61,19 @@ export const createAdBreakManager = ({
   };
 
   const startPod = (pod: AdPod): AdBreakState => {
-    if (!pod || !Array.isArray(pod.ads) || pod.ads.length === 0) {
-      throw new Error('Ad pod must contain at least one ad.');
-    }
+    const validAds = (pod && Array.isArray(pod.ads) ? pod.ads : [])
+      .filter((a) => a && Number.isFinite(a.durationSec) && a.durationSec > 0)
+      .slice(0, MAX_POD_ADS)
+      .map((a) => ({
+        ...a,
+        skippableAfterSec:
+          typeof a.skippableAfterSec === 'number' && Number.isFinite(a.skippableAfterSec) && a.skippableAfterSec >= 0
+            ? a.skippableAfterSec
+            : null,
+      }));
+    if (validAds.length === 0) throw new Error('Ad pod must contain at least one ad.');
 
-    activePod = pod;
+    activePod = { id: pod.id, ads: validAds };
     adIndex = 0;
     elapsedSec = 0;
     firedQuartiles.clear();

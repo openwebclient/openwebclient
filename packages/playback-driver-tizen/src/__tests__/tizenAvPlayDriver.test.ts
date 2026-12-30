@@ -84,4 +84,87 @@ describe('createTizenAvPlayDriver', () => {
     assert.ok(events.some((e) => e[0] === 'prog' && e[1] === 50));
     assert.ok(events.some((e) => e[0] === 'err' && e[1] === 'PLAYER_ERROR_CONNECTION_FAILED'));
   });
+
+  it('wires lifecycleGuard so live streams fast-fail dead sockets and re-anchor to live edge on wake', async () => {
+    const bus = createEventBus();
+    const calls: unknown[][] = [];
+    const wakeEvents: string[] = [];
+    bus.on('avplay:live-reanchored', () => wakeEvents.push('reanchored'));
+    bus.on('avplay:wake-failed', () => wakeEvents.push('wake-failed'));
+
+    let guardStarted = 0;
+    let guardStopped = 0;
+    const mockAvPlay: TizenAvPlayApiLike = {
+      open: (u: string) => { calls.push(['open', u]); },
+      setListener: () => {},
+      prepareAsync: (ok: () => void) => { ok(); },
+      play: () => { calls.push(['play']); },
+      pause: () => {},
+      seekTo: () => {},
+      stop: () => { calls.push(['stop']); },
+      close: () => { calls.push(['close']); },
+      suspend: () => { calls.push(['suspend']); },
+      restore: (u?: string, ms?: number) => { calls.push(['restore', u, ms]); },
+    };
+
+    const driver = createTizenAvPlayDriver({
+      avplay: mockAvPlay,
+      eventBus: bus,
+      isLive: true,
+      wakeTimeoutMs: 50,
+      onLiveWakeReanchor: (u) => `${u}?live=1`,
+      lifecycleGuard: {
+        isSuspended: () => false,
+        start: () => { guardStarted += 1; return () => {}; },
+        stop: () => { guardStopped += 1; },
+      },
+    });
+
+    assert.equal(guardStarted, 1);
+    await driver.load('https://cdn.example/live.m3u8');
+    bus.emit('platform:suspend', { reason: 'visibility-hidden' });
+    bus.emit('platform:resume', { reason: 'visibility-visible' });
+    await new Promise((r) => setTimeout(r, 10));
+
+    assert.ok(!calls.some((c) => c[0] === 'restore'));
+    assert.ok(calls.some((c) => c[0] === 'open' && c[1] === 'https://cdn.example/live.m3u8?live=1'));
+    assert.deepEqual(wakeEvents, ['reanchored']);
+
+    driver.destroy();
+    assert.equal(guardStopped, 1);
+  });
+
+  it('fast-fails dead socket when live wake prepareAsync times out', async () => {
+    const bus = createEventBus();
+    const wakeEvents: string[] = [];
+    bus.on('avplay:wake-failed', () => wakeEvents.push('wake-failed'));
+
+    let loadCount = 0;
+    const mockAvPlay: TizenAvPlayApiLike = {
+      open: () => {},
+      setListener: () => {},
+      prepareAsync: (ok: () => void) => {
+        loadCount += 1;
+        if (loadCount === 1) ok();
+        // Second call (on wake) hangs to simulate dead socket
+      },
+      play: () => {},
+      pause: () => {},
+      seekTo: () => {},
+      stop: () => {},
+      close: () => {},
+    };
+
+    const driver = createTizenAvPlayDriver({
+      avplay: mockAvPlay,
+      eventBus: bus,
+      isLive: true,
+      wakeTimeoutMs: 15,
+    });
+    await driver.load('https://cdn.example/live.m3u8');
+    driver.suspend();
+    await driver.restore();
+    assert.deepEqual(wakeEvents, ['wake-failed']);
+    driver.destroy();
+  });
 });

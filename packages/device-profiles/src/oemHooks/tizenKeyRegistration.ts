@@ -27,11 +27,13 @@ const isTizenTvInputDevice = (v: unknown): v is TizenTvInputDeviceLike => {
   return Boolean(v && typeof v === 'object' && ('registerKeyBatch' in v || 'registerKey' in v));
 };
 
+const hasTizen = (g: unknown): g is { tizen?: { tvinputdevice?: unknown } } =>
+  Boolean(g && typeof g === 'object' && 'tizen' in g);
+
 const resolveGlobalTizenInputDevice = (): TizenTvInputDeviceLike | null => {
-  if (typeof globalThis === 'undefined') return null;
-  const tizen = Reflect.get(globalThis, 'tizen');
-  if (!tizen || typeof tizen !== 'object') return null;
-  const dev = Reflect.get(tizen, 'tvinputdevice');
+  const g: unknown = typeof globalThis !== 'undefined' ? globalThis : null;
+  if (!hasTizen(g)) return null;
+  const dev = g.tizen?.tvinputdevice;
   return isTizenTvInputDevice(dev) ? dev : null;
 };
 
