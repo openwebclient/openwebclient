@@ -1,4 +1,10 @@
 import type { BackendUser, JsonHttpRequest, ProfileRecord } from '@openwebclient/data-types/backend';
+import {
+  DEFAULT_PROBE_TIMEOUT_MS,
+  probeServerReachability,
+  type FetchLike,
+  type ReachabilityProbeResult,
+} from '@openwebclient/transport';
 
 /** Mutable authentication session state shared across Jellyfin REST domain factories. */
 export interface JellyfinAdapterState {
@@ -48,10 +54,12 @@ export const createJellyfinAuthAndProfiles = ({
   request,
   state,
   origin,
+  fetchImpl = typeof fetch !== 'undefined' ? (u, init) => fetch(u, init) : null,
 }: {
   request: JsonHttpRequest;
   state: JellyfinAdapterState;
   origin: string;
+  fetchImpl?: FetchLike | null;
 }) => {
   const authenticateWithQuickConnect = async (secret: string): Promise<JellyfinAuthResult> => {
     const data = await request<JellyfinAuthResponse>('POST', '/Users/AuthenticateWithQuickConnect', {
@@ -70,6 +78,18 @@ export const createJellyfinAuthAndProfiles = ({
     }),
     async discoverServer() {
       return request('GET', '/System/Info/Public');
+    },
+    async probeReachability({
+      timeoutMs = DEFAULT_PROBE_TIMEOUT_MS,
+      signal,
+    }: { timeoutMs?: number; signal?: AbortSignal } = {}): Promise<ReachabilityProbeResult> {
+      return probeServerReachability({
+        origin,
+        pathname: '/System/Info/Public',
+        fetchImpl,
+        timeoutMs,
+        ...(signal ? { signal } : {}),
+      });
     },
     async signInWithPassword({ username, email, password }: { username?: string; email?: string; password?: string }) {
       const data = await request<JellyfinAuthResponse>('POST', '/Users/AuthenticateByName', {
