@@ -1,7 +1,7 @@
 {
   "name": "@openwebclient/media-parsers",
   "version": "0.1.1",
-  "description": "Wave-0 zero-DOM media parsers for WebVTT/SRT/ASS subtitles, binary BIF trickplay archives, M3U IPTV playlists, and YouTube URLs.",
+  "description": "Wave-0 zero-DOM media parsers for WebVTT/SRT/ASS subtitles, binary BIF trickplay archives, M3U playlists, YouTube URLs, and CBZ/EPUB/PDF/ZIP archives.",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
@@ -92,10 +92,18 @@
     "esm",
     "parsers",
     "subtitles",
+    "webvtt",
+    "srt",
+    "ass",
     "bif",
-    "m3u"
+    "trickplay",
+    "m3u",
+    "cbz",
+    "epub",
+    "zip",
+    "zero-dom"
   ],
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.18.0"
   }
 }
