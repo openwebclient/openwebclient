@@ -24,12 +24,25 @@ describe('createEventBus', () => {
     let count = 0;
     sut.once('app:ready', () => {
       count += 1;
+      sut.emit('app:ready', {});
     });
 
     sut.emit('app:ready', {});
     sut.emit('app:ready', {});
 
     assert.equal(count, 1);
+  });
+
+  it('allows unsubscribing a once() listener before it fires', () => {
+    let count = 0;
+    const unsub = sut.once('app:ready', () => {
+      count += 1;
+    });
+
+    unsub();
+    sut.emit('app:ready', {});
+
+    assert.equal(count, 0);
   });
 
   it('broadcasts all events to wildcard (*) subscribers', () => {

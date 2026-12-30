@@ -62,7 +62,8 @@ export const createEventBus = ({ maxHistory = 100 }: CreateEventBusOptions = {})
   };
 
   const once = <T = unknown>(type: string, handler: EventBusHandler<T>): Unsubscribe => {
-    const unsubscribe = on<T>(type, (detail, event) => {
+    let unsubscribe: Unsubscribe = () => {};
+    unsubscribe = on<T>(type, (detail, event) => {
       unsubscribe();
       handler(detail, event);
     });
