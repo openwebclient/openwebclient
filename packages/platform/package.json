@@ -85,7 +85,7 @@
     "gamepad"
   ],
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.18.0"
   },
   "devDependencies": {
     "@openwebclient/core": "^0.1.16"
