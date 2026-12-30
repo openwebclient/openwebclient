@@ -4,7 +4,7 @@ import type { ThemeDefinition } from '../types.ts';
 export const THEME_PRESET: ThemeDefinition = createThemePreset({
   id: 'high-contrast-light',
   label: 'High Contrast Light',
-  description: 'Pure white high-contrast light mode for maximum legibility.',
+  description: 'High-contrast light mode.',
   polarity: 'light',
   variant: 'high-contrast',
   palette: {

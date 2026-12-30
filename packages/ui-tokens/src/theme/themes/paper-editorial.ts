@@ -4,7 +4,7 @@ import type { ThemeDefinition } from '../types.ts';
 export const THEME_PRESET: ThemeDefinition = createThemePreset({
   id: 'paper-editorial',
   label: 'Paper Editorial',
-  description: 'Warm archival paper surface with burnished bronze accents.',
+  description: 'Archival paper surface with bronze accents.',
   polarity: 'light',
   variant: 'editorial',
   palette: {

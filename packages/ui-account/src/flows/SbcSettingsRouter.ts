@@ -10,6 +10,7 @@ import {
   writeElementChecked,
   writeElementValue,
 } from '@openwebclient/ui-kit/dom-utils';
+import { ensureChildNodesCompat } from '../account/serverSwitcherPatch.ts';
 
 const SETTINGS_TABS = [
   { id: 'general', label: 'General & Appearance' },
@@ -32,38 +33,17 @@ const ROUTER_STYLES = `[hidden]{display:none!important}.wrap{display:grid;gap:.8
 .row{display:flex;gap:.6rem;flex-wrap:wrap}select,button.act{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border-strong);border-radius:8px;padding:.4rem .65rem;cursor:pointer}
 pre{margin:0;background:var(--sbc-surface-deep);border:1px solid var(--sbc-border);padding:.7rem;border-radius:8px;color:var(--sbc-text-secondary);font-size:.78rem;overflow-x:auto}`;
 
-const ensureChildNodesCompat = (root: ShadowRoot | null): void => {
-  if (!root) return;
-  const mockRoot: { innerHTML?: string } = root;
-  if ('childNodes' in root) return;
-  Object.defineProperty(root, 'childNodes', { get: () => (mockRoot.innerHTML ? [{}] : []), configurable: true });
-};
-
 const createRouterTemplate = (): string => {
   const tabsHtml = SETTINGS_TABS.map(
     (t) => `<button type="button" role="tab" aria-selected="false" data-tab="${t.id}">${escapeHtml(t.label)}</button>`,
   ).join('');
 
-  return `<div class="wrap"><div class="tabs" role="tablist">${tabsHtml}</div>
-    <div class="pane" role="tabpanel" data-pane="general">
-      <label>App Language:<select data-setting="appLanguage"><option value="en-US">English (US)</option><option value="es-419">Español (LatAm)</option><option value="fr-FR">Français</option><option value="ja-JP">日本語</option><option value="ar-SA">العربية (RTL)</option></select></label>
-      <div class="slot-card"><slot name="${SETTINGS_SLOTS.APPEARANCE}"></slot></div>
-    </div>
-    <div class="pane" role="tabpanel" data-pane="servers" hidden>
-      <div class="slot-card"><h3 class="slot-title">Runtime Server &amp; LAN Gateway</h3><p class="slot-desc">Switch between built-in Open Catalog, local Jellyfin, or LAN gateway targets without reloading.</p><slot name="${SETTINGS_SLOTS.SERVERS}"></slot></div>
-    </div>
-    <div class="pane" role="tabpanel" data-pane="subtitles" hidden>
-      <label><input type="checkbox" data-setting="closedCaptions" /> Enable Closed Captions</label>
-      <label><input type="checkbox" data-setting="autoplayNext" checked /> Autoplay Next Episode</label>
-      <div class="slot-card"><slot name="${SETTINGS_SLOTS.SUBTITLES}"></slot></div>
-    </div>
-    <div class="pane" role="tabpanel" data-pane="privacy" hidden>
-      <div class="row"><button type="button" class="act" data-privacy="clear-watch-history">Clear Watch History</button><button type="button" class="act" data-privacy="clear-search-history">Clear Search History</button><button type="button" class="act" data-privacy="do-not-sell">Do Not Sell My Data Preferences</button></div>
-    </div>
-    <div class="pane" role="tabpanel" data-pane="legal" hidden>
-      <div>MIT Open-Source Reference Client — Terms of Service &amp; Privacy Notice.</div><pre data-bind="device-info">{}</pre>
-    </div>
-  </div>`;
+  return `<div class="wrap"><div class="tabs" role="tablist">${tabsHtml}</div>` +
+`<div class="pane" role="tabpanel" data-pane="general"><label>App Language:<select data-setting="appLanguage"><option value="en-US">English (US)</option><option value="es-419">Español (LatAm)</option><option value="fr-FR">Français</option><option value="ja-JP">日本語</option><option value="ar-SA">العربية (RTL)</option></select></label><div class="slot-card"><slot name="${SETTINGS_SLOTS.APPEARANCE}"></slot></div></div>` +
+`<div class="pane" role="tabpanel" data-pane="servers" hidden><div class="slot-card"><h3 class="slot-title">Runtime Server &amp; LAN Gateway</h3><p class="slot-desc">Switch Open Catalog, Jellyfin, or LAN targets.</p><slot name="${SETTINGS_SLOTS.SERVERS}"></slot></div></div>` +
+`<div class="pane" role="tabpanel" data-pane="subtitles" hidden><label><input type="checkbox" data-setting="closedCaptions" /> Enable Closed Captions</label><label><input type="checkbox" data-setting="autoplayNext" checked /> Autoplay Next Episode</label><div class="slot-card"><slot name="${SETTINGS_SLOTS.SUBTITLES}"></slot></div></div>` +
+`<div class="pane" role="tabpanel" data-pane="privacy" hidden><div class="row"><button type="button" class="act" data-privacy="clear-watch-history">Clear Watch History</button><button type="button" class="act" data-privacy="clear-search-history">Clear Search History</button><button type="button" class="act" data-privacy="do-not-sell">Do Not Sell My Data</button></div></div>` +
+`<div class="pane" role="tabpanel" data-pane="legal" hidden><div>MIT Open-Source Client — Terms &amp; Privacy.</div><pre data-bind="device-info">{}</pre></div></div>`;
 };
 
 /** Tabbed settings router hosting slotted Appearance, Servers & Gateway, and Captions sections. */

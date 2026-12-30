@@ -4,7 +4,7 @@ import type { ThemeDefinition } from '../types.ts';
 export const THEME_PRESET: ThemeDefinition = createThemePreset({
   id: 'high-contrast-dark',
   label: 'High Contrast Dark',
-  description: 'Pure black high-contrast dark mode for maximum legibility.',
+  description: 'High-contrast dark mode.',
   polarity: 'dark',
   variant: 'high-contrast',
   palette: {

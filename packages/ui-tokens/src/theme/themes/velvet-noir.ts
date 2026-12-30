@@ -4,7 +4,7 @@ import type { ThemeDefinition } from '../types.ts';
 export const THEME_PRESET: ThemeDefinition = createThemePreset({
   id: 'velvet-noir',
   label: 'Velvet Noir',
-  description: 'Warm espresso dark reading canvas with amber accents.',
+  description: 'Espresso dark reading canvas with amber accents.',
   polarity: 'dark',
   variant: 'reading',
   palette: {

@@ -16,7 +16,7 @@ export const SOURCE_LAUNCHER_STYLES = `
 input[type="text"],select{width:100%;box-sizing:border-box;padding:.52rem .78rem;border-radius:var(--sbc-radius-sm,6px);border:1px solid var(--sbc-border,rgba(255,255,255,.12));background:var(--sbc-surface-deep,#08090d);color:var(--sbc-text,#f5f7fa);font-size:.85rem}
 input[type="text"]:focus,select:focus{outline:none;border-color:var(--sbc-border-accent,#fff);box-shadow:var(--sbc-focus-glow,0 0 0 2px var(--sbc-border-hover, rgba(255,255,255,.8)))}
 button{padding:.5rem .88rem;border-radius:var(--sbc-radius-sm,6px);border:1px solid var(--sbc-border,rgba(255,255,255,.12));background:var(--sbc-surface-alt,#1b1e28);color:var(--sbc-text,#f5f7fa);font-size:.82rem;font-weight:700;cursor:pointer;transition:border-color 140ms ease,box-shadow 140ms ease,transform 140ms ease}
-button:hover,button:focus-visible{border-color:var(--sbc-border-accent,#fff);box-shadow:var(--sbc-focus-glow,0 0 0 2px var(--sbc-border-hover, rgba(255,255,255,.8)));outline:none}
+button:hover{border-color:var(--sbc-border-accent,#fff);box-shadow:var(--sbc-focus-glow,0 0 0 2px var(--sbc-border-hover, rgba(255,255,255,.8)))}
 button.primary{background:var(--sbc-cta-gradient,linear-gradient(180deg,#e50914,#c80710));color:var(--sbc-on-primary,#fff);border-color:transparent}
 .preset-btn{font-size:.76rem;padding:.38rem .72rem;border-radius:var(--sbc-radius-pill,999px)}
 .playlist{display:flex;flex-direction:column;gap:.4rem;max-height:220px;overflow-y:auto}

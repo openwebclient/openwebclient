@@ -4,7 +4,7 @@ import type { ThemeDefinition } from '../types.ts';
 export const THEME_PRESET: ThemeDefinition = createThemePreset({
   id: 'studio-broadcast',
   label: 'Studio Broadcast',
-  description: 'Clean studio light-slate broadcast palette with cobalt accents.',
+  description: 'Light-slate broadcast palette with cobalt accents.',
   polarity: 'light',
   variant: 'broadcast',
   palette: {

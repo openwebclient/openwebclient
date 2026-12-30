@@ -8,6 +8,7 @@ import {
   writeElementChecked,
   writeElementValue,
 } from '@openwebclient/ui-kit/dom-utils';
+import { ensureChildNodesCompat } from './serverSwitcherPatch.ts';
 
 const SETTINGS_PANEL_STYLES = `.panel{background:var(--sbc-surface,#14161d);border:1px solid var(--sbc-border);border-radius:12px;padding:1.15rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.75rem;max-width:560px}
 label{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.9rem}
@@ -25,13 +26,6 @@ const SETTINGS_PANEL_TEMPLATE = `<div class="panel">
   </select></label>
   <pre data-bind="device-info">{}</pre>
 </div>`;
-
-const ensureChildNodesCompat = (root: ShadowRoot | null): void => {
-  if (!root) return;
-  const mockRoot: { innerHTML?: string } = root;
-  if ('childNodes' in root) return;
-  Object.defineProperty(root, 'childNodes', { get: () => (mockRoot.innerHTML ? [{}] : []), configurable: true });
-};
 
 export class SbcSettingsPanel extends PatchableElement {
   private _settings: Record<string, unknown> = {};

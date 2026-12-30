@@ -20,7 +20,7 @@ export const ANCHOR_CINEMA_AND_DOCS_ITEMS: ReadonlyArray<RawMediaItemInput> = Ob
     posterUrl: buildCinemaArtworkDataUri('boxing'),
     backdropUrl: buildCinemaArtworkDataUri('boxing'),
     previewUrl: OPEN_REFERENCE_STREAM_CATALOG.joeLouis.url,
-    synopsis: 'Public-domain 1953 heavyweight boxing classic featuring archival championship fight footage of the Brown Bomber, Joe Louis.',
+    synopsis: '1953 heavyweight boxing archive of Joe Louis.',
     communityRating: 4.8,
   },
   {
@@ -37,7 +37,7 @@ export const ANCHOR_CINEMA_AND_DOCS_ITEMS: ReadonlyArray<RawMediaItemInput> = Ob
     posterUrl: buildCinemaArtworkDataUri('sparring'),
     backdropUrl: buildCinemaArtworkDataUri('sparring'),
     previewUrl: OPEN_REFERENCE_STREAM_CATALOG.boxingSparring.url,
-    synopsis: 'Open archival ringside sparring rounds highlighting footwork, jab-cross combinations, slip counters, and inside pocket exchanges.',
+    synopsis: 'Archival ringside boxing sparring rounds.',
     communityRating: 4.6,
   },
   {
@@ -54,7 +54,7 @@ export const ANCHOR_CINEMA_AND_DOCS_ITEMS: ReadonlyArray<RawMediaItemInput> = Ob
     posterUrl: buildCinemaArtworkDataUri('grappling'),
     backdropUrl: buildCinemaArtworkDataUri('grappling'),
     previewUrl: OPEN_REFERENCE_STREAM_CATALOG.combatWrestling.url,
-    synopsis: 'Creative Commons full dual-meet grappling showcase featuring single-leg entries, scrambles, reversals, and mat-control finishes.',
+    synopsis: 'CC dual-meet grappling and takedowns showcase.',
     communityRating: 4.7,
   },
   {
@@ -71,7 +71,7 @@ export const ANCHOR_CINEMA_AND_DOCS_ITEMS: ReadonlyArray<RawMediaItemInput> = Ob
     hasEmbeddedSubtitles: true,
     posterUrl: buildCinemaArtworkDataUri('cyberpunk'),
     backdropUrl: buildCinemaArtworkDataUri('cyberpunk'),
-    synopsis: 'CC-BY Blender sci-fi action film set in futuristic Amsterdam where cyborgs and warriors battle to stop a robotic apocalypse.',
+    synopsis: 'CC-BY Blender sci-fi action short.',
     communityRating: 4.8,
   },
   SCIFI_008_SERIES_ITEM,
@@ -89,7 +89,7 @@ export const ANCHOR_CINEMA_AND_DOCS_ITEMS: ReadonlyArray<RawMediaItemInput> = Ob
     posterUrl: buildCinemaArtworkDataUri('clockwork'),
     backdropUrl: buildCinemaArtworkDataUri('clockwork'),
     previewUrl: OPEN_REFERENCE_STREAM_CATALOG.elephantsDream.url,
-    synopsis: 'CC-BY open animated feature exploring a towering biomechanical labyrinth with experimental sound design and stylized lighting.',
+    synopsis: 'CC-BY surreal biomechanical animated short.',
     communityRating: 4.6,
   },
   {
@@ -105,7 +105,7 @@ export const ANCHOR_CINEMA_AND_DOCS_ITEMS: ReadonlyArray<RawMediaItemInput> = Ob
     streamFormat: OPEN_REFERENCE_STREAM_CATALOG.bigBuckBunnyHls.format,
     posterUrl: buildCinemaArtworkDataUri('forest'),
     backdropUrl: buildCinemaArtworkDataUri('forest'),
-    synopsis: 'CC-BY high-motion animated action comedy served over adaptive HLS for benchmarking 60fps decoding and smooth scrubbing.',
+    synopsis: 'CC-BY 60fps HLS animated comedy.',
     communityRating: 4.8,
   },
   {
@@ -121,7 +121,7 @@ export const ANCHOR_CINEMA_AND_DOCS_ITEMS: ReadonlyArray<RawMediaItemInput> = Ob
     streamFormat: OPEN_REFERENCE_STREAM_CATALOG.heliocentrism.format,
     posterUrl: buildCinemaArtworkDataUri('optics'),
     backdropUrl: buildCinemaArtworkDataUri('optics'),
-    synopsis: 'Open MPEG-DASH science documentary tracing orbital mechanics, astronomical optics, and modern telemetry engineering.',
+    synopsis: 'Open MPEG-DASH orbital mechanics documentary.',
     communityRating: 4.7,
   },
 ]);

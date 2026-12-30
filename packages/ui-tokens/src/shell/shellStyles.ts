@@ -5,15 +5,15 @@ import { SBC_DESIGN_TOKENS } from '../tokens.ts';
 
 /** Canonical token references for cinema shell layout, scrollbars, focus glow, and safe-area insets. */
 export const SBC_SHELL_TOKENS = Object.freeze({
-  canvas: `var(--sbc-canvas, ${SBC_DESIGN_TOKENS.canvas})`,
-  canvasGradient: `var(--sbc-canvas-gradient, ${SBC_DESIGN_TOKENS.canvasGradient})`,
-  surface: `var(--sbc-surface, ${SBC_DESIGN_TOKENS.surface})`,
-  surfaceDeep: `var(--sbc-surface-deep, ${SBC_DESIGN_TOKENS.surfaceDeep})`,
-  text: `var(--sbc-text, ${SBC_DESIGN_TOKENS.text})`,
-  textSecondary: `var(--sbc-text-secondary, ${SBC_DESIGN_TOKENS.textSecondary})`,
-  textMuted: `var(--sbc-text-muted, ${SBC_DESIGN_TOKENS.textMuted})`,
-  focusGlow: `var(--sbc-focus-glow, ${SBC_DESIGN_TOKENS.focusGlow})`,
-  specularTop: `var(--sbc-specular-top, ${SBC_DESIGN_TOKENS.specularTop})`,
+  canvas: SBC_DESIGN_TOKENS.canvas,
+  canvasGradient: SBC_DESIGN_TOKENS.canvasGradient,
+  surface: SBC_DESIGN_TOKENS.surface,
+  surfaceDeep: SBC_DESIGN_TOKENS.surfaceDeep,
+  text: SBC_DESIGN_TOKENS.text,
+  textSecondary: SBC_DESIGN_TOKENS.textSecondary,
+  textMuted: SBC_DESIGN_TOKENS.textMuted,
+  focusGlow: SBC_DESIGN_TOKENS.focusGlow,
+  specularTop: SBC_DESIGN_TOKENS.specularTop,
   safeAreaInset: 'var(--sbc-safe-area-inset, 0px)',
   scrollbarThumb: 'var(--sbc-scrollbar-thumb, color-mix(in srgb, currentColor 20%, transparent))',
 });

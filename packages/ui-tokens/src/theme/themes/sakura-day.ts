@@ -4,7 +4,7 @@ import type { ThemeDefinition } from '../types.ts';
 export const THEME_PRESET: ThemeDefinition = createThemePreset({
   id: 'sakura-day',
   label: 'Sakura Day',
-  description: 'Bright daylight anime theme with burnt-tangerine primary controls.',
+  description: 'Daylight anime theme with tangerine controls.',
   polarity: 'light',
   variant: 'cinema',
   palette: {

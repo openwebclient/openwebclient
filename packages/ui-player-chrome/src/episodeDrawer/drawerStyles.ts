@@ -18,7 +18,6 @@ export const EPISODE_DRAWER_STYLES = `@keyframes sbcDrawerIn{from{opacity:0;tran
 .episode-btn{width:100%;text-align:start;display:grid;grid-template-columns:auto 1fr;gap:.75rem;align-items:center;padding:.68rem .78rem;border-radius:var(--sbc-radius-md,10px);border:1px solid var(--sbc-border,rgba(255,255,255,.1));background:var(--sbc-surface-alt,#1b1e28);color:var(--sbc-text,#f5f7fa);cursor:pointer}
 .episode-btn:hover{background:var(--sbc-surface-elevated,#232734);border-color:var(--sbc-border-hover,rgba(255,255,255,.3))}
 .episode-btn[aria-current="true"]{border-color:var(--sbc-primary,#e50914);background:var(--sbc-surface-elevated,#232734);box-shadow:inset 3px 0 0 var(--sbc-primary,#e50914)}
-.close-btn:focus-visible,.season-tab:focus-visible,.season-select:focus-visible,.episode-btn:focus-visible{outline:none;border-color:var(--sbc-border-accent,#fff);box-shadow:var(--sbc-focus-glow,0 0 0 2px #fff,0 0 0 4.5px var(--sbc-primary,#e50914))}
 .episode-thumb-wrap{position:relative;width:88px;aspect-ratio:16/9;border-radius:var(--sbc-radius-sm,6px);overflow:hidden;background:var(--sbc-surface-deep,#08090d);border:1px solid var(--sbc-border,rgba(255,255,255,.08));display:flex;align-items:center;justify-content:center}
 .episode-thumb{width:100%;height:100%;object-fit:cover;display:block}
 .episode-num{font-family:var(--sbc-font-mono,monospace);font-size:.76rem;font-weight:700;color:var(--sbc-text-secondary,#cbd2dc)}
@@ -34,5 +33,5 @@ export const EPISODE_DRAWER_STYLES = `@keyframes sbcDrawerIn{from{opacity:0;tran
 .error-card{border-color:var(--sbc-danger,#e50914);background:rgba(229,9,20,.1);color:var(--sbc-text,#f5f7fa)}
 .error-card strong{display:block;margin-bottom:.25rem;color:var(--sbc-accent-soft,#fda4af)}
 @media (max-width:640px){.drawer-backdrop{align-items:flex-end}.drawer-panel{width:100vw;height:min(85vh,100%);border-left:0;border-top:1px solid var(--sbc-border-strong,rgba(255,255,255,.16));border-radius:var(--sbc-radius-lg,14px) var(--sbc-radius-lg,14px) 0 0}}
-@media (prefers-reduced-motion:reduce){.drawer-panel{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.drawer-panel{animation:none!important;transition:none!important}}`;`;
 `;

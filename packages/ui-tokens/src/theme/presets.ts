@@ -7,7 +7,7 @@ export const MIDNIGHT_CINEMA_THEME: ThemeDefinition = Object.freeze({
   ...GOLDEN_WIND_THEME,
   id: 'midnight-cinema',
   label: 'Midnight Cinema',
-  description: 'Neutral near-black theater canvas with hairline inner rims and a single restrained crimson accent.',
+  description: 'Near-black theater canvas with crimson accent.',
   palette: Object.freeze({
     ...GOLDEN_WIND_THEME.palette,
     canvas: '#0b0c10',

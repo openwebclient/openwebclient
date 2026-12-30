@@ -4,7 +4,7 @@ import type { ThemeDefinition } from '../types.ts';
 export const THEME_PRESET: ThemeDefinition = createThemePreset({
   id: 'daylight-cinema',
   label: 'Daylight Cinema',
-  description: 'Crisp daylight theater canvas with deep crimson primary actions.',
+  description: 'Daylight theater canvas with crimson actions.',
   polarity: 'light',
   variant: 'cinema',
   palette: {

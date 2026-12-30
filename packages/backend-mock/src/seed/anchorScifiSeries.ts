@@ -17,7 +17,7 @@ export const SCIFI_008_SERIES_ITEM: RawMediaItemInput = Object.freeze({
   hasEmbeddedSubtitles: true,
   posterUrl: buildCinemaArtworkDataUri('space'),
   backdropUrl: buildCinemaArtworkDataUri('space'),
-  synopsis: 'Multi-audio, multi-subtitle MPEG-DASH space drama reference stream for testing live language switching and ABR telemetry.',
+  synopsis: 'Multi-audio MPEG-DASH space drama reference stream.',
   seasons: [{ id: 's1', title: 'Season 1', seasonNumber: 1 }],
   episodes: [
     {

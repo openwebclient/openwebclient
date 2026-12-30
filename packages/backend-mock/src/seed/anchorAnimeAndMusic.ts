@@ -20,7 +20,7 @@ export const ANCHOR_ANIME_AND_MUSIC_ITEMS: ReadonlyArray<RawMediaItemInput> = Ob
     posterUrl: buildCinemaArtworkDataUri('sintel'),
     backdropUrl: buildCinemaArtworkDataUri('sintel'),
     previewUrl: OPEN_REFERENCE_STREAM_CATALOG.elephantsDream.url,
-    synopsis: 'CC-BY Blender Open Movie following warrior Sintel across frozen peaks in search of her baby dragon Scales — full MPEG-DASH ABR with WebVTT captions.',
+    synopsis: 'CC-BY Blender Open Movie following Sintel across frozen peaks.',
     skipSegments: [
       { label: 'Intro', startSec: 15, endSec: 65 },
       { label: 'Credits', startSec: 760, endSec: 888 },
@@ -42,7 +42,7 @@ export const ANCHOR_ANIME_AND_MUSIC_ITEMS: ReadonlyArray<RawMediaItemInput> = Ob
     posterUrl: buildCinemaArtworkDataUri('fleischer'),
     backdropUrl: buildCinemaArtworkDataUri('fleischer'),
     previewUrl: OPEN_REFERENCE_STREAM_CATALOG.superman1941.url,
-    synopsis: 'Public-domain 1941 Fleischer Studios hand-drawn action classic that directly influenced modern shonen animation and kinetic fight choreography.',
+    synopsis: '1941 Fleischer Studios hand-drawn action classic.',
     seasons: [{ id: 's-201', title: 'Golden Age Shorts (1941–1942)', seasonNumber: 1 }],
     episodes: [
       {
@@ -79,6 +79,6 @@ export const ANCHOR_ANIME_AND_MUSIC_ITEMS: ReadonlyArray<RawMediaItemInput> = Ob
     streamFormat: OPEN_REFERENCE_STREAM_CATALOG.aprilShowersAudio.format,
     posterUrl: buildCinemaArtworkDataUri('synthwave'),
     backdropUrl: buildCinemaArtworkDataUri('synthwave'),
-    synopsis: 'Creative Commons electro-swing & instrumental walkout recording for testing persistent audio playback and mini-player controls.',
+    synopsis: 'CC electro-swing instrumental track.',
   },
 ]);
