@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-tokens",
-  "version": "0.1.6",
+  "version": "0.2.0",
   "description": "Wave-0 zero-backend design tokens, theme presets, display-polarity manager, and constructable stylesheet helpers for OpenClient Web Components.",
   "type": "module",
   "sideEffects": false,
