@@ -36,9 +36,19 @@ describe('SbcGuidedTour', () => {
     assert.match(root.innerHTML, /box-sizing:border-box/);
     assert.match(root.innerHTML, /@media \(max-width:640px\)/);
     assert.match(root.innerHTML, /focus-visible/);
+    assert.match(root.innerHTML, /prefers-reduced-motion:reduce/);
     assert.match(root.innerHTML, /data-tour-action="dismiss"[^>]*>Dismiss<\/button>/);
 
-    root.querySelector('button[data-tour-action="step-1"]')?.click();
+    const stepItem = root.querySelector('li[data-tour-step="step-1"]');
+    const stepBtn = root.querySelector('button[data-tour-action="step-1"]');
+    const progressEl = root.querySelector('.progress');
+    const dismissBtn = root.querySelector('button[data-tour-action="dismiss"]');
+    assert.ok(stepItem && stepBtn && progressEl && dismissBtn);
+
+    // Simulate keyboard focus on the dismiss button inside ShadowRoot
+    Reflect.set(root, 'activeElement', dismissBtn);
+
+    stepBtn.click();
     assert.equal(actionCount, 1);
     assert.equal(dispatched[0]?.type, 'sbc-tour-step');
     assert.equal(dispatched[0]?.detail['stepId'], 'step-1');
@@ -48,36 +58,49 @@ describe('SbcGuidedTour', () => {
     assert.equal(el.getState().allDone, true);
     assert.equal(store.get('tour.test.steps'), JSON.stringify(['step-1']));
 
+    // Verify in-place DOM patching preserved node identity and activeElement focus
+    assert.equal(root.querySelector('li[data-tour-step="step-1"]'), stepItem);
+    assert.equal(root.querySelector('button[data-tour-action="step-1"]'), stepBtn);
+    assert.equal(root.querySelector('.progress'), progressEl);
+    assert.equal(root.querySelector('button[data-tour-action="dismiss"]'), dismissBtn);
+    assert.equal(Reflect.get(root, 'activeElement'), dismissBtn);
+
     assert.equal(dispatched[1]?.type, 'sbc-tour-complete');
     assert.deepEqual(dispatched[1]?.detail['completedSteps'], ['step-1']);
     assert.equal(dispatched[1]?.detail['totalCount'], 1);
 
-    const doneBtn = root.querySelector('button[data-tour-action="step-1"]');
-    assert.match(root.innerHTML, /data-tour-action="step-1" disabled aria-disabled="true">Completed<\/button>/);
-    assert.equal(doneBtn?.hasAttribute('disabled'), true);
-    assert.equal(doneBtn?.getAttribute('aria-disabled'), 'true');
-    doneBtn?.click();
+    assert.equal(stepBtn.textContent, 'Completed');
+    assert.equal(stepBtn.hasAttribute('disabled'), true);
+    assert.equal(stepBtn.getAttribute('aria-disabled'), 'true');
+    assert.equal(stepItem.classList.contains('is-done'), true);
+    assert.equal(stepItem.getAttribute('data-step-done'), 'true');
+    stepBtn.click();
     assert.equal(actionCount, 1);
     assert.equal(dispatched.length, 2);
 
-    assert.match(root.innerHTML, /1\/1 Quests Complete/);
-    assert.match(root.innerHTML, /data-tour-action="dismiss"[^>]*>Done · Hide<\/button>/);
+    assert.match(progressEl.textContent, /1\/1 Quests Complete/);
+    assert.equal(dismissBtn.textContent, 'Done · Hide');
 
     el.dismiss();
     assert.equal(el.getState().dismissed, true);
     assert.equal(store.get('tour.test'), '1');
     assert.equal(store.get('tour.test.steps'), JSON.stringify(['step-1']));
     assert.equal(dispatched[2]?.type, 'sbc-tour-dismiss');
+    assert.equal(root.querySelector('button[data-tour-action="dismiss"]'), dismissBtn);
 
     el.reopen();
     assert.equal(el.getState().dismissed, false);
     assert.equal(store.has('tour.test'), false);
     assert.equal(store.get('tour.test.steps'), JSON.stringify(['step-1']));
+    assert.equal(root.querySelector('button[data-tour-action="dismiss"]'), dismissBtn);
+    assert.equal(Reflect.get(root, 'activeElement'), dismissBtn);
   });
 
-  it('restores completedSteps from storage and ignores malformed JSON safely', () => {
+  it('restores completedSteps from storage, stays backwards-compatible with legacy dismissed-only entries, and ignores malformed JSON safely', () => {
     const { storage } = createMemoryStorage({
+      'tour.restore': '1',
       'tour.restore.steps': JSON.stringify(['step-1', 42, '', 'unknown-step']),
+      'tour.legacy': '1',
     });
 
     const { el, root } = mountComponent(SbcGuidedTour, {
@@ -91,11 +114,16 @@ describe('SbcGuidedTour', () => {
       },
     });
 
+    assert.equal(el.getState().dismissed, true);
     assert.deepEqual(el.getState().completedSteps, ['step-1']);
     assert.equal(el.getState().completedCount, 1);
     assert.equal(el.getState().allDone, false);
     assert.equal(root.querySelector('button[data-tour-action="step-1"]')?.hasAttribute('disabled'), true);
     assert.equal(root.querySelector('button[data-tour-action="step-2"]')?.hasAttribute('disabled'), false);
+
+    el.storageKey = 'tour.legacy';
+    assert.equal(el.getState().dismissed, true);
+    assert.deepEqual(el.getState().completedSteps, []);
 
     el.storageKey = 'tour.corrupt';
     storage.setItem('tour.corrupt.steps', '{not-json');
