@@ -5,31 +5,23 @@ export interface CreateEventBusOptions {
   maxHistory?: number;
 }
 
-function dispatchBusEvent(
+function send(target: EventTarget, history: EventBusHistoryEntry[], maxHistory: number, type: string): Record<string, unknown>;
+function send<T>(target: EventTarget, history: EventBusHistoryEntry[], maxHistory: number, type: string, detail: T): T;
+function send(
   target: EventTarget,
-  record: (type: string, detail: unknown) => void,
-  type: string,
-): Record<string, unknown>;
-function dispatchBusEvent<T>(
-  target: EventTarget,
-  record: (type: string, detail: unknown) => void,
-  type: string,
-  detail: T,
-): T;
-function dispatchBusEvent(
-  target: EventTarget,
-  record: (type: string, detail: unknown) => void,
+  history: EventBusHistoryEntry[],
+  maxHistory: number,
   type: string,
   detail: unknown = {},
 ): unknown {
-  if (!type || typeof type !== 'string') {
-    throw new Error('Event type must be a non-empty string.');
-  }
-  record(type, detail);
+  if (!type || typeof type !== 'string') throw new Error('Event type must be a non-empty string.');
+
+  history.push({ type, detail, timestamp: Date.now() });
+  if (history.length > maxHistory) history.shift();
+
   target.dispatchEvent(new CustomEvent(type, { detail }));
-  if (type !== '*') {
-    target.dispatchEvent(new CustomEvent('*', { detail: { type, detail } }));
-  }
+  if (type !== '*') target.dispatchEvent(new CustomEvent('*', { detail: { type, detail } }));
+
   return detail;
 }
 
@@ -42,46 +34,24 @@ export const createEventBus = ({ maxHistory = 100 }: CreateEventBusOptions = {})
   const target = new EventTarget();
   const history: EventBusHistoryEntry[] = [];
 
-  const record = (type: string, detail: unknown): void => {
-    history.push({ type, detail, timestamp: Date.now() });
-    if (history.length > maxHistory) {
-      history.shift();
-    }
-  };
-
   const emit: EventBus['emit'] = <T>(type: string, ...args: [] | [T]) =>
-    args.length === 0 ? dispatchBusEvent(target, record, type) : dispatchBusEvent(target, record, type, args[0]);
+    args.length === 0 ? send(target, history, maxHistory, type) : send(target, history, maxHistory, type, args[0]);
 
-  const on = <T = unknown>(type: string, handler: EventBusHandler<T>): Unsubscribe => {
+  const on = <T = unknown>(type: string, handler: EventBusHandler<T>, onceOnly = false): Unsubscribe => {
     const wrapped = (event: Event): void => {
-      if (!(event instanceof CustomEvent)) return;
-      handler(event.detail, event);
+      if (event instanceof CustomEvent) handler(event.detail, event);
     };
-    target.addEventListener(type, wrapped);
+    target.addEventListener(type, wrapped, onceOnly ? { once: true } : undefined);
     return () => target.removeEventListener(type, wrapped);
   };
 
-  const once = <T = unknown>(type: string, handler: EventBusHandler<T>): Unsubscribe => {
-    const unsubscribe = on<T>(type, (detail, event) => {
-      unsubscribe();
-      handler(detail, event);
-    });
-    return unsubscribe;
-  };
-
-  const getHistory = (): EventBusHistoryEntry[] => {
-    return history.slice();
-  };
-
-  const clearHistory = (): void => {
-    history.length = 0;
-  };
+  const once = <T = unknown>(type: string, handler: EventBusHandler<T>): Unsubscribe => on(type, handler, true);
 
   return Object.freeze({
     emit,
     on,
     once,
-    getHistory,
-    clearHistory,
+    getHistory: () => history.slice(),
+    clearHistory: () => { history.length = 0; },
   });
 };
