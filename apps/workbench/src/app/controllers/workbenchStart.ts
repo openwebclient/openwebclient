@@ -31,10 +31,9 @@ export const startWorkbench = async (opts: {
   readonly mounted: MediaBootPresetMounted;
   readonly refs: WorkbenchBootRefs;
   readonly onDispose: (fn: DisposeCallback) => void;
-  readonly disposePipeline: () => Promise<void>;
   readonly unmountPlayer: () => void;
 }): Promise<void> => {
-  const { env: { els, urlQuery }, services, mounted: { shell }, refs, onDispose, disposePipeline, unmountPlayer } = opts;
+  const { env: { els, urlQuery }, services, mounted: { shell }, refs, onDispose, unmountPlayer } = opts;
   const { eventBus, store, router, spatialNav, opsSignals, getDeviceContext, getInputManager, switchDeviceTarget } = services;
   const prefs = createWorkbenchPreferencesProxy(store);
   onDispose(() => { prefs.dispose(); unmountPlayer(); });
@@ -77,7 +76,9 @@ export const startWorkbench = async (opts: {
   });
 
   const guidedTour = createLazyTourAndRole({ guidedTourEl: els.guidedTourEl, rolePanelEl: els.rolePanelEl, layoutInspectorEl: els.layoutInspectorEl, onPlayFirstItem: () => { if (activeItems[0]) void actions.playItem(activeItems[0], 'tour'); else router.navigate('/player'); } });
-  document.addEventListener('sbc-layout-inspector-change', () => { guidedTour.completeStep('layout'); displayBridge.applyCurrent(); devTools.sync(); });
+  const onLayoutInspectorChange = (): void => { guidedTour.completeStep('layout'); displayBridge.applyCurrent(); devTools.sync(); };
+  document.addEventListener('sbc-layout-inspector-change', onLayoutInspectorChange);
+  onDispose(() => document.removeEventListener('sbc-layout-inspector-change', onLayoutInspectorChange));
 
   const devTools = createLazyDevToolsProxy({
     overlayEl: els.devToolsEl, getDeviceContext, getInputManager, getPlayer: () => player, store,
@@ -117,7 +118,7 @@ export const startWorkbench = async (opts: {
   }));
 
   const { bindWorkbenchEvents } = await import('./index.ts');
-  bindWorkbenchEvents({
+  onDispose(bindWorkbenchEvents({
     router, store, getPlayer: () => player, getActiveItems: () => activeItems, getActivePlayingItem: () => activePlayingItem,
     getStreamLoaded: () => refs.streamLoaded, getPlayerEl: () => refs.playerEl, feedback: actionFeedback, downloadItem: actions.downloadItem, removeDownload: actions.removeDownload,
     onSelectSeason: actions.selectSeason, setSearchQuery: (q) => { searchQuery = q; }, playItem: actions.playItem,
@@ -125,8 +126,7 @@ export const startWorkbench = async (opts: {
     onUtilityAction: (action) => handleWorkbenchUtilityAction(action, { layoutInspectorEl: els.layoutInspectorEl, devTools, updateTheme: prefs.updateTheme, renderState }),
     onSelectCategory: (cat) => { activeCategory = cat; renderState(); }, onSelectScale: (scale) => { activeScale = scale; renderState(); }, onSelectComic: (id) => { activeComicId = id; renderState(); },
     onKeyDown: (e) => handleShellKeyDown(e, { getInputManager, spatialNav, router, devTools, getLayoutInspectorEl: () => els.layoutInspectorEl, getNavEl: () => els.navEl, getSearchViewEl: () => els.viewHostEl?.querySelector<SbcSearchView>('sbc-search-view') ?? null }),
-    onPageHide: () => { void disposePipeline(); },
-  });
+  }));
 
   await actions.applyBackendFlavor(urlQuery['backend'] || 'jellyfin');
   await syncDeepLink();

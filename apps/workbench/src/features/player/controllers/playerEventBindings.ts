@@ -26,14 +26,14 @@ export interface WorkbenchPlayerEventDeps {
   readonly renderState: () => void;
 }
 
-/** Wires `<sbc-video-player>` action commands and ended-autoplay events in the workbench. */
-export const bindPlayerEvents = (deps: WorkbenchPlayerEventDeps): void => {
+/** Wires `<sbc-video-player>` action commands and ended-autoplay events in the workbench; returns a disposer. */
+export const bindPlayerEvents = (deps: WorkbenchPlayerEventDeps): (() => void) => {
   const { feedback, store } = deps;
   const pushToast = (message: string): void => {
     store.dispatch('NOTIFICATION/PUSH', { message });
   };
 
-  document.addEventListener('sbc-player-action', async (e) => {
+  const onPlayerAction: EventListener = async (e) => {
     const detail = parsePlayerActionDetail(e);
     const command = detail?.command;
     const active = deps.getActivePlayingItem() ?? deps.getActiveItems()[0];
@@ -58,13 +58,20 @@ export const bindPlayerEvents = (deps: WorkbenchPlayerEventDeps): void => {
       if (playerEl && busyCommand) playerEl.busyCommand = null;
       deps.renderState();
     }
-  });
+  };
 
-  document.addEventListener('sbc-player-ended', async (e) => {
+  const onPlayerEnded: EventListener = async (e) => {
     const detail = getEventDetailRecord(e);
     if (!readRecordBoolean(detail, 'autoplayNext') || readRecordBoolean(detail, 'isLive')) return;
 
     const upNext = selectPlayerUpNext(deps.getPlayer());
     if (upNext) await deps.playItem(upNext, 'player');
-  });
+  };
+
+  document.addEventListener('sbc-player-action', onPlayerAction);
+  document.addEventListener('sbc-player-ended', onPlayerEnded);
+  return () => {
+    document.removeEventListener('sbc-player-action', onPlayerAction);
+    document.removeEventListener('sbc-player-ended', onPlayerEnded);
+  };
 };

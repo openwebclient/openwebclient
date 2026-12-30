@@ -13,7 +13,8 @@ import {
   type ActionFeedbackController,
   type WorkbenchSampleItem,
 } from '../../shared/index.ts';
-import { asSampleItem, bindDetailsActionEvent, bindEpisodeAndLiveEvents, bindFilterAndWindowEvents } from './workbenchEventHelpers.ts';
+import { bindDetailsActionEvent } from './workbenchDetailsEvent.ts';
+import { asSampleItem, bindEpisodeAndLiveEvents, bindFilterAndWindowEvents } from './workbenchEventHelpers.ts';
 
 /** Dependencies injected into `bindWorkbenchEvents` to wire DOM and CustomElement events cleanly. */
 export interface BindWorkbenchEventsOptions {
@@ -34,7 +35,6 @@ export interface BindWorkbenchEventsOptions {
   onSelectScale?: (scale: number) => void;
   onSelectComic: (comicId: string) => void;
   onKeyDown: (e: KeyboardEvent) => void;
-  onPageHide: () => void;
   renderState: () => void;
   feedback?: ActionFeedbackController;
   heroEl?: SbcHero | null;
@@ -45,8 +45,8 @@ export interface BindWorkbenchEventsOptions {
   comicPicker: HTMLElement | null;
 }
 
-/** Wires all workbench CustomElement, category filter, comic picker, keyboard, and page-lifecycle listeners. */
-export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): void => {
+/** Wires all workbench CustomElement, category filter, comic picker, and keyboard listeners; returns a disposer. */
+export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): (() => void) => {
   const feedback = opts.feedback ?? createActionFeedback();
   const toggleWatchlist = createToggleWatchlist({
     store: opts.store, feedback,
@@ -55,16 +55,22 @@ export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): void => {
     renderState: opts.renderState,
   });
 
-  document.addEventListener('sbc-navigate', (e) => {
+  const disposers: Array<() => void> = [];
+  const listenDoc = (type: string, fn: EventListener): void => {
+    document.addEventListener(type, fn);
+    disposers.push(() => document.removeEventListener(type, fn));
+  };
+
+  listenDoc('sbc-navigate', (e) => {
     opts.router.navigate(readRecordString(getEventDetailRecord(e), 'path') || '/');
   });
 
-  document.addEventListener('sbc-nav-utility', (e) => {
+  listenDoc('sbc-nav-utility', (e) => {
     const action = readRecordString(getEventDetailRecord(e), 'action');
     if (action) opts.onUtilityAction(action);
   });
 
-  document.addEventListener('sbc-hero-action', async (e) => {
+  listenDoc('sbc-hero-action', async (e) => {
     const detail = getEventDetailRecord(e);
     const item = asSampleItem(detail?.['item']);
     if (!item) return;
@@ -75,21 +81,21 @@ export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): void => {
     else if (action === 'watchlist') await toggleWatchlist(item, 'hero');
   });
 
-  document.addEventListener('sbc-select-item', (e) => {
+  listenDoc('sbc-select-item', (e) => {
     const item = asSampleItem(getEventDetailRecord(e)?.['item']);
     if (item) opts.openDetails(item);
   });
 
-  bindDetailsActionEvent({
+  disposers.push(bindDetailsActionEvent({
     router: opts.router,
     renderState: opts.renderState,
     getActiveItems: opts.getActiveItems,
     playItem: opts.playItem,
     toggleWatchlist,
     downloadItem: opts.downloadItem,
-  });
+  }));
 
-  document.addEventListener('sbc-select-season', (e) => {
+  listenDoc('sbc-select-season', (e) => {
     const detail = getEventDetailRecord(e);
     const rawItem = detail?.['item'];
     const itemId = isObjectLike(rawItem) ? readRecordString(rawItem, 'id') : undefined;
@@ -97,40 +103,44 @@ export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): void => {
     if (itemId && seasonId) opts.onSelectSeason(itemId, seasonId);
   });
 
-  document.addEventListener('sbc-download-action', (e) => {
+  listenDoc('sbc-download-action', (e) => {
     const detail = getEventDetailRecord(e);
     const itemId = readRecordString(detail, 'itemId');
     if (readRecordString(detail, 'action') === 'remove' && itemId) opts.removeDownload(itemId);
   });
 
-  bindEpisodeAndLiveEvents({ router: opts.router, renderState: opts.renderState, getActiveItems: opts.getActiveItems, playItem: opts.playItem });
-  bindPlayerEvents({
+  disposers.push(bindEpisodeAndLiveEvents({ router: opts.router, renderState: opts.renderState, getActiveItems: opts.getActiveItems, playItem: opts.playItem }));
+  disposers.push(bindPlayerEvents({
     store: opts.store, feedback, getPlayer: opts.getPlayer,
     getPlayerEl: opts.getPlayerEl ?? (() => null),
     getActiveItems: opts.getActiveItems,
     getActivePlayingItem: opts.getActivePlayingItem ?? (() => null),
     getStreamLoaded: opts.getStreamLoaded, playItem: opts.playItem, downloadItem: opts.downloadItem,
     renderState: opts.renderState,
-  });
+  }));
 
-  document.addEventListener('sbc-search', (e) => { opts.setSearchQuery(readRecordString(getEventDetailRecord(e), 'query') ?? ''); opts.renderState(); });
+  listenDoc('sbc-search', (e) => { opts.setSearchQuery(readRecordString(getEventDetailRecord(e), 'query') ?? ''); opts.renderState(); });
 
-  document.addEventListener('sbc-setting-change', (e) => {
+  listenDoc('sbc-setting-change', (e) => {
     const detail = getEventDetailRecord(e);
     const key = readRecordString(detail, 'key');
     if (key) opts.store.dispatch('SETTINGS/UPDATE', { [key]: detail?.['value'] });
     opts.renderState();
   });
 
-  document.addEventListener('sbc-dismiss-notification', (e) => {
+  listenDoc('sbc-dismiss-notification', (e) => {
     const id = readRecordString(getEventDetailRecord(e), 'id');
     if (id) opts.store.dispatch('NOTIFICATION/DISMISS', id);
     opts.renderState();
   });
 
-  bindFilterAndWindowEvents({
+  disposers.push(bindFilterAndWindowEvents({
     browseFilters: opts.browseFilters, browseScale: opts.browseScale, comicPicker: opts.comicPicker,
     onSelectCategory: opts.onSelectCategory, onSelectScale: opts.onSelectScale, onSelectComic: opts.onSelectComic,
-    onKeyDown: opts.onKeyDown, onPageHide: opts.onPageHide, router: opts.router, renderState: opts.renderState,
-  });
+    onKeyDown: opts.onKeyDown, router: opts.router, renderState: opts.renderState,
+  }));
+
+  return () => {
+    for (const dispose of disposers) dispose();
+  };
 };

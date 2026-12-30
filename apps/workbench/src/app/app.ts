@@ -76,7 +76,6 @@ export const bootWorkbench = async (): Promise<void> => {
         mounted,
         refs,
         onDispose,
-        disposePipeline: () => pipeline.dispose(),
         unmountPlayer,
       });
     },
