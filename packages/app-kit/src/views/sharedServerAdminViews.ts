@@ -1,37 +1,7 @@
 import { ensureSharedChildEl, renderSharedPanelHeader } from './domHelpers.ts';
+import { toErrorScreenInfo, type SharedErrorScreenInfo } from './error/index.ts';
 
-/** Normalized error-screen payload for `<sbc-error-screen>`. */
-export interface SharedErrorScreenInfo {
-  readonly code: string;
-  readonly category: 'network' | 'auth' | 'drm' | 'media' | 'storage' | 'unknown';
-  readonly message: string;
-  readonly retryable: boolean;
-}
-
-const ERR_CATS: Readonly<Record<string, SharedErrorScreenInfo['category']>> = {
-  network: 'network',
-  auth: 'auth',
-  drm: 'drm',
-  media: 'media',
-  storage: 'storage',
-};
-
-const isRecordValue = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-/** Maps a stored `activeError` record or fallback path into `<sbc-error-screen>` info. */
-export const toErrorScreenInfo = (raw: unknown, fallbackPath: string): SharedErrorScreenInfo => {
-  if (isRecordValue(raw) && typeof raw['message'] === 'string') {
-    const cat = typeof raw['category'] === 'string' ? raw['category'] : '';
-    return {
-      code: typeof raw['code'] === 'string' ? raw['code'] : 'ERR_UNKNOWN',
-      category: ERR_CATS[cat] ?? 'unknown',
-      message: raw['message'],
-      retryable: typeof raw['retryable'] === 'boolean' ? raw['retryable'] : false,
-    };
-  }
-  return { code: 'ERR_NOT_FOUND', category: 'unknown', message: `Route not found: ${fallbackPath}`, retryable: false };
-};
+export { toErrorScreenInfo, type SharedErrorScreenInfo };
 
 /** Options for rendering the `/servers` multi-server connection switcher view. */
 export interface SharedServersViewOptions {

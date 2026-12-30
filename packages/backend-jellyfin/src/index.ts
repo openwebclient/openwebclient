@@ -117,7 +117,7 @@ export const createJellyfinBackendAdapter = ({
       toL0MediaEnvelope(origin, raw, { accessToken: state.accessToken, authHeader: buildMediaBrowserAuthHeader() }),
     toContractError: toJellyfinContractError,
     l1,
-    ...createJellyfinAuthAndProfiles({ request, state, origin }),
+    ...createJellyfinAuthAndProfiles({ request, state, origin, fetchImpl }),
     catalog,
     userData,
     playback,

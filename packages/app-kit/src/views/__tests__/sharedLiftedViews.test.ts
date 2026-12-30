@@ -95,7 +95,7 @@ describe('app-kit/views lifted renderers & helpers', () => {
       assert.ok(renderSharedForceUpdateView({ host: mkHost() }));
       assert.ok(renderSharedSessionExpiredView(mkHost()));
       assert.ok(renderSharedErrorView({ host: mkHost(), fallbackPath: '/missing' }));
-      assert.equal(toErrorScreenInfo(null, '/missing').code, 'ERR_NOT_FOUND');
+      assert.equal(toErrorScreenInfo(null, '/missing').code, 'ERR-ROUTE-404');
       assert.equal(toErrorScreenInfo({ code: 'E_NET', category: 'network', message: 'Offline', retryable: true }, '/').category, 'network');
     });
   });
