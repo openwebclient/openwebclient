@@ -14,7 +14,7 @@ export {
   resolveSeedArtworkFile,
   type CinemaArtworkScene,
 } from './seedArtwork.ts';
-export { EXPANDED_DEMO_CATALOG, buildLoadTestCatalog } from './seed/expandedDemoCatalog.ts';
+export { EXPANDED_DEMO_CATALOG, appendLoadTestClones, buildLoadTestCatalog } from './seed/expandedDemoCatalog.ts';
 export {
   DEFAULT_EPG,
   DEFAULT_LIVE_CHANNELS,

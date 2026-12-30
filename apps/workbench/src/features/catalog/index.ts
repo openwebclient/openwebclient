@@ -1,6 +1,7 @@
 export type { WorkbenchBackendSnapshot, WorkbenchSampleItem } from '../../shared/index.ts';
 export { OTT_BASE_ITEMS } from './data/backendOttItems.ts';
 export {
+  appendWorkbenchLoadClones,
   buildWorkbenchLoadItems,
   SAMPLE_ITEMS,
   WORKBENCH_DEMO_STREAM,

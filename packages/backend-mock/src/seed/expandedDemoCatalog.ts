@@ -30,18 +30,16 @@ export const EXPANDED_DEMO_CATALOG: ReadonlyArray<RawMediaItemInput> = Object.fr
   }),
 );
 
-/** Generates a deterministic N-item synthetic load-test catalog with honest clone labels for RecyclerRail stress tests. */
-export const buildLoadTestCatalog = (
+/** Appends N deterministic synthetic load-test clones on top of `baseItems` for RecyclerRail stress tests. */
+export const appendLoadTestClones = (
   baseItems: ReadonlyArray<RawMediaItemInput>,
-  targetCount: number,
+  cloneCount: number,
 ): RawMediaItemInput[] => {
-  const safeTarget = Math.max(baseItems.length, Math.min(2000, Math.floor(targetCount)));
-  if (safeTarget <= baseItems.length || baseItems.length === 0) return [...baseItems];
+  const safeClones = Math.max(0, Math.min(5000, Math.floor(cloneCount)));
+  if (safeClones <= 0 || baseItems.length === 0) return [...baseItems];
 
   const out: RawMediaItemInput[] = [...baseItems];
-  let idx = 0;
-
-  while (out.length < safeTarget) {
+  for (let idx = 0; idx < safeClones; idx += 1) {
     const src = baseItems[idx % baseItems.length];
     if (!src) break;
     const cycle = Math.floor(idx / baseItems.length) + 2;
@@ -51,8 +49,16 @@ export const buildLoadTestCatalog = (
       title: `${src.title} [Load-Test Clone #${cycle}]`,
       resumeSec: 0,
     });
-    idx += 1;
   }
 
   return out;
+};
+
+/** Generates a deterministic N-item synthetic load-test catalog with honest clone labels for RecyclerRail stress tests. */
+export const buildLoadTestCatalog = (
+  baseItems: ReadonlyArray<RawMediaItemInput>,
+  targetCount: number,
+): RawMediaItemInput[] => {
+  const safeTarget = Math.max(baseItems.length, Math.min(2000, Math.floor(targetCount)));
+  return appendLoadTestClones(baseItems, safeTarget - baseItems.length);
 };
