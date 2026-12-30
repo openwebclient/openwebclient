@@ -44,35 +44,23 @@ export const createEventBus = ({ maxHistory = 100 }: CreateEventBusOptions = {})
 
   const record = (type: string, detail: unknown): void => {
     history.push({ type, detail, timestamp: Date.now() });
-    if (history.length > maxHistory) {
-      history.shift();
-    }
+    if (history.length > maxHistory) history.shift();
   };
 
   const emit: EventBus['emit'] = <T>(type: string, ...args: [] | [T]) =>
     args.length === 0 ? dispatchBusEvent(target, record, type) : dispatchBusEvent(target, record, type, args[0]);
 
-  const on = <T = unknown>(type: string, handler: EventBusHandler<T>): Unsubscribe => {
+  const on = <T = unknown>(type: string, handler: EventBusHandler<T>, onceOnly = false): Unsubscribe => {
     const wrapped = (event: Event): void => {
-      if (!(event instanceof CustomEvent)) return;
-      handler(event.detail, event);
+      if (event instanceof CustomEvent) handler(event.detail, event);
     };
-    target.addEventListener(type, wrapped);
+    target.addEventListener(type, wrapped, onceOnly ? { once: true } : undefined);
     return () => target.removeEventListener(type, wrapped);
   };
 
-  const once = <T = unknown>(type: string, handler: EventBusHandler<T>): Unsubscribe => {
-    let unsubscribe: Unsubscribe = () => {};
-    unsubscribe = on<T>(type, (detail, event) => {
-      unsubscribe();
-      handler(detail, event);
-    });
-    return unsubscribe;
-  };
+  const once = <T = unknown>(type: string, handler: EventBusHandler<T>): Unsubscribe => on(type, handler, true);
 
-  const getHistory = (): EventBusHistoryEntry[] => {
-    return history.slice();
-  };
+  const getHistory = (): EventBusHistoryEntry[] => history.slice();
 
   const clearHistory = (): void => {
     history.length = 0;
