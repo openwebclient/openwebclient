@@ -10,11 +10,6 @@
       "types": "./dist/domUtils.d.ts",
       "default": "./dist/domUtils.js"
     },
-    "#layout/*": {
-      "@openclient/source": "./src/layout/*.ts",
-      "types": "./dist/layout/*.d.ts",
-      "default": "./dist/layout/*.js"
-    },
     "#test-harness": "./src/__tests__/helpers/domTestHarness.ts"
   },
   "main": "./dist/index.js",
@@ -109,6 +104,6 @@
     "theme"
   ],
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.18.0"
   }
 }

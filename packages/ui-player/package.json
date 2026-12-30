@@ -7,8 +7,6 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "imports": {
-    "#src/*": "./src/*",
-    "#dist/*": "./dist/*",
     "#test-harness": "./src/__tests__/helpers/domTestHarness.ts",
     "#player/*": {
       "@openclient/source": "./src/*.ts",
@@ -81,7 +79,7 @@
     "web-components"
   ],
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.18.0"
   },
   "devDependencies": {
     "@openwebclient/core": "^0.1.16",

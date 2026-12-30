@@ -25,11 +25,6 @@
     "./package.json": "./package.json"
   },
   "imports": {
-    "#src/*": {
-      "@openclient/source": "./src/*.ts",
-      "types": "./dist/*.d.ts",
-      "default": "./dist/*.js"
-    },
     "#test-harness": "./src/__tests__/helpers/domTestHarness.ts"
   },
   "files": [
@@ -73,6 +68,6 @@
     "photos"
   ],
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.18.0"
   }
 }
