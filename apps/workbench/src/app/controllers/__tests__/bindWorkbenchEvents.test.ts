@@ -62,7 +62,6 @@ describe('workbench/events/bindWorkbenchEvents', () => {
         onSelectCategory() {},
         onSelectComic() {},
         onKeyDown() {},
-        onPageHide() {},
         renderState,
         browseFilters: null,
         comicPicker: null,
@@ -80,7 +79,7 @@ describe('workbench/events/bindWorkbenchEvents', () => {
       assert.equal(searchQ, 'cosmos');
       assert.ok(renders >= 2);
       assert.ok(winListeners.has('keydown'));
-      assert.ok(winListeners.has('pagehide'));
+      assert.equal(winListeners.has('pagehide'), false);
       assert.ok(winListeners.has('pageshow'));
       const rendersBeforePageShow = renders;
       winListeners.get('pageshow')?.(new Event('pageshow'));
@@ -156,7 +155,6 @@ describe('workbench/events/bindWorkbenchEvents', () => {
         onSelectCategory() {},
         onSelectComic() {},
         onKeyDown() {},
-        onPageHide() {},
         renderState: () => { renders += 1; },
         browseFilters: null,
         comicPicker: null,
@@ -217,6 +215,85 @@ describe('workbench/events/bindWorkbenchEvents', () => {
       assert.deepEqual(played.at(-1), { id: SAMPLE_ITEMS[1]?.id, source: 'player' });
       assert.ok(renders >= 1);
       assert.ok(winListeners.has('keydown'));
+    } finally {
+      Reflect.set(globalThis, 'document', prevDoc);
+      Reflect.set(globalThis, 'window', prevWin);
+    }
+  });
+
+  it('registers zero pagehide listeners and removes all bound window/document listeners on dispose', () => {
+    type Listener = (ev: Event) => unknown;
+    const docListeners = new Map<string, Set<Listener>>();
+    const winListeners = new Map<string, Set<Listener>>();
+    const prevDoc = globalThis.document;
+    const prevWin = globalThis.window;
+
+    const trackAdd = (map: Map<string, Set<Listener>>, type: string, fn: Listener): void => {
+      const set = map.get(type) ?? new Set<Listener>();
+      set.add(fn);
+      map.set(type, set);
+    };
+    const trackRemove = (map: Map<string, Set<Listener>>, type: string, fn: Listener): void => {
+      map.get(type)?.delete(fn);
+    };
+
+    Reflect.set(globalThis, 'document', {
+      addEventListener(type: string, fn: Listener) { trackAdd(docListeners, type, fn); },
+      removeEventListener(type: string, fn: Listener) { trackRemove(docListeners, type, fn); },
+    });
+    Reflect.set(globalThis, 'window', {
+      addEventListener(type: string, fn: Listener) { trackAdd(winListeners, type, fn); },
+      removeEventListener(type: string, fn: Listener) { trackRemove(winListeners, type, fn); },
+    });
+
+    try {
+      const eventBus = createEventBus();
+      const store = createReactiveStore({ eventBus });
+      const deviceContext = createDeviceContext({ targetId: 'desktop-web' });
+      const player = createPlaybackEngine({ deviceContext, eventBus, store });
+      const router = createClientRouter({
+        eventBus,
+        routes: WORKBENCH_ROUTES,
+        runtimeGlobal: { location: { protocol: 'https:', pathname: '/', search: '' } },
+      });
+
+      const dispose = bindWorkbenchEvents({
+        router,
+        store,
+        getPlayer: () => player,
+        getActiveItems: () => SAMPLE_ITEMS,
+        getStreamLoaded: () => false,
+        setSearchQuery() {},
+        openDetails() {},
+        playItem: async () => {},
+        downloadItem: async () => {},
+        removeDownload() {},
+        onSelectSeason() {},
+        onUtilityAction() {},
+        onSelectCategory() {},
+        onSelectComic() {},
+        onKeyDown() {},
+        renderState() {},
+        browseFilters: null,
+        comicPicker: null,
+      });
+
+      assert.equal(winListeners.get('pagehide')?.size ?? 0, 0, 'bindWorkbenchEvents must not register duplicate pagehide listeners');
+      assert.ok((winListeners.get('keydown')?.size ?? 0) === 1);
+      assert.ok((winListeners.get('pageshow')?.size ?? 0) === 1);
+      assert.ok((docListeners.get('sbc-navigate')?.size ?? 0) === 1);
+      assert.ok((docListeners.get('sbc-player-action')?.size ?? 0) === 1);
+      assert.ok((docListeners.get('sbc-details-action')?.size ?? 0) === 1);
+      assert.ok((docListeners.get('sbc-select-episode')?.size ?? 0) === 1);
+
+      dispose();
+
+      for (const [type, listeners] of docListeners) {
+        assert.equal(listeners.size, 0, `expected document listener "${type}" to be removed on dispose`);
+      }
+      for (const [type, listeners] of winListeners) {
+        assert.equal(listeners.size, 0, `expected window listener "${type}" to be removed on dispose`);
+      }
     } finally {
       Reflect.set(globalThis, 'document', prevDoc);
       Reflect.set(globalThis, 'window', prevWin);
