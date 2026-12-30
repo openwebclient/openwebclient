@@ -149,6 +149,22 @@ describe('app-kit/views', () => {
       });
       assert.equal(filtered.length, 1);
 
+      const largeBase = Array.from({ length: 120 }, (_, i) => ({ id: `live-${i + 1}`, category: 'anime' }));
+      let scaledCall: { scale: number; baseLen: number | undefined } | null = null;
+      const scaledPool = renderSharedBrowseView({
+        host: browseHost,
+        activeCategory: 'all',
+        activeScale: 108,
+        baseItems: largeBase,
+        buildScaledItems: (scale, base) => {
+          scaledCall = { scale, baseLen: base?.length };
+          return [...(base ?? []), ...Array.from({ length: scale }, (_, j) => ({ id: `clone-${j}`, category: 'anime' }))];
+        },
+        matchesCategory: (it, c) => it['category'] === c,
+      });
+      assert.deepEqual(scaledCall, { scale: 108, baseLen: 120 });
+      assert.equal(scaledPool.length, 228);
+
       const wlHost = asDomDouble<HTMLElement>(new TestMockEl('section'));
       const emptyEl = asDomDouble<HTMLElement>(new TestMockEl('div'));
       renderSharedWatchlistView({ host: wlHost, emptyEl, items: [{ id: '1' }] });

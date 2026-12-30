@@ -8,5 +8,5 @@ export {
   type ComicChapterSpec,
   type ComicSeriesSpec,
 } from './demoComicsData.ts';
-export { EXPANDED_DEMO_CATALOG, buildLoadTestCatalog } from './expandedDemoCatalog.ts';
+export { EXPANDED_DEMO_CATALOG, appendLoadTestClones, buildLoadTestCatalog } from './expandedDemoCatalog.ts';
 export { OPEN_REFERENCE_STREAM_CATALOG, type ReferenceStreamDescriptor } from './publicDomainStreams.ts';

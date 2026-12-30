@@ -27,7 +27,7 @@ export interface SharedBrowseViewOptions<T extends object = Record<string, unkno
   readonly activeCategory: string;
   readonly activeScale: number;
   readonly baseItems: ReadonlyArray<T>;
-  readonly buildScaledItems: (scale: number) => ReadonlyArray<T>;
+  readonly buildScaledItems: (scale: number, baseItems?: ReadonlyArray<T>) => ReadonlyArray<T>;
   readonly matchesCategory: (item: T, category: string) => boolean;
 }
 
@@ -46,8 +46,8 @@ export const renderSharedBrowseView = <T extends object>(
     options.browseEl ??
     (options.host ? ensureSharedChildEl<SharedRecyclerRailElementLike>(options.host, 'sbc-recycler-rail', 'sbc-recycler-rail') : null);
   const pool =
-    options.activeScale > options.baseItems.length
-      ? options.buildScaledItems(options.activeScale)
+    options.activeScale > 0
+      ? options.buildScaledItems(options.activeScale, options.baseItems)
       : options.baseItems;
   const filtered =
     options.activeCategory === 'all'

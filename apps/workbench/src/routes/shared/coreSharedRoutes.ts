@@ -1,3 +1,7 @@
+import {
+  CATALOG_GENRE_FILTERS,
+  CATALOG_LOAD_TEST_SCALES,
+} from '@openwebclient/app-kit/catalog';
 import { renderSharedComicsView, renderSharedReaderView } from '@openwebclient/app-kit/reader';
 import { ensureSharedChildEl, renderSharedPanelHeader } from '@openwebclient/app-kit/views/dom';
 import { renderSharedLibraryView } from '@openwebclient/app-kit/views/details';
@@ -17,25 +21,14 @@ import type { SbcCarousel, SbcContentDetails, SbcSearchView } from '@openwebclie
 import type { SbcLiveTvGuide, SbcSourceLauncher } from '@openwebclient/ui-player-chrome';
 import type { SbcProfileSwitcher } from '@openwebclient/ui-account';
 import type { SbcRecyclerRail } from '@openwebclient/ui-recycler';
-import { buildWorkbenchCollectionDetails, buildWorkbenchLoadItems, resolveWorkbenchCatalogPool } from '../../features/catalog/index.ts';
+import { appendWorkbenchLoadClones, buildWorkbenchCollectionDetails, resolveWorkbenchCatalogPool } from '../../features/catalog/index.ts';
 import { initWorkbenchLiveTv } from '../../features/live-tv/index.ts';
 import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
 
 const seededGuides = new WeakSet<object>();
 
-const BROWSE_GENRES: ReadonlyArray<readonly [string, string]> = [
-  ['all', 'All Titles'], ['anime', 'Anime & Animation'], ['combat', 'Boxing & Combat'],
-  ['scifi', 'Sci-Fi & Cyber'], ['noir', 'Film Noir'], ['documentary', 'Space & Nature'],
-  ['music', 'Concerts & Music'], ['sports', 'Sports Arena'],
-];
-
-const BROWSE_SCALES: ReadonlyArray<readonly [string, string]> = [
-  ['0', 'Curated · Real Catalog'], ['108', 'Load Test · 108 Clones'],
-  ['250', 'Load Test · 250 Clones'], ['500', 'Stress · 500 Clones'],
-];
-
-const pillsHtml = (items: ReadonlyArray<readonly [string, string]>, attr: string, active: string): string =>
-  items.map(([v, l]) => `<button type="button" class="sbc-action-pill filter-pill${v === active ? ' active' : ''}" data-${attr}="${v}" data-focusable="true">${l}</button>`).join('');
+const pillsHtml = (items: ReadonlyArray<readonly [string | number, string]>, attr: string, active: string): string =>
+  items.map(([v, l]) => `<button type="button" class="sbc-action-pill filter-pill${String(v) === active ? ' active' : ''}" data-${attr}="${v}" data-focusable="true">${l}</button>`).join('');
 
 /** Declarative core shared view renderers delegating directly to `@openwebclient/app-kit/views` & `@openwebclient/app-kit/reader`. */
 export const renderBrowseView = (ctx: WorkbenchViewRenderContext): void => {
@@ -46,13 +39,13 @@ export const renderBrowseView = (ctx: WorkbenchViewRenderContext): void => {
   const filtersEl = ensureSharedChildEl(host, '#browse-filters', 'div', (el) => {
     el.id = 'browse-filters'; el.className = 'filter-row';
     el.setAttribute('role', 'radiogroup'); el.setAttribute('aria-label', 'Filter catalog by genre');
-    el.innerHTML = pillsHtml(BROWSE_GENRES, 'category', ctx.activeCategory);
+    el.innerHTML = pillsHtml(CATALOG_GENRE_FILTERS, 'category', ctx.activeCategory);
   });
 
   const scaleEl = ensureSharedChildEl(host, '#browse-scale', 'div', (el) => {
     el.id = 'browse-scale'; el.className = 'filter-row';
     el.setAttribute('role', 'radiogroup'); el.setAttribute('aria-label', 'Catalog load-test scale');
-    el.innerHTML = pillsHtml(BROWSE_SCALES, 'scale', String(ctx.activeScale));
+    el.innerHTML = pillsHtml(CATALOG_LOAD_TEST_SCALES, 'scale', String(ctx.activeScale));
   });
 
   const browseEl = ensureSharedChildEl<SbcRecyclerRail>(host, '#browse-carousel', 'sbc-recycler-rail', (el) => {
@@ -61,7 +54,9 @@ export const renderBrowseView = (ctx: WorkbenchViewRenderContext): void => {
 
   renderSharedBrowseView({
     browseEl, filtersEl, scaleEl, activeCategory: ctx.activeCategory, activeScale: ctx.activeScale,
-    baseItems: ctx.activeItems, buildScaledItems: buildWorkbenchLoadItems, matchesCategory: (item, cat) => item.category === cat,
+    baseItems: ctx.activeItems,
+    buildScaledItems: (scale, base) => appendWorkbenchLoadClones(base ?? ctx.activeItems, scale),
+    matchesCategory: (item, cat) => item.category === cat,
   });
 };
 

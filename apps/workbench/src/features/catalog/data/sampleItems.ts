@@ -60,6 +60,29 @@ export const SAMPLE_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze(
   DEFAULT_SEED_ITEMS.map(hydrateWorkbenchItem),
 );
 
+/** Appends exact `cloneCount` deterministic clones onto `baseItems` (falling back to `SAMPLE_ITEMS` when empty). */
+export const appendWorkbenchLoadClones = (
+  baseItems: ReadonlyArray<WorkbenchSampleItem>,
+  cloneCount: number,
+): WorkbenchSampleItem[] => {
+  const source = baseItems.length > 0 ? baseItems : SAMPLE_ITEMS;
+  const safeClones = Math.max(0, Math.min(5000, Math.floor(cloneCount)));
+  if (safeClones <= 0 || source.length === 0) return [...source];
+
+  const out: WorkbenchSampleItem[] = [...source];
+  for (let idx = 0; idx < safeClones; idx += 1) {
+    const src = source[idx % source.length];
+    if (!src) break;
+    const cycle = Math.floor(idx / source.length) + 2;
+    out.push({
+      ...src,
+      id: `${src.id}-vol${cycle}-${out.length}`,
+      title: `${src.title} [Load-Test Clone #${cycle}]`,
+    });
+  }
+  return out;
+};
+
 /** Expands the workbench catalog to N deterministic items for Browse load/memory-reclamation stress demos. */
 export const buildWorkbenchLoadItems = (targetCount: number): WorkbenchSampleItem[] => {
   return buildLoadTestCatalog(DEFAULT_SEED_ITEMS, targetCount).map(hydrateWorkbenchItem);

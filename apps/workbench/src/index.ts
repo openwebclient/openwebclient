@@ -25,6 +25,7 @@ export {
 } from './app/routes.ts';
 export { loadWorkbenchBackendSnapshot } from './features/catalog/api/backendBridge.ts';
 export {
+  appendWorkbenchLoadClones,
   buildWorkbenchLoadItems,
   SAMPLE_ITEMS,
   WORKBENCH_DEMO_STREAM,

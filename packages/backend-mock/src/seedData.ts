@@ -15,7 +15,7 @@ export {
   type EpgProgram,
 } from './streamCatalog.ts';
 
-/** Open-source & public-domain 108-item multi-genre demo catalog for UI/UX, load testing, and client demos. */
+/** Open-source & public-domain 29-item multi-genre demo catalog for UI/UX, load testing, and client demos. */
 export const DEFAULT_SEED_ITEMS: ReadonlyArray<RawMediaItemInput> = Object.freeze([
   ...ANCHOR_SEED_ITEMS,
   ...EXPANDED_DEMO_CATALOG,
