@@ -1,5 +1,6 @@
 import { normalizeOrigin } from '@openwebclient/middleware/protocol';
 import { isRecord, safeJsonParse } from '@openwebclient/primitives/guards';
+import { mapProbeErrorToUserSafe } from './serverErrorMapper.ts';
 import type { ServerProbeErrorCode, ServerProbeResult } from './types.ts';
 
 const DEFAULT_SERVER_HEALTH_PATH = '/System/Info/Public';
@@ -68,12 +69,32 @@ export const probeServerHealth = async (options: {
   const t0 = Date.now();
   const normalized = normalizeServerUrl(options.serverUrl);
   if (!normalized) {
-    return { ok: false, serverUrl: options.serverUrl, latencyMs: 0, errorCode: PROBE_ERRORS.INVALID_URL, message: 'Enter a valid http:// or https:// URL.' };
+    const msg = 'Enter a valid http:// or https:// URL.';
+    const mapped = mapProbeErrorToUserSafe(PROBE_ERRORS.INVALID_URL, msg);
+    return {
+      ok: false,
+      serverUrl: options.serverUrl,
+      latencyMs: 0,
+      errorCode: PROBE_ERRORS.INVALID_URL,
+      taxonomyCode: mapped.code,
+      userSafeError: mapped.userSafeError,
+      message: msg,
+    };
   }
 
   const fetchFn = options.fetchImpl ?? (typeof fetch === 'function' ? fetch : null);
   if (!fetchFn) {
-    return { ok: false, serverUrl: normalized, latencyMs: 0, errorCode: PROBE_ERRORS.HTTP_ERROR, message: 'Fetch API unavailable.' };
+    const msg = 'Fetch API unavailable.';
+    const mapped = mapProbeErrorToUserSafe(PROBE_ERRORS.HTTP_ERROR, msg);
+    return {
+      ok: false,
+      serverUrl: normalized,
+      latencyMs: 0,
+      errorCode: PROBE_ERRORS.HTTP_ERROR,
+      taxonomyCode: mapped.code,
+      userSafeError: mapped.userSafeError,
+      message: msg,
+    };
   }
 
   const healthPath = options.path ?? DEFAULT_SERVER_HEALTH_PATH;
@@ -84,7 +105,17 @@ export const probeServerHealth = async (options: {
     const res = await fetchFn(`${normalized}${healthPath}`, controller ? { signal: controller.signal } : undefined);
     const latencyMs = Math.max(0, Date.now() - t0);
     if (!res.ok) {
-      return { ok: false, serverUrl: normalized, latencyMs, errorCode: PROBE_ERRORS.HTTP_ERROR, message: `Server responded HTTP ${res.status}.` };
+      const msg = `Server responded HTTP ${res.status}.`;
+      const mapped = mapProbeErrorToUserSafe(PROBE_ERRORS.HTTP_ERROR, msg);
+      return {
+        ok: false,
+        serverUrl: normalized,
+        latencyMs,
+        errorCode: PROBE_ERRORS.HTTP_ERROR,
+        taxonomyCode: mapped.code,
+        userSafeError: mapped.userSafeError,
+        message: msg,
+      };
     }
 
     const json = safeJsonParse(await res.text());
@@ -101,7 +132,16 @@ export const probeServerHealth = async (options: {
     };
   } catch (err: unknown) {
     const latencyMs = Math.max(0, Date.now() - t0);
-    return { ok: false, serverUrl: normalized, latencyMs, ...classifyServerProbeError(err, normalized, options.pageOrigin) };
+    const classified = classifyServerProbeError(err, normalized, options.pageOrigin);
+    const mapped = mapProbeErrorToUserSafe(classified.errorCode, classified.message);
+    return {
+      ok: false,
+      serverUrl: normalized,
+      latencyMs,
+      ...classified,
+      taxonomyCode: mapped.code,
+      userSafeError: mapped.userSafeError,
+    };
   } finally {
     if (timer !== null) clearTimeout(timer);
   }

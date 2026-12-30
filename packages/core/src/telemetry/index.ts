@@ -10,6 +10,11 @@ export {
   type AppAnalyticsPluginConfig,
 } from './createAppAnalyticsPlugin.ts';
 export {
+  createErrorTelemetryAdapter,
+  scrubTelemetryText,
+  type CreateErrorTelemetryAdapterOptions,
+} from './errorTelemetryAdapter.ts';
+export {
   createLogger,
   type LogEntry,
   type LogLevel,

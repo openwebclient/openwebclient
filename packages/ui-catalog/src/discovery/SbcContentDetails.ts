@@ -1,3 +1,4 @@
+import { adoptSharedStyles } from '@openwebclient/ui-kit';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, keepShadowFocus } from '@openwebclient/ui-kit/dom-utils';
 import {
   renderContentDetailsHtml, resolveContentDetailsKind,
@@ -45,7 +46,8 @@ export class SbcContentDetails extends BaseElement {
     if (!item) { root.innerHTML = ''; return; }
 
     const rf = keepShadowFocus(root, FOCUS_ATTRS);
-    root.innerHTML = `<style>${CONTENT_DETAILS_STYLES}</style>${renderContentDetailsHtml(item, this.inWatchlist, { action: this._busyAction, episodeId: this._busyEpisodeId })}`;
+    root.innerHTML = renderContentDetailsHtml(item, this.inWatchlist, { action: this._busyAction, episodeId: this._busyEpisodeId });
+    adoptSharedStyles(root, 'sbc-content-details', CONTENT_DETAILS_STYLES);
     this.bindEvents(root, item);
     rf?.();
   }

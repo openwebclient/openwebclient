@@ -16,6 +16,12 @@ export {
   type HttpApiErrorOptions,
 } from './httpErrors.ts';
 export {
+  DEFAULT_PROBE_TIMEOUT_MS,
+  probeServerReachability,
+  type ReachabilityProbeOptions,
+  type ReachabilityProbeResult,
+} from './reachabilityProbe.ts';
+export {
   buildJellyfinSocketUrl,
   computeReconnectDelayMs,
   createJellyfinSocketClient,

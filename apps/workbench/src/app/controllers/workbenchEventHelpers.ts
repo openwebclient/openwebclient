@@ -3,7 +3,6 @@ import { isReadableCatalogKind, normalizeStreamFormat } from '@openwebclient/app
 import { getEventDetailRecord, isObjectLike, readRecordNumber, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 import {
   readClosestDataAttr,
-  type DownloadItemSource,
   type PlayItemSource,
   type WorkbenchSampleItem,
 } from '../../shared/index.ts';
@@ -27,10 +26,10 @@ export const bindFilterAndWindowEvents = (opts: {
   onSelectScale?: ((scale: number) => void) | undefined;
   onSelectComic: (comicId: string) => void;
   onKeyDown: (e: KeyboardEvent) => void;
-  onPageHide: () => void;
   router: ClientRouter;
   renderState: () => void;
-}): void => {
+}): (() => void) => {
+  const disposers: Array<() => void> = [];
   const onCategory = (e: Event): void => { const cat = readClosestDataAttr(e.target, 'button[data-category]', 'category'); if (cat) opts.onSelectCategory(cat); };
   const onScale = (e: Event): void => { const n = Number(readClosestDataAttr(e.target, 'button[data-scale]', 'scale')); if (Number.isFinite(n) && n >= 0) opts.onSelectScale?.(n); };
   const onComic = (e: Event): void => {
@@ -40,23 +39,42 @@ export const bindFilterAndWindowEvents = (opts: {
     if (comic) opts.onSelectComic(comic);
   };
 
-  opts.browseFilters?.addEventListener('click', onCategory);
-  opts.browseScale?.addEventListener('click', onScale);
-  opts.comicPicker?.addEventListener('click', onComic);
+  if (opts.browseFilters) {
+    opts.browseFilters.addEventListener('click', onCategory);
+    disposers.push(() => opts.browseFilters?.removeEventListener('click', onCategory));
+  }
+  if (opts.browseScale) {
+    opts.browseScale.addEventListener('click', onScale);
+    disposers.push(() => opts.browseScale?.removeEventListener('click', onScale));
+  }
+  if (opts.comicPicker) {
+    opts.comicPicker.addEventListener('click', onComic);
+    disposers.push(() => opts.comicPicker?.removeEventListener('click', onComic));
+  }
 
   if (!opts.browseFilters || !opts.browseScale || !opts.comicPicker) {
-    document.addEventListener('click', (e) => {
+    const onDocumentClick = (e: Event): void => {
       const el = e.target instanceof Element ? e.target : null;
       if (!el) return;
       if (!opts.browseFilters && el.closest('#browse-filters')) onCategory(e);
       if (!opts.browseScale && el.closest('#browse-scale')) onScale(e);
       if (!opts.comicPicker && el.closest('#comic-picker')) onComic(e);
-    });
+    };
+    document.addEventListener('click', onDocumentClick);
+    disposers.push(() => document.removeEventListener('click', onDocumentClick));
   }
 
+  const onPageShow = (): void => { opts.router.resolveCurrent(); };
   window.addEventListener('keydown', opts.onKeyDown);
-  window.addEventListener('pagehide', opts.onPageHide);
-  window.addEventListener('pageshow', () => { opts.router.resolveCurrent(); });
+  window.addEventListener('pageshow', onPageShow);
+  disposers.push(() => {
+    window.removeEventListener('keydown', opts.onKeyDown);
+    window.removeEventListener('pageshow', onPageShow);
+  });
+
+  return () => {
+    for (const dispose of disposers) dispose();
+  };
 };
 
 export const bindEpisodeAndLiveEvents = (opts: {
@@ -64,8 +82,8 @@ export const bindEpisodeAndLiveEvents = (opts: {
   renderState?: () => void;
   getActiveItems: () => ReadonlyArray<WorkbenchSampleItem>;
   playItem: (item: WorkbenchSampleItem, source?: PlayItemSource) => Promise<void>;
-}): void => {
-  document.addEventListener('sbc-select-episode', async (e) => {
+}): (() => void) => {
+  const onSelectEpisode: EventListener = async (e) => {
     const detail = getEventDetailRecord(e);
     const rawItem = detail?.['item'];
     const targetId = isObjectLike(rawItem) ? readRecordString(rawItem, 'id') : undefined;
@@ -92,9 +110,9 @@ export const bindEpisodeAndLiveEvents = (opts: {
       return;
     }
     await opts.playItem(match, 'details-episode');
-  });
+  };
 
-  document.addEventListener('sbc-livetv-action', async (e) => {
+  const onLiveTvAction: EventListener = async (e) => {
     const detail = getEventDetailRecord(e);
     const streamUrl = readRecordString(detail, 'streamUrl');
     if (readRecordString(detail, 'action') !== 'tune' || !streamUrl) return;
@@ -105,39 +123,12 @@ export const bindEpisodeAndLiveEvents = (opts: {
       isLive: true, streamUrl, streamFormat: 'hls',
       synopsis: 'Live 24/7 public IPTV HLS broadcast stream played natively via OpenClient Shaka Player.',
     }, 'live-tv');
-  });
-};
+  };
 
-export const bindDetailsActionEvent = (opts: {
-  router: ClientRouter;
-  renderState: () => void;
-  getActiveItems: () => ReadonlyArray<WorkbenchSampleItem>;
-  playItem: (item: WorkbenchSampleItem, source?: PlayItemSource) => Promise<void>;
-  toggleWatchlist: (item: WorkbenchSampleItem, source: 'hero' | 'details') => Promise<void>;
-  downloadItem: (item: WorkbenchSampleItem, source?: DownloadItemSource) => Promise<void>;
-}): void => {
-  document.addEventListener('sbc-details-action', async (e) => {
-    const detail = getEventDetailRecord(e);
-    const rawItem = detail?.['item'];
-    if (!isObjectLike(rawItem)) return;
-
-    const targetId = readRecordString(rawItem, 'id');
-    const rawKind = readRecordString(rawItem, 'kind');
-    const readChapterId = readRecordString(rawItem, 'readChapterId');
-    const action = readRecordString(detail, 'action');
-
-    if (action === 'play' && (isReadableCatalogKind(rawKind) || readChapterId)) {
-      opts.router.navigate(`/reader/${encodeURIComponent(readChapterId || targetId || '')}`);
-      return;
-    }
-
-    const colItems: unknown = Reflect.get(rawItem, 'collectionItems');
-    const firstCol = Array.isArray(colItems) && isObjectLike(colItems[0]) ? readRecordString(colItems[0], 'id') : undefined;
-    const match = opts.getActiveItems().find((entry) => entry.id === targetId || (firstCol && entry.id === firstCol));
-    if (!match) return;
-
-    if (action === 'play') await opts.playItem(match, 'details');
-    else if (action === 'watchlist') await opts.toggleWatchlist(match, 'details');
-    else if (action === 'download') await opts.downloadItem(match, 'details');
-  });
+  document.addEventListener('sbc-select-episode', onSelectEpisode);
+  document.addEventListener('sbc-livetv-action', onLiveTvAction);
+  return () => {
+    document.removeEventListener('sbc-select-episode', onSelectEpisode);
+    document.removeEventListener('sbc-livetv-action', onLiveTvAction);
+  };
 };

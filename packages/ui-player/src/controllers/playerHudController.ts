@@ -18,9 +18,16 @@ const invokeVoidMethod = (target: unknown, method: string): boolean => {
   return true;
 };
 
-const getActiveFullscreenElement = (): unknown => {
+interface WebkitFullscreenDocument {
+  webkitFullscreenElement?: Element | null;
+}
+
+const hasWebkitFullscreen = (doc: Document): doc is Document & WebkitFullscreenDocument =>
+  'webkitFullscreenElement' in doc;
+
+const getActiveFullscreenElement = (): Element | null => {
   if (typeof document === 'undefined') return null;
-  return document.fullscreenElement ?? Reflect.get(document, 'webkitFullscreenElement') ?? null;
+  return document.fullscreenElement ?? (hasWebkitFullscreen(document) ? document.webkitFullscreenElement ?? null : null);
 };
 
 /** Syncs `data-fullscreen` and accessible labels on stage and fullscreen button. */

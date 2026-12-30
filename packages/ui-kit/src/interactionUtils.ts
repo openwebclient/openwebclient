@@ -125,7 +125,7 @@ export const trapModalFocusKeyDown = (container: ParentNode | null | undefined, 
 
 /** Captures the focused element and returns a callback that restores it after a shadow DOM update. */
 export const keepShadowFocus = (root: ShadowRoot | null | undefined, attrs: ReadonlyArray<string>): (() => void) | null => {
-  const a = asInteractiveElement(root && Reflect.get(root, 'activeElement'));
+  const a = asInteractiveElement(root?.activeElement);
   if (!a) return null;
   for (const k of attrs) {
     const v = a.getAttribute(k);
