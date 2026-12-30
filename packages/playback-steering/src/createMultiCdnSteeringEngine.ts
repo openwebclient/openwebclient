@@ -1,4 +1,5 @@
 import { computeCdnPathwayScore, parseCmsdHeaders, parseSteeringManifestJson } from './cmsdAndManifestParser.ts';
+import { applyPathwayCloning, resolveReloadUri } from './steeringManifestHelpers.ts';
 import type {
   CdnPathwayHealth,
   MultiCdnSteeringEngine,
@@ -41,8 +42,10 @@ export const createMultiCdnSteeringEngine = (options: MultiCdnSteeringOptions): 
     if (!active) throw new Error('No active CDN pathway state.');
     return active;
   };
+
   let lastSwitchAtMs = -cooldownMs;
   let steeringUrl = options.steeringServerUrl ?? null;
+  let manifestExpiresAtMs: number | null = null;
 
   const maybeSwitchPathway = (reason: string, force = false): { switched: boolean; activePathwayId: string; reason: string | null } => {
     const t = now();
@@ -110,7 +113,9 @@ export const createMultiCdnSteeringEngine = (options: MultiCdnSteeringOptions): 
     const parsed = parseSteeringManifestJson(await res.json());
     if (!parsed) return false;
 
-    if (parsed.reloadUri) steeringUrl = parsed.reloadUri;
+    if (parsed.reloadUri) steeringUrl = resolveReloadUri(parsed.reloadUri, targetUrl);
+    manifestExpiresAtMs = parsed.ttlSeconds !== undefined ? now() + parsed.ttlSeconds * 1000 : null;
+    applyPathwayCloning(states, parsed.cloning);
     parsed.priority.forEach((id, idx) => { const st = states.get(id); if (st) st.priorityRank = idx; });
 
     const preferred = parsed.priority.find((id) => states.has(id));
@@ -136,6 +141,8 @@ export const createMultiCdnSteeringEngine = (options: MultiCdnSteeringOptions): 
   return Object.freeze({
     getActivePathway: () => resolveActiveState().cfg,
     resolveSegmentUrl: (rel: string) => `${resolveActiveState().cfg.baseUrl}/${rel.replace(/^\/+/, '')}`,
-    recordSegmentSample, recordStall, refreshSteeringManifest, getHealthSnapshot,
+    recordSegmentSample, recordStall, refreshSteeringManifest,
+    isManifestExpired: () => manifestExpiresAtMs !== null && now() >= manifestExpiresAtMs,
+    getHealthSnapshot,
   });
 };

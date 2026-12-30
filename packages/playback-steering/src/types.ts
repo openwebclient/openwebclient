@@ -1,4 +1,7 @@
-import type { EventBus } from '@openwebclient/data-types/runtime';
+/** Minimal event emitter contract compatible with `@openwebclient/core` `EventBus` or custom telemetry sinks. */
+export interface SteeringEventBus {
+  emit(type: string, detail?: unknown): unknown;
+}
 
 /** Parsed HLS `#EXT-X-CONTENT-STEERING` or DASH `<ContentSteering>` directive. */
 export interface ContentSteeringDirective {
@@ -14,6 +17,7 @@ export interface CmsdServerHints {
   readonly maxSuggestedBitrateKbps?: number;
   readonly responseDelayMs?: number;
   readonly rttMs?: number;
+  readonly deadlineMs?: number;
   readonly cacheHit?: boolean;
 }
 
@@ -38,12 +42,30 @@ export interface CdnPathwayHealth {
   readonly penalizedUntilMs: number;
 }
 
+/** Single `PATHWAY-CLONING` entry from a Content Steering manifest (`VERSION: 1`). */
+export interface PathwayCloningEntry {
+  readonly 'BASE-ID': string;
+  readonly ID: string;
+  readonly 'URI-REPLACEMENT'?: {
+    readonly HOST?: string;
+  };
+}
+
 /** Response payload matching HLS/DASH Content Steering Server JSON (`VERSION: 1`). */
 export interface SteeringManifestResponse {
   readonly VERSION: number;
   readonly TTL?: number;
   readonly 'RELOAD-URI'?: string;
   readonly 'PATHWAY-PRIORITY': readonly string[];
+  readonly 'PATHWAY-CLONING'?: readonly PathwayCloningEntry[];
+}
+
+/** Normalized steering manifest fields extracted by `parseSteeringManifestJson`. */
+export interface ParsedSteeringManifest {
+  readonly priority: string[];
+  readonly reloadUri?: string;
+  readonly ttlSeconds?: number;
+  readonly cloning?: readonly PathwayCloningEntry[];
 }
 
 /** Configuration contract for `createMultiCdnSteeringEngine`. */
@@ -54,7 +76,7 @@ export interface MultiCdnSteeringOptions {
   readonly errorThresholdRate?: number;
   readonly consecutiveErrorFailover?: number;
   readonly fetchImpl?: (url: string) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
-  readonly eventBus?: EventBus | null;
+  readonly eventBus?: SteeringEventBus | null;
   readonly now?: () => number;
 }
 
@@ -86,5 +108,6 @@ export interface MultiCdnSteeringEngine {
   }): { switched: boolean; activePathwayId: string; reason: string | null };
   recordStall(pathwayId: string): { switched: boolean; activePathwayId: string };
   refreshSteeringManifest(urlOverride?: string): Promise<boolean>;
+  isManifestExpired(): boolean;
   getHealthSnapshot(): readonly CdnPathwayHealth[];
 }
