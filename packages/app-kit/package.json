@@ -169,6 +169,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@build-once-spa/app-boot": "^0.2.0",
+    "@build-once-spa/client-router": "^0.3.0",
     "@openwebclient/client-env-config": "^0.1.0",
     "@openwebclient/core": "^0.1.13",
     "@openwebclient/data-types": "^0.1.0",

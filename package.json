@@ -135,7 +135,8 @@
     "openclient-bridge": "node packages/middleware/bin/openclient-bridge.mjs"
   },
   "dependencies": {
-    "@build-once-spa/client-router": "^0.1.0",
+    "@build-once-spa/app-boot": "^0.2.0",
+    "@build-once-spa/client-router": "^0.3.0",
     "@build-once-spa/math": "^0.2.0",
     "@build-once-spa/runtime-base-path": "^0.2.0",
     "shaka-player": "^5.3.8"

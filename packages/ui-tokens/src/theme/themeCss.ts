@@ -1,3 +1,4 @@
+import { ensureHeadStylesheet } from '@build-once-spa/app-boot/styles';
 import { appendStyleChildSafe } from '../domStyleHelpers.ts';
 import { SBC_LIGHT_THEME_CSS } from './displayTheme.ts';
 import type { ThemeDefinition, ThemeTargetElementLike } from './types.ts';
@@ -117,8 +118,9 @@ export const injectThemeStyleSheet = (
     return;
   }
 
-  const created = doc.createElement('style');
-  created.id = THEME_STYLE_ELEMENT_ID;
-  created.textContent = css;
-  appendStyleChildSafe(doc.head, created);
+  ensureHeadStylesheet(THEME_STYLE_ELEMENT_ID, css, {
+    head: { appendChild: (node) => appendStyleChildSafe(doc.head, node) },
+    getElementById: (id) => doc.getElementById?.(id) ?? null,
+    createElement: doc.createElement.bind(doc),
+  });
 };
