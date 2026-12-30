@@ -6,6 +6,7 @@ import { createPlaybackEngine } from '@openwebclient/media-core';
 import { SbcGuidedTour } from '@openwebclient/ui-chrome';
 import { mountComponent } from '#test-harness';
 import { GUIDED_TOUR_STEPS } from '#workbench-guided-tour';
+import { SAMPLE_ITEMS } from '#workbench-sample-items';
 import {
   selectNotifications,
   selectPlayerState,
@@ -32,13 +33,14 @@ describe('workbench/selectors/storeSelectors', () => {
       eventBus,
       store,
     });
-    player.load(
-      { id: 'm-1', title: 'Main', durationSec: 120 },
-      { upNextItem: { id: 'm-2', title: 'Next', streamUrl: 'https://cdn.example.com/2.mp4' } },
-    );
+    const mainItem = SAMPLE_ITEMS[0];
+    const upNextItem = SAMPLE_ITEMS[1] ?? mainItem;
+    assert.ok(mainItem);
+    assert.ok(upNextItem);
+    player.load(mainItem, { upNextItem });
     assert.equal(selectPlayerState(player).status, 'playing');
     assert.equal(selectPlayerStatus(player), 'playing');
-    assert.equal(selectPlayerUpNext(player)?.id, 'm-2');
+    assert.equal(selectPlayerUpNext(player)?.id, upNextItem.id);
 
     const { el: tour } = mountComponent(SbcGuidedTour);
     tour.steps = GUIDED_TOUR_STEPS;
