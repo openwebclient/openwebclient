@@ -11,11 +11,11 @@ interface SourcePlayerHost {
   loadMedia?(options: Record<string, unknown>): Promise<{ activeEngine?: string } | void> | void;
   stop?(): void;
 }
-const asSourcePlayer = (node: unknown): SourcePlayerHost | null => {
-  if (!node || typeof node !== 'object' || !('loadMedia' in node)) return null;
-  const holder: object = { p: node };
-  return Reflect.get(holder, 'p');
-};
+const isSourcePlayer = (node: unknown): node is SourcePlayerHost =>
+  typeof node === 'object' && node !== null && 'loadMedia' in node;
+
+const asSourcePlayer = (node: unknown): SourcePlayerHost | null =>
+  isSourcePlayer(node) ? node : null;
 export class SbcSourceLauncher extends BaseElement {
   private _mounted = false;
   private _queue: LocalMediaEntry[] = [];

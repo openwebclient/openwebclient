@@ -47,6 +47,17 @@ export const detectRuntimeAmbientPreviewGate = (
   });
 };
 
+interface AmbientVideoNode {
+  pause?: () => void;
+  removeAttribute?: (name: string) => void;
+  load?: () => void;
+  remove?: () => void;
+  src?: string;
+}
+
+const isAmbientVideoNode = (node: unknown): node is AmbientVideoNode =>
+  typeof node === 'object' && node !== null;
+
 /**
  * Deterministically pauses, strips `src`, flushes media buffers via `load()`, and removes
  * matching `<video>` nodes so ambient previews leak zero decoders or memory.
@@ -60,17 +71,13 @@ export const teardownAmbientVideo = (
   let tornDown = 0;
 
   for (const node of root.querySelectorAll(selector)) {
-    if (!node || typeof node !== 'object') continue;
-    const pause: unknown = Reflect.get(node, 'pause');
-    const removeAttr: unknown = Reflect.get(node, 'removeAttribute');
-    const load: unknown = Reflect.get(node, 'load');
-    const remove: unknown = Reflect.get(node, 'remove');
+    if (!isAmbientVideoNode(node)) continue;
+    node.pause?.();
+    node.removeAttribute?.('src');
+    if ('src' in node) node.src = '';
 
-    if (typeof pause === 'function') Reflect.apply(pause, node, []);
-    if (typeof removeAttr === 'function') Reflect.apply(removeAttr, node, ['src']);
-    if ('src' in node) Reflect.set(node, 'src', '');
-    if (typeof load === 'function') Reflect.apply(load, node, []);
-    if (typeof remove === 'function') Reflect.apply(remove, node, []);
+    node.load?.();
+    node.remove?.();
     tornDown += 1;
   }
 

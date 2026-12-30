@@ -1,4 +1,5 @@
 import { getDefaultViewportReclaimer } from '@openwebclient/primitives/memory';
+import { adoptSharedStyles } from '@openwebclient/ui-kit';
 import {
   asInteractiveElement,
   BaseElement,
@@ -78,12 +79,7 @@ export class SbcCarousel extends BaseElement {
     const items = this._items || [];
 
     root.innerHTML = `
-      <style>
-        ${CAROUSEL_STYLES}
-        section { contain-intrinsic-size: auto ${this._lockedHeightPx}px; }
-        .rail-placeholder { min-height: ${Math.max(150, this._lockedHeightPx - 44)}px; }
-      </style>
-      <section>
+      <section style="contain-intrinsic-size:auto ${this._lockedHeightPx}px">
         <div class="row-head">
           <h3>${escapeHtml(title)}</h3>
           <div class="row-meta">
@@ -100,11 +96,12 @@ export class SbcCarousel extends BaseElement {
         </div>
         ${
           this._reclaimed
-            ? '<div class="rail-placeholder" data-reclaimed="true" aria-hidden="true"></div>'
+            ? `<div class="rail-placeholder" data-reclaimed="true" aria-hidden="true" style="min-height:${Math.max(150, this._lockedHeightPx - 44)}px"></div>`
             : `<div class="rail">${items.map(renderCarouselCardHtml).join('')}</div>`
         }
       </section>
     `;
+    adoptSharedStyles(root, 'sbc-carousel', CAROUSEL_STYLES);
 
     if (this._reclaimed) return;
 

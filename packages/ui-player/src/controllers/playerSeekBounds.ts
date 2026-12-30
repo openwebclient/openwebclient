@@ -25,12 +25,14 @@ export const normalizeBounds = (startRaw: unknown, endRaw: unknown): SeekBounds 
   return { start: Math.max(0, start), end };
 };
 
+const isSeekableLike = (value: object): value is SeekableLike =>
+  'length' in value || 'start' in value || 'end' in value;
+
 const readSeekableObject = (video: unknown): SeekableLike | null => {
-  if (!isObjectLike(video)) return null;
-  const raw: unknown = Reflect.get(video, 'seekable');
+  if (!isObjectLike(video) || !('seekable' in video)) return null;
+  const raw: unknown = video.seekable;
   if (!isObjectLike(raw)) return null;
-  const holder: object = { s: raw };
-  return Reflect.get(holder, 's');
+  return isSeekableLike(raw) ? raw : null;
 };
 
 /** Reads the active `<video>` `seekable` ranges (containing range, else last available range). */
