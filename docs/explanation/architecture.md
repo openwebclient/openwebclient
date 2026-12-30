@@ -92,3 +92,14 @@ flowchart TD
   - `createBifThumbPreview` (`packages/ui-player/src/bifThumbPreview.ts`) extracts JPEG frame slices via `parseBif` (`packages/media-core/src/bifParser.ts`), creates `Blob` ObjectURLs for `<img id="scrub-thumb">`, and revokes previous URLs on frame change and `disconnectedCallback` to prevent Smart TV memory leaks.
   - `SbcVideoPlayer` (`packages/ui-player/src/SbcVideoPlayer.ts`) displays timed content-rating overlays (`#rating-overlay`), live DVR behind-edge Catch-Up / `#btn-jump-live` controls, and emits `sbc-live-ended` when live broadcasts conclude.
   - `SbcEndSlate` (`packages/ui-catalog/src/flows/SbcEndSlate.ts`) drives post-play Up Next countdowns and Similar title transitions; `SbcLiveCountdown` (`packages/ui-live/src/SbcLiveCountdown.ts`) renders live event scheduling states (`upcoming`, `live`, `ended`).
+
+---
+
+## CS, Algorithmic & Systems-Design Foundations
+
+`shared-browser-client-components` applies bounded-resource algorithms and strict module-graph invariants for constrained Smart TV and browser runtimes:
+
+- **Bounded Sliding Window Virtualization (`packages/ui-recycler`):** Maintains a fixed-size DOM viewport window `[startIndex, endIndex]` over large catalogs (`O(1)` live DOM nodes regardless of total item count `N`), preventing Smart TV memory exhaustion on 10,000+ item rails.
+- **Monotonic Adaptive Bitrate & Multi-CDN Steering (`packages/playback-steering/src/createMultiCdnSteeringEngine.ts`):** Evaluates bitrate-ladder and CDN-health predicates monotonically against `DeviceContext` capability ceilings so transient throughput dips do not trigger oscillatory quality thrashing.
+- **DAG Package Import Boundaries (`packages/ui-account`):** Enforces acyclic package layering (`core` -> `platform` / `backend-contract` -> `ui-*`) so account and server-auth flows never introduce circular dependencies into shared primitives.
+- **Polymorphic State Machines (`#335`) & Typed Error Taxonomy (`#324`):** Planned discriminated-union FSMs (`#335`) for playback/auth lifecycle transitions and a structured error taxonomy (`#324`) separating retryable transport faults from terminal DRM or policy errors.
