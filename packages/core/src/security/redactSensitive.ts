@@ -5,4 +5,4 @@ export {
   isSensitiveKey,
   redactSensitiveConfigFields,
   redactSensitiveValue,
-} from '@openwebclient/primitives/redact';
+} from '@openwebclient/web-security/redact';

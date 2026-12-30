@@ -15,7 +15,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const PACKAGES_DIR = path.join(REPO_ROOT, 'packages');
 
 describe('Workspace Package Structure & Injectable Registry Publishing', () => {
-  it('mirrors all 35 granular @openwebclient/* packages directly under packages/ and publishes topologically', async () => {
+  it('mirrors all 36 granular @openwebclient/* packages directly under packages/ and publishes topologically', async () => {
     const published = new Map<string, Record<string, unknown>>();
     const server = http.createServer((req, res) => {
       const pkgName = decodeURIComponent((req.url || '/').slice(1));
@@ -40,10 +40,11 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(plan.ok, true, JSON.stringify(plan.entries, null, 2));
-      assert.equal(plan.counts.total, 35);
-      assert.equal(plan.counts.publish, 35);
+      assert.equal(plan.counts.total, 36);
+      assert.equal(plan.counts.publish, 36);
 
       const order = plan.entries.map((e) => e.name);
+      assert.ok(order.indexOf('@openwebclient/web-security') < order.indexOf('@openwebclient/core'));
       assert.ok(order.indexOf('@openwebclient/data-types') < order.indexOf('@openwebclient/core'));
       assert.ok(order.indexOf('@openwebclient/data-types') < order.indexOf('@openwebclient/media-parsers'));
       assert.ok(order.indexOf('@openwebclient/data-types') < order.indexOf('@openwebclient/device-profiles'));
@@ -140,7 +141,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         },
       });
       assert.equal(report.ok, true);
-      assert.equal(report.results.filter((r) => r.status === 'published').length, 35);
+      assert.equal(report.results.filter((r) => r.status === 'published').length, 36);
 
       const secondPlan = await buildPublishPlan({
         packagesDir: PACKAGES_DIR,
@@ -148,7 +149,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
         scope: '@openwebclient',
       });
       assert.equal(secondPlan.ok, true);
-      assert.equal(secondPlan.counts.skipExisting, 35);
+      assert.equal(secondPlan.counts.skipExisting, 36);
       assert.equal(secondPlan.counts.publish, 0);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
@@ -166,7 +167,7 @@ describe('Workspace Package Structure & Injectable Registry Publishing', () => {
     ];
     const dirEntries = await fs.readdir(PACKAGES_DIR, { withFileTypes: true });
     const pkgDirs = dirEntries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
-    assert.equal(pkgDirs.length, 35);
+    assert.equal(pkgDirs.length, 36);
 
     for (const dir of pkgDirs) {
       const pkgRaw: unknown = JSON.parse(await fs.readFile(path.join(PACKAGES_DIR, dir, 'package.json'), 'utf8'));
