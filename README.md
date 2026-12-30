@@ -57,7 +57,7 @@ Multi-platform streaming clients routinely duplicate UI primitives, spatial navi
 | Tier | Scope & Supported Sources | Distribution & Security Posture |
 | :--- | :--- | :--- |
 | **Tier 1 — Core In-Box (Store-Safe)** | Local media files, generic HLS/DASH/MP4/M3U streams, public-domain / Creative Commons demo catalogs, Jellyfin, PeerTube, Owncast, OvenMediaEngine, and Custom OpenClient OTT. | Ships in-box with zero third-party trademarks, zero bundled scrapers, and zero proprietary secrets. |
-| **Tier 2 — Opt-In Official Developer-API Adapters** | Separate, opt-in integrations using official public APIs and privacy-enhanced embeds (`youtube-nocookie.com`) with bring-your-own (BYO) or self-hosted OAuth credentials (`openclient-security-plane`). | Strictly opt-in; zero DRM bypass (DMCA §1201) and zero ad-stripping. |
+| **Tier 2 — Opt-In Official Developer-API Adapters** | Separate, opt-in integrations using official public APIs and privacy-enhanced embeds (`youtube-nocookie.com`) with bring-your-own (BYO) or self-hosted OAuth credentials (`openclient-security-plane`). | Strictly opt-in; DRM (`@openwebclient/playback-drm`) and Ads (`@openwebclient/media-ads`) are wired as pluggable composition-root adapters. Operators remain responsible for configuring modules and content sources under applicable laws and provider terms. |
 | **Tier 3 — Remote HTTP/JSON Provider Protocol** | `@openwebclient/backend-contract` L0/L1 REST/JSON + WebSocket contract for remote catalog, auth, and playback adapters. | Keeps distributed web, Smart TV, and mobile clients 100% static, decoupled, and vendor-neutral. |
 
 > [!NOTE]

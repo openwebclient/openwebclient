@@ -75,7 +75,7 @@ const channels = parseM3uPlaylist(m3uText, { httpsOnly: true, maxChannels: 100 }
 
 ### 4. Privacy-Enhanced Official YouTube Embed URLs (`./youtube`)
 
-Tier 2 opt-in helper that normalizes public URLs into official privacy-enhanced `youtube-nocookie.com` iframe embeds (zero scraping, zero ad-stripping, zero DRM bypass):
+Tier 2 opt-in helper that normalizes public URLs into official privacy-enhanced `youtube-nocookie.com` iframe embeds; DRM (`@openwebclient/playback-drm`) and Ads (`@openwebclient/media-ads`) remain pluggable composition-root adapters, and operators are responsible for configuring modules and content sources under applicable laws and provider terms:
 
 ```ts
 import { parseYouTubeUrl } from '@openwebclient/media-parsers/youtube';
