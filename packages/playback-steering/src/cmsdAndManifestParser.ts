@@ -1,4 +1,9 @@
-import type { CmsdServerHints, ContentSteeringDirective } from './types.ts';
+import type {
+  CmsdServerHints,
+  ContentSteeringDirective,
+  ParsedSteeringManifest,
+  PathwayCloningEntry,
+} from './types.ts';
 
 /** Parses HLS `#EXT-X-CONTENT-STEERING` or DASH `<ContentSteering>` tags from a manifest string. */
 export const parseContentSteeringManifest = (manifestText: string): ContentSteeringDirective | null => {
@@ -44,10 +49,10 @@ const parseDictionaryTokens = (header: string): Map<string, string> => {
   return tokens;
 };
 
-const toFiniteNumber = (val: string | undefined): number | undefined => {
-  if (val === undefined) return undefined;
+const toNonNegativeFinite = (val: string | undefined): number | undefined => {
+  if (val === undefined || val.trim() === '') return undefined;
   const n = Number(val);
-  return Number.isFinite(n) ? n : undefined;
+  return Number.isFinite(n) && n >= 0 ? n : undefined;
 };
 
 /** Parses CTA-5006 `CMSD-Static` and `CMSD-Dynamic` HTTP response headers into structured ABR/CDN hints. */
@@ -59,13 +64,15 @@ export const parseCmsdHeaders = (headers: {
   if (!combined) return Object.freeze({});
 
   const tokens = parseDictionaryTokens(combined);
-  const encodedBitrateKbps = toFiniteNumber(tokens.get('br'));
-  const estimatedThroughputKbps = toFiniteNumber(tokens.get('etp'));
-  const maxSuggestedBitrateKbps = toFiniteNumber(tokens.get('mb'));
+  const encodedBitrateKbps = toNonNegativeFinite(tokens.get('br'));
+  const estimatedThroughputKbps = toNonNegativeFinite(tokens.get('etp'));
+  const maxSuggestedBitrateKbps = toNonNegativeFinite(tokens.get('mb'));
 
-  const responseDelayMs = toFiniteNumber(tokens.get('rd'));
-  const rttMs = toFiniteNumber(tokens.get('rtt'));
-  const cacheHit = tokens.has('n') ? false : tokens.has('etp') || tokens.has('rd') ? true : undefined;
+  const responseDelayMs = toNonNegativeFinite(tokens.get('rd'));
+  const rttMs = toNonNegativeFinite(tokens.get('rtt'));
+  const deadlineMs = toNonNegativeFinite(tokens.get('dl'));
+  const hasHint = tokens.has('etp') || tokens.has('rd') || tokens.has('rtt') || tokens.has('dl') || tokens.has('mb');
+  const cacheHit = tokens.has('n') ? false : hasHint ? true : undefined;
 
   return Object.freeze({
     ...(encodedBitrateKbps !== undefined ? { encodedBitrateKbps } : {}),
@@ -73,21 +80,56 @@ export const parseCmsdHeaders = (headers: {
     ...(maxSuggestedBitrateKbps !== undefined ? { maxSuggestedBitrateKbps } : {}),
     ...(responseDelayMs !== undefined ? { responseDelayMs } : {}),
     ...(rttMs !== undefined ? { rttMs } : {}),
+    ...(deadlineMs !== undefined ? { deadlineMs } : {}),
     ...(cacheHit !== undefined ? { cacheHit } : {}),
   });
 };
 
-/** Parses a dynamic Content Steering JSON response into priority list and optional reload URI. */
-export const parseSteeringManifestJson = (raw: unknown): { priority: string[]; reloadUri?: string } | null => {
-  if (!raw || typeof raw !== 'object') return null;
-  const rawPriority = Reflect.get(raw, 'PATHWAY-PRIORITY');
+const isPlainRecord = (val: unknown): val is Record<string, unknown> =>
+  typeof val === 'object' && val !== null && !Array.isArray(val);
+
+const parseCloningEntries = (rawCloning: unknown): PathwayCloningEntry[] => {
+  if (!Array.isArray(rawCloning)) return [];
+  const entries: PathwayCloningEntry[] = [];
+
+  for (const item of rawCloning) {
+    if (!isPlainRecord(item)) continue;
+    const baseId = typeof item['BASE-ID'] === 'string' ? item['BASE-ID'].trim() : '';
+    const id = typeof item['ID'] === 'string' ? item['ID'].trim() : '';
+    if (!baseId || !id) continue;
+
+    const uriRep = isPlainRecord(item['URI-REPLACEMENT']) ? item['URI-REPLACEMENT'] : undefined;
+    const host = uriRep && typeof uriRep['HOST'] === 'string' ? uriRep['HOST'].trim() : '';
+    entries.push(host ? { 'BASE-ID': baseId, ID: id, 'URI-REPLACEMENT': { HOST: host } } : { 'BASE-ID': baseId, ID: id });
+  }
+
+  return entries;
+};
+
+/** Parses a dynamic Content Steering JSON response into priority list, TTL, cloning, and reload URI. */
+export const parseSteeringManifestJson = (raw: unknown): ParsedSteeringManifest | null => {
+  if (!isPlainRecord(raw)) return null;
+  const version = raw['VERSION'];
+  if (version !== undefined && version !== 1) return null;
+
+  const rawPriority = raw['PATHWAY-PRIORITY'];
   const priority = Array.isArray(rawPriority)
-    ? rawPriority.filter((x): x is string => typeof x === 'string')
+    ? rawPriority.filter((x): x is string => typeof x === 'string' && x.trim().length > 0)
     : [];
   if (priority.length === 0) return null;
 
-  const reloadUri = Reflect.get(raw, 'RELOAD-URI');
-  return typeof reloadUri === 'string' ? { priority, reloadUri } : { priority };
+  const rawReload = raw['RELOAD-URI'];
+  const reloadUri = typeof rawReload === 'string' && rawReload.trim().length > 0 ? rawReload.trim() : undefined;
+  const rawTtl = raw['TTL'];
+  const ttlSeconds = typeof rawTtl === 'number' && Number.isFinite(rawTtl) && rawTtl >= 0 ? rawTtl : undefined;
+  const cloning = parseCloningEntries(raw['PATHWAY-CLONING']);
+
+  return {
+    priority,
+    ...(reloadUri !== undefined ? { reloadUri } : {}),
+    ...(ttlSeconds !== undefined ? { ttlSeconds } : {}),
+    ...(cloning.length > 0 ? { cloning } : {}),
+  };
 };
 
 /** Computes a bounded `[0, 100+]` CDN pathway health score from rolling error, latency, throughput, and stall stats. */
