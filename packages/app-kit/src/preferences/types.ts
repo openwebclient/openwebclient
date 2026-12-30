@@ -1,4 +1,4 @@
-import type { SubtitleStyleOptions } from '@openwebclient/data-types';
+import type { SubtitleStyleOptions } from '@openwebclient/data-types/player';
 
 /** Supported display theme polarities persisted in `AppPreferences`. */
 export type AppThemeMode = 'dark' | 'light';

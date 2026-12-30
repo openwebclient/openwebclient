@@ -1,5 +1,5 @@
 import type { SubtitleStyleOptions } from '@openwebclient/media-core/types';
-import type { SkipSegment } from '@openwebclient/data-types';
+import type { SkipSegment } from '@openwebclient/data-types/media';
 import {
   getPlayerPreferences,
   updatePlayerPreferences,

@@ -1,4 +1,4 @@
-import type { SkipSegment } from '@openwebclient/data-types';
+import type { SkipSegment } from '@openwebclient/data-types/media';
 import { clearMediaElementNode } from '@openwebclient/ui-kit/dom-utils';
 import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerViewState, type VideoPlayerHostLike } from '../constants.ts';
 import { resetSkipForMediaLoad } from '../controllers/skipSegmentState.ts';

@@ -6,10 +6,10 @@ import type {
   SpaBootPipelineOptions,
 } from '@build-once-spa/app-boot';
 import { createClientRouter } from '@build-once-spa/client-router';
-import { createEventBus } from '@openwebclient/core';
+import { createEventBus } from '@openwebclient/core/eventBus';
 import { getDefaultViewportReclaimer } from '@openwebclient/core/memory';
 import { createReactiveStore } from '@openwebclient/core/store/index';
-import type { DeviceContext } from '@openwebclient/platform';
+import type { DeviceContext } from '@openwebclient/platform/types';
 import { createDeviceContext } from '@openwebclient/platform/deviceContext';
 import { bindInputModalityDom, createInputManager } from '@openwebclient/platform/input';
 import { createSpatialDomNavigator } from '@openwebclient/platform/spatialDomNavigator';

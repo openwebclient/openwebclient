@@ -1,4 +1,4 @@
-import type { SkipSegment } from '@openwebclient/data-types';
+import type { SkipSegment } from '@openwebclient/data-types/media';
 import type { ParsedBif } from '@openwebclient/media-parsers/bif';
 import type { LibassSubtitleBridge } from '@openwebclient/subtitle-ass/assRendererBridge';
 import type { DrmConfigInput, QosMetrics, StreamAdapterLike, SubtitleCue } from '@openwebclient/media-core/types';

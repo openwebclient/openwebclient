@@ -1,4 +1,4 @@
-import type { SkipSegment } from '@openwebclient/data-types';
+import type { SkipSegment } from '@openwebclient/data-types/media';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { SkipTrigger, SkipUiState, VideoPlayerHostLike } from '../constants.ts';
 import {

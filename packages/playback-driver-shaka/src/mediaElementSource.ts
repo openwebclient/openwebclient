@@ -1,4 +1,5 @@
-import type { MediaElementSourceLike, VideoElementLike } from '@openwebclient/data-types';
+import type { VideoElementLike } from '@openwebclient/data-types/player';
+import type { MediaElementSourceLike } from '@openwebclient/data-types/player-ui';
 
 export type { MediaElementSourceLike };
 

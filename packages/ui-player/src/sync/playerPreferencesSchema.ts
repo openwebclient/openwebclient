@@ -1,4 +1,4 @@
-import { STORAGE_KEYS } from '@openwebclient/primitives';
+import { STORAGE_KEYS } from '@openwebclient/primitives/storage-keys';
 import { isRecord } from '@openwebclient/primitives/guards';
 
 /** Automatic skip behavior persisted for `<sbc-video-player>` intro/outro segments. */
