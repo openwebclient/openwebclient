@@ -3,7 +3,7 @@ import {
   DEFAULT_DISPLAY_THEME_STORAGE_KEY,
   resolveInitialTheme,
 } from '@openwebclient/ui-tokens/display-theme';
-import { syncThemeFavicon } from './themeFavicon.ts';
+import { syncThemeFavicon } from '../shared/themeFavicon.ts';
 
 /** Minimal dependencies required to execute workbench shell utility actions. */
 export interface WorkbenchUtilityActionDeps {
@@ -37,6 +37,7 @@ export const handleWorkbenchUtilityAction = (action: string, deps: WorkbenchUtil
     const root = deps.rootElement ?? document.documentElement;
     const nextTheme = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     (deps.applyTheme ?? applyDisplayTheme)(nextTheme, DEFAULT_DISPLAY_THEME_STORAGE_KEY);
+
     syncThemeFavicon(
       nextTheme === 'light'
         ? { id: 'daylight-cinema', accent: '#b91c1c', accentStrong: '#991b1b' }

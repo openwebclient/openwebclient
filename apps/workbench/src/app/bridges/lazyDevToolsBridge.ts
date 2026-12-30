@@ -3,7 +3,7 @@ import type { ClientState, EventBus, ReactiveStore } from '@openwebclient/core';
 import type { DeviceContext, InputManager, SpatialDomNavigator } from '@openwebclient/platform';
 import { getComponentMemoryStats } from '@openwebclient/ui-kit/dom-utils';
 import { applyDeviceTargetPresentation, applyTheme } from '@openwebclient/ui-tokens';
-import { syncPresetFavicon } from '../themeFavicon.ts';
+import { syncPresetFavicon } from '../../shared/themeFavicon.ts';
 import type { PlaybackEngine } from '@openwebclient/media-core';
 import type { SbcDevToolsOverlay } from '@openwebclient/ui-chrome';
 import { getDefaultViewportReclaimer } from '@openwebclient/core';
