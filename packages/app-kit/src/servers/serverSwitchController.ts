@@ -1,14 +1,9 @@
 import { STORAGE_KEYS } from '@openwebclient/primitives/storage-keys';
 import { probeGatewayHealth, type MiddlewareFetchLike } from '@openwebclient/middleware/client';
-import {
-  normalizeOrigin,
-  type ServerProfileEntry,
-} from '@openwebclient/middleware/protocol';
+import { normalizeOrigin, type ServerProfileEntry } from '@openwebclient/middleware/protocol';
+import { createServerAuthActions } from './serverAuthActions.ts';
 import { probeServerHealth } from './serverHealthProbe.ts';
-import {
-  createServerProfileStore,
-  type ServerProfileStore,
-} from './serverProfileStore.ts';
+import { createServerProfileStore, type ServerProfileStore } from './serverProfileStore.ts';
 import type { ServerStorageLike } from './serverStorage.ts';
 import type { SaveCustomServerInput, ServerSwitchController } from './types.ts';
 
@@ -42,6 +37,12 @@ export const createServerSwitchController = (
     ...(deps.eventTarget !== undefined ? { eventTarget: deps.eventTarget } : {}),
   });
   let probeStatus = '';
+  const auth = createServerAuthActions({
+    store,
+    ...(deps.fetchImpl !== undefined ? { fetchImpl: deps.fetchImpl } : {}),
+    ...(deps.onNotify !== undefined ? { onNotify: deps.onNotify } : {}),
+    ...(deps.onStateChange !== undefined ? { onStateChange: deps.onStateChange } : {}),
+  });
 
   const getSummary = (): string => {
     const active = store.getActive();
@@ -55,6 +56,7 @@ export const createServerSwitchController = (
     if (!detail) return false;
 
     probeStatus = '';
+    auth.resetAuth(detail.current.targetUrl);
     if (prev?.flavor !== detail.current.flavor) await deps.onFlavorSwitch?.(detail.current.flavor);
     deps.onNotify?.(`Server switched: ${detail.current.name} [${detail.negotiation.mode}]`);
     deps.onStateChange?.();
@@ -128,6 +130,7 @@ export const createServerSwitchController = (
     store,
     getSummary,
     getProbeStatus: () => probeStatus,
+    getAuthState: auth.getAuthState,
     listProfiles: () => store.list(),
     getActiveProfile: () => store.getActive(),
     getNegotiation: () => store.getNegotiation(),
@@ -135,5 +138,8 @@ export const createServerSwitchController = (
     saveCustomServer,
     removeServer,
     probeActiveGateway,
+    signInWithPassword: auth.signInWithPassword,
+    startQuickConnect: auth.startQuickConnect,
+    pollQuickConnect: auth.pollQuickConnect,
   });
 };

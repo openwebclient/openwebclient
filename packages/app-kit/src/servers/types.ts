@@ -64,7 +64,47 @@ export interface SaveCustomServerInput {
   readonly flavor: 'jellyfin' | 'ott';
 }
 
-/** Runtime server switcher controller coordinating profile store, gateway probes, and flavor sync. */
+/** Authenticated user summary returned by server switcher auth flows. */
+export interface ServerAuthUser {
+  readonly id: string;
+  readonly name?: string;
+  readonly isAdmin?: boolean;
+}
+
+/** Structured result returned by password sign-in on `ServerSwitchController`. */
+export interface ServerAuthResult {
+  readonly ok: boolean;
+  readonly user?: ServerAuthUser;
+  readonly accessToken?: string | null;
+  readonly error?: string;
+}
+
+/** Structured result returned by initiating QuickConnect on `ServerSwitchController`. */
+export interface QuickConnectStartResult {
+  readonly ok: boolean;
+  readonly code?: string;
+  readonly secret?: string;
+  readonly error?: string;
+}
+
+/** Structured result returned by polling QuickConnect on `ServerSwitchController`. */
+export interface QuickConnectPollResult {
+  readonly ok: boolean;
+  readonly authenticated: boolean;
+  readonly user?: ServerAuthUser;
+  readonly accessToken?: string | null;
+  readonly error?: string;
+}
+
+/** Current authentication and QuickConnect state tracked by `ServerSwitchController`. */
+export interface ServerAuthState {
+  readonly authenticated: boolean;
+  readonly serverUrl: string | null;
+  readonly user: ServerAuthUser | null;
+  readonly quickConnect: { readonly code: string; readonly secret: string } | null;
+}
+
+/** Runtime server switcher controller coordinating profile store, gateway probes, auth, and flavor sync. */
 export interface ServerSwitchController {
   readonly store: {
     list(): readonly import('@openwebclient/middleware/protocol').ServerProfileEntry[];
@@ -78,6 +118,7 @@ export interface ServerSwitchController {
   };
   getSummary(): string;
   getProbeStatus(): string;
+  getAuthState(): ServerAuthState;
   listProfiles(): readonly import('@openwebclient/middleware/protocol').ServerProfileEntry[];
   getActiveProfile(): import('@openwebclient/middleware/protocol').ServerProfileEntry | null;
   getNegotiation(): import('@openwebclient/middleware/protocol').CapabilityNegotiationResult | null;
@@ -85,4 +126,11 @@ export interface ServerSwitchController {
   saveCustomServer(input: SaveCustomServerInput): Promise<{ readonly ok: boolean; readonly error?: string }>;
   removeServer(serverId: string): boolean;
   probeActiveGateway(): Promise<{ readonly ok: boolean; readonly message: string }>;
+  signInWithPassword(input: {
+    readonly serverUrl?: string;
+    readonly username: string;
+    readonly password?: string;
+  }): Promise<ServerAuthResult>;
+  startQuickConnect(input?: { readonly serverUrl?: string }): Promise<QuickConnectStartResult>;
+  pollQuickConnect(input: { readonly serverUrl?: string; readonly secret: string }): Promise<QuickConnectPollResult>;
 }
