@@ -96,7 +96,7 @@ Consume the published umbrella package (`npm install shared-browser-client-compo
 npm install
 npm run typecheck         # Strict TypeScript check (14 packages + Workbench + tests)
 npm run lint              # AST RFC-001 + v2.49 structure checks (98 rules: 43 static / 55 semantic)
-npm run packages:prepare  # Builds packages/*/dist/ for all 14 granular @openwebclient/* packages
+npm run build:packages    # Builds packages/*/dist/ for all 14 granular @openwebclient/* packages
 npm run publish:plan      # Topologically plans component package publishing via @build-once-spa/npm-publisher
 npm run publish:dry-run   # Runs npm publish --dry-run against an injectable registry (NPM_REGISTRY_URL)
 npm run build             # Builds dist-lib/ + Workbench SPA + stamps version.json
@@ -106,6 +106,8 @@ npm run rfc:score         # Scores PR diff against pinned RFC v2.49 manifest (98
 npm test                  # Runs unit, contract, SDUI, Display Matrix, ambient preview, TV budget & Chromium smoke tests
 npm run dev:edge          # Serves Workbench SPA via Vite preview simulator
 ```
+
+> **VS Code / IDE TypeScript References:** Run `npm install` and `npm run build:packages` to emit `@openwebclient/*` `dist/*.d.ts`, then run **TypeScript: Restart TS Server** (`Cmd+Shift+P`) if the editor was opened beforehand. Never run `git add -A` while `#337` is open (a real `node_modules/` directory shows `D node_modules` in `git status`).
 
 ---
 
