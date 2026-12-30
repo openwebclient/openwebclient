@@ -1,18 +1,19 @@
+import { toUserSafeError } from '@openwebclient/data-types/error';
 import { createJellyfinBackendAdapter } from '@openwebclient/backend-jellyfin';
 import type { MiddlewareFetchLike } from '@openwebclient/middleware/client';
 import { normalizeOrigin } from '@openwebclient/middleware/protocol';
+import { mapAuthErrorToUserSafe } from './serverErrorMapper.ts';
 import type { ServerProfileStore } from './serverProfileStore.ts';
-import type {
-  QuickConnectPollResult,
-  QuickConnectStartResult,
-  ServerAuthResult,
-  ServerAuthState,
-} from './types.ts';
+import type { QuickConnectPollResult, QuickConnectStartResult, ServerAuthResult, ServerAuthState } from './types.ts';
 
 const INVALID_URL_MSG = 'Select or enter a valid http:// or https:// Jellyfin server URL.';
 
-const toErrorMessage = (err: unknown, fallback: string): string =>
-  err instanceof Error && err.message ? err.message : fallback;
+const invalidUrlError = () => ({
+  ok: false as const,
+  error: INVALID_URL_MSG,
+  errorCode: 'ERR-NET-001' as const,
+  userSafeError: toUserSafeError({ code: 'ERR-NET-001', message: INVALID_URL_MSG }),
+});
 
 /** Creates password and QuickConnect authentication actions wired to `@openwebclient/backend-jellyfin`. */
 export const createServerAuthActions = (deps: {
@@ -44,7 +45,7 @@ export const createServerAuthActions = (deps: {
     readonly password?: string;
   }): Promise<ServerAuthResult> => {
     const origin = resolveAuthOrigin(input.serverUrl);
-    if (!origin) return { ok: false, error: INVALID_URL_MSG };
+    if (!origin) return invalidUrlError();
 
     try {
       const res = await createAuthClient(origin).signInWithPassword({
@@ -56,23 +57,28 @@ export const createServerAuthActions = (deps: {
       deps.onStateChange?.();
       return { ok: true, user: res.user, accessToken: res.accessToken };
     } catch (err) {
-      return { ok: false, error: toErrorMessage(err, 'Jellyfin sign-in failed.') };
+      const mapped = mapAuthErrorToUserSafe(err, 'Jellyfin sign-in failed.');
+      return { ok: false, error: mapped.userSafeError.message, errorCode: mapped.code, userSafeError: mapped.userSafeError };
     }
   };
 
   const startQuickConnect = async (input: { readonly serverUrl?: string } = {}): Promise<QuickConnectStartResult> => {
     const origin = resolveAuthOrigin(input.serverUrl);
-    if (!origin) return { ok: false, error: INVALID_URL_MSG };
+    if (!origin) return invalidUrlError();
 
     try {
       const res = await createAuthClient(origin).initiateQuickConnect();
-      if (!res.code || !res.secret) return { ok: false, error: 'QuickConnect is not enabled on this server.' };
+      if (!res.code || !res.secret) {
+        const msg = 'QuickConnect is not enabled on this server.';
+        return { ok: false, error: msg, errorCode: 'ERR-AUTH-002', userSafeError: toUserSafeError({ code: 'ERR-AUTH-002', message: msg }) };
+      }
 
       authState = { ...authState, serverUrl: origin, quickConnect: { code: res.code, secret: res.secret } };
       deps.onStateChange?.();
       return { ok: true, code: res.code, secret: res.secret };
     } catch (err) {
-      return { ok: false, error: toErrorMessage(err, 'Failed to start QuickConnect.') };
+      const mapped = mapAuthErrorToUserSafe(err, 'Failed to start QuickConnect.');
+      return { ok: false, error: mapped.userSafeError.message, errorCode: mapped.code, userSafeError: mapped.userSafeError };
     }
   };
 
@@ -81,7 +87,7 @@ export const createServerAuthActions = (deps: {
     readonly secret: string;
   }): Promise<QuickConnectPollResult> => {
     const origin = resolveAuthOrigin(input.serverUrl);
-    if (!origin) return { ok: false, authenticated: false, error: INVALID_URL_MSG };
+    if (!origin) return { ...invalidUrlError(), authenticated: false };
 
     try {
       const res = await createAuthClient(origin).pollQuickConnect(input.secret);
@@ -92,15 +98,10 @@ export const createServerAuthActions = (deps: {
       deps.onStateChange?.();
       return { ok: true, authenticated: true, user: res.user, accessToken: res.accessToken ?? null };
     } catch (err) {
-      return { ok: false, authenticated: false, error: toErrorMessage(err, 'QuickConnect verification failed.') };
+      const mapped = mapAuthErrorToUserSafe(err, 'QuickConnect verification failed.');
+      return { ok: false, authenticated: false, error: mapped.userSafeError.message, errorCode: mapped.code, userSafeError: mapped.userSafeError };
     }
   };
 
-  return {
-    getAuthState: () => authState,
-    resetAuth,
-    signInWithPassword,
-    startQuickConnect,
-    pollQuickConnect,
-  };
+  return { getAuthState: () => authState, resetAuth, signInWithPassword, startQuickConnect, pollQuickConnect };
 };

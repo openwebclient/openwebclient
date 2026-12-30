@@ -1,3 +1,5 @@
+import type { ErrorTaxonomyCode, UserSafeError } from '@openwebclient/data-types/error';
+
 /** Minimal storage interface decoupled from `localStorage` for SSR and unit tests. */
 export interface ServerConnectionStorageLike {
   getItem(key: string): string | null;
@@ -38,12 +40,10 @@ export interface RedactedServerSummary {
 }
 
 /** Diagnostic error codes classified when probing an upstream media server or gateway. */
-export type ServerProbeErrorCode =
-  | 'INVALID_URL'
-  | 'MIXED_CONTENT'
-  | 'CORS_OR_PNA_BLOCKED'
-  | 'TIMEOUT'
-  | 'HTTP_ERROR';
+export type ServerProbeErrorCode = 'INVALID_URL' | 'MIXED_CONTENT' | 'CORS_OR_PNA_BLOCKED' | 'TIMEOUT' | 'HTTP_ERROR';
+
+/** Explicit stepped connection & authentication lifecycle phase for server UIs. */
+export type ConnectionStepPhase = 'disconnected' | 'probing' | 'connected' | 'authenticating' | 'authenticated';
 
 /** Structured health/discovery result returned by `probeServerHealth`. */
 export interface ServerProbeResult {
@@ -53,6 +53,8 @@ export interface ServerProbeResult {
   readonly version?: string;
   readonly latencyMs: number;
   readonly errorCode?: ServerProbeErrorCode;
+  readonly taxonomyCode?: ErrorTaxonomyCode;
+  readonly userSafeError?: UserSafeError;
   readonly message: string;
 }
 
@@ -77,6 +79,8 @@ export interface ServerAuthResult {
   readonly user?: ServerAuthUser;
   readonly accessToken?: string | null;
   readonly error?: string;
+  readonly errorCode?: ErrorTaxonomyCode;
+  readonly userSafeError?: UserSafeError;
 }
 
 /** Structured result returned by initiating QuickConnect on `ServerSwitchController`. */
@@ -85,6 +89,8 @@ export interface QuickConnectStartResult {
   readonly code?: string;
   readonly secret?: string;
   readonly error?: string;
+  readonly errorCode?: ErrorTaxonomyCode;
+  readonly userSafeError?: UserSafeError;
 }
 
 /** Structured result returned by polling QuickConnect on `ServerSwitchController`. */
@@ -94,6 +100,8 @@ export interface QuickConnectPollResult {
   readonly user?: ServerAuthUser;
   readonly accessToken?: string | null;
   readonly error?: string;
+  readonly errorCode?: ErrorTaxonomyCode;
+  readonly userSafeError?: UserSafeError;
 }
 
 /** Current authentication and QuickConnect state tracked by `ServerSwitchController`. */
