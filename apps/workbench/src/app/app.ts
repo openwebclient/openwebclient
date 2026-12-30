@@ -1,6 +1,5 @@
-import { createSpaBootPipeline } from '@build-once-spa/app-boot';
 import { parseQuery } from '@build-once-spa/client-router';
-import { createMediaBootPreset } from '@openwebclient/app-kit/app';
+import { createMediaSpaBootPipeline } from '@openwebclient/app-kit/app';
 import type { SbcSourceLauncher } from '@openwebclient/ui-player-chrome';
 import { areComponentsLoadedForView, ensureComponentsForView, registerComponentGroup } from '#src/components/lazyRegistry.js';
 import { loadWorkbenchGlossary } from './appBootHelpers.ts';
@@ -11,6 +10,11 @@ import { workbenchViewRegistry } from './viewRegistry.ts';
 import { readWorkbenchUtilityState } from './workbenchUtilityAction.ts';
 import { startWorkbench, type WorkbenchBootRefs } from './controllers/workbenchStart.ts';
 
+interface WorkbenchBootEnv {
+  readonly els: ReturnType<typeof queryWorkbenchElements>;
+  readonly urlQuery: Record<string, string>;
+}
+
 /** Initializes and mounts the OpenClient Component Workbench SPA on `@build-once-spa/app-boot`. */
 export const bootWorkbench = async (): Promise<void> => {
   const refs: WorkbenchBootRefs = {
@@ -20,25 +24,22 @@ export const bootWorkbench = async (): Promise<void> => {
     devTools: null,
     player: null,
   };
-  let elsRef: ReturnType<typeof queryWorkbenchElements> | null = null;
 
-  const unmountPlayer = (): void => {
+  const unmountPlayer = (viewHostEl: HTMLElement | null): void => {
     refs.playerEl = unmountPlayerFromSlot(
-      elsRef?.viewHostEl?.querySelector<HTMLElement>('#player-slot') ?? null,
+      viewHostEl?.querySelector<HTMLElement>('#player-slot') ?? null,
       refs.playerEl,
     );
     refs.streamLoaded = false;
     refs.player?.pause?.();
   };
 
-  const preset = createMediaBootPreset<{
-    readonly els: ReturnType<typeof queryWorkbenchElements>;
-    readonly urlQuery: Record<string, string>;
-  }>({
+  const pipeline = createMediaSpaBootPipeline<WorkbenchBootEnv>({
     appName: 'openclient-workbench',
     routes: WORKBENCH_ROUTES,
     navItems: WORKBENCH_NAV_ITEMS,
     viewRegistry: workbenchViewRegistry,
+    env: () => ({ els: queryWorkbenchElements(), urlQuery: parseQuery(window.location.search) }),
     registerShellComponents: () => registerComponentGroup('shell'),
     initTheme: () => { loadWorkbenchGlossary(); initWorkbenchTheme(); },
     getShellElements: (env) => env?.els ?? queryWorkbenchElements(),
@@ -47,27 +48,18 @@ export const bootWorkbench = async (): Promise<void> => {
     areComponentsLoadedForView,
     resolveView: (path) => resolveWorkbenchRoute(path).matched.view,
     onDisplaySync: () => refs.devTools?.sync(),
-    onLeaveView: (prev) => {
-      if (prev === 'player') unmountPlayer();
+    onLeaveView: (prev, _next, env) => {
+      if (prev === 'player') unmountPlayer(env?.els.viewHostEl ?? null);
       if (prev === 'open-media') {
-        elsRef?.viewHostEl?.querySelector<SbcSourceLauncher>('sbc-source-launcher')?.stop?.();
+        env?.els.viewHostEl?.querySelector<SbcSourceLauncher>('sbc-source-launcher')?.stop?.();
       }
     },
-    onUtilityState: () =>
+    onUtilityState: (_opts, env) =>
       readWorkbenchUtilityState({
-        layoutInspectorEl: elsRef?.layoutInspectorEl ?? null,
+        layoutInspectorEl: env?.els.layoutInspectorEl ?? null,
         devTools: refs.devTools ?? { isOpen: () => false },
         profileName: refs.activeBackend?.profiles[0]?.name,
       }),
-  });
-
-  const pipeline = createSpaBootPipeline({
-    env: () => {
-      const els = queryWorkbenchElements();
-      elsRef = els;
-      return { els, urlQuery: parseQuery(window.location.search) };
-    },
-    ...preset,
     start: async ({ env, services, mounted, onDispose }) => {
       if (!env || !services || !mounted) return;
       await startWorkbench({
@@ -76,7 +68,7 @@ export const bootWorkbench = async (): Promise<void> => {
         mounted,
         refs,
         onDispose,
-        unmountPlayer,
+        unmountPlayer: () => unmountPlayer(env.els.viewHostEl),
       });
     },
   });

@@ -18,9 +18,13 @@ export type ShellSideNavLike = Pick<
 > & Partial<Pick<HTMLElement, 'setAttribute'>>;
 
 /** Minimal `<sbc-layout-inspector>` contract for utility state reflection. */
-export interface ShellLayoutInspectorLike {
-  open: boolean;
-}
+export interface ShellLayoutInspectorLike { open: boolean; }
+
+/** Input passed to `onUtilityState` when synchronizing `<sbc-side-nav>`. */
+export interface ShellUtilityStateInput { readonly view: AppViewId; readonly route: string; readonly isLivePlayback: boolean; }
+
+/** Utility state returned by `onUtilityState`. */
+export interface ShellUtilityStateResult { readonly inspectorOpen?: boolean; readonly devToolsOpen?: boolean; readonly profileName?: string; readonly themeMode?: 'light' | 'dark'; }
 
 /** Options for `mountOpenClientShell`. */
 export interface MountOpenClientShellOptions<TCtx = unknown> {
@@ -40,12 +44,7 @@ export interface MountOpenClientShellOptions<TCtx = unknown> {
   readonly getMountedCount?: () => number;
   readonly getReclaimedCount?: () => number;
   readonly onLeaveView?: (previousView: AppViewId, nextView: AppViewId) => void;
-  readonly onUtilityState?: (opts: { readonly view: AppViewId; readonly route: string; readonly isLivePlayback: boolean }) => {
-    readonly inspectorOpen?: boolean;
-    readonly devToolsOpen?: boolean;
-    readonly profileName?: string;
-    readonly themeMode?: 'light' | 'dark';
-  } | void;
+  readonly onUtilityState?: (opts: ShellUtilityStateInput) => ShellUtilityStateResult | void;
 }
 
 /** Input passed to `MountedOpenClientShell.renderRoute`. */
@@ -120,8 +119,8 @@ export interface MediaBootPresetOptions<TEnv = undefined, TCtx = unknown> {
   readonly areComponentsLoadedForView?: (view: AppViewId) => boolean;
   readonly resolveView?: (path: string) => AppViewId;
   readonly onDisplaySync?: MountOpenClientShellOptions<TCtx>['onDisplaySync'];
-  readonly onLeaveView?: MountOpenClientShellOptions<TCtx>['onLeaveView'];
-  readonly onUtilityState?: MountOpenClientShellOptions<TCtx>['onUtilityState'];
+  readonly onLeaveView?: (previousView: AppViewId, nextView: AppViewId, env: TEnv | undefined) => void;
+  readonly onUtilityState?: (opts: ShellUtilityStateInput, env: TEnv | undefined) => ShellUtilityStateResult | void;
   readonly onPreloadView?: (
     view: AppViewId,
     ctx: BootMountContext<TEnv, undefined, MediaBootPresetServices, MediaBootPresetMounted<TCtx>>,

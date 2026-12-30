@@ -1,4 +1,8 @@
 export { createMediaBootPreset } from './createMediaBootPreset.ts';
+export {
+  createMediaSpaBootPipeline,
+  type MediaSpaBootPipelineOptions,
+} from './createMediaSpaBootPipeline.ts';
 export { createOpenClientApp } from './createOpenClientApp.ts';
 export { mountOpenClientShell } from './mountOpenClientShell.ts';
 export {
@@ -22,5 +26,7 @@ export type {
   ShellLayoutInspectorLike,
   ShellRouteRenderInput,
   ShellSideNavLike,
+  ShellUtilityStateInput,
+  ShellUtilityStateResult,
   StandardShellEventBinderOptions,
 } from './types.ts';

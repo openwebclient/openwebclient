@@ -1,4 +1,14 @@
 export {
+  createMediaSpaBootPipeline,
+  type MediaBootPresetMounted,
+  type MediaBootPresetOptions,
+  type MediaBootPresetServices,
+  type MediaBootShellElements,
+  type MediaSpaBootPipelineOptions,
+  type ShellUtilityStateInput,
+  type ShellUtilityStateResult,
+} from './app/index.ts';
+export {
   DEFAULT_AUTO_THEME_STORAGE_KEY, DEFAULT_PRESENTATION_OVERRIDES_KEY, SHELL_BRIDGE_LAYOUT_MODE_OPTIONS,
   TV_BACK_KEY_CODES, applyShellDisplayLayout, bindAppVisibilityLifecycle, bindThemeToggle,
   createEventBinder, createRouteOpsSignalsBridge, createServerPresentationBridge, createShellDisplayBridge,
