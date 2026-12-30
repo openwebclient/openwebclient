@@ -29,7 +29,9 @@ export const createStandardShellEventBinder = (
   }
 
   const isShellKeyEvent = (ev: Event): ev is KeyboardEvent =>
-    typeof KeyboardEvent === 'undefined' || ev instanceof KeyboardEvent;
+    typeof KeyboardEvent !== 'undefined'
+      ? ev instanceof KeyboardEvent
+      : 'key' in ev && typeof ev.key === 'string';
 
   const win = options.windowTarget ?? (typeof window !== 'undefined' ? window : null);
   const keyListener: EventListener | null = options.keyHandlerDeps

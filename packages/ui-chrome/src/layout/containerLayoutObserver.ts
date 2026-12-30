@@ -49,16 +49,23 @@ const stamp = (el: ContainerLayoutTarget, l: ResolvedDisplayLayout): void => {
   el.style?.setProperty?.('--sbc-min-hit-target', `${l.minHitTargetPx}px`);
 };
 
-interface ResizeObserverLike {
-  observe(target: object): void;
+interface ContainerResizeObserver {
+  observe(target: ContainerLayoutTarget): void;
   disconnect(): void;
 }
 
-interface ResizeObserverCtorLike {
-  new (cb: (entries: ReadonlyArray<{ readonly contentRect?: ContainerDimensions }>) => void): ResizeObserverLike;
+interface ContainerResizeObserverConstructor {
+  new (cb: (entries: ReadonlyArray<{ readonly contentRect?: ContainerDimensions }>) => void): unknown;
 }
 
-const isResizeObserverCtor = (value: unknown): value is ResizeObserverCtorLike => typeof value === 'function';
+const isResizeObserverCtor = (value: unknown): value is ContainerResizeObserverConstructor =>
+  typeof value === 'function';
+
+const isContainerResizeObserver = (value: unknown): value is ContainerResizeObserver =>
+  typeof value === 'object' &&
+  value !== null &&
+  'observe' in value && typeof value.observe === 'function' &&
+  'disconnect' in value && typeof value.disconnect === 'function';
 
 const attachRO = (el: ContainerLayoutTarget, cb: (d?: ContainerDimensions) => void): (() => void) | null => {
   const ro: unknown = typeof globalThis !== 'undefined' && 'ResizeObserver' in globalThis ? globalThis.ResizeObserver : undefined;
@@ -68,6 +75,7 @@ const attachRO = (el: ContainerLayoutTarget, cb: (d?: ContainerDimensions) => vo
     const r = es[0]?.contentRect;
     cb(r ? { width: r.width, height: r.height } : undefined);
   });
+  if (!isContainerResizeObserver(inst)) return null;
 
   inst.observe(el);
   return () => inst.disconnect();

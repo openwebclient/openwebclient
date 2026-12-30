@@ -120,7 +120,13 @@ export const createLazyPlaybackController = <
   };
 
   const isTargetEngine = (val: LazyPlaybackEngineLike<TState>): val is TEngine =>
-    typeof val.getState === 'function';
+    typeof val.getState === 'function' &&
+    typeof val.load === 'function' &&
+    typeof val.play === 'function' &&
+    typeof val.pause === 'function' &&
+    typeof val.seek === 'function' &&
+    typeof val.stop === 'function' &&
+    typeof val.complete === 'function';
 
   if (!isTargetEngine(proxyImpl)) throw new Error();
   return { proxy: proxyImpl, ensurePlaybackEngine, resetForTarget };

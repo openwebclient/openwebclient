@@ -24,7 +24,10 @@ const sortChapters = <T extends { readonly chapterNumber?: number | undefined }>
 
 const isResolvedReadableItem = <TItem extends ReadableCatalogItemLike>(
   val: unknown,
-): val is TItem => typeof val === 'object' && val !== null && 'id' in val && typeof val.id === 'string';
+): val is TItem =>
+  typeof val === 'object' && val !== null &&
+  'id' in val && typeof val.id === 'string' && 'title' in val && typeof val.title === 'string' &&
+  'kind' in val && typeof val.kind === 'string' && 'pages' in val && Array.isArray(val.pages);
 
 const toResolvedChapter = <TItem extends ReadableCatalogItemLike>(
   chapter: MediaChapter | TItem,

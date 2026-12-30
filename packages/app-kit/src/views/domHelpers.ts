@@ -1,4 +1,8 @@
-const isTypedElement = <T extends HTMLElement>(el: Element | null): el is T => el !== null;
+const isTaggedElement = <T extends HTMLElement>(el: Element | null, tag: string): el is T =>
+  el !== null && (typeof el.tagName !== 'string' || el.tagName.toLowerCase() === tag.toLowerCase());
+
+const isHtmlElement = (el: Element | null): el is HTMLElement =>
+  typeof HTMLElement !== 'undefined' ? el instanceof HTMLElement : el !== null && 'innerHTML' in el;
 
 /** Creates a custom or native element, configures it via callback or property map, appends it to `host`, and returns it. */
 export const mountSharedEl = <T extends HTMLElement = HTMLElement>(
@@ -7,7 +11,7 @@ export const mountSharedEl = <T extends HTMLElement = HTMLElement>(
   init?: ((el: T) => void) | Partial<T>,
 ): T => {
   const el = document.createElement(tag);
-  if (!isTypedElement<T>(el)) throw new Error();
+  if (!isTaggedElement<T>(el, tag)) throw new Error();
   if (typeof init === 'function') init(el);
   else if (init) Object.assign(el, init);
   if (typeof host.appendChild === 'function') host.appendChild(el);
@@ -23,7 +27,7 @@ export const ensureSharedChildEl = <T extends HTMLElement = HTMLElement>(
   init?: ((el: T) => void) | Partial<T>,
 ): T => {
   const existing = host.querySelector(selector);
-  if (isTypedElement<T>(existing)) {
+  if (isTaggedElement<T>(existing, tag)) {
     if (typeof init === 'function') init(existing);
     else if (init) Object.assign(existing, init);
     return existing;
@@ -48,7 +52,7 @@ export const renderSharedPanelHeader = (
 ): HTMLElement => {
   const existing = host.querySelector?.('.sbc-panel-header, .panel-header, .bmsse-panel-header') ?? null;
   const html = `<h1>${escapeText(title)}</h1><p>${escapeText(subtitle)}</p>`;
-  if (isTypedElement<HTMLElement>(existing)) {
+  if (isHtmlElement(existing)) {
     existing.innerHTML = html;
     return existing;
   }

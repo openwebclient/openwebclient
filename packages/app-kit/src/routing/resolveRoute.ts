@@ -39,7 +39,7 @@ const matchSegmentPattern = (
 };
 
 const isTargetRoute = <TRoute extends AppRouteMeta>(r: AppRouteMeta): r is TRoute =>
-  typeof r.path === 'string';
+  typeof r.path === 'string' && typeof r.view === 'string';
 
 const defaultFallbackRoute = <TRoute extends AppRouteMeta>(): TRoute => {
   if (isTargetRoute<TRoute>(CORE_HOME_ROUTE)) return CORE_HOME_ROUTE;

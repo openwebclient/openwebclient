@@ -14,7 +14,7 @@ import {
   type WorkbenchSampleItem,
 } from '../../shared/index.ts';
 import { bindDetailsActionEvent } from './workbenchDetailsEvent.ts';
-import { asSampleItem, bindEpisodeAndLiveEvents, bindFilterAndWindowEvents } from './workbenchEventHelpers.ts';
+import { bindEpisodeAndLiveEvents, bindFilterAndWindowEvents, parseSampleItem } from './workbenchEventHelpers.ts';
 
 /** Dependencies injected into `bindWorkbenchEvents` to wire DOM and CustomElement events cleanly. */
 export interface BindWorkbenchEventsOptions {
@@ -72,7 +72,7 @@ export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): (() => vo
 
   listenDoc('sbc-hero-action', async (e) => {
     const detail = getEventDetailRecord(e);
-    const item = asSampleItem(detail?.['item']);
+    const item = parseSampleItem(detail?.['item']);
     if (!item) return;
 
     const action = readRecordString(detail, 'action');
@@ -82,7 +82,7 @@ export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): (() => vo
   });
 
   listenDoc('sbc-select-item', (e) => {
-    const item = asSampleItem(getEventDetailRecord(e)?.['item']);
+    const item = parseSampleItem(getEventDetailRecord(e)?.['item']);
     if (item) opts.openDetails(item);
   });
 
