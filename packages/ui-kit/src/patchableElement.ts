@@ -23,7 +23,7 @@ export class PatchableElement extends BaseElement {
     const root = ensureShadowRoot(this);
     if (!root) return null;
 
-    if (!this._sbcDomMounted || root.childNodes.length === 0) {
+    if (!this._sbcDomMounted || root.childNodes?.length === 0) {
       root.innerHTML = templateHtml;
       applyConstructableStyle(root, cssText);
       this._sbcDomMounted = true;
@@ -60,7 +60,7 @@ export class PatchableElement extends BaseElement {
     const input = root?.querySelector(selector);
     if (!input) return;
 
-    const activeEl: unknown = root ? Reflect.get(root, 'activeElement') : null;
+    const activeEl: Element | null = root?.activeElement ?? null;
     if (!force && activeEl === input) return;
 
     if (readElementValue(input) !== nextValue) writeElementValue(input, nextValue);

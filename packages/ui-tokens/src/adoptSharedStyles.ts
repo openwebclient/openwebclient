@@ -1,4 +1,12 @@
-import { appendStyleChildSafe, isStyleObjectLike } from './domStyleHelpers.ts';
+import {
+  appendStyleChildSafe,
+  hasReplaceSync,
+  isStyleElementLike,
+  isStyleObjectLike,
+  isStyleOwnerDoc,
+  isStyleRootLike,
+  type StyleRootLike,
+} from './domStyleHelpers.ts';
 
 /** Structural target accepted by {@link adoptSharedStyles} (real `ShadowRoot` or minimal DOM mock). */
 export type SharedStyleTarget =
@@ -21,11 +29,7 @@ const getOrCreateSharedSheet = (
   if (cached) return cached;
 
   const Ctor = SheetCtor ?? (typeof CSSStyleSheet !== 'undefined' ? CSSStyleSheet : undefined);
-  if (
-    typeof Ctor !== 'function' ||
-    !isStyleObjectLike(Ctor.prototype) ||
-    typeof Reflect.get(Ctor.prototype, 'replaceSync') !== 'function'
-  ) {
+  if (typeof Ctor !== 'function' || !hasReplaceSync(Ctor.prototype)) {
     return null;
   }
 
@@ -39,33 +43,25 @@ const getOrCreateSharedSheet = (
   }
 };
 
-const hasFallbackStyle = (root: object, key: string): boolean => {
-  const queryAll: unknown = Reflect.get(root, 'querySelectorAll');
-  if (typeof queryAll === 'function') {
-    const nodes: unknown = Reflect.apply(queryAll, root, ['style[data-shared-key]']);
-    if (isStyleObjectLike(nodes)) {
-      const len: unknown = Reflect.get(nodes, 'length');
-      if (typeof len === 'number') {
-        for (let i = 0; i < len; i += 1) {
-          const node: unknown = Reflect.get(nodes, i);
-          const getAttr: unknown = isStyleObjectLike(node) ? Reflect.get(node, 'getAttribute') : undefined;
-          if (typeof getAttr === 'function' && Reflect.apply(getAttr, node, ['data-shared-key']) === key) {
-            return true;
-          }
+const hasFallbackStyle = (root: StyleRootLike, key: string): boolean => {
+  if (typeof root.querySelectorAll === 'function') {
+    const nodes = root.querySelectorAll('style[data-shared-key]');
+    if (isStyleObjectLike(nodes) && typeof nodes.length === 'number') {
+      for (let i = 0; i < nodes.length; i += 1) {
+        const node = nodes[i];
+        if (isStyleElementLike(node) && typeof node.getAttribute === 'function' && node.getAttribute('data-shared-key') === key) {
+          return true;
         }
       }
     }
     return false;
   }
 
-  const childNodes: unknown = Reflect.get(root, 'childNodes');
-  if (Array.isArray(childNodes)) {
-    return childNodes.some((node) => {
-      if (!isStyleObjectLike(node)) return false;
-      const tag: unknown = Reflect.get(node, 'tagName');
-      if (typeof tag === 'string' && tag.toUpperCase() !== 'STYLE') return false;
-      const getAttr: unknown = Reflect.get(node, 'getAttribute');
-      return typeof getAttr === 'function' && Reflect.apply(getAttr, node, ['data-shared-key']) === key;
+  if (Array.isArray(root.childNodes)) {
+    return root.childNodes.some((node) => {
+      if (!isStyleElementLike(node)) return false;
+      if (typeof node.tagName === 'string' && node.tagName.toUpperCase() !== 'STYLE') return false;
+      return typeof node.getAttribute === 'function' && node.getAttribute('data-shared-key') === key;
     });
   }
 
@@ -73,27 +69,24 @@ const hasFallbackStyle = (root: object, key: string): boolean => {
   return recorded ? recorded.has(key) : false;
 };
 
-const insertFallbackStyle = (root: object, key: string, css: string): void => {
+const insertFallbackStyle = (root: StyleRootLike, key: string, css: string): void => {
   if (hasFallbackStyle(root, key)) return;
 
-  const ownerDoc: unknown = Reflect.get(root, 'ownerDocument');
-  const doc = isStyleObjectLike(ownerDoc) ? ownerDoc : typeof document !== 'undefined' ? document : null;
-  if (!isStyleObjectLike(doc)) return;
+  const doc = isStyleOwnerDoc(root.ownerDocument)
+    ? root.ownerDocument
+    : typeof document !== 'undefined' && isStyleOwnerDoc(document)
+      ? document
+      : null;
+  if (!doc || typeof doc.createElement !== 'function') return;
 
-  const createElement: unknown = Reflect.get(doc, 'createElement');
-  if (typeof createElement !== 'function') return;
-
-  const styleEl: unknown = Reflect.apply(createElement, doc, ['style']);
+  const styleEl = doc.createElement('style');
   if (!isStyleObjectLike(styleEl)) return;
 
-  const setAttribute: unknown = Reflect.get(styleEl, 'setAttribute');
-  if (typeof setAttribute === 'function') {
-    Reflect.apply(setAttribute, styleEl, ['data-shared-key', key]);
-  }
-  Reflect.set(styleEl, 'textContent', css);
+  styleEl.setAttribute?.('data-shared-key', key);
+  styleEl.textContent = css;
   appendStyleChildSafe(root, styleEl);
 
-  if (typeof Reflect.get(root, 'appendChild') === 'function') {
+  if (typeof root.appendChild === 'function') {
     let keys = fallbackAdoptedKeys.get(root);
     if (!keys) {
       keys = new Set<string>();
@@ -114,14 +107,14 @@ export const adoptSharedStyles = (
   css: string,
   SheetCtor?: typeof CSSStyleSheet,
 ): boolean => {
-  if (!isStyleObjectLike(root)) return false;
+  if (!isStyleRootLike(root)) return false;
 
-  const adopted: unknown = Reflect.get(root, 'adoptedStyleSheets');
+  const adopted = root.adoptedStyleSheets;
   if (Array.isArray(adopted)) {
     const sheet = getOrCreateSharedSheet(key, css, SheetCtor);
     if (sheet) {
       if (!adopted.includes(sheet)) {
-        Reflect.set(root, 'adoptedStyleSheets', [...adopted, sheet]);
+        root.adoptedStyleSheets = [...adopted, sheet];
       }
       return true;
     }

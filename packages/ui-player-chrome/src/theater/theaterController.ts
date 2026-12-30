@@ -6,9 +6,12 @@ import type {
   TheaterStageLike,
 } from './types.ts';
 
+const hasWebkitFullscreen = (doc: Document): doc is Document & { webkitFullscreenElement?: Element | null } =>
+  'webkitFullscreenElement' in doc;
+
 const readDocumentFullscreen = (): boolean => {
   if (typeof document === 'undefined') return false;
-  return Boolean(document.fullscreenElement ?? Reflect.get(document, 'webkitFullscreenElement'));
+  return Boolean(document.fullscreenElement ?? (hasWebkitFullscreen(document) ? document.webkitFullscreenElement : null));
 };
 
 /**

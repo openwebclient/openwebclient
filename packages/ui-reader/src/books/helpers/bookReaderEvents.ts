@@ -15,6 +15,15 @@ export interface BookReaderKeyActions {
 
 const FORM_CONTROL_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT', 'OPTION']);
 
+interface ReaderHostElement extends EventTarget {
+  isConnected?: boolean;
+  hidden?: boolean;
+  closest?: (selector: string) => Element | null;
+}
+
+const isReaderHostElement = (host: EventTarget): host is ReaderHostElement =>
+  typeof host === 'object' && host !== null;
+
 const isTextOrFormInputTarget = (ev: Event, root: ShadowRoot): boolean => {
   const path = typeof ev.composedPath === 'function' ? ev.composedPath() : [ev.target];
   for (const node of path) {
@@ -30,16 +39,15 @@ const isTextOrFormInputTarget = (ev: Event, root: ShadowRoot): boolean => {
     if (editable !== null && editable !== undefined && editable !== 'false') return true;
   }
 
-  const shadowActive = asInteractiveElement(Reflect.get(root, 'activeElement'));
+  const shadowActive = asInteractiveElement(root.activeElement);
   return Boolean(shadowActive && shadowActive.tagName?.toUpperCase() === 'SELECT');
 };
 
 /** Returns `true` when `<sbc-book-reader>` is connected and not inside a hidden panel. */
 export const isReaderActiveAndVisible = (host: EventTarget): boolean => {
-  if (!host || typeof host !== 'object') return false;
-  if (Reflect.get(host, 'isConnected') === false || Reflect.get(host, 'hidden') === true) return false;
-  const closestFn = Reflect.get(host, 'closest');
-  if (typeof closestFn === 'function' && closestFn.call(host, '[hidden]')) return false;
+  if (!isReaderHostElement(host)) return false;
+  if (host.isConnected === false || host.hidden === true) return false;
+  if (typeof host.closest === 'function' && host.closest('[hidden]')) return false;
   return true;
 };
 
@@ -75,7 +83,7 @@ export const handleBookReaderKeyDown = (
     return;
   }
 
-  const active = asInteractiveElement(Reflect.get(root, 'activeElement'));
+  const active = asInteractiveElement(root.activeElement);
   const toolbarControls = getEnabledToolbarControls(root);
   const toolbarIdx = active ? toolbarControls.findIndex((c) => Object.is(c, active)) : -1;
 

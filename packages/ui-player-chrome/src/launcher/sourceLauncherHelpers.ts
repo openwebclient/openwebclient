@@ -85,11 +85,10 @@ export interface SourceLauncherEventCallbacks {
   onClearQueue: () => void;
 }
 
-const readDroppedFiles = (ev: Event): FileList | null | undefined => {
-  const dt: unknown = Reflect.get(ev, 'dataTransfer');
-  if (!isObjectLike(dt)) return undefined;
-  const holder: object = { files: Reflect.get(dt, 'files') }; return Reflect.get(holder, 'files');
-};
+const hasFilesProp = (v: unknown): v is { files?: FileList | null } => isObjectLike(v) && 'files' in v;
+
+const readDroppedFiles = (ev: Event): FileList | null | undefined =>
+  'dataTransfer' in ev && hasFilesProp(ev.dataTransfer) ? ev.dataTransfer.files : undefined;
 
 export const bindSourceLauncherEvents = (root: ShadowRoot, cb: SourceLauncherEventCallbacks): void => {
   const fileInput = root.querySelector('#file-input');
@@ -120,8 +119,7 @@ export const bindSourceLauncherEvents = (root: ShadowRoot, cb: SourceLauncherEve
   });
 
   fileInput?.addEventListener('change', () => {
-    const holder: object = { files: Reflect.get(fileInput, 'files') };
-    cb.onAddFiles(Reflect.get(holder, 'files'));
+    cb.onAddFiles(hasFilesProp(fileInput) ? fileInput.files : undefined);
     writeElementValue(fileInput, '');
   });
 
