@@ -1,42 +1,23 @@
-/** Canonical 39-route view identifier constants shared across OpenClient applications. */
-export const APP_VIEW_ID = /*#__PURE__*/ Object.freeze({
-  HOME: 'home',
-  BROWSE: 'browse',
-  LIBRARY: 'library',
-  DETAILS: 'details',
-  PLAYER: 'player',
-  LIVE_TV: 'live-tv',
-  COMICS: 'comics',
-  READER: 'reader',
-  WATCHLIST: 'watchlist',
-  OPEN_MEDIA: 'open-media',
-  SEARCH: 'search',
-  PROFILES: 'profiles',
-  SETTINGS: 'settings',
-  LIBRARIES: 'libraries',
-  MUSIC: 'music',
-  PHOTOS: 'photos',
-  DOWNLOADS: 'downloads',
-  HISTORY: 'history',
-  LISTS: 'lists',
-  CALENDAR: 'calendar',
-  CAST: 'cast',
-  COMMUNITY: 'community',
-  SYNCPLAY: 'syncplay',
-  LIVE_COUNTDOWN: 'live-countdown',
-  END_SLATE: 'end-slate',
-  AUTH: 'auth',
-  PROFILE_CUSTOMIZE: 'profile-customize',
-  PLANS: 'plans',
-  ONBOARDING: 'onboarding',
-  MIGRATION: 'migration',
-  SOFT_REGISTER: 'soft-register',
-  TOS: 'tos',
-  SERVERS: 'servers',
-  ADMIN: 'admin',
-  WIZARD: 'wizard',
-  METADATA: 'metadata',
-  FORCE_UPDATE: 'force-update',
-  SESSION_EXPIRED: 'session-expired',
-  ERROR: 'error',
-} as const);
+import { ALL_ROUTE_SLICES } from './slices.ts';
+import type { AppViewId } from './types.ts';
+
+type UpperSnakeCase<S extends string> = S extends `${infer Head}-${infer Tail}`
+  ? `${Uppercase<Head>}_${UpperSnakeCase<Tail>}`
+  : Uppercase<S>;
+
+/** Mapped constant dictionary type derived mechanically from `AppViewId`. */
+export type AppViewIdMap = {
+  readonly [K in AppViewId as UpperSnakeCase<K>]: K;
+};
+
+const buildAppViewIds = (): AppViewIdMap => {
+  const map: Record<string, string> = {};
+  for (const slice of ALL_ROUTE_SLICES) {
+    map[slice.id.toUpperCase().replace(/-/g, '_')] = slice.id;
+  }
+  const holder: object = { map };
+  return Object.freeze(Reflect.get(holder, 'map'));
+};
+
+/** Canonical 39-route view identifier constants derived mechanically from `ALL_ROUTE_SLICES`. */
+export const APP_VIEW_ID: AppViewIdMap = /*#__PURE__*/ buildAppViewIds();
