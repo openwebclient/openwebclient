@@ -1,20 +1,4 @@
-export {
-  ACCOUNT_MENU_EVENT,
-  SbcAccountMenu,
-  type AccountMenuActionDetail,
-  type AccountMenuEventName,
-} from '../menu/index.ts';
 export { SbcAuthGate } from './SbcAuthGate.ts';
-export {
-  SbcStepFlowModal,
-  createJellyfinAuthFlowPlugin,
-  type JellyfinAuthFlowOptions,
-  type JellyfinAuthMethod,
-  type JellyfinAuthResult,
-  type JellyfinAuthSession,
-  type JellyfinProbeResult,
-  type StepFlowHistoryPort,
-} from '../stepFlow/index.ts';
 export { SbcAvatarPicker } from './SbcAvatarPicker.ts';
 export { SbcBackdropPicker } from './SbcBackdropPicker.ts';
 export { SbcMetadataEditor, type EditableMetadataItem } from './SbcMetadataEditor.ts';

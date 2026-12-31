@@ -1,5 +1,6 @@
 import { parseQuery } from '@build-once-spa/client-router';
 import { createMediaSpaBootPipeline } from '@openwebclient/app-kit/app';
+import { SIDE_NAV_PROFILE_MODE } from '@openwebclient/data-types/account';
 import type { SbcSourceLauncher } from '@openwebclient/ui-player-chrome';
 import { areComponentsLoadedForView, ensureComponentsForView, registerComponentGroup } from '#src/components/lazyRegistry.js';
 import { loadWorkbenchGlossary } from './appBootHelpers.ts';
@@ -60,7 +61,7 @@ export const bootWorkbench = async (): Promise<void> => {
         devTools: refs.devTools ?? { isOpen: () => false },
         profileName: refs.activeBackend?.profiles[0]?.name,
       }),
-      profileMode: 'menu' as const,
+      profileMode: SIDE_NAV_PROFILE_MODE.MENU,
     }),
     start: async ({ env, services, mounted, onDispose }) => {
       if (!env || !services || !mounted) return;

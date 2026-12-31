@@ -1,8 +1,17 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { AuthFlowPlugin } from '@openwebclient/data-types/account';
+import { AUTH_FLOW_FIELD_TYPE, type AuthFlowPlugin } from '@openwebclient/data-types/account';
 import { mountComponent } from '#test-harness';
-import { SbcStepFlowModal, type StepFlowHistoryPort } from '@openwebclient/ui-account';
+import {
+  STEP_FLOW_CLOSE_REASON,
+  STEP_FLOW_CLOSE_REASONS,
+  STEP_FLOW_EVENT,
+  STEP_FLOW_EVENT_NAMES,
+  SbcStepFlowModal,
+  isStepFlowCloseReason,
+  isStepFlowEventName,
+  type StepFlowHistoryPort,
+} from '@openwebclient/ui-account';
 
 const createMockHistory = (): StepFlowHistoryPort & { pushed: unknown[]; triggerPop: () => void } => {
   const listeners = new Set<(ev: Event) => void>();
@@ -32,7 +41,7 @@ const createTwoStepPlugin = (onComplete?: () => void): AuthFlowPlugin<{ url?: st
       id: 'step-1',
       title: 'Step One',
       primaryActionLabel: 'Next',
-      fields: [{ name: 'url', label: 'Server URL', type: 'url' }],
+      fields: [{ name: 'url', label: 'Server URL', type: AUTH_FLOW_FIELD_TYPE.URL }],
       validateAndAdvance: (values, ctx) => {
         if (!values['url']?.startsWith('https://')) return { ok: false, error: 'HTTPS URL required.' };
         ctx.url = values['url'];
@@ -43,7 +52,7 @@ const createTwoStepPlugin = (onComplete?: () => void): AuthFlowPlugin<{ url?: st
       id: 'step-2',
       title: 'Step Two',
       primaryActionLabel: 'Finish',
-      fields: [{ name: 'token', label: 'Token', type: 'text' }],
+      fields: [{ name: 'token', label: 'Token', type: AUTH_FLOW_FIELD_TYPE.TEXT }],
       validateAndAdvance: (values) => (values['token'] ? { ok: true } : { ok: false, error: 'Token required.' }),
     },
   ],
@@ -51,6 +60,20 @@ const createTwoStepPlugin = (onComplete?: () => void): AuthFlowPlugin<{ url?: st
 });
 
 describe('SbcStepFlowModal', () => {
+  it('freezes STEP_FLOW_EVENT and STEP_FLOW_CLOSE_REASON with runtime guards', () => {
+    assert.equal(Object.isFrozen(STEP_FLOW_EVENT), true);
+    assert.equal(Object.isFrozen(STEP_FLOW_EVENT_NAMES), true);
+    assert.deepEqual(STEP_FLOW_EVENT_NAMES, ['sbc-step-flow-open', 'sbc-step-flow-close', 'sbc-step-flow-complete']);
+    for (const evName of STEP_FLOW_EVENT_NAMES) assert.equal(isStepFlowEventName(evName), true);
+    assert.equal(isStepFlowEventName('sbc-step-flow-error'), false);
+
+    assert.equal(Object.isFrozen(STEP_FLOW_CLOSE_REASON), true);
+    assert.equal(Object.isFrozen(STEP_FLOW_CLOSE_REASONS), true);
+    assert.deepEqual(STEP_FLOW_CLOSE_REASONS, ['close-button', 'backdrop', 'escape', 'back-root', 'complete', 'programmatic']);
+    for (const reason of STEP_FLOW_CLOSE_REASONS) assert.equal(isStepFlowCloseReason(reason), true);
+    assert.equal(isStepFlowCloseReason('unknown'), false);
+  });
+
   it('blocks forward progression on failed step, displays inline error, and preserves user input', async () => {
     const { el, root } = mountComponent(SbcStepFlowModal);
     el.historyPort = createMockHistory();
@@ -122,7 +145,7 @@ describe('SbcStepFlowModal', () => {
       for (const fn of listeners.get('keydown') ?? []) fn({ type: 'keydown', key: 'Escape', preventDefault: () => {} });
       assert.equal(el.open, false);
       assert.equal(focused, true);
-      assert.equal(dispatched.some((e) => e.type === 'sbc-step-flow-close'), true);
+      assert.equal(dispatched.some((e) => e.type === STEP_FLOW_EVENT.CLOSE), true);
 
       el.open = true;
       el.open = false;

@@ -33,10 +33,10 @@ export {
   computeProgressPercent, type BadgeTone, type MediaCardData, type SbcSliderEventDetail
 } from './atoms/index.ts';
 export {
-  DEFAULT_NOTIFICATION_AUTO_DISMISS_MS, NOTIFICATION_AUTO_DISMISS_ATTR, SbcAppVersion, SbcAuditTracePanel, SbcBeforeAfterCard, SbcButton,
-  SbcColdStartBanner, SbcModal, SbcNotificationCenter, SbcResponsiveImage, SbcSideNav, SbcVirtualKeyboard, VERSION_CHECK_STATUS, buildSrcSet,
-  isVersionCheckStatus,
+  DEFAULT_NOTIFICATION_AUTO_DISMISS_MS, NOTIFICATION_AUTO_DISMISS_ATTR, SIDE_NAV_EVENT, SIDE_NAV_EVENT_NAMES, SbcAppVersion,
+  SbcAuditTracePanel, SbcBeforeAfterCard, SbcButton, SbcColdStartBanner, SbcModal, SbcNotificationCenter, SbcResponsiveImage,
+  SbcSideNav, SbcVirtualKeyboard, VERSION_CHECK_STATUS, buildSrcSet, isSideNavEventName, isVersionCheckStatus,
   type AuditTraceEntry, type BeforeAfterContrast, type ColdStartStep, type NotificationItem, type PlainGlossaryTerm,
-  type ResponsiveImageSource, type SideNavItem, type SideNavLayout, type SideNavProfileConfig, type SideNavUtilityState,
-  type VersionCheckStatus, type VersionManifestInfo
+  type ResponsiveImageSource, type SideNavEventName, type SideNavItem, type SideNavLayout, type SideNavProfileConfig,
+  type SideNavUtilityState, type VersionCheckStatus, type VersionManifestInfo
 } from './primitives/index.ts';
