@@ -1,13 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  ALL_APP_ROUTES,
   ALL_ROUTE_SLICES,
   APP_PATHS,
   APP_ROUTE_MANIFEST,
   APP_VIEW_ID,
   CORE_ROUTE_SLICES,
   EXTENDED_APP_ROUTES,
+  UnknownViewError,
   VIEW_COMPONENT_GROUPS,
+  assertNavItemsCoveredByRoutes,
+  assertRouteComponentGroupsCovered,
+  assertRoutesCoveredByRegistry,
+  buildAppNavItems,
   compileRoutes,
   createTieredViewRegistry,
   needsPlaybackEngine,
@@ -141,5 +147,40 @@ describe('app-kit/routing manifest, paths & tieredViewRegistry', () => {
 
     await registry.load('servers');
     assert.equal(extendedCalls, 1);
+
+    await assert.rejects(
+      () => registry.load('nonexistent-view' as CoreAppViewId),
+      (err: unknown) => err instanceof UnknownViewError && err.view === 'nonexistent-view',
+    );
+  });
+
+  it('enforces fail-fast totality across routes<->viewRegistry, navItems<->routes, and componentGroups', () => {
+    const coreIds = Object.values(APP_VIEW_ID).filter((id): id is CoreAppViewId => APP_ROUTE_MANIFEST[id].tier === 'core');
+    const extIds = Object.values(APP_VIEW_ID).filter((id): id is ExtendedAppViewId => APP_ROUTE_MANIFEST[id].tier === 'extended');
+    const coreMap = Object.fromEntries(coreIds.map((id) => [id, async () => () => {}]));
+    const extMap = Object.fromEntries(extIds.map((id) => [id, async () => () => {}]));
+    const coreHolder: object = { coreMap };
+    const extHolder: object = { extMap };
+    const core: Record<CoreAppViewId, LazyViewLoader> = Reflect.get(coreHolder, 'coreMap');
+    const ext: Record<ExtendedAppViewId, LazyViewLoader> = Reflect.get(extHolder, 'extMap');
+    const registry = createTieredViewRegistry({ core, loadExtended: async () => ext });
+
+    assert.doesNotThrow(() => assertRoutesCoveredByRegistry(ALL_APP_ROUTES, registry));
+    assert.throws(
+      () => assertRoutesCoveredByRegistry([{ path: '/bogus', view: 'bogus-view' as CoreAppViewId }], registry),
+      UnknownViewError,
+    );
+
+    const navItems = buildAppNavItems({ includePlayer: true, includeLibraries: true, includeServers: true, includeAuth: true, includeAdminOrPlans: true, capabilities: { multiLibrary: true, liveTvEpg: true, serverAdmin: true } });
+    assert.doesNotThrow(() => assertNavItemsCoveredByRoutes(navItems, ALL_APP_ROUTES));
+    assert.throws(
+      () => assertNavItemsCoveredByRoutes([{ path: '/dead-link', label: 'Dead' }], ALL_APP_ROUTES),
+      /not covered by any route/,
+    );
+
+    assert.throws(
+      () => assertRouteComponentGroupsCovered(ALL_ROUTE_SLICES, { shell: () => {} } as never),
+      /unknown componentGroup/,
+    );
   });
 });

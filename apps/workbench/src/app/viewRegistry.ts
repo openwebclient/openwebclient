@@ -1,4 +1,4 @@
-import { createTieredViewRegistry } from '@openwebclient/app-kit/routing';
+import { APP_VIEW_ID, createTieredViewRegistry } from '@openwebclient/app-kit/routing';
 import { renderHomeView } from '../routes/home/index.ts';
 import type { WorkbenchViewRenderContext } from '../shared/index.ts';
 
@@ -8,19 +8,19 @@ import type { WorkbenchViewRenderContext } from '../shared/index.ts';
  */
 export const workbenchViewRegistry = createTieredViewRegistry<WorkbenchViewRenderContext>({
   core: {
-    home: async () => renderHomeView,
-    details: async () => (await import('../routes/details/index.ts')).renderDetailsView,
-    player: async () => (await import('../routes/player/index.ts')).renderPlayerView,
-    settings: async () => (await import('../routes/settings/index.ts')).renderSettingsView,
-    browse: async () => (await import('../routes/browse/index.ts')).renderBrowseView,
-    library: async () => (await import('../routes/library/index.ts')).renderLibraryView,
-    'live-tv': async () => (await import('../routes/live-tv/index.ts')).renderLiveTvView,
-    comics: async () => (await import('../routes/comics/index.ts')).renderComicsView,
-    reader: async () => (await import('../routes/reader/index.ts')).renderReaderView,
-    watchlist: async () => (await import('../routes/watchlist/index.ts')).renderWatchlistView,
-    'open-media': async () => (await import('../routes/open-media/index.ts')).renderOpenMediaView,
-    search: async () => (await import('../routes/search/index.ts')).renderSearchView,
-    profiles: async () => (await import('../routes/profiles/index.ts')).renderProfilesView,
+    [APP_VIEW_ID.HOME]: async () => renderHomeView,
+    [APP_VIEW_ID.DETAILS]: async () => (await import('../routes/details/index.ts')).renderDetailsView,
+    [APP_VIEW_ID.PLAYER]: async () => (await import('../routes/player/index.ts')).renderPlayerView,
+    [APP_VIEW_ID.SETTINGS]: async () => (await import('../routes/settings/index.ts')).renderSettingsView,
+    [APP_VIEW_ID.BROWSE]: async () => (await import('../routes/browse/index.ts')).renderBrowseView,
+    [APP_VIEW_ID.LIBRARY]: async () => (await import('../routes/library/index.ts')).renderLibraryView,
+    [APP_VIEW_ID.LIVE_TV]: async () => (await import('../routes/live-tv/index.ts')).renderLiveTvView,
+    [APP_VIEW_ID.COMICS]: async () => (await import('../routes/comics/index.ts')).renderComicsView,
+    [APP_VIEW_ID.READER]: async () => (await import('../routes/reader/index.ts')).renderReaderView,
+    [APP_VIEW_ID.WATCHLIST]: async () => (await import('../routes/watchlist/index.ts')).renderWatchlistView,
+    [APP_VIEW_ID.OPEN_MEDIA]: async () => (await import('../routes/open-media/index.ts')).renderOpenMediaView,
+    [APP_VIEW_ID.SEARCH]: async () => (await import('../routes/search/index.ts')).renderSearchView,
+    [APP_VIEW_ID.PROFILES]: async () => (await import('../routes/profiles/index.ts')).renderProfilesView,
   },
   loadExtended: async () => (await import('../routes/shared/extendedSharedRoutes.ts')).EXTENDED_VIEW_LOADERS,
 });

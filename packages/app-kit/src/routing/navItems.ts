@@ -1,4 +1,4 @@
-import type { AppNavItem, BuildAppNavItemsOptions } from './types.ts';
+import type { AppNavItem, AppRouteMeta, BuildAppNavItemsOptions } from './types.ts';
 
 const DEFAULT_NAV_LABELS: Readonly<Record<string, string>> = Object.freeze({
   home: 'Home',
@@ -41,4 +41,17 @@ export const buildAppNavItems = (options: BuildAppNavItemsOptions = {}): AppNavI
 
   const base = entries.filter(([enabled]) => enabled).map(([, path, text]) => ({ path, label: text }));
   return options.extraItems?.length ? [...base, ...options.extraItems] : base;
+};
+
+/** Fail-fast boot/test assertion verifying every nav item's `path` exists in `routes`. */
+export const assertNavItemsCoveredByRoutes = (
+  navItems: ReadonlyArray<AppNavItem>,
+  routes: ReadonlyArray<AppRouteMeta>,
+): void => {
+  const routePaths = new Set(routes.map((r) => r.path));
+  for (const item of navItems) {
+    if (!routePaths.has(item.path)) {
+      throw new Error(`Nav item "${item.label}" (${item.path}) is not covered by any route in routes`);
+    }
+  }
 };

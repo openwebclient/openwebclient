@@ -10,6 +10,7 @@ export type {
   ErrorRegistryEntry,
   ErrorSeverity,
   ErrorTaxonomyCode,
+  OpenClientErrorCode,
   ErrorTelemetryEvent,
   ErrorTelemetryPort,
   UserSafeError,

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { ALL_ROUTE_SLICES, assertRouteComponentGroupsCovered } from '@openwebclient/app-kit/routing';
 import {
   areComponentsLoadedForView,
   COMPONENT_GROUP_MAP,
@@ -75,5 +76,12 @@ describe('components/lazyRegistry (#155)', () => {
       assert.equal(loaderTagToGroup.get(tag), groupId, `Group mismatch for ${tag}`);
     }
     assert.equal(COMPONENT_GROUP_MAP['sbc-error-screen'], 'shell');
+  });
+
+  it('covers every RouteSlice.componentGroups in COMPONENT_GROUP_LOADERS and COMPONENT_VIEW_GROUPS', () => {
+    assert.doesNotThrow(() => assertRouteComponentGroupsCovered(ALL_ROUTE_SLICES, COMPONENT_GROUP_LOADERS));
+    for (const slice of ALL_ROUTE_SLICES) {
+      assert.deepEqual(COMPONENT_VIEW_GROUPS[slice.id], slice.componentGroups, `View group mismatch for ${slice.id}`);
+    }
   });
 });

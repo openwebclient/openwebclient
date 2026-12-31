@@ -30,7 +30,7 @@ export const compileRoutes = <TView extends AppViewId>(
 /** Binds lazy view loaders from `registry` onto each `CompiledRoute` for 1-hop `matched.loadView()` resolution. */
 export const bindRouteLoaders = <TCtx = unknown, TView extends AppViewId = AppViewId>(
   routes: ReadonlyArray<CompiledRoute<TView>>,
-  registry: TieredViewRegistry<TCtx>,
+  registry: TieredViewRegistry<TCtx, TView>,
 ): ReadonlyArray<BoundRoute<TCtx, TView>> =>
   Object.freeze(
     routes.map((route) =>

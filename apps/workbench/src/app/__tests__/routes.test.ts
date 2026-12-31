@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { assertNavItemsCoveredByRoutes, assertRoutesCoveredByRegistry } from '@openwebclient/app-kit/routing';
+import { workbenchViewRegistry } from '../viewRegistry.ts';
 import {
   resolveMatchedWorkbenchRoute,
   resolveWorkbenchNavPath,
@@ -86,5 +88,10 @@ describe('workbench/routes', () => {
     assert.equal(resolveWorkbenchNavPath('/library/collections', false), '/browse');
     assert.equal(resolveWorkbenchNavPath('/open-media', false), '/open-media');
     assert.equal(resolveWorkbenchNavPath('/unknown', false), '/unknown');
+  });
+
+  it('maintains 100% totality between WORKBENCH_ROUTES <-> workbenchViewRegistry and WORKBENCH_NAV_ITEMS <-> WORKBENCH_ROUTES', () => {
+    assert.doesNotThrow(() => assertRoutesCoveredByRegistry(WORKBENCH_ROUTES, workbenchViewRegistry));
+    assert.doesNotThrow(() => assertNavItemsCoveredByRoutes(WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES));
   });
 });

@@ -11,9 +11,9 @@ import type { MountOpenClientShellOptions, MountedOpenClientShell, ShellRouteRen
  * `mountPolicy` (`'replace' | 'keep-alive' | 'managed-slot'`), stale-async sequence
  * guard, atomic route commits, Display Matrix bridge, `<sbc-side-nav>` sync, and intent prefetch.
  */
-export const mountOpenClientShell = <TCtx = unknown>(
-  options: MountOpenClientShellOptions<TCtx>,
-): MountedOpenClientShell<TCtx> => {
+export const mountOpenClientShell = <TCtx = unknown, TView extends AppViewId = AppViewId>(
+  options: MountOpenClientShellOptions<TCtx, TView>,
+): MountedOpenClientShell<TCtx, TView> => {
   const doc = typeof document !== 'undefined' ? document : null;
   const viewHostEl = options.viewHostEl ?? (doc ? doc.getElementById(options.viewHostId ?? 'openclient-view-host') : null);
   const mainEl = options.mainEl ?? (doc ? doc.querySelector<HTMLElement>('main') : null);
@@ -79,7 +79,7 @@ export const mountOpenClientShell = <TCtx = unknown>(
     else void entry.mount(slot, ctx);
   };
 
-  const renderRoute = async (input: ShellRouteRenderInput<TCtx>): Promise<void> => {
+  const renderRoute = async (input: ShellRouteRenderInput<TCtx, TView>): Promise<void> => {
     const seq = ++renderSeq;
     syncShellSideNavState(options.navEl, options.routes, input, options.onUtilityState);
     opsBridge?.recordRoute(input.route);

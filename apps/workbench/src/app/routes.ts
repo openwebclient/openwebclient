@@ -11,20 +11,16 @@ import {
   type AppRouteMatch,
   type AppViewId,
 } from '@openwebclient/app-kit/routing';
-import { renderHomeView } from '../routes/home/index.ts';
-import type { WorkbenchViewRenderer } from '../shared/index.ts';
 
-/** 1:1 Workbench route entry pairing a URL pattern with its `AppViewId` and optional eager renderer. */
+/** 1:1 Workbench route entry pairing a URL pattern with its `AppViewId`. */
 export interface WorkbenchRouteDefinition extends RouteDefinition<AppViewId> {
   readonly view: AppViewId;
-  readonly render?: WorkbenchViewRenderer;
   readonly label?: string;
 }
 
 const HOME_ROUTE: WorkbenchRouteDefinition = Object.freeze({
   path: CORE_HOME_ROUTE.path,
   view: 'home',
-  render: renderHomeView,
 });
 
 /** Canonical 1:1 Workbench route table compiled from `@openwebclient/app-kit/routing` (`ALL_ROUTE_SLICES`). */

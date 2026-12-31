@@ -15,7 +15,7 @@ import { bindInputModalityDom, createInputManager } from '@openwebclient/platfor
 import { createSpatialDomNavigator } from '@openwebclient/platform/spatialDomNavigator';
 import { getComponentMemoryStats } from '@openwebclient/ui-kit/dom-utils';
 import { createAppOpsSignalsClient } from '../shell/opsSignalsClient.ts';
-import type { AppViewId } from '../routing/index.ts';
+import { assertNavItemsCoveredByRoutes, assertRoutesCoveredByRegistry, type AppViewId } from '../routing/index.ts';
 import { mountOpenClientShell } from './mountOpenClientShell.ts';
 import type {
   MediaBootPresetMounted,
@@ -28,19 +28,21 @@ import type {
  * Tier 2 OpenClient media boot preset returning `prepare`, `services`, `mount`,
  * and `preloadRoute` hooks compatible with `createSpaBootPipeline`.
  */
-export const createMediaBootPreset = <TEnv = undefined, TCtx = unknown>(
-  options: MediaBootPresetOptions<TEnv, TCtx>,
+export const createMediaBootPreset = <TEnv = undefined, TCtx = unknown, TView extends AppViewId = AppViewId>(
+  options: MediaBootPresetOptions<TEnv, TCtx, TView>,
 ): Pick<
-  SpaBootPipelineOptions<TEnv, undefined, MediaBootPresetServices, MediaBootPresetMounted<TCtx>>,
+  SpaBootPipelineOptions<TEnv, undefined, MediaBootPresetServices<TView>, MediaBootPresetMounted<TCtx, TView>>,
   'prepare' | 'services' | 'mount' | 'preloadRoute'
 > => ({
   prepare: async (_ctx: BootEnvContext<TEnv>): Promise<undefined> => {
+    assertRoutesCoveredByRegistry(options.routes, options.viewRegistry);
+    if (options.navItems) assertNavItemsCoveredByRoutes(options.navItems, options.routes);
     await options.registerShellComponents?.();
     options.initTheme?.();
     return undefined;
   },
 
-  services: (ctx: BootPrepareContext<TEnv, undefined>): MediaBootPresetServices => {
+  services: (ctx: BootPrepareContext<TEnv, undefined>): MediaBootPresetServices<TView> => {
     const eventBus = createEventBus();
     const store = createReactiveStore({ eventBus });
     const targetDoc = options.getTargetDocument
@@ -57,7 +59,7 @@ export const createMediaBootPreset = <TEnv = undefined, TCtx = unknown>(
       : () => {};
     ctx.onDispose(() => cleanupModality());
 
-    const router = createClientRouter<AppViewId>({
+    const router = createClientRouter<TView>({
       eventBus,
       routes: options.routes.map((r) => ({ path: r.path, view: r.view })),
     });
@@ -91,11 +93,11 @@ export const createMediaBootPreset = <TEnv = undefined, TCtx = unknown>(
     };
   },
 
-  mount: (ctx: BootServicesContext<TEnv, undefined, MediaBootPresetServices>): MediaBootPresetMounted<TCtx> => {
+  mount: (ctx: BootServicesContext<TEnv, undefined, MediaBootPresetServices<TView>>): MediaBootPresetMounted<TCtx, TView> => {
     if (!ctx.services) throw new Error('Media boot services were not initialized');
 
     const { viewHostEl = null, mainEl = null, shellEl = null, navEl = null } = options.getShellElements(ctx.env);
-    const shell = mountOpenClientShell<TCtx>({
+    const shell = mountOpenClientShell<TCtx, TView>({
       viewHostEl,
       mainEl,
       shellEl,
@@ -129,11 +131,12 @@ export const createMediaBootPreset = <TEnv = undefined, TCtx = unknown>(
   },
 
   preloadRoute: async (
-    ctx: BootMountContext<TEnv, undefined, MediaBootPresetServices, MediaBootPresetMounted<TCtx>>,
+    ctx: BootMountContext<TEnv, undefined, MediaBootPresetServices<TView>, MediaBootPresetMounted<TCtx, TView>>,
   ): Promise<void> => {
     if (!ctx.services) return;
     const current = ctx.services.router.resolveCurrent();
-    const view = options.resolveView?.(current.path) ?? current.matched?.view ?? 'home';
+    const view = options.resolveView?.(current.path) ?? current.matched?.view ?? options.routes[0]?.view;
+    if (!view) return;
     await Promise.all([
       options.ensureComponentsForView?.(view),
       options.viewRegistry.load(view),

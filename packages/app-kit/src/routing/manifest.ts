@@ -1,5 +1,5 @@
 import { ALL_ROUTE_SLICES } from './slices.ts';
-import type { AppViewId, ComponentGroupId, RouteDescriptor } from './types.ts';
+import type { AppViewId, ComponentGroupId, RouteDescriptor, RouteSlice } from './types.ts';
 
 const isRouteManifest = (
   map: Record<string, RouteDescriptor>,
@@ -42,3 +42,20 @@ export const VIEW_COMPONENT_GROUPS: Readonly<Record<AppViewId, readonly Componen
 /** Returns true when `view` requires the lazy playback engine (Shaka/HTML5 driver + media-core). */
 export const needsPlaybackEngine = (view: string | undefined): boolean =>
   isAppViewId(view) ? APP_ROUTE_MANIFEST[view].needsPlaybackEngine : false;
+
+/** Fail-fast assertion verifying every `RouteSlice.componentGroups` entry exists in `loaders`. */
+export const assertRouteComponentGroupsCovered = (
+  slices: ReadonlyArray<RouteSlice>,
+  loaders: Readonly<Record<ComponentGroupId, unknown>>,
+): void => {
+  for (const slice of slices) {
+    if (slice.componentGroups.length === 0) {
+      throw new Error(`RouteSlice "${slice.id}" has empty componentGroups`);
+    }
+    for (const group of slice.componentGroups) {
+      if (!Object.prototype.hasOwnProperty.call(loaders, group)) {
+        throw new Error(`RouteSlice "${slice.id}" references unknown componentGroup "${group}"`);
+      }
+    }
+  }
+};

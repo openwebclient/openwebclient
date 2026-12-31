@@ -1,6 +1,8 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { normalizeErrorScreenInfo } from './errorRecoveryMap.ts';
 import type { ErrorScreenActionConfig, ErrorScreenInfo } from './types.ts';
 
+export { ERROR_RECOVERY_PROFILES, type ErrorRecoveryProfile } from './errorRecoveryMap.ts';
 export type { ErrorScreenActionConfig, ErrorScreenInfo, ErrorScreenRecoveryAction } from './types.ts';
 
 const DEFAULT_ERROR: ErrorScreenInfo = {
@@ -67,7 +69,7 @@ export class SbcErrorScreen extends BaseElement {
   render(): void {
     const root = ensureShadowRoot(this);
     if (!root) return;
-    const err: ErrorScreenInfo = this._error || DEFAULT_ERROR;
+    const err: ErrorScreenInfo = normalizeErrorScreenInfo(this._error);
     const actions = resolveErrorActions(err);
     const titleHtml = err.title ? `<h2 class="title">${escapeHtml(err.title)}</h2>` : '';
     const corrHtml = err.correlationId

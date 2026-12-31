@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SbcErrorScreen } from '../SbcErrorScreen.ts';
+import { ERROR_REGISTRY } from '@openwebclient/data-types/error';
+import { ERROR_RECOVERY_PROFILES, SbcErrorScreen } from '../SbcErrorScreen.ts';
 import { mountComponent } from '#test-harness';
 
 describe('SbcErrorScreen', () => {
@@ -63,5 +64,20 @@ describe('SbcErrorScreen', () => {
     assert.ok(dismissBtn);
     dismissBtn.click();
     assert.equal(dispatched[0]?.detail['action'], 'dismiss');
+  });
+
+  it('covers every OpenClientErrorCode in ERROR_REGISTRY with non-empty recovery copy and actions', () => {
+    const codes = Object.keys(ERROR_REGISTRY) as Array<keyof typeof ERROR_REGISTRY>;
+    assert.deepEqual(Object.keys(ERROR_RECOVERY_PROFILES).sort(), [...codes].sort());
+
+    for (const code of codes) {
+      const profile = ERROR_RECOVERY_PROFILES[code];
+      const { root } = mountComponent(SbcErrorScreen, {
+        props: { errorInfo: { code } },
+      });
+      assert.ok(root.innerHTML.includes(profile.title), `Missing title for ${code}`);
+      assert.ok(root.innerHTML.includes(profile.message), `Missing message for ${code}`);
+      assert.ok(root.querySelector('button[data-recovery]'), `Missing recovery CTA for ${code}`);
+    }
   });
 });
