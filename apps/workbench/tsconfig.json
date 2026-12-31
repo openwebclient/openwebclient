@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.workbench.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "customConditions": ["@openclient/source"]
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/__tests__/**", "src/**/*.test.ts"]
+}
