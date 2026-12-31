@@ -2,6 +2,10 @@ import type { createJellyfinBackendAdapter } from '@openwebclient/backend-jellyf
 import type { MediaItem } from '@openwebclient/data-types/media';
 import type { WorkbenchSampleItem, WorkbenchSeriesDetailsPayload } from '../../../shared/index.ts';
 import {
+  DEFAULT_FALLBACK_SERIES_METADATA,
+  DEFAULT_JELLYFIN_EPISODE_FALLBACKS,
+} from './constants/index.ts';
+import {
   buildFallbackStreamUrl,
   formatDurationLabel,
   readOptBool,
@@ -19,16 +23,16 @@ export const buildFallbackSeriesItem = (
   accessToken: string | null,
 ): WorkbenchSampleItem => ({
   id: seriesId,
-  title: 'Series',
-  kind: 'Series',
-  category: 'scifi',
-  rating: 'NR',
+  title: DEFAULT_FALLBACK_SERIES_METADATA.title,
+  kind: DEFAULT_FALLBACK_SERIES_METADATA.kind,
+  category: DEFAULT_FALLBACK_SERIES_METADATA.category,
+  rating: DEFAULT_FALLBACK_SERIES_METADATA.rating,
   year: new Date().getFullYear(),
-  durationSec: 0,
-  durationLabel: '—',
+  durationSec: DEFAULT_FALLBACK_SERIES_METADATA.durationSec,
+  durationLabel: DEFAULT_FALLBACK_SERIES_METADATA.durationLabel,
   streamUrl: buildFallbackStreamUrl(origin, seriesId, accessToken),
-  streamFormat: 'hls',
-  synopsis: 'Streamed live from your connected Jellyfin server.',
+  streamFormat: DEFAULT_FALLBACK_SERIES_METADATA.streamFormat,
+  synopsis: DEFAULT_FALLBACK_SERIES_METADATA.synopsis,
 });
 
 /** Picks the best featured/next-up episode from a series episode list. */
@@ -76,7 +80,7 @@ const mapEpisodeRecord = (
     durationLabel: formatDurationLabel(ep.durationSec ?? 0, false),
     durationSec: ep.durationSec ?? 0,
     streamUrl: ep.streamUrl || buildFallbackStreamUrl(cleanOrigin, ep.id, accessToken),
-    streamFormat: resolveStreamFormat(ep.streamUrl || '.m3u8'),
+    streamFormat: resolveStreamFormat(ep.streamUrl || DEFAULT_JELLYFIN_EPISODE_FALLBACKS.streamUrlExtension),
     ...(ep.posterUrl ? { posterUrl: ep.posterUrl } : {}),
     ...(ep.synopsis ? { synopsis: ep.synopsis } : {}),
     ...(watched !== undefined ? { watched } : {}),
@@ -101,7 +105,7 @@ export const resolveSeriesSeasonsAndEpisodes = async (input: {
 
   input.rawSeasons.forEach((s, idx) => {
     const seasonNumber = readOptNum(s, 'seasonNumber') ?? idx + 1;
-    const title = s.title || `Season ${seasonNumber}`;
+    const title = s.title || `${DEFAULT_JELLYFIN_EPISODE_FALLBACKS.seasonTitlePrefix} ${seasonNumber}`;
     seasonsMap.set(s.id, { id: s.id, title, seasonNumber });
     if (!seasonIdByNumber.has(seasonNumber)) seasonIdByNumber.set(seasonNumber, s.id);
   });
@@ -109,13 +113,19 @@ export const resolveSeriesSeasonsAndEpisodes = async (input: {
   const seasonCounters = new Map<number, number>();
   let flatEpisodes = input.rawAllEpisodes.map((ep) => {
     const epRaw: Record<string, unknown> = ep;
-    const epSeasonNum = readOptNum(epRaw, 'seasonNumber') ?? 1;
+    const epSeasonNum = readOptNum(epRaw, 'seasonNumber') ?? DEFAULT_JELLYFIN_EPISODE_FALLBACKS.defaultSeasonNumber;
     const seqIdx = seasonCounters.get(epSeasonNum) ?? 0;
     seasonCounters.set(epSeasonNum, seqIdx + 1);
 
-    const resolvedSeasonId = readOptStr(epRaw, 'seasonId') || seasonIdByNumber.get(epSeasonNum) || `season-${epSeasonNum}`;
+    const resolvedSeasonId = readOptStr(epRaw, 'seasonId')
+      || seasonIdByNumber.get(epSeasonNum)
+      || `${DEFAULT_JELLYFIN_EPISODE_FALLBACKS.seasonIdPrefix}${epSeasonNum}`;
     if (!seasonsMap.has(resolvedSeasonId)) {
-      seasonsMap.set(resolvedSeasonId, { id: resolvedSeasonId, title: `Season ${epSeasonNum}`, seasonNumber: epSeasonNum });
+      seasonsMap.set(resolvedSeasonId, {
+        id: resolvedSeasonId,
+        title: `${DEFAULT_JELLYFIN_EPISODE_FALLBACKS.seasonTitlePrefix} ${epSeasonNum}`,
+        seasonNumber: epSeasonNum,
+      });
     }
     return mapEpisodeRecord(ep, seqIdx, resolvedSeasonId, epSeasonNum, input.cleanOrigin, input.accessToken);
   });

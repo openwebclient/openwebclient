@@ -1,4 +1,5 @@
 import { L0_CONTRACT_VERSION } from './envelope.ts';
+import { L0_OPENAPI_DEFAULTS, L0_OPENAPI_HTTP_STATUS, L0_OPENAPI_MEDIA_TYPES, L0_OPENAPI_PATHS, L0_OPENAPI_VERSION } from './openapiConstants.ts';
 import { TRACK_SWITCH_MODES } from './playback.ts';
 
 /** JSON Schema Draft 2020-12 definitions for core L0 interoperability types. */
@@ -90,7 +91,7 @@ export interface L0OpenApiOptions {
 
 /** Deterministic OpenAPI 3.1.0 specification structure for L0 interoperability. */
 export interface L0OpenApiDocument {
-  readonly openapi: '3.1.0';
+  readonly openapi: typeof L0_OPENAPI_VERSION;
   readonly info: { readonly title: string; readonly version: string };
   readonly servers: ReadonlyArray<{ readonly url: string }>;
   readonly paths: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
@@ -98,7 +99,9 @@ export interface L0OpenApiDocument {
 }
 
 const opEntry = (operationId: string, okStatus: string, okDesc: string, okSchema: string, errStatus: string, errDesc: string) => {
-  const jsonRef = ($ref: string) => Object.freeze({ 'application/json': Object.freeze({ schema: Object.freeze({ $ref }) }) });
+  const jsonRef = ($ref: string) => Object.freeze({
+    [L0_OPENAPI_MEDIA_TYPES.JSON]: Object.freeze({ schema: Object.freeze({ $ref }) }),
+  });
   return Object.freeze({
     operationId,
     responses: Object.freeze({
@@ -110,20 +113,20 @@ const opEntry = (operationId: string, okStatus: string, okDesc: string, okSchema
 
 /** Builds a deterministic OpenAPI 3.1.0 specification for L0 client-middleware-backend contracts. */
 export const buildL0OpenApiDocument = (options: L0OpenApiOptions = {}): L0OpenApiDocument => {
-  const title = options.title ?? 'OpenClient L0 Generic Media Contract API';
+  const title = options.title ?? L0_OPENAPI_DEFAULTS.TITLE;
   const version = options.version ?? L0_CONTRACT_VERSION;
-  const serverUrl = options.serverUrl ?? 'https://api.example.invalid';
+  const serverUrl = options.serverUrl ?? L0_OPENAPI_DEFAULTS.SERVER_URL;
   const defs = L0_JSON_SCHEMA.$defs;
 
   return Object.freeze({
-    openapi: '3.1.0',
+    openapi: L0_OPENAPI_VERSION,
     info: Object.freeze({ title, version }),
     servers: Object.freeze([Object.freeze({ url: serverUrl })]),
     paths: Object.freeze({
-      '/v1/l0/capabilities': Object.freeze({ get: opEntry('getL0Capabilities', '200', 'Provider L0 capability envelope', 'L0ResourceEnvelope', '500', 'Normalized contract error') }),
-      '/v1/l0/catalog': Object.freeze({ get: opEntry('listL0Catalog', '200', 'Paginated L0 catalog envelope', 'L0ResourceEnvelope', '400', 'Invalid query parameters') }),
-      '/v1/l0/items/{id}': Object.freeze({ get: opEntry('getL0Item', '200', 'Single L0 item envelope', 'L0ResourceEnvelope', '404', 'Item not found') }),
-      '/v1/l0/playback/{id}': Object.freeze({ post: opEntry('resolveL0Playback', '200', 'Resolved playback source descriptor', 'PlaybackSourceDescriptor', '403', 'Playback unauthorized') }),
+      [L0_OPENAPI_PATHS.CAPABILITIES]: Object.freeze({ get: opEntry('getL0Capabilities', L0_OPENAPI_HTTP_STATUS.OK, 'Provider L0 capability envelope', 'L0ResourceEnvelope', L0_OPENAPI_HTTP_STATUS.INTERNAL_SERVER_ERROR, 'Normalized contract error') }),
+      [L0_OPENAPI_PATHS.CATALOG]: Object.freeze({ get: opEntry('listL0Catalog', L0_OPENAPI_HTTP_STATUS.OK, 'Paginated L0 catalog envelope', 'L0ResourceEnvelope', L0_OPENAPI_HTTP_STATUS.BAD_REQUEST, 'Invalid query parameters') }),
+      [L0_OPENAPI_PATHS.ITEM_BY_ID]: Object.freeze({ get: opEntry('getL0Item', L0_OPENAPI_HTTP_STATUS.OK, 'Single L0 item envelope', 'L0ResourceEnvelope', L0_OPENAPI_HTTP_STATUS.NOT_FOUND, 'Item not found') }),
+      [L0_OPENAPI_PATHS.PLAYBACK_BY_ID]: Object.freeze({ post: opEntry('resolveL0Playback', L0_OPENAPI_HTTP_STATUS.OK, 'Resolved playback source descriptor', 'PlaybackSourceDescriptor', L0_OPENAPI_HTTP_STATUS.FORBIDDEN, 'Playback unauthorized') }),
     }),
     components: Object.freeze({
       schemas: Object.freeze({
