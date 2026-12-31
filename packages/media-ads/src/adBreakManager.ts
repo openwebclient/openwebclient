@@ -60,6 +60,15 @@ export const createAdBreakManager = ({
     };
   };
 
+  const startCurrentAd = (idx: number): void => {
+    adIndex = idx;
+    elapsedSec = 0;
+    firedQuartiles.clear();
+    const ad = currentAd();
+    fireBeacon('impression', ad);
+    fireBeacon('start', ad);
+  };
+
   const startPod = (pod: AdPod): AdBreakState => {
     const validAds = (pod && Array.isArray(pod.ads) ? pod.ads : [])
       .filter((a) => a && Number.isFinite(a.durationSec) && a.durationSec > 0)
@@ -74,25 +83,14 @@ export const createAdBreakManager = ({
     if (validAds.length === 0) throw new Error('Ad pod must contain at least one ad.');
 
     activePod = { id: pod.id, ads: validAds };
-    adIndex = 0;
-    elapsedSec = 0;
-    firedQuartiles.clear();
-
-    const ad = currentAd();
-    fireBeacon('impression', ad);
-    fireBeacon('start', ad);
+    startCurrentAd(0);
     return getState();
   };
 
   const nextAdOrFinish = (): void => {
     if (!activePod) return;
     if (adIndex + 1 < activePod.ads.length) {
-      adIndex += 1;
-      elapsedSec = 0;
-      firedQuartiles.clear();
-      const next = currentAd();
-      fireBeacon('impression', next);
-      fireBeacon('start', next);
+      startCurrentAd(adIndex + 1);
     } else {
       const finishedPod = activePod;
       activePod = null;

@@ -1,4 +1,4 @@
-import { parseVastTimecodeSec, parseVastXml, type ParsedVastResponse } from './vastParser.ts';
+import { parseVastTimecodeSec, parseVastXml, parseXmlAttr, unwrapCdata, type ParsedVastResponse } from './vastParser.ts';
 
 export type VmapBreakPosition = 'pre-roll' | 'mid-roll' | 'post-roll';
 
@@ -19,10 +19,7 @@ export interface ParsedVmapSchedule {
   readonly breaks: ReadonlyArray<VmapAdBreak>;
 }
 
-const readAttr = (tag: string, name: string): string => {
-  const m = tag.match(new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, 'i'));
-  return m?.[1]?.trim() ?? '';
-};
+const readAttr = (tag: string, name: string): string => parseXmlAttr(tag, name)?.trim() ?? '';
 
 const resolveOffset = (timeOffset: string): { position: VmapBreakPosition; offsetSec: number | null } => {
   const lower = timeOffset.toLowerCase();
@@ -40,9 +37,7 @@ const resolveOffset = (timeOffset: string): { position: VmapBreakPosition; offse
 
 const extractTagText = (xml: string, tagName: string): string | null => {
   const m = xml.match(new RegExp(`<(?:[a-z0-9_-]+:)?${tagName}[^>]*>([\\s\\S]*?)<\\/(?:[a-z0-9_-]+:)?${tagName}>`, 'i'));
-  if (!m?.[1]) return null;
-  const cleaned = m[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').trim();
-  return cleaned || null;
+  return m?.[1] ? unwrapCdata(m[1]) || null : null;
 };
 
 /**

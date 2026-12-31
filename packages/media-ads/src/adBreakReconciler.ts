@@ -48,10 +48,11 @@ export const reconcileActiveAdBreak = ({
     };
   }
 
-  const rawTotal = adBreakState?.totalAds ?? 1;
-  const totalAds = Number.isFinite(rawTotal) && rawTotal > 0 ? Math.min(MAX_POD_ADS, Math.floor(rawTotal)) : 1;
-  const rawIdx = adBreakState?.adIndex ?? 0;
-  const adIndex = Number.isFinite(rawIdx) && rawIdx >= 0 ? Math.min(totalAds - 1, Math.floor(rawIdx)) : 0;
+  const clampInt = (v: unknown, min: number, max: number, fb: number): number =>
+    typeof v === 'number' && Number.isFinite(v) && v >= min ? Math.min(max, Math.floor(v)) : fb;
+
+  const totalAds = clampInt(adBreakState?.totalAds, 1, MAX_POD_ADS, 1);
+  const adIndex = clampInt(adBreakState?.adIndex, 0, totalAds - 1, 0);
 
   return {
     active: true,

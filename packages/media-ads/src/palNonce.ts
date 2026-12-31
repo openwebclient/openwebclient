@@ -81,15 +81,16 @@ export const createPalNonceAdapter = ({
       const loader = new resolvedSdk.NonceLoader(settings);
 
       const req = new resolvedSdk.NonceRequest();
-      req['descriptionUrl'] = params.descriptionUrl;
-      req['adWillAutoPlay'] = Boolean(params.adWillAutoPlay);
-      req['adWillPlayMuted'] = Boolean(params.adWillPlayMuted);
-      req['continuousPlayback'] = Boolean(params.continuousPlayback);
-
-      req['playerType'] = playerType;
-      req['playerVersion'] = playerVersion;
-      if (params.videoWidth) req['videoWidth'] = params.videoWidth;
-      if (params.videoHeight) req['videoHeight'] = params.videoHeight;
+      Object.assign(req, {
+        descriptionUrl: params.descriptionUrl,
+        adWillAutoPlay: Boolean(params.adWillAutoPlay),
+        adWillPlayMuted: Boolean(params.adWillPlayMuted),
+        continuousPlayback: Boolean(params.continuousPlayback),
+        playerType,
+        playerVersion,
+        ...(params.videoWidth ? { videoWidth: params.videoWidth } : {}),
+        ...(params.videoHeight ? { videoHeight: params.videoHeight } : {}),
+      });
 
       activeManager = await loader.loadNonceManager(req);
       lastNonce = activeManager.getNonce();
