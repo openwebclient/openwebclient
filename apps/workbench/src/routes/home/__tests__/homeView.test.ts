@@ -5,6 +5,7 @@ import { MockElement, asDomDouble, mountComponent } from '#test-harness';
 import { SAMPLE_ITEMS } from '#workbench-sample-items';
 import { renderHomeView } from '../homeView.ts';
 import { createViewTestContext } from '../../../__fixtures__/viewTestContext.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 class TestHomeHost extends MockElement {
   id = '';
@@ -14,7 +15,7 @@ class TestHomeHost extends MockElement {
     return child;
   }
   override querySelector(sel: string): MockElement | null {
-    if (sel === 'sbc-hero') return this.children.find((c) => c instanceof SbcHero || c.tagName === 'SBC-HERO') ?? null;
+    if (sel === SBC_TAGS.HERO) return this.children.find((c) => c instanceof SbcHero || c.tagName === 'SBC-HERO') ?? null;
     if (sel === '.sbc-home-rails') return this.children.find((c) => c.attrs?.get('class')?.includes('sbc-home-rails') || (c instanceof TestHomeHost && c.className.includes('sbc-home-rails'))) ?? null;
     if (sel.startsWith('#')) {
       const id = sel.slice(1);

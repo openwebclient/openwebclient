@@ -1,4 +1,5 @@
 import { ensureSharedChildEl } from './domHelpers.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 /** Options for rendering the shared `/live-tv` view. */
 export interface SharedLiveTvViewOptions<TGuide extends object = HTMLElement> {
@@ -36,7 +37,7 @@ export interface SharedOpenMediaViewOptions {
 export const renderSharedOpenMediaView = (options: SharedOpenMediaViewOptions): void => {
   const launcher =
     options.launcherEl ??
-    (options.host ? ensureSharedChildEl<SharedSourceLauncherElementLike>(options.host, 'sbc-source-launcher', 'sbc-source-launcher') : null);
+    (options.host ? ensureSharedChildEl<SharedSourceLauncherElementLike>(options.host, SBC_TAGS.SOURCE_LAUNCHER, SBC_TAGS.SOURCE_LAUNCHER) : null);
   if (!launcher) return;
   launcher.deviceContext = options.deviceContext;
   launcher.eventBus = options.eventBus;
@@ -60,7 +61,7 @@ export interface SharedProfilesViewOptions {
 export const renderSharedProfilesView = (options: SharedProfilesViewOptions): void => {
   const profilesEl =
     options.profilesEl ??
-    (options.host ? ensureSharedChildEl<SharedProfilesElementLike>(options.host, 'sbc-profile-switcher', 'sbc-profile-switcher') : null);
+    (options.host ? ensureSharedChildEl<SharedProfilesElementLike>(options.host, SBC_TAGS.PROFILE_SWITCHER, SBC_TAGS.PROFILE_SWITCHER) : null);
   if (!profilesEl) return;
   profilesEl.profiles = [...options.profiles];
   if (options.activeProfileId !== undefined) profilesEl.activeProfileId = options.activeProfileId;

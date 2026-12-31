@@ -1,4 +1,5 @@
 import { ensureSharedChildEl, renderSharedPanelHeader } from './domHelpers.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 /** Minimal `<sbc-settings-router>` element contract. */
 export interface SharedSettingsRouterElementLike extends HTMLElement {
@@ -60,7 +61,7 @@ export const renderSharedSettingsView = (
       'Language, captions, server connections, and active DeviceContext diagnostics.',
     );
 
-    const legacyPanel = host.querySelector('sbc-settings-panel');
+    const legacyPanel = host.querySelector(SBC_TAGS.SETTINGS_PANEL);
     if (legacyPanel) {
       legacyPanel.setAttribute('hidden', '');
       if (legacyPanel instanceof HTMLElement) legacyPanel.hidden = true;
@@ -69,14 +70,14 @@ export const renderSharedSettingsView = (
 
   const routerEl =
     options.settingsRouterEl ??
-    (host ? ensureSharedChildEl<SharedSettingsRouterElementLike>(host, 'sbc-settings-router', 'sbc-settings-router') : null);
+    (host ? ensureSharedChildEl<SharedSettingsRouterElementLike>(host, SBC_TAGS.SETTINGS_ROUTER, SBC_TAGS.SETTINGS_ROUTER) : null);
   if (routerEl) {
     routerEl.settings = options.settings;
     routerEl.deviceInfo = options.deviceInfo;
   }
 
   if (host && options.includeThemeToggle !== false && typeof document !== 'undefined') {
-    const themeToggle = ensureSharedChildEl(host, 'sbc-theme-toggle', 'sbc-theme-toggle');
+    const themeToggle = ensureSharedChildEl(host, SBC_TAGS.THEME_TOGGLE, SBC_TAGS.THEME_TOGGLE);
     projectIntoSlot(routerEl, themeToggle, 'appearance');
   }
 
@@ -100,7 +101,7 @@ export const renderSharedSettingsView = (
 
   const previewerEl =
     options.subtitlePreviewerEl ??
-    (host ? ensureSharedChildEl<SharedSubtitlePreviewerElementLike>(host, 'sbc-subtitle-previewer', 'sbc-subtitle-previewer') : null);
+    (host ? ensureSharedChildEl<SharedSubtitlePreviewerElementLike>(host, SBC_TAGS.SUBTITLE_PREVIEWER, SBC_TAGS.SUBTITLE_PREVIEWER) : null);
   projectIntoSlot(routerEl, previewerEl, 'subtitles');
   if (previewerEl && options.subtitleStyle !== undefined) {
     previewerEl.subtitleStyle = options.subtitleStyle;

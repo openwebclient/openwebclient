@@ -1,4 +1,5 @@
 import { ensureSharedChildEl, renderSharedPanelHeader } from './domHelpers.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 /** Options for rendering the `/libraries` index view. */
 export interface SharedLibrariesViewOptions {
@@ -10,7 +11,7 @@ export interface SharedLibrariesViewOptions {
 /** Renders the `/libraries` index view with studio key-art cards and title counts. */
 export const renderSharedLibrariesView = (options: SharedLibrariesViewOptions): HTMLElement => {
   renderSharedPanelHeader(options.host, 'Media Libraries', 'Browse libraries or start playback.');
-  return ensureSharedChildEl(options.host, 'sbc-carousel', 'sbc-carousel', (el) => {
+  return ensureSharedChildEl(options.host, SBC_TAGS.CAROUSEL, SBC_TAGS.CAROUSEL, (el) => {
     Object.assign(el, {
       titleText: options.titleText ?? `Media Libraries (${options.items.length})`,
       items: [...options.items],
@@ -43,7 +44,7 @@ const DEFAULT_MUSIC_STATE = {
 
 /** Renders the `/music` album, tracklist, lyrics, and chapters hub view. */
 export const renderSharedMusicView = (options: SharedMusicViewOptions): HTMLElement =>
-  ensureSharedChildEl(options.host, 'sbc-music-hub', 'sbc-music-hub', (el) => {
+  ensureSharedChildEl(options.host, SBC_TAGS.MUSIC_HUB, SBC_TAGS.MUSIC_HUB, (el) => {
     Object.assign(el, { musicState: options.musicState ?? DEFAULT_MUSIC_STATE });
   });
 
@@ -55,7 +56,7 @@ export interface SharedPhotosViewOptions {
 
 /** Renders the `/photos` gallery viewer populated with studio key-frame stills. */
 export const renderSharedPhotosView = (options: SharedPhotosViewOptions): HTMLElement =>
-  ensureSharedChildEl(options.host, 'sbc-photo-viewer', 'sbc-photo-viewer', (el) => {
+  ensureSharedChildEl(options.host, SBC_TAGS.PHOTO_VIEWER, SBC_TAGS.PHOTO_VIEWER, (el) => {
     Object.assign(el, { photos: [...options.photos] });
   });
 
@@ -67,7 +68,7 @@ export interface SharedDownloadsViewOptions {
 
 /** Renders the `/downloads` offline media queue view. */
 export const renderSharedDownloadsView = (options: SharedDownloadsViewOptions): HTMLElement =>
-  ensureSharedChildEl(options.host, 'sbc-downloads-panel', 'sbc-downloads-panel', (el) => {
+  ensureSharedChildEl(options.host, SBC_TAGS.DOWNLOADS_PANEL, SBC_TAGS.DOWNLOADS_PANEL, (el) => {
     Object.assign(el, { downloads: [...options.downloads] });
   });
 
@@ -81,11 +82,11 @@ export interface SharedHistoryViewOptions {
 export const renderSharedHistoryView = (options: SharedHistoryViewOptions): HTMLElement => {
   renderSharedPanelHeader(options.host, 'Watch History', 'Recently played titles and streams.');
   if (options.items.length === 0) {
-    return ensureSharedChildEl(options.host, 'sbc-empty-state', 'sbc-empty-state', (el) => {
+    return ensureSharedChildEl(options.host, SBC_TAGS.EMPTY_STATE, SBC_TAGS.EMPTY_STATE, (el) => {
       Object.assign(el, { message: 'No watch history yet.' });
     });
   }
-  return ensureSharedChildEl(options.host, 'sbc-carousel', 'sbc-carousel', (el) => {
+  return ensureSharedChildEl(options.host, SBC_TAGS.CAROUSEL, SBC_TAGS.CAROUSEL, (el) => {
     Object.assign(el, { titleText: 'Watch History', items: [...options.items] });
   });
 };
@@ -98,7 +99,7 @@ export interface SharedListsViewOptions {
 
 /** Renders the `/lists` user-curated custom media lists view. */
 export const renderSharedListsView = (options: SharedListsViewOptions): HTMLElement =>
-  ensureSharedChildEl(options.host, 'sbc-custom-lists', 'sbc-custom-lists', (el) => {
+  ensureSharedChildEl(options.host, SBC_TAGS.CUSTOM_LISTS, SBC_TAGS.CUSTOM_LISTS, (el) => {
     Object.assign(el, {
       lists: options.lists ? [...options.lists] : [{ id: 'list-weekend', name: 'Weekend Queue', itemIds: ['item-1', 'item-2'] }],
     });
@@ -117,8 +118,8 @@ const DEFAULT_CALENDAR_ENTRIES = [
 
 /** Renders the `/calendar` release schedule and filter bar view. */
 export const renderSharedCalendarView = (options: SharedCalendarViewOptions): HTMLElement => {
-  ensureSharedChildEl(options.host, 'sbc-catalog-filter-bar', 'sbc-catalog-filter-bar');
-  return ensureSharedChildEl(options.host, 'sbc-release-calendar', 'sbc-release-calendar', (el) => {
+  ensureSharedChildEl(options.host, SBC_TAGS.CATALOG_FILTER_BAR, SBC_TAGS.CATALOG_FILTER_BAR);
+  return ensureSharedChildEl(options.host, SBC_TAGS.RELEASE_CALENDAR, SBC_TAGS.RELEASE_CALENDAR, (el) => {
     Object.assign(el, { entries: options.entries ? [...options.entries] : DEFAULT_CALENDAR_ENTRIES });
   });
 };

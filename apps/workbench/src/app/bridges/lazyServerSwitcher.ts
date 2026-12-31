@@ -11,6 +11,7 @@ import { ensureSharedChildEl } from '@openwebclient/app-kit/views/dom';
 import type { ClientState, ReactiveStore } from '@openwebclient/core';
 import type { SbcServerSwitcher } from '@openwebclient/ui-account';
 import type { ServerSwitchController, ServerSwitchControllerDeps } from '../../features/servers/index.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 /** Dependencies for lazy-loading the Workbench `<sbc-server-switcher>` element. */
 export interface LazyServerSwitcherDeps {
@@ -83,7 +84,7 @@ export const createLazyServerSwitcher = (deps: LazyServerSwitcherDeps) => {
         ctrl, busy: false, probing: false, feedback: '', errorBanner: null,
         phase: ctrl.getAuthState().authenticated ? 'authenticated' : 'disconnected',
         ...(deps.onAuthenticated ? { onAuthenticated: deps.onAuthenticated } : {}),
-        el: ensureSharedChildEl<SbcServerSwitcher>(host, 'sbc-server-switcher', 'sbc-server-switcher', (el) => {
+        el: ensureSharedChildEl<SbcServerSwitcher>(host, SBC_TAGS.SERVER_SWITCHER, SBC_TAGS.SERVER_SWITCHER, (el) => {
           const refresh = () => syncSwitcher(entry, deps.onSummaryChange);
           el.addEventListener('sbc-server-action', (ev: Event) => handleServerActionEvent(entry, ev, refresh));
           el.addEventListener('sbc-server-auth', (ev: Event) => handleServerAuthEvent(entry, ev, refresh));

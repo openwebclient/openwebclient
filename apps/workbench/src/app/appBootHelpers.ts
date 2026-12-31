@@ -67,10 +67,10 @@ export const createLazyRuntimeConfigBridge = (deps: {
 
 /** Dynamic getter-backed element facade querying `#openclient-view-host` on demand. */
 export const createDynamicActionElements = (viewHostEl: HTMLElement | null) => ({
-  get heroEl() { return viewHostEl?.querySelector<SbcHero>('sbc-hero') ?? null; },
+  get heroEl() { return viewHostEl?.querySelector<SbcHero>(SBC_TAGS.HERO) ?? null; },
   get detailsEl() { return viewHostEl?.querySelector<SbcContentDetails>('#content-details, sbc-content-details') ?? null; },
   get libraryDetailsEl() { return viewHostEl?.querySelector<SbcContentDetails>('#library-details') ?? null; },
-  get liveTvGuideEl() { return viewHostEl?.querySelector<SbcLiveTvGuide>('sbc-live-tv-guide') ?? null; },
+  get liveTvGuideEl() { return viewHostEl?.querySelector<SbcLiveTvGuide>(SBC_TAGS.LIVE_TV_GUIDE) ?? null; },
   get playerHeadingEl() { return viewHostEl?.querySelector<HTMLElement>('#player-heading') ?? null; },
 });
 
@@ -85,6 +85,7 @@ export const loadWorkbenchGlossary = (): void => {
 };
 
 import type { LazyDevToolsDeps } from './bridges/lazyDevToolsBridge.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 /** Lazily hydrates `lazyDevToolsBridge` off the eager-boot critical path. */
 export const createLazyDevToolsProxy = (deps: LazyDevToolsDeps) => {

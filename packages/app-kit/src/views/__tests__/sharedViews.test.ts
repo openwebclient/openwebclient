@@ -20,6 +20,7 @@ import {
   resolveCatalogDetailsTarget,
   writePersistedWatchlist,
 } from '../index.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 class TestMockEl extends MockElement {
   dataset: Record<string, string> = {};
@@ -96,7 +97,7 @@ describe('app-kit/views', () => {
       assert.equal(switcherMounted, true);
       assert.equal((settingsRes.settingsRouterEl?.deviceInfo as Record<string, unknown> | null)?.['targetId'], 'desktop-web');
       assert.equal((settingsRes.subtitlePreviewerEl?.subtitleStyle as Record<string, unknown> | null)?.['fontSize'], 'large');
-      assert.ok(settingsHost.querySelector('sbc-theme-toggle'));
+      assert.ok(settingsHost.querySelector(SBC_TAGS.THEME_TOGGLE));
 
       const catalog = [
         { id: 'series-1', title: 'Series 1', seasons: [{ episodes: [{ id: 'ep-201', title: 'Ep 201' }] }] },
@@ -106,7 +107,7 @@ describe('app-kit/views', () => {
 
       const detailsMock = new TestMockEl('section');
       const detailsHost = asDomDouble<HTMLElement>(detailsMock);
-      const detailsElMock = new TestMockEl('sbc-content-details');
+      const detailsElMock = new TestMockEl(SBC_TAGS.CONTENT_DETAILS);
       const detailsEl = asDomDouble<HTMLElement>(detailsElMock);
       detailsMock.appendChild(detailsElMock);
       assert.equal(
@@ -136,7 +137,7 @@ describe('app-kit/views', () => {
 
       const libHost = asDomDouble<HTMLElement>(new TestMockEl('section'));
       renderSharedLibraryView({ host: libHost, category: 'anime', buildCollectionDetails: (cat) => ({ id: cat }) });
-      assert.ok(libHost.querySelector('sbc-content-details'));
+      assert.ok(libHost.querySelector(SBC_TAGS.CONTENT_DETAILS));
 
       const browseHost = asDomDouble<HTMLElement>(new TestMockEl('section'));
       const filtered = renderSharedBrowseView({
@@ -180,7 +181,7 @@ describe('app-kit/views', () => {
       assert.equal(hits.length, 1);
 
       const seeded = new WeakSet<object>();
-      const guide = asDomDouble<HTMLElement>(new MockElement('sbc-live-tv-guide'));
+      const guide = asDomDouble<HTMLElement>(new MockElement(SBC_TAGS.LIVE_TV_GUIDE));
       let initCount = 0;
       renderSharedLiveTvView({ guideEl: guide, seededGuides: seeded, initGuide: () => { initCount += 1; } });
       renderSharedLiveTvView({ guideEl: guide, seededGuides: seeded, initGuide: () => { initCount += 1; } });
@@ -188,11 +189,11 @@ describe('app-kit/views', () => {
 
       const openHost = asDomDouble<HTMLElement>(new TestMockEl('section'));
       renderSharedOpenMediaView({ host: openHost, deviceContext: { id: 'd' }, eventBus: { id: 'e' } });
-      assert.ok(openHost.querySelector('sbc-source-launcher'));
+      assert.ok(openHost.querySelector(SBC_TAGS.SOURCE_LAUNCHER));
 
       const profHost = asDomDouble<HTMLElement>(new TestMockEl('section'));
       renderSharedProfilesView({ host: profHost, profiles: [{ id: 'p1', name: 'Alex' }], activeProfileId: 'p1' });
-      assert.ok(profHost.querySelector('sbc-profile-switcher'));
+      assert.ok(profHost.querySelector(SBC_TAGS.PROFILE_SWITCHER));
 
       const headingEl = asDomDouble<HTMLElement>(new MockElement('h1'));
       const subEl = asDomDouble<HTMLElement>(new MockElement('p'));

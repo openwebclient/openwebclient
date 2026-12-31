@@ -2,6 +2,7 @@ import { resolvePlayableCatalogItem } from '@openwebclient/app-kit/catalog';
 import { ensureSharedChildEl, renderSharedPlayerView } from '@openwebclient/app-kit/views';
 import { mergeWorkbenchPlayerState, syncWorkbenchPlayerParity } from '../../features/player/index.ts';
 import { selectPlayerState, type WorkbenchViewRenderContext } from '../../shared/index.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 const ensurePlayerScaffold = (host: HTMLElement | null) => {
   if (!host) return { headingEl: null, subEl: null };
@@ -18,7 +19,7 @@ const ensurePlayerScaffold = (host: HTMLElement | null) => {
   });
 
   ensureSharedChildEl(host, '#player-slot', 'div', (el) => { el.id = 'player-slot'; });
-  ensureSharedChildEl(host, '#episode-drawer', 'sbc-episode-drawer', (el) => { el.id = 'episode-drawer'; });
+  ensureSharedChildEl(host, '#episode-drawer', SBC_TAGS.EPISODE_DRAWER, (el) => { el.id = 'episode-drawer'; });
   return {
     headingEl: header.querySelector<HTMLElement>('#player-heading'),
     subEl: header.querySelector<HTMLElement>('#player-sub'),

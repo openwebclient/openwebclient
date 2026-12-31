@@ -1,5 +1,6 @@
 import { ensureSharedChildEl, renderSharedPanelHeader } from './domHelpers.ts';
 import { toErrorScreenInfo, type SharedErrorScreenInfo } from './error/index.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 export { toErrorScreenInfo, type SharedErrorScreenInfo };
 
@@ -21,7 +22,7 @@ export const renderSharedServersView = (options: SharedServersViewOptions): HTML
     options.renderServerSwitcher(slot);
     return slot;
   }
-  return ensureSharedChildEl(options.host, 'sbc-server-switcher', 'sbc-server-switcher', (el) => {
+  return ensureSharedChildEl(options.host, SBC_TAGS.SERVER_SWITCHER, SBC_TAGS.SERVER_SWITCHER, (el) => {
     Object.assign(el, {
       servers: [...options.servers],
       ...(options.activeServerId !== undefined ? { activeServerId: options.activeServerId } : {}),
@@ -40,7 +41,7 @@ export interface SharedAdminViewOptions {
 
 /** Renders the `/admin` server administration and scheduled-tasks console view. */
 export const renderSharedAdminView = (options: SharedAdminViewOptions): HTMLElement =>
-  ensureSharedChildEl(options.host, 'sbc-server-admin-console', 'sbc-server-admin-console', (el) => {
+  ensureSharedChildEl(options.host, SBC_TAGS.SERVER_ADMIN_CONSOLE, SBC_TAGS.SERVER_ADMIN_CONSOLE, (el) => {
     Object.assign(el, {
       adminState: {
         serverName: options.serverName ?? 'OpenClient Server',
@@ -55,7 +56,7 @@ export const renderSharedAdminView = (options: SharedAdminViewOptions): HTMLElem
 
 /** Renders the `/wizard` initial server startup setup wizard view. */
 export const renderSharedWizardView = (host: HTMLElement): HTMLElement =>
-  ensureSharedChildEl(host, 'sbc-setup-wizard', 'sbc-setup-wizard');
+  ensureSharedChildEl(host, SBC_TAGS.SETUP_WIZARD, SBC_TAGS.SETUP_WIZARD);
 
 /** Options for rendering the `/metadata/:id` item metadata editor view. */
 export interface SharedMetadataViewOptions {
@@ -68,7 +69,7 @@ export interface SharedMetadataViewOptions {
 
 /** Renders the `/metadata/:id` item metadata editor and identification view. */
 export const renderSharedMetadataView = (options: SharedMetadataViewOptions): HTMLElement =>
-  ensureSharedChildEl(options.host, 'sbc-metadata-editor', 'sbc-metadata-editor', (el) => {
+  ensureSharedChildEl(options.host, SBC_TAGS.METADATA_EDITOR, SBC_TAGS.METADATA_EDITOR, (el) => {
     Object.assign(el, {
       item: {
         id: options.id,
@@ -88,7 +89,7 @@ export interface SharedForceUpdateViewOptions {
 
 /** Renders the `/force-update` minimum client version compliance gate view. */
 export const renderSharedForceUpdateView = (options: SharedForceUpdateViewOptions): HTMLElement =>
-  ensureSharedChildEl(options.host, 'sbc-compliance-gate', 'sbc-compliance-gate', (el) => {
+  ensureSharedChildEl(options.host, SBC_TAGS.COMPLIANCE_GATE, SBC_TAGS.COMPLIANCE_GATE, (el) => {
     Object.assign(el, {
       gateState: {
         kind: 'force-update',
@@ -100,7 +101,7 @@ export const renderSharedForceUpdateView = (options: SharedForceUpdateViewOption
 
 /** Renders the `/session-expired` re-authentication compliance gate view. */
 export const renderSharedSessionExpiredView = (host: HTMLElement): HTMLElement =>
-  ensureSharedChildEl(host, 'sbc-compliance-gate', 'sbc-compliance-gate', (el) => {
+  ensureSharedChildEl(host, SBC_TAGS.COMPLIANCE_GATE, SBC_TAGS.COMPLIANCE_GATE, (el) => {
     Object.assign(el, { gateState: { kind: 'session-expired' } });
   });
 
@@ -113,6 +114,6 @@ export interface SharedErrorViewOptions {
 
 /** Renders the `/error` and `*` fallback error-recovery screen view. */
 export const renderSharedErrorView = (options: SharedErrorViewOptions): HTMLElement =>
-  ensureSharedChildEl(options.host, 'sbc-error-screen', 'sbc-error-screen', (el) => {
+  ensureSharedChildEl(options.host, SBC_TAGS.ERROR_SCREEN, SBC_TAGS.ERROR_SCREEN, (el) => {
     Object.assign(el, { errorInfo: toErrorScreenInfo(options.activeError, options.fallbackPath) });
   });

@@ -10,6 +10,7 @@ import { renderWorkbenchState } from '../appRender.ts';
 import { WORKBENCH_ROUTES } from '../routes.ts';
 import { workbenchViewRegistry } from '../viewRegistry.ts';
 import { SAMPLE_ITEMS } from '../../features/catalog/index.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 describe('workbench/appRender', () => {
   it('updates dynamic viewHost, diagnostics, and downloads for the active route', async () => {
@@ -35,7 +36,7 @@ describe('workbench/appRender', () => {
     const viewHostEl = asDomDouble<HTMLElement>({
       children: [],
       setAttribute: (k: string, v: string) => { viewHostAttrs[k] = v; },
-      querySelector: (sel: string) => (sel === '#search-view' || sel === 'sbc-search-view' ? searchViewMock : null),
+      querySelector: (sel: string) => (sel === '#search-view' || sel === SBC_TAGS.SEARCH_VIEW ? searchViewMock : null),
       appendChild: (c: unknown) => c,
     });
 

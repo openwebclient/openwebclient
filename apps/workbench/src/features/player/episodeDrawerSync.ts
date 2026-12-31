@@ -11,10 +11,11 @@ import {
   selectPlayerUpNext,
   type WorkbenchSampleItem,
 } from '../../shared/index.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 const isEpisodeDrawerElement = (el: HTMLElement | null): el is SbcEpisodeDrawer =>
   el !== null &&
-  (typeof el.tagName !== 'string' || el.tagName.toLowerCase() === 'sbc-episode-drawer') &&
+  (typeof el.tagName !== 'string' || el.tagName.toLowerCase() === SBC_TAGS.EPISODE_DRAWER) &&
   'open' in el &&
   'seasons' in el &&
   'activeSeasonNumber' in el &&

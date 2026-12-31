@@ -1,4 +1,5 @@
 import { ensureSharedChildEl, renderSharedPanelHeader } from './domHelpers.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 /** Minimal `<sbc-recycler-rail>` element contract. */
 export interface SharedRecyclerRailElementLike extends HTMLElement {
@@ -44,7 +45,7 @@ export const renderSharedBrowseView = <T extends object>(
 
   const browseEl =
     options.browseEl ??
-    (options.host ? ensureSharedChildEl<SharedRecyclerRailElementLike>(options.host, 'sbc-recycler-rail', 'sbc-recycler-rail') : null);
+    (options.host ? ensureSharedChildEl<SharedRecyclerRailElementLike>(options.host, SBC_TAGS.RECYCLER_RAIL, SBC_TAGS.RECYCLER_RAIL) : null);
   const pool =
     options.activeScale > 0
       ? options.buildScaledItems(options.activeScale, options.baseItems)
@@ -81,7 +82,7 @@ export const renderSharedWatchlistView = (options: SharedWatchlistViewOptions): 
   const emptyEl = options.emptyEl;
   const watchlistEl =
     options.watchlistEl ??
-    (options.host ? ensureSharedChildEl<SharedWatchlistCarouselElementLike>(options.host, 'sbc-carousel', 'sbc-carousel') : null);
+    (options.host ? ensureSharedChildEl<SharedWatchlistCarouselElementLike>(options.host, SBC_TAGS.CAROUSEL, SBC_TAGS.CAROUSEL) : null);
 
   if (emptyEl) emptyEl.hidden = options.items.length > 0;
   if (watchlistEl) {
@@ -106,7 +107,7 @@ export const renderSharedSearchView = <T extends object>(
 ): ReadonlyArray<T> => {
   const searchViewEl =
     options.searchViewEl ??
-    (options.host ? ensureSharedChildEl<SharedSearchViewElementLike>(options.host, 'sbc-search-view', 'sbc-search-view') : null);
+    (options.host ? ensureSharedChildEl<SharedSearchViewElementLike>(options.host, SBC_TAGS.SEARCH_VIEW, SBC_TAGS.SEARCH_VIEW) : null);
   const q = options.query.trim().toLowerCase();
   const matches =
     options.matchesQuery ??

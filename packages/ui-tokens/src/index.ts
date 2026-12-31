@@ -8,7 +8,7 @@ export {
   type SettingsSlotName,
 } from './constants.ts';
 export { SBC_EVENTS, type SbcEventName } from './sbcEvents.ts';
-export { SBC_TAGS, type SbcTagName } from './sbcTags.ts';
+export { SBC_TAGS, SBC_TAG_NAMES, isSbcTagName, type SbcTagName } from './sbcTags.ts';
 export { appendStyleChildSafe, isStyleObjectLike } from './domStyleHelpers.ts';
 export {
   adoptSharedStyles,

@@ -19,18 +19,18 @@ export const COMPONENT_GROUP_LOADERS: Readonly<Record<ComponentGroupId, Componen
       import('@openwebclient/ui-chrome/chrome'),
     ]);
     return [
-      ['sbc-badge', Atoms.SbcBadge], ['sbc-progress-bar', Atoms.SbcProgressBar], ['sbc-spinner', Atoms.SbcSpinner],
-      ['sbc-empty-state', Atoms.SbcEmptyState], ['sbc-qr-code', Atoms.SbcQrCode], ['sbc-slider', Atoms.SbcSlider],
-      ['sbc-media-card', Atoms.SbcMediaCard], ['sbc-pagination-bar', Atoms.SbcPaginationBar], ['sbc-confirm-dialog', Atoms.SbcConfirmDialog],
-      ['sbc-button', Primitives.SbcButton], ['sbc-cold-start-banner', Primitives.SbcColdStartBanner],
-      ['sbc-before-after-card', Primitives.SbcBeforeAfterCard], ['sbc-audit-trace-panel', Primitives.SbcAuditTracePanel],
-      ['sbc-modal', Primitives.SbcModal], ['sbc-side-nav', Primitives.SbcSideNav], ['sbc-virtual-keyboard', Primitives.SbcVirtualKeyboard],
-      ['sbc-notification-center', Primitives.SbcNotificationCenter], ['sbc-app-version', Primitives.SbcAppVersion],
-      ['sbc-responsive-image', Primitives.SbcResponsiveImage], ['sbc-devtools-overlay', DevTools.SbcDevToolsOverlay],
-      ['sbc-layout-inspector', Inspector.SbcLayoutInspector], ['sbc-glossary-panel', Glossary.SbcGlossaryPanel],
-      ['sbc-glossary-term', Glossary.SbcGlossaryTerm], ['sbc-guided-tour', Chrome.SbcGuidedTour],
-      ['sbc-theme-toggle', Chrome.SbcThemeToggle], ['sbc-persona-lens', Chrome.SbcPersonaLens],
-      ['sbc-error-screen', Chrome.SbcErrorScreen],
+      [SBC_TAGS.BADGE, Atoms.SbcBadge], [SBC_TAGS.PROGRESS_BAR, Atoms.SbcProgressBar], [SBC_TAGS.SPINNER, Atoms.SbcSpinner],
+      [SBC_TAGS.EMPTY_STATE, Atoms.SbcEmptyState], [SBC_TAGS.QR_CODE, Atoms.SbcQrCode], [SBC_TAGS.SLIDER, Atoms.SbcSlider],
+      [SBC_TAGS.MEDIA_CARD, Atoms.SbcMediaCard], [SBC_TAGS.PAGINATION_BAR, Atoms.SbcPaginationBar], [SBC_TAGS.CONFIRM_DIALOG, Atoms.SbcConfirmDialog],
+      [SBC_TAGS.BUTTON, Primitives.SbcButton], [SBC_TAGS.COLD_START_BANNER, Primitives.SbcColdStartBanner],
+      [SBC_TAGS.BEFORE_AFTER_CARD, Primitives.SbcBeforeAfterCard], [SBC_TAGS.AUDIT_TRACE_PANEL, Primitives.SbcAuditTracePanel],
+      [SBC_TAGS.MODAL, Primitives.SbcModal], [SBC_TAGS.SIDE_NAV, Primitives.SbcSideNav], [SBC_TAGS.VIRTUAL_KEYBOARD, Primitives.SbcVirtualKeyboard],
+      [SBC_TAGS.NOTIFICATION_CENTER, Primitives.SbcNotificationCenter], [SBC_TAGS.APP_VERSION, Primitives.SbcAppVersion],
+      [SBC_TAGS.RESPONSIVE_IMAGE, Primitives.SbcResponsiveImage], [SBC_TAGS.DEVTOOLS_OVERLAY, DevTools.SbcDevToolsOverlay],
+      [SBC_TAGS.LAYOUT_INSPECTOR, Inspector.SbcLayoutInspector], [SBC_TAGS.GLOSSARY_PANEL, Glossary.SbcGlossaryPanel],
+      [SBC_TAGS.GLOSSARY_TERM, Glossary.SbcGlossaryTerm], [SBC_TAGS.GUIDED_TOUR, Chrome.SbcGuidedTour],
+      [SBC_TAGS.THEME_TOGGLE, Chrome.SbcThemeToggle], [SBC_TAGS.PERSONA_LENS, Chrome.SbcPersonaLens],
+      [SBC_TAGS.ERROR_SCREEN, Chrome.SbcErrorScreen],
     ];
   },
   discovery: async () => {
@@ -42,12 +42,12 @@ export const COMPONENT_GROUP_LOADERS: Readonly<Record<ComponentGroupId, Componen
       import('@openwebclient/ui-catalog/downloads'),
     ]);
     return [
-      ['sbc-hero', Discovery.SbcHero], ['sbc-carousel', Discovery.SbcCarousel], ['sbc-catalog-filter-bar', Discovery.SbcCatalogFilterBar],
-      ['sbc-custom-lists', Discovery.SbcCustomLists], ['sbc-release-calendar', Discovery.SbcReleaseCalendar],
-      ['sbc-trailer-preview', Discovery.SbcTrailerPreview], ['sbc-recycler-rail', Recycler.SbcRecyclerRail],
-      ['sbc-content-details', Discovery.SbcContentDetails], ['sbc-search-view', Discovery.SbcSearchView], ['sbc-sdui-page', Discovery.SbcSduiPage],
-      ['sbc-photo-viewer', Reader.SbcPhotoViewer], ['sbc-community-panel', Community.SbcCommunityPanel],
-      ['sbc-downloads-panel', Downloads.SbcDownloadsPanel],
+      [SBC_TAGS.HERO, Discovery.SbcHero], [SBC_TAGS.CAROUSEL, Discovery.SbcCarousel], [SBC_TAGS.CATALOG_FILTER_BAR, Discovery.SbcCatalogFilterBar],
+      [SBC_TAGS.CUSTOM_LISTS, Discovery.SbcCustomLists], [SBC_TAGS.RELEASE_CALENDAR, Discovery.SbcReleaseCalendar],
+      [SBC_TAGS.TRAILER_PREVIEW, Discovery.SbcTrailerPreview], [SBC_TAGS.RECYCLER_RAIL, Recycler.SbcRecyclerRail],
+      [SBC_TAGS.CONTENT_DETAILS, Discovery.SbcContentDetails], [SBC_TAGS.SEARCH_VIEW, Discovery.SbcSearchView], [SBC_TAGS.SDUI_PAGE, Discovery.SbcSduiPage],
+      [SBC_TAGS.PHOTO_VIEWER, Reader.SbcPhotoViewer], [SBC_TAGS.COMMUNITY_PANEL, Community.SbcCommunityPanel],
+      [SBC_TAGS.DOWNLOADS_PANEL, Downloads.SbcDownloadsPanel],
     ];
   },
   account: async () => {
@@ -56,14 +56,14 @@ export const COMPONENT_GROUP_LOADERS: Readonly<Record<ComponentGroupId, Componen
       import('@openwebclient/ui-player-chrome/end-slate'),
     ]);
     return [
-      ['sbc-auth-gate', Account.SbcAuthGate], [SBC_TAGS.ACCOUNT_MENU, Account.SbcAccountMenu], [SBC_TAGS.STEP_FLOW_MODAL, Account.SbcStepFlowModal],
-      ['sbc-avatar-picker', Account.SbcAvatarPicker], ['sbc-backdrop-picker', Account.SbcBackdropPicker],
-      ['sbc-profile-switcher', Account.SbcProfileSwitcher], ['sbc-profile-manager', Account.SbcProfileManager],
-      ['sbc-profile-customization', Account.SbcProfileCustomization], ['sbc-server-switcher', Account.SbcServerSwitcher],
-      ['sbc-metadata-editor', Account.SbcMetadataEditor], ['sbc-paywall-plans', Account.SbcPaywallPlans],
-      ['sbc-settings-panel', Account.SbcSettingsPanel], ['sbc-settings-router', Account.SbcSettingsRouter],
-      ['sbc-compliance-gate', Account.SbcComplianceGate], ['sbc-account-migration', Account.SbcAccountMigration],
-      ['sbc-onboarding-splash', Account.SbcOnboardingSplash], ['sbc-end-slate', PlayerChrome.SbcEndSlate],
+      [SBC_TAGS.AUTH_GATE, Account.SbcAuthGate], [SBC_TAGS.ACCOUNT_MENU, Account.SbcAccountMenu], [SBC_TAGS.STEP_FLOW_MODAL, Account.SbcStepFlowModal],
+      [SBC_TAGS.AVATAR_PICKER, Account.SbcAvatarPicker], [SBC_TAGS.BACKDROP_PICKER, Account.SbcBackdropPicker],
+      [SBC_TAGS.PROFILE_SWITCHER, Account.SbcProfileSwitcher], [SBC_TAGS.PROFILE_MANAGER, Account.SbcProfileManager],
+      [SBC_TAGS.PROFILE_CUSTOMIZATION, Account.SbcProfileCustomization], [SBC_TAGS.SERVER_SWITCHER, Account.SbcServerSwitcher],
+      [SBC_TAGS.METADATA_EDITOR, Account.SbcMetadataEditor], [SBC_TAGS.PAYWALL_PLANS, Account.SbcPaywallPlans],
+      [SBC_TAGS.SETTINGS_PANEL, Account.SbcSettingsPanel], [SBC_TAGS.SETTINGS_ROUTER, Account.SbcSettingsRouter],
+      [SBC_TAGS.COMPLIANCE_GATE, Account.SbcComplianceGate], [SBC_TAGS.ACCOUNT_MIGRATION, Account.SbcAccountMigration],
+      [SBC_TAGS.ONBOARDING_SPLASH, Account.SbcOnboardingSplash], [SBC_TAGS.END_SLATE, PlayerChrome.SbcEndSlate],
     ];
   },
   player: async () => {
@@ -72,23 +72,23 @@ export const COMPONENT_GROUP_LOADERS: Readonly<Record<ComponentGroupId, Componen
       import('@openwebclient/ui-player-chrome'),
     ]);
     return [
-      ['sbc-video-player', Player.SbcVideoPlayer], ['sbc-episode-drawer', PlayerChrome.SbcEpisodeDrawer],
-      ['sbc-source-launcher', PlayerChrome.SbcSourceLauncher], ['sbc-content-rating-bug', Player.SbcContentRatingBug],
-      ['sbc-live-badge', Player.SbcLiveBadge], ['sbc-skip-button', Player.SbcSkipButton], ['sbc-qos-hud', PlayerChrome.SbcQosHud],
-      ['sbc-cast-picker', PlayerChrome.SbcCastPicker], ['sbc-subtitle-previewer', PlayerChrome.SbcSubtitlePreviewer],
+      [SBC_TAGS.VIDEO_PLAYER, Player.SbcVideoPlayer], [SBC_TAGS.EPISODE_DRAWER, PlayerChrome.SbcEpisodeDrawer],
+      [SBC_TAGS.SOURCE_LAUNCHER, PlayerChrome.SbcSourceLauncher], [SBC_TAGS.CONTENT_RATING_BUG, Player.SbcContentRatingBug],
+      [SBC_TAGS.LIVE_BADGE, Player.SbcLiveBadge], [SBC_TAGS.SKIP_BUTTON, Player.SbcSkipButton], [SBC_TAGS.QOS_HUD, PlayerChrome.SbcQosHud],
+      [SBC_TAGS.CAST_PICKER, PlayerChrome.SbcCastPicker], [SBC_TAGS.SUBTITLE_PREVIEWER, PlayerChrome.SbcSubtitlePreviewer],
     ];
   },
   live: async () => {
     const Live = await import('@openwebclient/ui-player-chrome/live-tv');
     return [
-      ['sbc-live-countdown', Live.SbcLiveCountdown],
-      ['sbc-live-tv-guide', Live.SbcLiveTvGuide],
-      ['sbc-syncplay-panel', Live.SbcSyncPlayPanel],
+      [SBC_TAGS.LIVE_COUNTDOWN, Live.SbcLiveCountdown],
+      [SBC_TAGS.LIVE_TV_GUIDE, Live.SbcLiveTvGuide],
+      [SBC_TAGS.SYNCPLAY_PANEL, Live.SbcSyncPlayPanel],
     ];
   },
   books: async () => {
     const Books = await import('@openwebclient/ui-reader/books');
-    return [['sbc-book-reader', Books.SbcBookReader]];
+    return [[SBC_TAGS.BOOK_READER, Books.SbcBookReader]];
   },
   music: async () => {
     const [Mini, Hub] = await Promise.all([
@@ -96,16 +96,16 @@ export const COMPONENT_GROUP_LOADERS: Readonly<Record<ComponentGroupId, Componen
       import('@openwebclient/ui-catalog/music'),
     ]);
     return [
-      ['sbc-audio-mini-player', Mini.SbcAudioMiniPlayer],
-      ['sbc-music-hub', Hub.SbcMusicHub],
+      [SBC_TAGS.AUDIO_MINI_PLAYER, Mini.SbcAudioMiniPlayer],
+      [SBC_TAGS.MUSIC_HUB, Hub.SbcMusicHub],
     ];
   },
   admin: async () => {
     const Admin = await import('@openwebclient/ui-account/admin');
     return [
-      ['sbc-admin-dashboard', Admin.SbcAdminDashboard],
-      ['sbc-server-admin-console', Admin.SbcServerAdminConsole],
-      ['sbc-setup-wizard', Admin.SbcSetupWizard],
+      [SBC_TAGS.ADMIN_DASHBOARD, Admin.SbcAdminDashboard],
+      [SBC_TAGS.SERVER_ADMIN_CONSOLE, Admin.SbcServerAdminConsole],
+      [SBC_TAGS.SETUP_WIZARD, Admin.SbcSetupWizard],
     ];
   },
 };

@@ -15,6 +15,7 @@ import { WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES } from './routes.ts';
 import { initWorkbenchTheme } from './themeBridge.ts';
 import { readWorkbenchUtilityState } from './workbenchUtilityAction.ts';
 import { startWorkbench, type WorkbenchBootRefs } from './controllers/workbenchStart.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 interface WorkbenchBootEnv {
   readonly els: ReturnType<typeof queryWorkbenchElements>;
@@ -64,7 +65,7 @@ export const bootWorkbench = async (): Promise<void> => {
     onLeaveView: (prev, _next, env) => {
       if (prev === 'player') unmountPlayer(env?.els.viewHostEl ?? null);
       if (prev === 'open-media') {
-        env?.els.viewHostEl?.querySelector<SbcSourceLauncher>('sbc-source-launcher')?.stop?.();
+        env?.els.viewHostEl?.querySelector<SbcSourceLauncher>(SBC_TAGS.SOURCE_LAUNCHER)?.stop?.();
       }
     },
     onUtilityState: (_opts, env) => ({

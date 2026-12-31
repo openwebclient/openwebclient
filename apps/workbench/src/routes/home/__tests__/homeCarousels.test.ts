@@ -4,6 +4,7 @@ import { SbcCarousel } from '@openwebclient/ui-catalog';
 import { MockElement, asDomDouble, mountComponent } from '#test-harness';
 import { SAMPLE_ITEMS } from '#workbench-sample-items';
 import { renderContractHomeRails, renderHomeCarousels } from '../homeCarousels.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 class TestRailsHost extends MockElement {
   appendChild(child: MockElement): MockElement {
@@ -41,7 +42,7 @@ describe('workbench/routes/home/homeCarousels', () => {
 
   it('renders only non-empty contract-derived rails and removes stale rails', () => {
     const host = new TestRailsHost('div');
-    const stale = new MockElement('sbc-carousel');
+    const stale = new MockElement(SBC_TAGS.CAROUSEL);
     Reflect.set(stale, 'id', 'carousel-stale');
     Reflect.set(stale, 'remove', () => {
       const idx = host.children.indexOf(stale);
@@ -51,7 +52,7 @@ describe('workbench/routes/home/homeCarousels', () => {
 
     const prevDoc = globalThis.document;
     globalThis.document = asDomDouble<Document>({
-      createElement: (tag: string) => (tag === 'sbc-carousel' ? mountComponent(SbcCarousel).el : new MockElement(tag)),
+      createElement: (tag: string) => (tag === SBC_TAGS.CAROUSEL ? mountComponent(SbcCarousel).el : new MockElement(tag)),
     });
 
     try {

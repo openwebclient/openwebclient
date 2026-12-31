@@ -7,6 +7,7 @@ import { ensureSharedChildEl, renderSharedPanelHeader } from '@openwebclient/app
 import type { SbcRecyclerRail } from '@openwebclient/ui-recycler';
 import { appendWorkbenchLoadClones } from '../../features/catalog/index.ts';
 import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 const pillsHtml = (
   items: ReadonlyArray<readonly [string | number, string]>,
@@ -46,7 +47,7 @@ export const renderBrowseView = (ctx: WorkbenchViewRenderContext): void => {
     el.innerHTML = pillsHtml(CATALOG_LOAD_TEST_SCALES, 'scale', String(ctx.activeScale));
   });
 
-  const browseEl = ensureSharedChildEl<SbcRecyclerRail>(host, '#browse-carousel', 'sbc-recycler-rail', (el) => {
+  const browseEl = ensureSharedChildEl<SbcRecyclerRail>(host, '#browse-carousel', SBC_TAGS.RECYCLER_RAIL, (el) => {
     el.id = 'browse-carousel';
     el.setAttribute('title', 'Filtered Catalog');
   });

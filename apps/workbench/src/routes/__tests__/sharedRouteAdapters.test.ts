@@ -13,6 +13,7 @@ import { renderReaderView } from '../reader/index.ts';
 import { renderSearchView } from '../search/index.ts';
 import { EXTENDED_VIEW_LOADERS } from '../shared/extendedSharedRoutes.ts';
 import { renderWatchlistView } from '../watchlist/index.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 class TestViewHost extends MockElement {
   id = '';
@@ -39,7 +40,7 @@ describe('workbench/routes/sharedRouteAdapters', () => {
       const browseHost = new TestViewHost('section');
       renderBrowseView(createViewTestContext({ view: 'browse', route: '/browse', viewHost: asDomDouble<HTMLElement>(browseHost) }));
       assert.ok(browseHost.querySelector('#browse-carousel'));
-      assert.equal(browseHost.querySelector('sbc-book-reader'), null);
+      assert.equal(browseHost.querySelector(SBC_TAGS.BOOK_READER), null);
 
       const readerHost = new TestViewHost('section');
       renderReaderView(createViewTestContext({ view: 'reader', route: '/reader', viewHost: asDomDouble<HTMLElement>(readerHost) }));

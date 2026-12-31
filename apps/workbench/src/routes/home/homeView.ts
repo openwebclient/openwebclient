@@ -4,6 +4,7 @@ import { renderSharedHomeHero } from '@openwebclient/app-kit/views/home';
 import type { SbcCarousel, SbcHero } from '@openwebclient/ui-catalog';
 import { renderContractHomeRails, renderHomeCarousels } from './homeCarousels.ts';
 import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 const HOME_CAROUSEL_SPECS: ReadonlyArray<readonly [id: string, title: string, kind: string]> = [
   ['carousel-continue', 'Continue Watching', 'continue'],
@@ -16,7 +17,7 @@ const HOME_CAROUSEL_SPECS: ReadonlyArray<readonly [id: string, title: string, ki
 ];
 
 const ensureHomeCarousel = (rails: HTMLElement, id: string, title: string, kind: string): SbcCarousel =>
-  ensureSharedChildEl<SbcCarousel>(rails, `#${id}`, 'sbc-carousel', (el) => {
+  ensureSharedChildEl<SbcCarousel>(rails, `#${id}`, SBC_TAGS.CAROUSEL, (el) => {
     el.id = id;
     el.setAttribute('title', title);
     el.setAttribute('data-rail-kind', kind);
@@ -27,7 +28,7 @@ export const renderHomeView = (ctx: WorkbenchViewRenderContext): void => {
   const host = ctx.viewHost;
   if (!host) return;
 
-  const heroEl = ensureSharedChildEl<SbcHero>(host, 'sbc-hero', 'sbc-hero', (el) => {
+  const heroEl = ensureSharedChildEl<SbcHero>(host, SBC_TAGS.HERO, SBC_TAGS.HERO, (el) => {
     el.id = 'hero';
     el.setAttribute('full-bleed', '');
   });
