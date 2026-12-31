@@ -32,6 +32,7 @@ export type {
   PlaybackActionPlayOptions,
   PlaybackEngineTargetLike,
   PlaybackFeedbackLike,
+  ResolvedPlaybackInfoLike,
 } from './types/index.ts';
 export type {
   MediaSegmentRecord,

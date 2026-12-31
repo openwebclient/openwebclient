@@ -47,9 +47,15 @@ describe('createReactiveStore', () => {
     assert.equal(sut.getState().watchHistory.length, 0);
 
     sut.dispatch('NOTIFICATION/PUSH', { id: 'n1', message: 'Saved' });
+    sut.dispatch('NOTIFICATION/PUSH', { id: 'n2', message: 'Saved' });
     assert.equal(sut.getState().notifications.length, 1);
 
+    sut.dispatch('NOTIFICATION/PUSH', { id: 'n3', message: 'Updated' });
+    assert.equal(sut.getState().notifications.length, 2);
+
     sut.dispatch('NOTIFICATION/DISMISS', 'n1');
+    assert.equal(sut.getState().notifications.length, 1);
+    sut.dispatch('NOTIFICATION/DISMISS', 'n3');
     assert.equal(sut.getState().notifications.length, 0);
   });
 

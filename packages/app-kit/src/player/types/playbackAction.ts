@@ -94,5 +94,7 @@ export interface PlaybackActionControllerOptions<
   readonly focusPlayerHeading?: () => void;
   readonly buildSubtitlesText?: (item: TItem) => Promise<string | null> | string | null;
   readonly resolvePlaybackInfo?: (item: TItem) => Promise<ResolvedPlaybackInfoLike | null> | ResolvedPlaybackInfoLike | null;
+  readonly resolveNextItem?: (item: TItem) => Promise<TItem | null> | TItem | null;
+  readonly preflightCheck?: (item: TItem) => string | null;
   readonly defaultSource?: TSource;
 }

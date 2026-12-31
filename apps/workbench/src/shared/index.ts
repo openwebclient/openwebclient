@@ -10,7 +10,9 @@ export type {
   PlayerActionDetail,
   WorkbenchBackendSnapshot,
   WorkbenchDomElements,
+  WorkbenchHomeRail,
   WorkbenchSampleItem,
+  WorkbenchSeriesDetailsPayload,
   WorkbenchViewRenderContext,
   WorkbenchViewRenderer,
 } from './types/index.ts';
@@ -34,5 +36,6 @@ export {
 export { readClosestDataAttr } from '@openwebclient/app-kit/catalog';
 export { parsePlayerActionDetail } from '@openwebclient/app-kit/player';
 export { resolvePanelHost } from './panelHost.ts';
+export { formatMixedContentGuidance, isMixedContentIpOrigin } from './mixedContentGuard.ts';
 export { ROLE_PERSPECTIVES } from './data/rolePerspectiveData.ts';
 export type { RolePerspectiveEntry, RolePerspectiveId, RolePerspectiveMetric } from './data/rolePerspectiveData.ts';

@@ -10,6 +10,7 @@ export {
   loadLiveJellyfinSnapshot,
   type LoadLiveJellyfinSnapshotInput,
 } from './api/liveJellyfinSnapshot.ts';
+export { formatMixedContentGuidance, isMixedContentIpOrigin } from '../../shared/index.ts';
 export {
   createBackendActions,
   type BackendActionDeps,

@@ -32,6 +32,9 @@ export interface WorkbenchSampleItem {
   seriesId?: string;
   parentId?: string;
   seriesName?: string;
+  seasonId?: string;
+  seasonNumber?: number;
+  episodeNumber?: number;
   chapterNumber?: number;
   format?: ReaderFormat;
   imageUrl?: string;

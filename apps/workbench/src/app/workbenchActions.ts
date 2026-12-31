@@ -23,6 +23,7 @@ export interface WorkbenchActionDeps {
   readonly els: WorkbenchActionElements;
   readonly getDeviceContext: () => DeviceContext;
   readonly getActiveItems: () => ReadonlyArray<WorkbenchSampleItem>;
+  readonly getActiveBackend?: () => WorkbenchBackendSnapshot | null;
   readonly setActiveItems: (items: ReadonlyArray<WorkbenchSampleItem>) => void;
   readonly setActiveBackend: (backend: WorkbenchBackendSnapshot) => void;
   readonly setActivePlayingItem: (item: WorkbenchSampleItem | null) => void;
@@ -72,6 +73,7 @@ export const createWorkbenchActions = (deps: WorkbenchActionDeps): WorkbenchActi
     router, store, eventBus, feedback, els,
     getDeviceContext: deps.getDeviceContext,
     getActiveItems: deps.getActiveItems,
+    ...(deps.getActiveBackend ? { getActiveBackend: deps.getActiveBackend } : {}),
     setActivePlayingItem: deps.setActivePlayingItem,
     getPlayer: deps.getPlayer,
     setStreamLoaded: deps.setStreamLoaded,

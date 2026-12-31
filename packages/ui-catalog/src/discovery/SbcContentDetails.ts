@@ -3,14 +3,14 @@ import { BaseElement, emitComponentEvent, ensureShadowRoot, keepShadowFocus } fr
 import {
   renderContentDetailsHtml, resolveContentDetailsKind,
   type ContentBreadcrumb, type ContentCollectionItem, type ContentDetailsBusyState, type ContentDetailsItem,
-  type ContentDetailsKind, type ContentEpisodeLike, type ContentLiveScheduleEntry, type ContentSeasonLike,
+  type ContentDetailsKind, type ContentEpisodeLike, type ContentFeaturedEpisode, type ContentLiveScheduleEntry, type ContentSeasonLike,
 } from './helpers/contentDetailsMarkup.ts';
 import { CONTENT_DETAILS_STYLES } from './helpers/contentDetailsStyles.ts';
 
 export {
   resolveContentDetailsKind,
   type ContentBreadcrumb, type ContentCollectionItem, type ContentDetailsBusyState, type ContentDetailsItem,
-  type ContentDetailsKind, type ContentEpisodeLike, type ContentLiveScheduleEntry, type ContentSeasonLike,
+  type ContentDetailsKind, type ContentEpisodeLike, type ContentFeaturedEpisode, type ContentLiveScheduleEntry, type ContentSeasonLike,
 };
 
 type BusyAction = NonNullable<ContentDetailsBusyState['action']>;
@@ -64,6 +64,9 @@ export class SbcContentDetails extends BaseElement {
     this.on(root, 'button[data-action]', (btn) => { if (!off(btn)) emitComponentEvent(this, 'sbc-details-action', { action: btn.getAttribute('data-action'), item }); });
 
     this.on(root, 'button[data-season]', (btn) => { const seasonId = btn.getAttribute('data-season'); if (seasonId) emitComponentEvent(this, 'sbc-select-season', { item, seasonId }); });
+    this.on(root, 'button[data-featured-episode]', () => {
+      if (item.featuredEpisode) emitComponentEvent(this, 'sbc-select-episode', { item: this._item, episode: item.featuredEpisode });
+    });
     this.on(root, 'button[data-episode]', (btn) => {
       if (off(btn)) return;
       const episode = eps.find((entry) => entry.id === btn.getAttribute('data-episode'));

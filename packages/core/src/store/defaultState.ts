@@ -88,6 +88,8 @@ export const BUILT_IN_REDUCERS: Readonly<Record<string, StoreReducer<ClientState
   }),
   'NOTIFICATION/PUSH': (prev, payload) => {
     if (!isRecord(payload)) return prev;
+    const msg = typeof payload['message'] === 'string' ? payload['message'].trim() : '';
+    if (msg && prev.notifications.some((n) => n['message'] === msg)) return prev;
     const note = {
       id: `n-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       ...payload,

@@ -43,10 +43,19 @@ export interface WorkbenchRenderContext {
 }
 
 /** Renders the active Workbench view into `#openclient-view-host` and syncs shell diagnostics. */
+let lastScrolledRoute: string | null = null;
+
 export const renderWorkbenchState = (ctx: WorkbenchRenderContext): void => {
   const { els, router, store } = ctx;
   const current = router.getCurrent();
   const activePanel = resolveWorkbenchRoute(current.path).matched.view;
+
+  if (lastScrolledRoute !== current.path) {
+    lastScrolledRoute = current.path;
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+  }
 
   const deviceContext = ctx.getDeviceContext();
   const activeBackend = ctx.getActiveBackend();

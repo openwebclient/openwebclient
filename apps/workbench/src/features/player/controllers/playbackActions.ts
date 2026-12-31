@@ -5,7 +5,13 @@ import type { ClientState, EventBus, ReactiveStore } from '@openwebclient/core';
 import type { PlaybackEngine } from '@openwebclient/media-core';
 import type { DeviceContext } from '@openwebclient/platform';
 import type { SbcVideoPlayer } from '@openwebclient/ui-player';
-import type { PlayItemSource, ActionFeedbackController, WorkbenchSampleItem } from '../../../shared/index.ts';
+import {
+  formatMixedContentGuidance,
+  type ActionFeedbackController,
+  type PlayItemSource,
+  type WorkbenchBackendSnapshot,
+  type WorkbenchSampleItem,
+} from '../../../shared/index.ts';
 import type { WorkbenchActionElements } from '../types.ts';
 
 /** Runtime dependencies required to start playback with pending + settled feedback. */
@@ -17,6 +23,7 @@ export interface PlaybackActionDeps {
   readonly els: WorkbenchActionElements;
   readonly getDeviceContext: () => DeviceContext;
   readonly getActiveItems: () => ReadonlyArray<WorkbenchSampleItem>;
+  readonly getActiveBackend?: () => WorkbenchBackendSnapshot | null;
   readonly setActivePlayingItem: (item: WorkbenchSampleItem | null) => void;
   readonly getPlayer: () => PlaybackEngine;
   readonly setStreamLoaded: (loaded: boolean) => void;
@@ -55,6 +62,12 @@ export const createPlayItem = (deps: PlaybackActionDeps): (
     getPlayer: deps.getPlayer,
     setStreamLoaded: deps.setStreamLoaded,
     renderState: deps.renderState,
+    preflightCheck: () => {
+      const origin = deps.getActiveBackend?.()?.mixedContentOrigin;
+      return origin ? formatMixedContentGuidance(origin) : null;
+    },
+    resolvePlaybackInfo: (fullItem) => deps.getActiveBackend?.()?.resolvePlaybackStream?.(fullItem) ?? null,
+    resolveNextItem: (fullItem) => deps.getActiveBackend?.()?.resolveNextEpisode?.(fullItem) ?? null,
     setBusy: (source, itemId, busy) => { applyPlayBusy(deps.els, source, itemId, busy); },
     focusPlayerHeading: () => { deps.els.playerHeadingEl?.focus?.(); },
     ensurePlayerMounted: async () => {

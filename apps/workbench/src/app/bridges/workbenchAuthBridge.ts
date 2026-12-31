@@ -22,7 +22,7 @@ export const createWorkbenchServerSwitcherBridge = (
 ): ((host: HTMLElement) => void) => {
   const handleJellyfinAuthenticated = async (payload: AuthenticatedServerPayload): Promise<void> => {
     try {
-      const { loadLiveJellyfinSnapshot } = await import('../../features/catalog/index.ts');
+      const { formatMixedContentGuidance, loadLiveJellyfinSnapshot } = await import('../../features/catalog/index.ts');
       const snapshot = await loadLiveJellyfinSnapshot({
         serverUrl: payload.serverUrl,
         serverName: payload.serverName,
@@ -32,13 +32,18 @@ export const createWorkbenchServerSwitcherBridge = (
 
       deps.setActiveBackend(snapshot);
       deps.setActiveItems(snapshot.items);
-      const first = snapshot.items[0] ?? null;
+      const first = snapshot.heroItem ?? snapshot.items[0] ?? null;
       deps.setActivePlayingItem(first);
-      if (first) deps.getPlayer().load(first, { upNextItem: snapshot.items[1] ?? null });
+      if (first && !snapshot.mixedContentOrigin) {
+        const nextUp = (await snapshot.resolveNextEpisode?.(first).catch(() => null)) ?? snapshot.items[1] ?? null;
+        deps.getPlayer().load(first, { upNextItem: nextUp });
+      }
 
       deps.onSummaryChange(snapshot.label);
       deps.store.dispatch('NOTIFICATION/PUSH', {
-        message: `Connected to ${snapshot.label} (${snapshot.items.length} items loaded).`,
+        message: snapshot.mixedContentOrigin
+          ? formatMixedContentGuidance(snapshot.mixedContentOrigin)
+          : `Connected to ${snapshot.label} (${snapshot.items.length} items loaded).`,
       });
       deps.renderState();
       deps.router.navigate('/');
