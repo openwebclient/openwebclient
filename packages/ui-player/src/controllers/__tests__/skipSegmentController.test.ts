@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { DEFAULT_PLAYER_PREFERENCES, getPlayerPreferences, updatePlayerPreferences } from '#player/sync/playerPreferences';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { getPlayerControlRow, handlePlayerShortcutKey } from '#player/controllers/keyboardShortcuts';
@@ -47,7 +48,7 @@ describe('skipSegmentController', () => {
       btnSkip.click();
       assert.equal(video.currentTime, 30);
       assert.equal(el._state.activeSkipSegment, null);
-      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: 'skip', positionSec: 30 }));
+      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: PLAYER_COMMAND.SKIP, positionSec: 30 }));
       assert.ok(hasEvent(dispatched, 'sbc-skip-segment', { segmentType: 'intro', trigger: 'manual', targetSec: 30 }));
       const undo = asMock(root.querySelector('#btn-undo-skip'));
       assert.equal(undo.style['display'], 'inline-block');
@@ -214,7 +215,7 @@ describe('skipSegmentController', () => {
       const outro = dispatched.find((e) => e.type === 'sbc-skip-outro');
       assert.equal((outro?.detail['upNextItem'] as { id?: string } | undefined)?.id, 'ep-2');
       assert.ok(hasEvent(dispatched, 'sbc-player-ended', { reason: 'skip-outro', autoplayNext: false }));
-      assert.equal(hasEvent(dispatched, 'sbc-player-action', { command: 'play-next' }), false);
+      assert.equal(hasEvent(dispatched, 'sbc-player-action', { command: PLAYER_COMMAND.PLAY_NEXT }), false);
 
       asMock(root.querySelector('#btn-undo-skip')).click();
       assert.equal(video.currentTime, 105);
@@ -229,7 +230,7 @@ describe('skipSegmentController', () => {
       assert.ok(hasEvent(dispatched, 'sbc-auto-skip', { segmentType: 'outro', trigger: 'auto' }));
       assert.ok(hasEvent(dispatched, 'sbc-skip-outro', { segmentType: 'outro', trigger: 'auto', autoplayNext: true }));
       assert.ok(hasEvent(dispatched, 'sbc-player-ended', { reason: 'skip-outro', autoplayNext: true }));
-      assert.equal(hasEvent(dispatched, 'sbc-player-action', { command: 'play-next' }), false);
+      assert.equal(hasEvent(dispatched, 'sbc-player-action', { command: PLAYER_COMMAND.PLAY_NEXT }), false);
     } finally {
       el.disconnectedCallback();
       updatePlayerPreferences(DEFAULT_PLAYER_PREFERENCES);

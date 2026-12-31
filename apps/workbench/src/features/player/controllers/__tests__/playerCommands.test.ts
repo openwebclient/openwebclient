@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { PLAYER_COMMAND } from '@openwebclient/app-kit/player';
 import { createDeviceContext } from '@openwebclient/platform';
 import { createEventBus } from '@openwebclient/core';
 import { createPlaybackEngine } from '@openwebclient/media-core';
@@ -31,15 +32,15 @@ describe('workbench/playerCommands', () => {
     assert.equal(merged.autoplayBlocked, true);
 
     let started = 0;
-    await dispatchWorkbenchPlayerAction(player, { command: 'toggle-play' }, () => false, async () => {
+    await dispatchWorkbenchPlayerAction(player, { command: PLAYER_COMMAND.TOGGLE_PLAY }, () => false, async () => {
       started += 1;
     });
     assert.equal(started, 1);
 
-    await dispatchWorkbenchPlayerAction(player, { command: 'seek-forward' }, () => true, async () => {});
+    await dispatchWorkbenchPlayerAction(player, { command: PLAYER_COMMAND.SEEK_FORWARD }, () => true, async () => {});
     assert.equal(player.getState().positionSec, 10);
 
-    await dispatchWorkbenchPlayerAction(player, { command: 'set-rate', rate: 1.5 }, () => true, async () => {});
+    await dispatchWorkbenchPlayerAction(player, { command: PLAYER_COMMAND.SET_RATE, rate: 1.5 }, () => true, async () => {});
     assert.equal(player.getState().playbackRate, 1.5);
   });
 
@@ -59,32 +60,32 @@ describe('workbench/playerCommands', () => {
 
     const downloaded: string[] = [];
     const playedNext: string[] = [];
-    await dispatchWorkbenchPlayerAction(player, { command: 'download' }, () => true, async () => {}, {
+    await dispatchWorkbenchPlayerAction(player, { command: PLAYER_COMMAND.DOWNLOAD }, () => true, async () => {}, {
       resolveItem: (id) => (id === item.id ? item : null),
       download: (target) => { downloaded.push(target.id); },
     });
     assert.deepEqual(downloaded, ['item-1']);
 
-    await dispatchWorkbenchPlayerAction(player, { command: 'play-next' }, () => true, async () => {}, {
+    await dispatchWorkbenchPlayerAction(player, { command: PLAYER_COMMAND.PLAY_NEXT }, () => true, async () => {}, {
       playNext: (target) => { playedNext.push(target.id); },
     });
     assert.deepEqual(playedNext, ['item-2']);
 
     const messages: string[] = [];
-    await dispatchWorkbenchPlayerAction(player, { command: 'download' }, () => true, async () => {}, {
+    await dispatchWorkbenchPlayerAction(player, { command: PLAYER_COMMAND.DOWNLOAD }, () => true, async () => {}, {
       resolveItem: () => null,
       notify: (msg) => messages.push(msg),
     });
-    await dispatchWorkbenchPlayerAction(player, { command: 'download' }, () => true, async () => {}, {
+    await dispatchWorkbenchPlayerAction(player, { command: PLAYER_COMMAND.DOWNLOAD }, () => true, async () => {}, {
       resolveItem: () => item,
       notify: (msg) => messages.push(msg),
     });
     const noNextPlayer = createPlaybackEngine({ deviceContext: createDeviceContext({ targetId: 'desktop-web' }), eventBus });
     noNextPlayer.load(item);
-    await dispatchWorkbenchPlayerAction(noNextPlayer, { command: 'play-next' }, () => true, async () => {}, {
+    await dispatchWorkbenchPlayerAction(noNextPlayer, { command: PLAYER_COMMAND.PLAY_NEXT }, () => true, async () => {}, {
       notify: (msg) => messages.push(msg),
     });
-    await dispatchWorkbenchPlayerAction(player, { command: 'play-next' }, () => true, async () => {}, {
+    await dispatchWorkbenchPlayerAction(player, { command: PLAYER_COMMAND.PLAY_NEXT }, () => true, async () => {}, {
       notify: (msg) => messages.push(msg),
     });
     assert.deepEqual(messages, [

@@ -1,3 +1,4 @@
+import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { asInteractiveElement, emitComponentEvent, isElementDisabled, type DomControlLike } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { updatePlayerPreferences } from '../sync/playerPreferences.ts';
@@ -38,7 +39,7 @@ export const seekPlayerBy = (
   const base = Number.isFinite(els.video.currentTime) && els.video.currentTime > 0
     ? els.video.currentTime
     : host._state.positionSec || 0;
-  seekPlayerTo(host, base + deltaSec, { command: 'seek', markSeeking: true });
+  seekPlayerTo(host, base + deltaSec, { command: PLAYER_COMMAND.SEEK, markSeeking: true });
   showToast(deltaSec > 0 ? `+${Math.round(deltaSec)}s` : `${Math.round(deltaSec)}s`);
 };
 
@@ -111,7 +112,7 @@ export const handlePlayerShortcutKey = (
     updatePlayerPreferences({ subtitleLanguage: next });
 
     host.updateCaption();
-    emitComponentEvent(host, 'sbc-player-action', { command: 'set-subtitle', subtitleTrack: next });
+    emitComponentEvent(host, 'sbc-player-action', { command: PLAYER_COMMAND.SET_SUBTITLE, subtitleTrack: next });
     showToast(next === 'off' ? 'Captions Off' : `CC: ${next}`);
     return true;
   }
@@ -125,7 +126,7 @@ export const handlePlayerShortcutKey = (
     const bounds = resolveSeekBounds(host);
     if (bounds && bounds.end > bounds.start) {
       const targetSec = bounds.start + (bounds.end - bounds.start) * (Number(key) / 10);
-      seekPlayerTo(host, targetSec, { command: 'seek', markSeeking: true });
+      seekPlayerTo(host, targetSec, { command: PLAYER_COMMAND.SEEK, markSeeking: true });
       return true;
     }
   }

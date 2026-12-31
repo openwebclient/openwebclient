@@ -40,10 +40,12 @@ export {
   type VodLibraryExtension, type VodMediaSegment, type VodPlayState, type VodSeasonSummary, type VodSeriesSummary, type VodTrickplaySheet
 } from './l1/index.ts';
 export type { LogEntry, LogLevel, LogSink, StructuredLogger } from './logger.ts';
-export type {
-  AudioQueueState, AudioTrackItem, DrmConfigInput, MediaSeekRange, PlaybackHardwareConfig, PlaybackState, PlayerDriverFactory,
-  PlayerDriverLoadParams, PlayerDriverLoadResult, PlayerDriverPort, QosMetrics, RepeatMode, StreamAdapterLike, SubtitleCue,
-  SubtitleStyleOptions, TrickplayCue, VideoElementLike, VideoQualityLevel
+export {
+  isPlayerCommand, PLAYER_COMMAND, PLAYER_COMMANDS, type AudioQueueState, type AudioTrackItem, type DrmConfigInput,
+  type MediaSeekRange, type PlaybackHardwareConfig, type PlaybackState, type PlayerCommand, type PlayerDriverFactory,
+  type PlayerDriverLoadParams, type PlayerDriverLoadResult, type PlayerDriverPort, type QosMetrics, type RepeatMode,
+  type StreamAdapterLike, type SubtitleCue, type SubtitleStyleOptions, type TrickplayCue, type VideoElementLike,
+  type VideoQualityLevel
 } from './player.ts';
 export type {
   EpisodeDrawerItem, EpisodeDrawerSeason, MediaElementSourceLike, ShakaAudioTrackLike, ShakaModuleLike, ShakaPlayerConstructorLike,

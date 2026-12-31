@@ -1,3 +1,4 @@
+import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { updatePlayerPreferences } from '../sync/playerPreferences.ts';
@@ -38,7 +39,7 @@ export const executePlayerButtonCommand = (
 ): void => {
   const { video } = els;
 
-  if (cmd === 'retry-stream') {
+  if (cmd === PLAYER_COMMAND.RETRY_STREAM) {
     emitComponentEvent(host, 'sbc-player-action', { command: cmd });
     if (host._lastLoadMediaOptions && typeof host.loadMedia === 'function') {
       void host.loadMedia(host._lastLoadMediaOptions);
@@ -46,7 +47,7 @@ export const executePlayerButtonCommand = (
     return;
   }
 
-  if (cmd === 'dismiss-upnext') {
+  if (cmd === PLAYER_COMMAND.DISMISS_UPNEXT) {
     host._dismissedUpNextKey = `${host._state.item?.id ?? ''}::${host._state.upNextItem?.id ?? ''}`;
     host.updateBanners();
     emitComponentEvent(host, 'sbc-player-action', { command: cmd });
@@ -67,15 +68,15 @@ export const executePlayerButtonCommand = (
     togglePlayerSkipMode(host);
     return;
   }
-  if (cmd === 'undo-skip' && undoLastPlayerSkip(host)) return;
+  if (cmd === PLAYER_COMMAND.UNDO_SKIP && undoLastPlayerSkip(host)) return;
 
-  if (cmd === 'toggle-play' && (video.src || host._driver)) {
+  if (cmd === PLAYER_COMMAND.TOGGLE_PLAY && (video.src || host._driver)) {
     if (video.paused) void video.play?.().catch(() => false);
     else video.pause?.();
-  } else if (cmd === 'seek-back' || cmd === 'seek-forward') {
+  } else if (cmd === PLAYER_COMMAND.SEEK_BACK || cmd === PLAYER_COMMAND.SEEK_FORWARD) {
     if (!isMediaAvailable(video, host)) return;
     const base = Number.isFinite(video.currentTime) && video.currentTime > 0 ? video.currentTime : host._state.positionSec;
-    seekPlayerTo(host, base + (cmd === 'seek-forward' ? 10 : -10), { command: cmd, markSeeking: true });
+    seekPlayerTo(host, base + (cmd === PLAYER_COMMAND.SEEK_FORWARD ? 10 : -10), { command: cmd, markSeeking: true });
     return;
   } else if (cmd === 'frame-back' || cmd === 'frame-forward') {
     if (!isMediaAvailable(video, host)) return;
@@ -84,15 +85,15 @@ export const executePlayerButtonCommand = (
     const base = Number.isFinite(video.currentTime) && video.currentTime > 0 ? video.currentTime : host._state.positionSec;
     video.pause?.();
 
-    seekPlayerTo(host, base + deltaFrames / fps, { command: 'frame-step', detail: { deltaFrames }, pause: true, markSeeking: true });
+    seekPlayerTo(host, base + deltaFrames / fps, { command: PLAYER_COMMAND.FRAME_STEP, detail: { deltaFrames }, pause: true, markSeeking: true });
     return;
-  } else if (cmd === 'jump-live') {
+  } else if (cmd === PLAYER_COMMAND.JUMP_LIVE) {
     if (!isMediaAvailable(video, host)) return;
     const bounds = resolveSeekBounds(host);
     const fallbackEdge = host._state.liveEdgeSec ?? (Number.isFinite(video.duration) ? video.duration : resolveEffectiveDuration(video, host));
-    seekPlayerTo(host, bounds?.end ?? fallbackEdge ?? 0, { command: 'jump-live', markSeeking: true });
+    seekPlayerTo(host, bounds?.end ?? fallbackEdge ?? 0, { command: PLAYER_COMMAND.JUMP_LIVE, markSeeking: true });
     return;
-  } else if (cmd === 'skip' && host._state.activeSkipSegment && skipActiveSegmentManually(host, video)) {
+  } else if (cmd === PLAYER_COMMAND.SKIP && host._state.activeSkipSegment && skipActiveSegmentManually(host, video)) {
     return;
   }
 

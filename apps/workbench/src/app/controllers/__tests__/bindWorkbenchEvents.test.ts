@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { PLAYER_COMMAND } from '@openwebclient/app-kit/player';
 import { createClientRouter, createEventBus, createReactiveStore } from '@openwebclient/core';
 import { createDeviceContext } from '@openwebclient/platform';
 import { createPlaybackEngine } from '@openwebclient/media-core';
@@ -200,9 +201,9 @@ describe('workbench/events/bindWorkbenchEvents', () => {
       // Player download command sets immediate player busy state and routes to the download handler.
       player.load(item, { upNextItem: SAMPLE_ITEMS[1] ?? null });
       const downloadEventPromise = docListeners.get('sbc-player-action')?.(
-        new CustomEvent('sbc-player-action', { detail: { command: 'download' } }),
+        new CustomEvent('sbc-player-action', { detail: { command: PLAYER_COMMAND.DOWNLOAD } }),
       );
-      assert.equal(playerEl.busyCommand, 'download');
+      assert.equal(playerEl.busyCommand, PLAYER_COMMAND.DOWNLOAD);
       assert.deepEqual(downloaded.at(-1), { id: item.id, source: 'player' });
       releaseDownload();
       await downloadEventPromise;
@@ -210,7 +211,7 @@ describe('workbench/events/bindWorkbenchEvents', () => {
 
       // Player play-next command advances to the engine's upNextItem.
       await docListeners.get('sbc-player-action')?.(
-        new CustomEvent('sbc-player-action', { detail: { command: 'play-next' } }),
+        new CustomEvent('sbc-player-action', { detail: { command: PLAYER_COMMAND.PLAY_NEXT } }),
       );
       assert.deepEqual(played.at(-1), { id: SAMPLE_ITEMS[1]?.id, source: 'player' });
       assert.ok(renders >= 1);

@@ -1,3 +1,4 @@
+import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import type { SkipSegment } from '@openwebclient/data-types/media';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
@@ -66,7 +67,7 @@ export const skipActiveSegmentManually = (host: VideoPlayerHostLike, video?: HTM
   const durationSec = resolveSkipDuration(host, targetVideo);
   const target = resolveSkipTarget(segment, positionSec, durationSec);
   const { kind, prompt } = recordSkipUndo(host, segment, positionSec, 'manual');
-  seekPlayerTo(host, target, { command: 'skip', markSeeking: true });
+  seekPlayerTo(host, target, { command: PLAYER_COMMAND.SKIP, markSeeking: true });
   host._state = {
     ...host._state,
     activeSkipSegment: null,
@@ -89,7 +90,7 @@ export const undoLastPlayerSkip = (host: VideoPlayerHostLike): boolean => {
   const kind = classifySkipSegment(last.segment);
 
   const restored = seekPlayerTo(host, last.previousSec, {
-    command: 'undo-skip',
+    command: PLAYER_COMMAND.UNDO_SKIP,
     detail: { segment: last.segment, segmentType: kind },
     markSeeking: true,
   });

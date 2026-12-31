@@ -1,3 +1,4 @@
+import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { syncPlayerAudioUi, unmutePlayerAudio } from '../sync/playerAudioSync.ts';
@@ -34,7 +35,7 @@ export const bindControlEvents = ({ host, els }: {
     const targetSec = pendingScrubSec;
     pendingScrubSec = null;
     if (host._state.status === 'ad-break' || !isMediaAvailable(video, host)) return;
-    seekPlayerTo(host, targetSec, { command: 'seek', markSeeking: true });
+    seekPlayerTo(host, targetSec, { command: PLAYER_COMMAND.SEEK, markSeeking: true });
   };
 
   els.stage.querySelectorAll('button[data-cmd]').forEach((btn) => {
@@ -99,7 +100,7 @@ export const bindControlEvents = ({ host, els }: {
     host._driver?.selectAudioTrack(lang);
     host._state = { ...host._state, audioTrack: lang };
     updatePlayerPreferences({ preferredAudioTrack: lang });
-    emitComponentEvent(host, 'sbc-player-action', { command: 'set-audio', audioTrack: lang });
+    emitComponentEvent(host, 'sbc-player-action', { command: PLAYER_COMMAND.SET_AUDIO, audioTrack: lang });
   });
 
   els.selSub.addEventListener('change', () => {
@@ -108,7 +109,7 @@ export const bindControlEvents = ({ host, els }: {
     host._state = { ...host._state, subtitleTrack: lang };
     updatePlayerPreferences({ subtitleLanguage: lang });
     host.updateCaption();
-    emitComponentEvent(host, 'sbc-player-action', { command: 'set-subtitle', subtitleTrack: lang });
+    emitComponentEvent(host, 'sbc-player-action', { command: PLAYER_COMMAND.SET_SUBTITLE, subtitleTrack: lang });
   });
 
   els.btnPip.addEventListener('click', () => { void host._driver?.requestPictureInPicture().catch(() => false); });

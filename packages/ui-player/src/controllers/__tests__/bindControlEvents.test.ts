@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { MockElement, mountComponent } from '#test-harness';
 
@@ -59,7 +60,7 @@ describe('bindControlEvents', () => {
     scrubber.dispatchEvent({ type: 'change' });
     assert.equal(video.currentTime, 42150);
     assert.equal(scrubPreview.style['display'], 'none');
-    const seekActions = dispatched.filter((e) => e.type === 'sbc-player-action' && e.detail['command'] === 'seek');
+    const seekActions = dispatched.filter((e) => e.type === 'sbc-player-action' && e.detail['command'] === PLAYER_COMMAND.SEEK);
     assert.equal(seekActions.at(-1)?.detail['positionSec'], 42150);
 
     scrubber.value = '1000';
@@ -161,7 +162,7 @@ describe('bindControlEvents', () => {
     scrubber.dispatchEvent({ type: 'change' });
     assert.equal(video.currentTime, 40);
     assert.equal(scrubPreview.style['display'], 'none');
-    assert.ok(dispatched.some((e) => e.type === 'sbc-player-action' && e.detail['command'] === 'seek' && e.detail['positionSec'] === 40));
+    assert.ok(dispatched.some((e) => e.type === 'sbc-player-action' && e.detail['command'] === PLAYER_COMMAND.SEEK && e.detail['positionSec'] === 40));
 
     el._state = { ...el._state, status: 'ad-break' };
     scrubber.value = '100';
@@ -194,7 +195,7 @@ describe('bindControlEvents', () => {
     assert.ok(calls.some(([c, v]) => c === 'sub' && v === 'en-US'));
     assert.ok(calls.some(([c]) => c === 'pip'));
     assert.ok(calls.some(([c]) => c === 'fs'));
-    assert.ok(dispatched.some((e) => e.type === 'sbc-player-action' && e.detail['command'] === 'seek'));
+    assert.ok(dispatched.some((e) => e.type === 'sbc-player-action' && e.detail['command'] === PLAYER_COMMAND.SEEK));
     el.disconnectedCallback();
   });
 });

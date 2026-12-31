@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { DEFAULT_PLAYER_STATE } from '#player/constants';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { hasActiveMedia, syncBanners, syncQos, syncStatusAndButtons } from '#player/sync/playerStatusSync';
@@ -80,13 +81,13 @@ describe('playerStatusSync', () => {
     syncBanners(els, { ...readyState, upNextCountdownSec: 5 }, '', null, true);
     assert.equal(els.upNextBanner.style.display, 'none', 'dismissing Up Next hides banner');
 
-    syncBanners(els, readyState, '', 'play-next');
+    syncBanners(els, readyState, '', PLAYER_COMMAND.PLAY_NEXT);
     assert.equal(els.nb?.disabled, false, 'busy play-next stays focusable while guarded');
     assert.equal(els.nb?.getAttribute('aria-disabled'), 'true');
     assert.equal(els.nb?.getAttribute('aria-busy'), 'true');
     assert.equal(els.nb?.textContent, 'Loading…');
 
-    syncStatusAndButtons(els, readyState, 'download');
+    syncStatusAndButtons(els, readyState, PLAYER_COMMAND.DOWNLOAD);
     assert.equal(els.db?.disabled, false, 'busy download stays focusable while guarded');
     assert.equal(els.db?.getAttribute('aria-disabled'), 'true');
     assert.equal(els.db?.getAttribute('aria-busy'), 'true');

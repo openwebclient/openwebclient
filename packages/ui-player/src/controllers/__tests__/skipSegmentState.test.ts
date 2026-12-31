@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { DEFAULT_PLAYER_PREFERENCES, updatePlayerPreferences } from '#player/sync/playerPreferences';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import {
@@ -84,7 +85,7 @@ describe('skipSegmentState', () => {
       const ended = dispatched.find((e) => e.type === 'sbc-player-ended');
       assert.equal(ended?.detail['reason'], 'skip-outro');
       assert.equal(ended?.detail['autoplayNext'], false);
-      assert.equal(dispatched.some((e) => e.type === 'sbc-player-action' && e.detail['command'] === 'play-next'), false);
+      assert.equal(dispatched.some((e) => e.type === 'sbc-player-action' && e.detail['command'] === PLAYER_COMMAND.PLAY_NEXT), false);
     } finally {
       el.disconnectedCallback();
       updatePlayerPreferences(DEFAULT_PLAYER_PREFERENCES);

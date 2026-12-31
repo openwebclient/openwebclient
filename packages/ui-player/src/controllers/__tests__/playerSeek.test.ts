@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import {
   clampSeekTarget,
   isMediaAvailable,
@@ -23,7 +24,7 @@ describe('playerSeek', () => {
     assert.deepEqual(resolveSeekBounds(el), { start: 0, end: 100 });
     assert.equal(clampSeekTarget(el, 150), 100);
 
-    const moved = seekPlayerTo(el, 42, { command: 'seek', markSeeking: true });
+    const moved = seekPlayerTo(el, 42, { command: PLAYER_COMMAND.SEEK, markSeeking: true });
     assert.equal(moved, 42);
     assert.equal(el._els.video.currentTime, 42);
     assert.ok(dispatched.some((e) => e.type === 'sbc-player-action' && e.detail['positionSec'] === 42));

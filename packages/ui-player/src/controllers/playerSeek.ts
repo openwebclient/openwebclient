@@ -1,3 +1,4 @@
+import { PLAYER_COMMAND, type PlayerCommand } from '@openwebclient/data-types/player';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { LoadingState, VideoPlayerHostLike } from '../constants.ts';
 import {
@@ -12,7 +13,7 @@ export { resolveStateSeekBounds, type SeekBounds } from './playerSeekBounds.ts';
 
 /** Options controlling state sync and emitted event payload for a player seek. */
 export interface PlayerSeekOptions {
-  command?: string;
+  command?: PlayerCommand;
   detail?: Record<string, unknown>;
   pause?: boolean;
   markSeeking?: boolean;
@@ -107,7 +108,7 @@ export const seekPlayerTo = (host: VideoPlayerHostLike, targetSec: number, optio
   host.updateStatusAndButtons();
   host.updateCaption();
   emitComponentEvent(host, 'sbc-player-action', {
-    command: options.command ?? 'seek',
+    command: options.command ?? PLAYER_COMMAND.SEEK,
     positionSec: clamped,
     ...(options.detail ?? {}),
   });

@@ -1,3 +1,4 @@
+import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import type { QosMetrics } from '@openwebclient/media-core/types';
 import { readRecordNumber } from '@openwebclient/ui-kit/dom-utils';
 import type { LoadingState, PlayerDriverLike, PlayerViewState, SkipUiState } from '../constants.ts';
@@ -18,12 +19,12 @@ const setBtn = (btn: HTMLButtonElement | null, ok: boolean, busy: boolean, label
 };
 
 const syncCmd = (els: PlayerElements, state: PlayerViewState, busyCommand?: string | null): void => {
-  const dB = busyCommand === 'download';
+  const dB = busyCommand === PLAYER_COMMAND.DOWNLOAD;
   const has = Boolean(state.item && typeof state.item.id === 'string' && state.item.id);
   const dT = dB ? 'Preparing download…' : has ? 'Download offline' : 'Load a title to download it';
   setBtn(els.db, has, dB, dB ? 'Downloading…' : 'Download', dT);
 
-  const nB = busyCommand === 'play-next';
+  const nB = busyCommand === PLAYER_COMMAND.PLAY_NEXT;
   const nT = typeof state.upNextItem?.title === 'string' ? state.upNextItem.title : '';
   const hasN = Boolean(state.upNextItem?.id && nT);
   const nText = hasN ? `Play next: ${nT}` : 'No next item queued';

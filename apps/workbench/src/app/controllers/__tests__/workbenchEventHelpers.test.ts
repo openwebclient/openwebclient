@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { PLAYER_COMMAND } from '@openwebclient/app-kit/player';
 import { asDomDouble } from '#test-harness';
 import { SAMPLE_ITEMS } from '#workbench-sample-items';
 import {
@@ -20,8 +21,8 @@ describe('workbench/events/workbenchEventHelpers', () => {
     assert.equal(normalizeStreamFormat('hls'), 'hls');
     assert.equal(normalizeStreamFormat('unknown'), 'dash');
 
-    const detail = parsePlayerActionDetail(new CustomEvent('sbc-player-action', { detail: { command: 'set-rate', rate: 1.5 } }));
-    assert.deepEqual(detail, { command: 'set-rate', rate: 1.5 });
+    const detail = parsePlayerActionDetail(new CustomEvent('sbc-player-action', { detail: { command: PLAYER_COMMAND.SET_RATE, rate: 1.5 } }));
+    assert.deepEqual(detail, { command: PLAYER_COMMAND.SET_RATE, rate: 1.5 });
 
     const target = asDomDouble<EventTarget>({
       closest: () => ({ dataset: { category: 'scifi' } }),

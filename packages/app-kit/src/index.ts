@@ -41,12 +41,13 @@ export {
   type EpisodeSelectorStateLike, type EpisodeSlotLike, type PlayableCatalogItemLike, type ReadableCatalogItemLike,
 } from './catalog/index.ts';
 export {
-  buildEpisodeDrawerSeasons, createPlaybackActionController, evaluateMediaSegmentSkip,
-  mergePlayerViewState, normalizeMediaSegments, parsePlayerActionDetail, resolveTrickplayTile, syncPlayerEpisodeDrawer,
+  PLAYER_COMMAND, PLAYER_COMMANDS, isPlayerCommand, buildEpisodeDrawerSeasons, createPlaybackActionController,
+  evaluateMediaSegmentSkip, mergePlayerViewState, normalizeMediaSegments, parsePlayerActionDetail,
+  resolveTrickplayTile, syncPlayerEpisodeDrawer,
   type EpisodeDrawerButtonLike, type EpisodeDrawerElementLike, type EpisodicDisplayItemLike,
   type LivePlayerViewSnapshot, type MediaSegmentRecord, type MountedPlaybackTargetLike,
   type PlaybackActionControllerOptions, type PlaybackActionItemLike, type PlaybackEngineTargetLike,
-  type PlaybackFeedbackLike, type PlayerActionDetail, type PlayerUpNextTargetLike,
+  type PlaybackFeedbackLike, type PlayerActionDetail, type PlayerCommand, type PlayerUpNextTargetLike,
   type RawEpisodeLike, type RawMediaSegmentDto, type RawSeasonLike,
   type SegmentSkipEvaluation, type SegmentSkipPolicy, type SyncPlayerEpisodeDrawerOptions,
   type TrickplayManifest, type TrickplayTileFrame,

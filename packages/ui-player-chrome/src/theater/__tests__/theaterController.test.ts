@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { TheaterController } from '../index.ts';
 import { asDomDouble, MockElement, type MockEvent } from '#test-harness';
 
@@ -41,7 +42,7 @@ describe('TheaterController', () => {
     assert.equal(btn.getAttribute('aria-pressed'), 'true');
     assert.deepEqual(observed, [true]);
     assert.equal(events.length, 1);
-    assert.deepEqual(events[0]?.detail, { command: 'toggle-theater', theater: true });
+    assert.deepEqual(events[0]?.detail, { command: PLAYER_COMMAND.TOGGLE_THEATER, theater: true });
 
     // Idempotent setTheater(true) does not emit duplicate action events.
     assert.equal(controller.setTheater(true), true);
@@ -53,7 +54,7 @@ describe('TheaterController', () => {
     assert.equal(stage.getAttribute('data-theater'), 'false');
     assert.equal(btn.getAttribute('aria-pressed'), 'false');
     assert.deepEqual(observed, [true, false]);
-    assert.deepEqual(events[1]?.detail, { command: 'toggle-theater', theater: false });
+    assert.deepEqual(events[1]?.detail, { command: PLAYER_COMMAND.TOGGLE_THEATER, theater: false });
 
     controller.destroy();
   });
