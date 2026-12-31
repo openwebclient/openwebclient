@@ -7,5 +7,13 @@
     "declarationMap": false
   },
   "include": ["apps/workbench/src/**/*.ts"],
-  "exclude": ["node_modules", "dist", "dist-lib", "dist-workbench", "packages"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "dist-lib",
+    "dist-workbench",
+    "packages",
+    "apps/workbench/src/**/__tests__/**",
+    "apps/workbench/src/**/*.test.ts"
+  ]
 }
