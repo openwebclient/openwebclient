@@ -14,6 +14,7 @@ import {
   type WorkbenchSampleItem,
 } from '../../../shared/index.ts';
 import type { WorkbenchActionElements } from '../types.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 /** Runtime dependencies required to start playback with pending + settled feedback. */
 export interface PlaybackActionDeps {
@@ -72,7 +73,7 @@ export const createPlayItem = (deps: PlaybackActionDeps): (
     setBusy: (source, itemId, busy) => { applyPlayBusy(deps.els, source, itemId, busy); },
     focusPlayerHeading: () => { deps.els.playerHeadingEl?.focus?.(); },
     ensurePlayerMounted: async () => {
-      if (typeof customElements !== 'undefined' && !customElements.get('sbc-video-player')) {
+      if (typeof customElements !== 'undefined' && !customElements.get(SBC_TAGS.VIDEO_PLAYER)) {
         await ensureComponentsForView('player');
       }
       return deps.ensurePlayerMounted();

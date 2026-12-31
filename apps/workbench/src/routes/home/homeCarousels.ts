@@ -1,6 +1,7 @@
 import { ensureSharedChildEl } from '@openwebclient/app-kit/views/dom';
 import type { SbcCarousel } from '@openwebclient/ui-catalog';
 import type { WorkbenchHomeRail, WorkbenchSampleItem } from '../../shared/index.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 const syncCarousel = (el: SbcCarousel | null, items: ReadonlyArray<WorkbenchSampleItem>): void => {
   if (!el) return;
@@ -21,7 +22,7 @@ export const renderContractHomeRails = (
   }
 
   for (const rail of nonEmpty) {
-    const el = ensureSharedChildEl<SbcCarousel>(rails, `#${rail.id}`, 'sbc-carousel', (node) => {
+    const el = ensureSharedChildEl<SbcCarousel>(rails, `#${rail.id}`, SBC_TAGS.CAROUSEL, (node) => {
       node.id = rail.id;
       node.setAttribute('title', rail.title);
       node.setAttribute('data-rail-kind', rail.kind);

@@ -1,4 +1,5 @@
 import { ensureSharedChildEl } from './domHelpers.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 /** Minimal `<sbc-content-details>` element contract. */
 export interface SharedContentDetailsElementLike extends HTMLElement {
@@ -49,7 +50,7 @@ export const renderSharedDetailsView = <T extends DetailsCatalogEntryLike>(
 ): T | null => {
   const detailsEl =
     options.detailsEl ??
-    (options.host ? ensureSharedChildEl<SharedContentDetailsElementLike>(options.host, 'sbc-content-details', 'sbc-content-details') : null);
+    (options.host ? ensureSharedChildEl<SharedContentDetailsElementLike>(options.host, SBC_TAGS.CONTENT_DETAILS, SBC_TAGS.CONTENT_DETAILS) : null);
   const parent = options.host ?? detailsEl?.parentElement ?? null;
   const target = resolveCatalogDetailsTarget(options.items, options.routeId, false);
 
@@ -93,7 +94,7 @@ export interface SharedLibraryViewOptions {
 export const renderSharedLibraryView = (options: SharedLibraryViewOptions): void => {
   const libraryEl =
     options.libraryEl ??
-    (options.host ? ensureSharedChildEl<SharedContentDetailsElementLike>(options.host, 'sbc-content-details', 'sbc-content-details') : null);
+    (options.host ? ensureSharedChildEl<SharedContentDetailsElementLike>(options.host, SBC_TAGS.CONTENT_DETAILS, SBC_TAGS.CONTENT_DETAILS) : null);
   if (!libraryEl) return;
   libraryEl.item = options.buildCollectionDetails(options.category || 'all');
 };

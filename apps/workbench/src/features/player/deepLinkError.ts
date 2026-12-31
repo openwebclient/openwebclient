@@ -1,6 +1,7 @@
 import { toUserSafeError, type ErrorTaxonomyCode } from '@openwebclient/data-types/error';
 import { toErrorScreenInfo } from '@openwebclient/app-kit/views';
 import type { ErrorScreenInfo } from '@openwebclient/ui-chrome';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 /** Options for rendering a Workbench player deep-link error screen. */
 export interface DeepLinkErrorOptions {
@@ -45,9 +46,9 @@ export const renderPlayerDeepLinkError = (options: DeepLinkErrorOptions): ErrorS
     ...(options.correlationId ? { correlationId: options.correlationId } : {}),
   });
   const screenInfo = toErrorScreenInfo(safeError, options.path);
-  const existing = options.host.querySelector?.('sbc-error-screen') ?? null;
+  const existing = options.host.querySelector?.(SBC_TAGS.ERROR_SCREEN) ?? null;
 
-  const el = existing ?? (typeof document !== 'undefined' ? document.createElement('sbc-error-screen') : null);
+  const el = existing ?? (typeof document !== 'undefined' ? document.createElement(SBC_TAGS.ERROR_SCREEN) : null);
   if (el) {
     Object.assign(el, { errorInfo: screenInfo });
     if (!existing && typeof options.host.appendChild === 'function') {

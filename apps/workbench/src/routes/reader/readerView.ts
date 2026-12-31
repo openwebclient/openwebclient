@@ -4,12 +4,13 @@ import { COMIC_CATALOG_ITEMS } from '@openwebclient/backend-mock';
 import type { SbcBookReader } from '@openwebclient/ui-reader';
 import { resolveWorkbenchCatalogPool } from '../../features/catalog/index.ts';
 import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 /** Renders the `/reader` comic and book reader view. */
 export const renderReaderView = (ctx: WorkbenchViewRenderContext): void => {
   const host = ctx.viewHost;
   if (!host) return;
-  const bookReaderEl = ensureSharedChildEl<SbcBookReader>(host, '#book-reader', 'sbc-book-reader', (el) => {
+  const bookReaderEl = ensureSharedChildEl<SbcBookReader>(host, '#book-reader', SBC_TAGS.BOOK_READER, (el) => {
     el.id = 'book-reader';
   });
 

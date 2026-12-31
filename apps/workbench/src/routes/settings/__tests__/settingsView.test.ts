@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import { MockElement, asDomDouble } from '#test-harness';
 import { renderSettingsView } from '../settingsView.ts';
 import { createViewTestContext } from '../../../__fixtures__/viewTestContext.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 class TestPanelEl extends MockElement {
   dataset: Record<string, string> = {};
@@ -52,15 +53,15 @@ describe('workbench/views/settingsView', () => {
       });
 
       renderSettingsView(jellyfinCtx);
-      const routerEl = asDomDouble<{ deviceInfo?: Record<string, unknown> }>(panel.querySelector('sbc-settings-router'));
+      const routerEl = asDomDouble<{ deviceInfo?: Record<string, unknown> }>(panel.querySelector(SBC_TAGS.SETTINGS_ROUTER));
       assert.equal(routerEl?.deviceInfo?.['targetId'], jellyfinCtx.deviceContext.targetId);
       assert.equal(routerEl?.deviceInfo?.['clientClass'], jellyfinCtx.deviceContext.clientClass);
       assert.equal(routerEl?.deviceInfo?.['packaged'], jellyfinCtx.router.packaged);
       assert.ok(renderedHost);
       assert.equal(renderCalls, 1);
-      assert.ok(panel.querySelector('sbc-settings-router'));
-      assert.ok(panel.querySelector('sbc-subtitle-previewer'));
-      assert.ok(panel.querySelector('sbc-theme-toggle'));
+      assert.ok(panel.querySelector(SBC_TAGS.SETTINGS_ROUTER));
+      assert.ok(panel.querySelector(SBC_TAGS.SUBTITLE_PREVIEWER));
+      assert.ok(panel.querySelector(SBC_TAGS.THEME_TOGGLE));
 
       const ottCtx = createViewTestContext({
         view: 'settings',
@@ -81,7 +82,7 @@ describe('workbench/views/settingsView', () => {
 
       renderSettingsView(ottCtx);
       assert.equal(renderCalls, 1, 'renderServerSwitcher must not be called when flavor is ott');
-      const staleSlot = panel.querySelector('sbc-settings-router')?.querySelector('[data-settings-server-slot]')
+      const staleSlot = panel.querySelector(SBC_TAGS.SETTINGS_ROUTER)?.querySelector('[data-settings-server-slot]')
         ?? panel.querySelector('[data-settings-server-slot]');
       assert.ok(staleSlot);
       assert.equal(staleSlot.getAttribute('hidden'), '');

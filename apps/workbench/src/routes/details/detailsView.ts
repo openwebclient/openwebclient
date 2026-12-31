@@ -2,6 +2,7 @@ import { ensureSharedChildEl, renderSharedDetailsView } from '@openwebclient/app
 import type { ContentDetailsItem, ContentFeaturedEpisode, SbcContentDetails } from '@openwebclient/ui-catalog';
 import { buildWorkbenchItemDetails, resolveWorkbenchCatalogPool } from '../../features/catalog/index.ts';
 import type { WorkbenchSeriesDetailsPayload, WorkbenchViewRenderContext } from '../../shared/index.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 const seriesDetailsCache = new Map<string, WorkbenchSeriesDetailsPayload>();
 const seriesInFlight = new Set<string>();
@@ -44,7 +45,7 @@ export const renderDetailsView = (ctx: WorkbenchViewRenderContext): void => {
   const detailsEl = ensureSharedChildEl<SbcContentDetails>(
     host,
     '#content-details, sbc-content-details',
-    'sbc-content-details',
+    SBC_TAGS.CONTENT_DETAILS,
     (el) => { el.id = 'content-details'; },
   );
 

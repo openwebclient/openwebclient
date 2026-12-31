@@ -5,6 +5,7 @@ import { MockElement, asDomDouble, mountComponent } from '#test-harness';
 import { SAMPLE_ITEMS } from '#workbench-sample-items';
 import { renderDetailsView } from '../detailsView.ts';
 import { createViewTestContext } from '../../../__fixtures__/viewTestContext.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 class TestPanelEl extends MockElement {
   dataset: Record<string, string> = {};
@@ -16,7 +17,7 @@ class TestPanelEl extends MockElement {
     if (sel.includes('data-details-not-found')) {
       return this.children.find((c) => c.attrs?.get('data-details-not-found') === 'true') ?? null;
     }
-    if (sel.includes('sbc-content-details')) {
+    if (sel.includes(SBC_TAGS.CONTENT_DETAILS)) {
       return this.children.find((c) => c instanceof SbcContentDetails || c.tagName === 'SBC-CONTENT-DETAILS') ?? null;
     }
     return this.children.find((c) => c.tagName === sel.toUpperCase()) ?? super.querySelector(sel);

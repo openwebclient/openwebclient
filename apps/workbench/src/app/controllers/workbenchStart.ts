@@ -17,6 +17,7 @@ import { createWorkbenchPreferencesProxy } from '../bridges/workbenchPreferences
 import { resolveWorkbenchRoute } from '../routes.ts';
 import { createWorkbenchActions } from '../workbenchActions.ts';
 import { handleWorkbenchUtilityAction } from '../workbenchUtilityAction.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 /** Runtime refs shared between `bootWorkbench` lifecycle hooks and `startWorkbench`. */
 export interface WorkbenchBootRefs {
@@ -140,7 +141,7 @@ export const startWorkbench = async (opts: {
     onUtilityAction: (action) => handleWorkbenchUtilityAction(action, { layoutInspectorEl: els.layoutInspectorEl, devTools, updateTheme: prefs.updateTheme, renderState }),
     onToggleAccountMenu: () => { void toggleAccountMenu(); },
     onSelectCategory: (cat) => { activeCategory = cat; renderState(); }, onSelectScale: (scale) => { activeScale = scale; renderState(); }, onSelectComic: (id) => { activeComicId = id; renderState(); },
-    onKeyDown: (e) => handleShellKeyDown(e, { getInputManager, spatialNav, router, devTools, getLayoutInspectorEl: () => els.layoutInspectorEl, getNavEl: () => els.navEl, getSearchViewEl: () => els.viewHostEl?.querySelector<SbcSearchView>('sbc-search-view') ?? null }),
+    onKeyDown: (e) => handleShellKeyDown(e, { getInputManager, spatialNav, router, devTools, getLayoutInspectorEl: () => els.layoutInspectorEl, getNavEl: () => els.navEl, getSearchViewEl: () => els.viewHostEl?.querySelector<SbcSearchView>(SBC_TAGS.SEARCH_VIEW) ?? null }),
   }));
 
   await actions.applyBackendFlavor(urlQuery['backend'] || 'jellyfin');

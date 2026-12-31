@@ -79,3 +79,14 @@ export const SBC_TAGS = /*#__PURE__*/ Object.freeze({
 
 /** Union of canonical `sbc-*` custom element tag names. */
 export type SbcTagName = (typeof SBC_TAGS)[keyof typeof SBC_TAGS];
+
+/** Canonical frozen list of all `sbc-*` custom element tag names. */
+export const SBC_TAG_NAMES: readonly SbcTagName[] = /*#__PURE__*/ Object.freeze(
+  Object.values(SBC_TAGS),
+);
+
+const SBC_TAG_NAME_SET: ReadonlySet<string> = new Set(SBC_TAG_NAMES);
+
+/** Runtime type guard verifying whether a value is a canonical `SbcTagName`. */
+export const isSbcTagName = (value: unknown): value is SbcTagName =>
+  typeof value === 'string' && SBC_TAG_NAME_SET.has(value);

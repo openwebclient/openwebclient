@@ -3,6 +3,7 @@ import type { SbcDownloadsPanel } from '@openwebclient/ui-catalog';
 import type { SbcNotificationCenter, SbcSideNav } from '@openwebclient/ui-kit';
 import type { SbcVideoPlayer } from '@openwebclient/ui-player';
 import type { WorkbenchDomElements } from '../shared/index.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 export type { WorkbenchDomElements } from '../shared/index.ts';
 
@@ -19,7 +20,7 @@ export const mountPlayerInSlot = (slot: HTMLElement | null, current: SbcVideoPla
   if (!slot) return null;
   if (current && slot.contains(current)) return current;
   slot.innerHTML = '';
-  const created = document.createElement('sbc-video-player');
+  const created = document.createElement(SBC_TAGS.VIDEO_PLAYER);
 
   created.id = 'player';
   slot.appendChild(created);
@@ -38,16 +39,16 @@ export const queryWorkbenchElements = (): WorkbenchDomElements => ({
   shellEl: document.querySelector<HTMLElement>('.sbc-shell, .shell'),
   mainEl: document.getElementById('main-content'),
   viewHostEl: document.getElementById('openclient-view-host'),
-  navEl: byTagId<SbcSideNav>('nav', 'sbc-side-nav'),
-  notifEl: byTagId<SbcNotificationCenter>('notifications', 'sbc-notification-center'),
-  devToolsEl: byTagId<SbcDevToolsOverlay>('devtools-overlay', 'sbc-devtools-overlay'),
-  layoutInspectorEl: byTagId<SbcLayoutInspector>('layout-inspector', 'sbc-layout-inspector'),
-  rolePanelEl: byTagId<SbcPersonaLens>('role-perspective-panel', 'sbc-persona-lens'),
-  guidedTourEl: byTagId<SbcGuidedTour>('guided-tour-bar', 'sbc-guided-tour'),
+  navEl: byTagId<SbcSideNav>('nav', SBC_TAGS.SIDE_NAV),
+  notifEl: byTagId<SbcNotificationCenter>('notifications', SBC_TAGS.NOTIFICATION_CENTER),
+  devToolsEl: byTagId<SbcDevToolsOverlay>('devtools-overlay', SBC_TAGS.DEVTOOLS_OVERLAY),
+  layoutInspectorEl: byTagId<SbcLayoutInspector>('layout-inspector', SBC_TAGS.LAYOUT_INSPECTOR),
+  rolePanelEl: byTagId<SbcPersonaLens>('role-perspective-panel', SBC_TAGS.PERSONA_LENS),
+  guidedTourEl: byTagId<SbcGuidedTour>('guided-tour-bar', SBC_TAGS.GUIDED_TOUR),
   diagEl: document.getElementById('diagnostics'),
   actionStatusEl: document.getElementById('action-feedback'),
   downloadsSlotEl: document.getElementById('downloads-slot'),
-  downloadsPanelEl: byTagId<SbcDownloadsPanel>('downloads-panel', 'sbc-downloads-panel'),
+  downloadsPanelEl: byTagId<SbcDownloadsPanel>('downloads-panel', SBC_TAGS.DOWNLOADS_PANEL),
   deviceCapEl: document.getElementById('device-capability-summary'),
   backendCapEl: document.getElementById('backend-capability-summary'),
 });

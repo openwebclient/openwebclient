@@ -14,22 +14,23 @@ import { COMPONENT_GROUP_LOADERS } from '../lazyGroupLoaders.ts';
 import type { ComponentGroupId } from '../lazyRegistryMaps.ts';
 import type { CustomElementsRegistryLike } from '../registry.ts';
 import { COMPONENT_REGISTRY } from '../registry.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 describe('components/lazyRegistry (#155)', () => {
   it('maps all 75 registered tags and shared streaming view groups consistently', () => {
     const allTags = Object.keys(COMPONENT_REGISTRY);
     assert.equal(allTags.length, 75);
-    assert.equal(COMPONENT_GROUP_MAP['sbc-account-menu'], 'account');
-    assert.equal(COMPONENT_GROUP_MAP['sbc-step-flow-modal'], 'account');
+    assert.equal(COMPONENT_GROUP_MAP[SBC_TAGS.ACCOUNT_MENU], 'account');
+    assert.equal(COMPONENT_GROUP_MAP[SBC_TAGS.STEP_FLOW_MODAL], 'account');
     for (const tag of allTags) {
       assert.ok(tag in COMPONENT_GROUP_MAP, `Missing lazy group mapping for ${tag}`);
     }
-    assert.equal(COMPONENT_GROUP_MAP['sbc-episode-drawer'], 'player');
-    assert.equal(COMPONENT_GROUP_MAP['sbc-hero'], 'discovery');
-    assert.equal(COMPONENT_GROUP_MAP['sbc-book-reader'], 'books');
-    assert.equal(COMPONENT_GROUP_MAP['sbc-live-tv-guide'], 'live');
-    assert.equal(COMPONENT_GROUP_MAP['sbc-music-hub'], 'music');
-    assert.equal(COMPONENT_GROUP_MAP['sbc-admin-dashboard'], 'admin');
+    assert.equal(COMPONENT_GROUP_MAP[SBC_TAGS.EPISODE_DRAWER], 'player');
+    assert.equal(COMPONENT_GROUP_MAP[SBC_TAGS.HERO], 'discovery');
+    assert.equal(COMPONENT_GROUP_MAP[SBC_TAGS.BOOK_READER], 'books');
+    assert.equal(COMPONENT_GROUP_MAP[SBC_TAGS.LIVE_TV_GUIDE], 'live');
+    assert.equal(COMPONENT_GROUP_MAP[SBC_TAGS.MUSIC_HUB], 'music');
+    assert.equal(COMPONENT_GROUP_MAP[SBC_TAGS.ADMIN_DASHBOARD], 'admin');
     assert.deepEqual(COMPONENT_VIEW_GROUPS['player'], ['shell', 'player']);
     assert.deepEqual(COMPONENT_VIEW_GROUPS['home'], ['shell', 'discovery']);
   });
@@ -42,9 +43,9 @@ describe('components/lazyRegistry (#155)', () => {
     };
 
     const playerTags = await registerComponentGroup('player', fakeRegistry);
-    assert.ok(playerTags.includes('sbc-video-player'));
-    assert.ok(playerTags.includes('sbc-episode-drawer'));
-    assert.equal(defined.has('sbc-book-reader'), false);
+    assert.ok(playerTags.includes(SBC_TAGS.VIDEO_PLAYER));
+    assert.ok(playerTags.includes(SBC_TAGS.EPISODE_DRAWER));
+    assert.equal(defined.has(SBC_TAGS.BOOK_READER), false);
     assert.deepEqual(getLoadedComponentGroups(fakeRegistry), ['player']);
 
     // Idempotent second call registers zero duplicate tags
@@ -53,13 +54,13 @@ describe('components/lazyRegistry (#155)', () => {
     assert.equal(areComponentsLoadedForView('home', fakeRegistry), false);
 
     const viewTags = await ensureComponentsForView('home', fakeRegistry);
-    assert.ok(viewTags.includes('sbc-hero'));
-    assert.ok(viewTags.includes('sbc-side-nav'));
+    assert.ok(viewTags.includes(SBC_TAGS.HERO));
+    assert.ok(viewTags.includes(SBC_TAGS.SIDE_NAV));
     assert.equal(areComponentsLoadedForView('home', fakeRegistry), true);
     assert.equal(areComponentsLoadedForView('home', null), true);
 
-    await ensureComponentsForTags(['sbc-auth-gate'], fakeRegistry);
-    assert.equal(defined.has('sbc-auth-gate'), true);
+    await ensureComponentsForTags([SBC_TAGS.AUTH_GATE], fakeRegistry);
+    assert.equal(defined.has(SBC_TAGS.AUTH_GATE), true);
     assert.deepEqual(await registerComponentGroup('shell', null), []);
   });
 
@@ -77,7 +78,7 @@ describe('components/lazyRegistry (#155)', () => {
     for (const [tag, groupId] of Object.entries(COMPONENT_GROUP_MAP)) {
       assert.equal(loaderTagToGroup.get(tag), groupId, `Group mismatch for ${tag}`);
     }
-    assert.equal(COMPONENT_GROUP_MAP['sbc-error-screen'], 'shell');
+    assert.equal(COMPONENT_GROUP_MAP[SBC_TAGS.ERROR_SCREEN], 'shell');
   });
 
   it('covers every RouteSlice.componentGroups in COMPONENT_GROUP_LOADERS and COMPONENT_VIEW_GROUPS', () => {

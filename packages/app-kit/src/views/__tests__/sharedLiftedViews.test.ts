@@ -32,6 +32,7 @@ import {
   runActionFeedback,
   toErrorScreenInfo,
 } from '../index.ts';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 class TestViewEl extends MockElement {
   dataset: Record<string, string> = {};
@@ -111,7 +112,7 @@ describe('app-kit/views lifted renderers & helpers', () => {
       });
       assert.equal(res.serverSwitcherHostEl?.getAttribute('slot'), 'servers');
       assert.equal(res.subtitlePreviewerEl?.getAttribute('slot'), 'subtitles');
-      assert.ok(res.settingsRouterEl?.querySelector('sbc-theme-toggle'));
+      assert.ok(res.settingsRouterEl?.querySelector(SBC_TAGS.THEME_TOGGLE));
     });
   });
 
