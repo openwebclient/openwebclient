@@ -131,4 +131,16 @@ describe('SbcGuidedTour', () => {
     assert.deepEqual(el.getState().completedSteps, []);
     assert.equal(el.getState().allDone, false);
   });
+
+  it('stays hidden without rendering an empty 0/0 card when steps are empty', () => {
+    const { el, root } = mountComponent(SbcGuidedTour, {});
+    assert.equal(el.hidden, true);
+    assert.equal(el.getAttribute('data-tour-dismissed'), 'false');
+    assert.equal(el.getAttribute('data-tour-complete'), 'false');
+    assert.equal(root.innerHTML, '');
+
+    el.steps = [{ id: 's1', stepNumber: 1, title: 'Step', why: 'Why', ctaLabel: 'Go' }];
+    assert.equal(el.hidden, false);
+    assert.match(root.innerHTML, /0\/1 Completed/);
+  });
 });

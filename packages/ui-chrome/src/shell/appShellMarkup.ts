@@ -106,7 +106,7 @@ export const renderAppShellMarkup = (opts: AppShellMarkupOptions = {}): string =
     opts.extraMainTopHtml ?? '',
     includePersonaSlot ? `<div class="${p}-persona-slot"><sbc-persona-lens id="${personaId}" aria-label="Role-Perspective Deep Dive"></sbc-persona-lens></div>` : '',
     `<sbc-notification-center id="${notifsId}"></sbc-notification-center>`,
-    includeTourSlot ? `<div id="${tourSlotId}" class="${p}-tour-slot"><sbc-guided-tour id="${tourId}" aria-label="Interactive Guided Walkthrough"></sbc-guided-tour></div>` : '',
+    includeTourSlot ? `<div id="${tourSlotId}" class="${p}-tour-slot"><sbc-guided-tour id="${tourId}" aria-label="Interactive Guided Walkthrough" hidden></sbc-guided-tour></div>` : '',
     opts.viewHostHtml ? viewContent : `<section id="${viewId}"></section>`,
     `<footer class="${p}-surface-bottom">${opts.extraFooterTopHtml ?? ''}<sbc-glossary-panel id="${glossaryId}" heading="${glossaryHeading}"></sbc-glossary-panel></footer>`,
     `<sbc-audio-mini-player id="${audioId}"></sbc-audio-mini-player>`,

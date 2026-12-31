@@ -16,7 +16,7 @@ import type { ChunkRecoveryOptions } from './routeChunkRecovery.ts';
 export type ShellSideNavLike = Pick<
   SbcSideNav,
   'layout' | 'collapsible' | 'items' | 'activePath' | 'utilityState' | 'profile' | 'menuOpen' | 'closeMenu'
-> & Partial<Pick<HTMLElement, 'setAttribute'>>;
+> & Partial<Pick<HTMLElement, 'setAttribute' | 'addEventListener' | 'shadowRoot'>>;
 
 /** Minimal `<sbc-layout-inspector>` contract for utility state reflection. */
 export interface ShellLayoutInspectorLike { open: boolean; }

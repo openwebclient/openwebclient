@@ -96,12 +96,13 @@ export class SbcGuidedTour extends BaseElement {
 
   render(): void {
     const state = this.getState();
-    try { this.hidden = state.dismissed; } catch (err) { if (!err) return; }
+    const shouldHide = state.dismissed || this._steps.length === 0;
+    try { this.hidden = shouldHide; } catch (err) { if (!err) return; }
     this.setAttribute?.('data-tour-dismissed', state.dismissed ? 'true' : 'false');
     this.setAttribute?.('data-tour-complete', state.allDone ? 'true' : 'false');
 
     const root = ensureShadowRoot(this);
-    if (!root) return;
+    if (!root || this._steps.length === 0) return;
 
     const domState = {
       steps: this._steps,
