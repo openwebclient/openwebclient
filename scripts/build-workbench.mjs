@@ -54,6 +54,7 @@ export function buildWorkbenchHtml(rawHtml, hashedRel, preloadHrefs = []) {
       '<sbc-guided-tour id="guided-tour-bar" aria-label="Interactive Guided Walkthrough"></sbc-guided-tour>',
       '<sbc-persona-lens id="role-perspective-panel" aria-label="Role-Perspective Deep Dive"></sbc-persona-lens>',
       '</div>',
+      '<div class="workbench-version-bar"><sbc-app-version id="workbench-app-version"></sbc-app-version></div>',
     ].join(''),
   });
 

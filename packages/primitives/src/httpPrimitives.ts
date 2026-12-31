@@ -53,7 +53,11 @@ export const defaultSleep = (ms: number): Promise<void> => {
 export interface FetchTextOptions {
   timeoutMs?: number;
   signal?: AbortSignal;
-  fetchImpl?: (url: string, init?: { signal?: AbortSignal }) => Promise<{ ok: boolean; text(): Promise<string> }>;
+  cache?: RequestCache;
+  fetchImpl?: (
+    url: string,
+    init?: { signal?: AbortSignal; cache?: RequestCache },
+  ) => Promise<{ ok: boolean; text(): Promise<string> }>;
 }
 
 /** Fetches a UTF-8 text resource (manifest, VTT/ASS subtitle, `.m3u`) with explicit timeout/abort bounds. */
@@ -62,6 +66,7 @@ export const fetchTextWithTimeout = async (
   {
     timeoutMs = 8000,
     signal,
+    cache,
     fetchImpl = typeof fetch === 'function' ? (u, init) => fetch(u, init) : undefined,
   }: FetchTextOptions = {},
 ): Promise<string | null> => {
@@ -80,7 +85,14 @@ export const fetchTextWithTimeout = async (
       : null;
 
   try {
-    const res = await fetchImpl(url, controller ? { signal: controller.signal } : undefined);
+    const init: { signal?: AbortSignal; cache?: RequestCache } | undefined =
+      controller || cache !== undefined
+        ? {
+            ...(controller ? { signal: controller.signal } : {}),
+            ...(cache !== undefined ? { cache } : {}),
+          }
+        : undefined;
+    const res = await fetchImpl(url, init);
     if (!res.ok) return null;
     return await res.text();
   } catch {

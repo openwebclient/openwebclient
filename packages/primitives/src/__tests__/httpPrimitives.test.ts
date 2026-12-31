@@ -30,4 +30,26 @@ describe('primitives/httpPrimitives', () => {
     assert.equal(badText, null);
     assert.equal(emptyUrl, null);
   });
+
+  it('forwards optional cache mode to fetchImpl when provided', async () => {
+    const seenCaches: Array<RequestCache | undefined> = [];
+
+    const defaultRes = await fetchTextWithTimeout('https://example.invalid/version.json', {
+      fetchImpl: async (_url, init) => {
+        seenCaches.push(init?.cache);
+        return { ok: true, text: async () => '{}' };
+      },
+    });
+    const noStoreRes = await fetchTextWithTimeout('https://example.invalid/version.json', {
+      cache: 'no-store',
+      fetchImpl: async (_url, init) => {
+        seenCaches.push(init?.cache);
+        return { ok: true, text: async () => '{}' };
+      },
+    });
+
+    assert.equal(defaultRes, '{}');
+    assert.equal(noStoreRes, '{}');
+    assert.deepEqual(seenCaches, [undefined, 'no-store']);
+  });
 });
