@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { resolveSeriesSeasonsAndEpisodes } from '../liveJellyfinEpisodes.ts';
+import {
+  DEFAULT_FALLBACK_SERIES_METADATA,
+  DEFAULT_JELLYFIN_EPISODE_FALLBACKS,
+} from '../constants/index.ts';
+import {
+  buildFallbackSeriesItem,
+  resolveSeriesSeasonsAndEpisodes,
+} from '../liveJellyfinEpisodes.ts';
 
 describe('liveJellyfinEpisodes (#382)', () => {
   it('hydrates and sorts multi-season episodes from single-pass catalog output and falls back per-season when empty', async () => {
@@ -34,5 +41,18 @@ describe('liveJellyfinEpisodes (#382)', () => {
       accessToken: 'tok',
     });
     assert.deepEqual(fallback.episodes.map((e) => e.id), ['ep-1']);
+  });
+
+  it('builds fallback series metadata from frozen preset constants', () => {
+    assert.equal(Object.isFrozen(DEFAULT_FALLBACK_SERIES_METADATA), true);
+    assert.equal(Object.isFrozen(DEFAULT_JELLYFIN_EPISODE_FALLBACKS), true);
+    const item = buildFallbackSeriesItem('ser-fallback', 'https://jf.invalid', null);
+    assert.equal(item.id, 'ser-fallback');
+    assert.equal(item.title, DEFAULT_FALLBACK_SERIES_METADATA.title);
+    assert.equal(item.kind, DEFAULT_FALLBACK_SERIES_METADATA.kind);
+    assert.equal(item.category, DEFAULT_FALLBACK_SERIES_METADATA.category);
+    assert.equal(item.rating, DEFAULT_FALLBACK_SERIES_METADATA.rating);
+    assert.equal(item.durationLabel, DEFAULT_FALLBACK_SERIES_METADATA.durationLabel);
+    assert.equal(item.streamFormat, DEFAULT_FALLBACK_SERIES_METADATA.streamFormat);
   });
 });

@@ -1,0 +1,4 @@
+export {
+  DEFAULT_FALLBACK_SERIES_METADATA,
+  DEFAULT_JELLYFIN_EPISODE_FALLBACKS,
+} from './fallbackSeriesDefaults.ts';
