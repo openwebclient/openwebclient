@@ -1,7 +1,19 @@
 import type { EventBus } from '@openwebclient/data-types/runtime';
-import type { TizenAvPlayApiLike, TizenAvPlayDriver } from './types.ts';
+import { prepareAvPlayWithTimeout } from './avPlayPrepare.ts';
+import type {
+  TizenAvPlayApiLike,
+  TizenAvPlayDriver,
+  TizenAvPlayDrmConfig,
+  TizenLifecycleGuardLike,
+} from './types.ts';
 
-export type { TizenAvPlayApiLike, TizenAvPlayDriver, TizenAvPlayListener } from './types.ts';
+export type {
+  TizenAvPlayApiLike,
+  TizenAvPlayDriver,
+  TizenAvPlayDrmConfig,
+  TizenAvPlayListener,
+  TizenLifecycleGuardLike,
+} from './types.ts';
 
 /**
  * Samsung Tizen `webapis.avplay` native player driver fallback for legacy
@@ -11,14 +23,24 @@ export const createTizenAvPlayDriver = (options: {
   avplay?: TizenAvPlayApiLike | null;
   eventBus?: EventBus | null;
   displayRect?: { x: number; y: number; width: number; height: number };
+  lifecycleGuard?: TizenLifecycleGuardLike | null;
+  isLive?: boolean;
+  wakeTimeoutMs?: number;
+  onLiveWakeReanchor?: (streamUrl: string) => Promise<string | void> | string | void;
 } = {}): TizenAvPlayDriver => {
   const {
     avplay = null,
     eventBus = null,
     displayRect = { x: 0, y: 0, width: 1920, height: 1080 },
+    lifecycleGuard = null,
+    isLive = false,
+    wakeTimeoutMs = 5000,
+    onLiveWakeReanchor,
   } = options;
 
   let activeUrl = '';
+  let activeDrm: TizenAvPlayDrmConfig | undefined;
+  let streamIsLive = Boolean(isLive);
   let currentTimeSec = 0;
   let opened = false;
   let suspended = false;
@@ -31,53 +53,43 @@ export const createTizenAvPlayDriver = (options: {
     suspended = false;
   };
 
-  const load = async (
+  const loadInternal = async (
     streamUrl: string,
-    drm?: { type: 'PLAYREADY' | 'WIDEVINE'; licenseServer: string; customData?: string },
+    drm: TizenAvPlayDrmConfig | undefined,
+    nextIsLive: boolean | undefined,
+    timeoutMs: number,
   ): Promise<void> => {
     if (!avplay) throw new Error('Tizen AVPlay API is not available on this host');
     safeCloseHandle();
 
     activeUrl = streamUrl;
+    activeDrm = drm;
+    if (nextIsLive !== undefined) streamIsLive = nextIsLive;
+
     avplay.open(streamUrl);
     opened = true;
     avplay.setDisplayRect?.(displayRect.x, displayRect.y, displayRect.width, displayRect.height);
 
     if (drm && avplay.setDrm) {
-      avplay.setDrm(
-        drm.type,
-        'SetProperties',
-        JSON.stringify({
-          LicenseServer: drm.licenseServer,
-          ...(drm.customData ? { CustomData: drm.customData } : {}),
-        }),
-      );
+      avplay.setDrm(drm.type, 'SetProperties', JSON.stringify({ LicenseServer: drm.licenseServer, ...(drm.customData ? { CustomData: drm.customData } : {}) }));
     }
 
     avplay.setListener({
       onbufferingstart: () => eventBus?.emit('avplay:buffering', { buffering: true }),
       onbufferingprogress: (pct) => eventBus?.emit('avplay:buffering-progress', { percent: pct }),
       onbufferingcomplete: () => eventBus?.emit('avplay:buffering', { buffering: false }),
-      oncurrentplaytime: (ms) => {
-        currentTimeSec = Math.max(0, ms / 1000);
-        eventBus?.emit('avplay:timeupdate', { currentTimeSec });
-      },
+      oncurrentplaytime: (ms) => { currentTimeSec = Math.max(0, ms / 1000); eventBus?.emit('avplay:timeupdate', { currentTimeSec }); },
       onstreamcompleted: () => eventBus?.emit('avplay:ended', {}),
       onerror: (code) => eventBus?.emit('avplay:error', { code }),
     });
 
     try {
-      await new Promise<void>((resolve, reject) => {
-        avplay.prepareAsync(resolve, (err) => reject(err instanceof Error ? err : new Error(String(err))));
-      });
+      await prepareAvPlayWithTimeout(avplay, timeoutMs);
     } catch (err: unknown) {
       safeCloseHandle();
       throw err;
     }
   };
-
-  const play = (): void => { avplay?.play(); };
-  const pause = (): void => { avplay?.pause(); };
 
   const suspend = (): void => {
     if (!opened || !avplay || suspended) return;
@@ -86,53 +98,50 @@ export const createTizenAvPlayDriver = (options: {
       if (typeof avplay.suspend === 'function') avplay.suspend();
       else avplay.pause();
       eventBus?.emit('avplay:suspended', { currentTimeSec });
-    } catch {
-      /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay suspend state mismatch */
-      suspended = true;
-    }
+    } catch { /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay suspend state mismatch */ suspended = true; }
   };
 
-  const restore = (): void => {
+  const restore = async (): Promise<void> => {
     if (!opened || !avplay || !suspended) return;
     suspended = false;
-    try {
-      if (typeof avplay.restore === 'function') {
-        avplay.restore(activeUrl, Math.round(currentTimeSec * 1000), false);
-      } else {
+
+    if (streamIsLive) {
+      safeCloseHandle();
+      try {
+        const nextUrl = (await onLiveWakeReanchor?.(activeUrl)) || activeUrl;
+        await loadInternal(nextUrl, activeDrm, true, wakeTimeoutMs);
         avplay.play();
+        eventBus?.emit('avplay:live-reanchored', { url: nextUrl });
+      } catch (err: unknown) {
+        safeCloseHandle();
+        eventBus?.emit('avplay:wake-failed', { url: activeUrl, error: err instanceof Error ? err.message : String(err) });
+        eventBus?.emit('avplay:error', { code: 'WAKE_REANCHOR_FAILED' });
       }
-      eventBus?.emit('avplay:restored', { currentTimeSec });
-    } catch {
-      /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay restore state mismatch */
-      suspended = false;
+      return;
     }
+
+    try {
+      if (typeof avplay.restore === 'function') avplay.restore(activeUrl, Math.round(currentTimeSec * 1000), false);
+      else avplay.play();
+      eventBus?.emit('avplay:restored', { currentTimeSec });
+    } catch { /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay restore state mismatch */ suspended = false; }
   };
 
-  const seekToSec = (sec: number): void => {
-    const ms = Math.max(0, Math.round(sec * 1000));
-    currentTimeSec = ms / 1000;
-    avplay?.seekTo(ms);
-  };
-
-  const stop = (): void => {
-    if (!opened || !avplay) return;
-    try { avplay.stop(); } catch { /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay INVALID_STATE */ opened = false; }
-  };
-
-  const destroy = (): void => {
-    safeCloseHandle();
-  };
+  const stopGuard = lifecycleGuard?.start();
+  const offSuspend = eventBus?.on('platform:suspend', () => suspend());
+  const offResume = eventBus?.on('platform:resume', () => { void restore(); });
 
   return Object.freeze({
     available: Boolean(avplay),
-    load,
-    play,
-    pause,
-    seekToSec,
+    load: (url: string, drm?: TizenAvPlayDrmConfig, opts?: { isLive?: boolean }) =>
+      loadInternal(url, drm, opts?.isLive, 0),
+    play: () => { avplay?.play(); },
+    pause: () => { avplay?.pause(); },
+    seekToSec: (sec: number) => { const ms = Math.max(0, Math.round(sec * 1000)); currentTimeSec = ms / 1000; avplay?.seekTo(ms); },
     suspend,
     restore,
-    stop,
-    destroy,
+    stop: () => { if (opened && avplay) { try { avplay.stop(); } catch { /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay INVALID_STATE */ opened = false; } } },
+    destroy: () => { offSuspend?.(); offResume?.(); stopGuard?.(); lifecycleGuard?.stop(); safeCloseHandle(); },
     getCurrentTimeSec: () => currentTimeSec,
   });
 };

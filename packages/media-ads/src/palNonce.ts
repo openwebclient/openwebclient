@@ -48,14 +48,13 @@ const isPalSdkLike = (value: unknown): value is PalSdkLike => {
   );
 };
 
-const resolveGlobalPalSdk = (): PalSdkLike | null => {
-  if (typeof globalThis === 'undefined') return null;
-  const google = Reflect.get(globalThis, 'google');
-  if (!google || typeof google !== 'object') return null;
+const hasGoogle = (g: unknown): g is { google?: { ima?: { pal?: unknown } } } =>
+  Boolean(g && typeof g === 'object' && 'google' in g);
 
-  const ima = Reflect.get(google, 'ima');
-  if (!ima || typeof ima !== 'object') return null;
-  const pal = Reflect.get(ima, 'pal');
+const resolveGlobalPalSdk = (): PalSdkLike | null => {
+  const g: unknown = typeof globalThis !== 'undefined' ? globalThis : null;
+  if (!hasGoogle(g)) return null;
+  const pal = g.google?.ima?.pal;
   return isPalSdkLike(pal) ? pal : null;
 };
 

@@ -35,4 +35,21 @@ describe('createAdBreakManager', () => {
 
     assert.deepEqual(fired, ['impression', 'q1', 'mid', 'q3', 'complete', 'pod-complete']);
   });
+
+  it('caps sentinel pod counts at 20, rejects non-finite durations, and bounds beacons[] ring buffer', () => {
+    const capped = createAdBreakManager({ maxBeacons: 5 });
+    const manyAds = Array.from({ length: 25 }, (_, i) => ({ id: `ad-${i}`, durationSec: 10 }));
+    manyAds.push({ id: 'bad-nan', durationSec: Number.NaN });
+    manyAds.push({ id: 'bad-inf', durationSec: Number.POSITIVE_INFINITY });
+
+    const st = capped.startPod({ id: 'sentinel-pod', ads: manyAds });
+    assert.equal(st.totalAds, 20);
+    for (let i = 0; i < 6; i += 1) capped.advance(10);
+    assert.ok(capped.getBeacons().length <= 5);
+
+    assert.throws(
+      () => capped.startPod({ id: 'invalid-pod', ads: [{ id: 'bad', durationSec: Number.NaN }] }),
+      /at least one ad/i,
+    );
+  });
 });
