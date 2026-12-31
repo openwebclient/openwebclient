@@ -1,4 +1,5 @@
 import type { EventBus } from '@openwebclient/data-types/runtime';
+import { DRM_ERROR_CODES, DRM_KEY_STATUSES, DRM_KEY_SYSTEMS, isDrmKeySystem } from './drmEnums.ts';
 import type {
   CodedError,
   DrmFetchLike,
@@ -6,12 +7,7 @@ import type {
   DrmNavigatorLike,
 } from './types.ts';
 
-/** Standard EME key system identifiers supported across desktop, mobile, and CTV clients. */
-export const DRM_KEY_SYSTEMS = Object.freeze({
-  WIDEVINE: 'com.widevine.alpha',
-  PLAYREADY: 'com.microsoft.playready',
-  FAIRPLAY: 'com.apple.fps.1_0',
-} as const);
+export { DRM_ERROR_CODES, DRM_KEY_STATUSES, DRM_KEY_SYSTEMS, isDrmKeySystem };
 
 export type {
   CodedError,
@@ -54,8 +50,11 @@ export const detectClockSkewMs = (
   if (!serverDateHeader) return { skewed: false, skewMs: 0 };
   const serverMs = Date.parse(serverDateHeader);
   if (!Number.isFinite(serverMs)) return { skewed: false, skewMs: 0 };
-  const skewMs = serverMs - localNowMs;
-  return { skewed: Math.abs(skewMs) > thresholdMs, skewMs };
+
+  const safeLocalMs = Number.isFinite(localNowMs) ? localNowMs : Date.now();
+  const safeThresholdMs = Number.isFinite(thresholdMs) && thresholdMs >= 0 ? thresholdMs : 60_000;
+  const skewMs = serverMs - safeLocalMs;
+  return { skewed: Math.abs(skewMs) > safeThresholdMs, skewMs };
 };
 
 /** Creates an Error carrying a machine-readable `code` without unsafe casts. */
@@ -116,10 +115,12 @@ export const emitDrmKeyStatuses = ({
   }
   if (!eventBus) return;
 
-  if (statuses.includes('output-restricted')) {
-    eventBus.emit('drm:error', { code: 'DRM_OUTPUT_RESTRICTED', message: 'HDCP output restriction blocked protected playback.' });
-  } else if (statuses.includes('expired')) {
-    eventBus.emit('drm:error', { code: 'DRM_LICENSE_EXPIRED', message: 'DRM license expired; re-acquisition required.' });
+  if (statuses.includes(DRM_KEY_STATUSES.OUTPUT_RESTRICTED)) {
+    eventBus.emit('drm:error', { code: DRM_ERROR_CODES.OUTPUT_RESTRICTED, message: 'HDCP output restriction blocked protected playback.' });
+  } else if (statuses.includes(DRM_KEY_STATUSES.EXPIRED)) {
+    eventBus.emit('drm:error', { code: DRM_ERROR_CODES.LICENSE_EXPIRED, message: 'DRM license expired; re-acquisition required.' });
+  } else if (statuses.includes(DRM_KEY_STATUSES.INTERNAL_ERROR)) {
+    eventBus.emit('drm:error', { code: DRM_ERROR_CODES.INTERNAL_ERROR, message: 'CDM reported an internal key session error.' });
   } else {
     eventBus.emit('drm:key-status', { keySystem: activeKeySystem, statuses });
   }

@@ -2,6 +2,7 @@ import type { EventBus } from '@openwebclient/data-types/runtime';
 import type { DeviceContext } from '@openwebclient/data-types/device';
 import type { VideoElementLike } from '@openwebclient/data-types/player';
 import {
+  DRM_ERROR_CODES,
   DRM_KEY_SYSTEMS,
   createCodedError,
   emitDrmKeyStatuses,
@@ -45,16 +46,18 @@ export const createDrmController = ({
     audioContentType?: string;
     robustness?: string;
   } = {}) => {
+    activeKeySystem = null;
     if (!navigatorImpl || typeof navigatorImpl.requestMediaKeySystemAccess !== 'function') {
       return { supported: false, keySystem: null, access: null, reason: 'EME API unavailable' };
     }
+    const candidates = preferredSystems.map((s) => s.trim()).filter(Boolean);
     const config: MediaKeySystemConfiguration[] = [{
       initDataTypes: ['cenc'],
       videoCapabilities: [{ contentType: videoContentType, robustness }],
       audioCapabilities: [{ contentType: audioContentType, robustness: 'SW_SECURE_CRYPTO' }],
     }];
 
-    for (const system of preferredSystems) {
+    for (const system of candidates) {
       try {
         const access = await navigatorImpl.requestMediaKeySystemAccess(system, config);
         activeKeySystem = system;
@@ -79,16 +82,19 @@ export const createDrmController = ({
     }
     const probe = await probeSupportedKeySystem();
     if (!probe.supported || !probe.access) {
-      throw createCodedError(probe.reason || 'DRM key system unsupported on this client', 'DRM_UNSUPPORTED');
+      throw createCodedError(probe.reason || 'DRM key system unsupported on this client', DRM_ERROR_CODES.UNSUPPORTED);
     }
     const mediaKeys = await probe.access.createMediaKeys();
     await videoElement.setMediaKeys(mediaKeys);
+    let disposed = false;
 
     const openSession = async (type: string, data: BufferSource): Promise<DrmKeySessionLike> => {
+      if (disposed) throw createCodedError('DRM controller already disposed', DRM_ERROR_CODES.SESSION_ERR);
       const session = mediaKeys.createSession();
       activeSessions.add(session);
 
       session.addEventListener?.('message', async (ev) => {
+        if (disposed) return;
         try {
           await exchangeDrmLicense({
             session, messagePayload: ev.message,
@@ -96,22 +102,24 @@ export const createDrmController = ({
             licenseHeaders, fetchImpl, activeKeySystem, eventBus,
           });
         } catch (err: unknown) {
-          eventBus?.emit('drm:error', readDrmErrorDetail(err, 'DRM_LICENSE_ERR'));
+          eventBus?.emit('drm:error', readDrmErrorDetail(err, DRM_ERROR_CODES.LICENSE_ERR));
         }
       });
 
-      session.addEventListener?.('keystatuseschange', () => emitDrmKeyStatuses({ session, activeKeySystem, eventBus }));
+      session.addEventListener?.('keystatuseschange', () => {
+        if (!disposed) emitDrmKeyStatuses({ session, activeKeySystem, eventBus });
+      });
       await session.generateRequest(type, data);
       return session;
     };
 
     const onEncrypted = (rawEv: unknown): void => {
-      if (!rawEv || typeof rawEv !== 'object') return;
+      if (disposed || !rawEv || typeof rawEv !== 'object') return;
       const rawInitData = Reflect.get(rawEv, 'initData');
       if (!isDrmBufferSource(rawInitData)) return;
       const rawType = Reflect.get(rawEv, 'initDataType');
       openSession(typeof rawType === 'string' && rawType ? rawType : initDataType, rawInitData).catch((err: unknown) => {
-        eventBus?.emit('drm:error', readDrmErrorDetail(err, 'DRM_SESSION_ERR'));
+        if (!disposed) eventBus?.emit('drm:error', readDrmErrorDetail(err, DRM_ERROR_CODES.SESSION_ERR));
       });
     };
     videoElement.addEventListener?.('encrypted', onEncrypted);
@@ -121,7 +129,10 @@ export const createDrmController = ({
       keySystem: activeKeySystem,
       openSession,
       async dispose(): Promise<void> {
+        if (disposed) return;
+        disposed = true;
         videoElement.removeEventListener?.('encrypted', onEncrypted);
+
         const sessions = Array.from(activeSessions);
         activeSessions.clear();
         await Promise.allSettled(

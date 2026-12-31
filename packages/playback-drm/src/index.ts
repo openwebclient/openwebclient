@@ -1,14 +1,28 @@
-export { DRM_KEY_SYSTEMS, detectClockSkewMs } from './licenseExchange.ts';
+export {
+  DRM_ERROR_CODES,
+  DRM_KEY_STATUSES,
+  DRM_KEY_SYSTEMS,
+  HDCP_VERSIONS,
+  isDrmKeyStatus,
+  isDrmKeySystem,
+  isHdcpVersion,
+  type DrmErrorCode,
+  type DrmKeyStatus,
+  type DrmKeySystem,
+  type HdcpVersion,
+} from './drmEnums.ts';
+export { detectClockSkewMs } from './licenseExchange.ts';
 export { createDrmController } from './createDrmController.ts';
+export {
+  resolveHdcpResolutionCap,
+  type HdcpResolutionCap,
+} from './hdcpResolutionCap.ts';
 export {
   createFairPlayController,
   createOfflineLicenseManager,
   extractFairPlayContentId,
-  resolveHdcpResolutionCap,
   type FairPlayController,
   type FairPlayFetchLike,
-  type HdcpResolutionCap,
-  type HdcpVersion,
   type OfflineLicenseManager,
   type OfflineLicenseRecord,
 } from './fairPlayController.ts';

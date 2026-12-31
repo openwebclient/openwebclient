@@ -51,6 +51,10 @@ describe('createDrmController', () => {
     assert.equal(negotiated.supported, true);
     assert.equal(negotiated.keySystem, 'com.widevine.alpha');
     assert.deepEqual(events, ['com.widevine.alpha']);
+
+    const emptyProbe = await sut.probeSupportedKeySystem({ preferredSystems: ['  '] });
+    assert.equal(emptyProbe.supported, false);
+    assert.equal(sut.getActiveKeySystem(), null);
   });
 
   it('reports EME unavailability and surfaces HDCP output-restricted, expired, and HTTP license errors', async () => {
@@ -116,6 +120,8 @@ describe('createDrmController', () => {
 
     videoListeners.get('encrypted')?.({ initDataType: 'cenc', initData: new Uint8Array([9]) });
     await handle.dispose();
+    await handle.dispose();
+    await assert.rejects(() => handle.openSession('cenc', new Uint8Array([1])), /already disposed/);
 
     assert.ok(drmEvents.some((e) => e[0] === 'err' && e[1] === 'DRM_LICENSE_HTTP_403'));
     assert.ok(drmEvents.some((e) => e[0] === 'err' && e[1] === 'DRM_OUTPUT_RESTRICTED'));
