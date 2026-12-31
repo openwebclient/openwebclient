@@ -34,7 +34,9 @@ export {
 } from './atoms/index.ts';
 export {
   DEFAULT_NOTIFICATION_AUTO_DISMISS_MS, NOTIFICATION_AUTO_DISMISS_ATTR, SbcAppVersion, SbcAuditTracePanel, SbcBeforeAfterCard, SbcButton,
-  SbcColdStartBanner, SbcModal, SbcNotificationCenter, SbcResponsiveImage, SbcSideNav, SbcVirtualKeyboard, buildSrcSet,
+  SbcColdStartBanner, SbcModal, SbcNotificationCenter, SbcResponsiveImage, SbcSideNav, SbcVirtualKeyboard, VERSION_CHECK_STATUS, buildSrcSet,
+  isVersionCheckStatus,
   type AuditTraceEntry, type BeforeAfterContrast, type ColdStartStep, type NotificationItem, type PlainGlossaryTerm,
-  type ResponsiveImageSource, type SideNavItem, type SideNavLayout, type SideNavProfileConfig, type SideNavUtilityState
+  type ResponsiveImageSource, type SideNavItem, type SideNavLayout, type SideNavProfileConfig, type SideNavUtilityState,
+  type VersionCheckStatus, type VersionManifestInfo
 } from './primitives/index.ts';

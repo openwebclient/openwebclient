@@ -1,4 +1,10 @@
-export { SbcAppVersion } from './SbcAppVersion.ts';
+export {
+  SbcAppVersion,
+  VERSION_CHECK_STATUS,
+  isVersionCheckStatus,
+  type VersionCheckStatus,
+  type VersionManifestInfo,
+} from './SbcAppVersion.ts';
 export { SbcAuditTracePanel, type AuditTraceEntry } from './SbcAuditTracePanel.ts';
 export { SbcBeforeAfterCard, type BeforeAfterContrast } from './SbcBeforeAfterCard.ts';
 export { SbcButton } from './SbcButton.ts';

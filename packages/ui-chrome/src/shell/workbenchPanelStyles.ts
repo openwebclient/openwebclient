@@ -26,4 +26,5 @@ export const WORKBENCH_PANEL_STYLES = [
   `.comic-card-body h3 a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}`,
   `.comic-meta,.comic-attribution{margin:0;font-size:.8rem;color:var(--sbc-text-muted,#c5a8e6)}`,
   `.comic-card-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:.35rem}`,
+  `.workbench-version-bar{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem;padding:.65rem 0;border-top:1px solid var(--sbc-border,rgba(255,255,255,.08))}`,
 ].join('\n');
