@@ -26,20 +26,18 @@ export const DeployedDevice = /*#__PURE__*/ Object.freeze({
 /** Frozen alias of `DeployedDevice` preserved for target-key lookup parity. */
 export const DeployedDeviceKey = /*#__PURE__*/ Object.freeze({ ...DeployedDevice });
 
-const DEPLOYED_DEVICE_VALUES = new Set<string>(Object.values(DeployedDevice));
-const CLIENT_CLASS_VALUES = new Set<string>(Object.values(CLIENT_CLASSES));
+const inEnum = (obj: Record<string, string>, value: unknown): boolean =>
+  typeof value === 'string' && Object.values(obj).includes(value);
 
 /** Runtime type guard for canonical `DeployedDevice` target identifiers. */
 export const isDeployedDevice = (
   value: unknown,
-): value is (typeof DeployedDevice)[keyof typeof DeployedDevice] =>
-  typeof value === 'string' && DEPLOYED_DEVICE_VALUES.has(value);
+): value is (typeof DeployedDevice)[keyof typeof DeployedDevice] => inEnum(DeployedDevice, value);
 
 /** Runtime type guard for `CLIENT_CLASSES` form-factor values. */
 export const isClientClass = (
   value: unknown,
-): value is (typeof CLIENT_CLASSES)[keyof typeof CLIENT_CLASSES] =>
-  typeof value === 'string' && CLIENT_CLASS_VALUES.has(value);
+): value is (typeof CLIENT_CLASSES)[keyof typeof CLIENT_CLASSES] => inEnum(CLIENT_CLASSES, value);
 
 /** Lowercase user-agent substrings quarantined to `platform/` target detection probes. */
 export const DeviceUserAgent = Object.freeze({
