@@ -26,6 +26,11 @@ export const syncShellSideNavState = (
   };
 
   if (util.profileName) {
-    navEl.profile = { label: util.profileName, initials: util.profileName.slice(0, 2), path: '/profiles' };
+    navEl.profile = {
+      label: util.profileName,
+      initials: util.profileName.slice(0, 2),
+      path: '/profiles',
+      ...(util.profileMode ? { mode: util.profileMode } : {}),
+    };
   }
 };

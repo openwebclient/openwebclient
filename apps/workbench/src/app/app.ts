@@ -54,12 +54,14 @@ export const bootWorkbench = async (): Promise<void> => {
         env?.els.viewHostEl?.querySelector<SbcSourceLauncher>('sbc-source-launcher')?.stop?.();
       }
     },
-    onUtilityState: (_opts, env) =>
-      readWorkbenchUtilityState({
+    onUtilityState: (_opts, env) => ({
+      ...readWorkbenchUtilityState({
         layoutInspectorEl: env?.els.layoutInspectorEl ?? null,
         devTools: refs.devTools ?? { isOpen: () => false },
         profileName: refs.activeBackend?.profiles[0]?.name,
       }),
+      profileMode: 'menu' as const,
+    }),
     start: async ({ env, services, mounted, onDispose }) => {
       if (!env || !services || !mounted) return;
       await startWorkbench({

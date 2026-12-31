@@ -51,7 +51,12 @@ export const bindSideNavDomEvents = (root: ShadowRoot, cb: SideNavEventCallbacks
   root.querySelectorAll('[data-profile-path]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const path = btn.getAttribute('data-profile-path');
+      const mode = btn.getAttribute('data-profile-mode');
       cb.onCloseDropdowns();
+      if (mode === 'menu') {
+        emitComponentEvent(cb.host, 'sbc-profile-menu-toggle', { path });
+        return;
+      }
       if (path) emitComponentEvent(cb.host, 'sbc-navigate', { path });
     });
   });

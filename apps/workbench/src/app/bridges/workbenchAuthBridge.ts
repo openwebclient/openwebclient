@@ -17,11 +17,11 @@ export interface WorkbenchServerSwitcherBridgeDeps {
   readonly renderState: () => void;
 }
 
-/** Creates a session-cached server switcher renderer that hydrates live Jellyfin data and navigates home on sign-in. */
-export const createWorkbenchServerSwitcherBridge = (
+/** Creates a post-auth hydration handler that loads live Jellyfin snapshot and navigates home. */
+export const createJellyfinAuthHydrator = (
   deps: WorkbenchServerSwitcherBridgeDeps,
-): ((host: HTMLElement) => void) => {
-  const handleJellyfinAuthenticated = async (payload: AuthenticatedServerPayload): Promise<void> => {
+): ((payload: AuthenticatedServerPayload) => Promise<void>) =>
+  async (payload: AuthenticatedServerPayload): Promise<void> => {
     try {
       const { formatMixedContentGuidance, loadLiveJellyfinSnapshot } = await import('../../features/catalog/index.ts');
       const snapshot = await loadLiveJellyfinSnapshot({
@@ -54,6 +54,12 @@ export const createWorkbenchServerSwitcherBridge = (
       throw err;
     }
   };
+
+/** Creates a session-cached server switcher renderer that hydrates live Jellyfin data and navigates home on sign-in. */
+export const createWorkbenchServerSwitcherBridge = (
+  deps: WorkbenchServerSwitcherBridgeDeps,
+): ((host: HTMLElement) => void) => {
+  const handleJellyfinAuthenticated = createJellyfinAuthHydrator(deps);
 
   let cachedRenderer: ((host: HTMLElement) => void) | null = null;
   let rendererPromise: Promise<(host: HTMLElement) => void> | null = null;

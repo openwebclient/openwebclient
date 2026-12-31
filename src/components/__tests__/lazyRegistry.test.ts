@@ -16,9 +16,11 @@ import type { CustomElementsRegistryLike } from '../registry.ts';
 import { COMPONENT_REGISTRY } from '../registry.ts';
 
 describe('components/lazyRegistry (#155)', () => {
-  it('maps all 73 registered tags and shared streaming view groups consistently', () => {
+  it('maps all 75 registered tags and shared streaming view groups consistently', () => {
     const allTags = Object.keys(COMPONENT_REGISTRY);
-    assert.equal(allTags.length, 73);
+    assert.equal(allTags.length, 75);
+    assert.equal(COMPONENT_GROUP_MAP['sbc-account-menu'], 'account');
+    assert.equal(COMPONENT_GROUP_MAP['sbc-step-flow-modal'], 'account');
     for (const tag of allTags) {
       assert.ok(tag in COMPONENT_GROUP_MAP, `Missing lazy group mapping for ${tag}`);
     }

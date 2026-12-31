@@ -68,3 +68,10 @@ export type {
   ClientClass, DeployedDeviceValue, DeviceContext, DeviceContextOptions, DeviceDetectionProbe, DeviceInfoSlice, DeviceLifecycleHooks,
   DrmKeySystem, ExitAppResult, FetchDeviceInfoStatusValue, GamepadButtonLabels, RuntimeGlobalLike, VideoCapabilityProfile
 } from './device.ts';
+export {
+  ACCOUNT_ACTION_KIND, ACCOUNT_ACTION_KINDS, ACCOUNT_SESSION_KIND, ACCOUNT_SESSION_KINDS, AUTH_FLOW_STEP_STATUS,
+  AUTH_FLOW_STEP_STATUSES, isAccountActionKind, isAccountSessionKind, isAuthFlowStepStatus, type AccountActionKind,
+  type AccountIdentity, type AccountMenuAction, type AccountMenuContract, type AccountMenuLink, type AccountProfileOption,
+  type AccountSessionKind, type AuthFlowPlugin, type AuthFlowStepField, type AuthFlowStepFieldOption,
+  type AuthFlowStepGateResult, type AuthFlowStepSpec, type AuthFlowStepStatus
+} from './account/index.ts';
