@@ -1,3 +1,4 @@
+import { APP_KIT_ERROR_CODE, AppKitError } from '../errors/index.ts';
 import type { AppNavItem, AppRouteMeta, BuildAppNavItemsOptions } from './types.ts';
 
 const DEFAULT_NAV_LABELS: Readonly<Record<string, string>> = Object.freeze({
@@ -51,7 +52,10 @@ export const assertNavItemsCoveredByRoutes = (
   const routePaths = new Set(routes.map((r) => r.path));
   for (const item of navItems) {
     if (!routePaths.has(item.path)) {
-      throw new Error(`Nav item "${item.label}" (${item.path}) is not covered by any route in routes`);
+      throw new AppKitError(
+        APP_KIT_ERROR_CODE.UNCOVERED_NAV_ITEM,
+        `Nav item "${item.label}" (${item.path}) is not covered by any route in routes`,
+      );
     }
   }
 };

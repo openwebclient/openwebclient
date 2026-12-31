@@ -1,3 +1,4 @@
+import { APP_KIT_ERROR_CODE, AppKitError } from '../errors/index.ts';
 import { bindRouteLoaders, compileRoutes, type BindRouteLoadersOptions } from './compileRoutes.ts';
 import { resolveAppRoute, resolveMatchedAppRoute, resolveNavPath } from './resolveRoute.ts';
 import type { RouteSlice } from './routeSlice.ts';
@@ -51,7 +52,10 @@ export const createBoundRouteResolver = <
 
   const fallbackRoute = routes.find((route) => route.view === defaultViewId) ?? routes[0];
   if (!fallbackRoute) {
-    throw new Error(`BoundRouteResolver requires at least one route (missing defaultViewId "${defaultViewId}")`);
+    throw new AppKitError(
+      APP_KIT_ERROR_CODE.MISSING_FALLBACK_ROUTE,
+      `BoundRouteResolver requires at least one route (missing defaultViewId "${defaultViewId}")`,
+    );
   }
 
   return Object.freeze({

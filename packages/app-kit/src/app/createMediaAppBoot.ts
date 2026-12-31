@@ -10,6 +10,7 @@ import { createClientRouter } from '@build-once-spa/client-router';
 import { createEventBus } from '@openwebclient/core/eventBus';
 import { createReactiveStore } from '@openwebclient/core/store/index';
 import { createSpatialDomNavigator } from '@openwebclient/platform/spatialDomNavigator';
+import { APP_KIT_ERROR_CODE, AppKitError } from '../errors/index.ts';
 import { assertNavItemsCoveredByRoutes, resolveAppRoute, type AppViewId } from '../routing/index.ts';
 import type { RouteOpsSignalsSinkLike } from '../shell/index.ts';
 import { createPlatformRuntime } from './createPlatformRuntime.ts';
@@ -87,7 +88,12 @@ export const createMediaAppBoot = <
     },
 
     mount: (ctx: BootServicesContext<TEnv, undefined, MediaAppBootServices<TView, TSink>>): MediaAppBootMounted<TCtx, TView> => {
-      if (!ctx.services) throw new Error('Media app boot services were not initialized');
+      if (!ctx.services) {
+        throw new AppKitError(
+          APP_KIT_ERROR_CODE.BOOT_SERVICES_UNINITIALIZED,
+          'Media app boot services were not initialized',
+        );
+      }
 
       const { viewHostEl = null, mainEl = null, shellEl = null, navEl = null } = options.getShellElements(ctx.env);
       const spatialNav = shellEl ? createSpatialDomNavigator({ rootContainer: shellEl, eventBus: ctx.services.eventBus }) : null;

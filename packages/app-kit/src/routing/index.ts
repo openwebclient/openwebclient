@@ -1,4 +1,12 @@
 export {
+  APP_KIT_ERROR_CODE,
+  APP_KIT_ERROR_CODES,
+  AppKitError,
+  isAppKitErrorCode,
+  type AppKitErrorCode,
+  type AppKitErrorOptions,
+} from '../errors/index.ts';
+export {
   createBoundRouteResolver,
   type BoundRouteResolver,
   type BoundRouteResolverOptions,
