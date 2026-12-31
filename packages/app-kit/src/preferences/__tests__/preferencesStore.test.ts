@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createEventBus, createReactiveStore } from '@openwebclient/core';
+import { STORE_ACTIONS, createEventBus, createReactiveStore } from '@openwebclient/core';
 import { STORAGE_KEYS } from '@openwebclient/primitives/storage-keys';
 import {
   APP_PREFERENCES_SCHEMA_VERSION,
@@ -145,9 +145,9 @@ describe('app-kit/preferencesStore', () => {
     assert.equal(clientStore.getState().profiles.activeProfileId, 'prof-7');
 
     // clientStore dispatch propagates back to prefsStore
-    clientStore.dispatch('SETTINGS/UPDATE', { subtitleLanguage: 'fr-FR' });
+    clientStore.dispatch(STORE_ACTIONS.SETTINGS_UPDATE, { subtitleLanguage: 'fr-FR' });
     assert.equal(prefsStore.get().subtitleLang, 'fr-FR');
-    clientStore.dispatch('PROFILE/SELECT', 'prof-42');
+    clientStore.dispatch(STORE_ACTIONS.PROFILE_SELECT, 'prof-42');
     assert.equal(prefsStore.get().activeProfileId, 'prof-42');
 
     // reset() restores defaults and notifies

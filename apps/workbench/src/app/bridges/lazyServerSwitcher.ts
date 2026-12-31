@@ -1,3 +1,4 @@
+import { STORE_ACTIONS } from '@openwebclient/core';
 import {
   handleServerActionEvent,
   handleServerAuthEvent,
@@ -73,7 +74,7 @@ export const createLazyServerSwitcher = (deps: LazyServerSwitcherDeps) => {
       pending.delete(host);
       const ctrl = createServerSwitchController({
         ...(typeof window !== 'undefined' ? { pageOrigin: window.location.origin, eventTarget: window } : { eventTarget: null }),
-        onNotify: (message) => deps.store.dispatch('NOTIFICATION/PUSH', { message }),
+        onNotify: (message) => deps.store.dispatch(STORE_ACTIONS.NOTIFICATION_PUSH, { message }),
         onFlavorSwitch: (flavor) => deps.applyBackendFlavor(flavor, true),
         onStateChange: deps.renderState,
       });

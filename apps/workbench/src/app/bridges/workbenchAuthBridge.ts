@@ -1,3 +1,4 @@
+import { STORE_ACTIONS } from '@openwebclient/core';
 import type { AuthenticatedServerPayload } from '@openwebclient/app-kit/servers';
 import type { ClientRouter, ClientState, ReactiveStore } from '@openwebclient/core';
 import type { PlaybackEngine } from '@openwebclient/media-core';
@@ -40,7 +41,7 @@ export const createWorkbenchServerSwitcherBridge = (
       }
 
       deps.onSummaryChange(snapshot.label);
-      deps.store.dispatch('NOTIFICATION/PUSH', {
+      deps.store.dispatch(STORE_ACTIONS.NOTIFICATION_PUSH, {
         message: snapshot.mixedContentOrigin
           ? formatMixedContentGuidance(snapshot.mixedContentOrigin)
           : `Connected to ${snapshot.label} (${snapshot.items.length} items loaded).`,
@@ -49,7 +50,7 @@ export const createWorkbenchServerSwitcherBridge = (
       deps.router.navigate('/');
     } catch (err) {
       const detail = err instanceof Error && err.message ? err.message : 'Failed to load live Jellyfin catalog.';
-      deps.store.dispatch('NOTIFICATION/PUSH', { message: `Jellyfin catalog error: ${detail}` });
+      deps.store.dispatch(STORE_ACTIONS.NOTIFICATION_PUSH, { message: `Jellyfin catalog error: ${detail}` });
       throw err;
     }
   };

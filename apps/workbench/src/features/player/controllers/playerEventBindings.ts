@@ -1,3 +1,4 @@
+import { STORE_ACTIONS } from '@openwebclient/core';
 import type { ClientState, ReactiveStore } from '@openwebclient/core';
 import type { PlaybackEngine } from '@openwebclient/media-core';
 import { getEventDetailRecord, readRecordBoolean } from '@openwebclient/ui-kit/dom-utils';
@@ -30,7 +31,7 @@ export interface WorkbenchPlayerEventDeps {
 export const bindPlayerEvents = (deps: WorkbenchPlayerEventDeps): (() => void) => {
   const { feedback, store } = deps;
   const pushToast = (message: string): void => {
-    store.dispatch('NOTIFICATION/PUSH', { message });
+    store.dispatch(STORE_ACTIONS.NOTIFICATION_PUSH, { message });
   };
 
   const onPlayerAction: EventListener = async (e) => {

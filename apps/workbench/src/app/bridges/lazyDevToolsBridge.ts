@@ -6,7 +6,7 @@ import { applyDeviceTargetPresentation, applyTheme } from '@openwebclient/ui-tok
 import { syncPresetFavicon } from '../../shared/themeFavicon.ts';
 import type { PlaybackEngine } from '@openwebclient/media-core';
 import type { SbcDevToolsOverlay } from '@openwebclient/ui-chrome';
-import { getDefaultViewportReclaimer } from '@openwebclient/core';
+import { STORE_ACTIONS, getDefaultViewportReclaimer } from '@openwebclient/core';
 import type { OpsSignalsClient } from '@openwebclient/core';
 import type { ShellDisplayBridge } from '@openwebclient/app-kit/shell';
 import { selectStoreSnapshot, type WorkbenchBackendSnapshot } from '../../shared/index.ts';
@@ -70,7 +70,7 @@ export const createLazyDevToolsBridge = (deps: LazyDevToolsDeps): LazyDevToolsHa
       onSelectTheme: (themeId) => {
         const theme = applyTheme(themeId);
         syncPresetFavicon(theme.id, theme.palette);
-        deps.store.dispatch('NOTIFICATION/PUSH', { message: `Theme: ${theme.label}` });
+        deps.store.dispatch(STORE_ACTIONS.NOTIFICATION_PUSH, { message: `Theme: ${theme.label}` });
         deps.renderState();
       },
       onSelectTarget: deps.switchDeviceTarget,

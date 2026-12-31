@@ -8,8 +8,8 @@ export { isRecord, pickStrings, safeJsonParse, toRecordArray, toStringRecord } f
 export { mockFactory } from './mockFactory.ts';
 export { createPluginRegistry, type CreatePluginRegistryOptions } from './pluginRegistry.ts';
 export {
-  BUILT_IN_REDUCERS, createComputed, createDefaultClientState, createReactiveStore, createSignal, type ClientState,
-  type CreateReactiveStoreOptions, type RuntimeConfigSnapshotLike
+  BUILT_IN_REDUCERS, STORE_ACTIONS, createComputed, createDefaultClientState, createReactiveStore, createSignal,
+  type BuiltInStoreActionType, type ClientState, type CreateReactiveStoreOptions, type RuntimeConfigSnapshotLike
 } from './store/index.ts';
 export {
   createClientRouter, createDeepLinkCoordinator, createPageStateSaver, type CreateClientRouterOptions, type DeepLinkCoordinator,

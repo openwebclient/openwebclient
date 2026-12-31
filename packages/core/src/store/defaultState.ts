@@ -1,8 +1,10 @@
 import { isRecord } from '../guards.ts';
 import type { StoreReducer } from '../types.ts';
 import type { ClientState } from './clientState.ts';
+import { STORE_ACTIONS, type BuiltInStoreActionType } from './storeActions.ts';
 
 export type { ClientState, RuntimeConfigSnapshotLike } from './clientState.ts';
+export { STORE_ACTIONS, type BuiltInStoreActionType } from './storeActions.ts';
 
 export const createDefaultClientState = (): ClientState => {
   return {
@@ -35,12 +37,12 @@ const isRecordWithId = (value: unknown): value is { id: string; [key: string]: u
 };
 
 /** Default pure reducers handling auth, watchlist, history, settings, notifications, and playback actions. */
-export const BUILT_IN_REDUCERS: Readonly<Record<string, StoreReducer<ClientState>>> = Object.freeze({
-  'STATE/PATCH': (prev, payload) => {
+export const BUILT_IN_REDUCERS: Readonly<Record<BuiltInStoreActionType, StoreReducer<ClientState>>> = Object.freeze({
+  [STORE_ACTIONS.STATE_PATCH]: (prev, payload) => {
     const rec = isRecord(payload) ? payload : null;
     return rec ? { ...prev, ...rec } : prev;
   },
-  'AUTH/SET_SESSION': (prev, payload) => {
+  [STORE_ACTIONS.AUTH_SET_SESSION]: (prev, payload) => {
     const rec = isRecord(payload) ? payload : null;
     if (!rec) return prev;
 
@@ -60,7 +62,7 @@ export const BUILT_IN_REDUCERS: Readonly<Record<string, StoreReducer<ClientState
       },
     };
   },
-  'WATCHLIST/TOGGLE': (prev, payload) => {
+  [STORE_ACTIONS.WATCHLIST_TOGGLE]: (prev, payload) => {
     if (!isRecordWithId(payload)) return prev;
     const exists = prev.watchlist.some((w) => w.id === payload.id);
     return {
@@ -70,7 +72,7 @@ export const BUILT_IN_REDUCERS: Readonly<Record<string, StoreReducer<ClientState
         : [payload, ...prev.watchlist],
     };
   },
-  'HISTORY/RECORD': (prev, payload) => {
+  [STORE_ACTIONS.HISTORY_RECORD]: (prev, payload) => {
     if (!isRecordWithId(payload)) return prev;
     const filtered = prev.watchHistory.filter((h) => h.id !== payload.id);
     return {
@@ -78,15 +80,15 @@ export const BUILT_IN_REDUCERS: Readonly<Record<string, StoreReducer<ClientState
       watchHistory: [{ ...payload, updatedAt: Date.now() }, ...filtered].slice(0, 50),
     };
   },
-  'HISTORY/CLEAR': (prev) => ({ ...prev, watchHistory: [] }),
-  'SETTINGS/UPDATE': (prev, payload) => {
+  [STORE_ACTIONS.HISTORY_CLEAR]: (prev) => ({ ...prev, watchHistory: [] }),
+  [STORE_ACTIONS.SETTINGS_UPDATE]: (prev, payload) => {
     return isRecord(payload) ? { ...prev, settings: { ...prev.settings, ...payload } } : prev;
   },
-  'PROFILE/SELECT': (prev, payload) => ({
+  [STORE_ACTIONS.PROFILE_SELECT]: (prev, payload) => ({
     ...prev,
     profiles: { ...prev.profiles, activeProfileId: typeof payload === 'string' ? payload : null },
   }),
-  'NOTIFICATION/PUSH': (prev, payload) => {
+  [STORE_ACTIONS.NOTIFICATION_PUSH]: (prev, payload) => {
     if (!isRecord(payload)) return prev;
     const msg = typeof payload['message'] === 'string' ? payload['message'].trim() : '';
     if (msg && prev.notifications.some((n) => n['message'] === msg)) return prev;
@@ -96,15 +98,15 @@ export const BUILT_IN_REDUCERS: Readonly<Record<string, StoreReducer<ClientState
     };
     return { ...prev, notifications: [...prev.notifications, note] };
   },
-  'NOTIFICATION/DISMISS': (prev, payload) => ({
+  [STORE_ACTIONS.NOTIFICATION_DISMISS]: (prev, payload) => ({
     ...prev,
     notifications: prev.notifications.filter((n) => n.id !== payload),
   }),
-  'PLAYHEAD/UPDATE': (prev, payload) => {
+  [STORE_ACTIONS.PLAYHEAD_UPDATE]: (prev, payload) => {
     return isRecord(payload) ? { ...prev, playhead: { ...prev.playhead, ...payload } } : prev;
   },
-  'ERROR/SET': (prev, payload) => ({ ...prev, activeError: isRecord(payload) ? payload : null }),
-  'FLAGS/SET': (prev, payload) => {
+  [STORE_ACTIONS.ERROR_SET]: (prev, payload) => ({ ...prev, activeError: isRecord(payload) ? payload : null }),
+  [STORE_ACTIONS.FLAGS_SET]: (prev, payload) => {
     return isRecord(payload) ? { ...prev, featureFlags: { ...prev.featureFlags, ...payload } } : prev;
   },
 });

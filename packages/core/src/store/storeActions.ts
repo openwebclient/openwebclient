@@ -1,0 +1,18 @@
+/** Canonical frozen store action type constants for `@openwebclient/core` (`RFC-001-TOTAL-COUPLED-REGISTRIES`). */
+export const STORE_ACTIONS = Object.freeze({
+  STATE_PATCH: 'STATE/PATCH',
+  AUTH_SET_SESSION: 'AUTH/SET_SESSION',
+  WATCHLIST_TOGGLE: 'WATCHLIST/TOGGLE',
+  HISTORY_RECORD: 'HISTORY/RECORD',
+  HISTORY_CLEAR: 'HISTORY/CLEAR',
+  SETTINGS_UPDATE: 'SETTINGS/UPDATE',
+  PROFILE_SELECT: 'PROFILE/SELECT',
+  NOTIFICATION_PUSH: 'NOTIFICATION/PUSH',
+  NOTIFICATION_DISMISS: 'NOTIFICATION/DISMISS',
+  PLAYHEAD_UPDATE: 'PLAYHEAD/UPDATE',
+  ERROR_SET: 'ERROR/SET',
+  FLAGS_SET: 'FLAGS/SET',
+} as const);
+
+/** Closed-world union of all built-in store action types. */
+export type BuiltInStoreActionType = (typeof STORE_ACTIONS)[keyof typeof STORE_ACTIONS];

@@ -1,3 +1,4 @@
+import { STORE_ACTIONS } from '@openwebclient/core';
 import type { ClientRouter } from '@build-once-spa/client-router';
 import type { ClientState, ReactiveStore } from '@openwebclient/core';
 import type { PlaybackEngine } from '@openwebclient/media-core';
@@ -124,13 +125,13 @@ export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): (() => vo
   listenDoc('sbc-setting-change', (e) => {
     const detail = getEventDetailRecord(e);
     const key = readRecordString(detail, 'key');
-    if (key) opts.store.dispatch('SETTINGS/UPDATE', { [key]: detail?.['value'] });
+    if (key) opts.store.dispatch(STORE_ACTIONS.SETTINGS_UPDATE, { [key]: detail?.['value'] });
     opts.renderState();
   });
 
   listenDoc('sbc-dismiss-notification', (e) => {
     const id = readRecordString(getEventDetailRecord(e), 'id');
-    if (id) opts.store.dispatch('NOTIFICATION/DISMISS', id);
+    if (id) opts.store.dispatch(STORE_ACTIONS.NOTIFICATION_DISMISS, id);
     opts.renderState();
   });
 

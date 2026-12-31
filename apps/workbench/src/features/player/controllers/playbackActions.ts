@@ -1,3 +1,4 @@
+import { STORE_ACTIONS } from '@openwebclient/core';
 import { ensureComponentsForView } from '#src/components/lazyRegistry.js';
 import type { ClientRouter } from '@build-once-spa/client-router';
 import { createPlaybackActionController, type PlaybackActionPlayOptions } from '@openwebclient/app-kit/player';
@@ -53,7 +54,7 @@ export const createPlayItem = (deps: PlaybackActionDeps): (
   createPlaybackActionController<WorkbenchSampleItem, PlayItemSource, DeviceContext, EventBus, unknown>({
     defaultSource: 'details',
     navigate: (path) => { deps.router.navigate(path); },
-    notify: (message) => { deps.store.dispatch('NOTIFICATION/PUSH', { message }); },
+    notify: (message) => { deps.store.dispatch(STORE_ACTIONS.NOTIFICATION_PUSH, { message }); },
     feedback: deps.feedback,
     getDeviceContext: deps.getDeviceContext,
     eventBus: deps.eventBus,
