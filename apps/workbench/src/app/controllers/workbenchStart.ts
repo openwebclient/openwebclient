@@ -1,7 +1,7 @@
-import { STORE_ACTIONS } from '@openwebclient/core';
+import { STORE_ACTIONS, type OpsSignalsClient } from '@openwebclient/core';
 import type { DisposeCallback } from '@build-once-spa/app-boot';
-import type { MediaBootPresetMounted, MediaBootPresetServices } from '@openwebclient/app-kit/app';
-import { needsPlaybackEngine } from '@openwebclient/app-kit/routing';
+import type { MediaAppBootMounted, MediaAppBootServices } from '@openwebclient/app-kit/app';
+import { needsPlaybackEngine, type AppViewId } from '@openwebclient/app-kit/routing';
 import { handleShellKeyDown } from '@openwebclient/app-kit/shell/keys';
 import { createActionFeedback } from '@openwebclient/ui-chrome/action-feedback';
 import type { SbcSearchView } from '@openwebclient/ui-catalog';
@@ -30,11 +30,12 @@ export interface WorkbenchBootRefs {
 /** Tier 3 workbench `start` phase wiring actions, lazy DevTools, deep links, and route events. */
 export const startWorkbench = async (opts: {
   readonly env: { readonly els: ReturnType<typeof queryWorkbenchElements>; readonly urlQuery: Record<string, string> };
-  readonly services: MediaBootPresetServices; readonly mounted: MediaBootPresetMounted;
+  readonly services: MediaAppBootServices<AppViewId, OpsSignalsClient>;
+  readonly mounted: MediaAppBootMounted;
   readonly refs: WorkbenchBootRefs; readonly onDispose: (fn: DisposeCallback) => void; readonly unmountPlayer: () => void;
 }): Promise<void> => {
-  const { env: { els, urlQuery }, services, mounted: { shell }, refs, onDispose, unmountPlayer } = opts;
-  const { eventBus, store, router, spatialNav, opsSignals, getDeviceContext, getInputManager, switchDeviceTarget } = services;
+  const { env: { els, urlQuery }, services, mounted: { shell, spatialNav }, refs, onDispose, unmountPlayer } = opts;
+  const { eventBus, store, router, opsSignals, getDeviceContext, getInputManager, switchDeviceTarget } = services;
   const prefs = createWorkbenchPreferencesProxy(store);
   onDispose(() => { prefs.dispose(); unmountPlayer(); });
   void import('@openwebclient/app-kit/views/watchlist').then((m) => onDispose(m.bindWatchlistPersistence(store)));
@@ -49,8 +50,8 @@ export const startWorkbench = async (opts: {
   const runtimeCfg = createLazyRuntimeConfigBridge({ store, eventBus, deviceTargetId: getDeviceContext().targetId });
   onDispose(() => runtimeCfg.dispose());
   const displayBridge = shell.displayBridge;
-  if (!displayBridge) throw new Error('Display Matrix bridge failed to initialize');
-  if (!spatialNav) throw new Error('Spatial navigator failed to initialize');
+  if (!displayBridge || !spatialNav || !opsSignals) throw new Error('Workbench shell dependencies failed to initialize');
+
   els.layoutInspectorEl?.attachController(displayBridge.controller, els.shellEl);
 
   const ensurePlayerMounted = (): SbcVideoPlayer | null => {

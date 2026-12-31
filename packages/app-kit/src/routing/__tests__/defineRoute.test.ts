@@ -1,14 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  ALL_APP_ROUTES,
   ALL_ROUTE_SLICES,
-  APP_ROUTE_MANIFEST,
-  APP_VIEW_ID,
-  CORE_APP_ROUTES,
   CORE_ROUTE_SLICES,
   EXTENDED_ROUTE_SLICES,
-  VIEW_COMPONENT_GROUPS,
+  ROUTE_TIER,
   bindRouteLoaders,
   compileRoutes,
   createTieredViewRegistry,
@@ -50,12 +46,8 @@ describe('app-kit/routing defineRoute, compileRoutes & bindRouteLoaders', () => 
   });
 
   it('enables 1-hop resolution via compileRoutes and bindRouteLoaders', async () => {
-    const coreIds = Object.values(APP_VIEW_ID).filter(
-      (id): id is CoreAppViewId => APP_ROUTE_MANIFEST[id].tier === 'core',
-    );
-    const extIds = Object.values(APP_VIEW_ID).filter(
-      (id): id is ExtendedAppViewId => APP_ROUTE_MANIFEST[id].tier === 'extended',
-    );
+    const coreIds = ALL_ROUTE_SLICES.filter((s) => s.tier === ROUTE_TIER.CORE).map((s) => s.id);
+    const extIds = ALL_ROUTE_SLICES.filter((s) => s.tier === ROUTE_TIER.EXTENDED).map((s) => s.id);
 
     const coreMap: Record<string, LazyViewLoader> = Object.fromEntries(
       coreIds.map((id) => [id, async () => () => {}]),
@@ -93,14 +85,5 @@ describe('app-kit/routing defineRoute, compileRoutes & bindRouteLoaders', () => 
     assert.equal(adminMatch.matched.needsPlaybackEngine, false);
     const adminView = await adminMatch.matched.loadView();
     assert.equal(typeof adminView.unmount, 'function');
-  });
-
-  it('preserves deprecated aliases consistent with compiled slices', () => {
-    assert.deepEqual(CORE_APP_ROUTES, compileRoutes(CORE_ROUTE_SLICES));
-    assert.deepEqual(ALL_APP_ROUTES, compileRoutes(ALL_ROUTE_SLICES));
-    for (const slice of ALL_ROUTE_SLICES) {
-      assert.equal(APP_ROUTE_MANIFEST[slice.id], slice);
-      assert.deepEqual(VIEW_COMPONENT_GROUPS[slice.id], slice.componentGroups);
-    }
   });
 });

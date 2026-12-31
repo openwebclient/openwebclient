@@ -1,18 +1,21 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  CORE_APP_ROUTES,
   CORE_HOME_ROUTE,
+  CORE_ROUTE_SLICES,
   buildAppNavItems,
+  compileRoutes,
   extendAppRoutes,
   resolveAppRoute,
   resolveMatchedAppRoute,
   resolveNavPath,
 } from '../index.ts';
 
+const CORE_ROUTES = compileRoutes(CORE_ROUTE_SLICES);
+
 describe('app-kit/routing', () => {
-  it('defines canonical CORE_APP_ROUTES and merges extension routes without duplicates', () => {
-    const paths = CORE_APP_ROUTES.map((r) => r.path);
+  it('defines canonical CORE_ROUTE_SLICES and merges extension routes without duplicates', () => {
+    const paths = CORE_ROUTES.map((r) => r.path);
     assert.ok(paths.includes('/'));
     assert.ok(paths.includes('/browse'));
     assert.ok(paths.includes('/library/:category'));
@@ -40,25 +43,25 @@ describe('app-kit/routing', () => {
   });
 
   it('resolves routes, params, matched fallbacks, and active nav paths', () => {
-    const details = resolveAppRoute(CORE_APP_ROUTES, '/details/ep-201?autoplay=1');
+    const details = resolveAppRoute(CORE_ROUTES, '/details/ep-201?autoplay=1');
     assert.equal(details.matched.view, 'details');
     assert.deepEqual(details.params, { id: 'ep-201' });
 
-    const reader = resolveAppRoute(CORE_APP_ROUTES, '/reader/issue-1');
+    const reader = resolveAppRoute(CORE_ROUTES, '/reader/issue-1');
     assert.equal(reader.matched.view, 'reader');
     assert.deepEqual(reader.params, { id: 'issue-1' });
 
-    const unknown = resolveAppRoute(CORE_APP_ROUTES, '/does-not-exist', CORE_HOME_ROUTE);
+    const unknown = resolveAppRoute(CORE_ROUTES, '/does-not-exist', CORE_HOME_ROUTE);
     assert.equal(unknown.matched.view, 'home');
-    assert.equal(resolveMatchedAppRoute(CORE_APP_ROUTES, null, CORE_HOME_ROUTE).view, 'home');
-    assert.equal(resolveMatchedAppRoute(CORE_APP_ROUTES, { path: '/unknown', view: 'comics' }).view, 'comics');
+    assert.equal(resolveMatchedAppRoute(CORE_ROUTES, null, CORE_HOME_ROUTE).view, 'home');
+    assert.equal(resolveMatchedAppRoute(CORE_ROUTES, { path: '/unknown', view: 'comics' }).view, 'comics');
 
-    assert.equal(resolveNavPath(CORE_APP_ROUTES, '/player/live-1', true), '/live-tv');
-    assert.equal(resolveNavPath(CORE_APP_ROUTES, '/watch/movie-1', false), '/player');
-    assert.equal(resolveNavPath(CORE_APP_ROUTES, '/details/movie-1', false), '/browse');
-    assert.equal(resolveNavPath(CORE_APP_ROUTES, '/library/anime', false), '/browse');
-    assert.equal(resolveNavPath(CORE_APP_ROUTES, '/reader/c-1', false), '/comics');
-    assert.equal(resolveNavPath(CORE_APP_ROUTES, '/settings', false), '/settings');
+    assert.equal(resolveNavPath(CORE_ROUTES, '/player/live-1', true), '/live-tv');
+    assert.equal(resolveNavPath(CORE_ROUTES, '/watch/movie-1', false), '/player');
+    assert.equal(resolveNavPath(CORE_ROUTES, '/details/movie-1', false), '/browse');
+    assert.equal(resolveNavPath(CORE_ROUTES, '/library/anime', false), '/browse');
+    assert.equal(resolveNavPath(CORE_ROUTES, '/reader/c-1', false), '/comics');
+    assert.equal(resolveNavPath(CORE_ROUTES, '/settings', false), '/settings');
   });
 
   it('builds capability-driven navigation items for workbench and composer configurations', () => {

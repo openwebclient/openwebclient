@@ -1,4 +1,4 @@
-import type { BootMountContext } from '@build-once-spa/app-boot';
+import type { BootMountContext, SpaBootPipelineOptions } from '@build-once-spa/app-boot';
 import type { ClientRouter } from '@build-once-spa/client-router';
 import type { ClientState, EventBus, ReactiveStore } from '@openwebclient/core';
 import type { SideNavProfileMode } from '@openwebclient/data-types/account';
@@ -8,8 +8,7 @@ import type { SpatialDomNavigator } from '@openwebclient/platform/spatialDomNavi
 import type { SbcSideNav } from '@openwebclient/ui-kit';
 import type { ComponentGroupLoader } from '@openwebclient/ui-kit/lazy-registry';
 import type { ResolvedDisplayLayout, ShellContainerElementLike } from '@openwebclient/ui-chrome';
-import type { AppNavItem, AppRouteMeta, AppViewId, ComponentGroupId, TieredViewRegistry } from '../routing/index.ts';
-import type { AppOpsSignalsHandle } from '../shell/opsSignalsClient.ts';
+import type { AppNavItem, AppViewId, BoundRoute, ComponentGroupId } from '../routing/index.ts';
 import type { RouteOpsSignalsSinkLike, ShellDisplayBridge, ShellKeyHandlerDeps } from '../shell/index.ts';
 import type { ChunkRecoveryOptions } from './routeChunkRecovery.ts';
 
@@ -26,7 +25,13 @@ export interface ShellLayoutInspectorLike { open: boolean; }
 export interface ShellUtilityStateInput { readonly view: AppViewId; readonly route: string; readonly isLivePlayback: boolean; }
 
 /** Utility state returned by `onUtilityState`. */
-export interface ShellUtilityStateResult { readonly inspectorOpen?: boolean; readonly devToolsOpen?: boolean; readonly profileName?: string; readonly profileMode?: SideNavProfileMode; readonly themeMode?: 'light' | 'dark'; }
+export interface ShellUtilityStateResult {
+  readonly inspectorOpen?: boolean;
+  readonly devToolsOpen?: boolean;
+  readonly profileName?: string;
+  readonly profileMode?: SideNavProfileMode;
+  readonly themeMode?: 'light' | 'dark';
+}
 
 /** Options for `mountOpenClientShell`. */
 export interface MountOpenClientShellOptions<TCtx = unknown, TView extends AppViewId = AppViewId> {
@@ -36,10 +41,7 @@ export interface MountOpenClientShellOptions<TCtx = unknown, TView extends AppVi
   readonly shellEl?: (ShellContainerElementLike & HTMLElement) | null;
   readonly navEl?: ShellSideNavLike | null;
   readonly navItems?: ReadonlyArray<AppNavItem>;
-  readonly routes?: ReadonlyArray<AppRouteMeta<TView>>;
-  readonly viewRegistry: TieredViewRegistry<TCtx, TView>;
-  readonly ensureComponentsForView?: (view: AppViewId) => Promise<unknown>;
-  readonly areComponentsLoadedForView?: (view: AppViewId) => boolean;
+  readonly routes: ReadonlyArray<BoundRoute<TCtx, TView>>;
   readonly getDeviceContext?: () => DeviceContext;
   readonly onDisplaySync?: (layout: ResolvedDisplayLayout) => void;
   readonly opsSignals?: RouteOpsSignalsSinkLike;
@@ -78,29 +80,10 @@ export interface StandardShellEventBinderOptions {
   readonly renderView?: () => void;
 }
 
-/** Options for `createOpenClientApp`. */
-export interface OpenClientAppOptions<TCtx = unknown, TView extends AppViewId = AppViewId>
-  extends MountOpenClientShellOptions<TCtx, TView> {
-  readonly router: ClientRouter;
-  readonly createViewContext: (route: { readonly view: TView; readonly path: string; readonly params: Readonly<Record<string, string>> }) => TCtx;
-  readonly resolveView?: (path: string) => TView;
-  readonly isLivePlayback?: () => boolean;
-  readonly eventBinder?: Omit<StandardShellEventBinderOptions, 'router'>;
-  readonly onRouteChange?: (view: TView, path: string) => void | Promise<void>;
-}
-
-/** Running OpenClient application handle returned by `createOpenClientApp`. */
-export interface OpenClientAppHandle<TCtx = unknown, TView extends string = AppViewId> {
-  readonly shell: MountedOpenClientShell<TCtx, TView>;
-  readonly router: ClientRouter;
-  start(): Promise<void>;
-  dispose(): void;
-}
-
 /** Component group loader map accepted by `createStandardComponentRegistry`. */
 export type StandardComponentGroupLoaders = Readonly<Record<ComponentGroupId, ComponentGroupLoader>>;
 
-/** Shell DOM elements resolved during the `env` phase for `createMediaBootPreset`. */
+/** Shell DOM elements resolved during the `mount` phase for `createMediaAppBoot`. */
 export interface MediaBootShellElements {
   readonly viewHostEl?: HTMLElement | null;
   readonly mainEl?: HTMLElement | null;
@@ -108,42 +91,57 @@ export interface MediaBootShellElements {
   readonly navEl?: MountOpenClientShellOptions['navEl'];
 }
 
-/** Configuration options for `createMediaBootPreset`. */
-export interface MediaBootPresetOptions<TEnv = undefined, TCtx = unknown, TView extends AppViewId = AppViewId> {
+/** Opt-in telemetry plugin returned by `MediaAppBootOptions.createTelemetry`. */
+export interface MediaAppTelemetryPlugin<TSink extends RouteOpsSignalsSinkLike = RouteOpsSignalsSinkLike> {
+  readonly opsSignals: TSink;
+  readonly getMountedCount?: () => number;
+  readonly getReclaimedCount?: () => number;
+}
+
+/** Configuration options for `createMediaAppBoot`. */
+export interface MediaAppBootOptions<
+  TEnv = undefined,
+  TCtx = unknown,
+  TView extends AppViewId = AppViewId,
+  TSink extends RouteOpsSignalsSinkLike = RouteOpsSignalsSinkLike,
+> extends Pick<
+    SpaBootPipelineOptions<TEnv, undefined, MediaAppBootServices<TView, TSink>, MediaAppBootMounted<TCtx, TView>>,
+    'env' | 'start' | 'dispose' | 'onPhase' | 'pageHideTarget' | 'now'
+  > {
   readonly appName: string;
-  readonly routes: ReadonlyArray<AppRouteMeta<TView>>;
-  readonly navItems: MountOpenClientShellOptions<TCtx, TView>['navItems'];
-  readonly viewRegistry: MountOpenClientShellOptions<TCtx, TView>['viewRegistry'];
+  readonly routes: ReadonlyArray<BoundRoute<TCtx, TView>>;
+  readonly navItems?: MountOpenClientShellOptions<TCtx, TView>['navItems'];
   readonly registerShellComponents?: () => Promise<unknown>;
   readonly initTheme?: () => void;
   readonly getShellElements: (env: TEnv | undefined) => MediaBootShellElements;
   readonly getInitialTargetId?: (env: TEnv | undefined) => string;
   readonly getTargetDocument?: (env: TEnv | undefined) => Document | null;
-  readonly ensureComponentsForView?: (view: AppViewId) => Promise<unknown>;
-  readonly areComponentsLoadedForView?: (view: AppViewId) => boolean;
-  readonly resolveView?: (path: string) => TView;
+  readonly createTelemetry?: (ctx: { readonly appName: string; readonly targetId: string }) => MediaAppTelemetryPlugin<TSink>;
   readonly onDisplaySync?: MountOpenClientShellOptions<TCtx, TView>['onDisplaySync'];
   readonly onLeaveView?: (previousView: AppViewId, nextView: AppViewId, env: TEnv | undefined) => void;
   readonly onUtilityState?: (opts: ShellUtilityStateInput, env: TEnv | undefined) => ShellUtilityStateResult | void;
   readonly onPreloadView?: (
     view: TView,
-    ctx: BootMountContext<TEnv, undefined, MediaBootPresetServices<TView>, MediaBootPresetMounted<TCtx, TView>>,
+    ctx: BootMountContext<TEnv, undefined, MediaAppBootServices<TView, TSink>, MediaAppBootMounted<TCtx, TView>>,
   ) => Promise<unknown> | void;
 }
 
-/** Tier 2 core media services created by `createMediaBootPreset`. */
-export interface MediaBootPresetServices<TView extends string = AppViewId> {
+/** DOM-free core media services created during the `services` phase of `createMediaAppBoot`. */
+export interface MediaAppBootServices<
+  TView extends string = AppViewId,
+  TSink extends RouteOpsSignalsSinkLike = RouteOpsSignalsSinkLike,
+> {
   readonly eventBus: EventBus;
   readonly store: ReactiveStore<ClientState>;
   readonly router: ClientRouter<TView>;
-  readonly spatialNav: SpatialDomNavigator | null;
-  readonly opsSignals: AppOpsSignalsHandle['opsSignals'];
+  readonly opsSignals: TSink | null;
   readonly getDeviceContext: () => DeviceContext;
   readonly getInputManager: () => InputManager;
   readonly switchDeviceTarget: (targetId: string) => DeviceContext;
 }
 
-/** Tier 2 mounted shell state returned by `createMediaBootPreset`. */
-export interface MediaBootPresetMounted<TCtx = unknown, TView extends string = AppViewId> {
+/** Mounted shell and spatial navigator state returned during the `mount` phase of `createMediaAppBoot`. */
+export interface MediaAppBootMounted<TCtx = unknown, TView extends string = AppViewId> {
   readonly shell: MountedOpenClientShell<TCtx, TView>;
+  readonly spatialNav: SpatialDomNavigator | null;
 }

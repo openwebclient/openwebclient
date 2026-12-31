@@ -80,8 +80,11 @@ describe('app-kit/routing frozen enums and runtime guards', () => {
     const repoRoot = resolve(import.meta.dirname, '../../../../..');
     const deprecatedPattern = /\b(CORE_APP_ROUTES|ALL_APP_ROUTES|APP_ROUTE_MANIFEST|VIEW_COMPONENT_GROUPS)\b/;
     const targets = [
-      'packages/app-kit/src/app/createOpenClientApp.ts',
+      'packages/app-kit/src/app/createMediaAppBoot.ts',
+      'packages/app-kit/src/app/mountOpenClientShell.ts',
+      'packages/app-kit/src/app/routePrefetch.ts',
       'packages/app-kit/src/app/shellNavSync.ts',
+      'packages/app-kit/src/app/shellSlotManager.ts',
       'apps/workbench/src/app/routes.ts',
     ];
     for (const relPath of targets) {

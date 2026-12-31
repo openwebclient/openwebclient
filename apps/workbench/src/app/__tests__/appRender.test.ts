@@ -49,7 +49,7 @@ describe('workbench/appRender', () => {
 
     const shell = mountOpenClientShell({
       viewHostEl,
-      viewRegistry: workbenchViewRegistry,
+      routes: WORKBENCH_ROUTES,
     });
 
     const prevDoc: unknown = Reflect.get(globalThis, 'document');

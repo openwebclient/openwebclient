@@ -1,16 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  APP_VIEW_ID,
-  CORE_APP_ROUTES,
+  CORE_ROUTE_SLICES,
+  ROUTE_TIER,
+  bindRouteLoaders,
+  compileRoutes,
   createTieredViewRegistry,
   type CoreAppViewId,
   type ExtendedAppViewId,
   type LazyViewLoader,
 } from '../../routing/index.ts';
-import { createClientRouter } from '@build-once-spa/client-router';
-import { createEventBus } from '@openwebclient/core';
-import { createOpenClientApp } from '../createOpenClientApp.ts';
 import { mountOpenClientShell } from '../mountOpenClientShell.ts';
 import { createStandardComponentRegistry } from '../standardComponentRegistry.ts';
 import { createStandardShellEventBinder } from '../standardShellEventBinder.ts';
@@ -48,7 +47,7 @@ describe('app-kit/app/mountOpenClientShell', () => {
     const unmountedViews: string[] = [];
     let releaseSlowBrowse!: () => void;
 
-    const coreIds = Object.values(APP_VIEW_ID).filter((id): id is CoreAppViewId => CORE_APP_ROUTES.some((r) => r.view === id));
+    const coreIds = CORE_ROUTE_SLICES.filter((s) => s.tier === ROUTE_TIER.CORE).map((s) => s.id);
     const coreMap: Record<string, LazyViewLoader> = Object.fromEntries(
       coreIds.map((id) => [
         id,
@@ -72,6 +71,7 @@ describe('app-kit/app/mountOpenClientShell', () => {
       core,
       loadExtended: async () => emptyExt,
     });
+    const routes = bindRouteLoaders(compileRoutes(CORE_ROUTE_SLICES), registry);
 
     const recordedRoutes: string[] = [];
     const shell = mountOpenClientShell({
@@ -79,7 +79,7 @@ describe('app-kit/app/mountOpenClientShell', () => {
       mainEl,
       navEl,
       navItems: [{ path: '/', label: 'Home' }, { path: '/browse', label: 'Browse' }],
-      viewRegistry: registry,
+      routes,
       opsSignals: {
         recordRouteView: (r) => { recordedRoutes.push(r); },
         recordMemorySnapshot: () => {},
@@ -87,7 +87,6 @@ describe('app-kit/app/mountOpenClientShell', () => {
       onUtilityState: () => ({ themeMode: 'light', inspectorOpen: true, devToolsOpen: false, profileName: 'Alice' }),
     });
 
-    // Start slow browse render, then supersede immediately with home
     const slowTask = shell.renderRoute({ view: 'browse', route: '/browse', ctx: {} });
     await shell.renderRoute({ view: 'home', route: '/', ctx: {} });
     releaseSlowBrowse();
@@ -108,7 +107,7 @@ describe('app-kit/app/mountOpenClientShell', () => {
     assert.equal(shell.getActiveView(), null);
   });
 
-  it('wires createStandardComponentRegistry, createStandardShellEventBinder, and createOpenClientApp', async () => {
+  it('wires createStandardComponentRegistry and createStandardShellEventBinder', async () => {
     const loaders = {
       shell: async () => [],
       discovery: async () => [],
@@ -154,29 +153,71 @@ describe('app-kit/app/mountOpenClientShell', () => {
     assert.deepEqual(navigated, ['/browse']);
     assert.deepEqual(utilities, ['toggle-theme']);
     binderHandle.unbind();
+  });
 
-    const eventBus = createEventBus();
-    const router = createClientRouter({
-      eventBus,
-      routes: [{ path: '/', view: 'home' }, { path: '/browse', view: 'browse' }],
-      runtimeGlobal: { location: { protocol: 'https:', pathname: '/', search: '' } },
-    });
-    const coreIds = Object.values(APP_VIEW_ID).filter((id): id is CoreAppViewId => CORE_APP_ROUTES.some((r) => r.view === id));
-    const coreMap: Record<string, LazyViewLoader> = Object.fromEntries(coreIds.map((id) => [id, async () => () => {}]));
+  it('RFC-005 §4.7: never flips data-active-view, data-layout-variant, or data-panel before loadView() resolves', async () => {
+    const attrs: Record<string, string> = {};
+    const mainAttrs: Record<string, string> = {};
+    const viewHostRaw = { children: [], setAttribute: (k: string, v: string) => { attrs[k] = v; } };
+    const mainRaw = {
+      setAttribute: (k: string, v: string) => { mainAttrs[k] = v; },
+      removeAttribute: (k: string) => { delete mainAttrs[k]; },
+    };
+    const holder: object = { viewHostRaw, mainRaw, ext: {} };
+
+    let releaseBrowse!: () => void;
+    let rejectSearch!: (err: Error) => void;
+    const coreIds = CORE_ROUTE_SLICES.filter((s) => s.tier === ROUTE_TIER.CORE).map((s) => s.id);
+    const coreMap: Record<string, LazyViewLoader> = Object.fromEntries(
+      coreIds.map((id) => [
+        id,
+        async () => {
+          if (id === 'browse') await new Promise<void>((r) => { releaseBrowse = r; });
+          if (id === 'search') await new Promise<void>((_r, rej) => { rejectSearch = rej; });
+          return { mount: () => {} };
+        },
+      ]),
+    );
     const coreHolder: object = { coreMap };
-    const extHolder: object = { m: {} };
-
-    const app = createOpenClientApp({
-      router,
-      viewRegistry: createTieredViewRegistry({
-        core: Reflect.get(coreHolder, 'coreMap'),
-        loadExtended: async () => Reflect.get(extHolder, 'm'),
-      }),
-      createViewContext: ({ view }) => ({ view }),
+    const registry = createTieredViewRegistry({
+      core: Reflect.get(coreHolder, 'coreMap') as Record<CoreAppViewId, LazyViewLoader>,
+      loadExtended: async () => Reflect.get(holder, 'ext') as Record<ExtendedAppViewId, LazyViewLoader>,
     });
-    await app.start();
-    assert.equal(app.shell.getActiveView(), 'home');
-    app.dispose();
+
+    const shell = mountOpenClientShell({
+      viewHostEl: Reflect.get(holder, 'viewHostRaw'),
+      mainEl: Reflect.get(holder, 'mainRaw'),
+      routes: bindRouteLoaders(compileRoutes(CORE_ROUTE_SLICES), registry),
+    });
+
+    await shell.renderRoute({ view: 'home', route: '/', ctx: {} });
+    assert.equal(mainAttrs['data-active-view'], 'home');
+    assert.equal(mainAttrs['data-layout-variant'], 'cinema-bleed');
+    assert.equal(attrs['data-panel'], 'home');
+
+    const pendingBrowse = shell.renderRoute({ view: 'browse', route: '/browse', ctx: {} });
+    await Promise.resolve();
+    // Before loadView() resolves, attributes MUST remain on 'home'
+    assert.equal(mainAttrs['data-active-view'], 'home');
+    assert.equal(mainAttrs['data-layout-variant'], 'cinema-bleed');
+    assert.equal(attrs['data-panel'], 'home');
+
+    releaseBrowse();
+    await pendingBrowse;
+    // After loadView() resolves, all three flip atomically
+    assert.equal(mainAttrs['data-active-view'], 'browse');
+    assert.equal(mainAttrs['data-layout-variant'], 'catalog-grid');
+    assert.equal(attrs['data-panel'], 'browse');
+
+    const failingSearch = shell.renderRoute({ view: 'search', route: '/search', ctx: {} });
+    await Promise.resolve();
+    assert.equal(mainAttrs['data-active-view'], 'browse');
+    assert.equal(attrs['data-panel'], 'browse');
+    rejectSearch(new Error('search chunk failed'));
+    await failingSearch;
+    assert.notEqual(mainAttrs['data-active-view'], 'search');
+    assert.notEqual(attrs['data-panel'], 'search');
+    shell.unmount();
   });
 
   it('commits route attributes atomically on view mount, sets delayed data-route-loading, and prefetches on hover/focus intent', async () => {
@@ -205,7 +246,7 @@ describe('app-kit/app/mountOpenClientShell', () => {
     let releaseBrowse!: () => void;
     const loadedViews: string[] = [];
     const ensuredComponents: string[] = [];
-    const coreIds = Object.values(APP_VIEW_ID).filter((id): id is CoreAppViewId => CORE_APP_ROUTES.some((r) => r.view === id));
+    const coreIds = CORE_ROUTE_SLICES.filter((s) => s.tier === ROUTE_TIER.CORE).map((s) => s.id);
     const coreMap: Record<string, LazyViewLoader> = Object.fromEntries(
       coreIds.map((id) => [
         id,
@@ -224,15 +265,17 @@ describe('app-kit/app/mountOpenClientShell', () => {
       loadExtended: async () => emptyExt,
     });
 
+    const routes = bindRouteLoaders(compileRoutes(CORE_ROUTE_SLICES), registry, {
+      ensureComponentsForView: async (v) => { ensuredComponents.push(v); },
+    });
+
     const viewHostEl: HTMLElement = Reflect.get(holder, 'viewHostRaw');
     const mainEl: HTMLElement = Reflect.get(holder, 'mainRaw');
     const shell = mountOpenClientShell({
       viewHostEl,
       mainEl,
       navEl,
-      routes: CORE_APP_ROUTES,
-      viewRegistry: registry,
-      ensureComponentsForView: async (v) => { ensuredComponents.push(v); },
+      routes,
     });
 
     await shell.renderRoute({ view: 'home', route: '/', ctx: {} });
@@ -270,12 +313,14 @@ describe('app-kit/app/mountOpenClientShell', () => {
       viewHostEl,
       mainEl,
       navEl,
-      routes: CORE_APP_ROUTES,
-      viewRegistry: createTieredViewRegistry({
-        core: Reflect.get(rejCoreHolder, 'm'),
-        loadExtended: async () => emptyExt,
-      }),
-      ensureComponentsForView: async () => { throw new Error('comp fail'); },
+      routes: bindRouteLoaders(
+        compileRoutes(CORE_ROUTE_SLICES),
+        createTieredViewRegistry({
+          core: Reflect.get(rejCoreHolder, 'm'),
+          loadExtended: async () => emptyExt,
+        }),
+        { ensureComponentsForView: async () => { throw new Error('comp fail'); } },
+      ),
     });
     dispatchIntent('mouseover', '/watchlist');
     await Promise.resolve();

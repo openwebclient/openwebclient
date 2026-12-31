@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ResolvedViewEntry, TieredViewRegistry } from '../../routing/index.ts';
+import {
+  CORE_ROUTE_SLICES,
+  bindRouteLoaders,
+  compileRoutes,
+  type ResolvedViewEntry,
+  type TieredViewRegistry,
+} from '../../routing/index.ts';
 import { isChunkLoadError, mountOpenClientShell, tryStaleChunkReload } from '@openwebclient/app-kit/app';
 
 interface MockErrorElement {
@@ -62,10 +68,13 @@ const createMockDocAndHost = () => {
   };
 };
 
-const createTestRegistry = (loadBrowse: () => Promise<ResolvedViewEntry>): TieredViewRegistry => ({
-  getCached: () => null,
-  load: async (view) => (view === 'browse' ? loadBrowse() : { mount: () => {} }),
-});
+const createTestRoutes = (loadBrowse: () => Promise<ResolvedViewEntry>) => {
+  const registry: TieredViewRegistry = {
+    getCached: () => null,
+    load: async (view) => (view === 'browse' ? loadBrowse() : { mount: () => {} }),
+  };
+  return bindRouteLoaders(compileRoutes(CORE_ROUTE_SLICES), registry);
+};
 
 describe('app-kit/app/routeChunkRecovery', () => {
   it('identifies stale dynamic-import chunk errors accurately', () => {
@@ -110,13 +119,13 @@ describe('app-kit/app/routeChunkRecovery', () => {
       let shouldFail = true;
       let mountedBrowse = 0;
 
-      const viewRegistry = createTestRegistry(async () => {
+      const routes = createTestRoutes(async () => {
         if (shouldFail) throw new TypeError('Failed to fetch dynamically imported module: /assets/browse-abc.js');
         return { mount: () => { mountedBrowse += 1; } };
       });
 
       const shell = mountOpenClientShell({
-        viewRegistry,
+        routes,
         chunkRecovery: {
           storage: {
             getItem: (k) => store.get(k) ?? null,
@@ -158,12 +167,12 @@ describe('app-kit/app/routeChunkRecovery', () => {
     const { createdErrors, restore } = createMockDocAndHost();
     try {
       let reloadCount = 0;
-      const viewRegistry = createTestRegistry(async () => {
+      const routes = createTestRoutes(async () => {
         throw new Error('Unexpected 500 from API');
       });
 
       const shell = mountOpenClientShell({
-        viewRegistry,
+        routes,
         chunkRecovery: {
           storage: { getItem: () => null, setItem: () => {} },
           reload: () => { reloadCount += 1; },

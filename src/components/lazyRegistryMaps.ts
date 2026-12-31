@@ -1,4 +1,4 @@
-import { VIEW_COMPONENT_GROUPS, type AppViewId, type ComponentGroupId } from '@openwebclient/app-kit/routing';
+import { ALL_ROUTE_SLICES, type AppViewId, type ComponentGroupId } from '@openwebclient/app-kit/routing';
 import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 export type { ComponentGroupId };
@@ -34,5 +34,16 @@ export const COMPONENT_GROUP_MAP: Readonly<Record<string, ComponentGroupId>> = /
   'sbc-admin-dashboard': 'admin', 'sbc-server-admin-console': 'admin', 'sbc-setup-wizard': 'admin',
 });
 
-/** Maps shared route view IDs across workbench and composer apps to minimal component groups, derived from `APP_ROUTE_MANIFEST`. */
-export const COMPONENT_VIEW_GROUPS: Readonly<Record<AppViewId, readonly ComponentGroupId[]>> = VIEW_COMPONENT_GROUPS;
+const isViewGroupMap = (
+  map: Record<string, readonly ComponentGroupId[]>,
+): map is Record<AppViewId, readonly ComponentGroupId[]> => ALL_ROUTE_SLICES.every((s) => s.id in map);
+
+const buildComponentViewGroups = (): Readonly<Record<AppViewId, readonly ComponentGroupId[]>> => {
+  const map: Record<string, readonly ComponentGroupId[]> = {};
+  for (const slice of ALL_ROUTE_SLICES) map[slice.id] = slice.componentGroups;
+  if (!isViewGroupMap(map)) throw new Error('Incomplete ALL_ROUTE_SLICES componentGroups');
+  return Object.freeze(map);
+};
+
+/** Maps shared route view IDs across workbench and composer apps to minimal component groups, derived from `ALL_ROUTE_SLICES`. */
+export const COMPONENT_VIEW_GROUPS: Readonly<Record<AppViewId, readonly ComponentGroupId[]>> = /*#__PURE__*/ buildComponentViewGroups();

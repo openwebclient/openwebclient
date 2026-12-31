@@ -1,13 +1,18 @@
 import { parseQuery } from '@build-once-spa/client-router';
-import { createMediaSpaBootPipeline } from '@openwebclient/app-kit/app';
+import { createMediaAppBoot } from '@openwebclient/app-kit/app';
+import type { AppViewId } from '@openwebclient/app-kit/routing';
+import { createAppOpsSignalsClient } from '@openwebclient/app-kit/shell';
+import type { OpsSignalsClient } from '@openwebclient/core';
+import { getDefaultViewportReclaimer } from '@openwebclient/core/memory';
 import { SIDE_NAV_PROFILE_MODE } from '@openwebclient/data-types/account';
+import { getComponentMemoryStats } from '@openwebclient/ui-kit/dom-utils';
 import type { SbcSourceLauncher } from '@openwebclient/ui-player-chrome';
-import { areComponentsLoadedForView, ensureComponentsForView, registerComponentGroup } from '#src/components/lazyRegistry.js';
+import { registerComponentGroup } from '#src/components/lazyRegistry.js';
+import type { WorkbenchViewRenderContext } from '../shared/index.ts';
 import { loadWorkbenchGlossary } from './appBootHelpers.ts';
 import { queryWorkbenchElements, unmountPlayerFromSlot } from './appElements.ts';
-import { resolveWorkbenchRoute, WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES } from './routes.ts';
+import { WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES } from './routes.ts';
 import { initWorkbenchTheme } from './themeBridge.ts';
-import { workbenchViewRegistry } from './viewRegistry.ts';
 import { readWorkbenchUtilityState } from './workbenchUtilityAction.ts';
 import { startWorkbench, type WorkbenchBootRefs } from './controllers/workbenchStart.ts';
 
@@ -35,19 +40,26 @@ export const bootWorkbench = async (): Promise<void> => {
     refs.player?.pause?.();
   };
 
-  const pipeline = createMediaSpaBootPipeline<WorkbenchBootEnv>({
+  const pipeline = createMediaAppBoot<WorkbenchBootEnv, WorkbenchViewRenderContext, AppViewId, OpsSignalsClient>({
     appName: 'openclient-workbench',
     routes: WORKBENCH_ROUTES,
     navItems: WORKBENCH_NAV_ITEMS,
-    viewRegistry: workbenchViewRegistry,
     env: () => ({ els: queryWorkbenchElements(), urlQuery: parseQuery(window.location.search) }),
     registerShellComponents: () => registerComponentGroup('shell'),
     initTheme: () => { loadWorkbenchGlossary(); initWorkbenchTheme(); },
     getShellElements: (env) => env?.els ?? queryWorkbenchElements(),
     getInitialTargetId: (env) => env?.urlQuery['target'] || 'desktop-web',
-    ensureComponentsForView,
-    areComponentsLoadedForView,
-    resolveView: (path) => resolveWorkbenchRoute(path).matched.view,
+    createTelemetry: ({ appName, targetId }) => {
+      const getMountedCount = () => getComponentMemoryStats().mountedCount;
+      const getReclaimedCount = () => getDefaultViewportReclaimer().getStats().reclaimedCount;
+      const { opsSignals } = createAppOpsSignalsClient({
+        app: appName,
+        targetId,
+        getMountedCount,
+        getReclaimedCount,
+      });
+      return { opsSignals, getMountedCount, getReclaimedCount };
+    },
     onDisplaySync: () => refs.devTools?.sync(),
     onLeaveView: (prev, _next, env) => {
       if (prev === 'player') unmountPlayer(env?.els.viewHostEl ?? null);

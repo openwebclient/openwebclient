@@ -13,6 +13,7 @@ import {
   type BoundRoute,
 } from '@openwebclient/app-kit/routing';
 import type { WorkbenchViewRenderContext } from '../shared/index.ts';
+import { areComponentsLoadedForView, ensureComponentsForView } from '#src/components/lazyRegistry.js';
 import { workbenchViewRegistry } from './viewRegistry.ts';
 
 /** 1:1 Workbench route entry pairing a URL pattern with 1-hop compiled metadata and a lazy view loader. */
@@ -21,7 +22,10 @@ export interface WorkbenchRouteDefinition
   readonly view: AppViewId;
 }
 
-const boundRoutes = bindRouteLoaders(compileRoutes(ALL_ROUTE_SLICES), workbenchViewRegistry);
+const boundRoutes = bindRouteLoaders(compileRoutes(ALL_ROUTE_SLICES), workbenchViewRegistry, {
+  ensureComponentsForView,
+  areComponentsLoadedForView,
+});
 
 /** Canonical 1:1 Workbench route table compiled from `ALL_ROUTE_SLICES` and bound to `workbenchViewRegistry`. */
 export const WORKBENCH_ROUTES: ReadonlyArray<WorkbenchRouteDefinition> = Object.freeze(

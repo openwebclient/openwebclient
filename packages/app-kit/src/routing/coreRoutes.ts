@@ -1,12 +1,6 @@
 import { compileRoutes } from './compileRoutes.ts';
 import { CORE_ROUTE_SLICES, EXTENDED_ROUTE_SLICES } from './slices.ts';
-import type { AppRouteMeta, CompiledRoute, CoreAppViewId, ExtendedAppViewId, SharedAppViewId } from './types.ts';
-
-/**
- * Canonical core application route table compiled from `CORE_ROUTE_SLICES`.
- * @deprecated Use `compileRoutes(CORE_ROUTE_SLICES)` instead. sunset: 1.0.0
- */
-export const CORE_APP_ROUTES: ReadonlyArray<CompiledRoute<CoreAppViewId>> = /*#__PURE__*/ compileRoutes(CORE_ROUTE_SLICES);
+import type { AppRouteMeta, CompiledRoute, CoreAppViewId, ExtendedAppViewId } from './types.ts';
 
 const homeSlice = CORE_ROUTE_SLICES[0];
 
@@ -25,15 +19,6 @@ export const CORE_HOME_ROUTE: CompiledRoute<CoreAppViewId> = /*#__PURE__*/ Objec
 
 /** Extended shared application routes compiled from `EXTENDED_ROUTE_SLICES`. */
 export const EXTENDED_APP_ROUTES: ReadonlyArray<CompiledRoute<ExtendedAppViewId>> = /*#__PURE__*/ compileRoutes(EXTENDED_ROUTE_SLICES);
-
-/**
- * Full 39-view shared route table combining `CORE_APP_ROUTES` and `EXTENDED_APP_ROUTES`.
- * @deprecated Use `compileRoutes(ALL_ROUTE_SLICES)` instead. sunset: 1.0.0
- */
-export const ALL_APP_ROUTES: ReadonlyArray<CompiledRoute<SharedAppViewId>> = /*#__PURE__*/ Object.freeze([
-  ...CORE_APP_ROUTES,
-  ...EXTENDED_APP_ROUTES,
-]);
 
 /** Merges optional composer extension routes with `CORE_ROUTE_SLICES`, preserving extension overrides by path. */
 export const extendAppRoutes = <TExtra extends AppRouteMeta>(
