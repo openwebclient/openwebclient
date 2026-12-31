@@ -12,14 +12,6 @@ import {
 
 export { VERSION_CHECK_STATUS, isVersionCheckStatus, type VersionCheckStatus, type VersionManifestInfo };
 
-const fetchNoStoreText = (url: string): Promise<string | null> =>
-  fetchTextWithTimeout(
-    url,
-    typeof fetch === 'function'
-      ? { timeoutMs: 5000, fetchImpl: (u, init) => fetch(u, { ...init, cache: 'no-store' }) }
-      : { timeoutMs: 5000 },
-  );
-
 /** Displays booted build provenance (`releaseId`, short `commitSha`, `ref`, `builtAt`) with Copy SHA and live version check. */
 export class SbcAppVersion extends BaseElement {
   private manifest: VersionManifestInfo | null = null;
@@ -61,7 +53,7 @@ export class SbcAppVersion extends BaseElement {
     this.render();
 
     const url = resolveStaticAssetUrl(`/version.json?cb=${Date.now()}`);
-    const raw = await fetchNoStoreText(url);
+    const raw = await fetchTextWithTimeout(url, { timeoutMs: 5000, cache: 'no-store' });
     if (this.isConnected === false) return this.checkStatus;
 
     const latest = parseVersionManifest(raw);
