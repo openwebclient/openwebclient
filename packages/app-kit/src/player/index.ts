@@ -7,10 +7,12 @@ export {
   resolveTrickplayTile,
 } from './trickplayAndSegments.ts';
 export {
+  isDriverStubTrackList,
   mergePlayerViewState,
   type LivePlayerViewSnapshot,
 } from './playerStateMerge.ts';
 export { createPlaybackActionController } from './playbackActionController.ts';
+export { createUniversalTrackCoordinator } from './trackCoordinator.ts';
 export {
   createLazyPlaybackController,
   type LazyPlaybackBaseState,
@@ -34,6 +36,17 @@ export type {
   PlaybackEngineTargetLike,
   PlaybackFeedbackLike,
   ResolvedPlaybackInfoLike,
+} from './types/index.ts';
+export type {
+  RenegotiateTrackOptions,
+  TrackCoordinatorDescriptors,
+  TrackCoordinatorEngineLike,
+  TrackCoordinatorItemLike,
+  TrackCoordinatorPlayerElementLike,
+  TrackCoordinatorStateLike,
+  TrackRenegotiationResolveOptions,
+  UniversalTrackCoordinator,
+  UniversalTrackCoordinatorDeps,
 } from './types/index.ts';
 export type {
   MediaSegmentRecord,

@@ -1,15 +1,14 @@
-import type { ResolvedPlaybackInfoLike } from '@openwebclient/app-kit/player';
+import {
+  createUniversalTrackCoordinator,
+  type RenegotiateTrackOptions,
+  type ResolvedPlaybackInfoLike,
+} from '@openwebclient/app-kit/player';
 import type { EventBus } from '@openwebclient/core';
 import type { PlaybackAudioTrackDescriptor, PlaybackSubtitleTrackDescriptor } from '@openwebclient/data-types/backend';
 import type { PlaybackEngine } from '@openwebclient/media-core';
 import type { DeviceContext } from '@openwebclient/platform';
 import type { SbcVideoPlayer } from '@openwebclient/ui-player';
-import {
-  selectPlayerState,
-  type ResolvePlaybackStreamOptions,
-  type WorkbenchSampleItem,
-} from '../../../shared/index.ts';
-import type { RenegotiateTrackOptions } from './playerCommands.ts';
+import type { ResolvePlaybackStreamOptions, WorkbenchSampleItem } from '../../../shared/index.ts';
 
 /** Dependencies for re-negotiating a live playback session when switching server-side audio/subtitle tracks. */
 export interface TrackRenegotiatorDeps {
@@ -33,74 +32,14 @@ export const renegotiatePlaybackTrack = async (
   deps: TrackRenegotiatorDeps,
   opts: RenegotiateTrackOptions,
 ): Promise<void> => {
-  const active = deps.getActivePlayingItem();
-  const playerEl = deps.getPlayerEl();
-  if (!active || !deps.resolvePlaybackStream) return;
-
-  const player = deps.getPlayer();
-  const curState = selectPlayerState(player);
-  const wasPaused = curState.status !== 'playing';
-  const rawCurrentTime = playerEl?._els?.video?.currentTime ?? curState.positionSec;
-  const currentTime = typeof rawCurrentTime === 'number' && Number.isFinite(rawCurrentTime) && rawCurrentTime > 0
-    ? rawCurrentTime
-    : 0;
-
-  const info = await deps.resolvePlaybackStream(active, {
-    ...(opts.audioTrackId !== undefined ? { audioTrackId: opts.audioTrackId } : {}),
-    ...(opts.subtitleTrackId !== undefined ? { subtitleTrackId: opts.subtitleTrackId } : {}),
-    ...(currentTime > 0 ? { startTimeSec: currentTime } : {}),
+  const coordinator = createUniversalTrackCoordinator<WorkbenchSampleItem, Pick<DeviceContext, 'playbackProfile'> | null, EventBus>({
+    getActivePlayingItem: deps.getActivePlayingItem,
+    getPlayer: deps.getPlayer,
+    getPlayerEl: deps.getPlayerEl,
+    ...(deps.getDeviceContext ? { getDeviceContext: deps.getDeviceContext } : {}),
+    ...(deps.eventBus ? { eventBus: deps.eventBus } : {}),
+    ...(deps.resolvePlaybackStream ? { resolvePlaybackStream: deps.resolvePlaybackStream } : {}),
+    ...(deps.onDescriptorsUpdated ? { onDescriptorsUpdated: deps.onDescriptorsUpdated } : {}),
   });
-  if (!info) return;
-
-  deps.onDescriptorsUpdated?.({
-    ...(info.audioTrackDescriptors ? { audio: info.audioTrackDescriptors } : {}),
-    ...(info.subtitleTrackDescriptors ? { subtitle: info.subtitleTrackDescriptors } : {}),
-  });
-
-  const preservedAudio = info.audioTracks?.length ? [...info.audioTracks] : [...curState.audioTracks];
-  const preservedSubs = info.subtitleTracks?.length ? [...info.subtitleTracks] : [...curState.subtitleTracks];
-  const streamUrl = info.streamUrl ?? active.streamUrl;
-  const format = info.format ?? active.streamFormat;
-
-  player.load(active, {
-    upNextItem: curState.upNextItem,
-    playbackInfo: {
-      itemId: active.id,
-      streamUrl,
-      format,
-      playMethod: info.playMethod ?? curState.playMethod,
-      audioTracks: preservedAudio,
-      subtitleTracks: preservedSubs,
-      ...(info.assSubtitleUrl !== undefined ? { assSubtitleUrl: info.assSubtitleUrl } : {}),
-      ...(info.subtitlesUrl !== undefined ? { subtitlesUrl: info.subtitlesUrl } : {}),
-      ...(info.fontAttachmentUrls ? { fontAttachmentUrls: [...info.fontAttachmentUrls] } : {}),
-      ...(info.skipSegments ? { skipSegments: [...info.skipSegments] } : {}),
-      ...(info.trickplayCues ? { trickplayCues: [...info.trickplayCues] } : {}),
-    },
-  });
-
-  if (playerEl) {
-    await playerEl.loadMedia({
-      streamUrl,
-      format,
-      deviceContext: deps.getDeviceContext?.() ?? null,
-      eventBus: deps.eventBus ?? null,
-      autoplay: !wasPaused,
-      posterUrl: active.posterUrl ?? null,
-      subtitlesText: null,
-      ...(info.assSubtitleUrl !== undefined ? { assSubtitleUrl: info.assSubtitleUrl } : {}),
-      ...(info.subtitlesUrl !== undefined ? { subtitlesUrl: info.subtitlesUrl } : {}),
-      ...(info.fontAttachmentUrls?.length ? { fontAttachmentUrls: [...info.fontAttachmentUrls] } : {}),
-      ...(info.skipSegments?.length ? { skipSegments: [...info.skipSegments] } : {}),
-      audioTracks: preservedAudio,
-      subtitleTracks: preservedSubs,
-    });
-  }
-
-  const targetAudio = opts.audioTrack ?? curState.audioTrack;
-  const targetSub = opts.subtitleTrack ?? curState.subtitleTrack;
-  if (targetAudio) player.setAudioTrack(targetAudio);
-  if (targetSub) player.setSubtitleTrack(targetSub);
-  if (playerEl) playerEl.playerState = { ...(targetAudio ? { audioTrack: targetAudio } : {}), ...(targetSub ? { subtitleTrack: targetSub } : {}) };
-  if (currentTime > 0) player.seek(currentTime);
+  await coordinator.renegotiate(opts);
 };

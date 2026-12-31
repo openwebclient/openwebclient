@@ -1,8 +1,12 @@
-import { mergePlayerViewState, PLAYER_COMMAND } from '@openwebclient/app-kit/player';
 import {
-  TRACK_SWITCH_MODE,
-  type PlaybackAudioTrackDescriptor,
-  type PlaybackSubtitleTrackDescriptor,
+  createUniversalTrackCoordinator,
+  mergePlayerViewState,
+  PLAYER_COMMAND,
+  type RenegotiateTrackOptions,
+} from '@openwebclient/app-kit/player';
+import type {
+  PlaybackAudioTrackDescriptor,
+  PlaybackSubtitleTrackDescriptor,
 } from '@openwebclient/data-types/backend';
 import type { LoadingState } from '@openwebclient/ui-player';
 import type { PlaybackEngine, PlaybackState } from '@openwebclient/media-core';
@@ -14,6 +18,7 @@ import {
 } from '../../../shared/index.ts';
 
 export type { PlayerActionDetail } from '../../../shared/index.ts';
+export type { RenegotiateTrackOptions } from '@openwebclient/app-kit/player';
 
 /** Merges updated engine state without stomping live playhead position or adaptive stream tracks. */
 export const mergeWorkbenchPlayerState: (
@@ -30,14 +35,6 @@ export const mergeWorkbenchPlayerState: (
   streamLoaded: boolean,
 ) => PlaybackState & { loadingState?: LoadingState; autoplayBlocked?: boolean } = mergePlayerViewState;
 
-/** Track re-negotiation parameters using opaque L0 track identifiers. */
-export interface RenegotiateTrackOptions {
-  readonly audioTrackId?: string;
-  readonly subtitleTrackId?: string | null;
-  readonly audioTrack?: string;
-  readonly subtitleTrack?: string;
-}
-
 /** Host callbacks that turn player `download`, `play-next`, and track-switch commands into real workbench outcomes. */
 export interface WorkbenchPlayerActionOptions {
   resolveItem?: (id: string) => WorkbenchSampleItem | null;
@@ -50,14 +47,7 @@ export interface WorkbenchPlayerActionOptions {
   renegotiateTrack?: (opts: RenegotiateTrackOptions) => Promise<void>;
 }
 
-const resolveActiveAudioId = (options: WorkbenchPlayerActionOptions, activeLabel: string | undefined): string | undefined =>
-  activeLabel ? options.getAudioTrackDescriptors?.().find((t) => t.label === activeLabel)?.id : undefined;
-
-const resolveActiveSubtitleId = (options: WorkbenchPlayerActionOptions, activeLabel: string | undefined): string | null | undefined => {
-  if (!activeLabel || activeLabel === 'off') return null;
-  return options.getSubtitleTrackDescriptors?.().find((t) => t.label === activeLabel)?.id;
-};
-
+/** Dispatches `<sbc-video-player>` transport, download, play-next, and L0 track-switch commands. */
 export const dispatchWorkbenchPlayerAction = async (
   player: PlaybackEngine,
   detail: PlayerActionDetail | undefined,
@@ -92,48 +82,23 @@ export const dispatchWorkbenchPlayerAction = async (
     return;
   }
 
-  if (cmd === PLAYER_COMMAND.SEEK_BACK) player.seek(cur.positionSec - 10);
-  else if (cmd === PLAYER_COMMAND.SEEK_FORWARD) player.seek(cur.positionSec + 10);
-  else if (cmd === PLAYER_COMMAND.SET_SUBTITLE && detail.subtitleTrack) {
-    player.setSubtitleTrack(detail.subtitleTrack);
-    const subDescriptors = options.getSubtitleTrackDescriptors?.() ?? [];
-    const hadBurnedIn = subDescriptors.some((t) => t.burnedIn);
-    const activeAudioId = resolveActiveAudioId(options, cur.audioTrack);
+  if (cmd === PLAYER_COMMAND.SEEK_BACK) { player.seek(cur.positionSec - 10); return; }
+  if (cmd === PLAYER_COMMAND.SEEK_FORWARD) { player.seek(cur.positionSec + 10); return; }
+  if (cmd === PLAYER_COMMAND.SET_RATE && detail.rate !== undefined) { player.setPlaybackRate(detail.rate); return; }
+  if (cmd === PLAYER_COMMAND.SKIP) { player.skipActiveSegment(); return; }
 
-    if (detail.subtitleTrack === 'off') {
-      await options.loadSidecarSubtitle?.(null);
-      if (hadBurnedIn && options.renegotiateTrack) {
-        await options.renegotiateTrack({
-          ...(activeAudioId !== undefined ? { audioTrackId: activeAudioId } : {}),
-          subtitleTrackId: null,
-          subtitleTrack: 'off',
-        });
-      }
-      return;
+  if ((cmd === PLAYER_COMMAND.SET_SUBTITLE && detail.subtitleTrack) || (cmd === PLAYER_COMMAND.SET_AUDIO && detail.audioTrack)) {
+    const coordinator = createUniversalTrackCoordinator({
+      getPlayer: () => player,
+      ...(options.getAudioTrackDescriptors ? { initialAudioDescriptors: options.getAudioTrackDescriptors() } : {}),
+      ...(options.getSubtitleTrackDescriptors ? { initialSubtitleDescriptors: options.getSubtitleTrackDescriptors() } : {}),
+      ...(options.loadSidecarSubtitle ? { loadSidecarSubtitle: options.loadSidecarSubtitle } : {}),
+      ...(options.renegotiateTrack ? { renegotiateTrack: options.renegotiateTrack } : {}),
+    });
+    if (cmd === PLAYER_COMMAND.SET_SUBTITLE && detail.subtitleTrack) {
+      await coordinator.switchSubtitleTrack(detail.subtitleTrack);
+    } else if (cmd === PLAYER_COMMAND.SET_AUDIO && detail.audioTrack) {
+      await coordinator.switchAudioTrack(detail.audioTrack);
     }
-
-    const chosen = subDescriptors.find((t) => t.label === detail.subtitleTrack);
-    if ((chosen?.switchMode === TRACK_SWITCH_MODE.SERVER_RENEGOTIATE || hadBurnedIn) && options.renegotiateTrack) {
-      await options.renegotiateTrack({
-        ...(activeAudioId !== undefined ? { audioTrackId: activeAudioId } : {}),
-        subtitleTrackId: chosen?.id ?? null,
-        subtitleTrack: detail.subtitleTrack,
-      });
-    } else if (chosen) {
-      await options.loadSidecarSubtitle?.(chosen);
-    }
-  } else if (cmd === PLAYER_COMMAND.SET_AUDIO && detail.audioTrack) {
-    player.setAudioTrack(detail.audioTrack);
-    const chosen = (options.getAudioTrackDescriptors?.() ?? []).find((t) => t.label === detail.audioTrack);
-
-    if (chosen?.switchMode === TRACK_SWITCH_MODE.SERVER_RENEGOTIATE && options.renegotiateTrack) {
-      const activeSubId = resolveActiveSubtitleId(options, cur.subtitleTrack);
-      await options.renegotiateTrack({
-        audioTrackId: chosen.id,
-        ...(activeSubId !== undefined ? { subtitleTrackId: activeSubId } : {}),
-        audioTrack: detail.audioTrack,
-      });
-    }
-  } else if (cmd === PLAYER_COMMAND.SET_RATE && detail.rate !== undefined) player.setPlaybackRate(detail.rate);
-  else if (cmd === PLAYER_COMMAND.SKIP) player.skipActiveSegment();
+  }
 };

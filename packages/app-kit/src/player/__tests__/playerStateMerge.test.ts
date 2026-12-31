@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { TRACK_SWITCH_MODE } from '@openwebclient/data-types/backend';
 import { mergePlayerViewState } from '../playerStateMerge.ts';
 
 describe('app-kit/player/playerStateMerge', () => {
@@ -34,5 +35,19 @@ describe('app-kit/player/playerStateMerge', () => {
     assert.equal(merged.loadingState, 'ready');
     assert.equal(merged.autoplayBlocked, true);
     assert.deepEqual(merged.audioTracks, ['en-US', 'ja-JP']);
+  });
+
+  it('prevents driver stub ["Default"] from stomping authoritative L0 descriptors', () => {
+    const audioDesc = [
+      { id: 'a1', language: 'jpn', label: 'Japanese', switchMode: TRACK_SWITCH_MODE.SERVER_RENEGOTIATE },
+      { id: 'a2', language: 'eng', label: 'English', switchMode: TRACK_SWITCH_MODE.SERVER_RENEGOTIATE },
+    ];
+    const merged = mergePlayerViewState(
+      { status: 'playing', positionSec: 0, durationSec: 100, audioTracks: ['Default'], subtitleTracks: ['Default'] },
+      { positionSec: 15, durationSec: 100, audioTracks: [], subtitleTracks: [], audioTrackDescriptors: audioDesc },
+      true,
+    );
+    assert.deepEqual(merged.audioTracks, ['Japanese', 'English']);
+    assert.deepEqual(merged.audioTrackDescriptors, audioDesc);
   });
 });
