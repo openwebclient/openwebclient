@@ -98,6 +98,18 @@ describe('SbcContentDetails', () => {
     assert.equal(s1?.getAttribute('aria-selected'), 'false');
     assert.equal(s2?.getAttribute('aria-selected'), 'true');
     assert.equal(s2?.classList.contains('season-active'), true);
+
+    el.item = {
+      ...seasonsItem,
+      featuredEpisode: { id: 'ep-2', seasonId: 's2', seasonNumber: 2, episodeNumber: 1, title: 'Next Episode', progressPct: 45 },
+    };
+    assert.ok(root.innerHTML.includes('Continue Watching'));
+    assert.ok(root.innerHTML.includes('Resume Episode'));
+    root.querySelector('button[data-featured-episode="ep-2"]')?.click();
+    assert.equal(dispatched[0]?.type, 'sbc-select-episode');
+    const featuredDetail = dispatched[0]?.detail['episode'];
+    assert.ok(featuredDetail && typeof featuredDetail === 'object' && 'id' in featuredDetail);
+    assert.equal(featuredDetail['id'], 'ep-2');
     assert.equal(s1?.classList.contains('season-active'), false);
     el.disconnectedCallback();
   });

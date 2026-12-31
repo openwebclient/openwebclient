@@ -60,7 +60,7 @@ export const startWorkbench = async (opts: {
   };
   const actions = createWorkbenchActions({
     router, store, eventBus, feedback: actionFeedback, els: createDynamicActionElements(els.viewHostEl),
-    getDeviceContext, getActiveItems: () => activeItems, setActiveItems: (items) => { activeItems = items; },
+    getDeviceContext, getActiveItems: () => activeItems, getActiveBackend: () => refs.activeBackend, setActiveItems: (items) => { activeItems = items; },
     setActiveBackend: (b) => { refs.activeBackend = b; }, setActivePlayingItem: (item) => { activePlayingItem = item; },
     getPlayer: () => player, setStreamLoaded: (loaded) => { refs.streamLoaded = loaded; },
     ensurePlayerMounted, renderState: () => renderState(), syncDevTools: () => devTools.sync(),
@@ -128,7 +128,14 @@ export const startWorkbench = async (opts: {
     router, store, getPlayer: () => player, getActiveItems: () => activeItems, getActivePlayingItem: () => activePlayingItem,
     getStreamLoaded: () => refs.streamLoaded, getPlayerEl: () => refs.playerEl, feedback: actionFeedback, downloadItem: actions.downloadItem, removeDownload: actions.removeDownload,
     onSelectSeason: actions.selectSeason, setSearchQuery: (q) => { searchQuery = q; }, playItem: actions.playItem,
-    renderState, browseFilters: null, browseScale: null, comicPicker: null, openDetails: (item) => { router.navigate(`/details/${item.id}`); },
+    renderState, browseFilters: null, browseScale: null, comicPicker: null,
+    openDetails: (item) => {
+      if (item.seriesId) {
+        router.navigate(`/details/${encodeURIComponent(item.seriesId)}?nextEpisode=${encodeURIComponent(item.id)}`);
+        return;
+      }
+      router.navigate(`/details/${encodeURIComponent(item.id)}`);
+    },
     onUtilityAction: (action) => handleWorkbenchUtilityAction(action, { layoutInspectorEl: els.layoutInspectorEl, devTools, updateTheme: prefs.updateTheme, renderState }),
     onSelectCategory: (cat) => { activeCategory = cat; renderState(); }, onSelectScale: (scale) => { activeScale = scale; renderState(); }, onSelectComic: (id) => { activeComicId = id; renderState(); },
     onKeyDown: (e) => handleShellKeyDown(e, { getInputManager, spatialNav, router, devTools, getLayoutInspectorEl: () => els.layoutInspectorEl, getNavEl: () => els.navEl, getSearchViewEl: () => els.viewHostEl?.querySelector<SbcSearchView>('sbc-search-view') ?? null }),

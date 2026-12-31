@@ -94,19 +94,36 @@ export const bindEpisodeAndLiveEvents = (opts: {
     }
 
     const match = opts.getActiveItems().find((entry) => entry.id === targetId);
-    if (!match) return;
-
     const epUrl = isObjectLike(ep) ? readRecordString(ep, 'streamUrl') : undefined;
+    const fallbackTitle = isObjectLike(rawItem) ? readRecordString(rawItem, 'title') : undefined;
 
-    if (isObjectLike(ep) && epId && epUrl) {
+    if (isObjectLike(ep) && epId && (match || epUrl)) {
+      const base: WorkbenchSampleItem = match ?? {
+        id: targetId || epId,
+        title: fallbackTitle || 'Series',
+        kind: rawKind || 'Series',
+        category: 'scifi',
+        rating: 'NR',
+        year: new Date().getFullYear(),
+        durationSec: readRecordNumber(ep, 'durationSec') ?? 0,
+        durationLabel: readRecordString(ep, 'durationLabel') || '—',
+        streamUrl: epUrl || '',
+        streamFormat: normalizeStreamFormat(Reflect.get(ep, 'streamFormat') || 'hls'),
+        synopsis: readRecordString(ep, 'synopsis') || 'Streamed live from your connected server.',
+      };
       await opts.playItem({
-        ...match, id: epId, title: `${match.title} — ${readRecordString(ep, 'title') || epId}`, streamUrl: epUrl,
-        streamFormat: normalizeStreamFormat(Reflect.get(ep, 'streamFormat') || match.streamFormat),
-        durationSec: readRecordNumber(ep, 'durationSec') ?? match.durationSec,
+        ...base,
+        id: epId,
+        seriesId: targetId || base.seriesId || base.id,
+        seriesName: base.title,
+        title: `${base.title} — ${readRecordString(ep, 'title') || epId}`,
+        streamUrl: epUrl || base.streamUrl,
+        streamFormat: normalizeStreamFormat(Reflect.get(ep, 'streamFormat') || base.streamFormat),
+        durationSec: readRecordNumber(ep, 'durationSec') ?? base.durationSec,
       }, 'details-episode');
       return;
     }
-    await opts.playItem(match, 'details-episode');
+    if (match) await opts.playItem(match, 'details-episode');
   };
 
   const onLiveTvAction: EventListener = async (e) => {

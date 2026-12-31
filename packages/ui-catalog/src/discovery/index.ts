@@ -9,6 +9,7 @@ export {
   type ContentDetailsItem,
   type ContentDetailsKind,
   type ContentEpisodeLike,
+  type ContentFeaturedEpisode,
   type ContentLiveScheduleEntry,
   type ContentSeasonLike,
 } from './SbcContentDetails.ts';

@@ -7,11 +7,12 @@ import {
   type ContentDetailsItem,
   type ContentDetailsKind,
   type ContentEpisodeLike,
+  type ContentFeaturedEpisode,
   type ContentLiveScheduleEntry,
   type ContentSeasonLike,
 } from './contentDetailsSections.ts';
 
-export type { ContentBreadcrumb, ContentCollectionItem, ContentDetailsItem, ContentDetailsKind, ContentEpisodeLike, ContentLiveScheduleEntry, ContentSeasonLike };
+export type { ContentBreadcrumb, ContentCollectionItem, ContentDetailsItem, ContentDetailsKind, ContentEpisodeLike, ContentFeaturedEpisode, ContentLiveScheduleEntry, ContentSeasonLike };
 
 const CONTENT_DETAILS_KINDS: ReadonlyArray<ContentDetailsKind> = ['movie', 'series', 'live', 'collection', 'audio'];
 

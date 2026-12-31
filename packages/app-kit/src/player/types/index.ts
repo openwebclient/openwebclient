@@ -16,4 +16,5 @@ export type {
   PlaybackActionPlayOptions,
   PlaybackEngineTargetLike,
   PlaybackFeedbackLike,
+  ResolvedPlaybackInfoLike,
 } from './playbackAction.ts';

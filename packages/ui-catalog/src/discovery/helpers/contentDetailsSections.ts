@@ -1,15 +1,14 @@
-import type { MediaEpisode } from '@openwebclient/data-types/media';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import {
+  renderFeaturedEpisodeHtml,
+  type ContentEpisodeLike,
+  type ContentFeaturedEpisode,
+} from './contentDetailsFeatured.ts';
+
+export type { ContentEpisodeLike, ContentFeaturedEpisode };
 
 /** Season selector tab entry rendered by `SbcContentDetails`. */
 export interface ContentSeasonLike { id: string; title: string; }
-
-/** Episode entry with optional anime episode number, watched state, and resume progress. */
-export interface ContentEpisodeLike extends MediaEpisode {
-  episodeNumber?: number;
-  watched?: boolean;
-  progressPct?: number;
-}
 
 /** Navigation breadcrumb step rendered above the details header. */
 export interface ContentBreadcrumb { label: string; path?: string; }
@@ -51,6 +50,7 @@ export interface ContentDetailsItem {
   seasons?: ReadonlyArray<ContentSeasonLike>;
   activeSeasonId?: string | null;
   episodes?: ReadonlyArray<ContentEpisodeLike>;
+  featuredEpisode?: ContentFeaturedEpisode | null;
   liveChannelName?: string;
   liveSchedule?: ReadonlyArray<ContentLiveScheduleEntry>;
   collectionItems?: ReadonlyArray<ContentCollectionItem>;
@@ -99,6 +99,7 @@ export const renderDetailsBodySections = (
 ): string[] => {
   const sections: string[] = [];
   if (resolvedKind === 'collection') sections.push(renderCollectionGridHtml(collectionItems));
+  if (item.featuredEpisode) sections.push(renderFeaturedEpisodeHtml(item.featuredEpisode, busyEpisodeId));
 
   if (resolvedKind === 'live' && schedule.length > 0) {
     sections.push(`<div class="schedule-block"><h3 class="sec-title">Up Next &amp; Broadcast Schedule</h3><ul class="ep-list">${schedule

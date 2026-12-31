@@ -25,11 +25,19 @@ export const createPlaybackActionController = <
     try {
       const activeItems = deps.getActiveItems();
       const fullItem = resolvePlayableCatalogItem(activeItems, item.id) ?? item;
-      const upNextItem = resolveNextPlayableItem(activeItems, fullItem);
+      const preflightError = deps.preflightCheck?.(fullItem) ?? null;
+      if (preflightError) {
+        feedback.fail('play', preflightError);
+        deps.notify(preflightError);
+        return;
+      }
 
-      const resolvedInfo = deps.resolvePlaybackInfo
-        ? await Promise.resolve(deps.resolvePlaybackInfo(fullItem)).catch(() => null)
-        : null;
+      const maybeInfo = deps.resolvePlaybackInfo?.(fullItem) ?? null;
+      const resolvedInfo = maybeInfo && 'then' in maybeInfo ? await maybeInfo.catch(() => null) : maybeInfo;
+
+      const maybeNext = deps.resolveNextItem?.(fullItem) ?? null;
+      const customNext = maybeNext && 'then' in maybeNext ? await maybeNext.catch(() => null) : maybeNext;
+      const upNextItem = customNext ?? resolveNextPlayableItem(activeItems, fullItem);
       const streamUrl = resolvedInfo?.streamUrl ?? fullItem.streamUrl;
       const streamFormat = resolvedInfo?.format ?? fullItem.streamFormat;
 

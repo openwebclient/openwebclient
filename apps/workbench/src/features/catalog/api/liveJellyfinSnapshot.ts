@@ -1,6 +1,13 @@
 import { createJellyfinBackendAdapter } from '@openwebclient/backend-jellyfin';
 import type { MediaItem } from '@openwebclient/data-types/media';
-import type { WorkbenchBackendSnapshot, WorkbenchSampleItem } from '../../../shared/index.ts';
+import {
+  isMixedContentIpOrigin,
+  type WorkbenchBackendSnapshot,
+  type WorkbenchHomeRail,
+  type WorkbenchSampleItem,
+} from '../../../shared/index.ts';
+import { toWorkbenchItem } from './liveJellyfinMapper.ts';
+import { createLiveJellyfinSeriesLoader } from './liveJellyfinSeries.ts';
 
 /** Input parameters for loading a live authenticated Jellyfin catalog snapshot. */
 export interface LoadLiveJellyfinSnapshotInput {
@@ -12,92 +19,29 @@ export interface LoadLiveJellyfinSnapshotInput {
 }
 
 const SPARSE_HOME_FEED_THRESHOLD = 6;
-const MAX_LIBRARY_FALLBACK_FETCHES = 3;
+const MAX_LIBRARY_FALLBACK_FETCHES = 4;
 
-const formatDurationLabel = (durationSec: number, isLive: boolean): string => {
-  if (isLive) return 'LIVE';
-  if (durationSec <= 0) return '—';
-  const totalMin = Math.round(durationSec / 60);
-  const hours = Math.floor(totalMin / 60);
-  const mins = totalMin % 60;
-  return hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
-};
-
-const resolveCategory = (item: MediaItem, isLive: boolean): WorkbenchSampleItem['category'] => {
-  if (isLive) return 'live';
-  const lowerKind = (item.kind ?? '').toLowerCase();
-  const genres = (item.genres ?? []).map((g) => g.toLowerCase());
-
-  if (lowerKind === 'audio' || lowerKind === 'musicvideo' || genres.includes('music')) return 'music';
-  if (genres.some((g) => g.includes('anime'))) return 'anime';
-  if (genres.some((g) => g.includes('documentary'))) return 'documentary';
-
-  if (genres.some((g) => g.includes('action') || g.includes('martial'))) return 'combat';
-  if (genres.some((g) => g.includes('noir') || g.includes('crime') || g.includes('thriller'))) return 'noir';
-  if (genres.some((g) => g.includes('sport'))) return 'sports';
-  return 'scifi';
-};
-
-const resolveStreamFormat = (url: string): WorkbenchSampleItem['streamFormat'] => {
-  const lower = url.toLowerCase();
-  if (lower.includes('.m3u8')) return 'hls';
-  if (lower.includes('.mpd')) return 'dash';
-  return 'direct';
-};
-
-const buildFallbackStreamUrl = (origin: string, itemId: string, accessToken: string | null): string => {
-  const cleanOrigin = origin.replace(/\/+$/, '');
-  const tokenParam = accessToken ? `?api_key=${encodeURIComponent(accessToken)}` : '';
-  return `${cleanOrigin}/Videos/${encodeURIComponent(itemId)}/master.m3u8${tokenParam}`;
-};
-
-const toWorkbenchItem = (
-  item: MediaItem,
-  origin: string,
-  accessToken: string | null,
-): WorkbenchSampleItem => {
-  const isLive = Boolean(item.isLive || (item.kind ?? '').toLowerCase() === 'live');
-  const durationSec = typeof item.durationSec === 'number' && item.durationSec > 0 ? item.durationSec : 0;
-  const streamUrl = item.streamUrl || buildFallbackStreamUrl(origin, item.id, accessToken);
-
-  return {
-    id: item.id,
-    title: item.title || 'Untitled',
-    kind: item.kind || 'Movie',
-    category: resolveCategory(item, isLive),
-    rating: item.rating || 'NR',
-    year: typeof item.year === 'number' && item.year > 0 ? item.year : new Date().getFullYear(),
-    durationSec,
-    durationLabel: formatDurationLabel(durationSec, isLive),
-    isLive,
-    streamUrl,
-    streamFormat: resolveStreamFormat(streamUrl),
-    ...(item.posterUrl ? { posterUrl: item.posterUrl } : {}),
-    ...(item.backdropUrl ? { backdropUrl: item.backdropUrl } : {}),
-    ...(item.previewUrl ? { previewUrl: item.previewUrl } : {}),
-    ...(typeof item.progressPct === 'number' ? { progressPct: item.progressPct } : {}),
-    ...(item.seriesId ? { seriesId: item.seriesId } : {}),
-    ...(item.parentId ? { parentId: item.parentId } : {}),
-    ...(item.seriesName ? { seriesName: item.seriesName } : {}),
-    synopsis: item.synopsis || 'Streamed live from your connected Jellyfin server.',
-  };
-};
-
-const mergeUniqueMediaItems = (
-  target: Map<string, MediaItem>,
-  incoming: ReadonlyArray<MediaItem | null | undefined>,
-): void => {
+const mergeUniqueMediaItems = (target: Map<string, MediaItem>, incoming: ReadonlyArray<MediaItem | null | undefined>): void => {
   for (const item of incoming) {
-    if (item && item.id && !target.has(item.id)) {
-      target.set(item.id, item);
-    }
+    if (item && item.id && !target.has(item.id)) target.set(item.id, item);
   }
 };
 
+const mapUniqueItems = (raw: ReadonlyArray<MediaItem | null | undefined>, origin: string, accessToken: string | null): ReadonlyArray<WorkbenchSampleItem> => {
+  const seen = new Set<string>();
+  const out: WorkbenchSampleItem[] = [];
+
+  for (const entry of raw) {
+    if (entry && entry.id && !seen.has(entry.id)) {
+      seen.add(entry.id);
+      out.push(toWorkbenchItem(entry, origin, accessToken));
+    }
+  }
+  return Object.freeze(out);
+};
+
 /** Fetches live home feed & libraries from an authenticated Jellyfin server into a workbench snapshot. */
-export const loadLiveJellyfinSnapshot = async (
-  input: LoadLiveJellyfinSnapshotInput,
-): Promise<WorkbenchBackendSnapshot> => {
+export const loadLiveJellyfinSnapshot = async (input: LoadLiveJellyfinSnapshotInput): Promise<WorkbenchBackendSnapshot> => {
   const cleanOrigin = input.serverUrl.trim().replace(/\/+$/, '');
   const adapter = (input.createAdapter ?? createJellyfinBackendAdapter)({
     serverUrl: cleanOrigin,
@@ -105,31 +49,66 @@ export const loadLiveJellyfinSnapshot = async (
     userId: input.user.id,
   });
 
-  const [homeFeed, libraries] = await Promise.all([
-    adapter.catalog.getHomeFeed(),
-    adapter.catalog.getLibraries(),
-  ]);
-
+  const [homeFeed, libraries] = await Promise.all([adapter.catalog.getHomeFeed(), adapter.catalog.getLibraries()]);
   const byId = new Map<string, MediaItem>();
   mergeUniqueMediaItems(byId, [homeFeed.hero, ...homeFeed.continueWatching, ...homeFeed.nextUp]);
-  for (const rail of homeFeed.rails) {
-    mergeUniqueMediaItems(byId, rail.items);
-  }
+  for (const rail of homeFeed.rails) mergeUniqueMediaItems(byId, rail.items);
+
+  const homeRails: WorkbenchHomeRail[] = [];
+  const pushRail = (id: string, title: string, kind: WorkbenchHomeRail['kind'], raw: ReadonlyArray<MediaItem>): void => {
+    const mapped = mapUniqueItems(raw, cleanOrigin, input.accessToken);
+    if (mapped.length > 0) homeRails.push({ id, title, kind, items: mapped });
+  };
+
+  pushRail('carousel-continue', 'Continue Watching', 'continue', homeFeed.continueWatching);
+  pushRail('carousel-next-up', 'Next Up', 'next-up', homeFeed.nextUp);
+  for (const rail of homeFeed.rails) pushRail(`carousel-rail-${rail.id}`, rail.title, 'rail', rail.items);
 
   if (byId.size < SPARSE_HOME_FEED_THRESHOLD && libraries.length > 0) {
     const libraryResults = await Promise.all(
-      libraries.slice(0, MAX_LIBRARY_FALLBACK_FETCHES).map((lib) =>
-        adapter.catalog.browse({ libraryId: lib.id, pageSize: 24 }),
-      ),
+      libraries.slice(0, MAX_LIBRARY_FALLBACK_FETCHES).map(async (lib) => ({
+        lib,
+        res: await adapter.catalog.browse({ libraryId: lib.id, pageSize: 24 }),
+      })),
     );
-    for (const res of libraryResults) {
+    for (const { lib, res } of libraryResults) {
       mergeUniqueMediaItems(byId, res.items);
+      if (!homeRails.some((r) => r.title === lib.name)) pushRail(`carousel-lib-${lib.id}`, lib.name, 'library', res.items);
     }
   }
 
   const items: ReadonlyArray<WorkbenchSampleItem> = Object.freeze(
     Array.from(byId.values(), (item) => toWorkbenchItem(item, cleanOrigin, input.accessToken)),
   );
+  const rawHero = homeFeed.hero ?? homeFeed.continueWatching[0] ?? homeFeed.nextUp[0] ?? homeFeed.rails.find((r) => r.items.length > 0)?.items[0] ?? null;
+  const heroItem = rawHero ? toWorkbenchItem(rawHero, cleanOrigin, input.accessToken) : (items[0] ?? null);
+
+  const { loadSeriesDetails, resolveNextEpisode } = createLiveJellyfinSeriesLoader({
+    adapter,
+    cleanOrigin,
+    accessToken: input.accessToken,
+    nextUpFeed: homeFeed.nextUp,
+  });
+
+  const resolvePlaybackStream = async (item: WorkbenchSampleItem) => {
+    const info = await adapter.playback.resolvePlaybackInfo(item.id);
+    return {
+      streamUrl: info.streamUrl,
+      format: info.format,
+      playMethod: info.playMethod,
+      audioTracks: info.audioTracks,
+      subtitleTracks: info.subtitleTracks,
+      skipSegments: info.skipSegments,
+      trickplayCues: info.trickplayCues,
+      adBreaks: info.adBreaks,
+      ...(info.mediaSourceId !== undefined ? { mediaSourceId: info.mediaSourceId } : {}),
+      ...(info.playSessionId !== undefined ? { playSessionId: info.playSessionId } : {}),
+      ...(info.subtitlesUrl !== undefined ? { subtitlesUrl: info.subtitlesUrl } : {}),
+      ...(info.assSubtitleUrl !== undefined ? { assSubtitleUrl: info.assSubtitleUrl } : {}),
+      ...(info.fontAttachmentUrls !== undefined ? { fontAttachmentUrls: info.fontAttachmentUrls } : {}),
+    };
+  };
+
   const displayServerName = input.serverName?.trim() || cleanOrigin || 'Jellyfin';
   const profiles = Object.freeze([
     { id: input.user.id, ...(input.user.name ? { name: input.user.name } : {}), maturity: 'Server Policy' },
@@ -142,5 +121,12 @@ export const loadLiveJellyfinSnapshot = async (
     items,
     profiles,
     capabilitiesSummary: `Jellyfin Live · ${displayServerName} · ${libraries.length} libraries · ${items.length} items`,
+    heroItem,
+    homeRails: Object.freeze(homeRails),
+    libraries: Object.freeze(libraries.map((l) => ({ id: l.id, name: l.name, kind: l.kind ?? 'Collection' }))),
+    mixedContentOrigin: isMixedContentIpOrigin(cleanOrigin) ? cleanOrigin : null,
+    resolvePlaybackStream,
+    loadSeriesDetails,
+    resolveNextEpisode,
   });
 };

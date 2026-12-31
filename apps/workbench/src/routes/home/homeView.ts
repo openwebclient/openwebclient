@@ -2,26 +2,27 @@ import { ensureSharedChildEl } from '@openwebclient/app-kit/views/dom';
 import { isRuntimeHeroPreviewAllowed } from '@openwebclient/app-kit/views/hero-gate';
 import { renderSharedHomeHero } from '@openwebclient/app-kit/views/home';
 import type { SbcCarousel, SbcHero } from '@openwebclient/ui-catalog';
-import { renderHomeCarousels } from './homeCarousels.ts';
+import { renderContractHomeRails, renderHomeCarousels } from './homeCarousels.ts';
 import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
 
-const HOME_CAROUSEL_SPECS: ReadonlyArray<readonly [id: string, title: string]> = [
-  ['carousel-continue', 'Continue Watching'],
-  ['carousel-anime', 'Open Anime & Classic Animation'],
-  ['carousel-combat', 'Classic Boxing & Combat Sports'],
-  ['carousel-scifi', 'Sci-Fi & Cyberpunk Cinema'],
-  ['carousel-noir', 'Classic Cinema & Film Noir'],
-  ['carousel-docs', 'Space, Science & Nature Documentaries'],
-  ['carousel-music', 'Music, Concerts & Sports Arena'],
+const HOME_CAROUSEL_SPECS: ReadonlyArray<readonly [id: string, title: string, kind: string]> = [
+  ['carousel-continue', 'Continue Watching', 'continue'],
+  ['carousel-anime', 'Open Anime & Classic Animation', 'rail'],
+  ['carousel-combat', 'Classic Boxing & Combat Sports', 'rail'],
+  ['carousel-scifi', 'Sci-Fi & Cyberpunk Cinema', 'rail'],
+  ['carousel-noir', 'Classic Cinema & Film Noir', 'rail'],
+  ['carousel-docs', 'Space, Science & Nature Documentaries', 'rail'],
+  ['carousel-music', 'Music, Concerts & Sports Arena', 'rail'],
 ];
 
-const ensureHomeCarousel = (rails: HTMLElement, id: string, title: string): SbcCarousel =>
+const ensureHomeCarousel = (rails: HTMLElement, id: string, title: string, kind: string): SbcCarousel =>
   ensureSharedChildEl<SbcCarousel>(rails, `#${id}`, 'sbc-carousel', (el) => {
     el.id = id;
     el.setAttribute('title', title);
+    el.setAttribute('data-rail-kind', kind);
   });
 
-/** Renders the `/` Home hero banner and discovery genre carousels inside `ctx.viewHost`. */
+/** Renders the `/` Home hero banner and discovery carousels inside `ctx.viewHost`. */
 export const renderHomeView = (ctx: WorkbenchViewRenderContext): void => {
   const host = ctx.viewHost;
   if (!host) return;
@@ -31,7 +32,7 @@ export const renderHomeView = (ctx: WorkbenchViewRenderContext): void => {
     el.setAttribute('full-bleed', '');
   });
 
-  const heroItem = ctx.activeItems[0];
+  const heroItem = ctx.activeBackend?.heroItem ?? ctx.activeItems[0];
   const allowAutoplayPreview = isRuntimeHeroPreviewAllowed({
     clientClass: ctx.deviceContext.clientClass,
     lowMemoryMode: ctx.deviceContext.playbackProfile.lowMemoryMode,
@@ -53,8 +54,14 @@ export const renderHomeView = (ctx: WorkbenchViewRenderContext): void => {
     el.className = 'sbc-home-rails home-rails';
   });
 
+  const contractRails = ctx.activeBackend?.homeRails;
+  if (contractRails) {
+    renderContractHomeRails(rails, contractRails);
+    return;
+  }
+
   const [continueEl, animeEl, combatEl, scifiEl, noirEl, docsEl, musicEl] = HOME_CAROUSEL_SPECS.map(
-    ([id, title]) => ensureHomeCarousel(rails, id, title),
+    ([id, title, kind]) => ensureHomeCarousel(rails, id, title, kind),
   );
 
   renderHomeCarousels(ctx.activeItems, {
