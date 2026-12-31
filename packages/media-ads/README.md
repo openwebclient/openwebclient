@@ -164,6 +164,5 @@ manager.skipAd();   // fires skip and advances or completes pod
 
 ## Where to Go Next
 
-- **Outreach & Adoption Notes:** [Video-Dev / FAST-Channel Outreach Kit →](./OUTREACH.md)
 - **Related Packages:** [`@openwebclient/media-parsers` →](../media-parsers/README.md) · [`@openwebclient/media-core` →](../media-core/README.md) · [`@openwebclient/core` →](../core/README.md)
 - **Ecosystem Hub:** [Workspace Root `README.md` →](../../README.md)
