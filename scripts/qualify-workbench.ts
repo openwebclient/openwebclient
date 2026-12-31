@@ -78,6 +78,21 @@ export const serveDistSpa = async (distDir: string): Promise<{ readonly url: str
   };
 };
 
+/** Resolves the `build-once-spa` CLI command (`DEPLOY_CLI_BIN` -> local `.bin` -> global). */
+export const resolveDeployCliCommand = (
+  rootDir: string = ROOT,
+  env: NodeJS.ProcessEnv = process.env,
+  existsSyncImpl: (p: string) => boolean = fs.existsSync,
+): { readonly cmd: string; readonly prefixArgs: readonly string[] } => {
+  const cliBin = env['DEPLOY_CLI_BIN']?.trim();
+  if (cliBin) return { cmd: process.execPath, prefixArgs: [cliBin] };
+
+  const localBin = path.join(rootDir, 'node_modules', '.bin', 'build-once-spa');
+  if (existsSyncImpl(localBin)) return { cmd: localBin, prefixArgs: [] };
+
+  return { cmd: 'build-once-spa', prefixArgs: [] };
+};
+
 const runCli = (cmd: string, args: readonly string[]): Promise<number> =>
   new Promise<number>((resolve, reject) => {
     const child = spawn(cmd, [...args], { cwd: ROOT, stdio: 'inherit' });
@@ -94,11 +109,9 @@ export const main = async (argv: readonly string[] = process.argv.slice(2)): Pro
 
   const server = await serveDistSpa(distDir);
   try {
-    const cliBin = process.env['DEPLOY_CLI_BIN'];
+    const { cmd, prefixArgs } = resolveDeployCliCommand();
     const args = buildQualifyArgs(server.url, distDir, argv);
-    const exitCode = cliBin
-      ? await runCli(process.execPath, [cliBin, ...args])
-      : await runCli('npx', ['--yes', '@build-once-spa/deploy-cli@0.7.1', ...args]);
+    const exitCode = await runCli(cmd, [...prefixArgs, ...args]);
     if (exitCode !== 0) process.exitCode = exitCode;
   } finally {
     await server.close();

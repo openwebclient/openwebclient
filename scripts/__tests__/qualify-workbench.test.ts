@@ -7,6 +7,7 @@ import {
   WORKBENCH_QUALIFY_ROUTES,
   WORKBENCH_QUALIFY_VIEWPORTS,
   buildQualifyArgs,
+  resolveDeployCliCommand,
   resolveSpaAssetPath,
 } from '../qualify-workbench.ts';
 
@@ -33,5 +34,16 @@ describe('scripts/qualify-workbench', () => {
     } finally {
       await fs.rm(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it('resolves DEPLOY_CLI_BIN -> local node_modules/.bin/build-once-spa -> global build-once-spa', () => {
+    const fromEnv = resolveDeployCliCommand('/repo', { DEPLOY_CLI_BIN: '/opt/deploy-cli/bin/cli.mjs' }, () => true);
+    assert.deepEqual(fromEnv, { cmd: process.execPath, prefixArgs: ['/opt/deploy-cli/bin/cli.mjs'] });
+
+    const fromLocal = resolveDeployCliCommand('/repo', {}, (p) => p === '/repo/node_modules/.bin/build-once-spa');
+    assert.deepEqual(fromLocal, { cmd: '/repo/node_modules/.bin/build-once-spa', prefixArgs: [] });
+
+    const fromGlobal = resolveDeployCliCommand('/repo', {}, () => false);
+    assert.deepEqual(fromGlobal, { cmd: 'build-once-spa', prefixArgs: [] });
   });
 });
