@@ -58,6 +58,31 @@ export interface ProfileRecord {
   [key: string]: unknown;
 }
 
+/** Delivery mechanism used when switching audio or subtitle tracks at runtime. */
+export type TrackSwitchMode = 'in-band' | 'sidecar' | 'server-renegotiate';
+
+/** Normalized audio track descriptor attached to resolved playback metadata. */
+export interface PlaybackAudioTrackDescriptor {
+  readonly id: string; readonly language: string; readonly label: string;
+  readonly codec?: string; readonly channels?: number; readonly default?: boolean;
+  readonly switchMode: TrackSwitchMode;
+}
+
+/** Normalized subtitle or closed-caption track descriptor attached to resolved playback metadata. */
+export interface PlaybackSubtitleTrackDescriptor {
+  readonly id: string; readonly language: string; readonly label: string;
+  readonly format?: 'vtt' | 'srt' | 'ass' | 'ttml' | (string & {}); readonly url?: string; readonly codec?: string;
+  readonly fallbackUrls?: ReadonlyArray<string>; readonly requiresServerBurnIn?: boolean;
+  readonly switchMode?: TrackSwitchMode; readonly burnedIn?: boolean; readonly embedded?: boolean;
+  readonly forced?: boolean; readonly default?: boolean;
+}
+
+/** Request payload for negotiating or re-negotiating an L0 playback session. */
+export interface PlaybackSessionRequest {
+  readonly itemId: string; readonly audioTrackId?: string;
+  readonly subtitleTrackId?: string | null; readonly resumePositionSec?: number;
+}
+
 /** Resolved stream manifest, tracks, DRM, trickplay, and ad-break metadata for starting playback. */
 export interface PlaybackInfoResult {
   itemId: string;
@@ -73,16 +98,8 @@ export interface PlaybackInfoResult {
   assSubtitleUrl?: string | null;
   subtitlesUrl?: string | null;
   fontAttachmentUrls?: string[];
-  subtitleTrackDescriptors?: ReadonlyArray<{
-    readonly index: number;
-    readonly language: string;
-    readonly displayTitle: string;
-    readonly codec?: string;
-    readonly isDefault: boolean;
-    readonly isExternal?: boolean;
-    readonly deliveryUrl?: string;
-    readonly label: string;
-  }>;
+  audioTrackDescriptors?: ReadonlyArray<PlaybackAudioTrackDescriptor>;
+  subtitleTrackDescriptors?: ReadonlyArray<PlaybackSubtitleTrackDescriptor>;
   sessionToken?: string;
   drm?: unknown;
   audioTracks: string[];

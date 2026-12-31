@@ -84,7 +84,9 @@ export const createJellyfinCatalog = ({
       return (data.Items || []).map(mapItem);
     },
     async getEpisodes(seriesId: string, seasonId?: string) {
-      const data = await request<JellyfinItemsResponse>('GET', `/Shows/${encodeURIComponent(seriesId)}/Episodes`, { query: { UserId: state.userId, SeasonId: seasonId } });
+      const data = await request<JellyfinItemsResponse>('GET', `/Shows/${encodeURIComponent(seriesId)}/Episodes`, {
+        query: { UserId: state.userId, SeasonId: seasonId, Fields: 'Overview,MediaSources' },
+      });
       return (data.Items || []).map(mapItem);
     },
     async getSimilar(itemId: string) {

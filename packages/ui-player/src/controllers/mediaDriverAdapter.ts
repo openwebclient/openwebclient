@@ -58,12 +58,28 @@ export const syncDiscoveredMediaTracks = (
   const discoveredAudio = Array.isArray(shakaLangs)
     ? shakaLangs.map((l) => String(l || '').trim()).filter(Boolean)
     : [];
-  const nextAudio = discoveredAudio.length > 0 ? Array.from(new Set(discoveredAudio)) : ['Default'];
+  const existingAudio = Array.isArray(host._state.audioTracks)
+    ? host._state.audioTracks.map((l) => String(l || '').trim()).filter(Boolean)
+    : [];
+  const hasAuthoritativeAudio = existingAudio.length > 1 || (existingAudio.length === 1 && existingAudio[0] !== 'Default');
 
+  const nextAudio =
+    discoveredAudio.length > 1
+      ? Array.from(new Set(discoveredAudio))
+      : hasAuthoritativeAudio
+        ? existingAudio
+        : discoveredAudio.length > 0
+          ? Array.from(new Set(discoveredAudio))
+          : ['Default'];
+
+  const existingSubs = Array.isArray(host._state.subtitleTracks)
+    ? host._state.subtitleTracks.map((l) => String(l || '').trim()).filter(Boolean)
+    : [];
   const hasEnglishStreamTrack = textLabels.some((l) => l.toLowerCase().startsWith('en'));
   const mergedSubs = Array.from(
     new Set([
       'off',
+      ...existingSubs.filter((t) => t !== 'off'),
       ...textLabels,
       ...(host._cues.length > 0 && (!hasEnglishStreamTrack || hasExplicitSubtitlesUrl) ? ['en-US'] : []),
       ...(host._assBridge ? ['ass'] : []),

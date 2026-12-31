@@ -1,4 +1,4 @@
-import type { L0PlaybackProtocol, L0SubtitleDescriptor } from '@openwebclient/backend-contract/l0';
+import type { L0PlaybackProtocol, L0SubtitleDescriptor, TrackSwitchMode } from '@openwebclient/backend-contract/l0';
 import {
   buildJellyfinSubtitleFallbackUrls,
   isImageSubtitleCodec,
@@ -8,15 +8,22 @@ import {
 
 /** Normalized audio or subtitle track descriptor returned by `selectPlaybackStrategy`. */
 export interface PlaybackTrackDescriptor {
+  readonly id: string;
   readonly index: number;
   readonly language: string;
   readonly displayTitle: string;
   readonly codec?: string;
+  readonly channels?: number;
   readonly isDefault: boolean;
+  readonly default?: boolean;
   readonly isExternal?: boolean;
   readonly deliveryUrl?: string;
+  readonly url?: string;
   readonly fallbackUrls?: ReadonlyArray<string>;
   readonly requiresServerBurnIn?: boolean;
+  readonly switchMode?: TrackSwitchMode;
+  readonly burnedIn?: boolean;
+  readonly embedded?: boolean;
   readonly label: string;
 }
 
@@ -70,16 +77,42 @@ export const mapPlaybackTrack = (
     : isSub
       ? []
       : undefined;
+  const url = deliveryUrl ?? fallbackUrls?.[0];
 
   return {
+    id: `${prefix}-${String(index)}`,
     index,
     language: stream.Language || 'und',
     displayTitle: stream.DisplayTitle || label,
     ...(stream.Codec ? { codec: stream.Codec } : {}),
+    ...(typeof stream.Channels === 'number' ? { channels: stream.Channels } : {}),
     isDefault: Boolean(stream.IsDefault),
+    default: Boolean(stream.IsDefault),
     ...(deliveryUrl ? { isExternal: true, deliveryUrl } : {}),
+    ...(url ? { url } : {}),
     ...(fallbackUrls !== undefined ? { fallbackUrls } : {}),
     ...(requiresServerBurnIn !== undefined ? { requiresServerBurnIn } : {}),
+    ...(isSub ? { embedded: !deliveryUrl } : {}),
     label,
   };
+};
+
+/** Ensures sibling audio/subtitle tracks never share an identical UI `label`. */
+export const disambiguateTrackLabels = (tracks: ReadonlyArray<PlaybackTrackDescriptor>): PlaybackTrackDescriptor[] => {
+  const counts = new Map<string, number>();
+  for (const t of tracks) counts.set(t.label, (counts.get(t.label) ?? 0) + 1);
+
+  const used = new Set<string>();
+  return tracks.map((t) => {
+    if ((counts.get(t.label) ?? 0) <= 1 && !used.has(t.label)) {
+      used.add(t.label);
+      return t;
+    }
+
+    const detail = t.displayTitle && t.displayTitle !== t.label ? t.displayTitle : t.codec || `#${t.index}`;
+    let nextLabel = `${t.label} (${detail})`;
+    if (used.has(nextLabel)) nextLabel = `${nextLabel} #${t.index}`;
+    used.add(nextLabel);
+    return { ...t, label: nextLabel };
+  });
 };

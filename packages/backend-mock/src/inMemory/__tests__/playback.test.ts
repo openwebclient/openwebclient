@@ -31,7 +31,12 @@ describe('createInMemoryPlayback', () => {
     const playback = createInMemoryPlayback(store);
     const vod = await playback.resolvePlaybackInfo('vod-1', { lowMemoryMode: true });
     assert.equal(vod.playMethod, 'Transcode');
+    assert.equal(vod.audioTrackDescriptors?.[0]?.switchMode, 'in-band');
+    assert.equal(vod.subtitleTrackDescriptors?.[0]?.switchMode, 'sidecar');
     assert.ok(vod.sampleSubtitlesVtt?.includes('WEBVTT'));
+
+    const session = await playback.resolveSession({ itemId: 'vod-1' });
+    assert.equal(session.audioTracks[0]?.switchMode, 'in-band');
 
     const live = await playback.resolvePlaybackInfo('ch-1');
     assert.deepEqual(live.subtitleTracks, ['off']);

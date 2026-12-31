@@ -23,42 +23,27 @@ import { bindPlaybackErrorListener, finalizeLoadedMediaState } from './playback/
 import { bindNativeTextTrackListeners, loadPlayerSubtitles } from './subtitleLoader.ts';
 /** Stream URL, format, DRM, subtitle, ASS/JASSUB, MediaSegments, and `.bif` options passed to `loadMedia()`. */
 export interface LoadPlayerMediaOptions {
-  streamUrl?: string;
-  format?: string;
-  drm?: DrmConfigInput | null;
-  deviceContext?: Pick<DeviceContext, 'playbackProfile'> | null;
-  eventBus?: EventBus | null;
-  shakaModule?: ShakaModuleLike | null;
-  driverFactory?: RegisteredVideoDriverFactory | null;
-  subtitlesText?: string | null;
-  subtitlesUrl?: string | null;
-  subtitleFallbackUrls?: ReadonlyArray<string>;
-  subtitleRequiresServerBurnIn?: boolean;
-  subtitleFetcher?: SubtitleTextFetcher;
-  subtitleTimeoutMs?: number;
-  assSubtitleUrl?: string | null;
-  fontAttachmentUrls?: ReadonlyArray<string>;
+  streamUrl?: string; format?: string; drm?: DrmConfigInput | null;
+  deviceContext?: Pick<DeviceContext, 'playbackProfile'> | null; eventBus?: EventBus | null;
+  shakaModule?: ShakaModuleLike | null; driverFactory?: RegisteredVideoDriverFactory | null;
+  subtitlesText?: string | null; subtitlesUrl?: string | null;
+  subtitleFallbackUrls?: ReadonlyArray<string>; subtitleRequiresServerBurnIn?: boolean;
+  subtitleFetcher?: SubtitleTextFetcher; subtitleTimeoutMs?: number;
+  assSubtitleUrl?: string | null; fontAttachmentUrls?: ReadonlyArray<string>;
   jassubLoader?: () => Promise<JassubConstructorLike | null>;
-  skipSegments?: ReadonlyArray<SkipSegment>;
-  autoSkipIntros?: boolean;
+  audioTracks?: ReadonlyArray<string>; subtitleTracks?: ReadonlyArray<string>;
+  skipSegments?: ReadonlyArray<SkipSegment>; autoSkipIntros?: boolean;
   bifBuffer?: Uint8Array | ArrayBuffer | ArrayBufferView | null;
-  autoplay?: boolean;
-  posterUrl?: string | null;
-  streamGatewayUrl?: string | null;
-  /** Bounded startup timeout for driver/adaptive attach/load; non-positive disables it. */
+  autoplay?: boolean; posterUrl?: string | null; streamGatewayUrl?: string | null;
   loadTimeoutMs?: number;
 }
 
 const resolveOptionalNetworkSource = (
   streamUrl: string,
   options: { streamGatewayUrl?: string | null; autoplay: boolean },
-): ParsedNetworkStream | null => {
-  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(streamUrl.trim())) return null;
-  return resolveNetworkStream(streamUrl, {
-    autoplay: options.autoplay,
-    ...(options.streamGatewayUrl !== undefined ? { streamGatewayUrl: options.streamGatewayUrl } : {}),
-  });
-};
+): ParsedNetworkStream | null => (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(streamUrl.trim())
+  ? resolveNetworkStream(streamUrl, { autoplay: options.autoplay, ...(options.streamGatewayUrl !== undefined ? { streamGatewayUrl: options.streamGatewayUrl } : {}) })
+  : null);
 
 export const loadPlayerMedia = async (
   host: VideoPlayerHostLike,
@@ -73,8 +58,17 @@ export const loadPlayerMedia = async (
   host.ensureDom();
   if (!host._els?.video || !streamUrl) return null;
   host._lastLoadMediaOptions = { ...opts };
+
   if (posterUrl !== undefined) host._els.video.poster = posterUrl || '';
   resetHostForMediaLoad(host, skipSegments, autoSkipIntros);
+
+  if (opts.audioTracks?.length || opts.subtitleTracks?.length) {
+    host._state = {
+      ...host._state,
+      ...(opts.audioTracks?.length ? { audioTracks: [...opts.audioTracks] } : {}),
+      ...(opts.subtitleTracks?.length ? { subtitleTracks: Array.from(new Set(['off', ...opts.subtitleTracks])) } : {}),
+    };
+  }
   const effectiveGateway = streamGatewayUrl ?? host._streamGatewayUrl ?? (readStoredGatewayUrl() || null);
 
   let resolved: ParsedNetworkStream | null = null;

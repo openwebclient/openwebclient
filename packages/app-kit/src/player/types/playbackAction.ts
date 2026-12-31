@@ -1,3 +1,8 @@
+import type {
+  PlaybackAudioTrackDescriptor,
+  PlaybackSubtitleTrackDescriptor,
+} from '@openwebclient/data-types/backend';
+
 /** Structural media item accepted by `createPlaybackActionController`. */
 export interface PlaybackActionItemLike {
   readonly id: string;
@@ -28,6 +33,8 @@ export interface ResolvedPlaybackInfoLike {
   readonly fontAttachmentUrls?: ReadonlyArray<string>;
   readonly audioTracks?: ReadonlyArray<string>;
   readonly subtitleTracks?: ReadonlyArray<string>;
+  readonly audioTrackDescriptors?: ReadonlyArray<PlaybackAudioTrackDescriptor>;
+  readonly subtitleTrackDescriptors?: ReadonlyArray<PlaybackSubtitleTrackDescriptor>;
   readonly skipSegments?: ReadonlyArray<import('@openwebclient/data-types').SkipSegment>;
   readonly trickplayCues?: ReadonlyArray<Record<string, unknown>>;
   readonly adBreaks?: ReadonlyArray<Record<string, unknown>>;
@@ -53,6 +60,7 @@ export interface MountedPlaybackTargetLike<TDevice = unknown, TEventBus = unknow
     readonly subtitlesUrl?: string | null;
     readonly assSubtitleUrl?: string | null;
     readonly fontAttachmentUrls?: ReadonlyArray<string>;
+    readonly audioTracks?: ReadonlyArray<string>;
     readonly subtitleTracks?: ReadonlyArray<string>;
   }): Promise<TResult>;
 }
@@ -63,9 +71,11 @@ export interface PlaybackEngineTargetLike<TItem extends PlaybackActionItemLike =
   seek?(targetSec: number): unknown;
 }
 
-/** Optional per-invocation playback options (e.g., deep-link start time). */
+/** Optional per-invocation playback options (e.g., deep-link start time and L0 track IDs). */
 export interface PlaybackActionPlayOptions {
   readonly startTimeSec?: number | null | undefined;
+  readonly audioTrackId?: string | undefined;
+  readonly subtitleTrackId?: string | null | undefined;
 }
 
 /** Dependencies injected into `createPlaybackActionController`. */
@@ -93,7 +103,10 @@ export interface PlaybackActionControllerOptions<
   readonly setBusy?: (source: TSource, itemId: string, busy: boolean) => void;
   readonly focusPlayerHeading?: () => void;
   readonly buildSubtitlesText?: (item: TItem) => Promise<string | null> | string | null;
-  readonly resolvePlaybackInfo?: (item: TItem) => Promise<ResolvedPlaybackInfoLike | null> | ResolvedPlaybackInfoLike | null;
+  readonly resolvePlaybackInfo?: (
+    item: TItem,
+    options?: PlaybackActionPlayOptions,
+  ) => Promise<ResolvedPlaybackInfoLike | null> | ResolvedPlaybackInfoLike | null;
   readonly resolveNextItem?: (item: TItem) => Promise<TItem | null> | TItem | null;
   readonly preflightCheck?: (item: TItem) => string | null;
   readonly defaultSource?: TSource;

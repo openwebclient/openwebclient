@@ -2,6 +2,7 @@ import { adoptSharedStyles, canPlayAmbientPreview, detectRuntimeAmbientPreviewGa
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, keepShadowFocus } from '@openwebclient/ui-kit/dom-utils';
 import { getActiveTheme, subscribeTheme } from '@openwebclient/ui-kit/theme';
 import { HERO_ICONS, HERO_STYLES } from './helpers/heroStyles.ts';
+import { patchHeroDomInPlace } from './helpers/heroDomPatch.ts';
 
 /** Featured showcase title metadata displayed in the `SbcHero` cinema billboard. */
 export interface HeroItemLike {
@@ -28,6 +29,8 @@ export class SbcHero extends BaseElement {
   private _fullBleed = false;
   private _inWatchlist = false;
   private _busyAction: HeroBusyAction | null = null;
+  private _renderedVideoKey = '';
+  private _currentItem: HeroItemLike = DEFAULT_HERO_ITEM;
 
   set busyAction(v: HeroBusyAction | null | undefined) { const n = v ?? null; if (n !== this._busyAction) { this._busyAction = n; this.render(); } }
 
@@ -82,15 +85,18 @@ export class SbcHero extends BaseElement {
     this.render();
   }
 
-  override disconnectedCallback(): void { teardownAmbientVideo(this.shadowRoot, 'video'); super.disconnectedCallback(); }
+  override disconnectedCallback(): void {
+    this._renderedVideoKey = '';
+    teardownAmbientVideo(this.shadowRoot, 'video');
+    super.disconnectedCallback();
+  }
   private isPreviewAllowed(): boolean { return canPlayAmbientPreview(detectRuntimeAmbientPreviewGate(this._previewGate ?? undefined)); }
   render(): void {
     const root = ensureShadowRoot(this);
     if (!root) return;
 
-    const rf = keepShadowFocus(root, FOCUS_ATTRS);
-    teardownAmbientVideo(root, 'video');
     const item = this._item || DEFAULT_HERO_ITEM;
+    this._currentItem = item;
     const theme = getActiveTheme();
     const kind = typeof item.kind === 'string' && item.kind ? item.kind : 'FEATURED';
     const dur = typeof item.durationLabel === 'string' && item.durationLabel ? ` · ${item.durationLabel}` : '';
@@ -98,9 +104,21 @@ export class SbcHero extends BaseElement {
     const artUrl = (typeof item.backdropUrl === 'string' && item.backdropUrl) || (typeof item.posterUrl === 'string' && item.posterUrl) || '';
     const previewUrl = this.previewUrl;
     const showVideo = this._previewActive && Boolean(previewUrl) && this.isPreviewAllowed();
-    const listed = this.inWatchlist;
 
+    const listed = this.inWatchlist;
     const b = this._busyAction;
+    const nextVideoKey = showVideo ? `${item.id}::${previewUrl}` : '';
+
+    if (showVideo && this._renderedVideoKey === nextVideoKey && patchHeroDomInPlace({
+      root, kind, rating: item.rating || 'NR', year: item.year, dur, title: item.title, synopsis: item.synopsis || '',
+      busy: b, playCtaLabel: theme.brand.playCtaLabel, listed, muted: this._muted,
+    })) {
+      return;
+    }
+
+    const rf = keepShadowFocus(root, FOCUS_ATTRS);
+    teardownAmbientVideo(root, 'video');
+    this._renderedVideoKey = nextVideoKey;
     const a = ' aria-disabled="true" aria-busy="true"';
 
     root.innerHTML = `<section class="hero"><div class="hero-media">${artUrl ? `<img class="hero-img" src="${escapeHtml(artUrl)}" alt="" />` : ''}${showVideo ? `<video class="hero-video" src="${escapeHtml(previewUrl)}" ${artUrl ? `poster="${escapeHtml(artUrl)}"` : ''} autoplay playsinline loop preload="metadata" ${this._muted ? 'muted' : ''}></video>` : ''}<div class="hero-scrim-h" aria-hidden="true"></div><div class="hero-scrim-v" aria-hidden="true"></div></div><div class="hero-body"><div class="eyebrow"><span class="kind-pill">${escapeHtml(kind)}</span><span class="meta">${escapeHtml(item.rating || 'NR')} · ${escapeHtml(item.year || '')}${escapeHtml(dur)}</span></div><h2>${escapeHtml(item.title)}</h2><p>${escapeHtml(item.synopsis || '')}</p><div class="actions"><button type="button" class="cta play" data-action="play"${b === 'play' ? a : ''}>${HERO_ICONS.play}<span>${escapeHtml(b === 'play' ? 'Loading…' : theme.brand.playCtaLabel)}</span></button><button type="button" class="cta secondary" data-action="watchlist" aria-pressed="${listed ? 'true' : 'false'}"${b === 'watchlist' ? a : ''}>${listed ? '✓' : HERO_ICONS.plus}<span>${b === 'watchlist' ? 'Updating…' : listed ? 'Remove from List' : 'Add to List'}</span></button><button type="button" class="cta secondary" data-action="details">${HERO_ICONS.info}<span>More Info</span></button></div></div>${previewUrl ? `<div class="preview-controls">${showVideo ? `<button type="button" class="icon-btn" data-preview-mute="true" aria-label="${this._muted ? 'Unmute preview' : 'Mute preview'}">${this._muted ? HERO_ICONS.volOff : HERO_ICONS.volOn}<span>${this._muted ? 'Muted' : 'Sound'}</span></button>` : ''}<button type="button" class="icon-btn" data-preview-toggle="true" aria-pressed="${showVideo ? 'true' : 'false'}">${showVideo ? 'Stop Preview' : 'Preview'}</button></div>` : ''}</section>`;
@@ -109,7 +127,7 @@ export class SbcHero extends BaseElement {
     root.querySelectorAll('button[data-action]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (btn.getAttribute('aria-disabled') === 'true' || btn.hasAttribute('disabled')) return;
-        emitComponentEvent(this, 'sbc-hero-action', { action: btn.getAttribute('data-action'), item });
+        emitComponentEvent(this, 'sbc-hero-action', { action: btn.getAttribute('data-action'), item: this._currentItem });
       });
     });
     root.querySelector('[data-preview-toggle]')?.addEventListener('click', () => { this._previewActive = !this._previewActive && this.isPreviewAllowed(); this.render(); });

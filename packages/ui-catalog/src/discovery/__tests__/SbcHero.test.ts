@@ -30,20 +30,29 @@ describe('SbcHero', () => {
     assert.equal(dispatched[0]?.detail['action'], 'play');
 
     root.querySelector('button[data-preview-toggle="true"]')?.click();
-    assert.match(root.innerHTML, /<video class="hero-video"/);
+    const initialVideo = root.querySelector('video.hero-video');
+    assert.ok(initialVideo);
     assert.match(root.innerHTML, /data-preview-mute="true"/);
 
     root.querySelector('button[data-preview-mute="true"]')?.click();
-    assert.match(root.innerHTML, /Sound/);
+    const muteBtn = root.querySelector('button[data-preview-mute="true"]');
+    assert.equal(root.querySelector('video.hero-video'), initialVideo, 'in-place patch must keep <video> mounted');
+    assert.equal(muteBtn?.getAttribute('aria-label'), 'Mute preview');
+    assert.match(String(Reflect.get(muteBtn ?? {}, 'innerHTML') ?? ''), /<svg/);
+    assert.match(String(Reflect.get(muteBtn ?? {}, 'innerHTML') ?? ''), /<span>Sound<\/span>/);
 
     const beforeBusy = dispatched.length;
     el.busyAction = 'play';
-    assert.match(root.innerHTML, /data-action="play"[^>]*aria-busy="true"/);
-    assert.match(root.innerHTML, /Loading…/);
-    root.querySelector('button[data-action="play"]')?.click();
+    const playBtn = root.querySelector('button[data-action="play"]');
+    assert.equal(root.querySelector('video.hero-video'), initialVideo);
+    assert.equal(playBtn?.getAttribute('aria-busy'), 'true');
+    assert.match(root.innerHTML, /<svg/);
+    assert.match(String(Reflect.get(playBtn?.querySelector('span') ?? {}, 'textContent') ?? ''), /Loading…/);
+    playBtn?.click();
     assert.equal(dispatched.length, beforeBusy, 'busy hero action must guard duplicate activation');
     el.busyAction = 'watchlist';
-    assert.match(root.innerHTML, /Updating…/);
+    const wlBtn = root.querySelector('button[data-action="watchlist"]');
+    assert.match(String(Reflect.get(wlBtn ?? {}, 'innerHTML') ?? ''), /<span>Updating…<\/span>/);
     el.busyAction = null;
     root.querySelector('button[data-action="play"]')?.click();
     assert.equal(dispatched.length, beforeBusy + 1);

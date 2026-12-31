@@ -26,7 +26,7 @@ export const updatePlayerCaption = (host: VideoPlayerHostLike & {
   _subStatusTimer?: ReturnType<typeof setTimeout> | null;
   updateTrackSelectors(): void;
 }): void => {
-  host._assBridge?.syncTime(host._state.positionSec);
+  if (host._state.subtitleTrack !== 'off') host._assBridge?.syncTime(host._state.positionSec);
   if (!host._els) return;
 
   const prev = host._subtitleDiag ?? DEFAULT_SUBTITLE_DIAGNOSTICS;

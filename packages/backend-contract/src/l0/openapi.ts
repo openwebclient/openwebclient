@@ -57,7 +57,7 @@ export const L0_JSON_SCHEMA = /*#__PURE__*/ Object.freeze({
     },
     PlaybackSourceDescriptor: {
       type: 'object',
-      required: ['url', 'protocol', 'container', 'videoCodec', 'audioCodec', 'bitrateBps', 'drmScheme', 'subtitles', 'trickplay'],
+      required: ['url', 'protocol', 'container', 'videoCodec', 'audioCodec', 'bitrateBps', 'drmScheme', 'audioTracks', 'subtitles', 'trickplay'],
       properties: {
         url: { type: 'string', minLength: 1 },
         protocol: { type: 'string', minLength: 1 },
@@ -66,7 +66,14 @@ export const L0_JSON_SCHEMA = /*#__PURE__*/ Object.freeze({
         audioCodec: { type: ['string', 'null'] },
         bitrateBps: { type: ['integer', 'null'], minimum: 0 },
         drmScheme: { type: 'string', minLength: 1 },
-        subtitles: { type: 'array', items: { type: 'object' } },
+        audioTracks: {
+          type: 'array',
+          items: { type: 'object', required: ['id', 'language', 'label', 'switchMode'], properties: { id: { type: 'string' }, language: { type: 'string' }, label: { type: 'string' }, switchMode: { type: 'string', enum: ['in-band', 'sidecar', 'server-renegotiate'] } } },
+        },
+        subtitles: {
+          type: 'array',
+          items: { type: 'object', properties: { id: { type: 'string' }, language: { type: 'string' }, label: { type: 'string' }, switchMode: { type: 'string', enum: ['in-band', 'sidecar', 'server-renegotiate'] }, burnedIn: { type: 'boolean' } } },
+        },
         trickplay: { type: ['object', 'null'] },
       },
     },

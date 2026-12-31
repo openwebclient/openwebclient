@@ -1,7 +1,13 @@
 import { createPlaybackSourceDescriptor, type L0TrickplayDescriptor, type PlaybackSourceDescriptor } from '@openwebclient/backend-contract/l0';
-import { extractDirectPlayDiagnostics, extractJellyfinSubtitleAssets, type JellyfinMediaSource } from '../playbackMetadata.ts';
+import {
+  detectServerBurnedInSubtitleIndex,
+  extractDirectPlayDiagnostics,
+  extractJellyfinSubtitleAssets,
+  type JellyfinMediaSource,
+} from '../playbackMetadata.ts';
 import {
   chooseMediaSource,
+  disambiguateTrackLabels,
   mapPlaybackTrack,
   resolveProtocol,
   toL0SubtitleFormat,
@@ -69,10 +75,29 @@ export const selectPlaybackStrategy = (input: SelectPlaybackStrategyInput): Play
     : `${origin}/Videos/${encodeURIComponent(input.itemId)}/stream?Static=true&MediaSourceId=${encodeURIComponent(mediaSourceId)}${apiKeyParam}`;
   const headers: Record<string, string> = input.authHeader ? { Authorization: input.authHeader, 'X-Emby-Authorization': input.authHeader } : {};
 
-  const audioTracks = streams.filter((s) => s.Type === 'Audio').map((s) => mapPlaybackTrack(s, 'audio', origin, input.accessToken));
-  const subtitleTracks = streams
-    .filter((s) => s.Type === 'Subtitle')
-    .map((s) => mapPlaybackTrack(s, 'sub', origin, input.accessToken, { itemId: input.itemId, mediaSourceId }));
+  const audioSwitchMode = diagnostics.playMethod === 'Transcode' ? 'server-renegotiate' : 'in-band';
+  const audioTracks = disambiguateTrackLabels(
+    streams
+      .filter((s) => s.Type === 'Audio')
+      .map((s) => ({
+        ...mapPlaybackTrack(s, 'audio', origin, input.accessToken),
+        switchMode: audioSwitchMode,
+      })),
+  );
+
+  const burnedInIdx = detectServerBurnedInSubtitleIndex(source, streams);
+  const subtitleTracks = disambiguateTrackLabels(
+    streams
+      .filter((s) => s.Type === 'Subtitle')
+      .map((s) => {
+        const mapped = mapPlaybackTrack(s, 'sub', origin, input.accessToken, { itemId: input.itemId, mediaSourceId });
+        const switchMode = mapped.requiresServerBurnIn ? 'server-renegotiate' : 'sidecar';
+        const burnedIn = burnedInIdx !== null
+          ? mapped.index === burnedInIdx
+          : Boolean(mapped.requiresServerBurnIn && input.subtitleStreamIndex === mapped.index);
+        return { ...mapped, switchMode, burnedIn };
+      }),
+  );
 
   const sourceDescriptor = createPlaybackSourceDescriptor({
     url: streamUrl,
@@ -80,17 +105,16 @@ export const selectPlaybackStrategy = (input: SelectPlaybackStrategyInput): Play
     container: diagnostics.container ?? (format === 'hls' ? 'hls' : 'mp4'),
     videoCodec: diagnostics.videoCodec ?? null,
     audioCodec: diagnostics.audioCodec ?? null,
+    audioTracks: audioTracks.map((t) => ({
+      id: t.id, language: t.language, label: t.label, switchMode: t.switchMode ?? audioSwitchMode,
+      ...(t.codec ? { codec: t.codec } : {}), ...(t.channels !== undefined ? { channels: t.channels } : {}), default: t.isDefault,
+    })),
     subtitles: subtitleTracks.map((t) => ({
-      id: `sub-${t.index}`,
-      language: t.language,
-      label: t.label,
-      format: toL0SubtitleFormat(t.codec),
-      ...(t.codec ? { codec: t.codec } : {}),
-      ...(t.deliveryUrl ? { url: t.deliveryUrl } : {}),
-      ...(t.fallbackUrls ? { fallbackUrls: t.fallbackUrls } : {}),
+      id: t.id, language: t.language, label: t.label, format: toL0SubtitleFormat(t.codec),
+      ...(t.codec ? { codec: t.codec } : {}), ...(t.url ? { url: t.url } : {}), ...(t.fallbackUrls ? { fallbackUrls: t.fallbackUrls } : {}),
       ...(t.requiresServerBurnIn !== undefined ? { requiresServerBurnIn: t.requiresServerBurnIn } : {}),
-      embedded: !t.isExternal,
-      default: t.isDefault,
+      ...(t.switchMode ? { switchMode: t.switchMode } : {}), ...(t.burnedIn !== undefined ? { burnedIn: t.burnedIn } : {}),
+      embedded: !t.isExternal, default: t.isDefault,
     })),
     trickplay: input.trickplay ?? null,
   });

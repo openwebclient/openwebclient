@@ -35,8 +35,10 @@ export const buildJellyfinDeviceProfile = ({
     ],
     SubtitleProfiles: [
       { Format: 'vtt', Method: 'External' },
-      { Format: 'ass', Method: 'External' },
       { Format: 'srt', Method: 'External' },
+      { Format: 'subrip', Method: 'External' },
+      { Format: 'ass', Method: 'External' },
+      { Format: 'ssa', Method: 'External' },
     ],
   };
 };
