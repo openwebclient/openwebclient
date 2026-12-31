@@ -1,7 +1,10 @@
+import { APP_PATHS } from '@openwebclient/app-kit/routing';
+import { SERVER_PROVIDER_FLAVORS } from '@openwebclient/backend-contract';
 import { ACCOUNT_ACTION_KIND, ACCOUNT_SESSION_KIND, type AccountMenuContract } from '@openwebclient/data-types/account';
 import { STORE_ACTIONS, type ClientRouter, type ClientState, type ReactiveStore } from '@openwebclient/core';
-import type { SbcAccountMenu, SbcStepFlowModal } from '@openwebclient/ui-account';
+import { ACCOUNT_MENU_EVENT, JELLYFIN_AUTH_METHOD, type SbcAccountMenu, type SbcStepFlowModal } from '@openwebclient/ui-account';
 import { getEventDetailRecord, readRecordString } from '@openwebclient/ui-kit/dom-utils';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 import { ensureComponentsForTags } from '#src/components/lazyRegistry.js';
 import type { WorkbenchBackendSnapshot } from '../../shared/index.ts';
 
@@ -21,7 +24,7 @@ export interface WorkbenchAccountMenuBridgeDeps {
 
 const buildAccountMenuContract = (deps: WorkbenchAccountMenuBridgeDeps): AccountMenuContract => {
   const backend = deps.getActiveBackend();
-  const isJellyfin = backend?.backendId === 'jellyfin';
+  const isJellyfin = backend?.backendId === SERVER_PROVIDER_FLAVORS.JELLYFIN;
   const profiles = (backend?.profiles ?? []).map((p, idx) => ({ id: p.id || `p-${idx}`, name: p.name || `Profile ${idx + 1}`, active: idx === 0 }));
   const displayName = profiles[0]?.name ?? 'Household Profile';
 
@@ -30,7 +33,11 @@ const buildAccountMenuContract = (deps: WorkbenchAccountMenuBridgeDeps): Account
     identity: { displayName, subtitle: backend?.label ?? deps.getServerSummary(), initials: displayName.slice(0, 2) },
     ...(profiles.length > 0 ? { profiles } : {}),
     primaryAction: isJellyfin ? { kind: ACCOUNT_ACTION_KIND.MANAGE_CONNECTION, label: 'Switch Server' } : { kind: ACCOUNT_ACTION_KIND.SIGN_IN, label: 'Connect Jellyfin Server' },
-    links: [{ label: 'Profiles', path: '/profiles' }, { label: 'Server Connection', path: '/servers' }, { label: 'Settings', path: '/settings' }],
+    links: [
+      { label: 'Profiles', path: APP_PATHS.profiles() },
+      { label: 'Server Connection', path: APP_PATHS.servers() },
+      { label: 'Settings', path: APP_PATHS.settings() },
+    ],
   };
 };
 
@@ -40,14 +47,14 @@ export const createWorkbenchAccountMenuBridge = (deps: WorkbenchAccountMenuBridg
   let modalEl: SbcStepFlowModal | null = null;
 
   const openAuthFlowModal = async (): Promise<void> => {
-    await ensureComponentsForTags(['sbc-account-menu', 'sbc-step-flow-modal']);
+    await ensureComponentsForTags([SBC_TAGS.ACCOUNT_MENU, SBC_TAGS.STEP_FLOW_MODAL]);
     const [{ SbcStepFlowModal: StepModalCtor, createJellyfinAuthFlowPlugin }, { createServerSwitchController }] = await Promise.all([
       import('@openwebclient/ui-account'),
       import('../../features/servers/index.ts'),
     ]);
 
     if (!modalEl) {
-      const created = document.createElement('sbc-step-flow-modal');
+      const created = document.createElement(SBC_TAGS.STEP_FLOW_MODAL);
       if (!(created instanceof StepModalCtor)) return;
       modalEl = created;
       document.body.appendChild(modalEl);
@@ -63,14 +70,14 @@ export const createWorkbenchAccountMenuBridge = (deps: WorkbenchAccountMenuBridg
       ...(active?.targetUrl ? { defaultServerUrl: active.targetUrl } : {}),
       probeServer: async (serverUrl) => {
         try {
-          const saved = await ctrl.saveCustomServer({ targetUrl: serverUrl, name: serverUrl, flavor: 'jellyfin' });
+          const saved = await ctrl.saveCustomServer({ targetUrl: serverUrl, name: serverUrl, flavor: SERVER_PROVIDER_FLAVORS.JELLYFIN });
           if (!saved.ok) return { ok: false, error: saved.error || 'Unable to save Jellyfin server URL.' };
 
           const probed = await ctrl.probeActiveGateway();
           if (!probed.ok) return { ok: false, error: probed.message || 'Unable to reach Jellyfin server.' };
 
           const profile = ctrl.getActiveProfile();
-          return { ok: true, serverName: profile?.name || serverUrl, authMethods: ['password', 'quick-connect'] };
+          return { ok: true, serverName: profile?.name || serverUrl, authMethods: [JELLYFIN_AUTH_METHOD.PASSWORD, JELLYFIN_AUTH_METHOD.QUICK_CONNECT] };
         } catch (err) {
           return { ok: false, error: err instanceof Error ? err.message : 'Server probe failed.' };
         }
@@ -104,21 +111,21 @@ export const createWorkbenchAccountMenuBridge = (deps: WorkbenchAccountMenuBridg
   };
 
   return async (): Promise<void> => {
-    await ensureComponentsForTags(['sbc-account-menu', 'sbc-step-flow-modal']);
+    await ensureComponentsForTags([SBC_TAGS.ACCOUNT_MENU, SBC_TAGS.STEP_FLOW_MODAL]);
     if (!menuEl) {
       const { SbcAccountMenu: AccountMenuCtor } = await import('@openwebclient/ui-account');
-      const created = document.createElement('sbc-account-menu');
+      const created = document.createElement(SBC_TAGS.ACCOUNT_MENU);
       if (!(created instanceof AccountMenuCtor)) return;
       menuEl = created;
 
-      menuEl.addEventListener('sbc-account-action', (ev: Event) => {
+      menuEl.addEventListener(ACCOUNT_MENU_EVENT.ACTION, (ev: Event) => {
         const detail = getEventDetailRecord(ev);
         const kind = readRecordString(detail, 'kind');
         const targetPath = readRecordString(detail, 'targetPath');
 
         if (kind === ACCOUNT_ACTION_KIND.SIGN_IN || kind === ACCOUNT_ACTION_KIND.MANAGE_CONNECTION) void openAuthFlowModal();
         else if (kind === ACCOUNT_ACTION_KIND.NAVIGATE && targetPath) deps.router.navigate(targetPath);
-        else if (kind === ACCOUNT_ACTION_KIND.SWITCH_PROFILE) deps.router.navigate('/profiles');
+        else if (kind === ACCOUNT_ACTION_KIND.SWITCH_PROFILE) deps.router.navigate(APP_PATHS.profiles());
       });
 
       document.body.appendChild(menuEl);

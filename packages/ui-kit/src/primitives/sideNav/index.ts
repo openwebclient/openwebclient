@@ -5,7 +5,14 @@ export {
   type ResolvedSideNavBrand,
   type SideNavBrandConfig,
 } from './sideNavBrand.ts';
-export { bindSideNavDomEvents, type SideNavEventCallbacks } from './sideNavEvents.ts';
+export {
+  SIDE_NAV_EVENT,
+  SIDE_NAV_EVENT_NAMES,
+  bindSideNavDomEvents,
+  isSideNavEventName,
+  type SideNavEventCallbacks,
+  type SideNavEventName,
+} from './sideNavEvents.ts';
 export {
   CHEVRON_DOWN_SVG,
   CLOSE_ICON_SVG,

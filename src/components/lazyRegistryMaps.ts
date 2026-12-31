@@ -1,4 +1,5 @@
 import { VIEW_COMPONENT_GROUPS, type AppViewId, type ComponentGroupId } from '@openwebclient/app-kit/routing';
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 export type { ComponentGroupId };
 
@@ -17,7 +18,7 @@ export const COMPONENT_GROUP_MAP: Readonly<Record<string, ComponentGroupId>> = /
   'sbc-recycler-rail': 'discovery', 'sbc-content-details': 'discovery', 'sbc-search-view': 'discovery',
   'sbc-sdui-page': 'discovery', 'sbc-photo-viewer': 'discovery', 'sbc-community-panel': 'discovery',
   'sbc-downloads-panel': 'discovery',
-  'sbc-auth-gate': 'account', 'sbc-account-menu': 'account', 'sbc-step-flow-modal': 'account',
+  'sbc-auth-gate': 'account', [SBC_TAGS.ACCOUNT_MENU]: 'account', [SBC_TAGS.STEP_FLOW_MODAL]: 'account',
   'sbc-avatar-picker': 'account', 'sbc-backdrop-picker': 'account',
   'sbc-profile-switcher': 'account', 'sbc-profile-manager': 'account', 'sbc-profile-customization': 'account',
   'sbc-server-switcher': 'account', 'sbc-metadata-editor': 'account', 'sbc-paywall-plans': 'account',

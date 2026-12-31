@@ -5,6 +5,7 @@ import type { ClientState, EventBus, ReactiveStore } from '@openwebclient/core';
 import type { DeviceContext } from '@openwebclient/platform';
 import type { PlaybackEngine } from '@openwebclient/media-core';
 import type { SbcContentDetails, SbcHero } from '@openwebclient/ui-catalog';
+import { SIDE_NAV_EVENT } from '@openwebclient/ui-kit';
 import { getEventDetailRecord, isObjectLike, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 import type { SbcVideoPlayer } from '@openwebclient/ui-player';
 import { bindPlayerEvents } from '../../features/player/index.ts';
@@ -69,15 +70,15 @@ export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): (() => vo
     disposers.push(() => document.removeEventListener(type, fn));
   };
 
-  listenDoc('sbc-navigate', (e) => {
+  listenDoc(SIDE_NAV_EVENT.NAVIGATE, (e) => {
     opts.router.navigate(readRecordString(getEventDetailRecord(e), 'path') || '/');
   });
 
-  listenDoc('sbc-nav-utility', (e) => {
+  listenDoc(SIDE_NAV_EVENT.NAV_UTILITY, (e) => {
     const action = readRecordString(getEventDetailRecord(e), 'action');
     if (action) opts.onUtilityAction(action);
   });
-  listenDoc('sbc-profile-menu-toggle', () => { opts.onToggleAccountMenu?.(); });
+  listenDoc(SIDE_NAV_EVENT.PROFILE_MENU_TOGGLE, () => { opts.onToggleAccountMenu?.(); });
 
   listenDoc('sbc-hero-action', async (e) => {
     const detail = getEventDetailRecord(e);

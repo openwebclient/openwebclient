@@ -5,11 +5,17 @@ import {
   ACCOUNT_ACTION_KINDS,
   ACCOUNT_SESSION_KIND,
   ACCOUNT_SESSION_KINDS,
+  AUTH_FLOW_FIELD_TYPE,
+  AUTH_FLOW_FIELD_TYPES,
   AUTH_FLOW_STEP_STATUS,
   AUTH_FLOW_STEP_STATUSES,
+  SIDE_NAV_PROFILE_MODE,
+  SIDE_NAV_PROFILE_MODES,
   isAccountActionKind,
   isAccountSessionKind,
+  isAuthFlowFieldType,
   isAuthFlowStepStatus,
+  isSideNavProfileMode,
 } from '@openwebclient/data-types/account';
 
 describe('L0 account contracts & frozen closed-world enums', () => {
@@ -51,5 +57,27 @@ describe('L0 account contracts & frozen closed-world enums', () => {
     }
     assert.equal(isAuthFlowStepStatus('failed'), false);
     assert.equal(isAuthFlowStepStatus({}), false);
+  });
+
+  it('freezes AUTH_FLOW_FIELD_TYPE and validates via isAuthFlowFieldType', () => {
+    assert.equal(Object.isFrozen(AUTH_FLOW_FIELD_TYPE), true);
+    assert.equal(Object.isFrozen(AUTH_FLOW_FIELD_TYPES), true);
+    assert.deepEqual(AUTH_FLOW_FIELD_TYPES, ['text', 'password', 'url', 'select', 'readonly']);
+    for (const fieldType of AUTH_FLOW_FIELD_TYPES) {
+      assert.equal(isAuthFlowFieldType(fieldType), true);
+    }
+    assert.equal(isAuthFlowFieldType('checkbox'), false);
+    assert.equal(isAuthFlowFieldType(null), false);
+  });
+
+  it('freezes SIDE_NAV_PROFILE_MODE and validates via isSideNavProfileMode', () => {
+    assert.equal(Object.isFrozen(SIDE_NAV_PROFILE_MODE), true);
+    assert.equal(Object.isFrozen(SIDE_NAV_PROFILE_MODES), true);
+    assert.deepEqual(SIDE_NAV_PROFILE_MODES, ['navigate', 'menu']);
+    for (const mode of SIDE_NAV_PROFILE_MODES) {
+      assert.equal(isSideNavProfileMode(mode), true);
+    }
+    assert.equal(isSideNavProfileMode('drawer'), false);
+    assert.equal(isSideNavProfileMode(undefined), false);
   });
 });

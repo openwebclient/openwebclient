@@ -1,6 +1,7 @@
 import type { BootMountContext } from '@build-once-spa/app-boot';
 import type { ClientRouter } from '@build-once-spa/client-router';
 import type { ClientState, EventBus, ReactiveStore } from '@openwebclient/core';
+import type { SideNavProfileMode } from '@openwebclient/data-types/account';
 import type { DeviceContext } from '@openwebclient/platform';
 import type { InputManager } from '@openwebclient/platform/input';
 import type { SpatialDomNavigator } from '@openwebclient/platform/spatialDomNavigator';
@@ -25,7 +26,7 @@ export interface ShellLayoutInspectorLike { open: boolean; }
 export interface ShellUtilityStateInput { readonly view: AppViewId; readonly route: string; readonly isLivePlayback: boolean; }
 
 /** Utility state returned by `onUtilityState`. */
-export interface ShellUtilityStateResult { readonly inspectorOpen?: boolean; readonly devToolsOpen?: boolean; readonly profileName?: string; readonly profileMode?: 'navigate' | 'menu'; readonly themeMode?: 'light' | 'dark'; }
+export interface ShellUtilityStateResult { readonly inspectorOpen?: boolean; readonly devToolsOpen?: boolean; readonly profileName?: string; readonly profileMode?: SideNavProfileMode; readonly themeMode?: 'light' | 'dark'; }
 
 /** Options for `mountOpenClientShell`. */
 export interface MountOpenClientShellOptions<TCtx = unknown, TView extends AppViewId = AppViewId> {

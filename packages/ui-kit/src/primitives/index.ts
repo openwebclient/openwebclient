@@ -21,8 +21,12 @@ export {
   type ResponsiveImageSource,
 } from './SbcResponsiveImage.ts';
 export {
+  SIDE_NAV_EVENT,
+  SIDE_NAV_EVENT_NAMES,
   SbcSideNav,
+  isSideNavEventName,
   type SideNavBrandConfig,
+  type SideNavEventName,
   type SideNavItem,
   type SideNavLayout,
   type SideNavProfileConfig,
