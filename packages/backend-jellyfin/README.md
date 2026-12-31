@@ -57,7 +57,8 @@ npm install @openwebclient/backend-jellyfin
 ### Exported Capability Profile & Diagnostics Helpers
 
 - **`JELLYFIN_CAPABILITIES`:** Enables `emailPasswordAuth`, `qrPairing`, `quickConnect`, `multiLibrary`, `directPlayTranscode`, `liveTvEpg`, `dvrTimers`, `syncPlay`, `remoteCast`, `offlineDownloads`, `audioQueue`, `collections`, `playlists`, `markPlayed`, `serverAdmin`; disables `devicePinAuth`, `multiProfile`, `concurrentStreamLease`, `adBreaks`, `reviewsAndRatings`.
-- **`buildJellyfinDeviceProfile`:** Advertises DirectPlay containers `mp4,m4v,webm` (`h264,vp9,av1` + `aac,mp3,opus`), audio `mp3,flac,ogg,aac`, HLS `ts` (`h264`/`aac`) transcode fallback, and external `vtt`/`ass`/`srt` subtitles.
+- **`buildJellyfinDeviceProfile`:** Advertises DirectPlay containers `mp4,m4v,webm` (`h264,vp9,av1` + `aac,mp3,opus`), audio `mp3,flac,ogg,aac`, HLS `ts` (`h264`/`aac`) transcode fallback, and external `vtt`/`srt`/`subrip`/`ass`/`ssa` subtitles (preventing FFmpeg from burning text/ASS subtitles into video).
+- **`PlaybackSessionNegotiatorPort` (`resolveSession`) & Dual-Audio/Subtitle Projection:** Defaults `SubtitleStreamIndex: -1` when subtitles are off (`subtitleTrackId: null`), maps `audioTrackId` / `subtitleTrackId` to `AudioStreamIndex` / `SubtitleStreamIndex` with `StartTimeTicks` resume, and marks single-audio HLS transcode tracks & image subtitles (`pgssub`/`dvdsub`) as `switchMode: 'server-renegotiate'` while text/ASS tracks stay `'sidecar'`.
 - **`extractDirectPlayDiagnostics` / `extractJellyfinSubtitleAssets` / `fetchJellyfinSkipSegments`:** Resolves `playMethod` (`'DirectPlay' | 'DirectStream' | 'Transcode'`), `transcodeReasons`, ASS subtitle + font attachment URLs, and Jellyfin 10.10+ `/MediaSegments` skip cues.
 
 ### Resolution Precedence & Failure Modes

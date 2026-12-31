@@ -25,12 +25,31 @@ export const mergeWorkbenchPlayerState: (
   streamLoaded: boolean,
 ) => PlaybackState & { loadingState?: LoadingState; autoplayBlocked?: boolean } = mergePlayerViewState;
 
-/** Host callbacks that turn player `download` and `play-next` commands into real workbench outcomes. */
+/** Track descriptor metadata used to decide in-band/sidecar vs. server-renegotiate switching. */
+export interface WorkbenchPlayerTrackDescriptor {
+  readonly index: number;
+  readonly label: string;
+  readonly switchMode?: 'in-band' | 'sidecar' | 'server-renegotiate';
+  readonly burnedIn?: boolean;
+}
+
+/** Track re-negotiation parameters passed to `renegotiateTrack`. */
+export interface RenegotiateTrackOptions {
+  readonly audioStreamIndex?: number;
+  readonly subtitleStreamIndex?: number;
+  readonly audioTrack?: string;
+  readonly subtitleTrack?: string;
+}
+
+/** Host callbacks that turn player `download`, `play-next`, and track-switch commands into real workbench outcomes. */
 export interface WorkbenchPlayerActionOptions {
   resolveItem?: (id: string) => WorkbenchSampleItem | null;
   playNext?: (item: WorkbenchSampleItem) => Promise<void> | void;
   download?: (item: WorkbenchSampleItem) => Promise<void> | void;
   notify?: (message: string) => void;
+  getAudioTrackDescriptors?: () => ReadonlyArray<WorkbenchPlayerTrackDescriptor>;
+  getSubtitleTrackDescriptors?: () => ReadonlyArray<WorkbenchPlayerTrackDescriptor>;
+  renegotiateTrack?: (opts: RenegotiateTrackOptions) => Promise<void>;
 }
 
 export const dispatchWorkbenchPlayerAction = async (
@@ -85,8 +104,42 @@ export const dispatchWorkbenchPlayerAction = async (
 
   if (cmd === 'seek-back') player.seek(cur.positionSec - 10);
   else if (cmd === 'seek-forward') player.seek(cur.positionSec + 10);
-  else if (cmd === 'set-subtitle' && detail.subtitleTrack) player.setSubtitleTrack(detail.subtitleTrack);
-  else if (cmd === 'set-audio' && detail.audioTrack) player.setAudioTrack(detail.audioTrack);
-  else if (cmd === 'set-rate' && detail.rate !== undefined) player.setPlaybackRate(detail.rate);
+  else if (cmd === 'set-subtitle' && detail.subtitleTrack) {
+    player.setSubtitleTrack(detail.subtitleTrack);
+    const subDescriptors = options.getSubtitleTrackDescriptors?.() ?? [];
+    const hadBurnedIn = subDescriptors.some((t) => t.burnedIn);
+
+    if (detail.subtitleTrack === 'off') {
+      if (hadBurnedIn && options.renegotiateTrack) {
+        await options.renegotiateTrack({ subtitleStreamIndex: -1, subtitleTrack: 'off' });
+      }
+      return;
+    }
+
+    const chosen = subDescriptors.find((t) => t.label === detail.subtitleTrack);
+    if ((chosen?.switchMode === 'server-renegotiate' || hadBurnedIn) && options.renegotiateTrack) {
+      await options.renegotiateTrack({
+        subtitleStreamIndex: chosen?.index ?? -1,
+        subtitleTrack: detail.subtitleTrack,
+      });
+    }
+  } else if (cmd === 'set-audio' && detail.audioTrack) {
+    player.setAudioTrack(detail.audioTrack);
+    const audioDescriptors = options.getAudioTrackDescriptors?.() ?? [];
+    const chosen = audioDescriptors.find((t) => t.label === detail.audioTrack);
+
+    if (chosen?.switchMode === 'server-renegotiate' && options.renegotiateTrack) {
+      const subDescriptors = options.getSubtitleTrackDescriptors?.() ?? [];
+      const activeSub = cur.subtitleTrack && cur.subtitleTrack !== 'off'
+        ? subDescriptors.find((t) => t.label === cur.subtitleTrack)
+        : null;
+
+      await options.renegotiateTrack({
+        audioStreamIndex: chosen.index,
+        ...(cur.subtitleTrack === 'off' ? { subtitleStreamIndex: -1 } : activeSub ? { subtitleStreamIndex: activeSub.index } : {}),
+        audioTrack: detail.audioTrack,
+      });
+    }
+  } else if (cmd === 'set-rate' && detail.rate !== undefined) player.setPlaybackRate(detail.rate);
   else if (cmd === 'skip') player.skipActiveSegment();
 };

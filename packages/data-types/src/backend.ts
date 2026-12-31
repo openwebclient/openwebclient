@@ -73,6 +73,16 @@ export interface PlaybackInfoResult {
   assSubtitleUrl?: string | null;
   subtitlesUrl?: string | null;
   fontAttachmentUrls?: string[];
+  audioTrackDescriptors?: ReadonlyArray<{
+    readonly index: number;
+    readonly language: string;
+    readonly displayTitle: string;
+    readonly codec?: string;
+    readonly channels?: number;
+    readonly isDefault: boolean;
+    readonly switchMode?: 'in-band' | 'sidecar' | 'server-renegotiate';
+    readonly label: string;
+  }>;
   subtitleTrackDescriptors?: ReadonlyArray<{
     readonly index: number;
     readonly language: string;
@@ -81,6 +91,9 @@ export interface PlaybackInfoResult {
     readonly isDefault: boolean;
     readonly isExternal?: boolean;
     readonly deliveryUrl?: string;
+    readonly requiresServerBurnIn?: boolean;
+    readonly switchMode?: 'in-band' | 'sidecar' | 'server-renegotiate';
+    readonly burnedIn?: boolean;
     readonly label: string;
   }>;
   sessionToken?: string;

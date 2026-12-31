@@ -69,10 +69,21 @@ export const selectPlaybackStrategy = (input: SelectPlaybackStrategyInput): Play
     : `${origin}/Videos/${encodeURIComponent(input.itemId)}/stream?Static=true&MediaSourceId=${encodeURIComponent(mediaSourceId)}${apiKeyParam}`;
   const headers: Record<string, string> = input.authHeader ? { Authorization: input.authHeader, 'X-Emby-Authorization': input.authHeader } : {};
 
-  const audioTracks = streams.filter((s) => s.Type === 'Audio').map((s) => mapPlaybackTrack(s, 'audio', origin, input.accessToken));
-  const subtitleTracks = streams
+  const audioSwitchMode = diagnostics.playMethod === 'Transcode' ? 'server-renegotiate' : 'in-band';
+  const audioTracks: PlaybackTrackDescriptor[] = streams
+    .filter((s) => s.Type === 'Audio')
+    .map((s) => ({
+      ...mapPlaybackTrack(s, 'audio', origin, input.accessToken),
+      switchMode: audioSwitchMode,
+    }));
+  const subtitleTracks: PlaybackTrackDescriptor[] = streams
     .filter((s) => s.Type === 'Subtitle')
-    .map((s) => mapPlaybackTrack(s, 'sub', origin, input.accessToken, { itemId: input.itemId, mediaSourceId }));
+    .map((s) => {
+      const mapped = mapPlaybackTrack(s, 'sub', origin, input.accessToken, { itemId: input.itemId, mediaSourceId });
+      const switchMode = mapped.requiresServerBurnIn ? 'server-renegotiate' : 'sidecar';
+      const burnedIn = Boolean(mapped.requiresServerBurnIn && input.subtitleStreamIndex === mapped.index);
+      return { ...mapped, switchMode, burnedIn };
+    });
 
   const sourceDescriptor = createPlaybackSourceDescriptor({
     url: streamUrl,
@@ -80,6 +91,15 @@ export const selectPlaybackStrategy = (input: SelectPlaybackStrategyInput): Play
     container: diagnostics.container ?? (format === 'hls' ? 'hls' : 'mp4'),
     videoCodec: diagnostics.videoCodec ?? null,
     audioCodec: diagnostics.audioCodec ?? null,
+    audioTracks: audioTracks.map((t) => ({
+      id: String(t.index),
+      language: t.language,
+      label: t.label,
+      ...(t.codec ? { codec: t.codec } : {}),
+      ...(t.channels !== undefined ? { channels: t.channels } : {}),
+      default: t.isDefault,
+      switchMode: t.switchMode ?? audioSwitchMode,
+    })),
     subtitles: subtitleTracks.map((t) => ({
       id: `sub-${t.index}`,
       language: t.language,
@@ -89,6 +109,8 @@ export const selectPlaybackStrategy = (input: SelectPlaybackStrategyInput): Play
       ...(t.deliveryUrl ? { url: t.deliveryUrl } : {}),
       ...(t.fallbackUrls ? { fallbackUrls: t.fallbackUrls } : {}),
       ...(t.requiresServerBurnIn !== undefined ? { requiresServerBurnIn: t.requiresServerBurnIn } : {}),
+      ...(t.switchMode ? { switchMode: t.switchMode } : {}),
+      ...(t.burnedIn !== undefined ? { burnedIn: t.burnedIn } : {}),
       embedded: !t.isExternal,
       default: t.isDefault,
     })),

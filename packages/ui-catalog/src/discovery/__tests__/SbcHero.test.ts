@@ -34,16 +34,20 @@ describe('SbcHero', () => {
     assert.match(root.innerHTML, /data-preview-mute="true"/);
 
     root.querySelector('button[data-preview-mute="true"]')?.click();
-    assert.match(root.innerHTML, /Sound/);
+    const muteBtn = root.querySelector('button[data-preview-mute="true"]');
+    assert.equal(muteBtn?.getAttribute('aria-label'), 'Mute preview');
+    assert.equal(muteBtn?.textContent, 'Sound');
 
     const beforeBusy = dispatched.length;
     el.busyAction = 'play';
-    assert.match(root.innerHTML, /data-action="play"[^>]*aria-busy="true"/);
-    assert.match(root.innerHTML, /Loading…/);
-    root.querySelector('button[data-action="play"]')?.click();
+    const playBtn = root.querySelector('button[data-action="play"]');
+    assert.equal(playBtn?.getAttribute('aria-busy'), 'true');
+    assert.match(playBtn?.textContent ?? '', /Loading…/);
+    playBtn?.click();
     assert.equal(dispatched.length, beforeBusy, 'busy hero action must guard duplicate activation');
     el.busyAction = 'watchlist';
-    assert.match(root.innerHTML, /Updating…/);
+    const wlBtn = root.querySelector('button[data-action="watchlist"]');
+    assert.match(wlBtn?.textContent ?? '', /Updating…/);
     el.busyAction = null;
     root.querySelector('button[data-action="play"]')?.click();
     assert.equal(dispatched.length, beforeBusy + 1);

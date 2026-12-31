@@ -29,11 +29,15 @@ export {
   createPlaybackSourceDescriptor,
   isPlaybackSourceDescriptor,
   type CreatePlaybackSourceInput,
+  type L0AudioTrackDescriptor,
   type L0DrmScheme,
   type L0PlaybackProtocol,
   type L0SubtitleDescriptor,
   type L0TrickplayDescriptor,
+  type PlaybackSessionNegotiatorPort,
+  type PlaybackSessionRequest,
   type PlaybackSourceDescriptor,
+  type TrackSwitchMode,
 } from './playback.ts';
 export {
   createSubtitleTrackDeliveryDescriptor,

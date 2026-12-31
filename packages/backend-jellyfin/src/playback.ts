@@ -1,3 +1,8 @@
+import type {
+  PlaybackSessionNegotiatorPort,
+  PlaybackSessionRequest,
+  PlaybackSourceDescriptor,
+} from '@openwebclient/backend-contract/l0';
 import type { JsonHttpRequest, PlaybackInfoResult } from '@openwebclient/data-types/backend';
 import type { JellyfinAdapterState } from './authAndProfiles.ts';
 import type { JellyfinMediaSource } from './playbackMetadata.ts';
@@ -17,10 +22,18 @@ interface JellyfinPlaybackInfoResponse {
 export interface ResolvePlaybackOptions {
   audioStreamIndex?: number;
   subtitleStreamIndex?: number;
+  startTimeSec?: number;
   lowMemoryMode?: boolean;
   mediaSourceId?: string;
   includeTrickplay?: boolean;
 }
+
+const parseTrackStreamIndex = (trackId: string | undefined): number | undefined => {
+  if (!trackId) return undefined;
+  const stripped = trackId.replace(/^(?:audio|sub)-/, '');
+  const parsed = Number(stripped);
+  return Number.isFinite(parsed) ? parsed : undefined;
+};
 
 /** Creates the Jellyfin `playback` resolution, Trickplay, MediaSegments, and PlayState reporting slice. */
 export const createJellyfinPlayback = ({
@@ -37,12 +50,17 @@ export const createJellyfinPlayback = ({
   getAuthHeader?: () => string;
 }) => {
   const requestPlaybackInfo = async (itemId: string, opts: ResolvePlaybackOptions = {}) => {
+    const startTimeTicks =
+      typeof opts.startTimeSec === 'number' && Number.isFinite(opts.startTimeSec) && opts.startTimeSec > 0
+        ? Math.floor(opts.startTimeSec * 10_000_000)
+        : undefined;
     return request<JellyfinPlaybackInfoResponse>('POST', `/Items/${encodeURIComponent(itemId)}/PlaybackInfo`, {
       query: { UserId: state.userId },
       body: {
         DeviceProfile: buildDeviceProfile(),
         AudioStreamIndex: opts.audioStreamIndex,
-        SubtitleStreamIndex: opts.subtitleStreamIndex,
+        SubtitleStreamIndex: opts.subtitleStreamIndex ?? -1,
+        ...(startTimeTicks !== undefined ? { StartTimeTicks: startTimeTicks } : {}),
         ...(opts.mediaSourceId ? { MediaSourceId: opts.mediaSourceId } : {}),
       },
     });
@@ -62,10 +80,25 @@ export const createJellyfinPlayback = ({
     });
   };
 
-  return {
-    async selectPlaybackStrategy(itemId: string, opts: ResolvePlaybackOptions = {}) {
-      return negotiateStrategy(itemId, await requestPlaybackInfo(itemId, opts), opts);
+  const resolveStrategyForItem = async (itemId: string, opts: ResolvePlaybackOptions = {}) =>
+    negotiateStrategy(itemId, await requestPlaybackInfo(itemId, opts), opts);
+
+  const sessionNegotiator: PlaybackSessionNegotiatorPort = {
+    async resolveSession(req: PlaybackSessionRequest): Promise<PlaybackSourceDescriptor> {
+      const audioStreamIndex = parseTrackStreamIndex(req.audioTrackId);
+      const subtitleStreamIndex = req.subtitleTrackId === null ? -1 : parseTrackStreamIndex(req.subtitleTrackId);
+      const strategy = await resolveStrategyForItem(req.itemId, {
+        ...(audioStreamIndex !== undefined ? { audioStreamIndex } : {}),
+        ...(subtitleStreamIndex !== undefined ? { subtitleStreamIndex } : {}),
+        ...(req.resumePositionSec !== undefined ? { startTimeSec: req.resumePositionSec } : {}),
+      });
+      return strategy.sourceDescriptor;
     },
+  };
+
+  return {
+    selectPlaybackStrategy: resolveStrategyForItem,
+    resolveSession: sessionNegotiator.resolveSession,
     async resolvePlaybackInfo(itemId: string, opts: ResolvePlaybackOptions = {}): Promise<PlaybackInfoResult> {
       const data = await requestPlaybackInfo(itemId, opts);
       const strategy = negotiateStrategy(itemId, data, opts);
@@ -93,6 +126,7 @@ export const createJellyfinPlayback = ({
         subtitlesUrl: strategy.subtitlesUrl,
         fontAttachmentUrls: strategy.fontAttachmentUrls,
         audioTracks: strategy.audioTracks.map((t) => t.label),
+        audioTrackDescriptors: strategy.audioTracks,
         subtitleTracks: ['off', ...strategy.subtitleTracks.map((t) => t.label)],
         subtitleTrackDescriptors: strategy.subtitleTracks,
         skipSegments,
@@ -102,12 +136,9 @@ export const createJellyfinPlayback = ({
     },
     fetchTrickplayInfo: (itemId: string, opts: { mediaSourceId?: string; preferredWidth?: number } = {}) =>
       fetchTrickplayInfo(request, {
-        origin,
-        itemId,
-        userId: state.userId,
+        origin, itemId, userId: state.userId, accessToken: state.accessToken,
         ...(opts.mediaSourceId !== undefined ? { mediaSourceId: opts.mediaSourceId } : {}),
         ...(opts.preferredWidth !== undefined ? { preferredWidth: opts.preferredWidth } : {}),
-        accessToken: state.accessToken,
       }),
     fetchMediaSegments: (itemId: string) => fetchMediaSegments(request, itemId),
     getMediaSegments: (itemId: string) => fetchJellyfinSkipSegments(request, itemId),

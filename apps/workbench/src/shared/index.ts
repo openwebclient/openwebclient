@@ -8,6 +8,7 @@ export type {
   GuidedTourStepId,
   PlayItemSource,
   PlayerActionDetail,
+  ResolvePlaybackStreamOptions,
   WorkbenchBackendSnapshot,
   WorkbenchDomElements,
   WorkbenchHomeRail,

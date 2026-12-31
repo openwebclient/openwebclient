@@ -1,6 +1,8 @@
+import type { ResolvedPlaybackInfoLike } from '@openwebclient/app-kit/player';
 import { STORE_ACTIONS } from '@openwebclient/core';
+import type { DeviceContext } from '@openwebclient/platform';
 import type { ClientRouter } from '@build-once-spa/client-router';
-import type { ClientState, ReactiveStore } from '@openwebclient/core';
+import type { ClientState, EventBus, ReactiveStore } from '@openwebclient/core';
 import type { PlaybackEngine } from '@openwebclient/media-core';
 import type { SbcContentDetails, SbcHero } from '@openwebclient/ui-catalog';
 import { getEventDetailRecord, isObjectLike, readRecordString } from '@openwebclient/ui-kit/dom-utils';
@@ -12,6 +14,7 @@ import {
   type DownloadItemSource,
   type PlayItemSource,
   type ActionFeedbackController,
+  type ResolvePlaybackStreamOptions,
   type WorkbenchSampleItem,
 } from '../../shared/index.ts';
 import { bindDetailsActionEvent } from './workbenchDetailsEvent.ts';
@@ -44,6 +47,9 @@ export interface BindWorkbenchEventsOptions {
   browseFilters: HTMLElement | null;
   browseScale?: HTMLElement | null;
   comicPicker: HTMLElement | null;
+  resolvePlaybackStream?: (item: WorkbenchSampleItem, options?: ResolvePlaybackStreamOptions) => Promise<ResolvedPlaybackInfoLike | null>;
+  getDeviceContext?: () => Pick<DeviceContext, 'playbackProfile'> | null;
+  eventBus?: EventBus;
 }
 
 /** Wires all workbench CustomElement, category filter, comic picker, and keyboard listeners; returns a disposer. */
@@ -88,12 +94,8 @@ export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): (() => vo
   });
 
   disposers.push(bindDetailsActionEvent({
-    router: opts.router,
-    renderState: opts.renderState,
-    getActiveItems: opts.getActiveItems,
-    playItem: opts.playItem,
-    toggleWatchlist,
-    downloadItem: opts.downloadItem,
+    router: opts.router, renderState: opts.renderState, getActiveItems: opts.getActiveItems,
+    playItem: opts.playItem, toggleWatchlist, downloadItem: opts.downloadItem,
   }));
 
   listenDoc('sbc-select-season', (e) => {
@@ -112,12 +114,12 @@ export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): (() => vo
 
   disposers.push(bindEpisodeAndLiveEvents({ router: opts.router, renderState: opts.renderState, getActiveItems: opts.getActiveItems, playItem: opts.playItem }));
   disposers.push(bindPlayerEvents({
-    store: opts.store, feedback, getPlayer: opts.getPlayer,
-    getPlayerEl: opts.getPlayerEl ?? (() => null),
-    getActiveItems: opts.getActiveItems,
-    getActivePlayingItem: opts.getActivePlayingItem ?? (() => null),
-    getStreamLoaded: opts.getStreamLoaded, playItem: opts.playItem, downloadItem: opts.downloadItem,
-    renderState: opts.renderState,
+    store: opts.store, feedback, getPlayer: opts.getPlayer, getPlayerEl: opts.getPlayerEl ?? (() => null),
+    getActiveItems: opts.getActiveItems, getActivePlayingItem: opts.getActivePlayingItem ?? (() => null),
+    getStreamLoaded: opts.getStreamLoaded, playItem: opts.playItem, downloadItem: opts.downloadItem, renderState: opts.renderState,
+    ...(opts.resolvePlaybackStream ? { resolvePlaybackStream: opts.resolvePlaybackStream } : {}),
+    ...(opts.getDeviceContext ? { getDeviceContext: opts.getDeviceContext } : {}),
+    ...(opts.eventBus ? { eventBus: opts.eventBus } : {}),
   }));
 
   listenDoc('sbc-search', (e) => { opts.setSearchQuery(readRecordString(getEventDetailRecord(e), 'query') ?? ''); opts.renderState(); });

@@ -2,6 +2,7 @@ import { createJellyfinBackendAdapter } from '@openwebclient/backend-jellyfin';
 import type { MediaItem } from '@openwebclient/data-types/media';
 import {
   isMixedContentIpOrigin,
+  type ResolvePlaybackStreamOptions,
   type WorkbenchBackendSnapshot,
   type WorkbenchHomeRail,
   type WorkbenchSampleItem,
@@ -90,14 +91,23 @@ export const loadLiveJellyfinSnapshot = async (input: LoadLiveJellyfinSnapshotIn
     nextUpFeed: homeFeed.nextUp,
   });
 
-  const resolvePlaybackStream = async (item: WorkbenchSampleItem) => {
-    const info = await adapter.playback.resolvePlaybackInfo(item.id);
+  const resolvePlaybackStream = async (
+    item: WorkbenchSampleItem,
+    options?: ResolvePlaybackStreamOptions,
+  ) => {
+    const info = await adapter.playback.resolvePlaybackInfo(item.id, {
+      ...(options?.audioStreamIndex !== undefined ? { audioStreamIndex: options.audioStreamIndex } : {}),
+      ...(options?.subtitleStreamIndex !== undefined ? { subtitleStreamIndex: options.subtitleStreamIndex } : {}),
+      ...(options?.startTimeSec !== undefined ? { startTimeSec: options.startTimeSec } : {}),
+    });
     return {
       streamUrl: info.streamUrl,
       format: info.format,
       playMethod: info.playMethod,
       audioTracks: info.audioTracks,
       subtitleTracks: info.subtitleTracks,
+      ...(info.audioTrackDescriptors !== undefined ? { audioTrackDescriptors: info.audioTrackDescriptors } : {}),
+      ...(info.subtitleTrackDescriptors !== undefined ? { subtitleTrackDescriptors: info.subtitleTrackDescriptors } : {}),
       skipSegments: info.skipSegments,
       trickplayCues: info.trickplayCues,
       adBreaks: info.adBreaks,

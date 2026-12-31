@@ -16,6 +16,15 @@ export interface PlaybackActionItemLike {
   readonly skipSegments?: ReadonlyArray<import('@openwebclient/data-types').SkipSegment>;
 }
 
+/** Structural track descriptor exposed by resolved backend playback metadata. */
+export interface ResolvedTrackDescriptorLike {
+  readonly index: number;
+  readonly label: string;
+  readonly switchMode?: 'in-band' | 'sidecar' | 'server-renegotiate';
+  readonly burnedIn?: boolean;
+  readonly [key: string]: unknown;
+}
+
 /** Structural resolved playback metadata returned by an optional backend `resolvePlaybackInfo` hook. */
 export interface ResolvedPlaybackInfoLike {
   readonly mediaSourceId?: string;
@@ -28,6 +37,8 @@ export interface ResolvedPlaybackInfoLike {
   readonly fontAttachmentUrls?: ReadonlyArray<string>;
   readonly audioTracks?: ReadonlyArray<string>;
   readonly subtitleTracks?: ReadonlyArray<string>;
+  readonly audioTrackDescriptors?: ReadonlyArray<ResolvedTrackDescriptorLike>;
+  readonly subtitleTrackDescriptors?: ReadonlyArray<ResolvedTrackDescriptorLike>;
   readonly skipSegments?: ReadonlyArray<import('@openwebclient/data-types').SkipSegment>;
   readonly trickplayCues?: ReadonlyArray<Record<string, unknown>>;
   readonly adBreaks?: ReadonlyArray<Record<string, unknown>>;
@@ -53,6 +64,7 @@ export interface MountedPlaybackTargetLike<TDevice = unknown, TEventBus = unknow
     readonly subtitlesUrl?: string | null;
     readonly assSubtitleUrl?: string | null;
     readonly fontAttachmentUrls?: ReadonlyArray<string>;
+    readonly audioTracks?: ReadonlyArray<string>;
     readonly subtitleTracks?: ReadonlyArray<string>;
   }): Promise<TResult>;
 }
@@ -66,6 +78,8 @@ export interface PlaybackEngineTargetLike<TItem extends PlaybackActionItemLike =
 /** Optional per-invocation playback options (e.g., deep-link start time). */
 export interface PlaybackActionPlayOptions {
   readonly startTimeSec?: number | null | undefined;
+  readonly audioStreamIndex?: number | undefined;
+  readonly subtitleStreamIndex?: number | undefined;
 }
 
 /** Dependencies injected into `createPlaybackActionController`. */
@@ -93,7 +107,10 @@ export interface PlaybackActionControllerOptions<
   readonly setBusy?: (source: TSource, itemId: string, busy: boolean) => void;
   readonly focusPlayerHeading?: () => void;
   readonly buildSubtitlesText?: (item: TItem) => Promise<string | null> | string | null;
-  readonly resolvePlaybackInfo?: (item: TItem) => Promise<ResolvedPlaybackInfoLike | null> | ResolvedPlaybackInfoLike | null;
+  readonly resolvePlaybackInfo?: (
+    item: TItem,
+    options?: PlaybackActionPlayOptions,
+  ) => Promise<ResolvedPlaybackInfoLike | null> | ResolvedPlaybackInfoLike | null;
   readonly resolveNextItem?: (item: TItem) => Promise<TItem | null> | TItem | null;
   readonly preflightCheck?: (item: TItem) => string | null;
   readonly defaultSource?: TSource;

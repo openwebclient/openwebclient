@@ -1,4 +1,4 @@
-import type { L0PlaybackProtocol, L0SubtitleDescriptor } from '@openwebclient/backend-contract/l0';
+import type { L0PlaybackProtocol, L0SubtitleDescriptor, TrackSwitchMode } from '@openwebclient/backend-contract/l0';
 import {
   buildJellyfinSubtitleFallbackUrls,
   isImageSubtitleCodec,
@@ -12,11 +12,14 @@ export interface PlaybackTrackDescriptor {
   readonly language: string;
   readonly displayTitle: string;
   readonly codec?: string;
+  readonly channels?: number;
   readonly isDefault: boolean;
   readonly isExternal?: boolean;
   readonly deliveryUrl?: string;
   readonly fallbackUrls?: ReadonlyArray<string>;
   readonly requiresServerBurnIn?: boolean;
+  readonly switchMode?: TrackSwitchMode;
+  readonly burnedIn?: boolean;
   readonly label: string;
 }
 

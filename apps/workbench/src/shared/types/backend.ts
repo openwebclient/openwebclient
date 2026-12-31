@@ -19,6 +19,13 @@ export interface WorkbenchSeriesDetailsPayload {
   readonly featuredEpisode: (ContentEpisodeLike & { seasonNumber?: number; streamUrl?: string; streamFormat?: WorkbenchSampleItem['streamFormat']; durationSec?: number }) | null;
 }
 
+/** Optional track and resume overrides when resolving or re-negotiating a playback stream. */
+export interface ResolvePlaybackStreamOptions {
+  readonly audioStreamIndex?: number;
+  readonly subtitleStreamIndex?: number;
+  readonly startTimeSec?: number;
+}
+
 /** Resolved catalog, profile, and metadata snapshot loaded from the active workbench DI backend. */
 export interface WorkbenchBackendSnapshot {
   readonly flavor: 'jellyfin' | 'ott';
@@ -31,7 +38,10 @@ export interface WorkbenchBackendSnapshot {
   readonly homeRails?: ReadonlyArray<WorkbenchHomeRail>;
   readonly libraries?: ReadonlyArray<{ readonly id: string; readonly name: string; readonly kind: string }>;
   readonly mixedContentOrigin?: string | null;
-  readonly resolvePlaybackStream?: (item: WorkbenchSampleItem) => Promise<ResolvedPlaybackInfoLike | null>;
+  readonly resolvePlaybackStream?: (
+    item: WorkbenchSampleItem,
+    options?: ResolvePlaybackStreamOptions,
+  ) => Promise<ResolvedPlaybackInfoLike | null>;
   readonly loadSeriesDetails?: (seriesId: string, preferredEpisodeId?: string) => Promise<WorkbenchSeriesDetailsPayload | null>;
   readonly resolveNextEpisode?: (item: WorkbenchSampleItem) => Promise<WorkbenchSampleItem | null>;
 }
