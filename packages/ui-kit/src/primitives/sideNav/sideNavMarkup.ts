@@ -1,3 +1,4 @@
+import { SIDE_NAV_PROFILE_MODE, type SideNavProfileMode } from '@openwebclient/data-types/account';
 import { escapeHtml } from '#domUtils';
 import {
   CHEVRON_DOWN_SVG,
@@ -30,7 +31,7 @@ export interface SideNavProfileConfig {
   label: string;
   initials?: string;
   path: string;
-  mode?: 'navigate' | 'menu';
+  mode?: SideNavProfileMode;
 }
 
 /** Default navigation routes rendered when no custom `items` array is supplied. */
@@ -77,7 +78,7 @@ export const renderUtilityAndProfileHtml = (
     : '';
 
   const profileHtml = profile
-    ? `<button type="button" class="profile-btn" data-profile-path="${escapeHtml(profile.path)}"${profile.mode === 'menu' ? ' data-profile-mode="menu" aria-haspopup="menu"' : ''} aria-label="Profile: ${escapeHtml(profile.label)}" title="${escapeHtml(profile.label)}">${profile.initials ? `<span class="profile-initials">${escapeHtml(profile.initials.slice(0, 2).toUpperCase())}</span>` : PROFILE_USER_SVG}</button>`
+    ? `<button type="button" class="profile-btn" data-profile-path="${escapeHtml(profile.path)}"${profile.mode === SIDE_NAV_PROFILE_MODE.MENU ? ` data-profile-mode="${SIDE_NAV_PROFILE_MODE.MENU}" aria-haspopup="menu"` : ''} aria-label="Profile: ${escapeHtml(profile.label)}" title="${escapeHtml(profile.label)}">${profile.initials ? `<span class="profile-initials">${escapeHtml(profile.initials.slice(0, 2).toUpperCase())}</span>` : PROFILE_USER_SVG}</button>`
     : '';
 
   return `${utilityHtml}${profileHtml}`;

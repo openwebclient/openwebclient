@@ -1,4 +1,26 @@
+import { SIDE_NAV_PROFILE_MODE } from '@openwebclient/data-types/account';
 import { asInteractiveElement, bindRovingFocusRow, emitComponentEvent, isKeyboardEventLike } from '#domUtils';
+
+/** Canonical frozen event names emitted by `<sbc-side-nav>`. */
+export const SIDE_NAV_EVENT = /*#__PURE__*/ Object.freeze({
+  NAVIGATE: 'sbc-navigate',
+  NAV_UTILITY: 'sbc-nav-utility',
+  PROFILE_MENU_TOGGLE: 'sbc-profile-menu-toggle',
+} as const);
+
+/** Union of canonical `<sbc-side-nav>` event names. */
+export type SideNavEventName = (typeof SIDE_NAV_EVENT)[keyof typeof SIDE_NAV_EVENT];
+
+/** Ordered canonical `<sbc-side-nav>` event names for runtime guards and validation. */
+export const SIDE_NAV_EVENT_NAMES: readonly SideNavEventName[] = /*#__PURE__*/ Object.freeze(
+  Object.values(SIDE_NAV_EVENT),
+);
+
+const SIDE_NAV_EVENT_NAME_SET: ReadonlySet<string> = new Set<string>(SIDE_NAV_EVENT_NAMES);
+
+/** Runtime type guard checking whether an unknown value is a canonical `SideNavEventName`. */
+export const isSideNavEventName = (value: unknown): value is SideNavEventName =>
+  typeof value === 'string' && SIDE_NAV_EVENT_NAME_SET.has(value);
 
 /** Callbacks supplied by `<sbc-side-nav>` to `bindSideNavDomEvents`. */
 export interface SideNavEventCallbacks {
@@ -32,7 +54,7 @@ export const bindSideNavDomEvents = (root: ShadowRoot, cb: SideNavEventCallbacks
       if (cb.isMenuOpen()) cb.onCloseUserMenu();
       cb.onCloseDropdowns();
       const href = btn.getAttribute('data-brand-href');
-      emitComponentEvent(cb.host, 'sbc-navigate', { path: href || '/' });
+      emitComponentEvent(cb.host, SIDE_NAV_EVENT.NAVIGATE, { path: href || '/' });
     });
   });
 
@@ -44,7 +66,7 @@ export const bindSideNavDomEvents = (root: ShadowRoot, cb: SideNavEventCallbacks
     btn.addEventListener('click', () => {
       const action = btn.getAttribute('data-utility-action');
       cb.onCloseDropdowns();
-      if (action) emitComponentEvent(cb.host, 'sbc-nav-utility', { action });
+      if (action) emitComponentEvent(cb.host, SIDE_NAV_EVENT.NAV_UTILITY, { action });
     });
   });
 
@@ -53,11 +75,11 @@ export const bindSideNavDomEvents = (root: ShadowRoot, cb: SideNavEventCallbacks
       const path = btn.getAttribute('data-profile-path');
       const mode = btn.getAttribute('data-profile-mode');
       cb.onCloseDropdowns();
-      if (mode === 'menu') {
-        emitComponentEvent(cb.host, 'sbc-profile-menu-toggle', { path });
+      if (mode === SIDE_NAV_PROFILE_MODE.MENU) {
+        emitComponentEvent(cb.host, SIDE_NAV_EVENT.PROFILE_MENU_TOGGLE, { path });
         return;
       }
-      if (path) emitComponentEvent(cb.host, 'sbc-navigate', { path });
+      if (path) emitComponentEvent(cb.host, SIDE_NAV_EVENT.NAVIGATE, { path });
     });
   });
 
@@ -74,7 +96,7 @@ export const bindSideNavDomEvents = (root: ShadowRoot, cb: SideNavEventCallbacks
     btn.addEventListener('click', () => {
       if (cb.isMenuOpen()) cb.onCloseUserMenu();
       if (cb.isDropdownOpen()) cb.onCloseDropdowns();
-      emitComponentEvent(cb.host, 'sbc-navigate', { path: btn.getAttribute('data-path') });
+      emitComponentEvent(cb.host, SIDE_NAV_EVENT.NAVIGATE, { path: btn.getAttribute('data-path') });
     });
   });
 

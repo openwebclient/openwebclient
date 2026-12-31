@@ -63,3 +63,46 @@ const AUTH_FLOW_STEP_STATUS_SET: ReadonlySet<string> = new Set<string>(AUTH_FLOW
 /** Runtime type guard checking whether an unknown value is a canonical `AuthFlowStepStatus`. */
 export const isAuthFlowStepStatus = (value: unknown): value is AuthFlowStepStatus =>
   typeof value === 'string' && AUTH_FLOW_STEP_STATUS_SET.has(value);
+
+/** Canonical closed-world form field input types supported by `<sbc-step-flow-modal>`. */
+export const AUTH_FLOW_FIELD_TYPE = /*#__PURE__*/ Object.freeze({
+  TEXT: 'text',
+  PASSWORD: 'password',
+  URL: 'url',
+  SELECT: 'select',
+  READONLY: 'readonly',
+} as const);
+
+/** Union of all canonical `AuthFlowFieldType` values. */
+export type AuthFlowFieldType = (typeof AUTH_FLOW_FIELD_TYPE)[keyof typeof AUTH_FLOW_FIELD_TYPE];
+
+/** Ordered canonical auth flow field types for runtime guards and validation. */
+export const AUTH_FLOW_FIELD_TYPES: readonly AuthFlowFieldType[] = /*#__PURE__*/ Object.freeze(
+  Object.values(AUTH_FLOW_FIELD_TYPE),
+);
+
+const AUTH_FLOW_FIELD_TYPE_SET: ReadonlySet<string> = new Set<string>(AUTH_FLOW_FIELD_TYPES);
+
+/** Runtime type guard checking whether an unknown value is a canonical `AuthFlowFieldType`. */
+export const isAuthFlowFieldType = (value: unknown): value is AuthFlowFieldType =>
+  typeof value === 'string' && AUTH_FLOW_FIELD_TYPE_SET.has(value);
+
+/** Canonical closed-world interaction modes for the `<sbc-side-nav>` profile shortcut. */
+export const SIDE_NAV_PROFILE_MODE = /*#__PURE__*/ Object.freeze({
+  NAVIGATE: 'navigate',
+  MENU: 'menu',
+} as const);
+
+/** Union of all canonical `SideNavProfileMode` values. */
+export type SideNavProfileMode = (typeof SIDE_NAV_PROFILE_MODE)[keyof typeof SIDE_NAV_PROFILE_MODE];
+
+/** Ordered canonical side-nav profile modes for runtime guards and validation. */
+export const SIDE_NAV_PROFILE_MODES: readonly SideNavProfileMode[] = /*#__PURE__*/ Object.freeze(
+  Object.values(SIDE_NAV_PROFILE_MODE),
+);
+
+const SIDE_NAV_PROFILE_MODE_SET: ReadonlySet<string> = new Set<string>(SIDE_NAV_PROFILE_MODES);
+
+/** Runtime type guard checking whether an unknown value is a canonical `SideNavProfileMode`. */
+export const isSideNavProfileMode = (value: unknown): value is SideNavProfileMode =>
+  typeof value === 'string' && SIDE_NAV_PROFILE_MODE_SET.has(value);

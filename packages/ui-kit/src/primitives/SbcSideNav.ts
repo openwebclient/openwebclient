@@ -6,7 +6,7 @@ import {
   resolveSideNavBrand, SIDE_NAV_STYLES, syncSideNavBrandAttributes,
   type SideNavBrandConfig, type SideNavItem, type SideNavProfileConfig, type SideNavUtilityState,
 } from './sideNav/index.ts';
-export type { SideNavBrandConfig, SideNavItem, SideNavProfileConfig, SideNavUtilityState } from './sideNav/index.ts';
+export { SIDE_NAV_EVENT, SIDE_NAV_EVENT_NAMES, isSideNavEventName, type SideNavBrandConfig, type SideNavEventName, type SideNavItem, type SideNavProfileConfig, type SideNavUtilityState } from './sideNav/index.ts';
 
 /** Adaptive navigation layout mode for desktop web, 10-foot TV, mobile bottom bar/drawer, and classic sidebar shells. */
 export type SideNavLayout = 'top-bar' | 'rail' | 'drawer' | 'bottom-bar' | 'sidebar';
