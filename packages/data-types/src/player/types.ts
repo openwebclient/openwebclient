@@ -1,4 +1,5 @@
-import type { MediaItem, SkipSegment } from './media.ts';
+import type { MediaItem, SkipSegment } from '../media.ts';
+import type { PlaybackStatus, PlayMethod } from './enums.ts';
 
 /** Timed subtitle cue interval in playback seconds (`startSec < endSec`). */
 export interface SubtitleCue {
@@ -35,12 +36,12 @@ export interface PlaybackHardwareConfig {
 
 /** Complete immutable state snapshot of the media playback engine. */
 export interface PlaybackState {
-  status: string;
+  status: PlaybackStatus;
   item: (Partial<MediaItem> & { id: string; skipSegments?: SkipSegment[] }) | null;
   positionSec: number;
   durationSec: number;
   playbackRate: number;
-  playMethod: string;
+  playMethod: PlayMethod;
   streamUrl: string | null;
   audioTrack: string;
   audioTracks: string[];
@@ -101,6 +102,7 @@ export interface VideoElementLike {
   currentTime: number;
   duration: number;
   playbackRate: number;
+  readonly error?: { readonly code?: number; readonly message?: string } | null;
   buffered?: { length: number; start(i: number): number; end(i: number): number };
   load?(): void;
   play?(): Promise<void>;
@@ -143,6 +145,3 @@ export interface PlayerDriverPort {
 
 /** Factory function creating a `PlayerDriverPort` bound to a target `VideoElementLike` and options. */
 export type PlayerDriverFactory<TOptions = Record<string, unknown>> = (options?: TOptions & { readonly videoElement?: VideoElementLike }) => PlayerDriverPort;
-export type { AudioQueueState, AudioTrackItem, RepeatMode } from './audio.ts';
-export { isPlayerCommand, PLAYER_COMMAND, PLAYER_COMMANDS, type PlayerCommand } from './playerCommands.ts';
-export { isPlayerEvent, PLAYBACK_EVENT_PREFIX, PLAYER_EVENT, PLAYER_EVENT_PREFIX, PLAYER_EVENTS, type PlayerEvent } from './playerEvents.ts';

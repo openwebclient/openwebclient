@@ -1,26 +1,41 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  isMediaErrorCode,
+  isPlaybackStatus,
   isPlayerEvent,
+  isPlayMethod,
+  MEDIA_ERROR_CODE,
+  MEDIA_ERROR_CODES,
+  MEDIA_ERROR_NAME,
+  PLAY_METHOD,
+  PLAY_METHODS,
   PLAYBACK_EVENT_PREFIX,
+  PLAYBACK_STATUS,
+  PLAYBACK_STATUSES,
   PLAYER_EVENT,
   PLAYER_EVENT_PREFIX,
   PLAYER_EVENTS,
+  VIDEO_ERROR_EVENT,
+  VIDEO_EVENT,
   type DrmConfigInput,
+  type MediaErrorCode,
   type MediaSeekRange,
   type PlaybackHardwareConfig,
   type PlaybackState,
+  type PlaybackStatus,
   type PlayerDriverFactory,
   type PlayerDriverLoadParams,
   type PlayerDriverPort,
   type PlayerEvent,
+  type PlayMethod,
   type QosMetrics,
   type StreamAdapterLike,
   type SubtitleCue,
   type SubtitleStyleOptions,
   type TrickplayCue,
   type VideoElementLike,
-} from '../player.ts';
+} from '../player/index.ts';
 
 describe('data-types/player', () => {
   it('models SubtitleCue, PlaybackState, StreamAdapterLike, and PlayerDriverPort/Factory', async () => {
@@ -35,13 +50,15 @@ describe('data-types/player', () => {
       preferredDrm: 'widevine',
     };
 
+    const status: PlaybackStatus = PLAYBACK_STATUS.PLAYING;
+    const playMethod: PlayMethod = PLAY_METHOD.DIRECT_PLAY;
     const state: PlaybackState = {
-      status: 'playing',
+      status,
       item: { id: 'item-1', title: 'Sample' },
       positionSec: 12,
       durationSec: 120,
       playbackRate: 1,
-      playMethod: 'DirectPlay',
+      playMethod,
       streamUrl: 'https://example.invalid/video.mp4',
       audioTrack: 'en',
       audioTracks: ['en'],
@@ -98,11 +115,41 @@ describe('data-types/player', () => {
     const sample: PlayerEvent = PLAYER_EVENT.LOADED;
     assert.equal(Object.isFrozen(PLAYER_EVENT), true);
     assert.equal(Object.isFrozen(PLAYER_EVENTS), true);
-    assert.equal(PLAYER_EVENTS.length, 20);
+    assert.equal(Object.isFrozen(VIDEO_EVENT), true);
+    assert.equal(PLAYER_EVENTS.length, 23);
     assert.equal(PLAYBACK_EVENT_PREFIX, 'playback:');
+    assert.equal(VIDEO_ERROR_EVENT, 'video:error');
     assert.ok(PLAYER_EVENTS.every((ev) => ev.startsWith(PLAYER_EVENT_PREFIX)));
     assert.equal(isPlayerEvent(sample), true);
     assert.equal(isPlayerEvent('unknown:event'), false);
     assert.equal(isPlayerEvent(null), false);
+  });
+
+  it('exports frozen PLAYBACK_STATUS, PLAY_METHOD, MEDIA_ERROR_CODE, MEDIA_ERROR_NAME and runtime guards', () => {
+    const errCode: MediaErrorCode = MEDIA_ERROR_CODE.DECODE;
+    assert.equal(Object.isFrozen(PLAYBACK_STATUS), true);
+    assert.equal(Object.isFrozen(PLAYBACK_STATUSES), true);
+    assert.equal(Object.isFrozen(PLAY_METHOD), true);
+    assert.equal(Object.isFrozen(PLAY_METHODS), true);
+    assert.equal(Object.isFrozen(MEDIA_ERROR_CODE), true);
+    assert.equal(Object.isFrozen(MEDIA_ERROR_CODES), true);
+    assert.equal(Object.isFrozen(MEDIA_ERROR_NAME), true);
+    assert.equal(errCode, 3);
+    assert.equal(MEDIA_ERROR_NAME.DECODE, 'MEDIA_ERR_DECODE');
+
+    assert.equal(isPlaybackStatus(PLAYBACK_STATUS.PLAYING), true);
+    assert.equal(isPlaybackStatus(PLAYBACK_STATUS.AD_BREAK), true);
+    assert.equal(isPlaybackStatus('unknown'), false);
+    assert.equal(isPlaybackStatus(123), false);
+
+    assert.equal(isPlayMethod(PLAY_METHOD.DIRECT_PLAY), true);
+    assert.equal(isPlayMethod(PLAY_METHOD.TRANSCODE), true);
+    assert.equal(isPlayMethod('LocalFile'), false);
+    assert.equal(isPlayMethod(null), false);
+
+    assert.equal(isMediaErrorCode(MEDIA_ERROR_CODE.ABORTED), true);
+    assert.equal(isMediaErrorCode(MEDIA_ERROR_CODE.DECODE), true);
+    assert.equal(isMediaErrorCode(99), false);
+    assert.equal(isMediaErrorCode('3'), false);
   });
 });

@@ -1,4 +1,5 @@
 import type { MediaItem, SkipSegment } from './media.ts';
+import type { PlayMethod } from './player/enums.ts';
 
 /** Declarative feature flags advertised by a backend adapter so UI flows avoid backend identity checks. */
 export interface BackendCapabilities {
@@ -96,7 +97,7 @@ export interface PlaybackInfoResult {
   playSessionId?: string | null;
   streamUrl: string;
   format: string;
-  playMethod: string;
+  playMethod: PlayMethod;
   transcodeReasons?: string[];
   container?: string;
   videoCodec?: string;

@@ -1,4 +1,4 @@
-import { PLAYBACK_EVENT_PREFIX, PLAYER_EVENT_PREFIX } from '@openwebclient/data-types/player';
+import { PLAYBACK_EVENT_PREFIX, PLAYER_EVENT_PREFIX, type PlayerEvent } from '@openwebclient/data-types/player';
 import type { EventBus } from '@openwebclient/data-types/runtime';
 import type { PlaybackState } from '../types/index.ts';
 
@@ -33,7 +33,7 @@ export const computeSeekState = (state: PlaybackState, targetSec: number): Playb
 
 export const emitPlaybackEvent = (
   eventBus: EventBus | null | undefined,
-  eventName: string,
+  eventName: PlayerEvent,
   state: PlaybackState,
   extra: Record<string, unknown> = {},
 ): void => {

@@ -1,4 +1,5 @@
 import type { DeviceContext } from '@openwebclient/data-types/device';
+import { PLAY_METHOD, PLAYBACK_STATUS } from '@openwebclient/data-types/player';
 import type { PlaybackState, TrickplayCue } from '../types/index.ts';
 
 export const createTrickplayIndex = (cues: ReadonlyArray<TrickplayCue> = []) => {
@@ -28,12 +29,12 @@ export const createInitialPlaybackState = (
   };
 
   return {
-    status: 'idle',
+    status: PLAYBACK_STATUS.IDLE,
     item: null,
     positionSec: 0,
     durationSec: 0,
     playbackRate: 1,
-    playMethod: 'DirectStream',
+    playMethod: PLAY_METHOD.DIRECT_STREAM,
     streamUrl: null,
     audioTrack: 'en-US',
     audioTracks: ['en-US'],

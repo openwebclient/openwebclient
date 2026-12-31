@@ -1,4 +1,5 @@
 import type { MediaItem, PlaybackInfoResult, SkipSegment } from '@openwebclient/data-types';
+import type { PlaybackStatus, PlayMethod } from '@openwebclient/data-types/player';
 
 /** Timed subtitle cue interval in playback seconds (`startSec < endSec`). */
 export interface SubtitleCue {
@@ -35,12 +36,12 @@ export interface PlaybackHardwareConfig {
 
 /** Complete immutable state snapshot of the media playback engine. */
 export interface PlaybackState {
-  status: string;
+  status: PlaybackStatus;
   item: (Partial<MediaItem> & { id: string; skipSegments?: SkipSegment[] }) | null;
   positionSec: number;
   durationSec: number;
   playbackRate: number;
-  playMethod: string;
+  playMethod: PlayMethod;
   streamUrl: string | null;
   audioTrack: string;
   audioTracks: string[];
@@ -72,6 +73,7 @@ export interface PlaybackEngine {
   seek(targetSec: number): PlaybackState;
   skipActiveSegment(): PlaybackState;
   stop(): PlaybackState;
+  reportMediaError?(error: { code?: number; message?: string; isStartup?: boolean; transcodeUrl?: string | null }): PlaybackState;
   startAdBreak(adBreak: Record<string, unknown>): PlaybackState;
   endAdBreak(): PlaybackState;
   setAudioTrack(track: string): PlaybackState;
@@ -133,6 +135,7 @@ export interface VideoElementLike {
   currentTime: number;
   duration: number;
   playbackRate: number;
+  readonly error?: { readonly code?: number; readonly message?: string } | null;
   buffered?: { length: number; start(i: number): number; end(i: number): number };
   load?(): void;
   play?(): Promise<void>;

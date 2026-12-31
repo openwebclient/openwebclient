@@ -2,6 +2,7 @@ import type {
   PlaybackAudioTrackDescriptor,
   PlaybackSubtitleTrackDescriptor,
 } from '@openwebclient/data-types/backend';
+import type { PlayMethod } from '@openwebclient/data-types/player';
 
 /** Structural media item accepted by `createPlaybackActionController`. */
 export interface PlaybackActionItemLike {
@@ -27,7 +28,7 @@ export interface ResolvedPlaybackInfoLike {
   readonly playSessionId?: string | null;
   readonly streamUrl?: string;
   readonly format?: string;
-  readonly playMethod?: string;
+  readonly playMethod?: PlayMethod;
   readonly assSubtitleUrl?: string | null;
   readonly subtitlesUrl?: string | null;
   readonly fontAttachmentUrls?: ReadonlyArray<string>;

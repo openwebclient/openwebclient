@@ -13,3 +13,4 @@ export type {
   VideoElementLike,
   VideoQualityLevel,
 } from './playback.ts';
+export type { MediaPlaybackErrorInput } from '../playback/decodeFallback.ts';

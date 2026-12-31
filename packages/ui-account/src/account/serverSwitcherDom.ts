@@ -56,8 +56,8 @@ export const createServerSwitcherTemplate = (): string => {
     </div>
     <div class="section" data-slot="auth-section" hidden>
       <h3 data-bind="auth-heading">Sign In to Jellyfin Server</h3>
-      <form id="password-auth-form">
-        <input name="username" type="text" placeholder="Username" required />
+      <form id="password-auth-form" novalidate>
+        <input name="username" type="text" placeholder="Username" aria-required="true" />
         <input name="password" type="password" placeholder="Password (optional)" />
         <button type="submit" class="primary" id="btn-password-submit">Sign In</button>
       </form>
