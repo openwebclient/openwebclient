@@ -1,17 +1,17 @@
 import type { ComponentGroupId, RouteLayoutVariant, RouteMountPolicy, RouteTier } from './enums.ts';
 import type { RouteSlice } from './routeSlice.ts';
-import type { CORE_ROUTE_SLICES, EXTENDED_ROUTE_SLICES } from './slices.ts';
+import type { AppViewId, CoreAppViewId, ExtendedAppViewId } from './viewIds.ts';
 
-export type { ComponentGroupId, RouteLayoutVariant, RouteMountPolicy, RouteSlice, RouteTier };
-
-/** Canonical core shared route view identifiers derived from `CORE_ROUTE_SLICES`. */
-export type CoreAppViewId = (typeof CORE_ROUTE_SLICES)[number]['id'];
-
-/** Extended shared route view identifiers derived from `EXTENDED_ROUTE_SLICES`. */
-export type ExtendedAppViewId = (typeof EXTENDED_ROUTE_SLICES)[number]['id'];
-
-/** Canonical union of all 39 shared OpenClient application route view identifiers. */
-export type AppViewId = CoreAppViewId | ExtendedAppViewId;
+export type {
+  AppViewId,
+  ComponentGroupId,
+  CoreAppViewId,
+  ExtendedAppViewId,
+  RouteLayoutVariant,
+  RouteMountPolicy,
+  RouteSlice,
+  RouteTier,
+};
 
 /** Backwards-compatible alias for `AppViewId`. */
 export type SharedAppViewId = AppViewId;

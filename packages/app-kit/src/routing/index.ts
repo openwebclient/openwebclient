@@ -1,5 +1,16 @@
-export { bindRouteLoaders, compileRoutes, type BindRouteLoadersOptions } from './compileRoutes.ts';
-export { CORE_HOME_ROUTE, EXTENDED_APP_ROUTES, extendAppRoutes } from './coreRoutes.ts';
+export {
+  createBoundRouteResolver,
+  type BoundRouteResolver,
+  type BoundRouteResolverOptions,
+} from './boundRouteResolver.ts';
+export {
+  CORE_HOME_ROUTE,
+  EXTENDED_APP_ROUTES,
+  bindRouteLoaders,
+  compileRoutes,
+  extendAppRoutes,
+  type BindRouteLoadersOptions,
+} from './compileRoutes.ts';
 export {
   COMPONENT_GROUP_ID,
   ROUTE_LAYOUT_VARIANT,
@@ -12,15 +23,21 @@ export {
 } from './enums.ts';
 export {
   assertRouteComponentGroupsCovered,
-  isAppViewId,
   needsPlaybackEngine,
 } from './manifest.ts';
 export { assertNavItemsCoveredByRoutes, buildAppNavItems } from './navItems.ts';
 export { APP_PATHS } from './paths.ts';
 export { resolveAppRoute, resolveMatchedAppRoute, resolveNavPath } from './resolveRoute.ts';
+export { ROUTE_PATH, isRoutePath, type RoutePath } from './routePaths.ts';
 export { defineRoute } from './routeSlice.ts';
 export { ALL_ROUTE_SLICES, CORE_ROUTE_SLICES, EXTENDED_ROUTE_SLICES } from './slices.ts';
-export { APP_VIEW_ID, type AppViewIdMap } from './viewIds.ts';
+export {
+  APP_VIEW_ID,
+  CORE_VIEW_ID,
+  EXTENDED_VIEW_ID,
+  isAppViewId,
+  type AppViewIdMap,
+} from './viewIds.ts';
 export {
   UnknownViewError,
   assertRoutesCoveredByRegistry,

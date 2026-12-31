@@ -1,12 +1,8 @@
 import type { RouteDefinition } from '@build-once-spa/client-router';
 import {
   ALL_ROUTE_SLICES,
-  bindRouteLoaders,
   buildAppNavItems,
-  compileRoutes,
-  resolveAppRoute,
-  resolveMatchedAppRoute,
-  resolveNavPath,
+  createBoundRouteResolver,
   type AppNavItem,
   type AppRouteMatch,
   type AppViewId,
@@ -22,19 +18,21 @@ export interface WorkbenchRouteDefinition
   readonly view: AppViewId;
 }
 
-const boundRoutes = bindRouteLoaders(compileRoutes(ALL_ROUTE_SLICES), workbenchViewRegistry, {
+const toWorkbenchRoute = (
+  route: BoundRoute<WorkbenchViewRenderContext, AppViewId>,
+): WorkbenchRouteDefinition => Object.freeze({ ...route });
+
+const workbenchResolver = createBoundRouteResolver({
+  slices: ALL_ROUTE_SLICES,
+  registry: workbenchViewRegistry,
   ensureComponentsForView,
   areComponentsLoadedForView,
 });
 
 /** Canonical 1:1 Workbench route table compiled from `ALL_ROUTE_SLICES` and bound to `workbenchViewRegistry`. */
 export const WORKBENCH_ROUTES: ReadonlyArray<WorkbenchRouteDefinition> = Object.freeze(
-  boundRoutes.map((route): WorkbenchRouteDefinition => Object.freeze({ ...route })),
+  workbenchResolver.routes.map(toWorkbenchRoute),
 );
-
-const firstRoute = WORKBENCH_ROUTES[0];
-if (!firstRoute) throw new Error('WORKBENCH_ROUTES must not be empty');
-const HOME_ROUTE: WorkbenchRouteDefinition = firstRoute;
 
 /** Primary navigation links surfaced in the Workbench `<sbc-side-nav>`. */
 export const WORKBENCH_NAV_ITEMS: ReadonlyArray<AppNavItem> = Object.freeze(
@@ -42,13 +40,16 @@ export const WORKBENCH_NAV_ITEMS: ReadonlyArray<AppNavItem> = Object.freeze(
 );
 
 /** Resolves an application path through shared `@openwebclient/app-kit/routing` matching. */
-export const resolveWorkbenchRoute = (appPath: string): AppRouteMatch<WorkbenchRouteDefinition> =>
-  resolveAppRoute(WORKBENCH_ROUTES, appPath, HOME_ROUTE);
+export const resolveWorkbenchRoute = (appPath: string): AppRouteMatch<WorkbenchRouteDefinition> => {
+  const { matched, params } = workbenchResolver.resolveRoute(appPath);
+  return { matched: toWorkbenchRoute(matched), params };
+};
 
 /** Resolves a router match onto its canonical `WorkbenchRouteDefinition`, defaulting to Home. */
-export const resolveMatchedWorkbenchRoute = (matched: RouteDefinition | null): WorkbenchRouteDefinition =>
-  resolveMatchedAppRoute(WORKBENCH_ROUTES, matched, HOME_ROUTE);
+export const resolveMatchedWorkbenchRoute = (
+  matched: RouteDefinition | null,
+): WorkbenchRouteDefinition => toWorkbenchRoute(workbenchResolver.resolveMatchedRoute(matched));
 
 /** Maps the active path and playback state onto the canonical `<sbc-side-nav>` active path. */
 export const resolveWorkbenchNavPath = (route: string, isLivePlayback: boolean): string =>
-  resolveNavPath(WORKBENCH_ROUTES, route, isLivePlayback);
+  workbenchResolver.resolveNavPath(route, isLivePlayback);

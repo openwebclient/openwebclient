@@ -4,13 +4,17 @@ import { resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import {
   ALL_ROUTE_SLICES,
+  APP_VIEW_ID,
   COMPONENT_GROUP_ID,
+  CORE_VIEW_ID,
+  EXTENDED_VIEW_ID,
   ROUTE_LAYOUT_VARIANT,
   ROUTE_MOUNT_POLICY,
   ROUTE_TIER,
   bindRouteLoaders,
   compileRoutes,
   createTieredViewRegistry,
+  isAppViewId,
   isComponentGroupId,
   isRouteLayoutVariant,
   isRouteMountPolicy,
@@ -20,11 +24,17 @@ import {
 } from '../index.ts';
 
 describe('app-kit/routing frozen enums and runtime guards', () => {
-  it('freezes all four routing enum objects', () => {
+  it('freezes all routing enum objects including stratified view IDs', () => {
     assert.equal(Object.isFrozen(ROUTE_TIER), true);
     assert.equal(Object.isFrozen(ROUTE_LAYOUT_VARIANT), true);
     assert.equal(Object.isFrozen(ROUTE_MOUNT_POLICY), true);
     assert.equal(Object.isFrozen(COMPONENT_GROUP_ID), true);
+    assert.equal(Object.isFrozen(CORE_VIEW_ID), true);
+    assert.equal(Object.isFrozen(EXTENDED_VIEW_ID), true);
+    assert.equal(Object.isFrozen(APP_VIEW_ID), true);
+    assert.equal(Object.values(CORE_VIEW_ID).length, 13);
+    assert.equal(Object.values(EXTENDED_VIEW_ID).length, 26);
+    assert.equal(Object.values(APP_VIEW_ID).length, 39);
   });
 
   it('validates enum values via runtime guards and rejects invalid inputs', () => {
@@ -32,12 +42,14 @@ describe('app-kit/routing frozen enums and runtime guards', () => {
     for (const val of Object.values(ROUTE_LAYOUT_VARIANT)) assert.equal(isRouteLayoutVariant(val), true);
     for (const val of Object.values(ROUTE_MOUNT_POLICY)) assert.equal(isRouteMountPolicy(val), true);
     for (const val of Object.values(COMPONENT_GROUP_ID)) assert.equal(isComponentGroupId(val), true);
+    for (const val of Object.values(APP_VIEW_ID)) assert.equal(isAppViewId(val), true);
 
     for (const bad of ['invalid', '', null, undefined, 42, {}]) {
       assert.equal(isRouteTier(bad), false);
       assert.equal(isRouteLayoutVariant(bad), false);
       assert.equal(isRouteMountPolicy(bad), false);
       assert.equal(isComponentGroupId(bad), false);
+      assert.equal(isAppViewId(bad), false);
     }
   });
 

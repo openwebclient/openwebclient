@@ -1,6 +1,8 @@
-import { CORE_HOME_ROUTE } from './coreRoutes.ts';
+import { CORE_HOME_ROUTE } from './compileRoutes.ts';
+import { ROUTE_PATH } from './routePaths.ts';
 import { ALL_ROUTE_SLICES } from './slices.ts';
 import type { AppRouteMatch, AppRouteMeta } from './types.ts';
+import { APP_VIEW_ID } from './viewIds.ts';
 
 const NAV_GROUP_BY_VIEW: ReadonlyMap<string, string | null> = new Map(
   ALL_ROUTE_SLICES.map((slice) => [slice.id, slice.navGroup]),
@@ -91,8 +93,8 @@ export const resolveNavPath = (
   isLivePlayback: boolean,
 ): string => {
   const { matched } = resolveAppRoute(routes, route);
-  if (matched.view === 'player') {
-    return isLivePlayback ? '/live-tv' : '/player';
+  if (matched.view === APP_VIEW_ID.PLAYER) {
+    return isLivePlayback ? ROUTE_PATH.LIVE_TV : ROUTE_PATH.PLAYER;
   }
 
   if ('navGroup' in matched) {
