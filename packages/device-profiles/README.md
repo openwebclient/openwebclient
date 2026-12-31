@@ -10,7 +10,7 @@
 ![sideEffects](https://img.shields.io/badge/sideEffects-false-0969da)
 ![license](https://img.shields.io/badge/license-MIT-6e7781)
 
-**Jump to:** [Quick Start →](#quick-start) · [14-Device Matrix →](#14-device-capability-matrix) · [OEM Hardware Hooks →](#oem-hardware-hooks) · [Mock-Global Testing →](#mock-global-testing-guide) · [Outreach Kit →](./OUTREACH.md)
+**Jump to:** [Quick Start →](#quick-start) · [14-Device Matrix →](#14-device-capability-matrix) · [OEM Hardware Hooks →](#oem-hardware-hooks) · [Mock-Global Testing →](#mock-global-testing-guide)
 
 </div>
 
@@ -141,5 +141,4 @@ reg.unregister();
 ## Where to Go Next
 
 - **Hardware AVPlay Driver:** Pair with [`@openwebclient/playback-driver-tizen`](../playback-driver-tizen/README.md) for legacy Tizen 3/4 `webapis.avplay` playback and live wake re-anchoring.
-- **Maintainer Outreach Kit:** Copy-paste pitches and integration examples for Jellyfin Tizen, Jellyfin webOS, and Stremio TV in [OUTREACH.md](./OUTREACH.md).
 - **Source & Issues:** [openwebclient/openwebclient](https://github.com/openwebclient/openwebclient)

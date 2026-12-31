@@ -102,5 +102,4 @@ driver.destroy();
 ## Where to Go Next
 
 - **OEM Profiles & TV Hooks:** [`@openwebclient/device-profiles`](../device-profiles/README.md)
-- **Maintainer Outreach Kit:** [OUTREACH.md](../device-profiles/OUTREACH.md)
 - **Source & Issues:** [openwebclient/openwebclient](https://github.com/openwebclient/openwebclient)
