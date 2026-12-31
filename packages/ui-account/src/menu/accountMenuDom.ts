@@ -41,25 +41,11 @@ export const renderAccountMenuMarkup = (contract: AccountMenuContract | null): s
   const primary = contract.primaryAction;
   const versionAttr = contract.appVersion ? ` version="${escapeHtml(contract.appVersion)}"` : '';
 
-  return `<style>${ACCOUNT_MENU_STYLES}</style>
-<div class="menu" role="menu" aria-label="Account menu">
-  <div class="header">
-    <div class="avatar" aria-hidden="true">${escapeHtml(initials.slice(0, 2))}</div>
-    <div class="identity">
-      <div class="name-row">
-        <span class="name">${escapeHtml(contract.identity.displayName)}</span>
-        ${renderSessionBadge(contract.sessionKind)}
-      </div>
-      ${contract.identity.subtitle ? `<div class="subtitle">${escapeHtml(contract.identity.subtitle)}</div>` : ''}
-    </div>
-  </div>
-  ${renderProfilesSection(contract)}
-  <div class="section" data-section="primary">
-    <button type="button" role="menuitem" class="primary-cta" data-account-action="${escapeHtml(primary.kind)}"${primary.targetPath ? ` data-target-path="${escapeHtml(primary.targetPath)}"` : ''}${primary.profileId ? ` data-profile-id="${escapeHtml(primary.profileId)}"` : ''}>${escapeHtml(primary.label)}</button>
-  </div>
-  ${renderLinksSection(contract)}
-  <div class="footer">
-    <slot name="version"><sbc-app-version${versionAttr}></sbc-app-version></slot>
-  </div>
-</div>`;
+  return `<style>${ACCOUNT_MENU_STYLES}</style><div class="menu" role="menu" aria-label="Account menu">` +
+    `<div class="header"><div class="avatar" aria-hidden="true">${escapeHtml(initials.slice(0, 2))}</div>` +
+    `<div class="identity"><div class="name-row"><span class="name">${escapeHtml(contract.identity.displayName)}</span>${renderSessionBadge(contract.sessionKind)}</div>` +
+    `${contract.identity.subtitle ? `<div class="subtitle">${escapeHtml(contract.identity.subtitle)}</div>` : ''}</div></div>` +
+    `${renderProfilesSection(contract)}<div class="section" data-section="primary">` +
+    `<button type="button" role="menuitem" class="primary-cta" data-account-action="${escapeHtml(primary.kind)}"${primary.targetPath ? ` data-target-path="${escapeHtml(primary.targetPath)}"` : ''}${primary.profileId ? ` data-profile-id="${escapeHtml(primary.profileId)}"` : ''}>${escapeHtml(primary.label)}</button></div>` +
+    `${renderLinksSection(contract)}<div class="footer"><slot name="version"><sbc-app-version${versionAttr}></sbc-app-version></slot></div></div>`;
 };

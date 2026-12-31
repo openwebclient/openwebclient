@@ -1,8 +1,21 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { bindSideNavDomEvents } from '../sideNavEvents.ts';
+import {
+  SIDE_NAV_EVENT,
+  SIDE_NAV_EVENT_NAMES,
+  bindSideNavDomEvents,
+  isSideNavEventName,
+} from '../sideNavEvents.ts';
 
 describe('sideNavEvents', () => {
+  it('freezes SIDE_NAV_EVENT and validates via isSideNavEventName', () => {
+    assert.equal(Object.isFrozen(SIDE_NAV_EVENT), true);
+    assert.equal(Object.isFrozen(SIDE_NAV_EVENT_NAMES), true);
+    assert.deepEqual(SIDE_NAV_EVENT_NAMES, ['sbc-navigate', 'sbc-nav-utility', 'sbc-profile-menu-toggle']);
+    for (const evName of SIDE_NAV_EVENT_NAMES) assert.equal(isSideNavEventName(evName), true);
+    assert.equal(isSideNavEventName('sbc-unknown'), false);
+  });
+
   it('wires toggle, navigation, utility, and Escape handlers cleanly', () => {
     const handlers = new Map<string, Array<(e: unknown) => void>>();
     const makeBtn = (attrs: Record<string, string>) => ({
@@ -52,8 +65,8 @@ describe('sideNavEvents', () => {
     assert.equal(toggled, true);
     routeBtn.click();
     utilBtn.click();
-    assert.equal(emitted[0]?.type, 'sbc-navigate');
-    assert.equal(emitted[1]?.type, 'sbc-nav-utility');
+    assert.equal(emitted[0]?.type, SIDE_NAV_EVENT.NAVIGATE);
+    assert.equal(emitted[1]?.type, SIDE_NAV_EVENT.NAV_UTILITY);
     cleanup();
   });
 });

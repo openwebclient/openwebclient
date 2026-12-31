@@ -1,7 +1,7 @@
 import type { RouteDefinition } from '@build-once-spa/client-router';
 import {
   ALL_ROUTE_SLICES,
-  CORE_HOME_ROUTE,
+  bindRouteLoaders,
   buildAppNavItems,
   compileRoutes,
   resolveAppRoute,
@@ -10,26 +10,27 @@ import {
   type AppNavItem,
   type AppRouteMatch,
   type AppViewId,
+  type BoundRoute,
 } from '@openwebclient/app-kit/routing';
+import type { WorkbenchViewRenderContext } from '../shared/index.ts';
+import { workbenchViewRegistry } from './viewRegistry.ts';
 
-/** 1:1 Workbench route entry pairing a URL pattern with its `AppViewId`. */
-export interface WorkbenchRouteDefinition extends RouteDefinition<AppViewId> {
+/** 1:1 Workbench route entry pairing a URL pattern with 1-hop compiled metadata and a lazy view loader. */
+export interface WorkbenchRouteDefinition
+  extends RouteDefinition<AppViewId>, BoundRoute<WorkbenchViewRenderContext, AppViewId> {
   readonly view: AppViewId;
-  readonly label?: string;
 }
 
-const HOME_ROUTE: WorkbenchRouteDefinition = Object.freeze({
-  path: CORE_HOME_ROUTE.path,
-  view: 'home',
-});
+const boundRoutes = bindRouteLoaders(compileRoutes(ALL_ROUTE_SLICES), workbenchViewRegistry);
 
-/** Canonical 1:1 Workbench route table compiled from `@openwebclient/app-kit/routing` (`ALL_ROUTE_SLICES`). */
+/** Canonical 1:1 Workbench route table compiled from `ALL_ROUTE_SLICES` and bound to `workbenchViewRegistry`. */
 export const WORKBENCH_ROUTES: ReadonlyArray<WorkbenchRouteDefinition> = Object.freeze(
-  compileRoutes(ALL_ROUTE_SLICES).map((route) => {
-    if (route.path === '/') return HOME_ROUTE;
-    return Object.freeze({ path: route.path, view: route.view });
-  }),
+  boundRoutes.map((route): WorkbenchRouteDefinition => Object.freeze({ ...route })),
 );
+
+const firstRoute = WORKBENCH_ROUTES[0];
+if (!firstRoute) throw new Error('WORKBENCH_ROUTES must not be empty');
+const HOME_ROUTE: WorkbenchRouteDefinition = firstRoute;
 
 /** Primary navigation links surfaced in the Workbench `<sbc-side-nav>`. */
 export const WORKBENCH_NAV_ITEMS: ReadonlyArray<AppNavItem> = Object.freeze(

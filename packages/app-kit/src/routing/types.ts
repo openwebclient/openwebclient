@@ -1,7 +1,8 @@
-import type { ComponentGroupId, RouteLayoutVariant, RouteMountPolicy, RouteSlice } from './routeSlice.ts';
+import type { ComponentGroupId, RouteLayoutVariant, RouteMountPolicy, RouteTier } from './enums.ts';
+import type { RouteSlice } from './routeSlice.ts';
 import type { CORE_ROUTE_SLICES, EXTENDED_ROUTE_SLICES } from './slices.ts';
 
-export type { ComponentGroupId, RouteLayoutVariant, RouteMountPolicy, RouteSlice };
+export type { ComponentGroupId, RouteLayoutVariant, RouteMountPolicy, RouteSlice, RouteTier };
 
 /** Canonical core shared route view identifiers derived from `CORE_ROUTE_SLICES`. */
 export type CoreAppViewId = (typeof CORE_ROUTE_SLICES)[number]['id'];
@@ -27,7 +28,7 @@ export interface AppRouteMeta<TView extends string = string> {
 
 /** Compiled route entry carrying 1-hop layout, mount policy, playback, and component-group metadata. */
 export interface CompiledRoute<TView extends AppViewId = AppViewId> extends AppRouteMeta<TView> {
-  readonly tier: 'core' | 'extended';
+  readonly tier: RouteTier;
   readonly navGroup: string | null;
   readonly componentGroups: readonly ComponentGroupId[];
   readonly layoutVariant: RouteLayoutVariant;

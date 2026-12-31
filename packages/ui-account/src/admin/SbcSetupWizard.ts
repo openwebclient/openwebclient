@@ -35,24 +35,13 @@ export class SbcSetupWizard extends BaseElement {
       fields = `<p>Configuration ready for <strong>${escapeHtml(this._values['adminUsername'])}</strong> · Library: <strong>${escapeHtml(this._values['libraryName'])}</strong></p>`;
     }
 
-    root.innerHTML = `
-      <style>
-        .wizard { background:${SBC_DESIGN_TOKENS.surface}; border:1px solid ${SBC_DESIGN_TOKENS.border}; border-radius:${SBC_DESIGN_TOKENS.radiusMd}; padding:1.25rem; max-width:480px; color:${SBC_DESIGN_TOKENS.text}; font-family:${SBC_DESIGN_TOKENS.fontSans}; display:grid; gap:0.75rem; }
-        .meta { color:${SBC_DESIGN_TOKENS.accent}; font-size:0.78rem; font-weight:700; text-transform:uppercase; }
-        input[type="text"], input[type="password"], input:not([type]), select { width:100%; box-sizing:border-box; padding:0.5rem; margin:0.25rem 0; border-radius:${SBC_DESIGN_TOKENS.radiusSm}; border:1px solid ${SBC_DESIGN_TOKENS.borderStrong}; background:${SBC_DESIGN_TOKENS.surfaceAlt}; color:${SBC_DESIGN_TOKENS.text}; }
-        .actions { display:flex; gap:0.55rem; }
-        button { padding:0.45rem 0.9rem; border-radius:${SBC_DESIGN_TOKENS.radiusSm}; border:none; background:${SBC_DESIGN_TOKENS.primary}; color:${SBC_DESIGN_TOKENS.onPrimary}; font-weight:600; cursor:pointer; }
-        button.sec { background:${SBC_DESIGN_TOKENS.surfaceAlt}; border:1px solid ${SBC_DESIGN_TOKENS.borderStrong}; }
-      </style>
-      <section class="wizard" aria-label="${escapeHtml(tComponent('wizard.title', 'Server First-Run Setup Wizard'))}">
-        <div class="meta">Setup Step ${this._stepIndex + 1} / ${WIZARD_STEPS.length} · ${escapeHtml(step)}</div>
-        <div class="fields">${fields}</div>
-        <div class="actions">
-          ${this._stepIndex > 0 ? '<button type="button" class="sec" data-dir="back">Back</button>' : ''}
-          <button type="button" data-dir="${isLast ? 'finish' : 'next'}">${isLast ? 'Finish Setup' : 'Next'}</button>
-        </div>
-      </section>
-    `;
+    const t = SBC_DESIGN_TOKENS;
+    root.innerHTML = `<style>.wizard{background:${t.surface};border:1px solid ${t.border};border-radius:${t.radiusMd};padding:1.25rem;max-width:480px;color:${t.text};font-family:${t.fontSans};display:grid;gap:.75rem}.meta{color:${t.accent};font-size:.78rem;font-weight:700;text-transform:uppercase}input[type="text"],input[type="password"],input:not([type]),select{width:100%;box-sizing:border-box;padding:.5rem;margin:.25rem 0;border-radius:${t.radiusSm};border:1px solid ${t.borderStrong};background:${t.surfaceAlt};color:${t.text}}.actions{display:flex;gap:.55rem}button{padding:.45rem .9rem;border-radius:${t.radiusSm};border:none;background:${t.primary};color:${t.onPrimary};font-weight:600;cursor:pointer}button.sec{background:${t.surfaceAlt};border:1px solid ${t.borderStrong}}</style>` +
+      `<section class="wizard" aria-label="${escapeHtml(tComponent('wizard.title', 'Server First-Run Setup Wizard'))}">` +
+        `<div class="meta">Setup Step ${this._stepIndex + 1} / ${WIZARD_STEPS.length} · ${escapeHtml(step)}</div>` +
+        `<div class="fields">${fields}</div>` +
+        `<div class="actions">${this._stepIndex > 0 ? '<button type="button" class="sec" data-dir="back">Back</button>' : ''}<button type="button" data-dir="${isLast ? 'finish' : 'next'}">${isLast ? 'Finish Setup' : 'Next'}</button></div>` +
+      `</section>`;
 
     const captureInputs = (): void => {
       root.querySelectorAll('input, select').forEach((el) => {

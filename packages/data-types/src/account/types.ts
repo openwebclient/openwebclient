@@ -1,4 +1,4 @@
-import type { AccountActionKind, AccountSessionKind } from './enums.ts';
+import type { AccountActionKind, AccountSessionKind, AuthFlowFieldType } from './enums.ts';
 
 /** Active user/guest identity summary projected into `<sbc-account-menu>`. */
 export interface AccountIdentity {
@@ -58,7 +58,7 @@ export interface AuthFlowStepFieldOption {
 export interface AuthFlowStepField {
   readonly name: string;
   readonly label: string;
-  readonly type?: 'text' | 'password' | 'url' | 'select' | 'readonly';
+  readonly type?: AuthFlowFieldType;
   readonly placeholder?: string;
   readonly value?: string;
   readonly required?: boolean;

@@ -1,38 +1,12 @@
-import type { AuthFlowPlugin, AuthFlowStepField } from '@openwebclient/data-types/account';
-
-/** Supported Jellyfin authentication methods for stepped login. */
-export type JellyfinAuthMethod = 'password' | 'quick-connect';
-
-/** Authenticated Jellyfin session returned on Step 3 completion. */
-export interface JellyfinAuthSession {
-  readonly serverUrl: string;
-  readonly serverName: string;
-  readonly user: { readonly id: string; readonly name: string };
-  readonly accessToken: string;
-}
-
-/** Result returned by `JellyfinAuthFlowOptions.probeServer`. */
-export type JellyfinProbeResult =
-  | { readonly ok: true; readonly serverName: string; readonly authMethods: ReadonlyArray<JellyfinAuthMethod> }
-  | { readonly ok: false; readonly error: string };
-
-/** Result returned by `authenticatePassword` or `authenticateQuickConnect`. */
-export type JellyfinAuthResult =
-  | { readonly ok: true; readonly session: JellyfinAuthSession }
-  | { readonly ok: false; readonly error: string };
-
-/** Dependency injection contract for `createJellyfinAuthFlowPlugin`. */
-export interface JellyfinAuthFlowOptions {
-  readonly defaultServerUrl?: string;
-  readonly probeServer: (serverUrl: string) => Promise<JellyfinProbeResult> | JellyfinProbeResult;
-  readonly authenticatePassword: (input: {
-    readonly serverUrl: string;
-    readonly username: string;
-    readonly password: string;
-  }) => Promise<JellyfinAuthResult> | JellyfinAuthResult;
-  readonly authenticateQuickConnect?: (input: { readonly serverUrl: string }) => Promise<JellyfinAuthResult> | JellyfinAuthResult;
-  readonly onAuthenticated: (session: JellyfinAuthSession) => Promise<void> | void;
-}
+import { AUTH_FLOW_FIELD_TYPE, type AuthFlowPlugin, type AuthFlowStepField } from '@openwebclient/data-types/account';
+import {
+  JELLYFIN_AUTH_METHOD,
+  JELLYFIN_AUTH_PLUGIN_ID,
+  JELLYFIN_AUTH_STEP_ID,
+  isJellyfinAuthMethod,
+  type JellyfinAuthMethod,
+} from './enums.ts';
+import type { JellyfinAuthFlowOptions, JellyfinAuthSession } from './types.ts';
 
 interface JellyfinFlowState {
   serverUrl: string;
@@ -43,8 +17,8 @@ interface JellyfinFlowState {
 }
 
 const METHOD_LABELS: Readonly<Record<JellyfinAuthMethod, string>> = {
-  password: 'Username & Password',
-  'quick-connect': 'Quick Connect',
+  [JELLYFIN_AUTH_METHOD.PASSWORD]: 'Username & Password',
+  [JELLYFIN_AUTH_METHOD.QUICK_CONNECT]: 'Quick Connect',
 };
 
 const FLOW_STATES = new WeakMap<object, JellyfinFlowState>();
@@ -52,7 +26,13 @@ const FLOW_STATES = new WeakMap<object, JellyfinFlowState>();
 const readFlowState = (ctx: Record<string, unknown>): JellyfinFlowState => {
   let state = FLOW_STATES.get(ctx);
   if (!state) {
-    state = { serverUrl: '', serverName: '', authMethods: ['password'], selectedMethod: 'password', session: null };
+    state = {
+      serverUrl: '',
+      serverName: '',
+      authMethods: [JELLYFIN_AUTH_METHOD.PASSWORD],
+      selectedMethod: JELLYFIN_AUTH_METHOD.PASSWORD,
+      session: null,
+    };
     FLOW_STATES.set(ctx, state);
   }
   return state;
@@ -60,68 +40,74 @@ const readFlowState = (ctx: Record<string, unknown>): JellyfinFlowState => {
 
 /** Creates a 3-step gated `AuthFlowPlugin` for Jellyfin server probe, method selection, and sign-in. */
 export const createJellyfinAuthFlowPlugin = (options: JellyfinAuthFlowOptions): AuthFlowPlugin => ({
-  id: 'jellyfin-auth',
+  id: JELLYFIN_AUTH_PLUGIN_ID,
   title: 'Connect to Jellyfin',
   initialContext: (): Record<string, unknown> => {
     const ctx: Record<string, unknown> = {};
-    FLOW_STATES.set(ctx, { serverUrl: options.defaultServerUrl ?? '', serverName: '', authMethods: ['password'], selectedMethod: 'password', session: null });
+    FLOW_STATES.set(ctx, {
+      serverUrl: options.defaultServerUrl ?? '',
+      serverName: '',
+      authMethods: [JELLYFIN_AUTH_METHOD.PASSWORD],
+      selectedMethod: JELLYFIN_AUTH_METHOD.PASSWORD,
+      session: null,
+    });
     return ctx;
   },
   steps: [
     {
-      id: 'server', title: 'Select Jellyfin Server', primaryActionLabel: 'Connect & Probe',
-      subtitle: 'Enter your server URL to verify connectivity and supported sign-in methods.',
-      fields: () => [{ name: 'serverUrl', label: 'Server URL', type: 'url', placeholder: 'https://jellyfin.example.com', value: options.defaultServerUrl ?? '', required: true }],
+      id: JELLYFIN_AUTH_STEP_ID.SERVER, title: 'Select Jellyfin Server', primaryActionLabel: 'Connect & Probe',
+      subtitle: 'Enter your server URL to verify connectivity.',
+      fields: () => [{ name: 'serverUrl', label: 'Server URL', type: AUTH_FLOW_FIELD_TYPE.URL, placeholder: 'https://jellyfin.example.com', value: options.defaultServerUrl ?? '', required: true }],
       validateAndAdvance: async (values, ctx) => {
         const rawUrl = (values['serverUrl'] ?? '').trim();
-        if (!rawUrl) return { ok: false, error: 'Please enter a Jellyfin server URL.' };
+        if (!rawUrl) return { ok: false, error: 'Enter a Jellyfin server URL.' };
 
         const probed = await options.probeServer(rawUrl);
         if (!probed.ok) return { ok: false, error: probed.error };
 
         const state = readFlowState(ctx);
-        const methods = probed.authMethods.length > 0 ? probed.authMethods : (['password'] as const);
+        const methods = probed.authMethods.length > 0 ? probed.authMethods : ([JELLYFIN_AUTH_METHOD.PASSWORD] as const);
         state.serverUrl = rawUrl;
         state.serverName = probed.serverName;
 
         state.authMethods = methods;
-        state.selectedMethod = methods[0] ?? 'password';
+        state.selectedMethod = methods[0] ?? JELLYFIN_AUTH_METHOD.PASSWORD;
         return { ok: true };
       },
     },
     {
-      id: 'method', title: 'Choose Sign-In Method', primaryActionLabel: 'Continue',
+      id: JELLYFIN_AUTH_STEP_ID.METHOD, title: 'Choose Sign-In Method', primaryActionLabel: 'Continue',
       subtitle: 'Select how you want to authenticate with this server.',
       shouldSkip: (ctx) => readFlowState(ctx).authMethods.length <= 1,
       fields: (ctx): ReadonlyArray<AuthFlowStepField> => {
         const state = readFlowState(ctx);
-        return [{ name: 'method', label: 'Authentication Method', type: 'select', value: state.selectedMethod, options: state.authMethods.map((m) => ({ value: m, label: METHOD_LABELS[m] })) }];
+        return [{ name: 'method', label: 'Authentication Method', type: AUTH_FLOW_FIELD_TYPE.SELECT, value: state.selectedMethod, options: state.authMethods.map((m) => ({ value: m, label: METHOD_LABELS[m] })) }];
       },
       validateAndAdvance: (values, ctx) => {
         const chosen = values['method'];
-        if (chosen !== 'password' && chosen !== 'quick-connect') return { ok: false, error: 'Select a valid sign-in method.' };
+        if (!isJellyfinAuthMethod(chosen)) return { ok: false, error: 'Select a valid sign-in method.' };
         readFlowState(ctx).selectedMethod = chosen;
         return { ok: true };
       },
     },
     {
-      id: 'authenticate',
+      id: JELLYFIN_AUTH_STEP_ID.AUTHENTICATE,
       title: 'Sign In',
-      subtitle: 'Authenticate to hydrate your personal libraries and playback state.',
+      subtitle: 'Authenticate to load your libraries.',
       primaryActionLabel: 'Sign In',
       fields: (ctx): ReadonlyArray<AuthFlowStepField> => {
         const state = readFlowState(ctx);
-        if (state.selectedMethod === 'quick-connect') {
-          return [{ name: 'server', label: 'Target Server', type: 'readonly', value: state.serverName || state.serverUrl }];
+        if (state.selectedMethod === JELLYFIN_AUTH_METHOD.QUICK_CONNECT) {
+          return [{ name: 'server', label: 'Target Server', type: AUTH_FLOW_FIELD_TYPE.READONLY, value: state.serverName || state.serverUrl }];
         }
         return [
-          { name: 'username', label: 'Username', type: 'text', placeholder: 'alice', required: true },
-          { name: 'password', label: 'Password', type: 'password', placeholder: 'Optional if blank' },
+          { name: 'username', label: 'Username', type: AUTH_FLOW_FIELD_TYPE.TEXT, placeholder: 'alice', required: true },
+          { name: 'password', label: 'Password', type: AUTH_FLOW_FIELD_TYPE.PASSWORD, placeholder: 'Optional if blank' },
         ];
       },
       validateAndAdvance: async (values, ctx) => {
         const state = readFlowState(ctx);
-        if (state.selectedMethod === 'quick-connect') {
+        if (state.selectedMethod === JELLYFIN_AUTH_METHOD.QUICK_CONNECT) {
           if (!options.authenticateQuickConnect) return { ok: false, error: 'Quick Connect is not configured for this client.' };
           const res = await options.authenticateQuickConnect({ serverUrl: state.serverUrl });
           if (!res.ok) return { ok: false, error: res.error };

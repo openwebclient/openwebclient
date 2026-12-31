@@ -6,6 +6,7 @@ import {
 } from '@openwebclient/data-types/account';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, isKeyboardEventLike, isObjectLike } from '@openwebclient/ui-kit/dom-utils';
 import { captureStepDraftValues, findNextVisibleStepIndex, renderStepFlowMarkup, resolveStepFields } from './stepFlowDom.ts';
+import { STEP_FLOW_CLOSE_REASON, STEP_FLOW_EVENT, type StepFlowCloseReason } from './stepFlowEvents.ts';
 import { createBrowserHistoryPort, StepFlowHistoryController, type StepFlowHistoryPort } from './stepFlowHistory.ts';
 
 interface FocusableTarget { focus?: () => void }
@@ -34,7 +35,7 @@ export class SbcStepFlowModal extends BaseElement {
     const next = Boolean(value);
     if (this._open === next) return;
     if (next) this.openFlow();
-    else this.close('programmatic');
+    else this.close(STEP_FLOW_CLOSE_REASON.PROGRAMMATIC);
   }
 
   set historyPort(port: StepFlowHistoryPort | null | undefined) {
@@ -56,10 +57,10 @@ export class SbcStepFlowModal extends BaseElement {
 
     this._historyCtrl.attach(() => this.handlePopBack());
     this.render();
-    emitComponentEvent(this, 'sbc-step-flow-open', { pluginId: this._plugin?.id ?? null });
+    emitComponentEvent(this, STEP_FLOW_EVENT.OPEN, { pluginId: this._plugin?.id ?? null });
   }
 
-  close(reason: 'close-button' | 'backdrop' | 'escape' | 'back-root' | 'complete' | 'programmatic' = 'close-button'): void {
+  close(reason: StepFlowCloseReason = STEP_FLOW_CLOSE_REASON.CLOSE_BUTTON): void {
     if (!this._open) return;
     this._open = false;
     this.toggleAttribute?.('open', false);
@@ -68,7 +69,7 @@ export class SbcStepFlowModal extends BaseElement {
 
     this._previousFocus?.focus?.();
     this._previousFocus = null;
-    emitComponentEvent(this, 'sbc-step-flow-close', { reason });
+    emitComponentEvent(this, STEP_FLOW_EVENT.CLOSE, { reason });
   }
 
   back(): void { this._historyCtrl.triggerBack(() => this.handlePopBack()); }
@@ -76,7 +77,7 @@ export class SbcStepFlowModal extends BaseElement {
   connectedCallback(): void {
     this._open = this.hasAttribute?.('open') ?? false;
     if (typeof document !== 'undefined') {
-      const onKeyDown = (ev: Event): void => { if (this._open && isKeyboardEventLike(ev) && ev.key === 'Escape') { ev.preventDefault?.(); this.close('escape'); } };
+      const onKeyDown = (ev: Event): void => { if (this._open && isKeyboardEventLike(ev) && ev.key === 'Escape') { ev.preventDefault?.(); this.close(STEP_FLOW_CLOSE_REASON.ESCAPE); } };
       document.addEventListener('keydown', onKeyDown);
       this.registerCleanup(() => { document.removeEventListener('keydown', onKeyDown); this._historyCtrl.detach(); });
     }
@@ -97,7 +98,7 @@ export class SbcStepFlowModal extends BaseElement {
   private handlePopBack(): void {
     if (!this._open) return;
     if (this._historyStack.length > 1) { this._historyStack.pop(); this._status = AUTH_FLOW_STEP_STATUS.IDLE; this._errorMessage = ''; this.render(); return; }
-    this.close('back-root');
+    this.close(STEP_FLOW_CLOSE_REASON.BACK_ROOT);
   }
 
   private async submitCurrentStep(root: ShadowRoot, step: AuthFlowStepSpec): Promise<void> {
@@ -117,8 +118,8 @@ export class SbcStepFlowModal extends BaseElement {
 
     this._status = AUTH_FLOW_STEP_STATUS.COMPLETE;
     await this._plugin?.onComplete?.(this._context);
-    emitComponentEvent(this, 'sbc-step-flow-complete', { pluginId: this._plugin?.id ?? null });
-    this.close('complete');
+    emitComponentEvent(this, STEP_FLOW_EVENT.COMPLETE, { pluginId: this._plugin?.id ?? null });
+    this.close(STEP_FLOW_CLOSE_REASON.COMPLETE);
   }
 
   render(): void {
@@ -133,8 +134,8 @@ export class SbcStepFlowModal extends BaseElement {
       fields: resolveStepFields(step, this._context), values: this._draftValues,
       status: this._status, errorMessage: this._errorMessage,
     });
-    root.querySelector('[data-flow-close]')?.addEventListener('click', () => this.close('close-button'));
-    root.querySelector('[data-flow-backdrop]')?.addEventListener('click', () => this.close('backdrop'));
+    root.querySelector('[data-flow-close]')?.addEventListener('click', () => this.close(STEP_FLOW_CLOSE_REASON.CLOSE_BUTTON));
+    root.querySelector('[data-flow-backdrop]')?.addEventListener('click', () => this.close(STEP_FLOW_CLOSE_REASON.BACKDROP));
     root.querySelector('[data-flow-back]')?.addEventListener('click', () => this.back());
     root.querySelector('form')?.addEventListener('submit', (ev: Event) => { ev.preventDefault(); void this.submitCurrentStep(root, step); });
   }

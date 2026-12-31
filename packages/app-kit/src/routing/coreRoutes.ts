@@ -4,7 +4,7 @@ import type { AppRouteMeta, CompiledRoute, CoreAppViewId, ExtendedAppViewId, Sha
 
 /**
  * Canonical core application route table compiled from `CORE_ROUTE_SLICES`.
- * @deprecated Use `compileRoutes(CORE_ROUTE_SLICES)` instead.
+ * @deprecated Use `compileRoutes(CORE_ROUTE_SLICES)` instead. sunset: 1.0.0
  */
 export const CORE_APP_ROUTES: ReadonlyArray<CompiledRoute<CoreAppViewId>> = /*#__PURE__*/ compileRoutes(CORE_ROUTE_SLICES);
 
@@ -28,7 +28,7 @@ export const EXTENDED_APP_ROUTES: ReadonlyArray<CompiledRoute<ExtendedAppViewId>
 
 /**
  * Full 39-view shared route table combining `CORE_APP_ROUTES` and `EXTENDED_APP_ROUTES`.
- * @deprecated Use `compileRoutes(ALL_ROUTE_SLICES)` instead.
+ * @deprecated Use `compileRoutes(ALL_ROUTE_SLICES)` instead. sunset: 1.0.0
  */
 export const ALL_APP_ROUTES: ReadonlyArray<CompiledRoute<SharedAppViewId>> = /*#__PURE__*/ Object.freeze([
   ...CORE_APP_ROUTES,

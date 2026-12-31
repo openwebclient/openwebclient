@@ -1,4 +1,5 @@
 import {
+  AUTH_FLOW_FIELD_TYPE,
   AUTH_FLOW_STEP_STATUS,
   type AuthFlowPlugin,
   type AuthFlowStepField,
@@ -61,11 +62,11 @@ const renderFieldHtml = (field: AuthFlowStepField, currentValue: string): string
   const id = `step-field-${escapeHtml(field.name)}`;
   const labelHtml = `<label for="${id}">${escapeHtml(field.label)}</label>`;
 
-  if (field.type === 'readonly') {
+  if (field.type === AUTH_FLOW_FIELD_TYPE.READONLY) {
     return `<div class="field">${labelHtml}<div class="readonly-box" id="${id}" data-field-readonly="${escapeHtml(field.name)}">${escapeHtml(currentValue)}</div></div>`;
   }
 
-  if (field.type === 'select') {
+  if (field.type === AUTH_FLOW_FIELD_TYPE.SELECT) {
     const options = (field.options ?? [])
       .map(
         (opt) =>
@@ -75,7 +76,10 @@ const renderFieldHtml = (field: AuthFlowStepField, currentValue: string): string
     return `<div class="field">${labelHtml}<select id="${id}" name="${escapeHtml(field.name)}">${options}</select></div>`;
   }
 
-  const inputType = field.type === 'password' || field.type === 'url' ? field.type : 'text';
+  const inputType =
+    field.type === AUTH_FLOW_FIELD_TYPE.PASSWORD || field.type === AUTH_FLOW_FIELD_TYPE.URL
+      ? field.type
+      : AUTH_FLOW_FIELD_TYPE.TEXT;
   const placeholder = field.placeholder ? ` placeholder="${escapeHtml(field.placeholder)}"` : '';
   const required = field.required ? ' required' : '';
   return `<div class="field">${labelHtml}<input id="${id}" name="${escapeHtml(field.name)}" type="${inputType}" value="${escapeHtml(currentValue)}"${placeholder}${required} /></div>`;
@@ -95,20 +99,12 @@ export const renderStepFlowMarkup = (state: StepFlowRenderState | null): string 
     .map((field) => renderFieldHtml(field, state.values[field.name] ?? field.value ?? ''))
     .join('');
 
-  return `<style>${STEP_FLOW_STYLES}</style>
-<div class="backdrop" data-flow-backdrop="true"></div>
-<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="step-flow-title">
-  <div class="top-bar">
-    <button type="button" class="icon-btn" data-flow-back="true" aria-label="Back">&larr;</button>
-    <span class="step-pill">Step ${state.stepPosition} of ${state.totalSteps}</span>
-    <button type="button" class="icon-btn" data-flow-close="true" aria-label="Close">&times;</button>
-  </div>
-  <h2 id="step-flow-title">${escapeHtml(state.step.title)}</h2>
-  ${state.step.subtitle ? `<p class="subtitle">${escapeHtml(state.step.subtitle)}</p>` : ''}
-  ${errorHtml}
-  <form novalidate>
-    ${fieldsHtml}
-    <button type="submit" class="primary-btn"${busy ? ' disabled' : ''}>${busy ? 'Working…' : escapeHtml(state.step.primaryActionLabel)}</button>
-  </form>
-</div>`;
+  return `<style>${STEP_FLOW_STYLES}</style><div class="backdrop" data-flow-backdrop="true"></div>` +
+    `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="step-flow-title">` +
+    `<div class="top-bar"><button type="button" class="icon-btn" data-flow-back="true" aria-label="Back">&larr;</button>` +
+    `<span class="step-pill">Step ${state.stepPosition} of ${state.totalSteps}</span>` +
+    `<button type="button" class="icon-btn" data-flow-close="true" aria-label="Close">&times;</button></div>` +
+    `<h2 id="step-flow-title">${escapeHtml(state.step.title)}</h2>` +
+    `${state.step.subtitle ? `<p class="subtitle">${escapeHtml(state.step.subtitle)}</p>` : ''}${errorHtml}` +
+    `<form novalidate>${fieldsHtml}<button type="submit" class="primary-btn"${busy ? ' disabled' : ''}>${busy ? 'Working…' : escapeHtml(state.step.primaryActionLabel)}</button></form></div>`;
 };
