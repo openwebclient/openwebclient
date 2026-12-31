@@ -1,13 +1,12 @@
 import { ALL_ROUTE_SLICES } from './slices.ts';
-import type { AppViewId, ComponentGroupId, RouteSlice } from './types.ts';
+import type { ComponentGroupId, RouteSlice } from './types.ts';
+import { isAppViewId } from './viewIds.ts';
+
+export { isAppViewId };
 
 const ROUTE_SLICE_BY_ID: ReadonlyMap<string, RouteSlice> = new Map(
   ALL_ROUTE_SLICES.map((slice) => [slice.id, slice]),
 );
-
-/** Type guard checking whether an arbitrary string is a canonical `AppViewId`. */
-export const isAppViewId = (value: string | undefined): value is AppViewId =>
-  typeof value === 'string' && ROUTE_SLICE_BY_ID.has(value);
 
 /** Returns true when `view` requires the lazy playback engine (Shaka/HTML5 driver + media-core). */
 export const needsPlaybackEngine = (view: string | undefined): boolean =>
