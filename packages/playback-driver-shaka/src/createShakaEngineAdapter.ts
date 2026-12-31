@@ -1,6 +1,6 @@
 import type { EventBus } from '@openwebclient/data-types/runtime';
 import type { VideoCapabilityProfile } from '@openwebclient/data-types/device';
-import type { DrmConfigInput, StreamAdapterLike, VideoElementLike } from '@openwebclient/data-types/player';
+import { PLAYER_EVENT, type DrmConfigInput, type StreamAdapterLike, type VideoElementLike } from '@openwebclient/data-types/player';
 import {
   buildShakaConfig,
   resolveShakaModule,
@@ -92,7 +92,7 @@ export const createShakaEngineAdapter = async ({
       const active = player.getVariantTracks().find((t) => t.active);
       if (active) {
         const payload = { height: active.height, bandwidth: active.bandwidth, videoCodec: active.videoCodec };
-        eventBus.emit('player:abr-switch', payload);
+        eventBus.emit(PLAYER_EVENT.ABR_SWITCH, payload);
         eventBus.emit('playback:bitrate-changed', payload);
       }
     }
@@ -100,7 +100,7 @@ export const createShakaEngineAdapter = async ({
 
   const onTracksChanged = (): void => {
     if (!eventBus) return;
-    eventBus.emit('player:tracks-changed', {
+    eventBus.emit(PLAYER_EVENT.TRACKS_CHANGED, {
       audioLanguages: readShakaAudioLanguages(player),
       textTracks: typeof player.getTextTracks === 'function' ? player.getTextTracks() : [],
     });

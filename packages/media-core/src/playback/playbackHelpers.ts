@@ -1,3 +1,4 @@
+import { PLAYBACK_EVENT_PREFIX, PLAYER_EVENT_PREFIX } from '@openwebclient/data-types/player';
 import type { EventBus } from '@openwebclient/data-types/runtime';
 import type { PlaybackState } from '../types/index.ts';
 
@@ -50,7 +51,7 @@ export const emitPlaybackEvent = (
   };
 
   eventBus.emit(eventName, payload);
-  if (eventName.startsWith('player:')) {
-    eventBus.emit(`playback:${eventName.slice(7)}`, payload);
+  if (eventName.startsWith(PLAYER_EVENT_PREFIX)) {
+    eventBus.emit(`${PLAYBACK_EVENT_PREFIX}${eventName.slice(PLAYER_EVENT_PREFIX.length)}`, payload);
   }
 };

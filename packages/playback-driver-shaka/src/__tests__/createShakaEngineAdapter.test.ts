@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createEventBus } from '@openwebclient/core/eventBus';
+import { PLAYER_EVENT } from '@openwebclient/data-types/player';
 import { createShakaEngineAdapter } from '#playback-driver-shaka/createShakaEngineAdapter';
 
 function createMockVideoElement() {
@@ -103,7 +104,7 @@ describe('createShakaEngineAdapter', () => {
   it('discovers live CEA-608/WebVTT tracks on trackschanged and matches language prefixes or und fallback', async () => {
     const eventBus = createEventBus();
     const trackEvents: unknown[] = [];
-    eventBus.on('player:tracks-changed', (ev) => trackEvents.push(ev));
+    eventBus.on(PLAYER_EVENT.TRACKS_CHANGED, (ev) => trackEvents.push(ev));
 
     const listeners = new Map<string, (ev?: unknown) => void>();
     const calls: Array<[string, unknown]> = [];
@@ -157,7 +158,7 @@ describe('createShakaEngineAdapter', () => {
   it('supports pure Shaka v5 getAudioTracks/selectAudioTrack and selectTextTrack(null) without v4 methods', async () => {
     const eventBus = createEventBus();
     const trackEvents: unknown[] = [];
-    eventBus.on('player:tracks-changed', (ev) => trackEvents.push(ev));
+    eventBus.on(PLAYER_EVENT.TRACKS_CHANGED, (ev) => trackEvents.push(ev));
 
     const listeners = new Map<string, (ev?: unknown) => void>();
     const selectedAudio: unknown[] = [];

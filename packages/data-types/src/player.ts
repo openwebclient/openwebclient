@@ -142,8 +142,7 @@ export interface PlayerDriverPort {
 }
 
 /** Factory function creating a `PlayerDriverPort` bound to a target `VideoElementLike` and options. */
-export type PlayerDriverFactory<TOptions = Record<string, unknown>> = (
-  options?: TOptions & { readonly videoElement?: VideoElementLike },
-) => PlayerDriverPort;
+export type PlayerDriverFactory<TOptions = Record<string, unknown>> = (options?: TOptions & { readonly videoElement?: VideoElementLike }) => PlayerDriverPort;
 export type { AudioQueueState, AudioTrackItem, RepeatMode } from './audio.ts';
 export { isPlayerCommand, PLAYER_COMMAND, PLAYER_COMMANDS, type PlayerCommand } from './playerCommands.ts';
+export { isPlayerEvent, PLAYBACK_EVENT_PREFIX, PLAYER_EVENT, PLAYER_EVENT_PREFIX, PLAYER_EVENTS, type PlayerEvent } from './playerEvents.ts';

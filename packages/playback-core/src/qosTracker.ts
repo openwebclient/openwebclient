@@ -1,5 +1,5 @@
 import type { EventBus } from '@openwebclient/data-types/runtime';
-import type { QosMetrics } from '@openwebclient/data-types/player';
+import { PLAYER_EVENT, type QosMetrics } from '@openwebclient/data-types/player';
 
 export const createQosTracker = ({ eventBus = null }: { eventBus?: EventBus | null } = {}) => {
   let loadStartedAt = 0;
@@ -25,7 +25,7 @@ export const createQosTracker = ({ eventBus = null }: { eventBus?: EventBus | nu
       qos.gapJumpCount += 1;
       if (eventBus) {
         const payload = { from, to, gapJumpCount: qos.gapJumpCount };
-        eventBus.emit('player:gap-jumped', payload);
+        eventBus.emit(PLAYER_EVENT.GAP_JUMPED, payload);
         eventBus.emit('playback:gap-jumped', payload);
       }
     },

@@ -10,7 +10,7 @@ import {
 } from '@openwebclient/media-core/driverRegistry';
 import type { JassubConstructorLike } from '@openwebclient/subtitle-ass/lazyJassubLoader';
 import { resolveNetworkStream, type ParsedNetworkStream } from '@openwebclient/media-core/network/index';
-import type { DrmConfigInput } from '@openwebclient/data-types/player';
+import { PLAYER_EVENT, type DrmConfigInput } from '@openwebclient/data-types/player';
 import type { DeviceContext } from '@openwebclient/data-types/device';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { readStoredGatewayUrl } from '@openwebclient/ui-player-chrome/launcher-helpers';
@@ -122,7 +122,7 @@ export const loadPlayerMedia = async (
     applyStoredPlaybackControls(host);
     syncPlayerAudioUi(host, host._els.video, host._els);
 
-    const unbindBus = eventBus?.on('player:tracks-changed', () => { syncTracks(); host.updateView(); }) ?? null;
+    const unbindBus = eventBus?.on(PLAYER_EVENT.TRACKS_CHANGED, () => { syncTracks(); host.updateView(); }) ?? null;
     const unbindError = bindPlaybackErrorListener(host, eventBus);
     const unbindNative = bindNativeTextTrackListeners(host, () => { syncTracks(); host.updateView(); });
     host._unbindTracks = () => { unbindBus?.(); unbindError?.(); unbindNative(); };

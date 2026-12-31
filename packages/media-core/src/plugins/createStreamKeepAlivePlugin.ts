@@ -2,6 +2,7 @@ import {
   BusinessRestrictionErrorCodes,
   createBusinessRestrictionError,
 } from '@openwebclient/core/errorManager/index';
+import { PLAYER_EVENT } from '@openwebclient/data-types/player';
 import type { EventBus, PluginInstallContext, Unsubscribe } from '@openwebclient/core/types';
 import type {
   StreamKeepAlivePlugin,
@@ -22,7 +23,7 @@ const emitEvictionNotice = (
   message: string,
   detail: Record<string, unknown>,
 ): void => {
-  bus?.emit('player:concurrency-limit', { itemId: currentId, ...detail });
+  bus?.emit(PLAYER_EVENT.CONCURRENCY_LIMIT, { itemId: currentId, ...detail });
   bus?.emit('playback:evicted', { itemId: currentId, ...detail });
   errorManager?.report(
     createBusinessRestrictionError({

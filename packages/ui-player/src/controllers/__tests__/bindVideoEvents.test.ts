@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createEventBus } from '@openwebclient/core';
+import { PLAYER_EVENT } from '@openwebclient/data-types/player';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
 import { MockElement, mountComponent } from '#test-harness';
 
@@ -143,7 +144,7 @@ describe('bindVideoEvents', () => {
     assert.equal(asMockElement(el._els.caption).style['display'], 'none');
 
     shakaTextTracks = [{ language: 'und', originalTextId: 'CC1' }, { language: 'en' }];
-    eventBus.emit('player:tracks-changed', {});
+    eventBus.emit(PLAYER_EVENT.TRACKS_CHANGED, {});
     assert.ok(el._state.subtitleTracks.includes('CC1'));
     assert.ok(el._state.subtitleTracks.includes('en'));
     assert.equal(el._els.selSub.disabled, false);

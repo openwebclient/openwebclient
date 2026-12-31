@@ -1,6 +1,7 @@
 import { PLAYER_COMMAND, type ResolvedPlaybackInfoLike } from '@openwebclient/app-kit/player';
 import { STORE_ACTIONS, type ClientState, type EventBus, type ReactiveStore } from '@openwebclient/core';
 import type { PlaybackAudioTrackDescriptor, PlaybackSubtitleTrackDescriptor } from '@openwebclient/data-types/backend';
+import { PLAYER_EVENT } from '@openwebclient/data-types/player';
 import type { PlaybackEngine } from '@openwebclient/media-core';
 import type { DeviceContext } from '@openwebclient/platform';
 import { getEventDetailRecord, readRecordBoolean } from '@openwebclient/ui-kit/dom-utils';
@@ -47,7 +48,7 @@ export const bindPlayerEvents = (deps: WorkbenchPlayerEventDeps): (() => void) =
   let audioDescriptors: ReadonlyArray<PlaybackAudioTrackDescriptor> = [];
   let subtitleDescriptors: ReadonlyArray<PlaybackSubtitleTrackDescriptor> = [];
 
-  const unbindLoaded = deps.eventBus?.on<{ playbackInfo?: ResolvedPlaybackInfoLike | null }>('player:loaded', (ev) => {
+  const unbindLoaded = deps.eventBus?.on<{ playbackInfo?: ResolvedPlaybackInfoLike | null }>(PLAYER_EVENT.LOADED, (ev) => {
     audioDescriptors = ev?.playbackInfo?.audioTrackDescriptors ?? [];
     subtitleDescriptors = ev?.playbackInfo?.subtitleTrackDescriptors ?? [];
   }) ?? null;
