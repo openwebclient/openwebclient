@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/app-kit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Subpath-lazy SPA shell bridges, DevTools/debug facade, catalog mappers, player helpers, and security-plane client shared across OpenClient apps.",
   "type": "module",
   "sideEffects": false,
@@ -171,16 +171,16 @@
   "dependencies": {
     "@build-once-spa/app-boot": "^0.2.0",
     "@build-once-spa/client-router": "^0.3.0",
-    "@openwebclient/backend-jellyfin": "^0.1.13",
-    "@openwebclient/client-env-config": "^0.1.0",
-    "@openwebclient/core": "^0.1.13",
-    "@openwebclient/data-types": "^0.1.0",
-    "@openwebclient/middleware": "^0.1.0",
-    "@openwebclient/platform": "^0.1.11",
-    "@openwebclient/primitives": "^0.1.0",
-    "@openwebclient/ui-chrome": "^0.2.0",
-    "@openwebclient/ui-kit": "^0.1.22",
-    "@openwebclient/ui-tokens": "^0.2.0"
+    "@openwebclient/backend-jellyfin": "^0.2.0",
+    "@openwebclient/client-env-config": "^0.1.5",
+    "@openwebclient/core": "^0.1.17",
+    "@openwebclient/data-types": "^0.2.0",
+    "@openwebclient/middleware": "^0.1.4",
+    "@openwebclient/platform": "^0.1.15",
+    "@openwebclient/primitives": "^0.2.0",
+    "@openwebclient/ui-chrome": "^0.3.0",
+    "@openwebclient/ui-kit": "^0.2.0",
+    "@openwebclient/ui-tokens": "^0.3.0"
   },
   "publishConfig": {
     "access": "public"

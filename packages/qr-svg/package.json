@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/qr-svg",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-dependency, pure-TypeScript deterministic SVG QR code generator (< 4 KB) safe for Edge Workers, Node.js SSR, and browsers.",
   "type": "module",
   "sideEffects": false,

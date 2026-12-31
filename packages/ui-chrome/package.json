@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-chrome",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Opt-in walk-in SPA chrome Web Components & Display Matrix utilities: <sbc-layout-inspector>, <sbc-devtools-overlay>, <sbc-guided-tour>, <sbc-persona-lens>, <sbc-theme-toggle>, glossary tooltips & action feedback.",
   "type": "module",
   "sideEffects": false,
@@ -73,10 +73,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/data-types": "^0.1.4",
-    "@openwebclient/primitives": "^0.1.0",
-    "@openwebclient/ui-kit": "^0.1.22",
-    "@openwebclient/ui-tokens": "^0.2.0"
+    "@openwebclient/data-types": "^0.2.0",
+    "@openwebclient/primitives": "^0.2.0",
+    "@openwebclient/ui-kit": "^0.2.0",
+    "@openwebclient/ui-tokens": "^0.3.0"
   },
   "publishConfig": {
     "access": "public"

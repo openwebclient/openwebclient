@@ -1,6 +1,6 @@
 {
   "name": "shared-browser-client-components",
-  "version": "0.1.34",
+  "version": "0.2.0",
   "description": "Framework-agnostic, strictly typed TypeScript event-based/reactive Web Components, spatial/pointer/gamepad input, DeviceContext contracts, and media playback primitives for Smart TVs, desktop/mobile browsers, and game consoles.",
   "type": "module",
   "workspaces": [
