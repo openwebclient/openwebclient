@@ -3,18 +3,16 @@ import { describe, it } from 'node:test';
 import { APP_ROUTE_MANIFEST, APP_VIEW_ID, type ExtendedAppViewId } from '@openwebclient/app-kit/routing';
 import { MockElement, asDomDouble } from '#test-harness';
 import { createViewTestContext } from '../../__fixtures__/viewTestContext.ts';
-import {
-  renderBrowseView,
-  renderComicsView,
-  renderLibraryView,
-  renderLiveTvView,
-  renderOpenMediaView,
-  renderProfilesView,
-  renderReaderView,
-  renderSearchView,
-  renderWatchlistView,
-  EXTENDED_VIEW_LOADERS,
-} from '../shared/index.ts';
+import { renderBrowseView } from '../browse/index.ts';
+import { renderComicsView } from '../comics/index.ts';
+import { renderLibraryView } from '../library/index.ts';
+import { renderLiveTvView } from '../live-tv/index.ts';
+import { renderOpenMediaView } from '../open-media/index.ts';
+import { renderProfilesView } from '../profiles/index.ts';
+import { renderReaderView } from '../reader/index.ts';
+import { renderSearchView } from '../search/index.ts';
+import { EXTENDED_VIEW_LOADERS } from '../shared/extendedSharedRoutes.ts';
+import { renderWatchlistView } from '../watchlist/index.ts';
 
 class TestViewHost extends MockElement {
   id = '';
