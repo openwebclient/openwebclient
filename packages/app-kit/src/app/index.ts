@@ -1,9 +1,9 @@
-export { createMediaBootPreset } from './createMediaBootPreset.ts';
+export { createMediaAppBoot } from './createMediaAppBoot.ts';
 export {
-  createMediaSpaBootPipeline,
-  type MediaSpaBootPipelineOptions,
-} from './createMediaSpaBootPipeline.ts';
-export { createOpenClientApp } from './createOpenClientApp.ts';
+  createPlatformRuntime,
+  type PlatformRuntime,
+  type PlatformRuntimeOptions,
+} from './createPlatformRuntime.ts';
 export { mountOpenClientShell } from './mountOpenClientShell.ts';
 export {
   isChunkLoadError,
@@ -21,14 +21,13 @@ export {
   type StandardShellEventBinderHandle,
 } from './standardShellEventBinder.ts';
 export type {
-  MediaBootPresetMounted,
-  MediaBootPresetOptions,
-  MediaBootPresetServices,
+  MediaAppBootMounted,
+  MediaAppBootOptions,
+  MediaAppBootServices,
+  MediaAppTelemetryPlugin,
   MediaBootShellElements,
   MountOpenClientShellOptions,
   MountedOpenClientShell,
-  OpenClientAppHandle,
-  OpenClientAppOptions,
   ShellLayoutInspectorLike,
   ShellRouteRenderInput,
   ShellSideNavLike,

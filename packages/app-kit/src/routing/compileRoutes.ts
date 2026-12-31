@@ -27,16 +27,29 @@ export const compileRoutes = <TView extends AppViewId>(
   return Object.freeze(entries);
 };
 
-/** Binds lazy view loaders from `registry` onto each `CompiledRoute` for 1-hop `matched.loadView()` resolution. */
+/** Optional component-group preloading hooks bound onto each `BoundRoute`. */
+export interface BindRouteLoadersOptions<TView extends AppViewId = AppViewId> {
+  readonly ensureComponentsForView?: ((view: TView) => Promise<unknown>) | undefined;
+  readonly areComponentsLoadedForView?: ((view: TView) => boolean) | undefined;
+}
+
+/** Binds lazy view loaders (and optional component loaders) onto each `CompiledRoute` for 1-hop resolution. */
 export const bindRouteLoaders = <TCtx = unknown, TView extends AppViewId = AppViewId>(
   routes: ReadonlyArray<CompiledRoute<TView>>,
   registry: TieredViewRegistry<TCtx, TView>,
-): ReadonlyArray<BoundRoute<TCtx, TView>> =>
-  Object.freeze(
+  options?: BindRouteLoadersOptions<TView>,
+): ReadonlyArray<BoundRoute<TCtx, TView>> => {
+  const ensureFn = options?.ensureComponentsForView;
+  const loadedFn = options?.areComponentsLoadedForView;
+  return Object.freeze(
     routes.map((route) =>
       Object.freeze({
         ...route,
         loadView: (): Promise<ResolvedViewEntry<TCtx>> => registry.load(route.view),
+        getCachedView: (): ResolvedViewEntry<TCtx> | null => registry.getCached(route.view),
+        ...(ensureFn ? { ensureComponents: (): Promise<unknown> => ensureFn(route.view) } : {}),
+        ...(loadedFn ? { areComponentsLoaded: (): boolean => loadedFn(route.view) } : {}),
       }),
     ),
   );
+};

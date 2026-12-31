@@ -1,5 +1,5 @@
-import { APP_ROUTE_MANIFEST } from '../routing/manifest.ts';
 import { SHARED_ROUTE_COPY } from '../routing/routeCopy.ts';
+import { ALL_ROUTE_SLICES } from '../routing/slices.ts';
 import type { AppViewId, RouteLayoutVariant } from '../routing/types.ts';
 import { applyRoutePanelVisibility } from '../shell/routePanelVisibility.ts';
 
@@ -29,11 +29,11 @@ export interface RouteTextElementLike {
 const isSharedRouteMetadataMap = (
   map: Record<string, SharedRouteMetadata>,
 ): map is Record<SharedRouteId, SharedRouteMetadata> =>
-  Object.values(APP_ROUTE_MANIFEST).every((d) => d.id in map);
+  ALL_ROUTE_SLICES.every((d) => d.id in map);
 
 const buildMetadataMap = (): Readonly<Record<SharedRouteId, SharedRouteMetadata>> => {
   const map: Record<string, SharedRouteMetadata> = {};
-  for (const desc of Object.values(APP_ROUTE_MANIFEST)) {
+  for (const desc of ALL_ROUTE_SLICES) {
     const copy = SHARED_ROUTE_COPY[desc.id];
     map[desc.id] = Object.freeze({ id: desc.id, title: copy.title, subtitle: copy.subtitle, layoutVariant: desc.layoutVariant });
   }

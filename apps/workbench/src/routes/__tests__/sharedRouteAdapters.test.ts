@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { APP_ROUTE_MANIFEST, APP_VIEW_ID, type ExtendedAppViewId } from '@openwebclient/app-kit/routing';
+import { EXTENDED_ROUTE_SLICES } from '@openwebclient/app-kit/routing';
 import { MockElement, asDomDouble } from '#test-harness';
 import { createViewTestContext } from '../../__fixtures__/viewTestContext.ts';
 import { renderBrowseView } from '../browse/index.ts';
@@ -84,9 +84,7 @@ describe('workbench/routes/sharedRouteAdapters', () => {
   });
 
   it('defines exhaustive EXTENDED_VIEW_LOADERS for all 26 extended views', async () => {
-    const extIds = Object.values(APP_VIEW_ID).filter(
-      (id): id is ExtendedAppViewId => APP_ROUTE_MANIFEST[id].tier === 'extended',
-    );
+    const extIds = EXTENDED_ROUTE_SLICES.map((s) => s.id);
     assert.equal(Object.keys(EXTENDED_VIEW_LOADERS).length, 26);
     for (const id of extIds) {
       const mod = await EXTENDED_VIEW_LOADERS[id]();

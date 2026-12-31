@@ -1,15 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  ALL_APP_ROUTES,
   ALL_ROUTE_SLICES,
   APP_PATHS,
-  APP_ROUTE_MANIFEST,
   APP_VIEW_ID,
   CORE_ROUTE_SLICES,
   EXTENDED_APP_ROUTES,
+  ROUTE_TIER,
   UnknownViewError,
-  VIEW_COMPONENT_GROUPS,
   assertNavItemsCoveredByRoutes,
   assertRouteComponentGroupsCovered,
   assertRoutesCoveredByRegistry,
@@ -25,15 +23,14 @@ import {
 import { SHARED_ROUTE_COPY } from '../routeCopy.ts';
 
 describe('app-kit/routing manifest, paths & tieredViewRegistry', () => {
-  it('defines exhaustive APP_VIEW_ID, APP_ROUTE_MANIFEST, SHARED_ROUTE_COPY, and derived tables', () => {
+  it('defines exhaustive APP_VIEW_ID, ALL_ROUTE_SLICES, SHARED_ROUTE_COPY, and derived tables', () => {
     const ids = Object.values(APP_VIEW_ID);
     assert.equal(ids.length, 39);
-    assert.equal(Object.keys(APP_ROUTE_MANIFEST).length, 39);
+    assert.equal(ALL_ROUTE_SLICES.length, 39);
     assert.equal(Object.keys(SHARED_ROUTE_COPY).length, 39);
-    assert.equal(Object.keys(VIEW_COMPONENT_GROUPS).length, 39);
 
-    const coreCount = ids.filter((id) => APP_ROUTE_MANIFEST[id].tier === 'core').length;
-    const extCount = ids.filter((id) => APP_ROUTE_MANIFEST[id].tier === 'extended').length;
+    const coreCount = ALL_ROUTE_SLICES.filter((s) => s.tier === ROUTE_TIER.CORE).length;
+    const extCount = ALL_ROUTE_SLICES.filter((s) => s.tier === ROUTE_TIER.EXTENDED).length;
     assert.equal(coreCount, 13);
     assert.equal(extCount, 26);
     const coreRoutes = compileRoutes(CORE_ROUTE_SLICES);
@@ -105,8 +102,8 @@ describe('app-kit/routing manifest, paths & tieredViewRegistry', () => {
     let extendedCalls = 0;
     let homeCalls = 0;
 
-    const coreIds = Object.values(APP_VIEW_ID).filter((id): id is CoreAppViewId => APP_ROUTE_MANIFEST[id].tier === 'core');
-    const extIds = Object.values(APP_VIEW_ID).filter((id): id is ExtendedAppViewId => APP_ROUTE_MANIFEST[id].tier === 'extended');
+    const coreIds = ALL_ROUTE_SLICES.filter((s) => s.tier === ROUTE_TIER.CORE).map((s) => s.id);
+    const extIds = ALL_ROUTE_SLICES.filter((s) => s.tier === ROUTE_TIER.EXTENDED).map((s) => s.id);
 
     const coreMap: Record<string, LazyViewLoader> = Object.fromEntries(
       coreIds.map((id) => [
@@ -155,8 +152,8 @@ describe('app-kit/routing manifest, paths & tieredViewRegistry', () => {
   });
 
   it('enforces fail-fast totality across routes<->viewRegistry, navItems<->routes, and componentGroups', () => {
-    const coreIds = Object.values(APP_VIEW_ID).filter((id): id is CoreAppViewId => APP_ROUTE_MANIFEST[id].tier === 'core');
-    const extIds = Object.values(APP_VIEW_ID).filter((id): id is ExtendedAppViewId => APP_ROUTE_MANIFEST[id].tier === 'extended');
+    const coreIds = ALL_ROUTE_SLICES.filter((s) => s.tier === ROUTE_TIER.CORE).map((s) => s.id);
+    const extIds = ALL_ROUTE_SLICES.filter((s) => s.tier === ROUTE_TIER.EXTENDED).map((s) => s.id);
     const coreMap = Object.fromEntries(coreIds.map((id) => [id, async () => () => {}]));
     const extMap = Object.fromEntries(extIds.map((id) => [id, async () => () => {}]));
     const coreHolder: object = { coreMap };
@@ -164,17 +161,18 @@ describe('app-kit/routing manifest, paths & tieredViewRegistry', () => {
     const core: Record<CoreAppViewId, LazyViewLoader> = Reflect.get(coreHolder, 'coreMap');
     const ext: Record<ExtendedAppViewId, LazyViewLoader> = Reflect.get(extHolder, 'extMap');
     const registry = createTieredViewRegistry({ core, loadExtended: async () => ext });
+    const allRoutes = compileRoutes(ALL_ROUTE_SLICES);
 
-    assert.doesNotThrow(() => assertRoutesCoveredByRegistry(ALL_APP_ROUTES, registry));
+    assert.doesNotThrow(() => assertRoutesCoveredByRegistry(allRoutes, registry));
     assert.throws(
       () => assertRoutesCoveredByRegistry([{ path: '/bogus', view: 'bogus-view' as CoreAppViewId }], registry),
       UnknownViewError,
     );
 
     const navItems = buildAppNavItems({ includePlayer: true, includeLibraries: true, includeServers: true, includeAuth: true, includeAdminOrPlans: true, capabilities: { multiLibrary: true, liveTvEpg: true, serverAdmin: true } });
-    assert.doesNotThrow(() => assertNavItemsCoveredByRoutes(navItems, ALL_APP_ROUTES));
+    assert.doesNotThrow(() => assertNavItemsCoveredByRoutes(navItems, allRoutes));
     assert.throws(
-      () => assertNavItemsCoveredByRoutes([{ path: '/dead-link', label: 'Dead' }], ALL_APP_ROUTES),
+      () => assertNavItemsCoveredByRoutes([{ path: '/dead-link', label: 'Dead' }], allRoutes),
       /not covered by any route/,
     );
 

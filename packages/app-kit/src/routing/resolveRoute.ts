@@ -1,6 +1,10 @@
 import { CORE_HOME_ROUTE } from './coreRoutes.ts';
-import { APP_ROUTE_MANIFEST, isAppViewId } from './manifest.ts';
+import { ALL_ROUTE_SLICES } from './slices.ts';
 import type { AppRouteMatch, AppRouteMeta } from './types.ts';
+
+const NAV_GROUP_BY_VIEW: ReadonlyMap<string, string | null> = new Map(
+  ALL_ROUTE_SLICES.map((slice) => [slice.id, slice.navGroup]),
+);
 
 const normalizePath = (rawPath: string): string => {
   const withoutHash = rawPath.split('#')[0] ?? rawPath;
@@ -95,10 +99,8 @@ export const resolveNavPath = (
     return typeof matched.navGroup === 'string' ? matched.navGroup : route;
   }
 
-  if (isAppViewId(matched.view)) {
-    const navGroup = APP_ROUTE_MANIFEST[matched.view].navGroup;
-    if (navGroup) return navGroup;
-  }
+  const navGroup = NAV_GROUP_BY_VIEW.get(matched.view);
+  if (navGroup) return navGroup;
 
   return route;
 };

@@ -36,9 +36,12 @@ export interface CompiledRoute<TView extends AppViewId = AppViewId> extends AppR
   readonly needsPlaybackEngine: boolean;
 }
 
-/** Compiled route entry bound to a lazy view loader for 1-hop `matched.loadView()` resolution. */
+/** Compiled route entry bound to a lazy view loader and optional component loader for 1-hop resolution. */
 export interface BoundRoute<TCtx = unknown, TView extends AppViewId = AppViewId> extends CompiledRoute<TView> {
   readonly loadView: () => Promise<ViewLifecycleModule<TCtx>>;
+  readonly getCachedView?: () => ViewLifecycleModule<TCtx> | null;
+  readonly ensureComponents?: () => Promise<unknown>;
+  readonly areComponentsLoaded?: () => boolean;
 }
 
 /** Resolved route match containing the canonical route entry and decoded path params. */

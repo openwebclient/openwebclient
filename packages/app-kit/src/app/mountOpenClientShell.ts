@@ -1,4 +1,4 @@
-import { APP_ROUTE_MANIFEST, type AppViewId, type ResolvedViewEntry } from '../routing/index.ts';
+import { ROUTE_MOUNT_POLICY, type AppViewId, type BoundRoute, type ViewLifecycleModule } from '../routing/index.ts';
 import { createRouteOpsSignalsBridge, createShellDisplayBridge, type ShellDisplayBridge } from '../shell/index.ts';
 import { handleRouteLoadError } from './routeChunkRecovery.ts';
 import { attachRoutePrefetch } from './routePrefetch.ts';
@@ -8,8 +8,9 @@ import type { MountOpenClientShellOptions, MountedOpenClientShell, ShellRouteRen
 
 /**
  * Mounts and manages a dynamic `<section id="openclient-view-host">` shell with
- * `mountPolicy` (`'replace' | 'keep-alive' | 'managed-slot'`), stale-async sequence
- * guard, atomic route commits, Display Matrix bridge, `<sbc-side-nav>` sync, and intent prefetch.
+ * 1-hop `BoundRoute[]` resolution, `mountPolicy`, stale-async sequence guard,
+ * atomic post-`await` `RFC-005 §4.7` route commits, Display Matrix bridge,
+ * `<sbc-side-nav>` sync, and intent prefetch.
  */
 export const mountOpenClientShell = <TCtx = unknown, TView extends AppViewId = AppViewId>(
   options: MountOpenClientShellOptions<TCtx, TView>,
@@ -19,6 +20,11 @@ export const mountOpenClientShell = <TCtx = unknown, TView extends AppViewId = A
   const mainEl = options.mainEl ?? (doc ? doc.querySelector<HTMLElement>('main') : null);
 
   if (options.navEl && options.navItems) options.navEl.items = [...options.navItems];
+
+  const routeByView = new Map<AppViewId, BoundRoute<TCtx, TView>>();
+  for (const route of options.routes) {
+    if (!routeByView.has(route.view)) routeByView.set(route.view, route);
+  }
 
   const displayBridge: ShellDisplayBridge | null = options.getDeviceContext
     ? createShellDisplayBridge({
@@ -37,16 +43,17 @@ export const mountOpenClientShell = <TCtx = unknown, TView extends AppViewId = A
       })
     : null;
 
-  const stopPrefetch = attachRoutePrefetch({
-    navEl: options.navEl,
-    routes: options.routes,
-    viewRegistry: options.viewRegistry,
-    ensureComponentsForView: options.ensureComponentsForView,
+  const stopPrefetch = attachRoutePrefetch({ navEl: options.navEl, routes: options.routes });
+
+  const slots = createShellSlotManager<TCtx>({
+    viewHostEl,
+    doc,
+    getMountPolicy: (view) => routeByView.get(view)?.mountPolicy ?? ROUTE_MOUNT_POLICY.REPLACE,
+    onLeaveView: options.onLeaveView,
   });
 
-  const slots = createShellSlotManager<TCtx>({ viewHostEl, doc, onLeaveView: options.onLeaveView });
-  let activeView: AppViewId | null = null;
-  let activeEntry: ResolvedViewEntry<TCtx> | null = null;
+  let activeView: TView | null = null;
+  let activeEntry: ViewLifecycleModule<TCtx> | null = null;
   let activeHost: HTMLElement | null = null;
   let renderSeq = 0;
   let loadingTimer: ReturnType<typeof setTimeout> | null = null;
@@ -56,21 +63,20 @@ export const mountOpenClientShell = <TCtx = unknown, TView extends AppViewId = A
     mainEl?.removeAttribute?.('data-route-loading');
   };
 
-  const applyView = (view: AppViewId, entry: ResolvedViewEntry<TCtx>, ctx: TCtx): void => {
+  const applyView = (bound: BoundRoute<TCtx, TView>, entry: ViewLifecycleModule<TCtx>, ctx: TCtx): void => {
     clearLoadingState();
-    const desc = APP_ROUTE_MANIFEST[view];
-    const isSameView = activeView === view;
+    const isSameView = activeView === bound.view;
 
-    slots.leaveView(activeView, view, activeEntry, activeHost);
-    const slot = slots.resolveSlot(view);
+    slots.leaveView(activeView, bound.view, activeEntry, activeHost);
+    const slot = slots.resolveSlot(bound.view);
 
-    mainEl?.setAttribute('data-active-view', view);
-    mainEl?.setAttribute('data-layout-variant', desc.layoutVariant);
-    viewHostEl?.setAttribute('data-panel', view);
+    mainEl?.setAttribute('data-active-view', bound.view);
+    mainEl?.setAttribute('data-layout-variant', bound.layoutVariant);
+    viewHostEl?.setAttribute('data-panel', bound.view);
     viewHostEl?.classList?.add('active');
     displayBridge?.applyCurrent();
 
-    activeView = view;
+    activeView = bound.view;
     activeEntry = entry;
     activeHost = slot;
     if (!slot) return;
@@ -80,24 +86,27 @@ export const mountOpenClientShell = <TCtx = unknown, TView extends AppViewId = A
   };
 
   const renderRoute = async (input: ShellRouteRenderInput<TCtx, TView>): Promise<void> => {
+    const bound = routeByView.get(input.view);
+    if (!bound) throw new Error(`Unknown route view "${input.view}"`);
+
     const seq = ++renderSeq;
     syncShellSideNavState(options.navEl, options.routes, input, options.onUtilityState);
     opsBridge?.recordRoute(input.route);
 
-    const cached = options.viewRegistry.getCached(input.view);
-    const loaded = options.areComponentsLoadedForView ? options.areComponentsLoadedForView(input.view) : true;
-    if (cached && loaded) { applyView(input.view, cached, input.ctx); return; }
+    const cached = bound.getCachedView?.() ?? null;
+    const loaded = bound.areComponentsLoaded ? bound.areComponentsLoaded() : true;
+    if (cached && loaded) { applyView(bound, cached, input.ctx); return; }
 
     clearLoadingState();
     loadingTimer = setTimeout(() => { if (seq === renderSeq) mainEl?.setAttribute('data-route-loading', 'true'); }, 120);
 
     try {
       const [, entry] = await Promise.all([
-        options.ensureComponentsForView ? options.ensureComponentsForView(input.view) : Promise.resolve(),
-        options.viewRegistry.load(input.view),
+        bound.ensureComponents ? bound.ensureComponents() : Promise.resolve(),
+        bound.loadView(),
       ]);
       if (seq !== renderSeq) return;
-      applyView(input.view, entry, input.ctx);
+      applyView(bound, entry, input.ctx);
     } catch (err: unknown) {
       if (seq !== renderSeq) return;
       const clearActiveView = (): void => {

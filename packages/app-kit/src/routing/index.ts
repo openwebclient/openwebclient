@@ -1,5 +1,5 @@
-export { bindRouteLoaders, compileRoutes } from './compileRoutes.ts';
-export { ALL_APP_ROUTES, CORE_APP_ROUTES, CORE_HOME_ROUTE, EXTENDED_APP_ROUTES, extendAppRoutes } from './coreRoutes.ts';
+export { bindRouteLoaders, compileRoutes, type BindRouteLoadersOptions } from './compileRoutes.ts';
+export { CORE_HOME_ROUTE, EXTENDED_APP_ROUTES, extendAppRoutes } from './coreRoutes.ts';
 export {
   COMPONENT_GROUP_ID,
   ROUTE_LAYOUT_VARIANT,
@@ -11,8 +11,6 @@ export {
   isRouteTier,
 } from './enums.ts';
 export {
-  APP_ROUTE_MANIFEST,
-  VIEW_COMPONENT_GROUPS,
   assertRouteComponentGroupsCovered,
   isAppViewId,
   needsPlaybackEngine,

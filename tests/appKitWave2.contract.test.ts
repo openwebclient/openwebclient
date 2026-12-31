@@ -1,25 +1,24 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createClientRouter } from '@build-once-spa/client-router';
 import {
-  createOpenClientApp,
+  createMediaAppBoot,
+  createPlatformRuntime,
   createStandardComponentRegistry,
   createStandardShellEventBinder,
   mountOpenClientShell,
 } from '@openwebclient/app-kit/app';
 import { createLazyPlaybackController, type LazyPlaybackBaseState, type LazyPlaybackEngineLike } from '@openwebclient/app-kit/player';
 import {
-  ALL_APP_ROUTES,
+  ALL_ROUTE_SLICES,
   APP_PATHS,
-  APP_ROUTE_MANIFEST,
-  APP_VIEW_ID,
-  CORE_APP_ROUTES,
+  CORE_ROUTE_SLICES,
+  ROUTE_TIER,
+  bindRouteLoaders,
+  compileRoutes,
   createTieredViewRegistry,
   extendAppRoutes,
   needsPlaybackEngine,
   resolveNavPath,
-  type CoreAppViewId,
-  type ExtendedAppViewId,
   type LazyViewLoader,
 } from '@openwebclient/app-kit/routing';
 import { SHARED_ROUTE_COPY } from '@openwebclient/app-kit/routing/copy';
@@ -42,11 +41,11 @@ interface TestState extends LazyPlaybackBaseState {
 const IDLE: TestState = { item: null, status: 'idle', upNextItem: null, positionSec: 0 };
 
 describe('app-kit Wave 2 public package contract', () => {
-  it('exercises APP_PATHS, SHARED_ROUTE_COPY, APP_ROUTE_MANIFEST, and createTieredViewRegistry via dist exports', async () => {
-    assert.equal(Object.keys(APP_ROUTE_MANIFEST).length, 39);
+  it('exercises APP_PATHS, SHARED_ROUTE_COPY, ALL_ROUTE_SLICES, and createTieredViewRegistry via dist exports', async () => {
+    assert.equal(ALL_ROUTE_SLICES.length, 39);
     assert.equal(Object.keys(SHARED_ROUTE_COPY).length, 39);
     assert.equal(needsPlaybackEngine('player'), true);
-    assert.equal(resolveNavPath(ALL_APP_ROUTES, '/library/anime', false), '/browse');
+    assert.equal(resolveNavPath(compileRoutes(ALL_ROUTE_SLICES), '/library/anime', false), '/browse');
     assert.ok(extendAppRoutes([{ path: '/custom-ext', view: 'custom-ext' }]).some((r) => r.path === '/custom-ext'));
 
     const built = [
@@ -64,8 +63,8 @@ describe('app-kit Wave 2 public package contract', () => {
     ];
     assert.ok(built.every((p) => p.startsWith('/')));
 
-    const coreIds = Object.values(APP_VIEW_ID).filter((id): id is CoreAppViewId => CORE_APP_ROUTES.some((r) => r.view === id));
-    const extIds = Object.values(APP_VIEW_ID).filter((id): id is ExtendedAppViewId => !coreIds.some((c) => c === id));
+    const coreIds = ALL_ROUTE_SLICES.filter((s) => s.tier === ROUTE_TIER.CORE).map((s) => s.id);
+    const extIds = ALL_ROUTE_SLICES.filter((s) => s.tier === ROUTE_TIER.EXTENDED).map((s) => s.id);
     const coreMap: Record<string, LazyViewLoader> = Object.fromEntries(coreIds.map((id) => [id, async () => () => {}]));
     const extMap: Record<string, LazyViewLoader> = Object.fromEntries(extIds.map((id) => [id, async () => ({ mount() {}, unmount() {} })]));
     const coreHolder: object = { coreMap };
@@ -173,15 +172,13 @@ describe('app-kit Wave 2 public package contract', () => {
     target.dispatchEvent(new CustomEvent('sbc-utility-action', { detail: { action: 'toggle-theme' } }));
     binder.unbind();
 
-    const coreIds = Object.values(APP_VIEW_ID).filter((id): id is CoreAppViewId => CORE_APP_ROUTES.some((r) => r.view === id));
+    const coreIds = ALL_ROUTE_SLICES.filter((s) => s.tier === ROUTE_TIER.CORE).map((s) => s.id);
     const coreMap: Record<string, LazyViewLoader> = Object.fromEntries(coreIds.map((id) => [id, async () => () => {}]));
     const coreHolder: object = { coreMap };
     const extHolder: object = { m: {} };
-    const router = createClientRouter({
-      eventBus,
-      routes: [{ path: '/', view: 'home' }],
-      runtimeGlobal: { location: { protocol: 'https:', pathname: '/', search: '' } },
-    });
+
+    const registry = createTieredViewRegistry({ core: Reflect.get(coreHolder, 'coreMap'), loadExtended: async () => Reflect.get(extHolder, 'm') });
+    const boundRoutes = bindRouteLoaders(compileRoutes(CORE_ROUTE_SLICES), registry);
 
     const navEl = {
       layout: 'rail' as const,
@@ -195,18 +192,24 @@ describe('app-kit Wave 2 public package contract', () => {
     };
     const shell = mountOpenClientShell({
       navEl,
-      viewRegistry: createTieredViewRegistry({ core: Reflect.get(coreHolder, 'coreMap'), loadExtended: async () => Reflect.get(extHolder, 'm') }),
+      routes: boundRoutes,
     });
     await shell.renderRoute({ view: 'home', route: '/', ctx: {} });
     assert.equal(navEl.activePath, '/');
     shell.unmount();
 
-    const app = createOpenClientApp({
-      router,
-      viewRegistry: createTieredViewRegistry({ core: Reflect.get(coreHolder, 'coreMap'), loadExtended: async () => Reflect.get(extHolder, 'm') }),
-      createViewContext: () => ({}),
+    const runtime = createPlatformRuntime({ eventBus, initialTargetId: 'desktop-web' });
+    assert.equal(runtime.getDeviceContext().targetId, 'desktop-web');
+    runtime.dispose();
+
+    const appBoot = createMediaAppBoot({
+      appName: 'contract-test',
+      routes: boundRoutes,
+      navItems: [{ path: '/', label: 'Home' }],
+      getShellElements: () => ({}),
+      getTargetDocument: () => null,
     });
-    await app.start();
-    app.dispose();
+    const booted = await appBoot.boot();
+    booted.dispose();
   });
 });

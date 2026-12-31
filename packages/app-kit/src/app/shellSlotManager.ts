@@ -1,20 +1,21 @@
-import { APP_ROUTE_MANIFEST, type AppViewId, type ResolvedViewEntry } from '../routing/index.ts';
+import { ROUTE_MOUNT_POLICY, type AppViewId, type ResolvedViewEntry, type RouteMountPolicy } from '../routing/index.ts';
 
 /** Options for managing `replace` and `keep-alive` route slots inside `mountOpenClientShell`. */
 export interface ShellSlotManagerOptions {
   readonly viewHostEl: HTMLElement | null;
   readonly doc: Document | null;
+  readonly getMountPolicy: (view: AppViewId) => RouteMountPolicy;
   readonly onLeaveView?: ((previousView: AppViewId, nextView: AppViewId) => void) | undefined;
 }
 
 /** Creates a slot lifecycle manager for `keep-alive` and `replace` route views. */
 export const createShellSlotManager = <TCtx>(options: ShellSlotManagerOptions) => {
-  const { viewHostEl, doc, onLeaveView } = options;
+  const { viewHostEl, doc, getMountPolicy, onLeaveView } = options;
   const keepAliveSlots = new Map<AppViewId, HTMLElement>();
 
   const resolveSlot = (view: AppViewId): HTMLElement | null => {
     if (!viewHostEl) return null;
-    if (APP_ROUTE_MANIFEST[view].mountPolicy !== 'keep-alive') return viewHostEl;
+    if (getMountPolicy(view) !== ROUTE_MOUNT_POLICY.KEEP_ALIVE) return viewHostEl;
     let slot = keepAliveSlots.get(view);
 
     if (!slot && doc) {
@@ -35,9 +36,9 @@ export const createShellSlotManager = <TCtx>(options: ShellSlotManagerOptions) =
     activeHost: HTMLElement | null,
   ): void => {
     if (!activeView || activeView === nextView) return;
-    const prevPolicy = APP_ROUTE_MANIFEST[activeView].mountPolicy;
+    const prevPolicy = getMountPolicy(activeView);
 
-    if (prevPolicy === 'keep-alive') {
+    if (prevPolicy === ROUTE_MOUNT_POLICY.KEEP_ALIVE) {
       const prevSlot = keepAliveSlots.get(activeView);
       if (prevSlot) prevSlot.hidden = true;
       return;
@@ -46,7 +47,7 @@ export const createShellSlotManager = <TCtx>(options: ShellSlotManagerOptions) =
     if (activeHost) activeEntry?.unmount?.(activeHost);
     onLeaveView?.(activeView, nextView);
 
-    if (viewHostEl && prevPolicy === 'replace') {
+    if (viewHostEl && prevPolicy === ROUTE_MOUNT_POLICY.REPLACE) {
       for (const child of Array.from(viewHostEl.children)) {
         if (!child.hasAttribute('data-keep-alive-view')) child.remove();
       }
