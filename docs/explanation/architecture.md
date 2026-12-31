@@ -17,6 +17,7 @@
 
 - [Design Principles](#design-principles)
 - [Layered Module Architecture](#layered-module-architecture)
+- [L0 Stratification & Frozen Runtime Kernel (`packages/data-types/src/`)](#l0-stratification--frozen-runtime-kernel-packagesdata-typessrc)
 - [Core & State Architecture (`packages/core/src/`)](#core--state-architecture-packagescoresrc)
 - [Backend HTTP Resilience & DI (`packages/backend-contract/src/`)](#backend-http-resilience--di-packagesbackend-contractsrc)
 - [Media, Ad & QoE Pipeline (`packages/media-*/src/`)](#media-ad--qoe-pipeline-packagesmedia-src)
@@ -40,13 +41,19 @@
 
 ```mermaid
 flowchart TD
+    DataTypes["L0: @openwebclient/data-types (Zero-dependency frozen enums, guards, contracts)"]
     BOSP["build-once-spa-platform (@build-once-spa/runtime-base-path, vite, deploy-cli)"]
-    Core["packages/core/src (EventBus, Store, I18n, TCF Consent, OpsSignals, SW/SSR/WCAG, ThemeManager, Router, Plugins)"]
-    Platform["packages/platform/src (14 Device Profiles, Input, SpatialNav, OEM Hooks/TTS, Tizen/webOS/Console IAP, Automation)"]
-    Backend["packages/backend-contract + backend-ott + backend-jellyfin (MediaBackendContract, HttpClient + Retry/401, REST + WebSocket, InMemory)"]
-    Media["packages/media-core + media-shaka + media-ads + media-books (Shaka, DRM, AVPlay, VAST/VMAP/IMA/OMID/TrueX/SSAI/PAL, Trickplay, QoE)"]
-    Components["packages/ui-kit + ui-catalog + ui-player + ui-live + ui-books + ui-music + ui-admin (Modular sbc-* Custom Elements)"]
+    Core["L1: packages/core/src (EventBus, Store, I18n, TCF Consent, OpsSignals, SW/SSR/WCAG, ThemeManager, Router, Plugins)"]
+    Platform["L1: packages/platform/src (14 Device Profiles, Input, SpatialNav, OEM Hooks/TTS, Tizen/webOS/Console IAP, Automation)"]
+    Backend["L1: packages/backend-contract + backend-ott + backend-jellyfin (MediaBackendContract, HttpClient + Retry/401, REST + WebSocket, InMemory)"]
+    Media["L1/L2: packages/media-core + playback-driver-html + media-shaka + media-ads + media-books"]
+    Components["L2: packages/ui-kit + ui-catalog + ui-player + ui-account + ui-live + ui-books + ui-music (Modular sbc-* Custom Elements)"]
 
+    DataTypes --> Core
+    DataTypes --> Platform
+    DataTypes --> Backend
+    DataTypes --> Media
+    DataTypes --> Components
     BOSP --> Core
     BOSP --> Platform
     Core --> Backend
@@ -56,6 +63,72 @@ flowchart TD
     Backend --> Components
     Media --> Components
 ```
+
+---
+
+## L0 Stratification & Frozen Runtime Kernel (`packages/data-types/src/`)
+
+Every multi-package media client eventually hits the same scaling problem: if UI components, playback drivers, and state engines all define their own status strings, event names, or error codes, packages start importing from each other to share constants and create circular dependencies.
+
+`openwebclient` prevents this by placing **`@openwebclient/data-types`** at **Layer 0 (L0)** of a strictly acyclic dependency graph (DAG). Its `package.json` declares `"dependencies": {}`—it imports zero workspace packages and zero third-party runtime packages. Higher layers (`core`, `media-core`, `playback-driver-html`, `ui-player`, `ui-account`) depend downward on `@openwebclient/data-types/*` subpaths, and `data-types` never depends upward on any of them.
+
+### Closed-World Frozen Constants & Runtime Guards
+
+Instead of TypeScript-only `enum`s or scattered string literals, L0 exports **`Object.freeze(...)`** lookup tables paired with **`ReadonlySet`-backed type guards**. Each constant object is marked `/*#__PURE__*/` for tree-shaking and exposes both a compile-time union type and a runtime validator:
+
+- **`PLAYBACK_STATUS` / `isPlaybackStatus`** (`packages/data-types/src/player/enums.ts`): Closed-world lifecycle states (`idle`, `loading`, `ready`, `playing`, `paused`, `buffering`, `ad-break`, `ended`, `error`).
+- **`PLAY_METHOD` / `isPlayMethod`** (`packages/data-types/src/player/enums.ts`): Backend delivery modes (`DirectPlay`, `DirectStream`, `Transcode`).
+- **`MEDIA_ERROR_CODE` / `isMediaErrorCode`** (`packages/data-types/src/player/enums.ts`): HTML5 `MediaError` numeric codes (`1..4`: `ABORTED`, `NETWORK`, `DECODE`, `SRC_NOT_SUPPORTED`).
+- **`PLAYER_EVENT` / `isPlayerEvent`** (`packages/data-types/src/playerEvents.ts`): Canonical `player:*` EventBus identifiers (`player:loaded`, `player:play`, `player:transcode-fallback`, `player:error`, etc.).
+
+```ts
+// packages/data-types/src/player/enums.ts
+export const PLAYBACK_STATUS = /*#__PURE__*/ Object.freeze({
+  IDLE: 'idle',
+  LOADING: 'loading',
+  READY: 'ready',
+  PLAYING: 'playing',
+  PAUSED: 'paused',
+  BUFFERING: 'buffering',
+  AD_BREAK: 'ad-break',
+  ENDED: 'ended',
+  ERROR: 'error',
+} as const);
+
+export type PlaybackStatus = (typeof PLAYBACK_STATUS)[keyof typeof PLAYBACK_STATUS];
+
+export const PLAYBACK_STATUSES: readonly PlaybackStatus[] = /*#__PURE__*/ Object.freeze(
+  Object.values(PLAYBACK_STATUS),
+);
+
+const PLAYBACK_STATUS_SET: ReadonlySet<string> = new Set<string>(PLAYBACK_STATUSES);
+
+export const isPlaybackStatus = (value: unknown): value is PlaybackStatus =>
+  typeof value === 'string' && PLAYBACK_STATUS_SET.has(value);
+```
+
+### Feeding L1/L2 Packages in a Strictly Acyclic DAG
+
+Because L0 carries both the frozen values and the runtime guards, L1 and L2 packages share exact semantics without coupling to each other's implementations:
+
+- **L1 (`@openwebclient/media-core`):** `createInitialPlaybackState` (`packages/media-core/src/playback/initialState.ts`) initializes `status: PLAYBACK_STATUS.IDLE` and `playMethod: PLAY_METHOD.DIRECT_STREAM`. When a hardware decode error occurs, `evaluateMediaErrorTransition` (`packages/media-core/src/playback/decodeFallback.ts`) uses L0 constants to decide between a bounded `DirectPlay` -> `Transcode` fallback or terminal error:
+
+```ts
+// packages/media-core/src/playback/decodeFallback.ts
+import { MEDIA_ERROR_CODE, MEDIA_ERROR_NAME, PLAY_METHOD, PLAYBACK_STATUS, PLAYER_EVENT } from '@openwebclient/data-types/player';
+
+if (state.playMethod === PLAY_METHOD.DIRECT_PLAY && isDecodeError && attempts < maxAttempts) {
+  return {
+    nextState: { ...state, status: PLAYBACK_STATUS.PLAYING, playMethod: PLAY_METHOD.TRANSCODE, streamUrl: nextUrl, positionSec: 0 },
+    nextAttempts: attempts + 1,
+    eventName: PLAYER_EVENT.TRANSCODE_FALLBACK,
+    extra: { reason: MEDIA_ERROR_NAME.DECODE, previousPlayMethod: PLAY_METHOD.DIRECT_PLAY, playMethod: PLAY_METHOD.TRANSCODE },
+  };
+}
+```
+
+- **L1/L2 Drivers (`@openwebclient/playback-driver-html`):** `videoErrorHandler.ts` reads `MEDIA_ERROR_CODE.DECODE` and `PLAYER_EVENT.ERROR` from `@openwebclient/data-types/player` to normalize HTML5 `<video>` errors onto the EventBus without importing `media-core`'s internal state machine.
+- **L2 UI Components (`@openwebclient/ui-player`, `@openwebclient/ui-account`):** Controllers in `ui-player` import `PLAYER_COMMAND` and `PLAYER_EVENT` from `@openwebclient/data-types/player`, while `ui-account` imports `ProfileRecord` (`@openwebclient/data-types/backend`) and `toUserSafeError` (`@openwebclient/data-types/error`)—keeping every arrow pointing strictly downward toward L0.
 
 ---
 
