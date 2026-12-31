@@ -1,38 +1,10 @@
-import { toUserSafeError, type UserSafeError } from '@openwebclient/data-types/error';
+import { toUserSafeError } from '@openwebclient/data-types/error';
 import { isRecord } from '@openwebclient/primitives/guards';
+import type { SwitcherErrorBanner, SwitcherHostState } from './types.ts';
 import { mapProbeErrorToUserSafe } from './serverErrorMapper.ts';
-import type { ConnectionStepPhase, ServerSwitchController } from './types.ts';
 
 export { handleServerAuthEvent } from './lazySwitcherAuth.ts';
-
-/** Inline `ERR-*` banner state synced into `<sbc-server-switcher>`. */
-export interface SwitcherErrorBanner {
-  readonly error: UserSafeError;
-  readonly recoveryHint?: string;
-  readonly showLanBridgeHint?: boolean;
-}
-
-/** Payload passed to `onAuthenticated` after password or QuickConnect sign-in succeeds. */
-export interface AuthenticatedServerPayload {
-  readonly serverUrl: string;
-  readonly serverName: string;
-  readonly user: { readonly id: string; readonly name?: string | null };
-  readonly accessToken: string | null;
-}
-
-/** Mutable per-host state for `lazyServerSwitcher`. */
-export interface SwitcherHostState {
-  readonly ctrl: Pick<
-    ServerSwitchController,
-    'getActiveProfile' | 'getAuthState' | 'probeActiveGateway' | 'selectServer' | 'removeServer' | 'saveCustomServer' | 'signInWithPassword' | 'startQuickConnect' | 'pollQuickConnect'
-  >;
-  busy: boolean;
-  probing: boolean;
-  feedback: string;
-  phase: ConnectionStepPhase;
-  errorBanner: SwitcherErrorBanner | null;
-  readonly onAuthenticated?: (payload: AuthenticatedServerPayload) => Promise<void> | void;
-}
+export type { AuthenticatedServerPayload, SwitcherErrorBanner, SwitcherHostState } from './types.ts';
 
 const readDetail = (ev: Event): Record<string, unknown> => ('detail' in ev && isRecord(ev.detail) ? ev.detail : {});
 const readStr = (obj: Record<string, unknown>, key: string): string => (typeof obj[key] === 'string' ? obj[key] : '');

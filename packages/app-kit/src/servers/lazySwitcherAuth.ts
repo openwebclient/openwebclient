@@ -1,6 +1,6 @@
 import { toUserSafeError } from '@openwebclient/data-types/error';
 import { isRecord } from '@openwebclient/primitives/guards';
-import type { AuthenticatedServerPayload, SwitcherHostState } from './lazySwitcherHandlers.ts';
+import type { AuthenticatedServerPayload, SwitcherHostState } from './types.ts';
 import { mapAuthErrorToUserSafe } from './serverErrorMapper.ts';
 
 const readDetail = (ev: Event): Record<string, unknown> => ('detail' in ev && isRecord(ev.detail) ? ev.detail : {});
