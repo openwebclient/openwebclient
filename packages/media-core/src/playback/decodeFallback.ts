@@ -1,4 +1,4 @@
-import { PLAYER_EVENT } from '@openwebclient/data-types/player';
+import { MEDIA_ERROR_CODE, MEDIA_ERROR_NAME, PLAY_METHOD, PLAYBACK_STATUS, PLAYER_EVENT } from '@openwebclient/data-types/player';
 import type { PlaybackState } from '../types/index.ts';
 
 /** Input describing a runtime media element error for bounded fallback evaluation. */
@@ -25,20 +25,20 @@ export const evaluateMediaErrorTransition = (
   maxAttempts: number,
 ): DecodeFallbackDecision => {
   const code = error.code ?? 0;
-  const message = error.message ?? (code === 3 ? 'MEDIA_ERR_DECODE' : 'Playback error');
-  const isDecodeError = code === 3 || /MEDIA_ERR_DECODE/i.test(message);
+  const message = error.message ?? (code === MEDIA_ERROR_CODE.DECODE ? MEDIA_ERROR_NAME.DECODE : 'Playback error');
+  const isDecodeError = code === MEDIA_ERROR_CODE.DECODE || new RegExp(MEDIA_ERROR_NAME.DECODE, 'i').test(message);
 
-  if (state.playMethod === 'DirectPlay' && isDecodeError && attempts < maxAttempts) {
+  if (state.playMethod === PLAY_METHOD.DIRECT_PLAY && isDecodeError && attempts < maxAttempts) {
     const nextAttempts = attempts + 1;
     const nextUrl = error.transcodeUrl ?? state.streamUrl;
     return {
-      nextState: { ...state, status: 'playing', playMethod: 'Transcode', streamUrl: nextUrl, positionSec: 0 },
+      nextState: { ...state, status: PLAYBACK_STATUS.PLAYING, playMethod: PLAY_METHOD.TRANSCODE, streamUrl: nextUrl, positionSec: 0 },
       nextAttempts,
       eventName: PLAYER_EVENT.TRANSCODE_FALLBACK,
       extra: {
-        reason: 'MEDIA_ERR_DECODE',
-        previousPlayMethod: 'DirectPlay',
-        playMethod: 'Transcode',
+        reason: MEDIA_ERROR_NAME.DECODE,
+        previousPlayMethod: PLAY_METHOD.DIRECT_PLAY,
+        playMethod: PLAY_METHOD.TRANSCODE,
         attempt: nextAttempts,
         maxAttempts,
         transcodeUrl: nextUrl,
@@ -49,7 +49,7 @@ export const evaluateMediaErrorTransition = (
   return {
     nextState: {
       ...state,
-      status: 'error',
+      status: PLAYBACK_STATUS.ERROR,
       activeSkipSegment: null,
       activeAdBreak: null,
       upNextCountdownSec: 0,

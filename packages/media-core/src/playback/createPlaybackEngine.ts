@@ -1,6 +1,6 @@
 import { STORE_ACTIONS } from '@openwebclient/core';
 import type { MediaItem } from '@openwebclient/data-types/media';
-import { PLAYER_EVENT, type PlayerEvent } from '@openwebclient/data-types/player';
+import { PLAY_METHOD, PLAYBACK_STATUS, PLAYER_EVENT, type PlayerEvent } from '@openwebclient/data-types/player';
 import type { EventBus, ReactiveStore } from '@openwebclient/data-types/runtime';
 import type { DeviceContext } from '@openwebclient/data-types/device';
 import type { LoadPlaybackOptions, MediaPlaybackErrorInput, PlaybackEngine, PlaybackState, SubtitleStyleOptions } from '../types/index.ts';
@@ -47,21 +47,21 @@ export const createPlaybackEngine = ({
     const limit = playbackInfo?.maxConcurrentStreams ?? maxConcurrentStreams;
     const currentStreams = playbackInfo?.activeStreams ?? activeStreams;
     if (currentStreams > limit) {
-      state = { ...state, status: 'error', activeStreams: currentStreams };
+      state = { ...state, status: PLAYBACK_STATUS.ERROR, activeStreams: currentStreams };
       return sync(PLAYER_EVENT.CONCURRENCY_LIMIT, { maxConcurrentStreams: limit, activeStreams: currentStreams });
     }
 
     fallbackAttempts = 0;
     state = {
       ...state,
-      status: 'playing',
+      status: PLAYBACK_STATUS.PLAYING,
       item: playbackInfo?.skipSegments?.length
         ? { ...item, skipSegments: playbackInfo.skipSegments }
         : item,
       positionSec: item.resumeSec || 0,
       durationSec: item.durationSec || 0,
       isLive: Boolean(item.isLive),
-      playMethod: playbackInfo?.playMethod || 'DirectStream',
+      playMethod: playbackInfo?.playMethod || PLAY_METHOD.DIRECT_STREAM,
       streamUrl: playbackInfo?.streamUrl || null,
       audioTracks: playbackInfo?.audioTracks || state.audioTracks,
       subtitleTracks: playbackInfo?.subtitleTracks || state.subtitleTracks,
@@ -75,7 +75,7 @@ export const createPlaybackEngine = ({
   };
 
   const seek = (targetSec: number): PlaybackState => {
-    if (state.status === 'ad-break') {
+    if (state.status === PLAYBACK_STATUS.AD_BREAK) {
       return sync(PLAYER_EVENT.SEEK_BLOCKED, { reason: 'ad-break-active' });
     }
     state = computeSeekState(state, targetSec);
@@ -86,13 +86,13 @@ export const createPlaybackEngine = ({
     getState: () => ({ ...state }),
     load,
     play() {
-      if (state.status === 'ad-break') return { ...state };
-      state = { ...state, status: 'playing' };
+      if (state.status === PLAYBACK_STATUS.AD_BREAK) return { ...state };
+      state = { ...state, status: PLAYBACK_STATUS.PLAYING };
       return sync(PLAYER_EVENT.PLAY);
     },
     pause() {
-      if (state.status === 'ad-break') return { ...state };
-      state = { ...state, status: 'paused' };
+      if (state.status === PLAYBACK_STATUS.AD_BREAK) return { ...state };
+      state = { ...state, status: PLAYBACK_STATUS.PAUSED };
       return sync(PLAYER_EVENT.PAUSE);
     },
     seek,
@@ -106,16 +106,16 @@ export const createPlaybackEngine = ({
     stop() {
       const stoppedItemId = state.item?.id ?? null;
       const stoppedAtSec = state.positionSec;
-      state = { ...state, status: 'idle', activeSkipSegment: null, activeAdBreak: null, upNextCountdownSec: 0 };
+      state = { ...state, status: PLAYBACK_STATUS.IDLE, activeSkipSegment: null, activeAdBreak: null, upNextCountdownSec: 0 };
       return sync(PLAYER_EVENT.STOPPED, { stoppedItemId, stoppedAtSec });
     },
     startAdBreak(adBreak: Record<string, unknown>) {
-      state = { ...state, status: 'ad-break', activeAdBreak: adBreak };
+      state = { ...state, status: PLAYBACK_STATUS.AD_BREAK, activeAdBreak: adBreak };
       return sync(PLAYER_EVENT.AD_START, { adBreak });
     },
     endAdBreak() {
       const finished = state.activeAdBreak;
-      state = { ...state, status: 'playing', activeAdBreak: null };
+      state = { ...state, status: PLAYBACK_STATUS.PLAYING, activeAdBreak: null };
       return sync(PLAYER_EVENT.AD_END, { adBreak: finished });
     },
     setAudioTrack(track: string) { state = { ...state, audioTrack: track }; return sync(PLAYER_EVENT.AUDIO_CHANGE, { audioTrack: track }); },
@@ -132,7 +132,7 @@ export const createPlaybackEngine = ({
     sendHeartbeat: () =>
       sync(PLAYER_EVENT.HEARTBEAT, { itemId: state.item?.id ?? null, positionSec: state.positionSec }),
     complete() {
-      state = { ...state, status: 'ended', positionSec: state.durationSec };
+      state = { ...state, status: PLAYBACK_STATUS.ENDED, positionSec: state.durationSec };
       return sync(PLAYER_EVENT.ENDED, { upNextItem: state.upNextItem });
     },
     reportMediaError(error: MediaPlaybackErrorInput) {

@@ -58,9 +58,9 @@
       "import": "./dist/l1/index.js"
     },
     "./player": {
-      "@openclient/source": "./src/player.ts",
-      "types": "./dist/player.d.ts",
-      "import": "./dist/player.js"
+      "@openclient/source": "./src/player/index.ts",
+      "types": "./dist/player/index.d.ts",
+      "import": "./dist/player/index.js"
     },
     "./player-ui": {
       "@openclient/source": "./src/playerUi.ts",

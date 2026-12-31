@@ -30,8 +30,17 @@ export const PLAYER_EVENT = /*#__PURE__*/ Object.freeze({
   TRACKS_CHANGED: 'player:tracks-changed',
   SHAKA_ERROR: 'player:shaka-error',
   TRANSCODE_FALLBACK: 'player:transcode-fallback',
+  DECODE_ERROR: 'player:decode-error',
   ERROR: 'player:error',
 } as const);
+
+/** Canonical HTML5 video element EventBus event identifiers. */
+export const VIDEO_EVENT = /*#__PURE__*/ Object.freeze({
+  ERROR: 'video:error',
+} as const);
+
+/** Canonical `video:error` EventBus event identifier. */
+export const VIDEO_ERROR_EVENT = VIDEO_EVENT.ERROR;
 
 /** Union of all canonical `player:*` EventBus event strings. */
 export type PlayerEvent = (typeof PLAYER_EVENT)[keyof typeof PLAYER_EVENT];

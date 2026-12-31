@@ -11,12 +11,8 @@ import {
   type SwitcherPatchOps,
 } from './serverSwitcherPatch.ts';
 import { SERVER_SWITCHER_STYLES } from './serverSwitcherStyles.ts';
-import type {
-  InlineErrorBannerState,
-  QuickConnectUiState,
-  SavedServerRecord,
-  ServerConnectionStepState,
-} from './types.ts';
+import { SERVER_AUTH_MODE, SERVER_SWITCHER_ACTION, SERVER_SWITCHER_EVENT } from './serverSwitcherEvents.ts';
+import type { InlineErrorBannerState, QuickConnectUiState, SavedServerRecord, ServerConnectionStepState } from './types.ts';
 
 export type {
   ConnectionStepPhase,
@@ -101,23 +97,23 @@ export class SbcServerSwitcher extends PatchableElement {
   }
 
   private bindEvents(root: ShadowRoot): void {
-    root.querySelector('[data-slot="server-list"]')?.addEventListener('click', (e) => {
+    root.querySelector('[data-slot="server-list"]')?.addEventListener('click', (e: Event) => {
       const connectId = findClosestAttr(e.target, 'data-connect');
-      if (connectId) { if (!this._probeBusy) emitComponentEvent(this, 'sbc-server-action', { action: 'connect', serverId: connectId }); return; }
+      if (connectId) { if (!this._probeBusy) emitComponentEvent(this, SERVER_SWITCHER_EVENT.ACTION, { action: SERVER_SWITCHER_ACTION.CONNECT, serverId: connectId }); return; }
       const removeId = findClosestAttr(e.target, 'data-remove');
-      if (removeId && !this._probeBusy) emitComponentEvent(this, 'sbc-server-action', { action: 'remove', serverId: removeId });
+      if (removeId && !this._probeBusy) emitComponentEvent(this, SERVER_SWITCHER_EVENT.ACTION, { action: SERVER_SWITCHER_ACTION.REMOVE, serverId: removeId });
     });
 
-    root.querySelector('#add-server-form')?.addEventListener('submit', (e) => {
+    root.querySelector('#add-server-form')?.addEventListener('submit', (e: Event) => {
       e.preventDefault();
       if (this._probeBusy) return;
       const url = readElementValue(root.querySelector('input[name="serverUrl"]')).trim();
-      if (url) emitComponentEvent(this, 'sbc-server-action', { action: 'add', url });
+      if (url) emitComponentEvent(this, SERVER_SWITCHER_EVENT.ACTION, { action: SERVER_SWITCHER_ACTION.ADD, url });
     });
 
     root.querySelector('input[name="username"]')?.addEventListener('input', () => this.patchAttr('input[name="username"]', 'aria-invalid', null));
 
-    root.querySelector('#password-auth-form')?.addEventListener('submit', (e) => {
+    root.querySelector('#password-auth-form')?.addEventListener('submit', (e: Event) => {
       e.preventDefault();
       if (this._authBusy) return;
       const username = readElementValue(root.querySelector('input[name="username"]')).trim();
@@ -130,15 +126,15 @@ export class SbcServerSwitcher extends PatchableElement {
       }
 
       this.patchAttr('input[name="username"]', 'aria-invalid', null);
-      emitComponentEvent(this, 'sbc-server-auth', { mode: 'password', serverUrl: this.getActiveTargetUrl(), username, password });
+      emitComponentEvent(this, SERVER_SWITCHER_EVENT.AUTH, { mode: SERVER_AUTH_MODE.PASSWORD, serverUrl: this.getActiveTargetUrl(), username, password });
     });
 
-    root.querySelector('#btn-qc-start')?.addEventListener('click', () => { if (!this._authBusy) emitComponentEvent(this, 'sbc-server-auth', { mode: 'quick-connect-start', serverUrl: this.getActiveTargetUrl() }); });
-    root.querySelector('#btn-qc-poll')?.addEventListener('click', () => { if (this._quickConnect && !this._authBusy) emitComponentEvent(this, 'sbc-server-auth', { mode: 'quick-connect-poll', serverUrl: this.getActiveTargetUrl(), secret: this._quickConnect.secret }); });
+    root.querySelector('#btn-qc-start')?.addEventListener('click', () => { if (!this._authBusy) emitComponentEvent(this, SERVER_SWITCHER_EVENT.AUTH, { mode: SERVER_AUTH_MODE.QUICK_CONNECT_START, serverUrl: this.getActiveTargetUrl() }); });
+    root.querySelector('#btn-qc-poll')?.addEventListener('click', () => { if (this._quickConnect && !this._authBusy) emitComponentEvent(this, SERVER_SWITCHER_EVENT.AUTH, { mode: SERVER_AUTH_MODE.QUICK_CONNECT_POLL, serverUrl: this.getActiveTargetUrl(), secret: this._quickConnect.secret }); });
 
-    root.querySelector('#btn-demo-mode')?.addEventListener('click', () => emitComponentEvent(this, 'sbc-server-action', { action: 'demo-mode' }));
-    root.querySelector('#btn-err-retry')?.addEventListener('click', () => emitComponentEvent(this, 'sbc-server-error-retry', { serverUrl: this.getActiveTargetUrl() }));
-    root.querySelector('#btn-err-dismiss')?.addEventListener('click', () => { this._errorBanner = null; patchErrorBannerNodes(this.patchOps, null); emitComponentEvent(this, 'sbc-server-error-dismiss', {}); });
+    root.querySelector('#btn-demo-mode')?.addEventListener('click', () => emitComponentEvent(this, SERVER_SWITCHER_EVENT.ACTION, { action: SERVER_SWITCHER_ACTION.DEMO_MODE }));
+    root.querySelector('#btn-err-retry')?.addEventListener('click', () => emitComponentEvent(this, SERVER_SWITCHER_EVENT.ERROR_RETRY, { serverUrl: this.getActiveTargetUrl() }));
+    root.querySelector('#btn-err-dismiss')?.addEventListener('click', () => { this._errorBanner = null; patchErrorBannerNodes(this.patchOps, null); emitComponentEvent(this, SERVER_SWITCHER_EVENT.ERROR_DISMISS, {}); });
   }
 }
 
