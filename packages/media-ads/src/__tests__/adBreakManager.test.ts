@@ -52,4 +52,36 @@ describe('createAdBreakManager', () => {
       /at least one ad/i,
     );
   });
+
+  it('deduplicates quartile beacons across incremental advances and enforces skipAd thresholds', () => {
+    const events: string[] = [];
+    const mgr = createAdBreakManager({
+      beaconSink: (entry) => events.push(`${entry.adId}:${entry.eventType}`),
+    });
+
+    mgr.startPod({
+      id: 'pod-dedup',
+      ads: [
+        { id: 'ad-1', durationSec: 20, skippableAfterSec: 10 },
+        { id: 'ad-2', durationSec: 10, skippableAfterSec: null },
+      ],
+    });
+
+    assert.equal(mgr.skipAd().skipped, false);
+    mgr.advance(0);
+    mgr.advance(-5);
+    for (let i = 0; i < 5; i += 1) mgr.advance(2); // elapsed = 10s (50%)
+
+    assert.deepEqual(events, [
+      'ad-1:impression',
+      'ad-1:start',
+      'ad-1:firstQuartile',
+      'ad-1:midpoint',
+    ]);
+
+    const skipped = mgr.skipAd();
+    assert.equal(skipped.skipped, true);
+    assert.equal(mgr.getState().currentAd?.id, 'ad-2');
+    assert.deepEqual(events.slice(4), ['ad-1:skip', 'ad-2:impression', 'ad-2:start']);
+  });
 });

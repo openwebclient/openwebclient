@@ -1,12 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseVastTimecodeSec, parseVastXml } from '#src/vastParser';
+import { mergeVastWrapperChain, parseVastTimecodeSec, parseVastXml } from '#src/vastParser';
 
 describe('parseVastTimecodeSec & parseVastXml', () => {
-  it('parses HH:MM:SS and percentage timecodes and returns null for invalid strings', () => {
+  it('parses HH:MM:SS, fractional, and percentage timecodes and rejects negative or out-of-range values', () => {
     assert.equal(parseVastTimecodeSec('00:01:30'), 90);
+    assert.equal(parseVastTimecodeSec('00:00:12.500'), 12.5);
+    assert.equal(parseVastTimecodeSec('0%', 60), 0);
     assert.equal(parseVastTimecodeSec('25%', 60), 15);
+    assert.equal(parseVastTimecodeSec('100%', 60), 60);
+    assert.equal(parseVastTimecodeSec('-10%', 60), null);
+    assert.equal(parseVastTimecodeSec('150%', 60), null);
     assert.equal(parseVastTimecodeSec('50%', 0), null);
+    assert.equal(parseVastTimecodeSec('-00:00:05'), null);
+    assert.equal(parseVastTimecodeSec('   '), null);
     assert.equal(parseVastTimecodeSec('invalid'), null);
     assert.equal(parseVastTimecodeSec(null), null);
   });
@@ -72,5 +79,66 @@ describe('parseVastTimecodeSec & parseVastXml', () => {
     assert.equal(parsed.ads[0]?.trackingEvents['firstQuartile']?.[0], 'https://ads.test/q1');
     assert.equal(parsed.ads[0]?.mediaFiles[0]?.bitrate, 2500);
     assert.equal(parsed.toAdPod('pod-1').ads[0]?.id, 'ad-100');
+  });
+
+  it('parses VAST 3/4 <Wrapper> tags and merges wrapper chains onto the terminal <InLine> response', () => {
+    const wrapper1 = parseVastXml(`
+      <VAST version="3.0">
+        <Ad id="wrap-1">
+          <Wrapper>
+            <VASTAdTagURI><![CDATA[https://ads.example/wrap2.xml]]></VASTAdTagURI>
+            <Impression>https://imp.example/wrap1</Impression>
+            <Creatives><Creative><Linear>
+              <TrackingEvents><Tracking event="start">https://trk.example/w1-start</Tracking></TrackingEvents>
+            </Linear></Creative></Creatives>
+          </Wrapper>
+        </Ad>
+      </VAST>
+    `);
+    assert.equal(wrapper1.ads.length, 1);
+    assert.equal(wrapper1.ads[0]?.wrapperTagUri, 'https://ads.example/wrap2.xml');
+    assert.equal(wrapper1.toAdPod('empty-wrap').ads.length, 0);
+
+    const wrapper2 = parseVastXml(`
+      <VAST version="4.0">
+        <Ad id="wrap-2">
+          <Wrapper>
+            <VASTAdTagURI>https://ads.example/inline.xml</VASTAdTagURI>
+            <Impression>https://imp.example/wrap2</Impression>
+          </Wrapper>
+        </Ad>
+      </VAST>
+    `);
+
+    const inline = parseVastXml(`
+      <VAST version="4.1">
+        <Ad id="inline-1">
+          <InLine>
+            <AdTitle>Final Creative</AdTitle>
+            <Impression>https://imp.example/inline</Impression>
+            <Creatives><Creative><Linear skipoffset="20%">
+              <Duration>00:00:30</Duration>
+              <TrackingEvents><Tracking event="start">https://trk.example/inline-start</Tracking></TrackingEvents>
+              <MediaFiles><MediaFile type="video/mp4">https://cdn.example/final.mp4</MediaFile></MediaFiles>
+            </Linear></Creative></Creatives>
+          </InLine>
+        </Ad>
+      </VAST>
+    `);
+
+    const merged = mergeVastWrapperChain([wrapper1, wrapper2, inline]);
+    assert.equal(merged.version, '4.1');
+    assert.equal(merged.ads.length, 1);
+    assert.deepEqual(merged.ads[0]?.impressions, [
+      'https://imp.example/wrap1',
+      'https://imp.example/wrap2',
+      'https://imp.example/inline',
+    ]);
+    assert.deepEqual(merged.ads[0]?.trackingEvents['start'], [
+      'https://trk.example/w1-start',
+      'https://trk.example/inline-start',
+    ]);
+    assert.equal(merged.ads[0]?.skippableAfterSec, 6);
+    assert.equal(merged.toAdPod('pod-chain').ads.length, 1);
   });
 });

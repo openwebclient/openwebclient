@@ -3,130 +3,129 @@ import type { ParsedVastResponse, VastMediaFile, VastParsedAd } from './types.ts
 
 export type { ParsedVastResponse, VastMediaFile, VastParsedAd } from './types.ts';
 
-const unwrapCdata = (raw: string): string => {
-  return raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').trim();
-};
+export const unwrapCdata = (raw: string): string => raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').trim();
 
 export const parseVastTimecodeSec = (raw: string | null | undefined, durationSec = 0): number | null => {
   if (!raw) return null;
   const s = raw.trim();
+  if (!s || s.startsWith('-')) return null;
+
   if (s.endsWith('%')) {
     const pct = Number(s.slice(0, -1));
-    return Number.isFinite(pct) && durationSec > 0 ? Math.round((pct / 100) * durationSec) : null;
+    return Number.isFinite(pct) && pct >= 0 && pct <= 100 && durationSec > 0 ? Math.round((pct / 100) * durationSec) : null;
   }
-  const parts = s.split(':').map((p) => Number(p));
-  if (parts.length === 3 && parts.every((n) => Number.isFinite(n))) {
-    return (parts[0] ?? 0) * 3600 + (parts[1] ?? 0) * 60 + (parts[2] ?? 0);
-  }
-  return null;
+
+  const parts = s.split(':').map(Number);
+  return parts.length === 3 && parts.every((n) => Number.isFinite(n) && n >= 0)
+    ? (parts[0] ?? 0) * 3600 + (parts[1] ?? 0) * 60 + (parts[2] ?? 0)
+    : null;
 };
 
-const extractTagValues = (xml: string, tagName: string): string[] => {
-  const re = new RegExp(`<${tagName}\\b[^>]*>([\\s\\S]*?)<\\/${tagName}>`, 'gi');
-  const results: string[] = [];
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(xml)) !== null) {
-    const val = unwrapCdata(m[1] ?? '');
-    if (val) results.push(val);
-  }
-  return results;
+const matchTags = (xml: string, tag: string): IterableIterator<RegExpMatchArray> =>
+  xml.matchAll(new RegExp(`<${tag}\\b([^>]*)>([\\s\\S]*?)<\\/${tag}>`, 'gi'));
+
+const extractTagValues = (xml: string, tagName: string): string[] =>
+  [...matchTags(xml, tagName)].map((m) => unwrapCdata(m[2] ?? '')).filter(Boolean);
+
+export const parseXmlAttr = (attrBlock: string, name: string): string | null =>
+  new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, 'i').exec(attrBlock)?.[1] ?? null;
+
+const numAttr = (attrs: string, key: string): Record<string, number> => {
+  const n = Number(parseXmlAttr(attrs, key));
+  return Number.isFinite(n) && n > 0 ? { [key]: n } : {};
 };
 
-const parseAttr = (attrBlock: string, name: string): string | null => {
-  const m = new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, 'i').exec(attrBlock);
-  return m?.[1] ?? null;
-};
+const buildVastResponse = (version: string, ads: VastParsedAd[]): ParsedVastResponse =>
+  Object.freeze({
+    version,
+    ads,
+    toAdPod: (podId = 'vast-pod-1'): AdPod => ({
+      id: podId,
+      ads: ads.filter((a) => a.durationSec > 0).map((a) => ({
+        id: a.id,
+        durationSec: a.durationSec,
+        ...(a.skippableAfterSec !== undefined ? { skippableAfterSec: a.skippableAfterSec } : {}),
+      })),
+    }),
+  });
 
 /**
  * Clean-room VAST 3.0/4.x linear XML parser extracting durations, skipoffset,
- * media files, impression URLs, and quartile/skip tracking beacons.
+ * media files, impression URLs, wrapper tags, and quartile/skip tracking beacons.
  */
 export const parseVastXml = (xml: string): ParsedVastResponse => {
   const source = String(xml || '');
-  const versionMatch = /<VAST\b[^>]*\bversion\s*=\s*["']([^"']+)["']/i.exec(source);
-  const version = versionMatch?.[1] ?? '4.0';
-
-  const adBlocks: Array<{ attrs: string; body: string }> = [];
-  const adRe = /<Ad\b([^>]*)>([\s\S]*?)<\/Ad>/gi;
-  let m: RegExpExecArray | null;
-  while ((m = adRe.exec(source)) !== null) {
-    adBlocks.push({ attrs: m[1] ?? '', body: m[2] ?? '' });
-  }
-
+  const version = /<VAST\b[^>]*\bversion\s*=\s*["']([^"']+)["']/i.exec(source)?.[1] ?? '4.0';
   const ads: VastParsedAd[] = [];
-  for (const [i, block] of adBlocks.entries()) {
-    const id = parseAttr(block.attrs, 'id') || `vast-ad-${i + 1}`;
-    const title = extractTagValues(block.body, 'AdTitle')[0] ?? `Ad ${i + 1}`;
-    const impressions = extractTagValues(block.body, 'Impression');
-    const clickThroughUrl = extractTagValues(block.body, 'ClickThrough')[0] ?? null;
+  let i = 0;
 
-    const linearMatch = /<Linear\b([^>]*)>([\s\S]*?)<\/Linear>/i.exec(block.body);
-    if (!linearMatch) continue;
-    const linearAttrs = linearMatch[1] ?? '';
-    const linearBody = linearMatch[2] ?? '';
+  for (const [, attrs = '', body = ''] of matchTags(source, 'Ad')) {
+    const idx = ++i;
+    const id = parseXmlAttr(attrs, 'id') || `vast-ad-${idx}`;
+    const title = extractTagValues(body, 'AdTitle')[0] ?? `Ad ${idx}`;
+    const impressions = extractTagValues(body, 'Impression');
 
-    const durationRaw = extractTagValues(linearBody, 'Duration')[0];
-    const durationSec = parseVastTimecodeSec(durationRaw) ?? 15;
-    const skipOffsetRaw = parseAttr(linearAttrs, 'skipoffset');
-    const skippableAfterSec = parseVastTimecodeSec(skipOffsetRaw, durationSec);
+    const clickThroughUrl = extractTagValues(body, 'ClickThrough')[0] ?? null;
+    const wrapperTagUri = /<Wrapper\b/i.test(body) ? (extractTagValues(body, 'VASTAdTagURI')[0] ?? null) : null;
+
+    const linearMatch = /<Linear\b([^>]*)>([\s\S]*?)<\/Linear>/i.exec(body);
+    if (!linearMatch && !wrapperTagUri) continue;
+    const linearBody = linearMatch?.[2] ?? '';
+    const durationSec = linearMatch
+      ? (parseVastTimecodeSec(extractTagValues(linearBody, 'Duration')[0]) ?? (wrapperTagUri ? 0 : 15))
+      : 0;
+    const skippableAfterSec = parseVastTimecodeSec(linearMatch ? parseXmlAttr(linearMatch[1] ?? '', 'skipoffset') : null, durationSec);
 
     const trackingEvents: Record<string, string[]> = {};
-    const trackRe = /<Tracking\b([^>]*)>([\s\S]*?)<\/Tracking>/gi;
-    let tm: RegExpExecArray | null;
-    while ((tm = trackRe.exec(linearBody)) !== null) {
-      const evName = parseAttr(tm[1] ?? '', 'event');
-      const url = unwrapCdata(tm[2] ?? '');
-      if (evName && url) {
-        (trackingEvents[evName] ??= []).push(url);
-      }
+    for (const [, tAttrs = '', tBody = ''] of matchTags(linearBody, 'Tracking')) {
+      const evName = parseXmlAttr(tAttrs, 'event');
+      const url = unwrapCdata(tBody);
+      if (evName && url) (trackingEvents[evName] ??= []).push(url);
     }
 
     const mediaFiles: VastMediaFile[] = [];
-    const mfRe = /<MediaFile\b([^>]*)>([\s\S]*?)<\/MediaFile>/gi;
-    let mm: RegExpExecArray | null;
-
-    while ((mm = mfRe.exec(linearBody)) !== null) {
-      const attrs = mm[1] ?? '';
-      const url = unwrapCdata(mm[2] ?? '');
+    for (const [, mfAttrs = '', mfBody = ''] of matchTags(linearBody, 'MediaFile')) {
+      const url = unwrapCdata(mfBody);
       if (!url) continue;
-
-      const bitrate = Number(parseAttr(attrs, 'bitrate'));
-      const width = Number(parseAttr(attrs, 'width'));
-      const height = Number(parseAttr(attrs, 'height'));
-
       mediaFiles.push({
         url,
-        type: parseAttr(attrs, 'type') || 'video/mp4',
-        ...(Number.isFinite(bitrate) && bitrate > 0 ? { bitrate } : {}),
-        ...(Number.isFinite(width) && width > 0 ? { width } : {}),
-        ...(Number.isFinite(height) && height > 0 ? { height } : {}),
+        type: parseXmlAttr(mfAttrs, 'type') || 'video/mp4',
+        ...numAttr(mfAttrs, 'bitrate'),
+        ...numAttr(mfAttrs, 'width'),
+        ...numAttr(mfAttrs, 'height'),
       });
     }
 
     ads.push({
-      id,
-      title,
-      durationSec,
-      skippableAfterSec,
-      impressions,
-      trackingEvents,
-      mediaFiles,
-      clickThroughUrl,
+      id, title, durationSec, skippableAfterSec, impressions, trackingEvents, mediaFiles, clickThroughUrl,
+      ...(wrapperTagUri !== null ? { wrapperTagUri } : {}),
     });
   }
 
-  return Object.freeze({
-    version,
-    ads,
-    toAdPod(podId = 'vast-pod-1'): AdPod {
-      return {
-        id: podId,
-        ads: ads.map((a) => ({
-          id: a.id,
-          durationSec: a.durationSec,
-          ...(a.skippableAfterSec !== undefined ? { skippableAfterSec: a.skippableAfterSec } : {}),
-        })),
-      };
-    },
-  });
+  return buildVastResponse(version, ads);
+};
+
+/**
+ * Merges a chain of parsed VAST `<Wrapper>` responses onto the terminal `<InLine>`
+ * response, accumulating impression URLs and linear tracking beacons in chain order.
+ */
+export const mergeVastWrapperChain = (responses: ReadonlyArray<ParsedVastResponse>): ParsedVastResponse => {
+  const terminal = responses.at(-1);
+  if (!terminal || responses.length === 1) return terminal ?? parseVastXml('');
+
+  const wrappers = responses.slice(0, -1).flatMap((r) => r.ads);
+  const sharedImp = wrappers.flatMap((a) => a.impressions);
+  const addTracks = (src: VastParsedAd[], out: Record<string, string[]> = {}) => {
+    for (const a of src) for (const [k, v] of Object.entries(a.trackingEvents)) (out[k] ??= []).push(...v);
+    return out;
+  };
+
+  return buildVastResponse(
+    terminal.version,
+    terminal.ads.map((ad) => ({
+      ...ad,
+      impressions: [...sharedImp, ...ad.impressions],
+      trackingEvents: addTracks([ad], addTracks(wrappers)),
+    })),
+  );
 };

@@ -1,4 +1,4 @@
-import { parseVastTimecodeSec, parseVastXml, type ParsedVastResponse } from './vastParser.ts';
+import { parseVastTimecodeSec, parseVastXml, parseXmlAttr, unwrapCdata, type ParsedVastResponse } from './vastParser.ts';
 
 export type VmapBreakPosition = 'pre-roll' | 'mid-roll' | 'post-roll';
 
@@ -19,10 +19,7 @@ export interface ParsedVmapSchedule {
   readonly breaks: ReadonlyArray<VmapAdBreak>;
 }
 
-const readAttr = (tag: string, name: string): string => {
-  const m = tag.match(new RegExp(`${name}="([^"]*)"`, 'i'));
-  return m?.[1]?.trim() ?? '';
-};
+const readAttr = (tag: string, name: string): string => parseXmlAttr(tag, name)?.trim() ?? '';
 
 const resolveOffset = (timeOffset: string): { position: VmapBreakPosition; offsetSec: number | null } => {
   const lower = timeOffset.toLowerCase();
@@ -40,9 +37,7 @@ const resolveOffset = (timeOffset: string): { position: VmapBreakPosition; offse
 
 const extractTagText = (xml: string, tagName: string): string | null => {
   const m = xml.match(new RegExp(`<(?:[a-z0-9_-]+:)?${tagName}[^>]*>([\\s\\S]*?)<\\/(?:[a-z0-9_-]+:)?${tagName}>`, 'i'));
-  if (!m?.[1]) return null;
-  const cleaned = m[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').trim();
-  return cleaned || null;
+  return m?.[1] ? unwrapCdata(m[1]) || null : null;
 };
 
 /**
@@ -50,7 +45,7 @@ const extractTagText = (xml: string, tagName: string): string | null => {
  * and post-roll `<AdBreak>` entries with `<AdTagURI>` or inline `<VASTAdData>`.
  */
 export const parseVmapXml = (xml: string): ParsedVmapSchedule => {
-  const versionMatch = xml.match(/<(?:[a-z0-9_-]+:)?VMAP[^>]*version="([^"]+)"/i);
+  const versionMatch = xml.match(/<(?:[a-z0-9_-]+:)?VMAP[^>]*\bversion\s*=\s*["']([^"']+)["']/i);
   const version = versionMatch?.[1] ?? '1.0';
   const breaks: VmapAdBreak[] = [];
   const breakRe = /<(?:[a-z0-9_-]+:)?AdBreak([^>]*)>([\s\S]*?)<\/(?:[a-z0-9_-]+:)?AdBreak>/gi;
@@ -83,11 +78,10 @@ export const parseVmapXml = (xml: string): ParsedVmapSchedule => {
     match = breakRe.exec(xml);
   }
 
-  breaks.sort((a, b) => {
-    const order = { 'pre-roll': 0, 'mid-roll': 1, 'post-roll': 2 };
-    if (order[a.position] !== order[b.position]) return order[a.position] - order[b.position];
-    return (a.offsetSec ?? Number.MAX_SAFE_INTEGER) - (b.offsetSec ?? Number.MAX_SAFE_INTEGER);
-  });
+  const posRank = { 'pre-roll': 0, 'mid-roll': 1, 'post-roll': 2 };
+  breaks.sort(
+    (a, b) => posRank[a.position] - posRank[b.position] || (a.offsetSec ?? 1e15) - (b.offsetSec ?? 1e15),
+  );
 
   return Object.freeze({ version, breaks: Object.freeze(breaks) });
 };

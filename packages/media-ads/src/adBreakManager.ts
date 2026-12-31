@@ -60,6 +60,15 @@ export const createAdBreakManager = ({
     };
   };
 
+  const startCurrentAd = (idx: number): void => {
+    adIndex = idx;
+    elapsedSec = 0;
+    firedQuartiles.clear();
+    const ad = currentAd();
+    fireBeacon('impression', ad);
+    fireBeacon('start', ad);
+  };
+
   const startPod = (pod: AdPod): AdBreakState => {
     const validAds = (pod && Array.isArray(pod.ads) ? pod.ads : [])
       .filter((a) => a && Number.isFinite(a.durationSec) && a.durationSec > 0)
@@ -74,25 +83,14 @@ export const createAdBreakManager = ({
     if (validAds.length === 0) throw new Error('Ad pod must contain at least one ad.');
 
     activePod = { id: pod.id, ads: validAds };
-    adIndex = 0;
-    elapsedSec = 0;
-    firedQuartiles.clear();
-
-    const ad = currentAd();
-    fireBeacon('impression', ad);
-    fireBeacon('start', ad);
+    startCurrentAd(0);
     return getState();
   };
 
   const nextAdOrFinish = (): void => {
     if (!activePod) return;
     if (adIndex + 1 < activePod.ads.length) {
-      adIndex += 1;
-      elapsedSec = 0;
-      firedQuartiles.clear();
-      const next = currentAd();
-      fireBeacon('impression', next);
-      fireBeacon('start', next);
+      startCurrentAd(adIndex + 1);
     } else {
       const finishedPod = activePod;
       activePod = null;
@@ -108,9 +106,9 @@ export const createAdBreakManager = ({
     elapsedSec = Math.min(ad.durationSec, elapsedSec + Math.max(0, Number(deltaSec) || 0));
     const ratio = ad.durationSec > 0 ? elapsedSec / ad.durationSec : 1;
 
-    if (ratio >= 0.25 && !firedQuartiles.has('firstQuartile')) { firedQuartiles.add('firstQuartile'); fireBeacon('firstQuartile', ad); }
-    if (ratio >= 0.5 && !firedQuartiles.has('midpoint')) { firedQuartiles.add('midpoint'); fireBeacon('midpoint', ad); }
-    if (ratio >= 0.75 && !firedQuartiles.has('thirdQuartile')) { firedQuartiles.add('thirdQuartile'); fireBeacon('thirdQuartile', ad); }
+    for (const [threshold, name] of [[0.25, 'firstQuartile'], [0.5, 'midpoint'], [0.75, 'thirdQuartile']] as const) {
+      if (ratio >= threshold && !firedQuartiles.has(name)) { firedQuartiles.add(name); fireBeacon(name, ad); }
+    }
     if (elapsedSec >= ad.durationSec) { fireBeacon('complete', ad); nextAdOrFinish(); }
     return getState();
   };

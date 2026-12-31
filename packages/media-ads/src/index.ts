@@ -19,7 +19,7 @@ export {
   createLiveAdTransitionBuffer,
   reconcileActiveAdBreak,
 } from './adBreakReconciler.ts';
-export { parseVastTimecodeSec, parseVastXml } from './vastParser.ts';
+export { mergeVastWrapperChain, parseVastTimecodeSec, parseVastXml } from './vastParser.ts';
 export {
   createSsaiTimeline,
   type SsaiAdRange,
