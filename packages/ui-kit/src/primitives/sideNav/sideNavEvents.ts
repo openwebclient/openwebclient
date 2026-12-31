@@ -1,11 +1,27 @@
 import { SIDE_NAV_PROFILE_MODE, createEnumGuard, freezeEnumValues } from '@openwebclient/data-types/account';
+import { KEYBOARD_KEY, UI_KIT_EVENTS } from '../../uiKitConstants.ts';
 import { asInteractiveElement, bindRovingFocusRow, emitComponentEvent, isKeyboardEventLike } from '#domUtils';
+
+/** Canonical adaptive navigation layout modes for `<sbc-side-nav>`. */
+export const SIDE_NAV_LAYOUT = /*#__PURE__*/ Object.freeze({
+  TOP_BAR: 'top-bar',
+  RAIL: 'rail',
+  DRAWER: 'drawer',
+  BOTTOM_BAR: 'bottom-bar',
+  SIDEBAR: 'sidebar',
+} as const);
+
+/** Adaptive navigation layout mode for desktop web, 10-foot TV, mobile bottom bar/drawer, and classic sidebar shells. */
+export type SideNavLayout = (typeof SIDE_NAV_LAYOUT)[keyof typeof SIDE_NAV_LAYOUT];
+
+/** Runtime type guard verifying whether a value is a canonical `SideNavLayout`. */
+export const isSideNavLayout = createEnumGuard(freezeEnumValues(SIDE_NAV_LAYOUT));
 
 /** Canonical frozen event names emitted by `<sbc-side-nav>`. */
 export const SIDE_NAV_EVENT = /*#__PURE__*/ Object.freeze({
-  NAVIGATE: 'sbc-navigate',
-  NAV_UTILITY: 'sbc-nav-utility',
-  PROFILE_MENU_TOGGLE: 'sbc-profile-menu-toggle',
+  NAVIGATE: UI_KIT_EVENTS.NAVIGATE,
+  NAV_UTILITY: UI_KIT_EVENTS.NAV_UTILITY,
+  PROFILE_MENU_TOGGLE: UI_KIT_EVENTS.PROFILE_MENU_TOGGLE,
 } as const);
 
 /** Union of canonical `<sbc-side-nav>` event names. */
@@ -79,7 +95,7 @@ export const bindSideNavDomEvents = (root: ShadowRoot, cb: SideNavEventCallbacks
   });
 
   const onEscape = (ev: Event): void => {
-    if (isKeyboardEventLike(ev) && ev.key === 'Escape' && cb.isDropdownOpen()) {
+    if (isKeyboardEventLike(ev) && ev.key === KEYBOARD_KEY.ESCAPE && cb.isDropdownOpen()) {
       ev.preventDefault?.();
       cb.onCloseDropdowns();
     }

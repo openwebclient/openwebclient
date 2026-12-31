@@ -1,3 +1,4 @@
+import { UI_KIT_EVENTS } from '../uiKitConstants.ts';
 import {
   BaseElement,
   emitComponentEvent,
@@ -83,7 +84,7 @@ button[data-busy="true"]:disabled{opacity:.72}
 
     root.querySelector('button')?.addEventListener('click', () => {
       if (this.hasAttribute('busy') || this.hasAttribute('disabled')) return;
-      emitComponentEvent(this, 'sbc-activate', { label, variant });
+      emitComponentEvent(this, UI_KIT_EVENTS.ACTIVATE, { label, variant });
     });
   }
 }

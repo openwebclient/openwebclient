@@ -1,5 +1,15 @@
 import { escapeHtml } from '@openwebclient/primitives/html';
 
+/** Canonical navigation layout variants accepted by `renderAppShellMarkup`. */
+export const APP_SHELL_NAV_LAYOUT = /*#__PURE__*/ Object.freeze({
+  TOP_BAR: 'top-bar',
+  LEFT_RAIL: 'left-rail',
+  BOTTOM_BAR: 'bottom-bar',
+} as const);
+
+/** Navigation layout variant accepted by `renderAppShellMarkup`. */
+export type AppShellNavLayout = (typeof APP_SHELL_NAV_LAYOUT)[keyof typeof APP_SHELL_NAV_LAYOUT];
+
 /** Options for rendering the semantic OpenClient app shell markup. */
 export interface AppShellMarkupOptions {
   readonly safeAreaInsetPx?: number;
@@ -21,7 +31,7 @@ export interface AppShellMarkupOptions {
   readonly layoutInspectorId?: string;
   readonly devToolsId?: string;
   readonly activeView?: string;
-  readonly navLayout?: 'top-bar' | 'left-rail' | 'bottom-bar';
+  readonly navLayout?: AppShellNavLayout;
   readonly extraMainTopHtml?: string;
   readonly extraFooterTopHtml?: string;
 }

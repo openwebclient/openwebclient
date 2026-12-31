@@ -1,19 +1,20 @@
+import { UI_KIT_EVENTS } from '../uiKitConstants.ts';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '../domUtils.ts';
 import { getActiveTheme, subscribeTheme } from '../theme/index.ts';
 import {
   areBrandsEqual, areNavItemsEqual, areProfilesEqual, areUtilityStatesEqual,
-  bindSideNavDomEvents, DEFAULT_NAV_ITEMS, patchSideNavActivePath, renderSideNavMarkup,
-  resolveSideNavBrand, SIDE_NAV_STYLES, syncSideNavBrandAttributes,
-  type SideNavBrandConfig, type SideNavItem, type SideNavProfileConfig, type SideNavUtilityState,
+  bindSideNavDomEvents, DEFAULT_NAV_ITEMS, isSideNavLayout, patchSideNavActivePath, renderSideNavMarkup,
+  resolveSideNavBrand, SIDE_NAV_LAYOUT, SIDE_NAV_STYLES, syncSideNavBrandAttributes,
+  type SideNavBrandConfig, type SideNavItem, type SideNavLayout, type SideNavProfileConfig, type SideNavUtilityState,
 } from './sideNav/index.ts';
-export { SIDE_NAV_EVENT, SIDE_NAV_EVENT_NAMES, isSideNavEventName, type SideNavBrandConfig, type SideNavEventName, type SideNavItem, type SideNavProfileConfig, type SideNavUtilityState } from './sideNav/index.ts';
-
-/** Adaptive navigation layout mode for desktop web, 10-foot TV, mobile bottom bar/drawer, and classic sidebar shells. */
-export type SideNavLayout = 'top-bar' | 'rail' | 'drawer' | 'bottom-bar' | 'sidebar';
+export {
+  SIDE_NAV_EVENT, SIDE_NAV_EVENT_NAMES, SIDE_NAV_LAYOUT, isSideNavEventName, isSideNavLayout,
+  type SideNavBrandConfig, type SideNavEventName, type SideNavItem, type SideNavLayout, type SideNavProfileConfig, type SideNavUtilityState,
+} from './sideNav/index.ts';
 
 const TOP_BAR_PRIMARY_LIMIT = 5;
 const normalizeLayout = (v: string | null | undefined): SideNavLayout =>
-  v === 'top-bar' || v === 'rail' || v === 'drawer' || v === 'bottom-bar' ? v : 'sidebar';
+  isSideNavLayout(v) ? v : SIDE_NAV_LAYOUT.SIDEBAR;
 
 const BRAND_ATTRS = new Set(['brand-label', 'brand-badge', 'brand-href', 'hide-brand']);
 
@@ -101,7 +102,7 @@ export class SbcSideNav extends BaseElement {
     this._menuOpen = next;
     this.toggleAttribute?.('menu-open', next);
     this.render();
-    emitComponentEvent(this, 'sbc-nav-toggle', { open: next });
+    emitComponentEvent(this, UI_KIT_EVENTS.NAV_TOGGLE, { open: next });
   }
 
   connectedCallback(): void {

@@ -1,8 +1,11 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
+import { SBC_DATA_ATTRS, SBC_EVENTS } from '@openwebclient/ui-tokens';
 import {
   applyDisplayTheme,
   DEFAULT_DISPLAY_THEME_STORAGE_KEY,
+  isSbcThemeMode,
   resolveInitialTheme,
+  SBC_THEME_MODE,
   toggleTheme,
   type SbcThemeMode,
 } from '@openwebclient/ui-tokens/theme';
@@ -43,9 +46,9 @@ export class SbcThemeToggle extends BaseElement {
 
   private syncFromEnvironment(): void {
     const attrMode = this.getAttribute?.('mode');
-    const docMode = typeof document !== 'undefined' ? document.documentElement?.getAttribute?.('data-theme') : null;
-    if (attrMode === 'light' || attrMode === 'dark') this._mode = attrMode;
-    else if (docMode === 'light' || docMode === 'dark') this._mode = docMode;
+    const docMode = typeof document !== 'undefined' ? document.documentElement?.getAttribute?.(SBC_DATA_ATTRS.THEME) : null;
+    if (isSbcThemeMode(attrMode)) this._mode = attrMode;
+    else if (isSbcThemeMode(docMode)) this._mode = docMode;
     else this._mode = resolveInitialTheme(this.storageKey);
     this.render();
   }
@@ -59,10 +62,10 @@ export class SbcThemeToggle extends BaseElement {
   toggle(): SbcThemeMode {
     const next = typeof document !== 'undefined'
       ? toggleTheme(this.storageKey)
-      : (this._mode === 'light' ? 'dark' : 'light');
+      : (this._mode === SBC_THEME_MODE.LIGHT ? SBC_THEME_MODE.DARK : SBC_THEME_MODE.LIGHT);
     this._mode = next;
     this.render();
-    emitComponentEvent(this, 'sbc-theme-change', { mode: next });
+    emitComponentEvent(this, SBC_EVENTS.THEME_CHANGE, { mode: next });
     return next;
   }
 
@@ -70,7 +73,7 @@ export class SbcThemeToggle extends BaseElement {
     const root = ensureShadowRoot(this);
     if (!root) return;
 
-    const isLight = this._mode === 'light';
+    const isLight = this._mode === SBC_THEME_MODE.LIGHT;
     const title = isLight ? 'Switch to dark theme' : 'Switch to light theme';
     const ariaLabel = 'Toggle light and dark theme';
 

@@ -1,3 +1,4 @@
+import { UI_KIT_EVENTS, type UiKitEventName } from '../uiKitConstants.ts';
 import { emitComponentEvent, escapeHtml } from '../domUtils.ts';
 import { PatchableElement } from '../patchableElement.ts';
 
@@ -113,15 +114,15 @@ export class SbcSlider extends PatchableElement {
         const input = sr.querySelector<HTMLInputElement>('input[data-bind="input"]');
         if (!input) return;
 
-        const handle = (eventName: 'sbc-slider-input' | 'sbc-slider-change'): void => {
+        const handle = (eventName: UiKitEventName): void => {
           const parsed = parseFinite(input.value, this._value);
           this._value = this.clamp(parsed);
           this.patchText('[data-bind="readout"]', this.formatReadout());
           emitComponentEvent(this, eventName, { ...this.buildDetail() });
         };
 
-        input.addEventListener('input', () => handle('sbc-slider-input'));
-        input.addEventListener('change', () => handle('sbc-slider-change'));
+        input.addEventListener('input', () => handle(UI_KIT_EVENTS.SLIDER_INPUT));
+        input.addEventListener('change', () => handle(UI_KIT_EVENTS.SLIDER_CHANGE));
       },
     );
     if (!root) return;

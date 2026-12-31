@@ -1,7 +1,21 @@
+import { SBC_DATA_ATTRS } from '../constants.ts';
 import type { ThemeTargetElementLike } from './types.ts';
 
+/** Canonical presentation layout form factors derived from `DeviceContext` capabilities. */
+export const DEVICE_UI_MODE = /*#__PURE__*/ Object.freeze({
+  DESKTOP: 'desktop',
+  MOBILE: 'mobile',
+  TV: 'tv',
+} as const);
+
 /** Supported presentation layout form factors derived from `DeviceContext` capabilities. */
-export type DeviceUiMode = 'desktop' | 'mobile' | 'tv';
+export type DeviceUiMode = (typeof DEVICE_UI_MODE)[keyof typeof DEVICE_UI_MODE];
+
+const DEVICE_UI_MODES: ReadonlySet<string> = new Set(Object.values(DEVICE_UI_MODE));
+
+/** Runtime type guard verifying whether a value is a canonical `DeviceUiMode`. */
+export const isDeviceUiMode = (value: unknown): value is DeviceUiMode =>
+  typeof value === 'string' && DEVICE_UI_MODES.has(value);
 
 /** Declarative target selector option surfaced in client app device-target switchers. */
 export interface DeviceTargetOption {
@@ -45,15 +59,15 @@ export const DEVICE_TARGET_OPTIONS: ReadonlyArray<DeviceTargetOption> = Object.f
 /** Resolves the UI layout mode (`desktop`, `mobile`, or `tv`) from declarative device capabilities. */
 export const resolveDeviceUiMode = (device: DevicePresentationContextLike): DeviceUiMode => {
   if (device.clientClass === 'smart-tv' || device.clientClass === 'console') {
-    return 'tv';
+    return DEVICE_UI_MODE.TV;
   }
   if (device.supportsTouch && !device.supportsPointer) {
-    return 'mobile';
+    return DEVICE_UI_MODE.MOBILE;
   }
   if (device.targetId === 'mobile-web') {
-    return 'mobile';
+    return DEVICE_UI_MODE.MOBILE;
   }
-  return 'desktop';
+  return DEVICE_UI_MODE.DESKTOP;
 };
 
 /** Builds a concise, user-facing capability summary badge for the active device target. */
@@ -62,12 +76,12 @@ export const formatDeviceCapabilitySummary = (device: DevicePresentationContextL
   const inset = Math.max(0, Number(device.safeAreaInsetPx) || 0);
   const parts: string[] = [device.label || device.targetId];
 
-  if (uiMode === 'tv') {
+  if (uiMode === DEVICE_UI_MODE.TV) {
     const pad = device.gamepadButtonLabels
       ? `Gamepad (${device.gamepadButtonLabels.confirm}/${device.gamepadButtonLabels.back})`
       : '10-Foot LRUD';
     parts.push(pad);
-  } else if (uiMode === 'mobile') {
+  } else if (uiMode === DEVICE_UI_MODE.MOBILE) {
     parts.push('Mobile Frame (430px) · Touch');
   } else {
     parts.push('Widescreen · Pointer + Keyboard');
@@ -103,9 +117,9 @@ export const applyDeviceTargetPresentation = (
       : (typeof document !== 'undefined' ? document.documentElement : null);
 
   if (root) {
-    root.setAttribute?.('data-ui-mode', uiMode);
-    root.setAttribute?.('data-device-target', device.targetId);
-    root.setAttribute?.('data-client-class', device.clientClass || 'browser');
+    root.setAttribute?.(SBC_DATA_ATTRS.UI_MODE, uiMode);
+    root.setAttribute?.(SBC_DATA_ATTRS.DEVICE_TARGET, device.targetId);
+    root.setAttribute?.(SBC_DATA_ATTRS.CLIENT_CLASS, device.clientClass || 'browser');
     root.style?.setProperty?.('--sbc-safe-area-inset', `${safeAreaInsetPx}px`);
   }
 

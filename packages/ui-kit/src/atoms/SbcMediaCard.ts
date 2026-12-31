@@ -1,10 +1,6 @@
+import { UI_KIT_EVENTS } from '../uiKitConstants.ts';
 import { adoptSharedStyles } from '../adoptSharedStyles.ts';
-import {
-  canPlayAmbientPreview,
-  detectRuntimeAmbientPreviewGate,
-  teardownAmbientVideo,
-  type AmbientPreviewGateInput,
-} from '../ambientPreviewGate.ts';
+import { canPlayAmbientPreview, detectRuntimeAmbientPreviewGate, teardownAmbientVideo, type AmbientPreviewGateInput } from '../ambientPreviewGate.ts';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 import { computeProgressPercent } from './SbcProgressBar.ts';
 
@@ -131,8 +127,8 @@ export class SbcMediaCard extends BaseElement {
 
     const cardBtn = root.querySelector('button.card');
     cardBtn?.addEventListener('click', () => {
-      emitComponentEvent(this, 'sbc-card-select', { id: item.id, item });
-      emitComponentEvent(this, 'sbc-select-item', { id: item.id, item });
+      emitComponentEvent(this, UI_KIT_EVENTS.CARD_SELECT, { id: item.id, item });
+      emitComponentEvent(this, UI_KIT_EVENTS.SELECT_ITEM, { id: item.id, item });
     });
 
     cardBtn?.addEventListener('mouseenter', () => this.startPreview());

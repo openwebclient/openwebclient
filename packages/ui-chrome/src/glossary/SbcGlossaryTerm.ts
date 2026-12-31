@@ -1,8 +1,8 @@
+import { KEYBOARD_KEY } from '@openwebclient/ui-tokens';
 import { SBC_UI_CONSTANTS } from '@openwebclient/ui-tokens/styles';
 import { asInteractiveElement, BaseElement, ensureShadowRoot, escapeHtml, isKeyboardEventLike, setElementHidden } from '@openwebclient/ui-kit/dom-utils';
 import { lookupGlossaryEntry } from './bindGlossaryTooltips.ts';
 import type { GlossaryDictionary, GlossaryEntry } from './types.ts';
-
 const GLOSSARY_TERM_STYLES = ':host{display:inline;position:static;font:inherit}.term{appearance:none;display:inline;background:none;border:0;color:inherit;font:inherit;font-weight:inherit;line-height:inherit;padding:0;margin:0;cursor:help;border-radius:3px;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:var(--sbc-border-accent,currentColor);text-decoration-thickness:1.5px;text-underline-offset:3px;transition:background-color 140ms ease}.term:hover{background:var(--sbc-tint-subtle,rgba(255,255,255,.08))}.term:focus-visible{background:var(--sbc-tint-subtle,rgba(255,255,255,.1));outline:2px solid var(--sbc-border-accent,#fff);outline-offset:2px}.tip{position:fixed;z-index:var(--sbc-z-tooltip,90);width:min(320px,calc(100vw - 16px));padding:.62rem .75rem;border-radius:10px;background:var(--sbc-surface,#12141c);color:var(--sbc-text,#f5f7fa);border:1px solid var(--sbc-border-strong,rgba(255,255,255,.16));box-shadow:0 16px 40px rgba(0,0,0,.42);font-size:.78rem;line-height:1.45;text-align:left;pointer-events:none}.tip[data-pinned="true"]{pointer-events:auto}.tip[hidden]{display:none}.tip-head{display:flex;align-items:center;justify-content:space-between;gap:.45rem;margin-bottom:.2rem}.tip-term{font-weight:800;font-size:.8rem}.tip-cat,.tip-exp{color:var(--sbc-text-muted,#8b93a4)}.tip-cat{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em}.tip-exp{display:block;font-size:.72rem;margin-bottom:.2rem}.tip-def{display:block;color:var(--sbc-text-secondary,#cbd2dc)}@media (forced-colors:active){.tip{border:1px solid CanvasText}}';
 /** Inline anti-jitter glossary term trigger with hover-intent hysteresis & viewport-clamped tooltip (`<sbc-glossary-term>`). */
 export class SbcGlossaryTerm extends BaseElement {
@@ -56,7 +56,7 @@ export class SbcGlossaryTerm extends BaseElement {
   private attachGlobalListeners(): void {
     if (this._detachListeners || typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
 
-    const onKey = (ev: KeyboardEvent): void => { if (this._open && ev.key === 'Escape') this.closeNow(); };
+    const onKey = (ev: KeyboardEvent): void => { if (this._open && ev.key === KEYBOARD_KEY.ESCAPE) this.closeNow(); };
     const onDocClick = (ev: MouseEvent): void => {
       if (this._open && !(typeof ev.composedPath === 'function' ? ev.composedPath() : []).includes(this)) this.closeNow();
     };
@@ -142,7 +142,7 @@ export class SbcGlossaryTerm extends BaseElement {
     trigger?.addEventListener('blur', () => { this.clearTimers(); if (!this._pinned) { this._open = false; this.syncOpenState(); } });
 
     trigger?.addEventListener('click', (ev) => { ev.stopPropagation?.(); this.clearTimers(); this._pinned = !this._pinned; this._open = this._pinned; this.syncOpenState(); });
-    trigger?.addEventListener('keydown', (ev) => { if (isKeyboardEventLike(ev) && ev.key === 'Escape') this.closeNow(); });
+    trigger?.addEventListener('keydown', (ev) => { if (isKeyboardEventLike(ev) && ev.key === KEYBOARD_KEY.ESCAPE) this.closeNow(); });
   }
 }
 

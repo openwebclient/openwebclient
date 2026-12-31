@@ -1,3 +1,4 @@
+import { KEYBOARD_KEY, UI_KIT_EVENTS } from '../uiKitConstants.ts';
 import {
   asInteractiveElement,
   BaseElement,
@@ -40,9 +41,9 @@ export class SbcModal extends BaseElement {
     if (this._onKeyDown || typeof document === 'undefined' || !document.addEventListener) return;
     this._onKeyDown = (e: KeyboardEvent) => {
       if (!this.hasAttribute('open')) return;
-      if (e.key === 'Escape') {
+      if (e.key === KEYBOARD_KEY.ESCAPE) {
         e.preventDefault?.();
-        emitComponentEvent(this, 'sbc-modal-action', { action: 'cancel' });
+        emitComponentEvent(this, UI_KIT_EVENTS.MODAL_ACTION, { action: 'cancel' });
         return;
       }
       trapModalFocusKeyDown(this.shadowRoot, e);
@@ -88,13 +89,13 @@ button.confirm:hover{background:var(--sbc-primary-hover)}
     const backdrop = root.querySelector('.backdrop');
     backdrop?.addEventListener('click', (e) => {
       if (e.target === backdrop) {
-        emitComponentEvent(this, 'sbc-modal-action', { action: 'cancel' });
+        emitComponentEvent(this, UI_KIT_EVENTS.MODAL_ACTION, { action: 'cancel' });
       }
     });
 
     root.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {
-        emitComponentEvent(this, 'sbc-modal-action', {
+        emitComponentEvent(this, UI_KIT_EVENTS.MODAL_ACTION, {
           action: btn.getAttribute('data-action'),
         });
       });

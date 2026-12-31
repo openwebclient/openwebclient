@@ -1,3 +1,4 @@
+import { SBC_EVENTS } from '@openwebclient/ui-tokens';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { buildGuidedTourHtml, patchGuidedTourDom } from './guidedTourDom.ts';
 import { readCompletedSteps, readDismissedFlag, writeCompletedSteps, writeDismissedFlag } from './tourStorage.ts';
@@ -68,7 +69,7 @@ export class SbcGuidedTour extends BaseElement {
 
     const nextState = this.getState();
     if (!wasAllDone && nextState.allDone) {
-      emitComponentEvent(this, 'sbc-tour-complete', {
+      emitComponentEvent(this, SBC_EVENTS.TOUR_COMPLETE, {
         completedSteps: nextState.completedSteps,
         totalCount: nextState.totalCount,
       });
@@ -83,7 +84,7 @@ export class SbcGuidedTour extends BaseElement {
     writeDismissedFlag(this._storage, this._storageKey, true);
     this.render();
     this._onDismiss?.();
-    emitComponentEvent(this, 'sbc-tour-dismiss', { dismissed: true });
+    emitComponentEvent(this, SBC_EVENTS.TOUR_DISMISS, { dismissed: true });
   }
 
   /** Reopens a previously dismissed tour and clears persisted dismissal. */
@@ -133,7 +134,7 @@ export class SbcGuidedTour extends BaseElement {
         if (btn.hasAttribute('disabled') || btn.getAttribute('aria-disabled') === 'true') return;
         const action = btn.getAttribute('data-tour-action') || '';
         if (action === 'dismiss') this.dismiss();
-        else if (action) { this._onStepAction?.(action); emitComponentEvent(this, 'sbc-tour-step', { stepId: action }); }
+        else if (action) { this._onStepAction?.(action); emitComponentEvent(this, SBC_EVENTS.TOUR_STEP, { stepId: action }); }
       });
     });
   }

@@ -1,17 +1,5 @@
-/** Surface polarity mode for a theme preset. */
-export type ThemePolarity = 'dark' | 'light';
-
-/** Styling variant metadata classifying a theme preset's visual tone. */
-export type ThemeStylingVariant = 'cinema' | 'editorial' | 'broadcast' | 'reading' | 'high-contrast';
-
-/** Built-in theme preset identifiers supported by the granular styling layer. */
-export type ThemePresetId =
-  | 'golden-wind' | 'solar-anime' | 'midnight-cinema' | 'obsidian-sky'
-  | 'velvet-noir' | 'high-contrast-dark' | 'daylight-cinema' | 'paper-editorial'
-  | 'studio-broadcast' | 'warm-sepia' | 'sakura-day' | 'high-contrast-light';
-
-/** Visual motif style governing subtle decorative accents and surface sheen. */
-export type BrandAccentMotif = 'baroque-gold' | 'cinema-glow' | 'minimal';
+import type { BrandAccentMotif, ThemePolarity, ThemeStylingVariant } from './themeEnums.ts';
+export type { BrandAccentMotif, ThemePolarity, ThemePresetId, ThemeStylingVariant } from './themeEnums.ts';
 
 /** Granular color, surface, border, and gradient tokens swappable at runtime. */
 export interface ThemePalette {

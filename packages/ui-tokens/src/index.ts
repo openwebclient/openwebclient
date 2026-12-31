@@ -1,8 +1,10 @@
 export {
+  KEYBOARD_KEY,
   SBC_BREAKPOINTS,
   SBC_DATA_ATTRS,
   SBC_Z_INDEX,
   SETTINGS_SLOTS,
+  type KeyboardKey,
   type SettingsSlotName,
 } from './constants.ts';
 export { SBC_EVENTS, type SbcEventName } from './sbcEvents.ts';
@@ -16,10 +18,12 @@ export {
 } from './adoptSharedStyles.ts';
 export { SBC_DESIGN_TOKENS, SBC_INTERACTIVE_CSS, renderDesignTokenCssBlock } from './tokens.ts';
 export {
+  MOTION_MODE,
   SBC_MOTION_CSS,
   SBC_MOTION_KEYFRAMES_CSS,
   SBC_MOTION_TOKENS,
   applyMotionMode,
+  isMotionMode,
   resolveMotionMode,
   resolveRecommendedMotionMode,
   startBoundedViewTransition,
@@ -39,17 +43,23 @@ export {
   buildCinemaShellStylesheet,
 } from './shell/index.ts';
 export {
+  BRAND_ACCENT_MOTIF,
   DEFAULT_DISPLAY_THEME_STORAGE_KEY,
   DEFAULT_THEME_ID,
   DEVICE_TARGET_OPTIONS,
+  DEVICE_UI_MODE,
   GOLDEN_WIND_THEME,
   LIGHT_THEME_CSS_VARIABLES,
   MIDNIGHT_CINEMA_THEME,
   OBSIDIAN_SKY_THEME,
   SBC_LIGHT_THEME_CSS,
+  SBC_THEME_MODE,
   SOLAR_ANIME_THEME,
   THEME_CATALOG,
+  THEME_POLARITY,
+  THEME_PRESET_ID,
   THEME_PRESETS,
+  THEME_STYLING_VARIANT,
   applyDeviceTargetPresentation,
   applyDisplayTheme,
   applyTheme,
@@ -57,6 +67,12 @@ export {
   formatDeviceCapabilitySummary,
   getActiveTheme,
   getThemeCatalogEntry,
+  isBrandAccentMotif,
+  isDeviceUiMode,
+  isSbcThemeMode,
+  isThemePolarity,
+  isThemePresetId,
+  isThemeStylingVariant,
   listThemePresets,
   loadThemePreset,
   renderThemeStyleSheet,

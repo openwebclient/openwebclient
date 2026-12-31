@@ -1,3 +1,4 @@
+import { UI_KIT_EVENTS } from './uiKitConstants.ts';
 import { adoptSharedStyles } from './adoptSharedStyles.ts';
 import { clearMediaElementNode } from './domGuards.ts';
 import { emitComponentEvent } from './htmlHelpers.ts';
@@ -73,7 +74,7 @@ export class BaseElement extends NativeHtmlElement {
 
     if (killed) {
       this.teardownMediaElements();
-      emitComponentEvent(this, 'sbc-component-killed', { key });
+      emitComponentEvent(this, UI_KIT_EVENTS.COMPONENT_KILLED, { key });
     }
     this.onKillSwitchChange(killed);
   }

@@ -1,3 +1,4 @@
+import { UI_KIT_EVENTS } from '../uiKitConstants.ts';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 
 /** Single ALLOW/DENY enforcement trace record displayed by SbcAuditTracePanel. */
@@ -66,7 +67,7 @@ export class SbcAuditTracePanel extends BaseElement {
 
     root.querySelector('button[data-action="clear"]')?.addEventListener('click', () => {
       this.#entries = [];
-      emitComponentEvent(this, 'sbc-audit-clear', {});
+      emitComponentEvent(this, UI_KIT_EVENTS.AUDIT_CLEAR, {});
       this.render();
     });
   }

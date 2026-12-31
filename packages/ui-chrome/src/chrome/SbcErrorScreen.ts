@@ -1,9 +1,16 @@
+import { SBC_EVENTS } from '@openwebclient/ui-tokens';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import { normalizeErrorScreenInfo } from './errorRecoveryMap.ts';
 import type { ErrorScreenActionConfig, ErrorScreenInfo } from './types.ts';
 
 export { ERROR_RECOVERY_PROFILES, type ErrorRecoveryProfile } from './errorRecoveryMap.ts';
 export type { ErrorScreenActionConfig, ErrorScreenInfo, ErrorScreenRecoveryAction } from './types.ts';
+
+/** Canonical OpenClient error-code prefixes mapped to recovery CTA strategies. */
+export const ERROR_CODE_PREFIX = /*#__PURE__*/ Object.freeze({
+  NETWORK: 'ERR-NET-',
+  AUTH: 'ERR-AUTH-',
+} as const);
 
 const DEFAULT_ERROR: ErrorScreenInfo = {
   code: 'ERR-SRV-500',
@@ -18,11 +25,11 @@ const resolveErrorActions = (err: ErrorScreenInfo): ReadonlyArray<ErrorScreenAct
 
   const list: ErrorScreenActionConfig[] = [];
 
-  if (err.category === 'network' || err.code?.startsWith('ERR-NET-')) {
+  if (err.category === 'network' || err.code?.startsWith(ERROR_CODE_PREFIX.NETWORK)) {
     list.push({ action: 'reconnect', label: 'Reconnect Server', primary: true });
   }
 
-  if (err.category === 'auth' || err.code?.startsWith('ERR-AUTH-')) {
+  if (err.category === 'auth' || err.code?.startsWith(ERROR_CODE_PREFIX.AUTH)) {
     list.push({ action: 'reauth', label: 'Sign In Again', primary: list.length === 0 });
   }
 
@@ -90,7 +97,7 @@ button.primary{background:var(--sbc-primary);color:var(--sbc-on-primary,#fff);bo
       btn.addEventListener('click', () => {
         const action = btn.getAttribute('data-recovery');
         if (action === 'copy-code') copyDiagnosticCode(err);
-        emitComponentEvent(this, 'sbc-error-recovery', { action, error: err });
+        emitComponentEvent(this, SBC_EVENTS.ERROR_RECOVERY, { action, error: err });
       });
     });
 

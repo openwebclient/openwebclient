@@ -1,3 +1,4 @@
+import { UI_KIT_EVENTS } from '../uiKitConstants.ts';
 import {
   BaseElement,
   emitComponentEvent,
@@ -81,7 +82,7 @@ button:hover{background:var(--sbc-tint-hover, rgba(255,255,255,.14));color:#fff}
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
         if (id) this.clearTimer(id);
-        emitComponentEvent(this, 'sbc-dismiss-notification', { id });
+        emitComponentEvent(this, UI_KIT_EVENTS.DISMISS_NOTIFICATION, { id });
       });
     });
   }
@@ -104,7 +105,7 @@ button:hover{background:var(--sbc-tint-hover, rgba(255,255,255,.14));color:#fff}
 
     this._list = this._list.filter((entry) => entry.id !== id);
     this.render();
-    emitComponentEvent(this, 'sbc-dismiss-notification', { id });
+    emitComponentEvent(this, UI_KIT_EVENTS.DISMISS_NOTIFICATION, { id });
   }
 
   private syncAutoDismissTimers(): void {

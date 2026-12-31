@@ -19,7 +19,36 @@ export const SBC_DATA_ATTRS = /*#__PURE__*/ Object.freeze({
   BOOT_SHELL: 'data-boot-shell',
   FOCUSABLE: 'data-focusable',
   IDLE_LABEL: 'data-sbc-idle-label',
+  MOTION: 'data-motion',
+  UI_MODE: 'data-ui-mode',
+  DEVICE_TARGET: 'data-device-target',
+  CLIENT_CLASS: 'data-client-class',
+  SHARED_KEY: 'data-shared-key',
+  STATE: 'data-state',
+  ACTION: 'data-action',
+  BIND: 'data-bind',
+  PATH: 'data-path',
+  RECOVERY: 'data-recovery',
+  GLOSSARY_TERM: 'data-glossary-term',
+  GLOSSARY_SKIP: 'data-glossary-skip',
 } as const);
+
+/** Canonical W3C `KeyboardEvent.key` values used for keyboard and 10-foot LRUD navigation. */
+export const KEYBOARD_KEY = /*#__PURE__*/ Object.freeze({
+  ARROW_DOWN: 'ArrowDown',
+  ARROW_LEFT: 'ArrowLeft',
+  ARROW_RIGHT: 'ArrowRight',
+  ARROW_UP: 'ArrowUp',
+  END: 'End',
+  ENTER: 'Enter',
+  ESCAPE: 'Escape',
+  HOME: 'Home',
+  SPACE: ' ',
+  TAB: 'Tab',
+} as const);
+
+/** Union of canonical `KEYBOARD_KEY` values. */
+export type KeyboardKey = (typeof KEYBOARD_KEY)[keyof typeof KEYBOARD_KEY];
 
 /** Canonical `<slot name="...">` identifiers exposed by `<sbc-settings-router>`. */
 export const SETTINGS_SLOTS = /*#__PURE__*/ Object.freeze({

@@ -1,27 +1,20 @@
-/** Canonical responsive layout mode derived from `(DeviceContext, ContainerDimensions)`. */
-export type DisplayLayoutMode =
-  | 'mobile-compact'
-  | 'mobile-landscape'
-  | 'tablet-split'
-  | 'desktop-standard'
-  | 'desktop-wide'
-  | 'tv-compact'
-  | 'tv-10ft';
+import type {
+  DisplayDensity,
+  DisplayDiagramMode,
+  DisplayHeroDensity,
+  DisplayLayoutMode,
+  DisplayNavChrome,
+  DisplayOverrideSource,
+} from './displayEnums.ts';
 
-/** Adaptive navigation chrome pattern paired with each Display Matrix mode. */
-export type DisplayNavChrome = 'bottom-bar' | 'top-bar-drawer' | 'top-bar' | 'collapsed-rail';
-
-/** Visual spacing density applied across surfaces and rails. */
-export type DisplayDensity = 'compact' | 'comfortable' | 'spacious';
-
-/** Hero vertical proportion density clamped automatically on short viewports. */
-export type DisplayHeroDensity = 'compact' | 'standard' | 'cinema';
-
-/** Structural orientation hint for diagrams and multi-stage visualizers. */
-export type DisplayDiagramMode = 'stacked' | 'horizontal';
-
-/** Provenance of the active layout override when `strictBinding` is unlocked. */
-export type DisplayOverrideSource = 'api' | 'scale' | 'query' | 'none';
+export type {
+  DisplayDensity,
+  DisplayDiagramMode,
+  DisplayHeroDensity,
+  DisplayLayoutMode,
+  DisplayNavChrome,
+  DisplayOverrideSource,
+} from './displayEnums.ts';
 
 /** Minimal device capability slice consumed by the Display Matrix resolver. */
 export interface DisplayDeviceInput {

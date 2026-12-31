@@ -1,6 +1,22 @@
 import { BaseElement, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 
-export type BadgeTone = 'info' | 'live' | 'warn' | 'danger' | 'muted';
+/** Canonical visual tone values supported by `<sbc-badge>`. */
+export const BADGE_TONE = /*#__PURE__*/ Object.freeze({
+  INFO: 'info',
+  LIVE: 'live',
+  WARN: 'warn',
+  DANGER: 'danger',
+  MUTED: 'muted',
+} as const);
+
+/** Visual tone supported by `<sbc-badge>`. */
+export type BadgeTone = (typeof BADGE_TONE)[keyof typeof BADGE_TONE];
+
+const BADGE_TONES: ReadonlySet<string> = new Set(Object.values(BADGE_TONE));
+
+/** Runtime type guard verifying whether a value is a canonical `BadgeTone`. */
+export const isBadgeTone = (value: unknown): value is BadgeTone =>
+  typeof value === 'string' && BADGE_TONES.has(value);
 
 const TONE_COLORS: Readonly<Record<BadgeTone, { bg: string; fg: string }>> = {
   info: { bg: 'var(--sbc-surface-alt,#1b1e28)', fg: 'var(--sbc-text,#f5f7fa)' },
@@ -10,9 +26,7 @@ const TONE_COLORS: Readonly<Record<BadgeTone, { bg: string; fg: string }>> = {
   muted: { bg: 'var(--sbc-surface,#14161d)', fg: 'var(--sbc-text-secondary,#cbd2dc)' },
 };
 
-const resolveBadgeTone = (raw: string | null): BadgeTone => {
-  return raw === 'live' || raw === 'warn' || raw === 'danger' || raw === 'muted' ? raw : 'info';
-};
+const resolveBadgeTone = (raw: string | null): BadgeTone => (isBadgeTone(raw) ? raw : BADGE_TONE.INFO);
 
 export class SbcBadge extends BaseElement {
   static get observedAttributes(): string[] { return ['label', 'tone']; }

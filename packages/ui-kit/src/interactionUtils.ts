@@ -1,3 +1,4 @@
+import { KEYBOARD_KEY } from './uiKitConstants.ts';
 import {
   asInteractiveElement,
   isElementDisabled,
@@ -47,9 +48,18 @@ export const isNativeArrowControl = (event: ComposedEventLike | null | undefined
   return tag === 'INPUT' && (readRecordString(el, 'type') || '').toLowerCase() === 'range';
 };
 
+/** Canonical roving focus orientation modes. */
+export const ROVING_ORIENTATION = /*#__PURE__*/ Object.freeze({
+  HORIZONTAL: 'horizontal',
+  VERTICAL: 'vertical',
+} as const);
+
+/** Directional orientation for `bindRovingFocusRow`. */
+export type RovingOrientation = (typeof ROVING_ORIENTATION)[keyof typeof ROVING_ORIENTATION];
+
 /** Options configuring `bindRovingFocusRow` directional keyboard/LRUD navigation. */
 export interface RovingFocusOptions {
-  orientation?: 'horizontal' | 'vertical';
+  orientation?: RovingOrientation;
   wrap?: boolean;
 }
 
@@ -61,15 +71,15 @@ export const bindRovingFocusRow = (
 ): () => void => {
   if (!container || typeof container.addEventListener !== 'function') return () => {};
 
-  const horizontal = (options.orientation ?? 'horizontal') === 'horizontal';
+  const horizontal = (options.orientation ?? ROVING_ORIENTATION.HORIZONTAL) === ROVING_ORIENTATION.HORIZONTAL;
   const wrap = Boolean(options.wrap);
-  const prevKey = horizontal ? 'ArrowLeft' : 'ArrowUp';
-  const nextKey = horizontal ? 'ArrowRight' : 'ArrowDown';
+  const prevKey = horizontal ? KEYBOARD_KEY.ARROW_LEFT : KEYBOARD_KEY.ARROW_UP;
+  const nextKey = horizontal ? KEYBOARD_KEY.ARROW_RIGHT : KEYBOARD_KEY.ARROW_DOWN;
 
   const onKeyDown = (e: Event): void => {
     if (!isKeyboardEventLike(e)) return;
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key !== prevKey && e.key !== nextKey && e.key !== 'Home' && e.key !== 'End') return;
+    if (e.key !== prevKey && e.key !== nextKey && e.key !== KEYBOARD_KEY.HOME && e.key !== KEYBOARD_KEY.END) return;
 
     const items = Array.from(container.querySelectorAll(itemSelector))
       .map((n) => asInteractiveElement(n))
@@ -81,8 +91,8 @@ export const bindRovingFocusRow = (
     if (idx < 0) return;
 
     let nextIdx = idx;
-    if (e.key === 'Home') nextIdx = 0;
-    else if (e.key === 'End') nextIdx = items.length - 1;
+    if (e.key === KEYBOARD_KEY.HOME) nextIdx = 0;
+    else if (e.key === KEYBOARD_KEY.END) nextIdx = items.length - 1;
     else if (e.key === nextKey) nextIdx = idx + 1 < items.length ? idx + 1 : wrap ? 0 : idx;
     else if (e.key === prevKey) nextIdx = idx - 1 >= 0 ? idx - 1 : wrap ? items.length - 1 : idx;
 
@@ -106,7 +116,7 @@ export const bindRovingFocusRow = (
 /** Traps Tab/Shift+Tab and cycles Left/Right buttons cleanly inside an open modal container. */
 export const trapModalFocusKeyDown = (container: ParentNode | null | undefined, event: KeyboardEvent): void => {
   if (!container) return;
-  if (event.key !== 'Tab' && event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  if (event.key !== KEYBOARD_KEY.TAB && event.key !== KEYBOARD_KEY.ARROW_LEFT && event.key !== KEYBOARD_KEY.ARROW_RIGHT) return;
 
   const focusables = Array.from(container.querySelectorAll('button, input, select, a'))
     .map((n) => asInteractiveElement(n))
@@ -115,7 +125,7 @@ export const trapModalFocusKeyDown = (container: ParentNode | null | undefined, 
 
   const origin = resolveEventOrigin(event);
   const idx = origin ? focusables.indexOf(origin) : -1;
-  const step = event.key === 'ArrowLeft' || (event.key === 'Tab' && event.shiftKey) ? -1 : 1;
+  const step = event.key === KEYBOARD_KEY.ARROW_LEFT || (event.key === KEYBOARD_KEY.TAB && event.shiftKey) ? -1 : 1;
   const nextIdx = idx < 0 ? 0 : (idx + step + focusables.length) % focusables.length;
 
   event.preventDefault?.();

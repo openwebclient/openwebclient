@@ -1,3 +1,4 @@
+import { SBC_EVENTS } from '@openwebclient/ui-tokens';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, readElementChecked, readElementValue } from '@openwebclient/ui-kit/dom-utils';
 import type { ContainerDisplayMatrixController } from '../layout/containerLayoutObserver.ts';
 import { resolveDisplayLayout } from '../layout/displayMatrix.ts';
@@ -57,7 +58,7 @@ export class SbcLayoutInspector extends BaseElement {
     }, skipScaleValue);
     if (!patched) this.render();
 
-    if (emit) emitComponentEvent(this, 'sbc-layout-inspector-change', { layout, presetId: this._activePresetId, query: this._shareableQuery, boxLeaks: this._boxLeaks });
+    if (emit) emitComponentEvent(this, SBC_EVENTS.LAYOUT_INSPECTOR_CHANGE, { layout, presetId: this._activePresetId, query: this._shareableQuery, boxLeaks: this._boxLeaks });
     return layout;
   }
 
@@ -78,7 +79,7 @@ export class SbcLayoutInspector extends BaseElement {
     const layout = this._controller.setOverrideDimensions({ width: preset.width, height: preset.height });
 
     this.syncState(true, true);
-    emitComponentEvent(this, 'sbc-layout-inspector-preset', { preset, layout });
+    emitComponentEvent(this, SBC_EVENTS.LAYOUT_INSPECTOR_PRESET, { preset, layout });
     return layout;
   }
 
@@ -110,11 +111,11 @@ export class SbcLayoutInspector extends BaseElement {
     this._boxLeaks = this._lastAudit.totalLeaks;
 
     this.render();
-    emitComponentEvent(this, 'sbc-layout-inspector-sweep', { report: this._lastAudit });
+    emitComponentEvent(this, SBC_EVENTS.LAYOUT_INSPECTOR_SWEEP, { report: this._lastAudit });
     return this._lastAudit;
   }
 
-  private setOpenState(next: boolean): void { this._open = next; this.render(); emitComponentEvent(this, 'sbc-layout-inspector-toggle', { open: this._open }); }
+  private setOpenState(next: boolean): void { this._open = next; this.render(); emitComponentEvent(this, SBC_EVENTS.LAYOUT_INSPECTOR_TOGGLE, { open: this._open }); }
 
   render(): void {
     const root = ensureShadowRoot(this);
@@ -134,15 +135,14 @@ export class SbcLayoutInspector extends BaseElement {
 
     const wInput = root.querySelector('input[data-control="width"]'), hInput = root.querySelector('input[data-control="height"]');
     const onDimChange = (): void => { this.applyDimensions(readNum(wInput), readNum(hInput)); };
-    wInput?.addEventListener('change', onDimChange);
-    hInput?.addEventListener('change', onDimChange);
+    wInput?.addEventListener('change', onDimChange); hInput?.addEventListener('change', onDimChange);
     root.querySelector('button[data-action="rotate"]')?.addEventListener('click', () => this.rotateDimensions());
 
     const scaleInput = root.querySelector('input[data-control="scale"]');
     scaleInput?.addEventListener('input', () => this.setScale(readNum(scaleInput)));
     scaleInput?.addEventListener('change', () => this.setScale(readNum(scaleInput)));
     root.querySelector('button[data-action="sweep"]')?.addEventListener('click', () => this.runSweep());
-    bindThemeInspectorEvents(root, (themeId) => { this.render(); emitComponentEvent(this, 'sbc-layout-inspector-theme', { themeId }); });
+    bindThemeInspectorEvents(root, (themeId) => { this.render(); emitComponentEvent(this, SBC_EVENTS.LAYOUT_INSPECTOR_THEME, { themeId }); });
   }
 }
 
