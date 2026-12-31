@@ -1,4 +1,4 @@
-import { mergePlayerViewState } from '@openwebclient/app-kit/player';
+import { mergePlayerViewState, PLAYER_COMMAND } from '@openwebclient/app-kit/player';
 import {
   TRACK_SWITCH_MODE,
   type PlaybackAudioTrackDescriptor,
@@ -69,14 +69,14 @@ export const dispatchWorkbenchPlayerAction = async (
   if (!cmd) return;
   const cur = selectPlayerState(player);
 
-  if (cmd === 'toggle-play') {
+  if (cmd === PLAYER_COMMAND.TOGGLE_PLAY) {
     if (!isStreamLoaded()) await startDemoStream('OpenClient Workbench — Live Shaka Player Stream');
     else if (cur.status === 'playing') player.pause();
     else player.play();
     return;
   }
 
-  if (cmd === 'download') {
+  if (cmd === PLAYER_COMMAND.DOWNLOAD) {
     const item = cur.item?.id && options.resolveItem ? options.resolveItem(cur.item.id) : null;
     if (!item) { options.notify?.('No active title to download.'); return; }
     if (!options.download) { options.notify?.('Offline downloads are not supported in this host.'); return; }
@@ -84,7 +84,7 @@ export const dispatchWorkbenchPlayerAction = async (
     return;
   }
 
-  if (cmd === 'play-next') {
+  if (cmd === PLAYER_COMMAND.PLAY_NEXT) {
     const upNext = selectPlayerUpNext(player);
     if (!upNext) { options.notify?.('No next item is queued.'); return; }
     if (!options.playNext) { options.notify?.('Play Next is not supported in this host.'); return; }
@@ -92,9 +92,9 @@ export const dispatchWorkbenchPlayerAction = async (
     return;
   }
 
-  if (cmd === 'seek-back') player.seek(cur.positionSec - 10);
-  else if (cmd === 'seek-forward') player.seek(cur.positionSec + 10);
-  else if (cmd === 'set-subtitle' && detail.subtitleTrack) {
+  if (cmd === PLAYER_COMMAND.SEEK_BACK) player.seek(cur.positionSec - 10);
+  else if (cmd === PLAYER_COMMAND.SEEK_FORWARD) player.seek(cur.positionSec + 10);
+  else if (cmd === PLAYER_COMMAND.SET_SUBTITLE && detail.subtitleTrack) {
     player.setSubtitleTrack(detail.subtitleTrack);
     const subDescriptors = options.getSubtitleTrackDescriptors?.() ?? [];
     const hadBurnedIn = subDescriptors.some((t) => t.burnedIn);
@@ -122,7 +122,7 @@ export const dispatchWorkbenchPlayerAction = async (
     } else if (chosen) {
       await options.loadSidecarSubtitle?.(chosen);
     }
-  } else if (cmd === 'set-audio' && detail.audioTrack) {
+  } else if (cmd === PLAYER_COMMAND.SET_AUDIO && detail.audioTrack) {
     player.setAudioTrack(detail.audioTrack);
     const chosen = (options.getAudioTrackDescriptors?.() ?? []).find((t) => t.label === detail.audioTrack);
 
@@ -134,6 +134,6 @@ export const dispatchWorkbenchPlayerAction = async (
         audioTrack: detail.audioTrack,
       });
     }
-  } else if (cmd === 'set-rate' && detail.rate !== undefined) player.setPlaybackRate(detail.rate);
-  else if (cmd === 'skip') player.skipActiveSegment();
+  } else if (cmd === PLAYER_COMMAND.SET_RATE && detail.rate !== undefined) player.setPlaybackRate(detail.rate);
+  else if (cmd === PLAYER_COMMAND.SKIP) player.skipActiveSegment();
 };

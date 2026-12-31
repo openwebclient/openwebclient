@@ -1,3 +1,4 @@
+import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import type { PlayerElements } from '../template.ts';
@@ -129,6 +130,6 @@ export const bindPlayerOverlayActions = (host: VideoPlayerHostLike, els: PlayerE
   els.pauseOverlay?.addEventListener('click', () => {
     host._autoplayBlocked = false;
     host._state = { ...host._state, autoplayBlocked: false };
-    executePlayerButtonCommand(host, els, 'toggle-play');
+    executePlayerButtonCommand(host, els, PLAYER_COMMAND.TOGGLE_PLAY);
   });
 };

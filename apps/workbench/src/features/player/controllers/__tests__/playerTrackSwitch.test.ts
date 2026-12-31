@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { PLAYER_COMMAND } from '@openwebclient/app-kit/player';
 import { TRACK_SWITCH_MODE } from '@openwebclient/data-types/backend';
 import { createPlaybackEngine } from '@openwebclient/media-core';
 import { dispatchWorkbenchPlayerAction, type RenegotiateTrackOptions } from '../playerCommands.ts';
@@ -28,7 +29,7 @@ describe('workbench L0 player track switching & renegotiation (#382)', () => {
       renegotiateTrack: async (r: RenegotiateTrackOptions) => { renegotiations.push(r); },
     };
 
-    await dispatchWorkbenchPlayerAction(engine, { command: 'set-subtitle', subtitleTrack: 'English (Signs)' }, () => true, async () => {}, opts);
+    await dispatchWorkbenchPlayerAction(engine, { command: PLAYER_COMMAND.SET_SUBTITLE, subtitleTrack: 'English (Signs)' }, () => true, async () => {}, opts);
     assert.deepEqual(sidecars, ['sub-3']);
     assert.equal(renegotiations.length, 0);
 
@@ -36,11 +37,11 @@ describe('workbench L0 player track switching & renegotiation (#382)', () => {
       { id: 'sub-3', language: 'eng', label: 'English (Signs)', switchMode: TRACK_SWITCH_MODE.SIDECAR, burnedIn: false, url: 'https://jf.invalid/signs.ass' },
       { id: 'sub-4', language: 'eng', label: 'English (PGS)', switchMode: TRACK_SWITCH_MODE.SERVER_RENEGOTIATE, burnedIn: true },
     ];
-    await dispatchWorkbenchPlayerAction(engine, { command: 'set-subtitle', subtitleTrack: 'English (PGS)' }, () => true, async () => {}, opts);
+    await dispatchWorkbenchPlayerAction(engine, { command: PLAYER_COMMAND.SET_SUBTITLE, subtitleTrack: 'English (PGS)' }, () => true, async () => {}, opts);
     assert.equal(renegotiations[0]?.audioTrackId, 'audio-1');
     assert.equal(renegotiations[0]?.subtitleTrackId, 'sub-4');
 
-    await dispatchWorkbenchPlayerAction(engine, { command: 'set-audio', audioTrack: 'English' }, () => true, async () => {}, opts);
+    await dispatchWorkbenchPlayerAction(engine, { command: PLAYER_COMMAND.SET_AUDIO, audioTrack: 'English' }, () => true, async () => {}, opts);
     assert.equal(renegotiations[1]?.audioTrackId, 'audio-2');
     assert.equal(renegotiations[1]?.subtitleTrackId, 'sub-4');
   });

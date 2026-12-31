@@ -1,3 +1,5 @@
+import type { PLAYER_COMMAND } from '@openwebclient/data-types/player';
+
 /** Structural stage element contract manipulated by `TheaterController`. */
 export interface TheaterStageLike {
   getAttribute?(name: string): string | null;
@@ -15,7 +17,7 @@ export interface TheaterButtonLike {
 
 /** Detail payload emitted with `'sbc-player-action'` when theater mode changes. */
 export type TheaterActionDetail = {
-  readonly command: 'toggle-theater';
+  readonly command: typeof PLAYER_COMMAND.TOGGLE_THEATER;
   readonly theater: boolean;
 };
 

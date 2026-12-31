@@ -1,3 +1,4 @@
+import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import {
@@ -64,12 +65,12 @@ export const createPlayerParityIntegration = (
       if (nextState.visible) els.upNextBanner.style.display = 'none';
     },
     onPlayNext: () => {
-      executePlayerButtonCommand(host, els, 'play-next');
+      executePlayerButtonCommand(host, els, PLAYER_COMMAND.PLAY_NEXT);
     },
     onReplay: () => {
       els.video.currentTime = 0;
       void els.video.play?.().catch(() => false);
-      emitComponentEvent(host, 'sbc-player-action', { command: 'replay' });
+      emitComponentEvent(host, 'sbc-player-action', { command: PLAYER_COMMAND.REPLAY });
     },
   });
 

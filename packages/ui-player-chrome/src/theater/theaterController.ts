@@ -1,3 +1,4 @@
+import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type {
   TheaterActionDetail,
@@ -77,7 +78,7 @@ export class TheaterController {
     if (!changed) return this.theater;
 
     const detail: TheaterActionDetail = {
-      command: 'toggle-theater',
+      command: PLAYER_COMMAND.TOGGLE_THEATER,
       theater: this.theater,
     };
     emitComponentEvent(this.host, 'sbc-player-action', detail);

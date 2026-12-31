@@ -1,6 +1,8 @@
+import type { PlayerCommand } from '@openwebclient/data-types/player';
+
 /** Command payload emitted by `<sbc-video-player>` transport controls. */
 export interface PlayerActionDetail {
-  readonly command?: string;
+  readonly command?: PlayerCommand;
   readonly subtitleTrack?: string;
   readonly audioTrack?: string;
   readonly rate?: number;

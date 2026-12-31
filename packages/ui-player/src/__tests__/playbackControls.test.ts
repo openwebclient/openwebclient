@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import type { StreamAdapterLike, VideoQualityLevel } from '@openwebclient/media-core/types';
 import type { PlayerDriverLike } from '#player/constants';
 import { applyStoredPlaybackControls } from '#player/controllers/playback/playbackPreferencesController';
@@ -137,13 +138,13 @@ describe('persisted playback speed and quality controls', () => {
       assert.equal(el.playerState.playbackRate, 2);
       assert.equal(video.playbackRate, 2);
       assert.deepEqual(driver.rates.at(-1), 2);
-      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: 'set-rate', rate: 2 }));
+      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: PLAYER_COMMAND.SET_RATE, rate: 2 }));
       assert.equal(el._els.playbackStatus?.textContent, 'Speed 2x');
 
       assert.equal(el.setPlaybackSpeed(3), 3);
       assert.equal(el.playbackSpeed, 3);
       assert.equal(video.playbackRate, 3);
-      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: 'set-rate', rate: 3 }));
+      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: PLAYER_COMMAND.SET_RATE, rate: 3 }));
 
       el.playbackSpeed = 1.25;
       assert.equal(getPlayerPreferences().playbackSpeed, 1.25);
@@ -155,7 +156,7 @@ describe('persisted playback speed and quality controls', () => {
       assert.equal(el.playerState.playbackRate, 1);
       assert.equal(video.playbackRate, 1);
       assert.equal(selRate.value, '1');
-      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: 'set-rate', rate: 1 }));
+      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: PLAYER_COMMAND.SET_RATE, rate: 1 }));
       assert.equal(el._els.playbackStatus?.textContent, 'Speed 1x');
 
       el.setPlaybackSpeed(Number.NaN);
@@ -192,14 +193,14 @@ describe('persisted playback speed and quality controls', () => {
       assert.equal(getPlayerPreferences().qualityCeiling, '720p');
       assert.equal(el.qualityCeiling, '720p');
       assert.deepEqual(adapter.ceilings, [720]);
-      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: 'set-quality', qualityCeiling: '720p' }));
+      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: PLAYER_COMMAND.SET_QUALITY, qualityCeiling: '720p' }));
       assert.equal(el._els.playbackStatus?.textContent, 'Quality: Up to 720p');
 
       selQuality.value = 'auto';
       selQuality.dispatchEvent({ type: 'change' });
       assert.equal(getPlayerPreferences().qualityCeiling, 'auto');
       assert.deepEqual(adapter.ceilings, [720, null]);
-      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: 'set-quality', qualityCeiling: 'auto' }));
+      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: PLAYER_COMMAND.SET_QUALITY, qualityCeiling: 'auto' }));
       assert.equal(el._els.playbackStatus?.textContent, 'Quality: Auto');
 
       assert.equal(el.setQualityCeiling('1080p'), '1080p');
@@ -273,8 +274,8 @@ describe('persisted playback speed and quality controls', () => {
       assert.equal(selRate.value, '2');
       assert.equal(selQuality.value, '480p');
       assert.deepEqual(adapter.ceilings.at(-1), 480);
-      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: 'set-rate', rate: 2 }));
-      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: 'set-quality', qualityCeiling: '480p' }));
+      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: PLAYER_COMMAND.SET_RATE, rate: 2 }));
+      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: PLAYER_COMMAND.SET_QUALITY, qualityCeiling: '480p' }));
       assert.equal(el._els.playbackStatus?.textContent, 'Quality: Up to 480p');
 
       const callsBefore = adapter.ceilings.length;
@@ -311,7 +312,7 @@ describe('persisted playback speed and quality controls', () => {
 
       el.setQualityCeiling('480p');
       assert.equal(el._els.playbackStatus?.textContent, 'Quality preference saved (480p); this stream keeps its current quality.');
-      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: 'set-quality', qualityCeiling: '480p' }));
+      assert.ok(hasEvent(dispatched, 'sbc-player-action', { command: PLAYER_COMMAND.SET_QUALITY, qualityCeiling: '480p' }));
     } finally {
       el.disconnectedCallback();
       updatePlayerPreferences(DEFAULT_PLAYER_PREFERENCES);

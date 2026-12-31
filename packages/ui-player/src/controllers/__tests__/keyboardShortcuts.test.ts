@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import {
   adjustPlayerVolume,
   getPlayerControlRow,
@@ -33,7 +34,7 @@ describe('keyboardShortcuts', () => {
 
     assert.equal(handlePlayerShortcutKey(el, els, (m) => toasts.push(m), 'c', 'DIV', null), true);
     assert.equal(el._state.subtitleTrack, 'en-US');
-    assert.ok(dispatched.some((e) => e.type === 'sbc-player-action' && e.detail['command'] === 'set-subtitle'));
+    assert.ok(dispatched.some((e) => e.type === 'sbc-player-action' && e.detail['command'] === PLAYER_COMMAND.SET_SUBTITLE));
 
     assert.equal(handlePlayerShortcutKey(el, els, (m) => toasts.push(m), '5', 'DIV', null), true);
     assert.equal(els.video.currentTime, 50);

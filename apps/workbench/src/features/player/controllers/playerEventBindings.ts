@@ -1,4 +1,4 @@
-import type { ResolvedPlaybackInfoLike } from '@openwebclient/app-kit/player';
+import { PLAYER_COMMAND, type ResolvedPlaybackInfoLike } from '@openwebclient/app-kit/player';
 import { STORE_ACTIONS, type ClientState, type EventBus, type ReactiveStore } from '@openwebclient/core';
 import type { PlaybackAudioTrackDescriptor, PlaybackSubtitleTrackDescriptor } from '@openwebclient/data-types/backend';
 import type { PlaybackEngine } from '@openwebclient/media-core';
@@ -73,7 +73,7 @@ export const bindPlayerEvents = (deps: WorkbenchPlayerEventDeps): (() => void) =
     const command = detail?.command;
     const active = deps.getActivePlayingItem() ?? deps.getActiveItems()[0];
     const playerEl = deps.getPlayerEl();
-    const busyCommand = command === 'download' || command === 'play-next' ? command : null;
+    const busyCommand = command === PLAYER_COMMAND.DOWNLOAD || command === PLAYER_COMMAND.PLAY_NEXT ? command : null;
     if (playerEl && busyCommand) playerEl.busyCommand = busyCommand;
 
     try {
