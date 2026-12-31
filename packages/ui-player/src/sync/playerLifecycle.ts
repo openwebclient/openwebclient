@@ -95,6 +95,7 @@ export const resetVideoPlayerHost = (
 
   host._liveStartPosSec = null;
   host._streamTextTracks = [];
+  host._subtitleFallbackActive = false;
   host._subtitleLoadError = null;
   host._subtitleDiag = DEFAULT_SUBTITLE_DIAGNOSTICS;
 

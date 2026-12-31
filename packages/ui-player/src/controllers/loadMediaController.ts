@@ -1,3 +1,4 @@
+import { diffSubtitleTrackManifest, type SubtitleTextFetcher } from '@openwebclient/playback-core';
 import type { ShakaModuleLike, SkipSegment } from '@openwebclient/data-types';
 import type { EventBus } from '@openwebclient/data-types/runtime';
 import { parseBif } from '@openwebclient/media-parsers/bif';
@@ -31,6 +32,10 @@ export interface LoadPlayerMediaOptions {
   driverFactory?: RegisteredVideoDriverFactory | null;
   subtitlesText?: string | null;
   subtitlesUrl?: string | null;
+  subtitleFallbackUrls?: ReadonlyArray<string>;
+  subtitleRequiresServerBurnIn?: boolean;
+  subtitleFetcher?: SubtitleTextFetcher;
+  subtitleTimeoutMs?: number;
   assSubtitleUrl?: string | null;
   fontAttachmentUrls?: ReadonlyArray<string>;
   jassubLoader?: () => Promise<JassubConstructorLike | null>;
@@ -114,7 +119,11 @@ export const loadPlayerMedia = async (
     host._qos = host._driver.getQos();
     host._autoplayMuted = Boolean(result.autoplay?.mutedFallback && host._els.video.muted);
 
-    const syncTracks = (): void => syncDiscoveredMediaTracks(host, result.adapter, Boolean(opts.subtitlesUrl));
+    const syncTracks = (): void => {
+      syncDiscoveredMediaTracks(host, result.adapter, Boolean(opts.subtitlesUrl || opts.subtitleFallbackUrls?.length));
+      const diff = diffSubtitleTrackManifest(host._lastSubtitleTrackManifest ?? [], host._state.subtitleTracks);
+      if (diff.hasChanges) host._lastSubtitleTrackManifest = [...host._state.subtitleTracks];
+    };
     syncTracks();
     applyStoredPlaybackControls(host);
     syncPlayerAudioUi(host, host._els.video, host._els);

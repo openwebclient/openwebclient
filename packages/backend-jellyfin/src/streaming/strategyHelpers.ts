@@ -1,5 +1,10 @@
 import type { L0PlaybackProtocol, L0SubtitleDescriptor } from '@openwebclient/backend-contract/l0';
-import type { JellyfinMediaSource, JellyfinMediaStream } from '../playbackMetadata.ts';
+import {
+  buildJellyfinSubtitleFallbackUrls,
+  isImageSubtitleCodec,
+  type JellyfinMediaSource,
+  type JellyfinMediaStream,
+} from '../playbackMetadata.ts';
 
 /** Normalized audio or subtitle track descriptor returned by `selectPlaybackStrategy`. */
 export interface PlaybackTrackDescriptor {
@@ -10,6 +15,8 @@ export interface PlaybackTrackDescriptor {
   readonly isDefault: boolean;
   readonly isExternal?: boolean;
   readonly deliveryUrl?: string;
+  readonly fallbackUrls?: ReadonlyArray<string>;
+  readonly requiresServerBurnIn?: boolean;
   readonly label: string;
 }
 
@@ -44,6 +51,7 @@ export const mapPlaybackTrack = (
   prefix: string,
   origin: string,
   accessToken?: string | null,
+  subtitleTarget?: { readonly itemId: string; readonly mediaSourceId: string },
 ): PlaybackTrackDescriptor => {
   const index = typeof stream.Index === 'number' ? stream.Index : 0;
   const label = stream.Language || stream.DisplayTitle || `${prefix}-${String(index)}`;
@@ -55,6 +63,14 @@ export const mapPlaybackTrack = (
     ? `${rawDeliveryUrl}${rawDeliveryUrl.includes('?') ? '&' : '?'}api_key=${encodeURIComponent(accessToken)}`
     : rawDeliveryUrl;
 
+  const isSub = prefix === 'sub' && subtitleTarget !== undefined;
+  const requiresServerBurnIn = isSub ? isImageSubtitleCodec(stream.Codec) : undefined;
+  const fallbackUrls = isSub && !requiresServerBurnIn
+    ? buildJellyfinSubtitleFallbackUrls(origin, subtitleTarget.itemId, subtitleTarget.mediaSourceId, stream, accessToken)
+    : isSub
+      ? []
+      : undefined;
+
   return {
     index,
     language: stream.Language || 'und',
@@ -62,6 +78,8 @@ export const mapPlaybackTrack = (
     ...(stream.Codec ? { codec: stream.Codec } : {}),
     isDefault: Boolean(stream.IsDefault),
     ...(deliveryUrl ? { isExternal: true, deliveryUrl } : {}),
+    ...(fallbackUrls !== undefined ? { fallbackUrls } : {}),
+    ...(requiresServerBurnIn !== undefined ? { requiresServerBurnIn } : {}),
     label,
   };
 };

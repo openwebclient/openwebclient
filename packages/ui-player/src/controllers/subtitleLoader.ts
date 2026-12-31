@@ -1,3 +1,4 @@
+import { fetchSubtitleWithFallback, type SubtitleTextFetcher } from '@openwebclient/playback-core';
 import { fetchTextWithTimeout } from '@openwebclient/primitives/http';
 import {
   createLazyJassubBridge,
@@ -10,6 +11,10 @@ import type { VideoPlayerHostLike } from '../constants.ts';
 export interface LoadSubtitlesInput {
   subtitlesText?: string | null;
   subtitlesUrl?: string | null;
+  subtitleFallbackUrls?: ReadonlyArray<string>;
+  subtitleRequiresServerBurnIn?: boolean;
+  subtitleFetcher?: SubtitleTextFetcher;
+  subtitleTimeoutMs?: number;
   assSubtitleUrl?: string | null;
   fontAttachmentUrls?: ReadonlyArray<string>;
   jassubLoader?: () => Promise<JassubConstructorLike | null>;
@@ -21,6 +26,17 @@ export const loadPlayerSubtitles = async (
   input: LoadSubtitlesInput,
 ): Promise<void> => {
   host._subtitleLoadError = null;
+  host._subtitleFallbackActive = false;
+
+  if (input.subtitleRequiresServerBurnIn) {
+    host._cues = [];
+    host._subtitleLoadError = {
+      kind: 'bitmap-burnin-required',
+      message: 'Bitmap subtitle track requires server-side burn-in transcode',
+      action: 'transcode-burn-in',
+    };
+    return;
+  }
 
   if (input.assSubtitleUrl) {
     try {
@@ -61,20 +77,32 @@ export const loadPlayerSubtitles = async (
     return;
   }
 
-  if (input.subtitlesUrl) {
-    try {
-      const rawSubtitles = await fetchTextWithTimeout(input.subtitlesUrl, { timeoutMs: 8000 });
-      host._cues = rawSubtitles ? parseSubtitles(rawSubtitles) : [];
-      if (!rawSubtitles) {
-        host._subtitleLoadError = { kind: 'fetch-error', message: 'Subtitle URL returned empty response or failed HTTP fetch' };
-      } else if (host._cues.length === 0) {
-        host._subtitleLoadError = { kind: 'parse-error', message: 'Subtitle file parsed with 0 valid cues' };
-      }
-    } catch (err: unknown) {
+  const fallbackUrls = Array.from(new Set([...(input.subtitlesUrl ? [input.subtitlesUrl] : []), ...(input.subtitleFallbackUrls ?? [])]));
+
+  if (fallbackUrls.length > 0) {
+    const res = await fetchSubtitleWithFallback({
+      fallbackUrls,
+      ...(input.subtitleTimeoutMs !== undefined ? { timeoutMs: input.subtitleTimeoutMs } : {}),
+      ...(input.subtitleFetcher !== undefined ? { fetcher: input.subtitleFetcher } : {}),
+    });
+
+    if (!res.payload || (res.state !== 'ok' && res.state !== 'fallback-active')) {
       host._cues = [];
       host._subtitleLoadError = {
-        kind: 'fetch-error',
-        message: err instanceof Error ? err.message : String(err),
+        kind: input.subtitleFallbackUrls?.length ? 'extraction-failed' : 'fetch-error',
+        message: res.failureReason || 'Subtitle URL returned empty response or failed HTTP fetch',
+        action: res.action ?? 'retry',
+      };
+      return;
+    }
+
+    host._subtitleFallbackActive = res.usedFallback;
+    host._cues = parseSubtitles(res.payload);
+    if (host._cues.length === 0) {
+      host._subtitleLoadError = {
+        kind: 'parse-error',
+        message: 'Subtitle file parsed with 0 valid cues',
+        action: 'retry',
       };
     }
     return;

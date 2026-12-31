@@ -70,7 +70,9 @@ export const selectPlaybackStrategy = (input: SelectPlaybackStrategyInput): Play
   const headers: Record<string, string> = input.authHeader ? { Authorization: input.authHeader, 'X-Emby-Authorization': input.authHeader } : {};
 
   const audioTracks = streams.filter((s) => s.Type === 'Audio').map((s) => mapPlaybackTrack(s, 'audio', origin, input.accessToken));
-  const subtitleTracks = streams.filter((s) => s.Type === 'Subtitle').map((s) => mapPlaybackTrack(s, 'sub', origin, input.accessToken));
+  const subtitleTracks = streams
+    .filter((s) => s.Type === 'Subtitle')
+    .map((s) => mapPlaybackTrack(s, 'sub', origin, input.accessToken, { itemId: input.itemId, mediaSourceId }));
 
   const sourceDescriptor = createPlaybackSourceDescriptor({
     url: streamUrl,
@@ -83,7 +85,10 @@ export const selectPlaybackStrategy = (input: SelectPlaybackStrategyInput): Play
       language: t.language,
       label: t.label,
       format: toL0SubtitleFormat(t.codec),
+      ...(t.codec ? { codec: t.codec } : {}),
       ...(t.deliveryUrl ? { url: t.deliveryUrl } : {}),
+      ...(t.fallbackUrls ? { fallbackUrls: t.fallbackUrls } : {}),
+      ...(t.requiresServerBurnIn !== undefined ? { requiresServerBurnIn: t.requiresServerBurnIn } : {}),
       embedded: !t.isExternal,
       default: t.isDefault,
     })),

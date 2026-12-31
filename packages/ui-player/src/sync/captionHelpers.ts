@@ -1,3 +1,4 @@
+import type { SubtitleRecoveryAction } from '@openwebclient/data-types/media';
 import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerViewState, type SubtitleDiagnostics } from '../constants.ts';
 import type { PlayerElements } from '../template.ts';
 
@@ -5,7 +6,12 @@ import type { PlayerElements } from '../template.ts';
 export interface CaptionSyncContext {
   liveStartPosSec?: number | null;
   streamTextTracks?: ReadonlyArray<string>;
-  subtitleLoadError?: { kind: 'fetch-error' | 'parse-error' | 'render-error'; message: string } | null;
+  fallbackActive?: boolean;
+  subtitleLoadError?: {
+    kind: 'fetch-error' | 'parse-error' | 'render-error' | 'bitmap-burnin-required' | 'extraction-failed';
+    message: string;
+    action?: SubtitleRecoveryAction;
+  } | null;
   hasAssBridge?: boolean;
 }
 

@@ -1,5 +1,5 @@
 import type { SubtitleStyleOptions } from '@openwebclient/media-core/types';
-import type { SkipSegment } from '@openwebclient/data-types/media';
+import type { SkipSegment, SubtitleRecoveryAction } from '@openwebclient/data-types/media';
 import {
   getPlayerPreferences,
   updatePlayerPreferences,
@@ -24,10 +24,13 @@ export type SubtitleStatusKind =
   | 'active-cues'
   | 'active-native'
   | 'active-ass'
+  | 'fallback-active'
   | 'source-unavailable'
   | 'fetch-error'
   | 'parse-error'
-  | 'render-error';
+  | 'render-error'
+  | 'bitmap-burnin-required'
+  | 'extraction-failed';
 
 /** Structured subtitle pipeline status surfaced in UI diagnostics and `sbc-subtitle-status` events. */
 export interface SubtitleDiagnostics {
@@ -36,6 +39,7 @@ export interface SubtitleDiagnostics {
   readonly message: string;
   readonly cueCount: number;
   readonly sourceKind: 'none' | 'sidecar-vtt' | 'sidecar-ass' | 'embedded-stream';
+  readonly action?: SubtitleRecoveryAction | null;
 }
 
 /** Idle default subtitle diagnostics state when captions are turned off. */
@@ -45,6 +49,7 @@ export const DEFAULT_SUBTITLE_DIAGNOSTICS: SubtitleDiagnostics = Object.freeze({
   message: '',
   cueCount: 0,
   sourceKind: 'none',
+  action: null,
 });
 
 /** Renderable view state synchronized into `SbcVideoPlayer` shadow DOM controls. */

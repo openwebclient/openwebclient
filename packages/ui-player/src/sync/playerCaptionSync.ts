@@ -16,21 +16,30 @@ const resolveCaptionDiagnostics = (
   const hasStreamTrack = (liveCtx?.streamTextTracks?.length ?? 0) > 0;
   if (liveCtx?.subtitleLoadError) {
     const kind = liveCtx.subtitleLoadError.kind;
+    const action = liveCtx.subtitleLoadError.action ?? null;
+    const actionTag = action ? ` [${action}]` : '';
     return Object.freeze({
       status: kind, track,
-      message: `Subtitles (${track}) · ${kind.replace('-', ' ')}: ${liveCtx.subtitleLoadError.message}`,
-      cueCount, sourceKind: 'none',
+      message: `Subtitles (${track}) · ${kind.replace(/-/g, ' ')}: ${liveCtx.subtitleLoadError.message}${actionTag}`,
+      cueCount, sourceKind: 'none', action,
     });
   }
 
-  if (liveCtx?.hasAssBridge) return Object.freeze({ status: 'active-ass', track, message: '', cueCount, sourceKind: 'sidecar-ass' });
-  if (cueCount > 0) return Object.freeze({ status: 'active-cues', track, message: '', cueCount, sourceKind: 'sidecar-vtt' });
-  if (hasShowingNative || hasStreamTrack) return Object.freeze({ status: 'active-native', track, message: '', cueCount: 0, sourceKind: 'embedded-stream' });
+  if (liveCtx?.hasAssBridge) return Object.freeze({ status: 'active-ass', track, message: '', cueCount, sourceKind: 'sidecar-ass', action: null });
+  if (liveCtx?.fallbackActive && cueCount > 0) {
+    return Object.freeze({
+      status: 'fallback-active', track,
+      message: `Subtitles (${track}) · Fallback active`,
+      cueCount, sourceKind: 'sidecar-vtt', action: null,
+    });
+  }
+  if (cueCount > 0) return Object.freeze({ status: 'active-cues', track, message: '', cueCount, sourceKind: 'sidecar-vtt', action: null });
+  if (hasShowingNative || hasStreamTrack) return Object.freeze({ status: 'active-native', track, message: '', cueCount: 0, sourceKind: 'embedded-stream', action: null });
 
   const msg = state.isLive
     ? `CC (${track}) · Broadcast provides no embedded caption track`
     : `CC (${track}) · Source provides no subtitle track for this title`;
-  return Object.freeze({ status: 'source-unavailable', track, message: msg, cueCount: 0, sourceKind: 'none' });
+  return Object.freeze({ status: 'source-unavailable', track, message: msg, cueCount: 0, sourceKind: 'none', action: null });
 };
 
 /** Synchronizes active WebVTT/native/ASS captions and subtitle status banners into shadow DOM. */
@@ -69,7 +78,11 @@ export const syncCaption = (
   if (statusEl) {
     statusEl.style.display = diag.message ? 'block' : 'none';
     statusEl.textContent = diag.message;
-    statusEl.setAttribute?.('data-severity', diag.status === 'source-unavailable' ? 'warn' : diag.message ? 'error' : 'ok');
+    const severity = diag.status === 'source-unavailable' || diag.status === 'fallback-active'
+      ? 'warn'
+      : diag.message ? 'error' : 'ok';
+    statusEl.setAttribute?.('data-severity', severity);
+    statusEl.setAttribute?.('data-action', diag.action ?? '');
   }
 
   if (!text) {

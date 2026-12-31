@@ -11,6 +11,9 @@ export interface L0SubtitleDescriptor {
   readonly label: string;
   readonly format: 'vtt' | 'srt' | 'ass' | 'ttml' | (string & {});
   readonly url?: string;
+  readonly codec?: string;
+  readonly fallbackUrls?: ReadonlyArray<string>;
+  readonly requiresServerBurnIn?: boolean;
   readonly embedded?: boolean;
   readonly forced?: boolean;
   readonly default?: boolean;

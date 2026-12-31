@@ -82,5 +82,21 @@ describe('playbackMetadata helpers', () => {
       srtAfterPgs.subtitlesUrl,
       'https://jf.local/Videos/ep-3/src-3/Subtitles/2/0/Stream.vtt?api_key=tok-vtt',
     );
+    assert.equal(srtAfterPgs.requiresServerBurnIn, false);
+    assert.deepEqual(srtAfterPgs.fallbackUrls, [
+      'https://jf.local/Videos/ep-3/src-3/Subtitles/2/0/Stream.vtt?api_key=tok-vtt',
+      'https://jf.local/Videos/ep-3/src-3/Subtitles/2/Stream.srt?api_key=tok-vtt',
+    ]);
+
+    const pgsSelected = extractJellyfinSubtitleAssets(
+      'https://jf.local',
+      'ep-3',
+      'src-3',
+      [{ Type: 'Subtitle', Codec: 'pgssub', Index: 1, IsDefault: true }],
+      1,
+      'tok-vtt',
+    );
+    assert.equal(pgsSelected.requiresServerBurnIn, true);
+    assert.deepEqual(pgsSelected.fallbackUrls, []);
   });
 });

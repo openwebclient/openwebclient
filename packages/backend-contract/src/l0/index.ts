@@ -35,3 +35,13 @@ export {
   type L0TrickplayDescriptor,
   type PlaybackSourceDescriptor,
 } from './playback.ts';
+export {
+  createSubtitleTrackDeliveryDescriptor,
+  isSubtitleTrackDeliveryDescriptor,
+  type SubtitleDiagnosticState,
+  type SubtitleDiagnosticStatus,
+  type SubtitleFallbackResolution,
+  type SubtitleFallbackResolverPort,
+  type SubtitleRecoveryAction,
+  type SubtitleTrackDeliveryDescriptor,
+} from './subtitleDelivery.ts';
