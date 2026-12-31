@@ -123,6 +123,7 @@
     "bench:tv": "npm run build:lib && node scripts/benchmark-tv-budgets.ts",
     "bench:tv:run": "node scripts/benchmark-tv-budgets.ts",
     "bench:container:run": "node scripts/check-workbench-bundles.ts",
+    "qualify:workbench": "node scripts/qualify-workbench.ts",
     "test:coverage": "npm run build:lib && node --test --experimental-test-coverage '--test-coverage-include=packages/*/dist/**' 'packages/*/src/**/__tests__/*.test.ts' 'src/**/__tests__/*.test.ts' 'apps/workbench/src/**/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'",
     "test:coverage:run": "node --test --experimental-test-coverage '--test-coverage-include=packages/*/dist/**' 'packages/*/src/**/__tests__/*.test.ts' 'src/**/__tests__/*.test.ts' 'apps/workbench/src/**/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'",
     "test:coverage:gate": "npm run build:lib && npx build-once-spa coverage-gate --root . --min-lines 80 --min-branches 75 --min-funcs 80 --include 'packages/*/dist/**' --tests 'packages/*/src/__tests__/*.test.ts,packages/*/src/*/__tests__/*.test.ts,packages/*/src/*/*/__tests__/*.test.ts,packages/*/src/*/*/*/__tests__/*.test.ts,src/*/__tests__/*.test.ts,apps/workbench/src/__tests__/*.test.ts,apps/workbench/src/*/__tests__/*.test.ts,apps/workbench/src/*/*/__tests__/*.test.ts,apps/workbench/src/*/*/*/__tests__/*.test.ts,scripts/__tests__/*.test.ts,scripts/*/__tests__/*.test.ts,tests/*.integration.test.ts,tests/*.contract.test.ts'",

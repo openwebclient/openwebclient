@@ -3,7 +3,7 @@
  * `apps/workbench/index.html` into `@openwebclient/ui-chrome/shell`.
  */
 export const WORKBENCH_PANEL_STYLES = [
-  `#openclient-view-host:not([data-panel="home"]){display:flex;flex-direction:column;gap:1.25rem;min-width:0;max-width:100%;padding:1.5rem 2.25rem 3rem}`,
+  `#openclient-view-host:not([data-panel="home"]){display:flex;flex-direction:column;gap:1.25rem;min-width:0;max-width:100%;padding:1.5rem var(--sbc-slot-x,2.25rem) 3rem}`,
   `#openclient-view-host[data-panel="home"]{display:flex;flex-direction:column;gap:0;min-width:0;max-width:100%}`,
   `.capability-strip{display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;padding:.55rem .9rem;border-radius:var(--sbc-radius-md,10px);background:var(--sbc-tint-subtle,color-mix(in srgb,currentColor 3%,transparent));border:1px solid var(--sbc-border,rgba(255,255,255,.08));font-size:.78rem;font-weight:600;color:var(--sbc-text-muted,#8b93a4)}`,
   `.downloads-slot{margin-bottom:1rem}`,
@@ -23,7 +23,7 @@ export const WORKBENCH_PANEL_STYLES = [
   `.comic-dir-badge{position:absolute;top:.65rem;right:.65rem;padding:.22rem .55rem;border-radius:999px;background:rgba(9,9,11,.86);color:#fafafa;font-size:.72rem;font-weight:700;letter-spacing:.04em;border:1px solid var(--sbc-border-strong,color-mix(in srgb,#ffffff 20%,transparent))}`,
   `.comic-card-body{display:grid;gap:.45rem;padding:.9rem;flex:1}`,
   `.comic-card-body h3{margin:0;font-size:1.02rem}`,
-  `.comic-card-body h3 a{color:inherit;text-decoration:none}`,
+  `.comic-card-body h3 a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}`,
   `.comic-meta,.comic-attribution{margin:0;font-size:.8rem;color:var(--sbc-text-muted,#c5a8e6)}`,
   `.comic-card-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:.35rem}`,
 ].join('\n');

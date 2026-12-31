@@ -42,6 +42,6 @@ export const SBC_SHELL_BASE_CSS = [
   `@media (prefers-reduced-motion:reduce){[data-boot-shell]{animation-duration:.01ms;animation-delay:${SBC_UI_CONSTANTS.BOOT_SHELL_DELAY_MS}ms}}`,
   `.sbc-panel-header{margin:0 0 1.25rem;display:grid;gap:.35rem}`,
   `.sbc-panel-header h1{margin:0;font-family:${SBC_DESIGN_TOKENS.fontDisplay};font-size:clamp(1.35rem,2.4vw,1.9rem);font-weight:800;letter-spacing:-.02em;color:${SBC_DESIGN_TOKENS.text}}`,
-  `.sbc-panel-header p{margin:0;font-size:.94rem;color:${SBC_DESIGN_TOKENS.textMuted};max-width:68ch}`,
+  `.sbc-panel-header p{margin:0;font-size:.875rem;color:${SBC_DESIGN_TOKENS.textMuted};max-inline-size:34em}`,
   `.sbc-empty-card{padding:1.25rem;border-radius:${SBC_DESIGN_TOKENS.radiusMd};border:1px dashed ${SBC_DESIGN_TOKENS.borderStrong};background:${SBC_DESIGN_TOKENS.surface};color:${SBC_DESIGN_TOKENS.textSecondary};display:grid;gap:.5rem}`,
 ].join('\n');
