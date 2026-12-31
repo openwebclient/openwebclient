@@ -1,4 +1,12 @@
-import { ALL_ROUTE_SLICES, compileRoutes, isAppViewId, resolveAppRoute, type AppViewId } from '../routing/index.ts';
+import {
+  ALL_ROUTE_SLICES,
+  assertNavItemsCoveredByRoutes,
+  assertRoutesCoveredByRegistry,
+  compileRoutes,
+  resolveAppRoute,
+  type AppRouteMeta,
+  type AppViewId,
+} from '../routing/index.ts';
 import { mountOpenClientShell } from './mountOpenClientShell.ts';
 import { createStandardShellEventBinder } from './standardShellEventBinder.ts';
 import type { OpenClientAppHandle, OpenClientAppOptions } from './types.ts';
@@ -7,17 +15,24 @@ import type { OpenClientAppHandle, OpenClientAppOptions } from './types.ts';
  * Turnkey OpenClient SPA bootstrapper wiring `mountOpenClientShell`,
  * `createStandardShellEventBinder`, and `router.subscribe(...)`.
  */
-export const createOpenClientApp = <TCtx = unknown>(
-  options: OpenClientAppOptions<TCtx>,
-): OpenClientAppHandle<TCtx> => {
-  const shell = mountOpenClientShell(options);
-  const routes = options.routes ?? compileRoutes(ALL_ROUTE_SLICES);
+export const createOpenClientApp = <TCtx = unknown, TView extends AppViewId = AppViewId>(
+  options: OpenClientAppOptions<TCtx, TView>,
+): OpenClientAppHandle<TCtx, TView> => {
+  const customRoutes = options.routes;
+  const routes: ReadonlyArray<AppRouteMeta> = customRoutes ?? compileRoutes(ALL_ROUTE_SLICES);
+  if (customRoutes) assertRoutesCoveredByRegistry(customRoutes, options.viewRegistry);
+  if (options.navItems) assertNavItemsCoveredByRoutes(options.navItems, routes);
+  const shell = mountOpenClientShell<TCtx, TView>(options);
 
-  const resolveViewForPath = (path: string, matchedView?: string): AppViewId => {
-    if (isAppViewId(matchedView)) return matchedView;
+  const isTargetView = (v: string): v is TView => (customRoutes ? customRoutes.some((r) => r.view === v) : routes.some((r) => r.view === v));
+
+  const resolveViewForPath = (path: string, matchedView?: string): TView => {
+    if (matchedView && isTargetView(matchedView)) return matchedView;
     if (options.resolveView) return options.resolveView(path);
-    const resolved = resolveAppRoute(routes, path).matched.view;
-    return isAppViewId(resolved) ? resolved : 'home';
+    if (customRoutes) return resolveAppRoute(customRoutes, path).matched.view;
+    const fallback = resolveAppRoute(routes, path).matched.view;
+    if (isTargetView(fallback)) return fallback;
+    throw new Error(`Unresolved view "${fallback}" for path "${path}"`);
   };
 
   const renderCurrent = async (path: string, params: Readonly<Record<string, string>>, matchedView?: string): Promise<void> => {

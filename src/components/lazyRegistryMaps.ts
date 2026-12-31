@@ -1,4 +1,4 @@
-import { VIEW_COMPONENT_GROUPS, type ComponentGroupId } from '@openwebclient/app-kit/routing';
+import { VIEW_COMPONENT_GROUPS, type AppViewId, type ComponentGroupId } from '@openwebclient/app-kit/routing';
 
 export type { ComponentGroupId };
 
@@ -33,4 +33,4 @@ export const COMPONENT_GROUP_MAP: Readonly<Record<string, ComponentGroupId>> = /
 });
 
 /** Maps shared route view IDs across workbench and composer apps to minimal component groups, derived from `APP_ROUTE_MANIFEST`. */
-export const COMPONENT_VIEW_GROUPS: Readonly<Record<string, readonly ComponentGroupId[]>> = VIEW_COMPONENT_GROUPS;
+export const COMPONENT_VIEW_GROUPS: Readonly<Record<AppViewId, readonly ComponentGroupId[]>> = VIEW_COMPONENT_GROUPS;

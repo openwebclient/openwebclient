@@ -73,6 +73,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@openwebclient/data-types": "^0.1.4",
     "@openwebclient/primitives": "^0.1.0",
     "@openwebclient/ui-kit": "^0.1.22",
     "@openwebclient/ui-tokens": "^0.2.0"

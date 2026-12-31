@@ -36,6 +36,9 @@ export type ErrorTaxonomyCode =
   | 'BEX-STREAM-LIMIT-REACHED'
   | 'BEX-OFFLINE-UNAVAILABLE';
 
+/** Canonical OpenClient error taxonomy code union. */
+export type OpenClientErrorCode = ErrorTaxonomyCode;
+
 /** Static specification record in `ERROR_REGISTRY` for one taxonomy code. */
 export interface ErrorRegistryEntry {
   readonly code: ErrorTaxonomyCode;
