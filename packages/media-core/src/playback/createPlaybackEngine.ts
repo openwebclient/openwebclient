@@ -3,8 +3,9 @@ import type { MediaItem } from '@openwebclient/data-types/media';
 import { PLAYER_EVENT, type PlayerEvent } from '@openwebclient/data-types/player';
 import type { EventBus, ReactiveStore } from '@openwebclient/data-types/runtime';
 import type { DeviceContext } from '@openwebclient/data-types/device';
-import type { LoadPlaybackOptions, PlaybackEngine, PlaybackState, SubtitleStyleOptions } from '../types/index.ts';
+import type { LoadPlaybackOptions, MediaPlaybackErrorInput, PlaybackEngine, PlaybackState, SubtitleStyleOptions } from '../types/index.ts';
 import { createInitialPlaybackState } from './initialState.ts';
+import { evaluateMediaErrorTransition } from './decodeFallback.ts';
 import { computeSeekState, emitPlaybackEvent } from './playbackHelpers.ts';
 
 /** Dependency injection and stream concurrency options for the playback state engine. */
@@ -13,6 +14,7 @@ export interface CreatePlaybackEngineOptions {
   eventBus?: EventBus | null;
   store?: ReactiveStore | null;
   maxConcurrentStreams?: number;
+  maxDirectPlayFallbacks?: number;
 }
 
 export const createPlaybackEngine = ({
@@ -20,8 +22,10 @@ export const createPlaybackEngine = ({
   eventBus = null,
   store = null,
   maxConcurrentStreams = 4,
+  maxDirectPlayFallbacks = 1,
 }: CreatePlaybackEngineOptions = {}): PlaybackEngine => {
   let state: PlaybackState = createInitialPlaybackState(deviceContext);
+  let fallbackAttempts = 0;
 
   const sync = (eventName: PlayerEvent, extra: Record<string, unknown> = {}): PlaybackState => {
     if (store) {
@@ -47,6 +51,7 @@ export const createPlaybackEngine = ({
       return sync(PLAYER_EVENT.CONCURRENCY_LIMIT, { maxConcurrentStreams: limit, activeStreams: currentStreams });
     }
 
+    fallbackAttempts = 0;
     state = {
       ...state,
       status: 'playing',
@@ -101,13 +106,7 @@ export const createPlaybackEngine = ({
     stop() {
       const stoppedItemId = state.item?.id ?? null;
       const stoppedAtSec = state.positionSec;
-      state = {
-        ...state,
-        status: 'idle',
-        activeSkipSegment: null,
-        activeAdBreak: null,
-        upNextCountdownSec: 0,
-      };
+      state = { ...state, status: 'idle', activeSkipSegment: null, activeAdBreak: null, upNextCountdownSec: 0 };
       return sync(PLAYER_EVENT.STOPPED, { stoppedItemId, stoppedAtSec });
     },
     startAdBreak(adBreak: Record<string, unknown>) {
@@ -119,14 +118,8 @@ export const createPlaybackEngine = ({
       state = { ...state, status: 'playing', activeAdBreak: null };
       return sync(PLAYER_EVENT.AD_END, { adBreak: finished });
     },
-    setAudioTrack(track: string) {
-      state = { ...state, audioTrack: track };
-      return sync(PLAYER_EVENT.AUDIO_CHANGE, { audioTrack: track });
-    },
-    setSubtitleTrack(track: string) {
-      state = { ...state, subtitleTrack: track };
-      return sync(PLAYER_EVENT.SUBTITLE_CHANGE, { subtitleTrack: track });
-    },
+    setAudioTrack(track: string) { state = { ...state, audioTrack: track }; return sync(PLAYER_EVENT.AUDIO_CHANGE, { audioTrack: track }); },
+    setSubtitleTrack(track: string) { state = { ...state, subtitleTrack: track }; return sync(PLAYER_EVENT.SUBTITLE_CHANGE, { subtitleTrack: track }); },
     setPlaybackRate(rate: number) {
       const clamped = Math.max(0.5, Math.min(2, Number(rate) || 1));
       state = { ...state, playbackRate: clamped };
@@ -141,6 +134,12 @@ export const createPlaybackEngine = ({
     complete() {
       state = { ...state, status: 'ended', positionSec: state.durationSec };
       return sync(PLAYER_EVENT.ENDED, { upNextItem: state.upNextItem });
+    },
+    reportMediaError(error: MediaPlaybackErrorInput) {
+      const decision = evaluateMediaErrorTransition(state, error, fallbackAttempts, maxDirectPlayFallbacks);
+      fallbackAttempts = decision.nextAttempts;
+      state = decision.nextState;
+      return sync(decision.eventName, decision.extra);
     },
   });
 };

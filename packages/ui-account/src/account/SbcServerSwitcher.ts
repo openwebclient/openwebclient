@@ -68,17 +68,13 @@ export class SbcServerSwitcher extends PatchableElement {
   }
 
   private get patchOps(): SwitcherPatchOps {
-    return {
-      patchText: (sel, text) => this.patchText(sel, text),
-      patchAttr: (sel, name, val) => this.patchAttr(sel, name, val),
-    };
+    return { patchText: (sel, text) => this.patchText(sel, text), patchAttr: (sel, name, val) => this.patchAttr(sel, name, val) };
   }
 
   render(): void {
     ensureChildNodesCompat(ensureShadowRoot(this));
     const root = this.mountOnce(SERVER_SWITCHER_STYLES, createServerSwitcherTemplate(), (r) => this.bindEvents(r));
     if (!root) return;
-
     const activeServer = this.getActiveServer();
     const stepState = this.resolveStepState(activeServer);
 
@@ -107,11 +103,7 @@ export class SbcServerSwitcher extends PatchableElement {
   private bindEvents(root: ShadowRoot): void {
     root.querySelector('[data-slot="server-list"]')?.addEventListener('click', (e) => {
       const connectId = findClosestAttr(e.target, 'data-connect');
-      if (connectId) {
-        if (!this._probeBusy) emitComponentEvent(this, 'sbc-server-action', { action: 'connect', serverId: connectId });
-        return;
-      }
-
+      if (connectId) { if (!this._probeBusy) emitComponentEvent(this, 'sbc-server-action', { action: 'connect', serverId: connectId }); return; }
       const removeId = findClosestAttr(e.target, 'data-remove');
       if (removeId && !this._probeBusy) emitComponentEvent(this, 'sbc-server-action', { action: 'remove', serverId: removeId });
     });
@@ -123,21 +115,26 @@ export class SbcServerSwitcher extends PatchableElement {
       if (url) emitComponentEvent(this, 'sbc-server-action', { action: 'add', url });
     });
 
+    root.querySelector('input[name="username"]')?.addEventListener('input', () => this.patchAttr('input[name="username"]', 'aria-invalid', null));
+
     root.querySelector('#password-auth-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       if (this._authBusy) return;
       const username = readElementValue(root.querySelector('input[name="username"]')).trim();
       const password = readElementValue(root.querySelector('input[name="password"]'));
-      if (username) emitComponentEvent(this, 'sbc-server-auth', { mode: 'password', serverUrl: this.getActiveTargetUrl(), username, password });
+      if (!username) {
+        this.patchAttr('input[name="username"]', 'aria-invalid', 'true');
+        this.patchText('[data-slot="status-message"]', 'Username is required to sign in.');
+        this.patchAttr('[data-slot="status-message"]', 'hidden', null);
+        return;
+      }
+
+      this.patchAttr('input[name="username"]', 'aria-invalid', null);
+      emitComponentEvent(this, 'sbc-server-auth', { mode: 'password', serverUrl: this.getActiveTargetUrl(), username, password });
     });
 
-    root.querySelector('#btn-qc-start')?.addEventListener('click', () => {
-      if (!this._authBusy) emitComponentEvent(this, 'sbc-server-auth', { mode: 'quick-connect-start', serverUrl: this.getActiveTargetUrl() });
-    });
-
-    root.querySelector('#btn-qc-poll')?.addEventListener('click', () => {
-      if (this._quickConnect && !this._authBusy) emitComponentEvent(this, 'sbc-server-auth', { mode: 'quick-connect-poll', serverUrl: this.getActiveTargetUrl(), secret: this._quickConnect.secret });
-    });
+    root.querySelector('#btn-qc-start')?.addEventListener('click', () => { if (!this._authBusy) emitComponentEvent(this, 'sbc-server-auth', { mode: 'quick-connect-start', serverUrl: this.getActiveTargetUrl() }); });
+    root.querySelector('#btn-qc-poll')?.addEventListener('click', () => { if (this._quickConnect && !this._authBusy) emitComponentEvent(this, 'sbc-server-auth', { mode: 'quick-connect-poll', serverUrl: this.getActiveTargetUrl(), secret: this._quickConnect.secret }); });
 
     root.querySelector('#btn-demo-mode')?.addEventListener('click', () => emitComponentEvent(this, 'sbc-server-action', { action: 'demo-mode' }));
     root.querySelector('#btn-err-retry')?.addEventListener('click', () => emitComponentEvent(this, 'sbc-server-error-retry', { serverUrl: this.getActiveTargetUrl() }));

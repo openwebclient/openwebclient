@@ -15,6 +15,7 @@ import {
   type AutoplayAttemptResult,
   type EngineFactoryFn,
 } from '@openwebclient/playback-core';
+import { emitVideoErrorEvent } from './videoErrorHandler.ts';
 /** Dependency injection options configuring the HTML5/adaptive video element driver. */
 export interface CreateVideoElementDriverOptions {
   videoElement?: VideoElementLike;
@@ -54,8 +55,12 @@ export const createVideoElementDriver = ({
     timeoutMs: stallTimeoutMs,
     onStallTimeout: (stalledAtSec) => eventBus?.emit('video:stall-timeout', { stalledAtSec }),
   });
+
   let externalAdapter: StreamAdapterLike | null = null;
   let lastProgressTime = -1;
+  let hasStartedPlaying = false;
+  let currentStreamUrl = '';
+  let currentFormat = 'direct';
 
   const checkAndRecoverGap = (): number | null => {
     const target = findBufferedGapJumpTarget(video.buffered, video.currentTime || 0, profile.gapJumpToleranceSec);
@@ -66,8 +71,13 @@ export const createVideoElementDriver = ({
     return target;
   };
 
-  const onPlaying = (): void => { stallWatchdog.clear(); gapGuard.reset(); qosTracker.recordPlaying(); };
+  const onPlaying = (): void => { hasStartedPlaying = true; stallWatchdog.clear(); gapGuard.reset(); qosTracker.recordPlaying(); };
   const onPause = (): void => stallWatchdog.clear();
+  const onError = (): void => {
+    stallWatchdog.clear();
+    emitVideoErrorEvent(eventBus, video, { isStartup: !hasStartedPlaying, streamUrl: currentStreamUrl, format: currentFormat });
+  };
+
   const onWaiting = (): void => {
     if (Reflect.get(video, 'seeking') === true) { stallWatchdog.arm(video.currentTime || 0); return; }
     if (checkAndRecoverGap() === null) { qosTracker.recordWaiting(); stallWatchdog.arm(video.currentTime || 0); }
@@ -78,23 +88,14 @@ export const createVideoElementDriver = ({
     eventBus?.emit('video:timeupdate', { currentTime: nowSec, duration: Number.isFinite(video.duration) ? video.duration : 0 });
   };
 
-  for (const [ev, fn] of [['playing', onPlaying], ['waiting', onWaiting], ['stalled', onWaiting], ['pause', onPause], ['timeupdate', onTimeUpdate]] as const) {
-    video.addEventListener?.(ev, fn);
-  }
+  for (const [ev, fn] of [['playing', onPlaying], ['waiting', onWaiting], ['stalled', onWaiting], ['pause', onPause], ['timeupdate', onTimeUpdate], ['error', onError]] as const) video.addEventListener?.(ev, fn);
 
   const loadStream = async ({
-    streamUrl = '',
-    format = 'direct',
-    drm = null,
-    autoplay = true,
-    loadTimeoutMs = defaultLoadTimeoutMs,
-  }: {
-    streamUrl?: string;
-    format?: string;
-    drm?: DrmConfigInput | null;
-    autoplay?: boolean;
-    loadTimeoutMs?: number;
-  } = {}) => {
+    streamUrl = '', format = 'direct', drm = null, autoplay = true, loadTimeoutMs = defaultLoadTimeoutMs,
+  }: { streamUrl?: string; format?: string; drm?: DrmConfigInput | null; autoplay?: boolean; loadTimeoutMs?: number } = {}) => {
+    hasStartedPlaying = false;
+    currentStreamUrl = streamUrl;
+    currentFormat = format;
     qosTracker.markLoadStart();
     if (externalAdapter && typeof externalAdapter.destroy === 'function') {
       await externalAdapter.destroy();
@@ -117,9 +118,7 @@ export const createVideoElementDriver = ({
   const destroy = (): void => {
     stallWatchdog.clear();
     gapGuard.reset();
-    for (const [ev, fn] of [['playing', onPlaying], ['waiting', onWaiting], ['stalled', onWaiting], ['pause', onPause], ['timeupdate', onTimeUpdate]] as const) {
-      video.removeEventListener?.(ev, fn);
-    }
+    for (const [ev, fn] of [['playing', onPlaying], ['waiting', onWaiting], ['stalled', onWaiting], ['pause', onPause], ['timeupdate', onTimeUpdate], ['error', onError]] as const) video.removeEventListener?.(ev, fn);
     if (externalAdapter && typeof externalAdapter.destroy === 'function') {
       void externalAdapter.destroy();
       externalAdapter = null;

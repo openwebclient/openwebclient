@@ -98,7 +98,7 @@ describe('data-types/player', () => {
     const sample: PlayerEvent = PLAYER_EVENT.LOADED;
     assert.equal(Object.isFrozen(PLAYER_EVENT), true);
     assert.equal(Object.isFrozen(PLAYER_EVENTS), true);
-    assert.equal(PLAYER_EVENTS.length, 20);
+    assert.equal(PLAYER_EVENTS.length, 22);
     assert.equal(PLAYBACK_EVENT_PREFIX, 'playback:');
     assert.ok(PLAYER_EVENTS.every((ev) => ev.startsWith(PLAYER_EVENT_PREFIX)));
     assert.equal(isPlayerEvent(sample), true);

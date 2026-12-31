@@ -37,7 +37,7 @@ export class SbcAuthGate extends BaseElement {
 
   private renderBody(mode: string, code: string, activationBase: string): string {
     if (mode === 'email') {
-      return `<form><input name="email" type="email" placeholder="user@example.com" required /><input name="password" type="password" placeholder="Password (optional)" /><div class="row"><button type="submit">Continue</button><button type="button" class="link" data-switch="register">Create Account</button><button type="button" class="link" data-switch="forgot-password">Forgot Password?</button></div></form>`;
+      return `<form novalidate><input name="email" type="email" placeholder="user@example.com" aria-required="true" /><input name="password" type="password" placeholder="Password (optional)" /><div class="row"><button type="submit">Continue</button><button type="button" class="link" data-switch="register">Create Account</button><button type="button" class="link" data-switch="forgot-password">Forgot Password?</button></div></form>`;
     }
     if (mode === 'register') {
       return `<form><input name="displayName" type="text" placeholder="Display name" required /><input name="email" type="email" placeholder="user@example.com" required /><input name="password" type="password" placeholder="Password (min 8 chars)" required /><label class="tos"><input name="acceptTos" type="checkbox" required /> I accept the Terms of Service</label><div class="row"><button type="submit">Create Account</button><button type="button" class="link" data-switch="email">Back to Sign In</button></div></form>`;
@@ -61,7 +61,13 @@ export class SbcAuthGate extends BaseElement {
 
     root.querySelector('form')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const email = readElementValue(root.querySelector('input[name="email"]'));
+      const email = readElementValue(root.querySelector('input[name="email"]')).trim();
+      if (mode === 'email' && !email) {
+        this._statusMessage = 'Email is required to sign in.';
+        this.render();
+        return;
+      }
+
       const password = readElementValue(root.querySelector('input[name="password"]'));
       const displayName = readElementValue(root.querySelector('input[name="displayName"]'));
       const acceptTos = readElementChecked(root.querySelector('input[name="acceptTos"]'));

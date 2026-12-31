@@ -72,6 +72,7 @@ export interface PlaybackEngine {
   seek(targetSec: number): PlaybackState;
   skipActiveSegment(): PlaybackState;
   stop(): PlaybackState;
+  reportMediaError?(error: { code?: number; message?: string; isStartup?: boolean; transcodeUrl?: string | null }): PlaybackState;
   startAdBreak(adBreak: Record<string, unknown>): PlaybackState;
   endAdBreak(): PlaybackState;
   setAudioTrack(track: string): PlaybackState;

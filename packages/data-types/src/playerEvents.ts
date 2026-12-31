@@ -29,6 +29,8 @@ export const PLAYER_EVENT = /*#__PURE__*/ Object.freeze({
   ABR_SWITCH: 'player:abr-switch',
   TRACKS_CHANGED: 'player:tracks-changed',
   SHAKA_ERROR: 'player:shaka-error',
+  TRANSCODE_FALLBACK: 'player:transcode-fallback',
+  ERROR: 'player:error',
 } as const);
 
 /** Union of all canonical `player:*` EventBus event strings. */
