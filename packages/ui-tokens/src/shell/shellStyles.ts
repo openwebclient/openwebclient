@@ -40,7 +40,7 @@ export const SBC_CINEMA_SHELL_CSS = [
   SBC_LIGHT_THEME_CSS,
   SBC_DARK_VIEWPORT_ISOLATION_CSS,
   `html{font-size:16px;line-height:normal}`,
-  `body{background:${SBC_SHELL_TOKENS.canvas};background-image:${SBC_SHELL_TOKENS.canvasGradient};color:${SBC_SHELL_TOKENS.text};font-family:${SBC_DESIGN_TOKENS.fontSans}}`,
+  `body{background:${SBC_SHELL_TOKENS.canvas};background-image:${SBC_SHELL_TOKENS.canvasGradient};color:${SBC_SHELL_TOKENS.text};font-family:${SBC_DESIGN_TOKENS.fontSans};font-size:1rem}`,
   `@media (prefers-reduced-motion:reduce){:root{--sbc-duration-fast:0ms!important;--sbc-duration-base:0ms!important;--sbc-duration-slow:0ms!important}*:not([data-boot-shell]),*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}`,
   `.sbc-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}`,
   `.sbc-action-feedback{padding:0 2.25rem;font-size:.8rem;font-weight:600;color:${SBC_SHELL_TOKENS.textSecondary}}`,
