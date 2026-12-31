@@ -1,3 +1,4 @@
+import { STORE_ACTIONS } from '@openwebclient/core';
 import type { DisposeCallback } from '@build-once-spa/app-boot';
 import type { MediaBootPresetMounted, MediaBootPresetServices } from '@openwebclient/app-kit/app';
 import { needsPlaybackEngine } from '@openwebclient/app-kit/routing';
@@ -97,7 +98,7 @@ export const startWorkbench = async (opts: {
 
       displayBridge.setDeviceContext(nextCtx); runtimeCfg.notifyDeviceTarget(targetId);
       if (activeItems[0]) player.load(activeItems[0], { upNextItem: activeItems[1] ?? null });
-      store.dispatch('NOTIFICATION/PUSH', { message: `Device target: ${applyDeviceTargetPresentation(nextCtx).summary}` }); renderState();
+      store.dispatch(STORE_ACTIONS.NOTIFICATION_PUSH, { message: `Device target: ${applyDeviceTargetPresentation(nextCtx).summary}` }); renderState();
     },
     toggleStrictLayout: (enabled) => { displayBridge.toggleStrict(enabled); renderState(); },
     selectLayoutMode: (mode) => { guidedTour.completeStep('layout'); displayBridge.selectMode(mode); renderState(); },

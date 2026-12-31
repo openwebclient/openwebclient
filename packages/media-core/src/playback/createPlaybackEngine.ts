@@ -1,12 +1,8 @@
+import { STORE_ACTIONS } from '@openwebclient/core';
 import type { MediaItem } from '@openwebclient/data-types/media';
 import type { EventBus, ReactiveStore } from '@openwebclient/data-types/runtime';
 import type { DeviceContext } from '@openwebclient/data-types/device';
-import type {
-  LoadPlaybackOptions,
-  PlaybackEngine,
-  PlaybackState,
-  SubtitleStyleOptions,
-} from '../types/index.ts';
+import type { LoadPlaybackOptions, PlaybackEngine, PlaybackState, SubtitleStyleOptions } from '../types/index.ts';
 import { createInitialPlaybackState } from './initialState.ts';
 import { computeSeekState, emitPlaybackEvent } from './playbackHelpers.ts';
 
@@ -28,7 +24,7 @@ export const createPlaybackEngine = ({
 
   const sync = (eventName: string, extra: Record<string, unknown> = {}): PlaybackState => {
     if (store) {
-      store.dispatch('PLAYHEAD/UPDATE', {
+      store.dispatch(STORE_ACTIONS.PLAYHEAD_UPDATE, {
         itemId: state.item?.id ?? null,
         positionSec: state.positionSec,
         durationSec: state.durationSec,

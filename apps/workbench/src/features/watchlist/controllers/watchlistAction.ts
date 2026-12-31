@@ -1,3 +1,4 @@
+import { STORE_ACTIONS } from '@openwebclient/core';
 import type { ClientState, ReactiveStore } from '@openwebclient/core';
 import type { SbcContentDetails, SbcHero } from '@openwebclient/ui-catalog';
 import {
@@ -23,7 +24,7 @@ export const createToggleWatchlist = (deps: WatchlistActionDeps): (
 ) => Promise<void> => {
   const { store, feedback } = deps;
   const pushToast = (message: string): void => {
-    store.dispatch('NOTIFICATION/PUSH', { message });
+    store.dispatch(STORE_ACTIONS.NOTIFICATION_PUSH, { message });
   };
 
   return async (item, origin) => {
@@ -39,7 +40,7 @@ export const createToggleWatchlist = (deps: WatchlistActionDeps): (
     try {
       await yieldToNextPaint();
       const wasSaved = selectWatchlist(store).some((entry) => entry.id === item.id);
-      store.dispatch('WATCHLIST/TOGGLE', item);
+      store.dispatch(STORE_ACTIONS.WATCHLIST_TOGGLE, item);
 
       const message = wasSaved
         ? `Removed from My List: ${item.title}`

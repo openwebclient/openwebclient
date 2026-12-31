@@ -1,3 +1,4 @@
+import { STORE_ACTIONS } from '@openwebclient/core';
 import { STORAGE_KEYS } from '@openwebclient/primitives/storage-keys';
 
 /** Default `localStorage` key for persisted OpenClient watchlist items. */
@@ -87,7 +88,7 @@ export const bindWatchlistPersistence = <TState extends { readonly watchlist: Re
 ): (() => void) => {
   const initial = readPersistedWatchlist(storage, storageKey);
   for (const item of initial) {
-    store.dispatch?.('WATCHLIST/TOGGLE', item);
+    store.dispatch?.(STORE_ACTIONS.WATCHLIST_TOGGLE, item);
   }
 
   let prevSerialized = JSON.stringify(initial);

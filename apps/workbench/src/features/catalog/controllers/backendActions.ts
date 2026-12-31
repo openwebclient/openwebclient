@@ -1,3 +1,4 @@
+import { STORE_ACTIONS } from '@openwebclient/core';
 import type { ClientState, ReactiveStore } from '@openwebclient/core';
 import type { PlaybackEngine } from '@openwebclient/media-core';
 import type { ActionFeedbackController, WorkbenchBackendSnapshot, WorkbenchSampleItem } from '../../../shared/index.ts';
@@ -52,14 +53,14 @@ export const createBackendActions = (deps: BackendActionDeps): BackendActions =>
 
       const message = `Switched source: ${snapshot.label}`;
       if (announce) feedback.settle(pendingKey, message);
-      if (announce) store.dispatch('NOTIFICATION/PUSH', { message });
+      if (announce) store.dispatch(STORE_ACTIONS.NOTIFICATION_PUSH, { message });
 
       deps.renderState();
     } catch (err) {
       const message = `Could not switch source: ${flavorLabel}`;
       if (announce) feedback.fail(pendingKey, message);
 
-      store.dispatch('NOTIFICATION/PUSH', { message });
+      store.dispatch(STORE_ACTIONS.NOTIFICATION_PUSH, { message });
     } finally {
       if (announce) {
         pendingBackendFlavor = null;

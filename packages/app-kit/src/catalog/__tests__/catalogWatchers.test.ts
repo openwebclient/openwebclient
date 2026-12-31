@@ -1,3 +1,4 @@
+import { STORE_ACTIONS } from '@openwebclient/core';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createEventBus } from '@openwebclient/core/eventBus';
@@ -19,9 +20,9 @@ describe('setCatalogWatchers', () => {
     });
 
     watchers.install();
-    store.dispatch('STATE/PATCH', { selectedItemId: 'ep-42' });
+    store.dispatch(STORE_ACTIONS.STATE_PATCH, { selectedItemId: 'ep-42' });
     watchers.destroy();
-    store.dispatch('STATE/PATCH', { selectedItemId: 'ep-99' });
+    store.dispatch(STORE_ACTIONS.STATE_PATCH, { selectedItemId: 'ep-99' });
 
     assert.deepEqual(dispatched, [
       {

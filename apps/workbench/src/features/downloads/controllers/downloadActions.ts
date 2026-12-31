@@ -1,3 +1,4 @@
+import { STORE_ACTIONS } from '@openwebclient/core';
 import type { ClientState, ReactiveStore } from '@openwebclient/core';
 import type { DownloadEntry } from '@openwebclient/media-core';
 import type { SbcContentDetails } from '@openwebclient/ui-catalog';
@@ -37,7 +38,7 @@ export const createDownloadActions = (deps: DownloadActionDeps): DownloadActions
   };
 
   const pushToast = (message: string): void => {
-    store.dispatch('NOTIFICATION/PUSH', { message });
+    store.dispatch(STORE_ACTIONS.NOTIFICATION_PUSH, { message });
   };
 
   const downloadItem = async (item: WorkbenchSampleItem, source: DownloadItemSource = 'details'): Promise<void> => {

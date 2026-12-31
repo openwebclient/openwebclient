@@ -1,3 +1,4 @@
+import { STORE_ACTIONS } from '../store/storeActions.ts';
 import { toUserSafeError } from '@openwebclient/data-types/error';
 import { classifyErrorWithRoute } from './classify.ts';
 import {
@@ -64,7 +65,7 @@ export const createErrorManager = ({
     if (!classified) return null;
 
     const { normalized, routePath } = classified;
-    if (store) store.dispatch('ERROR/SET', normalized);
+    if (store) store.dispatch(STORE_ACTIONS.ERROR_SET, normalized);
 
     if (eventBus) {
       eventBus.emit(
@@ -99,7 +100,7 @@ export const createErrorManager = ({
   };
 
   const clear = (): void => {
-    if (store) store.dispatch('ERROR/SET', null);
+    if (store) store.dispatch(STORE_ACTIONS.ERROR_SET, null);
     if (eventBus) eventBus.emit('error:cleared', {});
   };
 

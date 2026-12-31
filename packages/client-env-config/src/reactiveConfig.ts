@@ -1,10 +1,5 @@
-import type {
-  ChooseClientEnvConfigOptions,
-  OpenClientEnvConfig,
-  ResolvedClientEnvConfig,
-  RuntimeEnvSignals,
-  SignedRuntimeConfigOverlay,
-} from '@openwebclient/data-types/env';
+import { STORE_ACTIONS } from '@openwebclient/core';
+import type { ChooseClientEnvConfigOptions, OpenClientEnvConfig, ResolvedClientEnvConfig, RuntimeEnvSignals, SignedRuntimeConfigOverlay } from '@openwebclient/data-types/env';
 import type {
   ReactiveRuntimeConfigSlice,
   RuntimeConfigTransitionReason,
@@ -91,7 +86,7 @@ export const createReactiveRuntimeConfig = (options: CreateReactiveRuntimeConfig
 
   let revision = 1;
   let currentSlice: ReactiveRuntimeConfigSlice = Object.freeze({ ...buildCore(), revision, lastReason: 'init', updatedAt: now() });
-  store.dispatch('STATE/PATCH', { runtimeConfig: currentSlice });
+  store.dispatch(STORE_ACTIONS.STATE_PATCH, { runtimeConfig: currentSlice });
 
   const commit = (reason: RuntimeConfigTransitionReason): ReactiveRuntimeConfigSlice => {
     const coreState = buildCore();
@@ -100,7 +95,7 @@ export const createReactiveRuntimeConfig = (options: CreateReactiveRuntimeConfig
     const previous = currentSlice;
     revision += 1;
     currentSlice = Object.freeze({ ...coreState, revision, lastReason: reason, updatedAt: now() });
-    store.dispatch('STATE/PATCH', { runtimeConfig: currentSlice });
+    store.dispatch(STORE_ACTIONS.STATE_PATCH, { runtimeConfig: currentSlice });
 
     eventBus?.emit<RuntimeConfigUpdatedDetail>(RUNTIME_CONFIG_EVENTS.UPDATED, { previous, current: currentSlice, reason });
     return currentSlice;

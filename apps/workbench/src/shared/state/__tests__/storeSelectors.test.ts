@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createDeviceContext } from '@openwebclient/platform';
-import { createEventBus, createReactiveStore } from '@openwebclient/core';
+import { STORE_ACTIONS, createEventBus, createReactiveStore } from '@openwebclient/core';
 import { createPlaybackEngine } from '@openwebclient/media-core';
 import { SbcGuidedTour } from '@openwebclient/ui-chrome';
 import { mountComponent } from '#test-harness';
@@ -21,8 +21,8 @@ describe('workbench/selectors/storeSelectors', () => {
   it('reads watchlist, settings, notifications, playback state, and tour snapshot via selectors', () => {
     const eventBus = createEventBus();
     const store = createReactiveStore({ eventBus });
-    store.dispatch('WATCHLIST/TOGGLE', { id: 'w-1', title: 'Watch Item' });
-    store.dispatch('NOTIFICATION/PUSH', { message: 'Added' });
+    store.dispatch(STORE_ACTIONS.WATCHLIST_TOGGLE, { id: 'w-1', title: 'Watch Item' });
+    store.dispatch(STORE_ACTIONS.NOTIFICATION_PUSH, { message: 'Added' });
 
     assert.equal(selectWatchlist(store).length, 1);
     assert.ok(selectSettings(store));

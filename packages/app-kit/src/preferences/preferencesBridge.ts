@@ -1,3 +1,4 @@
+import { STORE_ACTIONS } from '@openwebclient/core';
 import type { ClientState, ReactiveStore } from '@openwebclient/core';
 import { selectStoreSnapshot } from '../shell/selectors/storeSelectors.ts';
 import type { AppPreferencesStore } from './preferencesStore.ts';
@@ -23,7 +24,7 @@ export const bindAppPreferencesToStore = (
       state.settings.closedCaptions !== closedCaptions;
 
     if (settingsChanged) {
-      store.dispatch('SETTINGS/UPDATE', {
+      store.dispatch(STORE_ACTIONS.SETTINGS_UPDATE, {
         audioLanguage: prefs.audioLang,
         subtitleLanguage: prefs.subtitleLang,
         autoplayNext: prefs.autoplayNext,
@@ -32,7 +33,7 @@ export const bindAppPreferencesToStore = (
     }
 
     if (prefs.activeProfileId && state.profiles.activeProfileId !== prefs.activeProfileId) {
-      store.dispatch('PROFILE/SELECT', prefs.activeProfileId);
+      store.dispatch(STORE_ACTIONS.PROFILE_SELECT, prefs.activeProfileId);
     }
   };
 
