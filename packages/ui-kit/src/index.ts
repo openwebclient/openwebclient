@@ -1,11 +1,11 @@
 export {
-  BaseElement, appendChildSafe, asInteractiveElement, bindComponentKillSwitch, bindRovingFocusRow, clearMediaElementNode,
+  ROVING_ORIENTATION, BaseElement, appendChildSafe, asInteractiveElement, bindComponentKillSwitch, bindRovingFocusRow, clearMediaElementNode,
   emitComponentEvent, ensureShadowRoot, escapeHtml, getComponentMemoryStats, getEventDetailRecord, isComponentKilled, isEditableEventTarget,
   isElementDisabled, isKeyboardEventLike, isNativeArrowControl, isObjectLike, keepShadowFocus, parseJsonRecord, readElementChecked,
   readElementValue, readRecordBoolean, readRecordNumber, readRecordString, resetComponentMemoryStats, resolveEventOrigin, sanitizeCssUrl,
   setComponentFeatureFlags, setComponentTranslator, setControlDisabled, setElementHidden, tComponent, trapModalFocusKeyDown,
   writeElementChecked, writeElementValue, type ComponentFeatureFlagsLike, type ComponentFlagBusLike, type ComponentMemoryStats,
-  type ComponentTranslator, type ComposedEventLike, type DomControlLike, type KeyboardEventLike, type RovingFocusOptions
+  type ComponentTranslator, type ComposedEventLike, type DomControlLike, type KeyboardEventLike, type RovingFocusOptions, type RovingOrientation
 } from './domUtils.ts';
 export { PatchableElement, applyConstructableStyle } from './patchableElement.ts';
 export { adoptSharedStyles, clearSharedStyleCache, getSharedStyleCacheSize, type SharedStyleTarget } from './adoptSharedStyles.ts';
@@ -29,14 +29,14 @@ export {
   type ThemeShape, type ThemeStyleElementLike, type ThemeTargetElementLike, type ThemeTypography
 } from './theme/index.ts';
 export {
-  SbcBadge, SbcConfirmDialog, SbcEmptyState, SbcMediaCard, SbcPaginationBar, SbcProgressBar, SbcQrCode, SbcSlider, SbcSpinner,
-  computeProgressPercent, type BadgeTone, type MediaCardData, type SbcSliderEventDetail
+  BADGE_TONE, SbcBadge, SbcConfirmDialog, SbcEmptyState, SbcMediaCard, SbcPaginationBar, SbcProgressBar, SbcQrCode, SbcSlider, SbcSpinner,
+  computeProgressPercent, isBadgeTone, type BadgeTone, type MediaCardData, type SbcSliderEventDetail
 } from './atoms/index.ts';
 export {
-  DEFAULT_NOTIFICATION_AUTO_DISMISS_MS, NOTIFICATION_AUTO_DISMISS_ATTR, SIDE_NAV_EVENT, SIDE_NAV_EVENT_NAMES, SbcAppVersion,
-  SbcAuditTracePanel, SbcBeforeAfterCard, SbcButton, SbcColdStartBanner, SbcModal, SbcNotificationCenter, SbcResponsiveImage,
-  SbcSideNav, SbcVirtualKeyboard, VERSION_CHECK_STATUS, buildSrcSet, isSideNavEventName, isVersionCheckStatus,
-  type AuditTraceEntry, type BeforeAfterContrast, type ColdStartStep, type NotificationItem, type PlainGlossaryTerm,
-  type ResponsiveImageSource, type SideNavEventName, type SideNavItem, type SideNavLayout, type SideNavProfileConfig,
-  type SideNavUtilityState, type VersionCheckStatus, type VersionManifestInfo
+  DEFAULT_NOTIFICATION_AUTO_DISMISS_MS, NOTIFICATION_AUTO_DISMISS_ATTR, RESPONSIVE_IMAGE_FORMAT, SIDE_NAV_EVENT, SIDE_NAV_EVENT_NAMES,
+  SIDE_NAV_LAYOUT, SbcAppVersion, SbcAuditTracePanel, SbcBeforeAfterCard, SbcButton, SbcColdStartBanner, SbcModal, SbcNotificationCenter,
+  SbcResponsiveImage, SbcSideNav, SbcVirtualKeyboard, VERSION_CHECK_STATUS, buildSrcSet, isSideNavEventName, isSideNavLayout,
+  isVersionCheckStatus, type AuditTraceEntry, type BeforeAfterContrast, type ColdStartStep, type NotificationItem, type PlainGlossaryTerm,
+  type ResponsiveImageFormat, type ResponsiveImageSource, type SideNavEventName, type SideNavItem, type SideNavLayout,
+  type SideNavProfileConfig, type SideNavUtilityState, type VersionCheckStatus, type VersionManifestInfo
 } from './primitives/index.ts';

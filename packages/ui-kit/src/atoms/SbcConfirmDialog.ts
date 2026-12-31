@@ -1,3 +1,4 @@
+import { UI_KIT_EVENTS } from '../uiKitConstants.ts';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '../domUtils.ts';
 
 export class SbcConfirmDialog extends BaseElement {
@@ -21,8 +22,8 @@ button{padding:.45rem .85rem;border-radius:6px;border:none;font-weight:700;curso
 .cancel{background:var(--sbc-surface-alt);border:1px solid var(--sbc-border-strong);color:var(--sbc-text)}
 </style><div class="dialog" role="alertdialog" aria-label="${escapeHtml(prompt)}"><p>${escapeHtml(prompt)}</p><div class="actions"><button type="button" class="confirm" data-action="confirm">${escapeHtml(confirmLabel)}</button><button type="button" class="cancel" data-action="cancel">${escapeHtml(cancelLabel)}</button></div></div>`;
 
-    root.querySelector('button[data-action="confirm"]')?.addEventListener('click', () => { emitComponentEvent(this, 'sbc-confirm', { prompt }); });
-    root.querySelector('button[data-action="cancel"]')?.addEventListener('click', () => { emitComponentEvent(this, 'sbc-cancel', { prompt }); });
+    root.querySelector('button[data-action="confirm"]')?.addEventListener('click', () => { emitComponentEvent(this, UI_KIT_EVENTS.CONFIRM, { prompt }); });
+    root.querySelector('button[data-action="cancel"]')?.addEventListener('click', () => { emitComponentEvent(this, UI_KIT_EVENTS.CANCEL, { prompt }); });
   }
 }
 

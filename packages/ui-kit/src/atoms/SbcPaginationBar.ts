@@ -1,3 +1,4 @@
+import { UI_KIT_EVENTS } from '../uiKitConstants.ts';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '../domUtils.ts';
 
 export class SbcPaginationBar extends BaseElement {
@@ -20,7 +21,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
     root.querySelectorAll('button[data-dir]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextPage = btn.getAttribute('data-dir') === 'next' ? Math.min(totalPages - 1, page + 1) : Math.max(0, page - 1);
-        emitComponentEvent(this, 'sbc-page-change', { page: nextPage, totalPages });
+        emitComponentEvent(this, UI_KIT_EVENTS.PAGE_CHANGE, { page: nextPage, totalPages });
       });
     });
   }

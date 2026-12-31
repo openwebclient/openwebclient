@@ -1,6 +1,15 @@
 import { getDefaultViewportReclaimer } from '@openwebclient/primitives/memory';
 import { BaseElement, ensureShadowRoot, escapeHtml } from '../domUtils.ts';
 
+/** Canonical next-gen image formats supported by `<sbc-responsive-image>`. */
+export const RESPONSIVE_IMAGE_FORMAT = /*#__PURE__*/ Object.freeze({
+  AVIF: 'avif',
+  WEBP: 'webp',
+} as const);
+
+/** Image format supported by `<sbc-responsive-image>`. */
+export type ResponsiveImageFormat = (typeof RESPONSIVE_IMAGE_FORMAT)[keyof typeof RESPONSIVE_IMAGE_FORMAT];
+
 /** Responsive image descriptor specifying base URL, breakpoint widths, sizes, and formats. */
 export interface ResponsiveImageSource {
   src: string;
@@ -8,7 +17,7 @@ export interface ResponsiveImageSource {
   sizes?: string;
   alt?: string;
   aspectRatio?: string;
-  formats?: ReadonlyArray<'avif' | 'webp'>;
+  formats?: ReadonlyArray<ResponsiveImageFormat>;
   /** Release decoded `<img>` textures when scrolled out of viewport band (default `true`). */
   reclaimOffscreen?: boolean;
 }

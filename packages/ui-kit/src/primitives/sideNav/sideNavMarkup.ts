@@ -1,4 +1,5 @@
 import { SIDE_NAV_PROFILE_MODE, type SideNavProfileMode } from '@openwebclient/data-types/account';
+import type { SbcThemeMode } from '@openwebclient/ui-tokens';
 import { escapeHtml } from '#domUtils';
 import {
   CHEVRON_DOWN_SVG,
@@ -21,7 +22,7 @@ export interface SideNavItem {
 /** Consolidated Appearance & Developer Tools utility menu state rendered by `SbcSideNav`. */
 export interface SideNavUtilityState {
   enabled?: boolean;
-  themeMode?: 'dark' | 'light';
+  themeMode?: SbcThemeMode;
   inspectorOpen?: boolean;
   devToolsOpen?: boolean;
 }

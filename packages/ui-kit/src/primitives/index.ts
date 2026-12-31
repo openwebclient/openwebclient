@@ -16,15 +16,19 @@ export {
 export { SbcModal } from './SbcModal.ts';
 export { SbcNotificationCenter, DEFAULT_NOTIFICATION_AUTO_DISMISS_MS, NOTIFICATION_AUTO_DISMISS_ATTR, type NotificationItem } from './SbcNotificationCenter.ts';
 export {
+  RESPONSIVE_IMAGE_FORMAT,
   SbcResponsiveImage,
   buildSrcSet,
+  type ResponsiveImageFormat,
   type ResponsiveImageSource,
 } from './SbcResponsiveImage.ts';
 export {
   SIDE_NAV_EVENT,
   SIDE_NAV_EVENT_NAMES,
+  SIDE_NAV_LAYOUT,
   SbcSideNav,
   isSideNavEventName,
+  isSideNavLayout,
   type SideNavBrandConfig,
   type SideNavEventName,
   type SideNavItem,

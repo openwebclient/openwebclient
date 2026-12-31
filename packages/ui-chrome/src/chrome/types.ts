@@ -1,3 +1,5 @@
+import type { ErrorRecoveryAction, ErrorSeverity } from '@openwebclient/data-types/error';
+
 /** Declarative definition for one Interactive Guided Walkthrough quest step (`RFC-005 §4.3`). */
 export interface GuidedTourStep { readonly id: string; readonly stepNumber: number; readonly title: string; readonly why: string; readonly ctaLabel: string }
 
@@ -14,7 +16,7 @@ export interface PersonaLensMetric { readonly label: string; readonly value: str
 export interface PersonaLensEntry { readonly id: string; readonly label: string; readonly headline: string; readonly summary: string; readonly metrics: ReadonlyArray<PersonaLensMetric>; readonly highlights: ReadonlyArray<string> }
 
 /** Supported recovery CTA actions emitted by `<sbc-error-screen>`. */
-export type ErrorScreenRecoveryAction = 'retry' | 'reconnect' | 'reauth' | 'home' | 'copy-code' | 'dismiss';
+export type ErrorScreenRecoveryAction = ErrorRecoveryAction;
 
 /** Declarative CTA button configuration for `<sbc-error-screen>`. */
 export interface ErrorScreenActionConfig {
@@ -28,7 +30,7 @@ export interface ErrorScreenInfo {
   readonly code?: string;
   readonly category?: string;
   readonly title?: string;
-  readonly severity?: 'info' | 'warn' | 'error' | 'fatal';
+  readonly severity?: ErrorSeverity;
   readonly message?: string;
   readonly correlationId?: string;
   readonly retryable?: boolean;

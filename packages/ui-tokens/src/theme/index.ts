@@ -1,17 +1,31 @@
 export {
   applyDeviceTargetPresentation,
   DEVICE_TARGET_OPTIONS,
+  DEVICE_UI_MODE,
   formatDeviceCapabilitySummary,
+  isDeviceUiMode,
   resolveDeviceUiMode,
 } from './devicePresentation.ts';
 export {
   applyDisplayTheme,
   DEFAULT_DISPLAY_THEME_STORAGE_KEY,
+  isSbcThemeMode,
   LIGHT_THEME_CSS_VARIABLES,
   resolveInitialTheme,
   SBC_LIGHT_THEME_CSS,
+  SBC_THEME_MODE,
   toggleTheme,
 } from './displayTheme.ts';
+export {
+  BRAND_ACCENT_MOTIF,
+  isBrandAccentMotif,
+  isThemePolarity,
+  isThemePresetId,
+  isThemeStylingVariant,
+  THEME_POLARITY,
+  THEME_PRESET_ID,
+  THEME_STYLING_VARIANT,
+} from './themeEnums.ts';
 export {
   getThemeCatalogEntry,
   loadThemePreset,

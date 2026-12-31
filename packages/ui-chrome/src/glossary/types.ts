@@ -1,3 +1,6 @@
+import type { GlossaryAuditReason } from './glossaryEnums.ts';
+export type { GlossaryAuditReason } from './glossaryEnums.ts';
+
 /** Single canonical glossary entry synced across tooltips and inline term references (`RFC-005 §4.2`). */
 export interface GlossaryEntry {
   readonly term: string;
@@ -20,7 +23,7 @@ export interface GlossaryBindOptions {
 }
 
 /** Single audit violation reported when a bound glossary term has a missing or empty definition. */
-export interface GlossaryAuditIssue { readonly key: string; readonly label: string; readonly reason: 'missing' | 'empty-definition' }
+export interface GlossaryAuditIssue { readonly key: string; readonly label: string; readonly reason: GlossaryAuditReason }
 
 /** Aggregate audit result produced by `auditGlossaryBindings`. */
 export interface GlossaryAuditReport { readonly total: number; readonly resolved: number; readonly issues: ReadonlyArray<GlossaryAuditIssue>; readonly passed: boolean }

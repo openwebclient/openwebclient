@@ -8,10 +8,13 @@ export {
 export {
   SIDE_NAV_EVENT,
   SIDE_NAV_EVENT_NAMES,
+  SIDE_NAV_LAYOUT,
   bindSideNavDomEvents,
   isSideNavEventName,
+  isSideNavLayout,
   type SideNavEventCallbacks,
   type SideNavEventName,
+  type SideNavLayout,
 } from './sideNavEvents.ts';
 export {
   CHEVRON_DOWN_SVG,

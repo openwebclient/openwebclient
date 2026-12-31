@@ -9,8 +9,10 @@ export {
   registerGlossaryDictionary,
 } from './bindGlossaryTooltips.ts';
 export { normalizeGlossaryKey } from './normalizeGlossaryKey.ts';
+export { GLOSSARY_AUDIT_REASON } from './glossaryEnums.ts';
 export type {
   GlossaryAuditIssue,
+  GlossaryAuditReason,
   GlossaryAuditReport,
   GlossaryBindOptions,
   GlossaryDictionary,

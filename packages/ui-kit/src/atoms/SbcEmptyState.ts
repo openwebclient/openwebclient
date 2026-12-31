@@ -1,3 +1,4 @@
+import { UI_KIT_EVENTS } from '../uiKitConstants.ts';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '../domUtils.ts';
 
 export class SbcEmptyState extends BaseElement {
@@ -17,7 +18,7 @@ h4{margin:0;color:var(--sbc-text)}p{margin:0;font-size:.86rem;color:var(--sbc-te
 button{margin-top:.35rem;padding:.45rem .9rem;border-radius:6px;border:none;background:var(--sbc-primary);color:#fff;font-weight:700;cursor:pointer}
 </style><div class="empty"><h4>${escapeHtml(title)}</h4><p>${escapeHtml(message)}</p>${actionLabel ? `<button type="button" data-action="cta">${escapeHtml(actionLabel)}</button>` : ''}</div>`;
 
-    root.querySelector('button[data-action="cta"]')?.addEventListener('click', () => { emitComponentEvent(this, 'sbc-empty-action', { title }); });
+    root.querySelector('button[data-action="cta"]')?.addEventListener('click', () => { emitComponentEvent(this, UI_KIT_EVENTS.EMPTY_ACTION, { title }); });
   }
 }
 

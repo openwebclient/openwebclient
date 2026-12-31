@@ -36,6 +36,7 @@ export {
   type ComponentTranslator,
 } from './htmlHelpers.ts';
 export {
+  ROVING_ORIENTATION,
   bindRovingFocusRow,
   isEditableEventTarget,
   isNativeArrowControl,
@@ -44,6 +45,7 @@ export {
   trapModalFocusKeyDown,
   type ComposedEventLike,
   type RovingFocusOptions,
+  type RovingOrientation,
 } from './interactionUtils.ts';
 export {
   bindComponentKillSwitch,

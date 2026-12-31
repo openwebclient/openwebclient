@@ -1,3 +1,4 @@
+import { UI_KIT_EVENTS } from '../uiKitConstants.ts';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '../domUtils.ts';
 
 const KEYBOARD_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('');
@@ -17,7 +18,7 @@ button:hover{background:var(--sbc-surface-elevated);border-color:var(--sbc-borde
 
     root.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {
-        emitComponentEvent(this, 'sbc-key-press', { key: btn.getAttribute('data-key') });
+        emitComponentEvent(this, UI_KIT_EVENTS.KEY_PRESS, { key: btn.getAttribute('data-key') });
       });
     });
   }

@@ -1,3 +1,22 @@
+import { SBC_DATA_ATTRS } from '@openwebclient/ui-tokens';
+
+/** Canonical lifecycle states for `createActionFeedback` live status regions. */
+export const ACTION_FEEDBACK_STATE = /*#__PURE__*/ Object.freeze({
+  IDLE: 'idle',
+  PENDING: 'pending',
+  SETTLED: 'settled',
+  ERROR: 'error',
+} as const);
+
+/** Observable lifecycle state for `ActionSnapshot`. */
+export type ActionFeedbackState = (typeof ACTION_FEEDBACK_STATE)[keyof typeof ACTION_FEEDBACK_STATE];
+
+/** Active/terminal announcement states accepted by `ActionFeedbackController.announce`. */
+export type ActionSettleState = Exclude<ActionFeedbackState, typeof ACTION_FEEDBACK_STATE.IDLE>;
+
+/** Terminal settlement states produced by `settle` or `fail`. */
+export type ActionTerminalState = Exclude<ActionSettleState, typeof ACTION_FEEDBACK_STATE.PENDING>;
+
 /** Last settled attempt metadata for a keyed async UI action. */
 export interface ActionSettlement {
   readonly runCount: number;
@@ -10,7 +29,7 @@ export interface ActionSnapshot {
   readonly busy: boolean;
   readonly busyKeys: ReadonlyArray<string>;
   readonly statusText: string;
-  readonly statusState: 'idle' | 'pending' | 'settled' | 'error';
+  readonly statusState: ActionFeedbackState;
 }
 
 /** Immediate pending + persistent settled feedback controller shared by SPA action triggers. */
@@ -18,7 +37,7 @@ export interface ActionFeedbackController {
   begin(key: string, pendingMessage: string): boolean;
   settle(key: string, settledMessage: string): ActionSettlement | null;
   fail(key: string, failureMessage: string): ActionSettlement | null;
-  announce(message: string, state?: 'pending' | 'settled' | 'error'): void;
+  announce(message: string, state?: ActionSettleState): void;
   isBusy(key: string): boolean;
   getSnapshot(): ActionSnapshot;
 }
@@ -80,11 +99,11 @@ export const createActionFeedback = ({
     statusEl.textContent = statusText;
     if (typeof statusEl.setAttribute === 'function') {
       statusEl.setAttribute('aria-busy', active.size > 0 ? 'true' : 'false');
-      statusEl.setAttribute('data-state', statusState);
+      statusEl.setAttribute(SBC_DATA_ATTRS.STATE, statusState);
     }
   };
 
-  const finish = (key: string, message: string, state: 'settled' | 'error'): ActionSettlement | null => {
+  const finish = (key: string, message: string, state: ActionTerminalState): ActionSettlement | null => {
     const startedAt = active.get(key);
     if (startedAt === undefined) return null;
 

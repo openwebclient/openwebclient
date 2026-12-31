@@ -1,3 +1,4 @@
+import { SBC_DATA_ATTRS } from '../constants.ts';
 import {
   applyDisplayTheme,
   LIGHT_THEME_CSS_VARIABLES,
@@ -6,6 +7,7 @@ import {
 } from './displayTheme.ts';
 import { DEFAULT_THEME_ID, MIDNIGHT_CINEMA_THEME, THEME_PRESETS } from './presets.ts';
 import { buildThemeStyleSheet, injectThemeStyleSheet, themeToCssVariables } from './themeCss.ts';
+import { isThemePolarity, THEME_POLARITY } from './themeEnums.ts';
 import type {
   ThemeChangeListener,
   ThemeDefinition,
@@ -82,7 +84,7 @@ export function applyTheme(
   overridesOrStorageKey?: ThemeOverrides | string,
   targetRootOrOptions?: ThemeTargetElementLike | DisplayThemeRuntimeOptions | null,
 ): SbcThemeMode | ThemeDefinition {
-  if (themeOrId === 'dark' || themeOrId === 'light') {
+  if (isThemePolarity(themeOrId)) {
     const key = typeof overridesOrStorageKey === 'string' ? overridesOrStorageKey : undefined;
     const opts = isDisplayOptions(targetRootOrOptions) ? targetRootOrOptions : undefined;
     return applyDisplayTheme(themeOrId, key, opts);
@@ -100,18 +102,20 @@ export function applyTheme(
 
   if (root) {
     const presetPolarity = resolved.polarity;
-    const isLight = presetPolarity ? presetPolarity === 'light' : root.getAttribute?.('data-theme') === 'light';
+    const isLight = presetPolarity
+      ? presetPolarity === THEME_POLARITY.LIGHT
+      : root.getAttribute?.(SBC_DATA_ATTRS.THEME) === THEME_POLARITY.LIGHT;
     if (presetPolarity) {
-      root.setAttribute?.('data-theme', presetPolarity);
+      root.setAttribute?.(SBC_DATA_ATTRS.THEME, presetPolarity);
       root.style?.setProperty?.('color-scheme', presetPolarity);
     }
 
     const baseVars = themeToCssVariables(resolved);
-    const effectiveVars = isLight && presetPolarity !== 'light' ? { ...baseVars, ...LIGHT_THEME_CSS_VARIABLES } : baseVars;
+    const effectiveVars = isLight && presetPolarity !== THEME_POLARITY.LIGHT ? { ...baseVars, ...LIGHT_THEME_CSS_VARIABLES } : baseVars;
     for (const [key, value] of Object.entries(effectiveVars)) root.style?.setProperty?.(key, value);
 
-    root.setAttribute?.('data-sbc-theme', resolved.id);
-    root.setAttribute?.('data-sbc-motif', resolved.brand.accentMotif);
+    root.setAttribute?.(SBC_DATA_ATTRS.BRAND_THEME, resolved.id);
+    root.setAttribute?.(SBC_DATA_ATTRS.BRAND_MOTIF, resolved.brand.accentMotif);
     const doc = root.ownerDocument ?? (typeof document !== 'undefined' ? document : null);
     injectThemeStyleSheet(doc, renderThemeStyleSheet(resolved));
   }

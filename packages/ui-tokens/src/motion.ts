@@ -1,3 +1,4 @@
+import { SBC_DATA_ATTRS } from './constants.ts';
 export {
   startBoundedViewTransition,
   type BoundedViewTransitionOptions,
@@ -5,8 +6,21 @@ export {
   type ViewTransitionLike,
 } from './motionTransition.ts';
 
+/** Canonical motion intensity tiers applied to document roots or Shadow DOM hosts. */
+export const MOTION_MODE = /*#__PURE__*/ Object.freeze({
+  FULL: 'full',
+  REDUCED: 'reduced',
+  OFF: 'off',
+} as const);
+
 /** Motion intensity tier applied to document roots or Shadow DOM hosts. */
-export type MotionMode = 'full' | 'reduced' | 'off';
+export type MotionMode = (typeof MOTION_MODE)[keyof typeof MOTION_MODE];
+
+const MOTION_MODES: ReadonlySet<string> = new Set(Object.values(MOTION_MODE));
+
+/** Runtime type guard verifying whether a value is a canonical `MotionMode`. */
+export const isMotionMode = (value: unknown): value is MotionMode =>
+  typeof value === 'string' && MOTION_MODES.has(value);
 
 /** Minimal DOM element contract accepted by motion attribute helpers (SSR- and test-safe). */
 export interface MotionTargetLike {
@@ -63,39 +77,39 @@ export const SBC_MOTION_CSS = [
 ].join('');
 
 const normalizeMotionMode = (raw: unknown): MotionMode | null =>
-  raw === 'full' || raw === 'reduced' || raw === 'off' ? raw : null;
+  isMotionMode(raw) ? raw : null;
 
 /** Recommends a motion tier using precedence: explicit override > OS reduced-motion > TV low-tier. */
 export const resolveRecommendedMotionMode = (input: MotionRecommendationInput = {}): MotionMode => {
   const override = normalizeMotionMode(input.override);
   if (override) return override;
-  if (input.prefersReducedMotion) return 'reduced';
-  if (input.lowTier) return input.disableOnLowTier ? 'off' : 'reduced';
-  return 'full';
+  if (input.prefersReducedMotion) return MOTION_MODE.REDUCED;
+  if (input.lowTier) return input.disableOnLowTier ? MOTION_MODE.OFF : MOTION_MODE.REDUCED;
+  return MOTION_MODE.FULL;
 };
 
 /** Reads the active `data-motion` mode from `target` (defaults to `'full'`). */
 export const resolveMotionMode = (target?: MotionTargetLike | null): MotionMode => {
   const root = target ?? (typeof document !== 'undefined' ? document.documentElement : null);
-  return normalizeMotionMode(root?.getAttribute?.('data-motion')) ?? 'full';
+  return normalizeMotionMode(root?.getAttribute?.(SBC_DATA_ATTRS.MOTION)) ?? MOTION_MODE.FULL;
 };
 
 /** Applies `data-motion="reduced|off"` (or clears it for `'full'`) on `target` for low-tier TVs. */
 export const applyMotionMode = (mode: MotionMode, target?: MotionTargetLike | null): MotionMode => {
-  const normalized = normalizeMotionMode(mode) ?? 'full';
+  const normalized = normalizeMotionMode(mode) ?? MOTION_MODE.FULL;
   const root = target ?? (typeof document !== 'undefined' ? document.documentElement : null);
   if (!root) return normalized;
 
-  if (normalized === 'full') {
-    root.removeAttribute?.('data-motion');
+  if (normalized === MOTION_MODE.FULL) {
+    root.removeAttribute?.(SBC_DATA_ATTRS.MOTION);
     root.style?.removeProperty?.('--sbc-duration-fast');
     root.style?.removeProperty?.('--sbc-duration-base');
     root.style?.removeProperty?.('--sbc-duration-slow');
     return normalized;
   }
 
-  root.setAttribute?.('data-motion', normalized);
-  const clampedMs = normalized === 'off' ? '0ms' : '1ms';
+  root.setAttribute?.(SBC_DATA_ATTRS.MOTION, normalized);
+  const clampedMs = normalized === MOTION_MODE.OFF ? '0ms' : '1ms';
   root.style?.setProperty?.('--sbc-duration-fast', clampedMs);
   root.style?.setProperty?.('--sbc-duration-base', clampedMs);
   root.style?.setProperty?.('--sbc-duration-slow', clampedMs);

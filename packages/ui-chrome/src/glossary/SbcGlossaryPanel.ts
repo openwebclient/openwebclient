@@ -1,3 +1,4 @@
+import { SBC_EVENTS } from '@openwebclient/ui-tokens';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import { getGlossaryDictionary } from './bindGlossaryTooltips.ts';
 import type { GlossaryDictionary } from './types.ts';
@@ -52,7 +53,7 @@ export class SbcGlossaryPanel extends BaseElement {
       this._expanded = next;
       const chip = root.querySelector('[data-glossary-chip]');
       if (chip) chip.textContent = next ? 'Click to Collapse' : 'Click to Expand';
-      emitComponentEvent(this, 'sbc-glossary-panel-toggle', { expanded: this._expanded });
+      emitComponentEvent(this, SBC_EVENTS.GLOSSARY_PANEL_TOGGLE, { expanded: this._expanded });
     });
   }
 }

@@ -1,3 +1,4 @@
+import { SBC_EVENTS } from '@openwebclient/ui-tokens';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { PERSONA_LENS_STYLES, buildPersonaLensHtml, patchPersonaLensDom } from './personaLensDom.ts';
 import type { PersonaLensEntry } from './types.ts';
@@ -64,7 +65,7 @@ export class SbcPersonaLens extends BaseElement {
     if (!entry || entry.id === this._activeRole) return false;
     this._activeRole = entry.id;
     this.render();
-    emitComponentEvent(this, 'sbc-persona-change', { roleId: entry.id, entry });
+    emitComponentEvent(this, SBC_EVENTS.PERSONA_CHANGE, { roleId: entry.id, entry });
     return true;
   }
 
@@ -112,7 +113,7 @@ export class SbcPersonaLens extends BaseElement {
       this._expanded = isOpenProp;
       const chip = root.querySelector('[data-lens-chip]');
       if (chip) chip.textContent = isOpenProp ? 'Click to Collapse' : 'Click to Expand';
-      emitComponentEvent(this, 'sbc-persona-toggle', { expanded: this._expanded });
+      emitComponentEvent(this, SBC_EVENTS.PERSONA_TOGGLE, { expanded: this._expanded });
     });
 
     root.querySelectorAll('button[data-role-tab]').forEach((btn) => {

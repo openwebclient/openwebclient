@@ -28,9 +28,20 @@ export const DEVTOOLS_SLIDERS_SVG =
   '<line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/>' +
   '<line x1="4" y1="17" x2="20" y2="17"/><circle cx="11" cy="17" r="2"/></svg>';
 
+/** Canonical DevTools pill-group control kinds. */
+export const DEVTOOLS_CONTROL_KIND = /*#__PURE__*/ Object.freeze({
+  THEME: 'theme',
+  TARGET: 'target',
+  SOURCE: 'source',
+  LAYOUT: 'layout',
+} as const);
+
+/** Control kind rendered by `renderDevToolsPillGroup`. */
+export type DevToolsControlKind = (typeof DEVTOOLS_CONTROL_KIND)[keyof typeof DEVTOOLS_CONTROL_KIND];
+
 /** Renders an LRUD-safe radiogroup pill selector inside `<sbc-devtools-overlay>`. */
 export const renderDevToolsPillGroup = (
-  kind: 'theme' | 'target' | 'source' | 'layout',
+  kind: DevToolsControlKind,
   label: string,
   activeId: string | undefined,
   options: ReadonlyArray<DevToolsOptionItem> | undefined,

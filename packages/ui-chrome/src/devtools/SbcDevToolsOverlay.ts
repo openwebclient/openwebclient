@@ -1,12 +1,8 @@
+import { SBC_EVENTS } from '@openwebclient/ui-tokens';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, keepShadowFocus, readElementChecked, readElementValue } from '@openwebclient/ui-kit/dom-utils';
 import {
-  DEVTOOLS_OVERLAY_STYLES,
-  DEVTOOLS_SLIDERS_SVG,
-  renderDevToolsLayoutSection,
-  renderDevToolsPillGroup,
-  syncDevToolsLayoutReadout,
-  type DevToolsLayoutControl,
-  type DevToolsOptionItem,
+  DEVTOOLS_OVERLAY_STYLES, DEVTOOLS_SLIDERS_SVG, renderDevToolsLayoutSection, renderDevToolsPillGroup,
+  syncDevToolsLayoutReadout, type DevToolsLayoutControl, type DevToolsOptionItem,
 } from './devToolsStyles.ts';
 
 export type { DevToolsLayoutControl, DevToolsOptionItem } from './devToolsStyles.ts';
@@ -75,7 +71,7 @@ export class SbcDevToolsOverlay extends BaseElement {
     if (this._open) this.setAttribute?.('open', '');
     else this.removeAttribute?.('open');
     this.render();
-    emitComponentEvent(this, 'sbc-devtools-toggle', { open: this._open });
+    emitComponentEvent(this, SBC_EVENTS.DEVTOOLS_TOGGLE, { open: this._open });
   }
 
   render(): void {
@@ -102,8 +98,8 @@ export class SbcDevToolsOverlay extends BaseElement {
     root.querySelectorAll('[data-action="close"]').forEach((el) => el.addEventListener('click', () => this.setOpenState(false)));
 
     const selectors: ReadonlyArray<readonly [string, string, string]> = [
-      ['theme', 'sbc-devtools-theme-change', 'themeId'], ['target', 'sbc-devtools-target-change', 'targetId'],
-      ['source', 'sbc-devtools-source-change', 'flavor'], ['layout', 'sbc-devtools-layout-mode-change', 'mode'],
+      ['theme', SBC_EVENTS.DEVTOOLS_THEME_CHANGE, 'themeId'], ['target', SBC_EVENTS.DEVTOOLS_TARGET_CHANGE, 'targetId'],
+      ['source', SBC_EVENTS.DEVTOOLS_SOURCE_CHANGE, 'flavor'], ['layout', SBC_EVENTS.DEVTOOLS_LAYOUT_MODE_CHANGE, 'mode'],
     ];
 
     for (const [attr, eventName, field] of selectors) {
@@ -116,17 +112,17 @@ export class SbcDevToolsOverlay extends BaseElement {
 
     const strictToggle = root.querySelector('input[data-layout-strict]');
     strictToggle?.addEventListener('change', () =>
-      emitComponentEvent(this, 'sbc-devtools-layout-strict-change', { strictBinding: readElementChecked(strictToggle) }),
+      emitComponentEvent(this, SBC_EVENTS.DEVTOOLS_LAYOUT_STRICT_CHANGE, { strictBinding: readElementChecked(strictToggle) }),
     );
 
     const scaleInput = root.querySelector('input[data-layout-scale]');
     scaleInput?.addEventListener('input', () => {
       this._scrubbingScale = true;
-      emitComponentEvent(this, 'sbc-devtools-layout-scale-change', { scale01: Number(readElementValue(scaleInput, '0')) });
+      emitComponentEvent(this, SBC_EVENTS.DEVTOOLS_LAYOUT_SCALE_CHANGE, { scale01: Number(readElementValue(scaleInput, '0')) });
     });
     scaleInput?.addEventListener('change', () => {
       this._scrubbingScale = false;
-      emitComponentEvent(this, 'sbc-devtools-layout-scale-change', { scale01: Number(readElementValue(scaleInput, '0')) });
+      emitComponentEvent(this, SBC_EVENTS.DEVTOOLS_LAYOUT_SCALE_CHANGE, { scale01: Number(readElementValue(scaleInput, '0')) });
       this.render();
     });
 
@@ -134,7 +130,7 @@ export class SbcDevToolsOverlay extends BaseElement {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-flag') || '';
         const currentVal = Boolean((s.flags || {})[key]);
-        emitComponentEvent(this, 'sbc-devtools-flag-toggle', { key, value: !currentVal });
+        emitComponentEvent(this, SBC_EVENTS.DEVTOOLS_FLAG_TOGGLE, { key, value: !currentVal });
       });
     });
 
