@@ -184,6 +184,5 @@ npm run bench -w @openwebclient/playback-steering
 
 ## Where to Go Next
 
-- **Outreach & Talk Kit:** [OUTREACH.md](./OUTREACH.md) — Demuxed lightning-talk abstract, Video-Dev post, and comparative analysis.
 - **Benchmark Script:** [benchmarks/steering.bench.ts](./benchmarks/steering.bench.ts) — runnable micro-benchmark and gzipped dist audit.
 - **Repository:** [OpenClient on GitHub](https://github.com/openwebclient/openwebclient) · [Report an Issue](https://github.com/openwebclient/openwebclient/issues)
