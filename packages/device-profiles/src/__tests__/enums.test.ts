@@ -8,6 +8,8 @@ import {
   DeviceUserAgent,
   FetchDeviceInfoStatus,
   WebAPIEnum,
+  isClientClass,
+  isDeployedDevice,
 } from '#device-profiles/enums';
 
 describe('platform/enums', () => {
@@ -20,5 +22,16 @@ describe('platform/enums', () => {
     assert.equal(WebAPIEnum.WEBOS, 'webos');
     assert.equal(FetchDeviceInfoStatus.SUCCEEDED, 'succeeded');
     assert.equal(Object.isFrozen(DeployedDevice), true);
+  });
+
+  it('validates runtime values via isDeployedDevice and isClientClass guards', () => {
+    assert.equal(isDeployedDevice('tizen'), true);
+    assert.equal(isDeployedDevice('titanos'), true);
+    assert.equal(isDeployedDevice('roku'), false);
+    assert.equal(isDeployedDevice(42), false);
+
+    assert.equal(isClientClass('smart-tv'), true);
+    assert.equal(isClientClass('console'), true);
+    assert.equal(isClientClass('wearable'), false);
   });
 });

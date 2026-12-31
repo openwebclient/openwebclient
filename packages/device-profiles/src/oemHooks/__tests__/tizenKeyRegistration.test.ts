@@ -29,4 +29,42 @@ describe('registerTizenMediaKeys', () => {
     regSingle.unregister();
     assert.deepEqual(singleCalls, ['+MediaPlay', '+MediaStop', '-MediaPlay', '-MediaStop']);
   });
+
+  it('falls back to per-key registration when batch throws and survives unsupported firmware keys', () => {
+    const singleCalls: string[] = [];
+    const reg = registerTizenMediaKeys({
+      keys: ['MediaPlay', 'UnsupportedKey', 'MediaStop'],
+      tvInputDevice: {
+        registerKeyBatch: () => { throw new Error('NOT_SUPPORTED'); },
+        unregisterKeyBatch: () => { throw new Error('NOT_SUPPORTED'); },
+        registerKey: (k) => {
+          if (k === 'UnsupportedKey') throw new Error('INVALID_PARAMETER');
+          singleCalls.push(`+${k}`);
+        },
+        unregisterKey: (k) => {
+          if (k === 'MediaStop') throw new Error('CLEANUP_ERR');
+          singleCalls.push(`-${k}`);
+        },
+      },
+    });
+    assert.equal(reg.usedBatchApi, false);
+    assert.deepEqual(reg.registeredKeys, ['MediaPlay', 'MediaStop']);
+    reg.unregister();
+    assert.deepEqual(singleCalls, ['+MediaPlay', '+MediaStop', '-MediaPlay']);
+  });
+
+  it('degrades to safe no-op when tvInputDevice is null and uses DEFAULT_TIZEN_MEDIA_KEYS for empty keys', () => {
+    const empty = registerTizenMediaKeys({ tvInputDevice: null, keys: [] });
+    assert.equal(empty.usedBatchApi, false);
+    assert.deepEqual(empty.registeredKeys, []);
+    empty.unregister();
+
+    const batchCalls: string[][] = [];
+    const fallbackDefault = registerTizenMediaKeys({
+      keys: [],
+      tvInputDevice: { registerKeyBatch: (k) => batchCalls.push([...k]) },
+    });
+    assert.deepEqual(fallbackDefault.registeredKeys, DEFAULT_TIZEN_MEDIA_KEYS);
+    assert.equal(batchCalls.length, 1);
+  });
 });

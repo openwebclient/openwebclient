@@ -40,4 +40,24 @@ describe('supportedDevices/getCurrentDeviceContext', () => {
     assert.equal(ctx.safeAreaInsetPx >= 0, true);
     assert.equal(warnSpy.mock.callCount(), 1);
   });
+
+  it('detects VIDAA, Vizio, Firebolt, and TitanOS via mock runtimeGlobals and user-agents', async () => {
+    assert.equal(resolveDeviceContextKey({ runtimeGlobal: { VIDAA: {} } }), DeployedDeviceKey.VIDAA);
+    assert.equal(resolveDeviceContextKey({ runtimeGlobal: { Hisense_GetFirmWareVersion: () => '1.0' } }), DeployedDeviceKey.VIDAA);
+    assert.equal(resolveDeviceContextKey({ runtimeGlobal: { VIZIO: {} } }), DeployedDeviceKey.VIZIO);
+    assert.equal(resolveDeviceContextKey({ runtimeGlobal: { __firebolt: {} } }), DeployedDeviceKey.FIREBOLT);
+    assert.equal(resolveDeviceContextKey({ userAgent: 'Mozilla/5.0 TitanOS/1.0' }), DeployedDeviceKey.TITANOS);
+    assert.equal(resolveDeviceContextKey({ runtimeGlobal: { PalmSystem: {} } }), DeployedDeviceKey.WEBOS);
+    assert.equal(resolveDeviceContextKey({ runtimeGlobal: { tizen: {} } }), DeployedDeviceKey.TIZEN);
+
+    const firebolt = await getCurrentDeviceContext({ runtimeGlobal: { __firebolt: {} } });
+    assert.equal(firebolt.targetId, DeployedDeviceKey.FIREBOLT);
+    assert.equal(firebolt.playbackProfile.maxBitrateKbps, 10000);
+    assert.equal(firebolt.safeAreaInsetPx, 40);
+
+    const vidaa = await getCurrentDeviceContext({ runtimeGlobal: { VIDAA: {} } });
+    assert.equal(vidaa.targetId, DeployedDeviceKey.VIDAA);
+    assert.equal(vidaa.isAnOldDevice, true);
+    assert.equal(vidaa.playbackProfile.lowMemoryMode, true);
+  });
 });

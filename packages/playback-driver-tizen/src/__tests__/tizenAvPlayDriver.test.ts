@@ -167,4 +167,113 @@ describe('createTizenAvPlayDriver', () => {
     assert.deepEqual(wakeEvents, ['wake-failed']);
     driver.destroy();
   });
+
+  it('handles VOD suspend/restore, fallback play/pause, negative time clamping, and INVALID_STATE throws', async () => {
+    const bus = createEventBus();
+    const events: string[] = [];
+    bus.on('avplay:suspended', () => events.push('suspended'));
+    bus.on('avplay:restored', () => events.push('restored'));
+
+    const calls: unknown[][] = [];
+    let listener: TizenAvPlayListener | null = null;
+    const getListener = (): TizenAvPlayListener | null => listener;
+    const mockAvPlay: TizenAvPlayApiLike = {
+      open: (u: string) => { calls.push(['open', u]); },
+      setListener: (l: TizenAvPlayListener) => { listener = l; },
+      prepareAsync: (ok: () => void) => { ok(); },
+      play: () => { calls.push(['play']); },
+      pause: () => { calls.push(['pause']); },
+      seekTo: (ms: number) => { calls.push(['seek', ms]); },
+      stop: () => { throw new Error('INVALID_STATE'); },
+      close: () => { throw new Error('INVALID_STATE'); },
+      suspend: () => { calls.push(['suspend']); },
+      restore: (u?: string, ms?: number, bPrepare?: boolean) => { calls.push(['restore', u, ms, bPrepare]); },
+    };
+
+    const driver = createTizenAvPlayDriver({ avplay: mockAvPlay, eventBus: bus });
+    await driver.load('https://cdn.example/vod.mp4');
+    getListener()?.oncurrentplaytime?.(-500);
+    assert.equal(driver.getCurrentTimeSec(), 0);
+
+    driver.seekToSec(-10);
+    assert.ok(calls.some((c) => c[0] === 'seek' && c[1] === 0));
+
+    driver.seekToSec(42.25);
+    driver.suspend();
+    driver.suspend(); // idempotent while suspended
+    await driver.restore();
+    await driver.restore(); // idempotent while active
+
+    assert.ok(calls.some((c) => c[0] === 'restore' && c[1] === 'https://cdn.example/vod.mp4' && c[2] === 42250 && c[3] === false));
+    assert.deepEqual(events, ['suspended', 'restored']);
+
+    driver.stop();
+    driver.destroy();
+  });
+
+  it('falls back to pause/play when suspend/restore are absent and closes handle when prepareAsync errors', async () => {
+    const calls: unknown[][] = [];
+    let failPrepare = false;
+    const mockAvPlay: TizenAvPlayApiLike = {
+      open: (u: string) => { calls.push(['open', u]); },
+      setListener: () => {},
+      prepareAsync: (ok: () => void, err: (e: unknown) => void) => {
+        if (failPrepare) err(new Error('PLAYER_ERROR_NOT_SUPPORTED_FORMAT'));
+        else ok();
+      },
+      play: () => { calls.push(['play']); },
+      pause: () => { calls.push(['pause']); },
+      seekTo: () => {},
+      stop: () => { calls.push(['stop']); },
+      close: () => { calls.push(['close']); },
+    };
+
+    const driver = createTizenAvPlayDriver({ avplay: mockAvPlay });
+    await driver.load('https://cdn.example/tizen3-vod.mp4');
+    driver.suspend();
+    await driver.restore();
+    assert.ok(calls.some((c) => c[0] === 'pause'));
+    assert.ok(calls.some((c) => c[0] === 'play'));
+
+    failPrepare = true;
+    await assert.rejects(
+      () => driver.load('https://cdn.example/bad.mp4', undefined, { isLive: true }),
+      /NOT_SUPPORTED_FORMAT/,
+    );
+    assert.ok(calls.some((c) => c[0] === 'close'));
+    driver.destroy();
+  });
+
+  it('emits wake-failed and WAKE_REANCHOR_FAILED when onLiveWakeReanchor rejects', async () => {
+    const bus = createEventBus();
+    const errors: string[] = [];
+    bus.on('avplay:error', (d) => {
+      if (d && typeof d === 'object') errors.push(String(Reflect.get(d, 'code')));
+    });
+
+    const mockAvPlay: TizenAvPlayApiLike = {
+      open: () => {},
+      setListener: () => {},
+      prepareAsync: (ok: () => void) => { ok(); },
+      play: () => {},
+      pause: () => {},
+      seekTo: () => {},
+      stop: () => {},
+      close: () => {},
+    };
+
+    const driver = createTizenAvPlayDriver({
+      avplay: mockAvPlay,
+      eventBus: bus,
+      isLive: true,
+      onLiveWakeReanchor: async () => {
+        throw new Error('token refresh failed');
+      },
+    });
+    await driver.load('https://cdn.example/live.m3u8');
+    driver.suspend();
+    await driver.restore();
+    assert.deepEqual(errors, ['WAKE_REANCHOR_FAILED']);
+    driver.destroy();
+  });
 });
