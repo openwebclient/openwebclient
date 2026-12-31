@@ -1,8 +1,9 @@
 import type { RouteDefinition } from '@build-once-spa/client-router';
 import {
-  ALL_APP_ROUTES,
+  ALL_ROUTE_SLICES,
   CORE_HOME_ROUTE,
   buildAppNavItems,
+  compileRoutes,
   resolveAppRoute,
   resolveMatchedAppRoute,
   resolveNavPath,
@@ -26,9 +27,9 @@ const HOME_ROUTE: WorkbenchRouteDefinition = Object.freeze({
   render: renderHomeView,
 });
 
-/** Canonical 1:1 Workbench route table derived from `@openwebclient/app-kit/routing` (`ALL_APP_ROUTES`). */
+/** Canonical 1:1 Workbench route table compiled from `@openwebclient/app-kit/routing` (`ALL_ROUTE_SLICES`). */
 export const WORKBENCH_ROUTES: ReadonlyArray<WorkbenchRouteDefinition> = Object.freeze(
-  ALL_APP_ROUTES.map((route) => {
+  compileRoutes(ALL_ROUTE_SLICES).map((route) => {
     if (route.path === '/') return HOME_ROUTE;
     return Object.freeze({ path: route.path, view: route.view });
   }),

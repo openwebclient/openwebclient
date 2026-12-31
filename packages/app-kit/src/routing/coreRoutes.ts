@@ -35,10 +35,10 @@ export const ALL_APP_ROUTES: ReadonlyArray<CompiledRoute<SharedAppViewId>> = /*#
   ...EXTENDED_APP_ROUTES,
 ]);
 
-/** Merges optional composer extension routes with `CORE_APP_ROUTES`, preserving extension overrides by path. */
+/** Merges optional composer extension routes with `CORE_ROUTE_SLICES`, preserving extension overrides by path. */
 export const extendAppRoutes = <TExtra extends AppRouteMeta>(
   extensionRoutes: ReadonlyArray<TExtra>,
-  baseRoutes: ReadonlyArray<AppRouteMeta> = CORE_APP_ROUTES,
+  baseRoutes: ReadonlyArray<AppRouteMeta> = compileRoutes(CORE_ROUTE_SLICES),
 ): ReadonlyArray<AppRouteMeta | TExtra> => {
   const overridden = new Set(extensionRoutes.map((route) => route.path));
   const core = baseRoutes.filter((route) => !overridden.has(route.path));

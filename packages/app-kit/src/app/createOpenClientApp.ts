@@ -1,4 +1,4 @@
-import { ALL_APP_ROUTES, isAppViewId, resolveAppRoute, type AppViewId } from '../routing/index.ts';
+import { ALL_ROUTE_SLICES, compileRoutes, isAppViewId, resolveAppRoute, type AppViewId } from '../routing/index.ts';
 import { mountOpenClientShell } from './mountOpenClientShell.ts';
 import { createStandardShellEventBinder } from './standardShellEventBinder.ts';
 import type { OpenClientAppHandle, OpenClientAppOptions } from './types.ts';
@@ -11,7 +11,7 @@ export const createOpenClientApp = <TCtx = unknown>(
   options: OpenClientAppOptions<TCtx>,
 ): OpenClientAppHandle<TCtx> => {
   const shell = mountOpenClientShell(options);
-  const routes = options.routes ?? ALL_APP_ROUTES;
+  const routes = options.routes ?? compileRoutes(ALL_ROUTE_SLICES);
 
   const resolveViewForPath = (path: string, matchedView?: string): AppViewId => {
     if (isAppViewId(matchedView)) return matchedView;
