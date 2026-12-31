@@ -6,6 +6,12 @@ export {
 export { createOpenClientApp } from './createOpenClientApp.ts';
 export { mountOpenClientShell } from './mountOpenClientShell.ts';
 export {
+  isChunkLoadError,
+  tryStaleChunkReload,
+  type ChunkRecoveryOptions,
+  type ChunkRecoveryStorage,
+} from './routeChunkRecovery.ts';
+export {
   createStandardComponentRegistry,
   type StandardComponentGroupLoaders,
   type StandardComponentRegistryOptions,

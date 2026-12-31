@@ -17,6 +17,8 @@ describe('SbcNotificationCenter', () => {
     assert.match(root.innerHTML, /Saved offline/);
     assert.match(root.innerHTML, /:host\{position:fixed/);
     assert.match(root.innerHTML, /pointer-events:auto/);
+    assert.match(root.innerHTML, /\.toast span\{flex:1 1 auto;min-width:0;overflow-wrap:break-word\}/);
+    assert.match(root.innerHTML, /button\{flex-shrink:0;white-space:nowrap;/);
     root.querySelector('button[data-id="n-1"]')?.click();
     assert.deepEqual(dispatched[0], { type: 'sbc-dismiss-notification', detail: { id: 'n-1' } });
     el.disconnectedCallback();

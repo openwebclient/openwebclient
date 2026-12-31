@@ -1,5 +1,6 @@
 import { APP_ROUTE_MANIFEST, type AppViewId, type ResolvedViewEntry } from '../routing/index.ts';
 import { createRouteOpsSignalsBridge, createShellDisplayBridge, type ShellDisplayBridge } from '../shell/index.ts';
+import { handleRouteLoadError } from './routeChunkRecovery.ts';
 import { syncShellSideNavState } from './shellNavSync.ts';
 import type { MountOpenClientShellOptions, MountedOpenClientShell, ShellRouteRenderInput } from './types.ts';
 
@@ -110,12 +111,23 @@ export const mountOpenClientShell = <TCtx = unknown>(
       return;
     }
 
-    const [, entry] = await Promise.all([
-      options.ensureComponentsForView ? options.ensureComponentsForView(input.view) : Promise.resolve(),
-      options.viewRegistry.load(input.view),
-    ]);
-    if (seq !== renderSeq) return;
-    applyView(input.view, entry, input.ctx);
+    try {
+      const [, entry] = await Promise.all([
+        options.ensureComponentsForView ? options.ensureComponentsForView(input.view) : Promise.resolve(),
+        options.viewRegistry.load(input.view),
+      ]);
+      if (seq !== renderSeq) return;
+      applyView(input.view, entry, input.ctx);
+    } catch (err: unknown) {
+      if (seq !== renderSeq) return;
+      const clearActiveView = (): void => {
+        if (activeHost) activeEntry?.unmount?.(activeHost);
+        activeView = null;
+        activeEntry = null;
+        activeHost = null;
+      };
+      handleRouteLoadError({ err, route: input.route, chunkRecovery: options.chunkRecovery, clearActiveView, viewHostEl, doc, onRetry: () => { void renderRoute(input); }, keepAliveSlots });
+    }
   };
 
   const unmount = (): void => {
