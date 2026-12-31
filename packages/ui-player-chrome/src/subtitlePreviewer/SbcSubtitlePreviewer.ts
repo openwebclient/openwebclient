@@ -1,6 +1,7 @@
 import { formatSubtitleStyleCss } from '@openwebclient/media-parsers/subtitles';
 import type { SubtitleStyleOptions } from '@openwebclient/data-types/player';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, readElementValue } from '@openwebclient/ui-kit/dom-utils';
+import { PLAYER_CHROME_DATA_ATTR, PLAYER_CHROME_EVENT } from '../playerChromeProtocol.ts';
 
 export class SbcSubtitlePreviewer extends BaseElement {
   private _style: SubtitleStyleOptions = {
@@ -31,10 +32,10 @@ export class SbcSubtitlePreviewer extends BaseElement {
 select{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border-strong);border-radius:6px;padding:.3rem .5rem}
 </style><div class="box"><strong>Subtitle &amp; Closed Caption Previewer</strong><div class="preview"><span class="caption">Sample Closed Caption Text (CC)</span></div><div class="controls"><label>Size:<select data-prop="fontSize"><option value="small" ${st.fontSize === 'small' ? 'selected' : ''}>Small</option><option value="medium" ${st.fontSize === 'medium' ? 'selected' : ''}>Medium</option><option value="large" ${st.fontSize === 'large' ? 'selected' : ''}>Large</option></select></label><label>Edge:<select data-prop="edgeStyle"><option value="drop-shadow" ${st.edgeStyle === 'drop-shadow' ? 'selected' : ''}>Drop Shadow</option><option value="outline" ${st.edgeStyle === 'outline' ? 'selected' : ''}>Outline</option><option value="none" ${st.edgeStyle === 'none' ? 'selected' : ''}>None</option></select></label></div></div>`;
 
-    root.querySelectorAll('select[data-prop]').forEach((el) => {
+    root.querySelectorAll(`select[${PLAYER_CHROME_DATA_ATTR.PROP}]`).forEach((el) => {
       el.addEventListener('change', () => {
-        const prop = el.getAttribute('data-prop');
-        if (prop) emitComponentEvent(this, 'sbc-subtitle-style-change', { [prop]: readElementValue(el) });
+        const prop = el.getAttribute(PLAYER_CHROME_DATA_ATTR.PROP);
+        if (prop) emitComponentEvent(this, PLAYER_CHROME_EVENT.SUBTITLE_STYLE_CHANGE, { [prop]: readElementValue(el) });
       });
     });
   }

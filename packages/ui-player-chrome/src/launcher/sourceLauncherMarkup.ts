@@ -1,4 +1,5 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { SOURCE_LAUNCHER_FORMAT, type SourceLauncherFormat } from '../playerChromeEnums.ts';
 import { SOURCE_LAUNCHER_STYLES } from './sourceLauncherStyles.ts';
 
 /** Queued local video or audio file held as a revocable `blob:` URL inside `SbcSourceLauncher`. */
@@ -16,16 +17,16 @@ export interface LocalMediaEntry {
 export interface SourceLauncherPreset {
   id: string;
   label: string;
-  format: 'hls' | 'dash' | 'direct';
+  format: SourceLauncherFormat;
   streamUrl: string;
 }
 
 /** Verified public-domain / CC-BY streams that play natively in `<video>` + Shaka with full controls. */
 export const SAMPLE_SOURCE_PRESETS: ReadonlyArray<SourceLauncherPreset> = Object.freeze([
-  { id: 'hls-bbb', label: 'HLS · Big Buck Bunny (.m3u8)', format: 'hls', streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' },
-  { id: 'dash-sintel', label: 'DASH · Sintel (.mpd)', format: 'dash', streamUrl: 'https://storage.googleapis.com/shaka-demo-assets/sintel/dash.mpd' },
-  { id: 'mp4-superman', label: 'MP4 · 1941 Superman', format: 'direct', streamUrl: 'https://archive.org/download/superman_1941/superman_1941_512kb.mp4' },
-  { id: 'mp4-joelouis', label: 'MP4 · The Joe Louis Story', format: 'direct', streamUrl: 'https://archive.org/download/TheJoeLouisStory/The_Joe_Louis_Story_512kb.mp4' },
+  { id: 'hls-bbb', label: 'HLS · Big Buck Bunny (.m3u8)', format: SOURCE_LAUNCHER_FORMAT.HLS, streamUrl: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' },
+  { id: 'dash-sintel', label: 'DASH · Sintel (.mpd)', format: SOURCE_LAUNCHER_FORMAT.DASH, streamUrl: 'https://storage.googleapis.com/shaka-demo-assets/sintel/dash.mpd' },
+  { id: 'mp4-superman', label: 'MP4 · 1941 Superman', format: SOURCE_LAUNCHER_FORMAT.DIRECT, streamUrl: 'https://archive.org/download/superman_1941/superman_1941_512kb.mp4' },
+  { id: 'mp4-joelouis', label: 'MP4 · The Joe Louis Story', format: SOURCE_LAUNCHER_FORMAT.DIRECT, streamUrl: 'https://archive.org/download/TheJoeLouisStory/The_Joe_Louis_Story_512kb.mp4' },
 ]);
 
 export const formatFileSize = (bytes: number): string => {

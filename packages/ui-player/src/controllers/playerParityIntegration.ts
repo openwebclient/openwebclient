@@ -1,6 +1,7 @@
-import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
+import { PLAYBACK_STATUS, PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
+import { PLAYER_DOM_EVENT } from '../playerProtocol.ts';
 import {
   getPlayerPreferences,
   subscribePlayerPreferences,
@@ -70,7 +71,7 @@ export const createPlayerParityIntegration = (
     onReplay: () => {
       els.video.currentTime = 0;
       void els.video.play?.().catch(() => false);
-      emitComponentEvent(host, 'sbc-player-action', { command: PLAYER_COMMAND.REPLAY });
+      emitComponentEvent(host, PLAYER_DOM_EVENT.ACTION, { command: PLAYER_COMMAND.REPLAY });
     },
   });
 
@@ -94,7 +95,7 @@ export const createPlayerParityIntegration = (
         durationSec: s.durationSec,
         isLive: s.isLive,
         inAdBreak: Boolean(s.activeAdBreak),
-        ended: s.status === 'ended',
+        ended: s.status === PLAYBACK_STATUS.ENDED,
       });
     },
     destroy: () => {

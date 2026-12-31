@@ -1,4 +1,5 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { PLAYER_CHROME_DATA_ATTR, PLAYER_CHROME_EVENT } from '../playerChromeProtocol.ts';
 
 /** Remote cast capability flag, active session ID, and discovered companion targets. */
 export interface CastPickerState {
@@ -33,19 +34,19 @@ button.active{border-color:var(--sbc-primary);background:rgba(229,9,20,.18)}
 
     root.querySelectorAll('button[data-session]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        emitComponentEvent(this, 'sbc-cast-action', {
+        emitComponentEvent(this, PLAYER_CHROME_EVENT.CAST_ACTION, {
           action: 'select',
           sessionId: btn.getAttribute('data-session'),
         });
       });
     });
 
-    root.querySelectorAll('button[data-cmd]').forEach((btn) => {
+    root.querySelectorAll(`button[${PLAYER_CHROME_DATA_ATTR.CMD}]`).forEach((btn) => {
       btn.addEventListener('click', () => {
-        emitComponentEvent(this, 'sbc-cast-action', {
+        emitComponentEvent(this, PLAYER_CHROME_EVENT.CAST_ACTION, {
           action: 'command',
           sessionId: st.selectedSessionId,
-          command: btn.getAttribute('data-cmd'),
+          command: btn.getAttribute(PLAYER_CHROME_DATA_ATTR.CMD),
         });
       });
     });

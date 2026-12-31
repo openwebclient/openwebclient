@@ -1,4 +1,5 @@
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
+import { PLAYER_CHROME_EVENT } from '../playerChromeProtocol.ts';
 import {
   createInitialNextEpisodeState, DEFAULT_THRESHOLD_SEC, DEFAULT_TICK_MS,
   DEFAULT_TIMERS, nonNegFinite, resolveRemainingSeconds,
@@ -77,7 +78,7 @@ export const createNextEpisodeController = (options: NextEpisodeControllerOption
     const target = state.item;
     setState({ visible: false, countdownSec: 0, emittedPlayNext: true });
     options.onPlayNext?.(target);
-    emitComponentEvent(options.eventTarget, 'play-next', { item: target });
+    emitComponentEvent(options.eventTarget, PLAYER_CHROME_EVENT.PLAY_NEXT, { item: target });
     return true;
   };
 

@@ -1,7 +1,8 @@
-import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
+import { PLAY_METHOD, PLAYBACK_STATUS, PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import type { QosMetrics } from '@openwebclient/media-core/types';
 import { readRecordNumber } from '@openwebclient/ui-kit/dom-utils';
-import type { LoadingState, PlayerDriverLike, PlayerViewState, SkipUiState } from '../constants.ts';
+import { LOADING_STATE, type LoadingState, type PlayerDriverLike, type PlayerViewState, type SkipUiState } from '../constants.ts';
+import { PLAYER_DATA_ATTR } from '../playerProtocol.ts';
 import { syncSkipControls } from './skipStatusSync.ts';
 import { formatTimecode, type PlayerElements } from '../template.ts';
 import { syncErrorOverlay, syncLoadingOverlay, syncPauseOverlay } from './playerLoading.ts';
@@ -32,7 +33,16 @@ const syncCmd = (els: PlayerElements, state: PlayerViewState, busyCommand?: stri
 };
 
 export const hasActiveMedia = (els: PlayerElements, state: PlayerViewState): boolean => {
-  return Boolean(state.isLive || state.durationSec > 0 || state.status === 'playing' || state.status === 'paused' || state.status === 'buffering' || state.status === 'ended' || els.video?.currentSrc || els.video?.src);
+  return Boolean(
+    state.isLive
+      || state.durationSec > 0
+      || state.status === PLAYBACK_STATUS.PLAYING
+      || state.status === PLAYBACK_STATUS.PAUSED
+      || state.status === PLAYBACK_STATUS.BUFFERING
+      || state.status === PLAYBACK_STATUS.ENDED
+      || els.video?.currentSrc
+      || els.video?.src,
+  );
 };
 
 export const syncStatusAndButtons = (
@@ -45,23 +55,23 @@ export const syncStatusAndButtons = (
   const liveEdge = state.liveEdgeSec ?? (state.durationSec > 0 ? state.durationSec : null);
   const behindLiveSec = state.isLive && liveEdge !== null ? Math.max(0, liveEdge - (state.positionSec || 0)) : 0;
 
-  const loadingState: LoadingState = state.loadingState ?? (state.status === 'buffering' ? 'buffering' : 'idle');
+  const loadingState: LoadingState = state.loadingState ?? (state.status === PLAYBACK_STATUS.BUFFERING ? LOADING_STATE.BUFFERING : LOADING_STATE.IDLE);
   syncLoadingOverlay(els, loadingState);
 
-  const pillStatus = loadingState === 'idle' ? state.status || 'idle' : loadingState;
+  const pillStatus = loadingState === LOADING_STATE.IDLE ? state.status || PLAYBACK_STATUS.IDLE : loadingState;
   els.pill.textContent = state.isLive
     ? behindLiveSec > 5 ? `LIVE (-${formatTimecode(behindLiveSec)})` : 'LIVE'
-    : `${String(pillStatus).toUpperCase()} · ${state.playMethod || 'DirectStream'}`;
+    : `${String(pillStatus).toUpperCase()} · ${state.playMethod || PLAY_METHOD.DIRECT_STREAM}`;
   els.pill.className = state.isLive ? 'pill live' : 'pill';
 
-  const playing = state.status === 'playing';
+  const playing = state.status === PLAYBACK_STATUS.PLAYING;
   const mediaLoaded = hasActiveMedia(els, state);
   syncPauseOverlay(els, state, loadingState, mediaLoaded);
 
   els.btnPlay.textContent = playing ? 'Pause' : 'Play';
   els.btnPlay.setAttribute?.('data-playing', playing ? 'true' : 'false');
   els.btnPlay.setAttribute?.('aria-label', playing ? 'Pause (Space / K)' : 'Play (Space / K)');
-  if (!playing) els.stage?.setAttribute?.('data-hud-hidden', 'false');
+  if (!playing) els.stage?.setAttribute?.(PLAYER_DATA_ATTR.HUD_HIDDEN, 'false');
 
   for (const btn of [els.btnFrameBack, els.btnFrameFwd]) {
     if (!btn) continue;

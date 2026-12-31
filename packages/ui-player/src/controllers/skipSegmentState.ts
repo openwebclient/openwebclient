@@ -1,6 +1,8 @@
 import type { SkipSegment } from '@openwebclient/data-types/media';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
-import type { SkipTrigger, SkipUiState, VideoPlayerHostLike } from '../constants.ts';
+import { SKIP_TRIGGER, type SkipTrigger, type SkipUiState, type VideoPlayerHostLike } from '../constants.ts';
+import { SKIP_SEGMENT_KIND } from '../playerEnums.ts';
+import { PLAYER_DOM_EVENT } from '../playerProtocol.ts';
 import {
   classifySkipSegment,
   formatSkipNoun,
@@ -98,15 +100,15 @@ export const emitSkipOutcome = (
   targetSec: number,
 ): void => {
   const detail = { segment, segmentType: kind, label: prompt, prompt, trigger, targetSec };
-  if (trigger === 'auto') emitComponentEvent(host, 'sbc-auto-skip', detail);
-  else emitComponentEvent(host, 'sbc-skip-segment', detail);
-  if (kind !== 'outro') return;
+  if (trigger === SKIP_TRIGGER.AUTO) emitComponentEvent(host, PLAYER_DOM_EVENT.AUTO_SKIP, detail);
+  else emitComponentEvent(host, PLAYER_DOM_EVENT.SKIP_SEGMENT, detail);
+  if (kind !== SKIP_SEGMENT_KIND.OUTRO) return;
 
   const upNextItem = host._state.upNextItem ?? null;
   const autoplayNext = Boolean(host._autoplayNext ?? host._state.autoplayNext);
-  emitComponentEvent(host, 'sbc-skip-outro', { ...detail, upNextItem, upNext: upNextItem, autoplayNext });
+  emitComponentEvent(host, PLAYER_DOM_EVENT.SKIP_OUTRO, { ...detail, upNextItem, upNext: upNextItem, autoplayNext });
 
-  emitComponentEvent(host, 'sbc-player-ended', {
+  emitComponentEvent(host, PLAYER_DOM_EVENT.ENDED, {
     positionSec: targetSec,
     durationSec: host._state.durationSec,
     isLive: Boolean(host._state.isLive),

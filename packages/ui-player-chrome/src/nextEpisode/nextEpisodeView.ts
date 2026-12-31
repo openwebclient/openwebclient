@@ -2,6 +2,8 @@ import {
   asInteractiveElement, bindRovingFocusRow, isElementDisabled, isKeyboardEventLike,
   resolveEventOrigin, setControlDisabled, setElementHidden,
 } from '@openwebclient/ui-kit/dom-utils';
+import { NEXT_EPISODE_ACTION } from '../playerChromeEnums.ts';
+import { PLAYER_CHROME_DATA_ATTR, PLAYER_CHROME_KEY } from '../playerChromeProtocol.ts';
 import {
   formatEpisodeBadge, formatNextEpisodeCountdown, itemKeyFor, renderNextEpisodeCardMarkup,
 } from './nextEpisodeMarkup.ts';
@@ -30,16 +32,16 @@ export const updateNextEpisodeView = (
   }
 
   const key = itemKeyFor(state.item);
-  const existing = container.querySelector('[data-next-episode-card]');
-  if (!existing || existing.getAttribute('data-item-key') !== key) {
+  const existing = container.querySelector(`[${PLAYER_CHROME_DATA_ATTR.NEXT_EPISODE_CARD}]`);
+  if (!existing || existing.getAttribute(PLAYER_CHROME_DATA_ATTR.NEXT_EPISODE_ITEM_KEY) !== key) {
     container.innerHTML = renderNextEpisodeCardMarkup(state);
   }
 
-  const card = container.querySelector('[data-next-episode-card]');
+  const card = container.querySelector(`[${PLAYER_CHROME_DATA_ATTR.NEXT_EPISODE_CARD}]`);
   if (card) {
     setElementHidden(card, !active);
     card.setAttribute('aria-hidden', active ? 'false' : 'true');
-    card.setAttribute('data-active', active ? 'true' : 'false');
+    card.setAttribute(PLAYER_CHROME_DATA_ATTR.NEXT_EPISODE_ACTIVE, active ? 'true' : 'false');
   }
 
   syncText(container, '[data-next-episode-countdown]', formatNextEpisodeCountdown(state));
@@ -75,14 +77,14 @@ export const bindNextEpisodeView = (
     const origin = resolveEventOrigin(event);
     if (!origin || isElementDisabled(origin)) return;
 
-    const action = origin.getAttribute?.('data-next-episode-action');
-    if (action === 'play-next') actions.onPlayNext();
-    else if (action === 'cancel') actions.onCancel();
-    else if (action === 'replay') actions.onReplay();
+    const action = origin.getAttribute?.(PLAYER_CHROME_DATA_ATTR.NEXT_EPISODE_ACTION);
+    if (action === NEXT_EPISODE_ACTION.PLAY_NEXT) actions.onPlayNext();
+    else if (action === NEXT_EPISODE_ACTION.CANCEL) actions.onCancel();
+    else if (action === NEXT_EPISODE_ACTION.REPLAY) actions.onReplay();
   };
 
   const onKeyDown = (event: Event): void => {
-    if (!isKeyboardEventLike(event) || event.defaultPrevented || event.key !== 'Escape') return;
+    if (!isKeyboardEventLike(event) || event.defaultPrevented || event.key !== PLAYER_CHROME_KEY.ESCAPE) return;
     event.preventDefault?.();
     actions.onCancel();
   };

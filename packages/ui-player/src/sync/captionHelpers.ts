@@ -1,6 +1,8 @@
 import type { SubtitleRecoveryAction } from '@openwebclient/data-types/media';
 import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerViewState, type SubtitleDiagnostics } from '../constants.ts';
 import type { PlayerElements } from '../template.ts';
+import { SUBTITLE_STATUS_KIND, type SubtitleLoadErrorKind } from '../playerEnums.ts';
+import { PLAYER_THRESHOLDS } from '../playerProtocol.ts';
 
 /** Live stream & subtitle pipeline metadata used to compute `SubtitleDiagnostics`. */
 export interface CaptionSyncContext {
@@ -8,7 +10,7 @@ export interface CaptionSyncContext {
   streamTextTracks?: ReadonlyArray<string>;
   fallbackActive?: boolean;
   subtitleLoadError?: {
-    kind: 'fetch-error' | 'parse-error' | 'render-error' | 'bitmap-burnin-required' | 'extraction-failed';
+    kind: SubtitleLoadErrorKind;
     message: string;
     action?: SubtitleRecoveryAction;
   } | null;
@@ -54,7 +56,7 @@ export const scheduleSubtitleUnavailableReset = (
   },
   diag: SubtitleDiagnostics,
 ): void => {
-  if (diag.status !== 'source-unavailable') {
+  if (diag.status !== SUBTITLE_STATUS_KIND.SOURCE_UNAVAILABLE) {
     if (host._subStatusTimer) { clearTimeout(host._subStatusTimer); host._subStatusTimer = null; }
     return;
   }
@@ -72,7 +74,7 @@ export const scheduleSubtitleUnavailableReset = (
       host._subtitleDiag = DEFAULT_SUBTITLE_DIAGNOSTICS;
       host.updateTrackSelectors();
     }
-  }, 4000);
+  }, PLAYER_THRESHOLDS.SUBTITLE_UNAVAILABLE_RESET_MS);
 
   if (typeof timer === 'object' && timer !== null && 'unref' in timer && typeof timer.unref === 'function') timer.unref();
   host._subStatusTimer = timer;

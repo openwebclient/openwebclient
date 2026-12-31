@@ -1,9 +1,11 @@
+import { PLAYBACK_STATUS } from '@openwebclient/data-types/player';
 import type { LoadingState, PlayerViewState, VideoPlayerHostLike } from '../constants.ts';
+import { LOADING_STATE } from '../playerEnums.ts';
 import type { PlayerElements } from './playerElements.ts';
 
 /** Updates the player's visible loading/buffering overlay phase without emitting external player actions. */
 export const setPlayerLoadingState = (host: VideoPlayerHostLike, next: LoadingState): boolean => {
-  if ((host._state.loadingState ?? 'idle') === next) return false;
+  if ((host._state.loadingState ?? LOADING_STATE.IDLE) === next) return false;
   host._state = { ...host._state, loadingState: next };
   host.updateStatusAndButtons();
   return true;
@@ -22,8 +24,8 @@ export const syncLoadingOverlay = (
   loadingState: LoadingState,
 ): void => {
   if (els.loadingOverlay) {
-    els.loadingOverlay.style.display = loadingState === 'idle' ? 'none' : 'flex';
-    els.loadingOverlay.setAttribute?.('aria-hidden', loadingState === 'idle' ? 'true' : 'false');
+    els.loadingOverlay.style.display = loadingState === LOADING_STATE.IDLE ? 'none' : 'flex';
+    els.loadingOverlay.setAttribute?.('aria-hidden', loadingState === LOADING_STATE.IDLE ? 'true' : 'false');
     els.loadingOverlay.setAttribute?.('data-state', loadingState);
   }
   if (els.loadingLabel) els.loadingLabel.textContent = LOADING_LABELS[loadingState] ?? '';
@@ -37,7 +39,7 @@ export const syncPauseOverlay = (
   loadingState: LoadingState,
   mediaLoaded: boolean,
 ): void => {
-  const showPause = Boolean(mediaLoaded && state.status === 'paused' && loadingState === 'idle');
+  const showPause = Boolean(mediaLoaded && state.status === PLAYBACK_STATUS.PAUSED && loadingState === LOADING_STATE.IDLE);
   if (els.pauseOverlay) {
     els.pauseOverlay.hidden = !showPause;
     els.pauseOverlay.style.display = showPause ? 'flex' : 'none';

@@ -1,6 +1,7 @@
 import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../../constants.ts';
+import { PLAYER_DOM_EVENT } from '../../playerProtocol.ts';
 import {
   formatPlaybackSpeed,
   isPlayerQualityCeiling,
@@ -44,7 +45,7 @@ const applySpeed = (
 
   if (options.announce) host._playbackStatusText = `Speed ${formatPlaybackSpeed(applied)}`;
   host.updateStatusAndButtons();
-  if (options.emit) emitComponentEvent(host, 'sbc-player-action', { command: PLAYER_COMMAND.SET_RATE, rate: applied });
+  if (options.emit) emitComponentEvent(host, PLAYER_DOM_EVENT.ACTION, { command: PLAYER_COMMAND.SET_RATE, rate: applied });
   return applied;
 };
 
@@ -71,7 +72,7 @@ const applyQuality = (
   }
 
   host.updateStatusAndButtons();
-  if (options.emit) emitComponentEvent(host, 'sbc-player-action', { command: PLAYER_COMMAND.SET_QUALITY, qualityCeiling: ceiling });
+  if (options.emit) emitComponentEvent(host, PLAYER_DOM_EVENT.ACTION, { command: PLAYER_COMMAND.SET_QUALITY, qualityCeiling: ceiling });
 };
 
 /** Applies and persists a playback rate, sanitizing invalid/out-of-range input through the store. */

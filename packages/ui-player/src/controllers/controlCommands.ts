@@ -2,6 +2,7 @@ import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { updatePlayerPreferences } from '../sync/playerPreferences.ts';
+import { PLAYER_DOM_EVENT, PLAYER_THRESHOLDS } from '../playerProtocol.ts';
 import { formatTimecode, type PlayerElements } from '../template.ts';
 import { isMediaAvailable, resolveSeekBounds, seekPlayerTo } from './playerSeek.ts';
 import { skipActiveSegmentManually, togglePlayerSkipMode, undoLastPlayerSkip } from './skipSegmentController.ts';
@@ -40,7 +41,7 @@ export const executePlayerButtonCommand = (
   const { video } = els;
 
   if (cmd === PLAYER_COMMAND.RETRY_STREAM) {
-    emitComponentEvent(host, 'sbc-player-action', { command: cmd });
+    emitComponentEvent(host, PLAYER_DOM_EVENT.ACTION, { command: cmd });
     if (host._lastLoadMediaOptions && typeof host.loadMedia === 'function') {
       void host.loadMedia(host._lastLoadMediaOptions);
     }
@@ -50,7 +51,7 @@ export const executePlayerButtonCommand = (
   if (cmd === PLAYER_COMMAND.DISMISS_UPNEXT) {
     host._dismissedUpNextKey = `${host._state.item?.id ?? ''}::${host._state.upNextItem?.id ?? ''}`;
     host.updateBanners();
-    emitComponentEvent(host, 'sbc-player-action', { command: cmd });
+    emitComponentEvent(host, PLAYER_DOM_EVENT.ACTION, { command: cmd });
     return;
   }
 
@@ -61,7 +62,7 @@ export const executePlayerButtonCommand = (
 
     host._state = { ...host._state, autoplayNext: nextAuto };
     host.updateStatusAndButtons();
-    emitComponentEvent(host, 'sbc-autoplay-change', { autoplayNext: nextAuto });
+    emitComponentEvent(host, PLAYER_DOM_EVENT.AUTOPLAY_CHANGE, { autoplayNext: nextAuto });
     return;
   }
   if (cmd === 'toggle-skip-mode') {
@@ -76,7 +77,10 @@ export const executePlayerButtonCommand = (
   } else if (cmd === PLAYER_COMMAND.SEEK_BACK || cmd === PLAYER_COMMAND.SEEK_FORWARD) {
     if (!isMediaAvailable(video, host)) return;
     const base = Number.isFinite(video.currentTime) && video.currentTime > 0 ? video.currentTime : host._state.positionSec;
-    seekPlayerTo(host, base + (cmd === PLAYER_COMMAND.SEEK_FORWARD ? 10 : -10), { command: cmd, markSeeking: true });
+    const delta = cmd === PLAYER_COMMAND.SEEK_FORWARD
+      ? PLAYER_THRESHOLDS.SEEK_STEP_STAGE_SEC
+      : -PLAYER_THRESHOLDS.SEEK_STEP_STAGE_SEC;
+    seekPlayerTo(host, base + delta, { command: cmd, markSeeking: true });
     return;
   } else if (cmd === 'frame-back' || cmd === 'frame-forward') {
     if (!isMediaAvailable(video, host)) return;
@@ -97,5 +101,5 @@ export const executePlayerButtonCommand = (
     return;
   }
 
-  emitComponentEvent(host, 'sbc-player-action', { command: cmd });
+  emitComponentEvent(host, PLAYER_DOM_EVENT.ACTION, { command: cmd });
 };

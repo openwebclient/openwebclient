@@ -1,3 +1,5 @@
+import type { NextEpisodeTriggerSource } from '../playerChromeEnums.ts';
+
 /** Metadata describing the queued next episode rendered and emitted by the next-episode card. */
 export interface NextEpisodeItem {
   readonly id?: string;
@@ -32,7 +34,7 @@ export interface NextEpisodePlaybackSnapshot {
 }
 
 /** Explicit trigger origin bypassing remaining-time polling (outro skip or media end). */
-export type NextEpisodeTriggerSource = 'outro-skip' | 'ended';
+export type { NextEpisodeTriggerSource };
 
 /** Injectable interval timer adapter returning an idempotent stop callback. */
 export interface NextEpisodeTimerAdapter {

@@ -1,7 +1,8 @@
-import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
+import { PLAYBACK_STATUS, PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { asInteractiveElement, emitComponentEvent, isElementDisabled, type DomControlLike } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { updatePlayerPreferences } from '../sync/playerPreferences.ts';
+import { PLAYER_DATA_ATTR, PLAYER_DOM_EVENT, PLAYER_KEY } from '../playerProtocol.ts';
 import type { PlayerElements } from '../template.ts';
 import { resolveSeekBounds, seekPlayerTo } from './playerSeek.ts';
 
@@ -35,7 +36,7 @@ export const seekPlayerBy = (
   showToast: (label: string) => void,
   deltaSec: number,
 ): void => {
-  if (host._state.status === 'ad-break') return;
+  if (host._state.status === PLAYBACK_STATUS.AD_BREAK) return;
   const base = Number.isFinite(els.video.currentTime) && els.video.currentTime > 0
     ? els.video.currentTime
     : host._state.positionSec || 0;
@@ -51,7 +52,7 @@ export const adjustPlayerVolume = (els: PlayerElements, showToast: (label: strin
   els.video.muted = next === 0;
   els.volSlider.value = String(next);
   els.btnMute.textContent = els.video.muted ? 'Unmute' : 'Mute';
-  els.btnMute.setAttribute?.('data-muted', els.video.muted ? 'true' : 'false');
+  els.btnMute.setAttribute?.(PLAYER_DATA_ATTR.MUTED, els.video.muted ? 'true' : 'false');
   showToast(els.video.muted ? 'Muted' : `Volume ${Math.round(next * 100)}%`);
 };
 
@@ -64,7 +65,7 @@ export const handlePlayerShortcutKey = (
   target: DomControlLike | null,
 ): boolean => {
   const lower = key.toLowerCase();
-  if ((key === ' ' && (tag !== 'BUTTON' || Object.is(target, els.btnPlay))) || lower === 'k' || key === 'MediaPlayPause') {
+  if ((key === PLAYER_KEY.SPACE && (tag !== 'BUTTON' || Object.is(target, els.btnPlay))) || lower === 'k' || key === 'MediaPlayPause') {
     els.btnPlay.click();
     showToast(els.video.paused ? 'Paused' : 'Playing');
     return true;
@@ -112,13 +113,13 @@ export const handlePlayerShortcutKey = (
     updatePlayerPreferences({ subtitleLanguage: next });
 
     host.updateCaption();
-    emitComponentEvent(host, 'sbc-player-action', { command: PLAYER_COMMAND.SET_SUBTITLE, subtitleTrack: next });
+    emitComponentEvent(host, PLAYER_DOM_EVENT.ACTION, { command: PLAYER_COMMAND.SET_SUBTITLE, subtitleTrack: next });
     showToast(next === 'off' ? 'Captions Off' : `CC: ${next}`);
     return true;
   }
 
-  if (key === 'Escape' && els.stage.getAttribute?.('data-url-open') === 'true') {
-    els.stage.setAttribute?.('data-url-open', 'false');
+  if (key === PLAYER_KEY.ESCAPE && els.stage.getAttribute?.(PLAYER_DATA_ATTR.URL_OPEN) === 'true') {
+    els.stage.setAttribute?.(PLAYER_DATA_ATTR.URL_OPEN, 'false');
     return true;
   }
 

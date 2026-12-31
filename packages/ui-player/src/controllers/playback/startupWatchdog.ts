@@ -1,5 +1,6 @@
 import type { EventBus } from '@openwebclient/data-types/runtime';
-import type { VideoPlayerHostLike } from '../../constants.ts';
+import { PLAYBACK_STATUS } from '@openwebclient/data-types/player';
+import { LOADING_STATE, type VideoPlayerHostLike } from '../../constants.ts';
 import { failVideoPlayerMediaLoad } from '../../sync/playerLifecycle.ts';
 import { readVideoReadyState } from '../mediaDriverAdapter.ts';
 
@@ -72,16 +73,16 @@ export const finalizeLoadedMediaState = (
 
   host._autoplayBlocked = autoplayBlocked;
   if (autoplayBlocked) {
-    host._state = { ...host._state, status: 'paused', loadingState: 'idle', autoplayBlocked: true };
+    host._state = { ...host._state, status: PLAYBACK_STATUS.PAUSED, loadingState: LOADING_STATE.IDLE, autoplayBlocked: true };
     return;
   }
   if (!opts.autoplay && ready && video.paused !== false) {
-    host._state = { ...host._state, status: 'paused', loadingState: 'idle', autoplayBlocked: false };
+    host._state = { ...host._state, status: PLAYBACK_STATUS.PAUSED, loadingState: LOADING_STATE.IDLE, autoplayBlocked: false };
     return;
   }
 
   if (ready && !video.paused) {
-    host._state = { ...host._state, status: 'playing', loadingState: 'idle', autoplayBlocked: false };
+    host._state = { ...host._state, status: PLAYBACK_STATUS.PLAYING, loadingState: LOADING_STATE.IDLE, autoplayBlocked: false };
     return;
   }
   if (!ready) armStartupBufferWatchdog(host, video, opts.loadTimeoutMs);
