@@ -108,9 +108,9 @@ export const createAdBreakManager = ({
     elapsedSec = Math.min(ad.durationSec, elapsedSec + Math.max(0, Number(deltaSec) || 0));
     const ratio = ad.durationSec > 0 ? elapsedSec / ad.durationSec : 1;
 
-    if (ratio >= 0.25 && !firedQuartiles.has('firstQuartile')) { firedQuartiles.add('firstQuartile'); fireBeacon('firstQuartile', ad); }
-    if (ratio >= 0.5 && !firedQuartiles.has('midpoint')) { firedQuartiles.add('midpoint'); fireBeacon('midpoint', ad); }
-    if (ratio >= 0.75 && !firedQuartiles.has('thirdQuartile')) { firedQuartiles.add('thirdQuartile'); fireBeacon('thirdQuartile', ad); }
+    for (const [threshold, name] of [[0.25, 'firstQuartile'], [0.5, 'midpoint'], [0.75, 'thirdQuartile']] as const) {
+      if (ratio >= threshold && !firedQuartiles.has(name)) { firedQuartiles.add(name); fireBeacon(name, ad); }
+    }
     if (elapsedSec >= ad.durationSec) { fireBeacon('complete', ad); nextAdOrFinish(); }
     return getState();
   };

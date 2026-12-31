@@ -48,6 +48,7 @@ export interface VastParsedAd extends AdCreative {
   trackingEvents: Record<string, string[]>;
   mediaFiles: VastMediaFile[];
   clickThroughUrl: string | null;
+  wrapperTagUri?: string | null;
 }
 
 /** Parsed VAST 3.0/4.x response exposing creatives and conversion to an `AdPod`. */

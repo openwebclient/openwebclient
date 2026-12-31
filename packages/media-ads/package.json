@@ -12,10 +12,40 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./vast": {
+      "@openclient/source": "./src/vastParser.ts",
+      "types": "./dist/vastParser.d.ts",
+      "import": "./dist/vastParser.js"
+    },
+    "./vmap": {
+      "@openclient/source": "./src/vmapParser.ts",
+      "types": "./dist/vmapParser.d.ts",
+      "import": "./dist/vmapParser.js"
+    },
+    "./ssai": {
+      "@openclient/source": "./src/ssaiTimeline.ts",
+      "types": "./dist/ssaiTimeline.d.ts",
+      "import": "./dist/ssaiTimeline.js"
+    },
     "./adBreakManager": {
       "@openclient/source": "./src/adBreakManager.ts",
       "types": "./dist/adBreakManager.d.ts",
       "import": "./dist/adBreakManager.js"
+    },
+    "./reconciler": {
+      "@openclient/source": "./src/adBreakReconciler.ts",
+      "types": "./dist/adBreakReconciler.d.ts",
+      "import": "./dist/adBreakReconciler.js"
+    },
+    "./pal": {
+      "@openclient/source": "./src/palNonce.ts",
+      "types": "./dist/palNonce.d.ts",
+      "import": "./dist/palNonce.js"
+    },
+    "./adapters": {
+      "@openclient/source": "./src/adSdkAdapters.ts",
+      "types": "./dist/adSdkAdapters.d.ts",
+      "import": "./dist/adSdkAdapters.js"
     },
     "./package.json": "./package.json"
   },
@@ -64,7 +94,13 @@
     "vast",
     "vmap",
     "ssai",
-    "omid"
+    "omid",
+    "pal",
+    "ima",
+    "truex",
+    "zero-dom",
+    "fast-channel",
+    "iptv"
   ],
   "engines": {
     "node": ">=22.18.0"

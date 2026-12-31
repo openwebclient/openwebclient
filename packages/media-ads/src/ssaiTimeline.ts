@@ -25,18 +25,27 @@ export interface SsaiTimeline {
  * and enforcing mid-roll ad seek-lock guardrails when scrubbing past unwatched pods.
  */
 export const createSsaiTimeline = (initialRanges: ReadonlyArray<SsaiAdRange> = []): SsaiTimeline => {
-  const ranges: SsaiAdRange[] = initialRanges
-    .filter((r) => Number.isFinite(r.startSec) && Number.isFinite(r.endSec) && r.endSec > r.startSec)
-    .map((r) => ({ ...r, watched: Boolean(r.watched) }))
-    .sort((a, b) => a.startSec - b.startSec);
+  const ranges: SsaiAdRange[] = [];
+  let cursorEnd = 0;
+  for (const r of initialRanges
+    .filter((x) => Number.isFinite(x.startSec) && Number.isFinite(x.endSec) && x.startSec >= 0 && x.endSec > x.startSec)
+    .map((x) => ({ ...x, watched: Boolean(x.watched) }))
+    .sort((a, b) => a.startSec - b.startSec || a.endSec - b.endSec)) {
+    if (r.endSec > cursorEnd) {
+      ranges.push({ ...r, startSec: Math.max(r.startSec, cursorEnd) });
+      cursorEnd = r.endSec;
+    }
+  }
+
+  const toSec = (v: number): number => Math.max(0, Number(v) || 0);
 
   const getAdRangeAtStreamTime = (streamSec: number): SsaiAdRange | null => {
-    const t = Math.max(0, Number(streamSec) || 0);
+    const t = toSec(streamSec);
     return ranges.find((r) => t >= r.startSec && t < r.endSec) ?? null;
   };
 
   const streamToContentTime = (streamSec: number): number => {
-    const t = Math.max(0, Number(streamSec) || 0);
+    const t = toSec(streamSec);
     let adOffset = 0;
 
     for (const r of ranges) {
@@ -54,7 +63,7 @@ export const createSsaiTimeline = (initialRanges: ReadonlyArray<SsaiAdRange> = [
   };
 
   const contentToStreamTime = (contentSec: number): number => {
-    let streamTime = Math.max(0, Number(contentSec) || 0);
+    let streamTime = toSec(contentSec);
     for (const r of ranges) {
       if (streamTime >= r.startSec) {
         streamTime += r.endSec - r.startSec;
@@ -69,8 +78,8 @@ export const createSsaiTimeline = (initialRanges: ReadonlyArray<SsaiAdRange> = [
     fromStreamSec: number,
     targetStreamSec: number,
   ): { streamSec: number; blockedByAd: SsaiAdRange | null } => {
-    const from = Math.max(0, Number(fromStreamSec) || 0);
-    const target = Math.max(0, Number(targetStreamSec) || 0);
+    const from = toSec(fromStreamSec);
+    const target = toSec(targetStreamSec);
 
     // Seeking inside an active ad break snaps back to current ad position
     const currentAd = getAdRangeAtStreamTime(from);

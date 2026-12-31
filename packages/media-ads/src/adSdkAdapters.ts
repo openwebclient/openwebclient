@@ -14,19 +14,19 @@ export interface ImaSdkAdapter {
 /** Dependency-injected Google IMA SDK bridge with clean-room VAST/VMAP fallback. */
 export const createImaSdkAdapter = (options: { adsLoader?: ImaAdsLoaderLike | null } = {}): ImaSdkAdapter => {
   const { adsLoader = null } = options;
+  const mode = adsLoader ? 'google-ima' : 'clean-room-fallback';
   return Object.freeze({
-    mode: adsLoader ? 'google-ima' : 'clean-room-fallback',
+    mode,
     requestAdTag(adTagUrl: string, dimensions: { width?: number; height?: number } = {}) {
-      if (!adTagUrl.trim()) return { requested: false, mode: adsLoader ? 'google-ima' : 'clean-room-fallback' };
+      if (!adTagUrl.trim()) return { requested: false, mode };
       if (adsLoader) {
         adsLoader.requestAds({
           adTagUrl,
           linearAdSlotWidth: dimensions.width ?? 1280,
           linearAdSlotHeight: dimensions.height ?? 720,
         });
-        return { requested: true, mode: 'google-ima' };
       }
-      return { requested: true, mode: 'clean-room-fallback' };
+      return { requested: true, mode };
     },
     destroy() {
       adsLoader?.destroy?.();

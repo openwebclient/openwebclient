@@ -43,4 +43,21 @@ describe('parseVmapXml', () => {
     assert.deepEqual(parsed.breaks.map((b) => b.position), ['pre-roll', 'mid-roll', 'post-roll']);
     assert.equal(parsed.breaks[1]?.offsetSec, 600);
   });
+
+  it('handles single-quoted attributes, out-of-range percentages, and empty VMAP XML', () => {
+    const empty = parseVmapXml('');
+    assert.equal(empty.version, '1.0');
+    assert.equal(empty.breaks.length, 0);
+
+    const singleQuoted = parseVmapXml(`
+      <VMAP version='1.0'>
+        <AdBreak breakId='over' breakType='linear' timeOffset='120%'><AdSource/></AdBreak>
+        <AdBreak breakId='under' breakType='linear' timeOffset='-5%'><AdSource/></AdBreak>
+      </VMAP>
+    `);
+    assert.equal(singleQuoted.breaks[0]?.breakId, 'under');
+    assert.equal(singleQuoted.breaks[0]?.position, 'pre-roll');
+    assert.equal(singleQuoted.breaks[1]?.breakId, 'over');
+    assert.equal(singleQuoted.breaks[1]?.position, 'post-roll');
+  });
 });
