@@ -51,7 +51,10 @@ export const createServerSwitcherTemplate = (): string => {
         <button type="submit" class="primary" id="btn-add-server">Add &amp; Ping Server</button>
       </form>
     </div>
-    <div class="section">
+    <div class="section muted" data-slot="auth-gate-hint">
+      Connect to a Jellyfin server above before signing in.
+    </div>
+    <div class="section" data-slot="auth-section" hidden>
       <h3 data-bind="auth-heading">Sign In to Jellyfin Server</h3>
       <form id="password-auth-form">
         <input name="username" type="text" placeholder="Username" required />

@@ -2,6 +2,7 @@ export {
   handleServerActionEvent,
   handleServerAuthEvent,
   probeActiveServerEntry,
+  type AuthenticatedServerPayload,
   type SwitcherErrorBanner,
   type SwitcherHostState,
 } from './lazySwitcherHandlers.ts';

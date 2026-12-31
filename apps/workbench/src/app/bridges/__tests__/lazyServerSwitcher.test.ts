@@ -12,6 +12,7 @@ describe('lazyServerSwitcher', () => {
     let controllerCreations = 0;
     let shouldFailAuth = false;
     const authCalls: Array<{ username: string; serverUrl?: string }> = [];
+    const authedPayloads: Array<{ serverUrl: string; serverName: string; accessToken: string | null }> = [];
     const { el: switcherEl, root } = mountComponent(SbcServerSwitcher);
 
     const host = new MockElement('div');
@@ -22,6 +23,9 @@ describe('lazyServerSwitcher', () => {
       store,
       applyBackendFlavor: async () => {},
       onSummaryChange: () => {},
+      onAuthenticated: (payload) => {
+        authedPayloads.push({ serverUrl: payload.serverUrl, serverName: payload.serverName, accessToken: payload.accessToken });
+      },
       renderState: () => {},
       loadControllerModule: async () => ({
         createServerSwitchController: () => {
@@ -73,7 +77,7 @@ describe('lazyServerSwitcher', () => {
               }
               authenticated = true;
               userName = input.username;
-              return { ok: true, user: { id: 'u-1', name: input.username } };
+              return { ok: true, user: { id: 'u-1', name: input.username }, accessToken: 'tok-123' };
             },
             startQuickConnect: async () => ({ ok: true, code: '112233', secret: 's-1' }),
             pollQuickConnect: async () => ({ ok: true, authenticated: true, user: { id: 'u-1', name: 'QC' } }),
@@ -88,8 +92,14 @@ describe('lazyServerSwitcher', () => {
     await new Promise((r) => setTimeout(r, 10));
 
     assert.equal(controllerCreations, 1);
-    assert.equal(root.querySelector('[data-bind="server-reachability"]')?.textContent, 'Server: Connected (Home)');
+    assert.equal(root.querySelector('[data-bind="server-reachability"]')?.textContent, 'Server: Disconnected');
     assert.equal(root.querySelector('[data-bind="user-session"]')?.textContent, 'Session: Signed Out');
+    assert.equal(root.querySelector('[data-slot="auth-section"]')?.hasAttribute('hidden'), true);
+
+    root.querySelector('#btn-err-retry')?.dispatchEvent({ type: 'click' });
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(root.querySelector('[data-bind="server-reachability"]')?.textContent, 'Server: Connected (Home)');
+    assert.equal(root.querySelector('[data-slot="auth-section"]')?.hasAttribute('hidden'), false);
 
     const usernameInput = root.querySelector('input[name="username"]');
     const passwordInput = root.querySelector('input[name="password"]');
@@ -115,5 +125,8 @@ describe('lazyServerSwitcher', () => {
     assert.equal(root.querySelector('[data-bind="user-session"]')?.textContent, 'Signed In as alice');
     assert.equal(root.querySelector('[data-slot="error-banner"]')?.hasAttribute('hidden'), true);
     assert.ok(root.querySelector('[data-slot="status-message"]')?.textContent.includes('Signed in as alice.'));
+    assert.equal(authedPayloads.length, 1);
+    assert.equal(authedPayloads[0]?.accessToken, 'tok-123');
+    assert.equal(authedPayloads[0]?.serverUrl, 'https://jf.local:8096');
   });
 });

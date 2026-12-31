@@ -77,7 +77,7 @@ export const EXTENDED_VIEW_LOADERS: Readonly<Record<ExtendedAppViewId, LazyViewL
       host,
       servers: [{ id: 'demo-jellyfin', name: 'Local Demo Jellyfin', url: 'http://localhost:8096' }],
       activeServerId: 'demo-jellyfin',
-      renderServerSwitcher: ctx.renderServerSwitcher ?? null,
+      renderServerSwitcher: ctx.activeBackend?.flavor === 'jellyfin' ? (ctx.renderServerSwitcher ?? null) : null,
     });
   }),
   admin: loader((host) => { renderSharedAdminView({ host }); }),
