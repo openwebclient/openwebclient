@@ -1,4 +1,5 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
+import { PLAYER_DOM_EVENT } from './playerProtocol.ts';
 
 export class SbcLiveBadge extends BaseElement {
   static get observedAttributes(): string[] { return ['live', 'behind-sec']; }
@@ -19,7 +20,7 @@ button{padding:.22rem .55rem;border-radius:6px;border:1px solid var(--sbc-border
 </style><div class="wrap"><span class="pill">${behind ? `-${Math.round(behindSec)}s BEHIND LIVE` : 'LIVE'}</span>${behind ? '<button type="button" data-action="jump-live">Jump to Live</button>' : ''}</div>`;
 
     root.querySelector('button[data-action="jump-live"]')?.addEventListener('click', () => {
-      emitComponentEvent(this, 'sbc-jump-live', { behindSec });
+      emitComponentEvent(this, PLAYER_DOM_EVENT.JUMP_LIVE, { behindSec });
     });
   }
 }

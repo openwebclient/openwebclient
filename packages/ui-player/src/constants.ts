@@ -7,6 +7,7 @@ import type {
   PlayerViewState,
   SubtitleDiagnostics,
 } from './sync/playerDefaults.ts';
+import type { SkipTrigger, SubtitleLoadErrorKind } from './playerEnums.ts';
 import type { PlayerQualityCeiling, PlayerSkipMode } from './sync/playerPreferencesSchema.ts';
 import type { PlayerElements } from './template.ts';
 
@@ -24,9 +25,26 @@ export {
   type SubtitleDiagnostics,
   type SubtitleStatusKind,
 } from './sync/playerDefaults.ts';
-
-/** Trigger that caused a skip seek, distinguishing automatic and user-initiated skips. */
-export type SkipTrigger = 'manual' | 'auto';
+export {
+  LOADING_STATE,
+  LOADING_STATES,
+  SKIP_TRIGGER,
+  SKIP_TRIGGERS,
+  SUBTITLE_LOAD_ERROR_KIND,
+  SUBTITLE_LOAD_ERROR_KINDS,
+  SUBTITLE_SOURCE_KIND,
+  SUBTITLE_SOURCE_KINDS,
+  SUBTITLE_STATUS_KIND,
+  SUBTITLE_STATUS_KINDS,
+  isLoadingState,
+  isSkipTrigger,
+  isSubtitleLoadErrorKind,
+  isSubtitleSourceKind,
+  isSubtitleStatusKind,
+  type SkipTrigger,
+  type SubtitleLoadErrorKind,
+  type SubtitleSourceKind,
+} from './playerEnums.ts';
 
 /** Immutable undo snapshot captured before a skip seek mutates playback position. */
 export interface SkipUndoState {
@@ -68,7 +86,7 @@ export interface PlayerDriverLike {
 
 /** Structured subtitle load error attached to a player host. */
 export interface SubtitleLoadError {
-  readonly kind: 'fetch-error' | 'parse-error' | 'render-error' | 'bitmap-burnin-required' | 'extraction-failed';
+  readonly kind: SubtitleLoadErrorKind;
   readonly message: string;
   readonly action?: SubtitleRecoveryAction;
 }

@@ -1,3 +1,4 @@
+import { PLAY_METHOD } from '@openwebclient/data-types/player';
 import { BaseElement, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_DESIGN_TOKENS } from '@openwebclient/ui-kit/tokens';
 
@@ -40,7 +41,7 @@ export class SbcQosHud extends BaseElement {
     if (!root) return;
 
     const m = this._metrics;
-    const playMethod = m.playMethod || 'DirectPlay';
+    const playMethod = m.playMethod || PLAY_METHOD.DIRECT_PLAY;
     const methodColor = resolveMethodColor(playMethod);
     const codecSummary = [m.container, m.videoCodec, m.audioCodec].filter(Boolean).join(' / ');
     const reasons = Array.isArray(m.transcodeReasons) ? m.transcodeReasons.filter(Boolean) : [];

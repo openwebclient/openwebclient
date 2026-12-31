@@ -1,4 +1,5 @@
 import { emitComponentEvent, readElementValue, writeElementValue } from '@openwebclient/ui-kit/dom-utils';
+import { PLAYER_CHROME_DATA_ATTR, PLAYER_CHROME_EVENT } from '../../playerChromeProtocol.ts';
 
 /** Binds IPTV M3U form, file picker, preset buttons, and channel tune/DVR actions. */
 export const bindLiveTvGuideEvents = (
@@ -46,11 +47,11 @@ export const bindLiveTvGuideEvents = (
     });
   });
 
-  root.querySelectorAll('button[data-action]').forEach((btn) => {
+  root.querySelectorAll(`button[${PLAYER_CHROME_DATA_ATTR.ACTION}]`).forEach((btn) => {
     btn.addEventListener('click', () => {
       if (btn.getAttribute('aria-disabled') === 'true') return;
-      emitComponentEvent(host, 'sbc-livetv-action', {
-        action: btn.getAttribute('data-action'),
+      emitComponentEvent(host, PLAYER_CHROME_EVENT.LIVETV_ACTION, {
+        action: btn.getAttribute(PLAYER_CHROME_DATA_ATTR.ACTION),
         channelId: btn.getAttribute('data-channel'),
         streamUrl: btn.getAttribute('data-stream') || undefined,
         programId: btn.getAttribute('data-program'),

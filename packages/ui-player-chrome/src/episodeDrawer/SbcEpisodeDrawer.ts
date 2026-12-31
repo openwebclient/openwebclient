@@ -1,13 +1,13 @@
 import {
   asInteractiveElement, BaseElement, emitComponentEvent, ensureShadowRoot, keepShadowFocus, trapModalFocusKeyDown, type DomControlLike,
 } from '@openwebclient/ui-kit/dom-utils';
+import { EPISODE_DRAWER_CLOSE_REASON } from '../playerChromeEnums.ts';
+import { EPISODE_DRAWER_ATTR, EPISODE_DRAWER_OBSERVED_ATTRS, PLAYER_CHROME_EVENT, PLAYER_CHROME_KEY } from '../playerChromeProtocol.ts';
 import {
   applyDrawerAttribute, bindEpisodeDrawerEvents, createInitialDrawerState,
   focusInitialDrawerControl, mergeEpisodeDrawerState, renderEpisodeDrawerMarkup, resolveActiveSeason,
 } from './drawerMarkup.ts';
 import type { EpisodeDrawerCloseDetail, EpisodeDrawerSeason, EpisodeDrawerState } from './types.ts';
-
-const OBSERVED_ATTRS = ['open', 'active-season-number', 'current-episode-id', 'loading', 'error-message'] as const;
 
 /** Accessible, framework-agnostic episode drawer & season picker Web Component (`<sbc-episode-drawer>`). */
 export class SbcEpisodeDrawer extends BaseElement {
@@ -18,7 +18,7 @@ export class SbcEpisodeDrawer extends BaseElement {
   private _wasOpen = false;
   private _syncingAttr = false;
 
-  static get observedAttributes(): string[] { return [...OBSERVED_ATTRS]; }
+  static get observedAttributes(): string[] { return [...EPISODE_DRAWER_OBSERVED_ATTRS]; }
 
   get open(): boolean { return this._state.open; }
   set open(value: boolean) {
@@ -58,7 +58,7 @@ export class SbcEpisodeDrawer extends BaseElement {
   }
 
   connectedCallback(): void {
-    for (const attr of OBSERVED_ATTRS) {
+    for (const attr of EPISODE_DRAWER_OBSERVED_ATTRS) {
       if (this.hasAttribute?.(attr)) applyDrawerAttribute(this._state, attr, this.getAttribute(attr));
     }
     this.render();
@@ -75,7 +75,7 @@ export class SbcEpisodeDrawer extends BaseElement {
 
   private syncOpenAttribute(open: boolean): void {
     this._syncingAttr = true;
-    try { if (open) this.setAttribute?.('open', ''); else this.removeAttribute?.('open'); } finally { this._syncingAttr = false; }
+    try { if (open) this.setAttribute?.(EPISODE_DRAWER_ATTR.OPEN, ''); else this.removeAttribute?.(EPISODE_DRAWER_ATTR.OPEN); } finally { this._syncingAttr = false; }
   }
 
   private detachDomListeners(): void {
@@ -90,20 +90,20 @@ export class SbcEpisodeDrawer extends BaseElement {
     if (this._onKeyDown || typeof document === 'undefined' || !document.addEventListener) return;
     this._onKeyDown = (e: KeyboardEvent): void => {
       if (!this._state.open) return;
-      if (e.key === 'Escape') { e.preventDefault?.(); e.stopPropagation?.(); this.requestClose('escape'); return; }
+      if (e.key === PLAYER_CHROME_KEY.ESCAPE) { e.preventDefault?.(); e.stopPropagation?.(); this.requestClose(EPISODE_DRAWER_CLOSE_REASON.ESCAPE); return; }
       trapModalFocusKeyDown(this.shadowRoot, e);
     };
     document.addEventListener('keydown', this._onKeyDown);
   }
 
   private requestClose(reason: EpisodeDrawerCloseDetail['reason']): void {
-    if (this._state.open) { this.open = false; emitComponentEvent(this, 'sbc-drawer-close', { reason }); }
+    if (this._state.open) { this.open = false; emitComponentEvent(this, PLAYER_CHROME_EVENT.DRAWER_CLOSE, { reason }); }
   }
 
   private selectSeason(seasonNumber: number): void {
     if (!Number.isFinite(seasonNumber) || this._state.activeSeasonNumber === seasonNumber) return;
     this._state.activeSeasonNumber = seasonNumber; this.render();
-    emitComponentEvent(this, 'sbc-season-change', { seasonNumber });
+    emitComponentEvent(this, PLAYER_CHROME_EVENT.SEASON_CHANGE, { seasonNumber });
   }
 
   private selectEpisode(episodeId: string): void {
@@ -111,7 +111,7 @@ export class SbcEpisodeDrawer extends BaseElement {
     if (!episode) return;
     this._state.currentEpisodeId = episode.id;
     this.render();
-    emitComponentEvent(this, 'sbc-episode-select', { episodeId: episode.id, seasonNumber: episode.seasonNumber, episode });
+    emitComponentEvent(this, PLAYER_CHROME_EVENT.EPISODE_SELECT, { episodeId: episode.id, seasonNumber: episode.seasonNumber, episode });
   }
 
   /** Renders or clears the episode drawer Shadow DOM and manages modal focus lifecycle. */

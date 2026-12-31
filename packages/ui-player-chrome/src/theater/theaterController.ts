@@ -1,5 +1,6 @@
 import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
+import { PLAYER_CHROME_DATA_ATTR, PLAYER_CHROME_EVENT } from '../playerChromeProtocol.ts';
 import type {
   TheaterActionDetail,
   TheaterButtonLike,
@@ -45,7 +46,7 @@ export class TheaterController {
     this.onChange = options.onChange;
     this.isFullscreenFn =
       options.isFullscreen ??
-      (() => this.stage?.getAttribute?.('data-fullscreen') === 'true' || readDocumentFullscreen());
+      (() => this.stage?.getAttribute?.(PLAYER_CHROME_DATA_ATTR.FULLSCREEN) === 'true' || readDocumentFullscreen());
 
     this.syncAttributes();
     this.button?.addEventListener?.('click', this.handleButtonClick);
@@ -81,7 +82,7 @@ export class TheaterController {
       command: PLAYER_COMMAND.TOGGLE_THEATER,
       theater: this.theater,
     };
-    emitComponentEvent(this.host, 'sbc-player-action', detail);
+    emitComponentEvent(this.host, PLAYER_CHROME_EVENT.PLAYER_ACTION, detail);
     this.onChange?.(this.theater);
     return this.theater;
   }
@@ -100,9 +101,9 @@ export class TheaterController {
 
   private syncAttributes(): void {
     const val = this.theater ? 'true' : 'false';
-    this.stage?.setAttribute?.('data-theater', val);
+    this.stage?.setAttribute?.(PLAYER_CHROME_DATA_ATTR.THEATER, val);
     this.button?.setAttribute?.('aria-pressed', val);
-    this.button?.setAttribute?.('data-theater', val);
+    this.button?.setAttribute?.(PLAYER_CHROME_DATA_ATTR.THEATER, val);
     this.button?.setAttribute?.('aria-label', this.theater ? 'Exit Theater Mode (T)' : 'Enter Theater Mode (T)');
   }
 }

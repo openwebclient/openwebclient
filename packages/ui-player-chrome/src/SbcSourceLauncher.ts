@@ -1,6 +1,9 @@
 import type { EventBus } from '@openwebclient/data-types/runtime';
 import type { DeviceContext } from '@openwebclient/data-types/device';
+import { PLAY_METHOD, PLAYBACK_STATUS } from '@openwebclient/data-types/player';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
+import { SOURCE_LAUNCHER_FORMAT } from './playerChromeEnums.ts';
+import { PLAYER_CHROME_EVENT } from './playerChromeProtocol.ts';
 import {
   bindSourceLauncherEvents, formatFileSize, parseLauncherFiles, readStoredGatewayUrl,
   renderLocalPlaylistHtml, renderSourceLauncherMarkup, writeStoredGatewayUrl, type LocalMediaEntry,
@@ -11,11 +14,8 @@ interface SourcePlayerHost {
   loadMedia?(options: Record<string, unknown>): Promise<{ activeEngine?: string } | void> | void;
   stop?(): void;
 }
-const isSourcePlayer = (node: unknown): node is SourcePlayerHost =>
-  typeof node === 'object' && node !== null && 'loadMedia' in node;
-
-const asSourcePlayer = (node: unknown): SourcePlayerHost | null =>
-  isSourcePlayer(node) ? node : null;
+const isSourcePlayer = (node: unknown): node is SourcePlayerHost => typeof node === 'object' && node !== null && 'loadMedia' in node;
+const asSourcePlayer = (node: unknown): SourcePlayerHost | null => isSourcePlayer(node) ? node : null;
 export class SbcSourceLauncher extends BaseElement {
   private _mounted = false;
   private _queue: LocalMediaEntry[] = [];
@@ -78,15 +78,15 @@ export class SbcSourceLauncher extends BaseElement {
     this.setStatus(`Playing local file: ${entry.name} (${formatFileSize(entry.sizeBytes)})${entry.subtitleName ? ` · CC: ${entry.subtitleName}` : ''}`);
 
     player.playerState = {
-      item: { title: entry.name }, status: 'playing', playMethod: 'LocalFile',
+      item: { title: entry.name }, status: PLAYBACK_STATUS.PLAYING, playMethod: 'LocalFile',
       subtitleTrack: entry.subtitleText ? 'local' : 'off', subtitleTracks: entry.subtitleText ? ['off', 'local'] : ['off'],
     };
 
     await player.loadMedia?.({
-      streamUrl: entry.objectUrl, format: 'direct', deviceContext: this._deviceContext,
+      streamUrl: entry.objectUrl, format: SOURCE_LAUNCHER_FORMAT.DIRECT, deviceContext: this._deviceContext,
       eventBus: this._eventBus, subtitlesText: entry.subtitleText ?? null, autoplay: true,
     });
-    emitComponentEvent(this, 'sbc-source-loaded', { kind: 'local-file', title: entry.name });
+    emitComponentEvent(this, PLAYER_CHROME_EVENT.SOURCE_LOADED, { kind: 'local-file', title: entry.name });
   }
 
   async playNetworkSource(url: string, format = 'auto', subtitlesUrl = ''): Promise<void> {
@@ -96,17 +96,17 @@ export class SbcSourceLauncher extends BaseElement {
 
     const gateway = this._gatewayUrl.trim() || null;
     player.streamGatewayUrl = gateway;
-    player.playerState = { item: { title: trimmed }, status: 'loading', playMethod: 'DirectStream' };
+    player.playerState = { item: { title: trimmed }, status: PLAYBACK_STATUS.LOADING, playMethod: PLAY_METHOD.DIRECT_STREAM };
     this.setStatus(`Opening stream natively in OpenClient: ${trimmed}`);
 
     const res = await player.loadMedia?.({
-      streamUrl: trimmed, format: format === 'auto' ? 'direct' : format, deviceContext: this._deviceContext,
+      streamUrl: trimmed, format: format === 'auto' ? SOURCE_LAUNCHER_FORMAT.DIRECT : format, deviceContext: this._deviceContext,
       eventBus: this._eventBus, subtitlesUrl: subtitlesUrl.trim() || null, streamGatewayUrl: gateway, autoplay: true,
     });
 
     if (res) {
       this.setStatus(`Playing natively via ${res.activeEngine}: ${trimmed}`);
-      emitComponentEvent(this, 'sbc-source-loaded', { kind: 'network', url: trimmed, engine: res.activeEngine });
+      emitComponentEvent(this, PLAYER_CHROME_EVENT.SOURCE_LOADED, { kind: 'network', url: trimmed, engine: res.activeEngine });
     } else {
       this.setStatus('Could not open source natively — see Playback Error details below.');
     }

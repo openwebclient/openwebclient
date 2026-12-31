@@ -1,3 +1,5 @@
+import { END_SLATE_ACTION } from '../playerChromeEnums.ts';
+import { PLAYER_CHROME_DATA_ATTR, PLAYER_CHROME_EVENT } from '../playerChromeProtocol.ts';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 
 /** Title summary displayed as the finished, up-next, or recommended item in `SbcEndSlate`. */
@@ -53,27 +55,27 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .meta{color:var(--sbc-text-muted);font-size:.78rem;font-variant-numeric:tabular-nums}
 </style><section class="slate" aria-label="Post-Playback End Slate"><div class="top"><div><div class="meta">Finished: ${escapeHtml(completedItem?.title || 'Program')}</div><strong>${upNextItem ? `Up Next: ${escapeHtml(upNextItem.title)}${countdownSec > 0 ? ` (${countdownSec}s)` : ''}` : 'More Like This'}</strong></div><div class="actions">${upNextItem ? '<button type="button" class="primary" data-action="play-next">Play Next</button>' : ''}<button type="button" data-action="replay">Replay</button><button type="button" data-action="back">Back to Home</button></div></div>${pageItems.length > 0 ? `<div class="recs">${pageItems.map((item) => `<button type="button" class="card" data-rec-id="${escapeHtml(item.id)}"><strong>${escapeHtml(item.title)}</strong><span class="meta">${escapeHtml(item.rating || 'NR')} · ${escapeHtml(item.durationLabel || '')}</span></button>`).join('')}</div>` : ''}${totalPages > 1 ? `<div class="actions"><button type="button" data-page="prev" ${safePage === 0 ? 'disabled' : ''}>Prev Page</button><span class="meta">Page ${safePage + 1} / ${totalPages}</span><button type="button" data-page="next" ${safePage >= totalPages - 1 ? 'disabled' : ''}>Next Page</button></div>` : ''}</section>`;
 
-    root.querySelectorAll('button[data-action]').forEach((btn) => {
+    root.querySelectorAll(`button[${PLAYER_CHROME_DATA_ATTR.ACTION}]`).forEach((btn) => {
       btn.addEventListener('click', () => {
-        const action = btn.getAttribute('data-action');
-        emitComponentEvent(this, 'sbc-endslate-action', {
+        const action = btn.getAttribute(PLAYER_CHROME_DATA_ATTR.ACTION);
+        emitComponentEvent(this, PLAYER_CHROME_EVENT.ENDSLATE_ACTION, {
           action,
-          item: action === 'play-next' ? upNextItem : completedItem,
+          item: action === END_SLATE_ACTION.PLAY_NEXT ? upNextItem : completedItem,
         });
       });
     });
 
-    root.querySelectorAll('button[data-rec-id]').forEach((btn) => {
+    root.querySelectorAll(`button[${PLAYER_CHROME_DATA_ATTR.REC_ID}]`).forEach((btn) => {
       btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-rec-id');
+        const id = btn.getAttribute(PLAYER_CHROME_DATA_ATTR.REC_ID);
         const item = recommendations.find((r) => r.id === id) ?? null;
-        emitComponentEvent(this, 'sbc-endslate-action', { action: 'select-similar', id, item });
+        emitComponentEvent(this, PLAYER_CHROME_EVENT.ENDSLATE_ACTION, { action: END_SLATE_ACTION.SELECT_SIMILAR, id, item });
       });
     });
 
-    root.querySelectorAll('button[data-page]').forEach((btn) => {
+    root.querySelectorAll(`button[${PLAYER_CHROME_DATA_ATTR.PAGE}]`).forEach((btn) => {
       btn.addEventListener('click', () => {
-        const dir = btn.getAttribute('data-page');
+        const dir = btn.getAttribute(PLAYER_CHROME_DATA_ATTR.PAGE);
         this._page = dir === 'next' ? Math.min(totalPages - 1, safePage + 1) : Math.max(0, safePage - 1);
         this.render();
       });

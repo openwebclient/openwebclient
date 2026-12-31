@@ -1,13 +1,17 @@
 import type { SubtitleStyleOptions } from '@openwebclient/media-core/types';
 import type { SkipSegment, SubtitleRecoveryAction } from '@openwebclient/data-types/media';
+import { PLAY_METHOD, PLAYBACK_STATUS } from '@openwebclient/data-types/player';
 import {
-  getPlayerPreferences,
-  updatePlayerPreferences,
-  type PlayerPreferences,
-} from './playerPreferences.ts';
+  LOADING_STATE, SUBTITLE_SOURCE_KIND, SUBTITLE_STATUS_KIND,
+  type LoadingState, type SubtitleSourceKind, type SubtitleStatusKind,
+} from '../playerEnums.ts';
+import { getPlayerPreferences, updatePlayerPreferences, type PlayerPreferences } from './playerPreferences.ts';
 
-/** Visible loading overlay phase for initial stream load, scrubbing/seeking, and buffering stalls. */
-export type LoadingState = 'idle' | 'loading' | 'seeking' | 'buffering';
+export {
+  LOADING_STATE, LOADING_STATES, SUBTITLE_SOURCE_KIND, SUBTITLE_SOURCE_KINDS, SUBTITLE_STATUS_KIND, SUBTITLE_STATUS_KINDS,
+  isLoadingState, isSubtitleSourceKind, isSubtitleStatusKind,
+  type LoadingState, type SubtitleSourceKind, type SubtitleStatusKind,
+} from '../playerEnums.ts';
 
 /** Content rating badge code, advisory descriptors, and display window in seconds. */
 export interface ContentRatingAdvisory {
@@ -18,37 +22,23 @@ export interface ContentRatingAdvisory {
 
 export { AUTOPLAY_NEXT_STORAGE_KEY } from './playerPreferences.ts';
 
-/** Diagnostic classification distinguishing missing subtitle sources from fetch, parse, or render failures. */
-export type SubtitleStatusKind =
-  | 'off'
-  | 'active-cues'
-  | 'active-native'
-  | 'active-ass'
-  | 'fallback-active'
-  | 'source-unavailable'
-  | 'fetch-error'
-  | 'parse-error'
-  | 'render-error'
-  | 'bitmap-burnin-required'
-  | 'extraction-failed';
-
 /** Structured subtitle pipeline status surfaced in UI diagnostics and `sbc-subtitle-status` events. */
 export interface SubtitleDiagnostics {
   readonly status: SubtitleStatusKind;
   readonly track: string;
   readonly message: string;
   readonly cueCount: number;
-  readonly sourceKind: 'none' | 'sidecar-vtt' | 'sidecar-ass' | 'embedded-stream';
+  readonly sourceKind: SubtitleSourceKind;
   readonly action?: SubtitleRecoveryAction | null;
 }
 
 /** Idle default subtitle diagnostics state when captions are turned off. */
 export const DEFAULT_SUBTITLE_DIAGNOSTICS: SubtitleDiagnostics = Object.freeze({
-  status: 'off',
+  status: SUBTITLE_STATUS_KIND.OFF,
   track: 'off',
   message: '',
   cueCount: 0,
-  sourceKind: 'none',
+  sourceKind: SUBTITLE_SOURCE_KIND.NONE,
   action: null,
 });
 
@@ -101,12 +91,12 @@ export const writeStoredPlaybackSpeed = (rate: number): number => {
 
 /** Initial idle `PlayerViewState` defaults applied before any media stream is loaded. */
 export const DEFAULT_PLAYER_STATE: PlayerViewState = Object.freeze({
-  status: 'idle',
+  status: PLAYBACK_STATUS.IDLE,
   item: { title: 'No Media Loaded' },
   positionSec: 0,
   durationSec: 0,
   playbackRate: 1,
-  playMethod: 'DirectStream',
+  playMethod: PLAY_METHOD.DIRECT_STREAM,
   audioTrack: 'default',
   audioTracks: [],
   subtitleTrack: 'off',
@@ -119,7 +109,7 @@ export const DEFAULT_PLAYER_STATE: PlayerViewState = Object.freeze({
   isLive: false,
   liveEdgeSec: null,
   seekableStartSec: null,
-  loadingState: 'idle',
+  loadingState: LOADING_STATE.IDLE,
   contentRating: null,
   activeSkipSegment: null,
   activeAdBreak: null,

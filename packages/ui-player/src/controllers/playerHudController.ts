@@ -1,6 +1,7 @@
-import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
+import { PLAYBACK_STATUS, PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
+import { PLAYER_DATA_ATTR, PLAYER_DOM_EVENT } from '../playerProtocol.ts';
 import type { PlayerElements } from '../template.ts';
 import { executePlayerButtonCommand } from './controlCommands.ts';
 
@@ -33,8 +34,8 @@ const getActiveFullscreenElement = (): Element | null => {
 
 /** Syncs `data-fullscreen` and accessible labels on stage and fullscreen button. */
 export const syncFullscreenAttributes = (els: PlayerElements, isFs: boolean): void => {
-  els.stage.setAttribute?.('data-fullscreen', isFs ? 'true' : 'false');
-  els.btnFs.setAttribute?.('data-fullscreen', isFs ? 'true' : 'false');
+  els.stage.setAttribute?.(PLAYER_DATA_ATTR.FULLSCREEN, isFs ? 'true' : 'false');
+  els.btnFs.setAttribute?.(PLAYER_DATA_ATTR.FULLSCREEN, isFs ? 'true' : 'false');
   els.btnFs.setAttribute?.('aria-label', isFs ? 'Exit Fullscreen (F)' : 'Enter Fullscreen (F)');
 };
 
@@ -74,13 +75,21 @@ export const createPlayerHudController = (host: VideoPlayerHostLike, els: Player
   };
 
   const wakeHud = (): void => {
-    els.stage.setAttribute?.('data-hud-hidden', 'false');
+    els.stage.setAttribute?.(PLAYER_DATA_ATTR.HUD_HIDDEN, 'false');
     if (hudTimer) clearTimeout(hudTimer);
-    if (host._state.status !== 'playing' || els.stage.getAttribute?.('data-url-open') === 'true' || els.stage.getAttribute?.('data-settings-open') === 'true') return;
+    if (
+      host._state.status !== PLAYBACK_STATUS.PLAYING
+      || els.stage.getAttribute?.(PLAYER_DATA_ATTR.URL_OPEN) === 'true'
+      || els.stage.getAttribute?.(PLAYER_DATA_ATTR.SETTINGS_OPEN) === 'true'
+    ) return;
 
     hudTimer = setTimeout(() => {
-      if (host._state.status === 'playing' && els.stage.getAttribute?.('data-url-open') !== 'true' && els.stage.getAttribute?.('data-settings-open') !== 'true') {
-        els.stage.setAttribute?.('data-hud-hidden', 'true');
+      if (
+        host._state.status === PLAYBACK_STATUS.PLAYING
+        && els.stage.getAttribute?.(PLAYER_DATA_ATTR.URL_OPEN) !== 'true'
+        && els.stage.getAttribute?.(PLAYER_DATA_ATTR.SETTINGS_OPEN) !== 'true'
+      ) {
+        els.stage.setAttribute?.(PLAYER_DATA_ATTR.HUD_HIDDEN, 'true');
       }
     }, HUD_IDLE_HIDE_MS);
   };
@@ -100,14 +109,14 @@ export const createPlayerHudController = (host: VideoPlayerHostLike, els: Player
 /** Wires URL bar, diagnostics QoS, settings popover, and center pause-overlay clicks. */
 export const bindPlayerOverlayActions = (host: VideoPlayerHostLike, els: PlayerElements): void => {
   els.btnToggleUrl?.addEventListener('click', () => {
-    const nextOpen = els.stage.getAttribute?.('data-url-open') !== 'true';
-    els.stage.setAttribute?.('data-url-open', nextOpen ? 'true' : 'false');
+    const nextOpen = els.stage.getAttribute?.(PLAYER_DATA_ATTR.URL_OPEN) !== 'true';
+    els.stage.setAttribute?.(PLAYER_DATA_ATTR.URL_OPEN, nextOpen ? 'true' : 'false');
     if (nextOpen) els.networkUrlInput?.focus?.();
   });
 
   els.btnToggleQos?.addEventListener('click', () => {
     host._showQos = !host._showQos;
-    els.stage.setAttribute?.('data-qos-open', host._showQos ? 'true' : 'false');
+    els.stage.setAttribute?.(PLAYER_DATA_ATTR.QOS_OPEN, host._showQos ? 'true' : 'false');
     host.updateQos();
   });
 
@@ -115,16 +124,16 @@ export const bindPlayerOverlayActions = (host: VideoPlayerHostLike, els: PlayerE
     e.preventDefault();
     const url = els.networkUrlInput?.value?.trim() ?? '';
     if (!url) return;
-    els.stage.setAttribute?.('data-url-open', 'false');
-    emitComponentEvent(host, 'sbc-player-open-url', { url });
+    els.stage.setAttribute?.(PLAYER_DATA_ATTR.URL_OPEN, 'false');
+    emitComponentEvent(host, PLAYER_DOM_EVENT.OPEN_URL, { url });
     void host.loadMedia?.({ streamUrl: url, autoplay: true, streamGatewayUrl: host._streamGatewayUrl ?? null });
   });
 
   els.btnSettings?.addEventListener('click', () => {
-    const nextOpen = els.settingsMenu ? els.settingsMenu.hidden : els.stage.getAttribute?.('data-settings-open') !== 'true';
+    const nextOpen = els.settingsMenu ? els.settingsMenu.hidden : els.stage.getAttribute?.(PLAYER_DATA_ATTR.SETTINGS_OPEN) !== 'true';
     if (els.settingsMenu) els.settingsMenu.hidden = !nextOpen;
     els.btnSettings?.setAttribute?.('aria-expanded', nextOpen ? 'true' : 'false');
-    els.stage.setAttribute?.('data-settings-open', nextOpen ? 'true' : 'false');
+    els.stage.setAttribute?.(PLAYER_DATA_ATTR.SETTINGS_OPEN, nextOpen ? 'true' : 'false');
   });
 
   els.pauseOverlay?.addEventListener('click', () => {

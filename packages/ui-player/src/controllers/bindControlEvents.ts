@@ -1,8 +1,9 @@
-import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
+import { PLAYBACK_STATUS, PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
-import type { VideoPlayerHostLike } from '../constants.ts';
+import { LOADING_STATE, type VideoPlayerHostLike } from '../constants.ts';
 import { syncPlayerAudioUi, unmutePlayerAudio } from '../sync/playerAudioSync.ts';
 import { updatePlayerPreferences } from '../sync/playerPreferences.ts';
+import { PLAYER_DATA_ATTR, PLAYER_DOM_EVENT } from '../playerProtocol.ts';
 import type { PlayerElements } from '../template.ts';
 import { executePlayerButtonCommand, updatePlayerScrubPreview } from './controlCommands.ts';
 import { bindPlayerKeyboardAndHud } from './playerKeyboardController.ts';
@@ -34,14 +35,14 @@ export const bindControlEvents = ({ host, els }: {
     if (pendingScrubSec === null) return;
     const targetSec = pendingScrubSec;
     pendingScrubSec = null;
-    if (host._state.status === 'ad-break' || !isMediaAvailable(video, host)) return;
+    if (host._state.status === PLAYBACK_STATUS.AD_BREAK || !isMediaAvailable(video, host)) return;
     seekPlayerTo(host, targetSec, { command: PLAYER_COMMAND.SEEK, markSeeking: true });
   };
 
-  els.stage.querySelectorAll('button[data-cmd]').forEach((btn) => {
+  els.stage.querySelectorAll(`button[${PLAYER_DATA_ATTR.CMD}]`).forEach((btn) => {
     btn.addEventListener('click', () => {
       if (btn.getAttribute?.('aria-disabled') === 'true') return;
-      executePlayerButtonCommand(host, els, btn.getAttribute('data-cmd'));
+      executePlayerButtonCommand(host, els, btn.getAttribute(PLAYER_DATA_ATTR.CMD));
     });
   });
 
@@ -49,13 +50,17 @@ export const bindControlEvents = ({ host, els }: {
   video.addEventListener('dblclick', () => { togglePlayerFullscreen(els); });
 
   els.scrubber.addEventListener('input', () => {
-    if (host._state.status === 'ad-break' || !isMediaAvailable(video, host)) return;
+    if (host._state.status === PLAYBACK_STATUS.AD_BREAK || !isMediaAvailable(video, host)) return;
     const targetSec = clampSeekTarget(host, Number(els.scrubber.value) || 0);
     els.scrubber.value = String(targetSec);
     pendingScrubSec = targetSec;
 
-    const currentLoading = host._state.loadingState ?? 'idle';
-    host._state = { ...host._state, positionSec: targetSec, loadingState: currentLoading === 'loading' ? 'loading' : 'seeking' };
+    const currentLoading = host._state.loadingState ?? LOADING_STATE.IDLE;
+    host._state = {
+      ...host._state,
+      positionSec: targetSec,
+      loadingState: currentLoading === LOADING_STATE.LOADING ? LOADING_STATE.LOADING : LOADING_STATE.SEEKING,
+    };
     host.updateTimeline();
     host.updateStatusAndButtons();
     host.updateCaption();
@@ -66,7 +71,7 @@ export const bindControlEvents = ({ host, els }: {
   });
 
   els.scrubber.addEventListener('change', () => {
-    if (host._state.status === 'ad-break' || !isMediaAvailable(video, host)) {
+    if (host._state.status === PLAYBACK_STATUS.AD_BREAK || !isMediaAvailable(video, host)) {
       pendingScrubSec = null;
       clearScrubTimer();
       els.scrubPreview.style.display = 'none';
@@ -100,7 +105,7 @@ export const bindControlEvents = ({ host, els }: {
     host._driver?.selectAudioTrack(lang);
     host._state = { ...host._state, audioTrack: lang };
     updatePlayerPreferences({ preferredAudioTrack: lang });
-    emitComponentEvent(host, 'sbc-player-action', { command: PLAYER_COMMAND.SET_AUDIO, audioTrack: lang });
+    emitComponentEvent(host, PLAYER_DOM_EVENT.ACTION, { command: PLAYER_COMMAND.SET_AUDIO, audioTrack: lang });
   });
 
   els.selSub.addEventListener('change', () => {
@@ -109,7 +114,7 @@ export const bindControlEvents = ({ host, els }: {
     host._state = { ...host._state, subtitleTrack: lang };
     updatePlayerPreferences({ subtitleLanguage: lang });
     host.updateCaption();
-    emitComponentEvent(host, 'sbc-player-action', { command: PLAYER_COMMAND.SET_SUBTITLE, subtitleTrack: lang });
+    emitComponentEvent(host, PLAYER_DOM_EVENT.ACTION, { command: PLAYER_COMMAND.SET_SUBTITLE, subtitleTrack: lang });
   });
 
   els.btnPip.addEventListener('click', () => { void host._driver?.requestPictureInPicture().catch(() => false); });

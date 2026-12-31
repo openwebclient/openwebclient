@@ -1,5 +1,6 @@
 import { isEditableEventTarget, isKeyboardEventLike, resolveEventOrigin, type DomControlLike } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
+import { PLAYER_KEY, PLAYER_THRESHOLDS } from '../playerProtocol.ts';
 import type { PlayerElements } from '../template.ts';
 import {
   adjustPlayerVolume,
@@ -19,24 +20,24 @@ export const bindPlayerKeyboardAndHud = (host: VideoPlayerHostLike, els: PlayerE
     const ctrlIdx = target ? controls.findIndex((c) => Object.is(c, target)) : -1;
 
     if (target && Object.is(target, els.scrubber)) {
-      if (key === 'ArrowLeft') seekPlayerBy(host, els, hud.showToast, -5);
-      else if (key === 'ArrowRight') seekPlayerBy(host, els, hud.showToast, 5);
-      else if (key === 'ArrowDown') (controls[0] ?? els.btnPlay).focus?.();
+      if (key === PLAYER_KEY.ARROW_LEFT) seekPlayerBy(host, els, hud.showToast, -PLAYER_THRESHOLDS.SEEK_STEP_SCRUBBER_SEC);
+      else if (key === PLAYER_KEY.ARROW_RIGHT) seekPlayerBy(host, els, hud.showToast, PLAYER_THRESHOLDS.SEEK_STEP_SCRUBBER_SEC);
+      else if (key === PLAYER_KEY.ARROW_DOWN) (controls[0] ?? els.btnPlay).focus?.();
       else els.btnToggleUrl?.focus?.();
       return;
     }
 
     if (ctrlIdx >= 0) {
-      if (key === 'ArrowLeft' && ctrlIdx > 0) controls[ctrlIdx - 1]?.focus?.();
-      else if (key === 'ArrowRight' && ctrlIdx < controls.length - 1) controls[ctrlIdx + 1]?.focus?.();
-      else if (key === 'ArrowUp') els.scrubber.focus?.();
+      if (key === PLAYER_KEY.ARROW_LEFT && ctrlIdx > 0) controls[ctrlIdx - 1]?.focus?.();
+      else if (key === PLAYER_KEY.ARROW_RIGHT && ctrlIdx < controls.length - 1) controls[ctrlIdx + 1]?.focus?.();
+      else if (key === PLAYER_KEY.ARROW_UP) els.scrubber.focus?.();
       return;
     }
 
-    if (key === 'ArrowLeft') seekPlayerBy(host, els, hud.showToast, -10);
-    else if (key === 'ArrowRight') seekPlayerBy(host, els, hud.showToast, 10);
-    else if (key === 'ArrowUp') adjustPlayerVolume(els, hud.showToast, 0.1);
-    else adjustPlayerVolume(els, hud.showToast, -0.1);
+    if (key === PLAYER_KEY.ARROW_LEFT) seekPlayerBy(host, els, hud.showToast, -PLAYER_THRESHOLDS.SEEK_STEP_STAGE_SEC);
+    else if (key === PLAYER_KEY.ARROW_RIGHT) seekPlayerBy(host, els, hud.showToast, PLAYER_THRESHOLDS.SEEK_STEP_STAGE_SEC);
+    else if (key === PLAYER_KEY.ARROW_UP) adjustPlayerVolume(els, hud.showToast, PLAYER_THRESHOLDS.VOLUME_STEP);
+    else adjustPlayerVolume(els, hud.showToast, -PLAYER_THRESHOLDS.VOLUME_STEP);
   };
 
   const handleKeyDown = (e: Event): void => {
@@ -53,7 +54,12 @@ export const bindPlayerKeyboardAndHud = (host: VideoPlayerHostLike, els: PlayerE
     }
 
     hud.wakeHud();
-    if (tag === 'SELECT' && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ')) {
+    if (tag === 'SELECT' && (
+      e.key === PLAYER_KEY.ARROW_UP
+      || e.key === PLAYER_KEY.ARROW_DOWN
+      || e.key === PLAYER_KEY.ENTER
+      || e.key === PLAYER_KEY.SPACE
+    )) {
       e.stopPropagation?.();
       return;
     }
@@ -64,7 +70,12 @@ export const bindPlayerKeyboardAndHud = (host: VideoPlayerHostLike, els: PlayerE
       return;
     }
 
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    if (
+      e.key === PLAYER_KEY.ARROW_LEFT
+      || e.key === PLAYER_KEY.ARROW_RIGHT
+      || e.key === PLAYER_KEY.ARROW_UP
+      || e.key === PLAYER_KEY.ARROW_DOWN
+    ) {
       e.preventDefault?.();
       e.stopPropagation?.();
       handleArrowKey(e.key, target);

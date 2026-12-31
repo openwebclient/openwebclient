@@ -1,6 +1,7 @@
 import type { SkipSegment } from '@openwebclient/data-types/media';
+import { PLAYBACK_STATUS } from '@openwebclient/data-types/player';
 import { clearMediaElementNode } from '@openwebclient/ui-kit/dom-utils';
-import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerViewState, type VideoPlayerHostLike } from '../constants.ts';
+import { DEFAULT_SUBTITLE_DIAGNOSTICS, LOADING_STATE, type PlayerViewState, type VideoPlayerHostLike } from '../constants.ts';
 import { resetSkipForMediaLoad } from '../controllers/skipSegmentState.ts';
 
 /** Merges partial `playerState` patches with resolved duration, stream text tracks, and autoplay defaults. */
@@ -29,7 +30,7 @@ export const failVideoPlayerMediaLoad = (host: VideoPlayerHostLike, message: str
 
   host._errorMessage = message;
   host._autoplayBlocked = false;
-  host._state = { ...host._state, status: 'idle', loadingState: 'idle', autoplayBlocked: false };
+  host._state = { ...host._state, status: PLAYBACK_STATUS.IDLE, loadingState: LOADING_STATE.IDLE, autoplayBlocked: false };
   host.updateView();
   return null;
 };
@@ -54,12 +55,12 @@ export const resetHostForMediaLoad = (
 
   host._state = {
     ...host._state,
-    status: 'buffering',
+    status: PLAYBACK_STATUS.BUFFERING,
     positionSec: 0,
     durationSec: host._state.isLive ? host._state.durationSec : 0,
     audioTracks: [],
     subtitleTracks: ['off'],
-    loadingState: 'loading',
+    loadingState: LOADING_STATE.LOADING,
     autoplayBlocked: false,
     activeSkipSegment: null,
     ...(host._state.isLive ? { liveEdgeSec: null, seekableStartSec: null } : {}),
@@ -109,13 +110,13 @@ export const resetVideoPlayerHost = (
 
   host._state = {
     ...host._state,
-    status: 'idle',
+    status: PLAYBACK_STATUS.IDLE,
     positionSec: 0,
     durationSec: 0,
     audioTracks: [],
     subtitleTracks: ['off'],
     subtitleTrack: 'off',
-    loadingState: 'idle',
+    loadingState: LOADING_STATE.IDLE,
     activeSkipSegment: null,
     seekableStartSec: null,
   };

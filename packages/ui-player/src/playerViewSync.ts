@@ -1,6 +1,7 @@
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import { resolveStateSeekBounds } from './controllers/playerSeek.ts';
 import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerViewState, type SubtitleDiagnostics, type VideoPlayerHostLike } from './constants.ts';
+import { PLAYER_DOM_EVENT } from './playerProtocol.ts';
 import type { PlayerElements } from './template.ts';
 import { scheduleSubtitleUnavailableReset, syncCaption } from './sync/playerCaptionSync.ts';
 import { hasActiveMedia } from './sync/playerStatusSync.ts';
@@ -41,7 +42,7 @@ export const updatePlayerCaption = (host: VideoPlayerHostLike & {
   scheduleSubtitleUnavailableReset(host, next);
 
   if (prev.status !== next.status || prev.track !== next.track || prev.message !== next.message) {
-    emitComponentEvent(host, 'sbc-subtitle-status', { ...next });
+    emitComponentEvent(host, PLAYER_DOM_EVENT.SUBTITLE_STATUS, { ...next });
   }
 };
 

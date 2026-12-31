@@ -1,4 +1,5 @@
 import { STORAGE_KEYS } from '@openwebclient/primitives/storage-keys';
+import { PLAYER_CHROME_KEY } from '../playerChromeProtocol.ts';
 import {
   isKeyboardEventLike,
   isObjectLike,
@@ -107,7 +108,7 @@ export const bindSourceLauncherEvents = (root: ShadowRoot, cb: SourceLauncherEve
   root.querySelector('#btn-pick-files')?.addEventListener('click', triggerPick);
   dropzone?.addEventListener('click', triggerPick);
   dropzone?.addEventListener('keydown', (e: Event) => {
-    if (isKeyboardEventLike(e) && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault?.(); triggerPick(); }
+    if (isKeyboardEventLike(e) && (e.key === PLAYER_CHROME_KEY.ENTER || e.key === PLAYER_CHROME_KEY.SPACE)) { e.preventDefault?.(); triggerPick(); }
   });
 
   dropzone?.addEventListener('dragover', (e: Event) => { e.preventDefault(); dropzone.classList.add('drag-over'); });

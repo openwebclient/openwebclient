@@ -1,4 +1,5 @@
-import type { VideoPlayerHostLike } from '../constants.ts';
+import { PLAYBACK_STATUS } from '@openwebclient/data-types/player';
+import { LOADING_STATE, type VideoPlayerHostLike } from '../constants.ts';
 import { syncPlayerAudioUi } from '../sync/playerAudioSync.ts';
 import { syncLiveSeekBounds } from './playerSeek.ts';
 import {
@@ -27,31 +28,31 @@ export const bindVideoEvents = ({
     handleVideoTimeUpdate(host, video, skippedSegmentKeys());
   };
   const onDuration = (): void => syncAuthoritativeDuration(host, video);
-  const onCanPlay = (): void => { if ((host._state.loadingState ?? 'idle') !== 'seeking') setPlayerLoadingState(host, 'idle'); };
+  const onCanPlay = (): void => { if ((host._state.loadingState ?? LOADING_STATE.IDLE) !== LOADING_STATE.SEEKING) setPlayerLoadingState(host, LOADING_STATE.IDLE); };
 
   const onSeeking = (): void => {
-    if (host._state.status === 'ad-break' || host._state.status === 'ended') return;
-    if ((host._state.loadingState ?? 'idle') !== 'loading') setPlayerLoadingState(host, 'seeking');
+    if (host._state.status === PLAYBACK_STATUS.AD_BREAK || host._state.status === PLAYBACK_STATUS.ENDED) return;
+    if ((host._state.loadingState ?? LOADING_STATE.IDLE) !== LOADING_STATE.LOADING) setPlayerLoadingState(host, LOADING_STATE.SEEKING);
   };
   const onSeeked = (): void => {
     const boundsChanged = syncLiveSeekBounds(host);
-    setPlayerLoadingState(host, 'idle');
+    setPlayerLoadingState(host, LOADING_STATE.IDLE);
     if (boundsChanged) { host.updateTimeline(); host.updateStatusAndButtons(); }
   };
 
   const onPlay = (): void => {
     host._autoplayBlocked = false;
     host._state = { ...host._state, autoplayBlocked: false };
-    handleVideoPlayState(host, 'playing', false);
+    handleVideoPlayState(host, PLAYBACK_STATUS.PLAYING, false);
   };
   const onPlaying = (): void => {
     host._autoplayBlocked = false;
     host._state = { ...host._state, autoplayBlocked: false };
-    handleVideoPlayState(host, 'playing', true);
+    handleVideoPlayState(host, PLAYBACK_STATUS.PLAYING, true);
   };
 
   const onPause = (): void => {
-    if (host._state.status !== 'ad-break') { host._state = { ...host._state, status: 'paused', loadingState: 'idle' }; host.updateStatusAndButtons(); }
+    if (host._state.status !== PLAYBACK_STATUS.AD_BREAK) { host._state = { ...host._state, status: PLAYBACK_STATUS.PAUSED, loadingState: LOADING_STATE.IDLE }; host.updateStatusAndButtons(); }
   };
   const onWaiting = (): void => handleVideoBuffering(host);
   const onStalled = (): void => handleVideoBuffering(host, video, true);

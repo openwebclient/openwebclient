@@ -1,5 +1,6 @@
 import type { SyncPlayGroup } from '@openwebclient/media-syncplay/syncplay';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { PLAYER_CHROME_DATA_ATTR, PLAYER_CHROME_EVENT } from '../playerChromeProtocol.ts';
 
 /** SyncPlay support flag, active room, and joinable watch-party list for `SbcSyncPlayPanel`. */
 export interface SyncPlayPanelState {
@@ -51,10 +52,10 @@ button.primary{background:var(--sbc-primary);color:var(--sbc-on-primary,#fff);bo
 .muted{color:var(--sbc-text-muted);font-size:.85rem}
 </style><div class="box"><strong>SyncPlay Watch Party</strong>${body}</div>`;
 
-    root.querySelectorAll('button[data-action]').forEach((btn) => {
+    root.querySelectorAll(`button[${PLAYER_CHROME_DATA_ATTR.ACTION}]`).forEach((btn) => {
       btn.addEventListener('click', () => {
-        emitComponentEvent(this, 'sbc-syncplay-action', {
-          action: btn.getAttribute('data-action'),
+        emitComponentEvent(this, PLAYER_CHROME_EVENT.SYNCPLAY_ACTION, {
+          action: btn.getAttribute(PLAYER_CHROME_DATA_ATTR.ACTION),
           groupId: btn.getAttribute('data-group'),
         });
       });

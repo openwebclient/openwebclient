@@ -1,6 +1,7 @@
-import { PLAYER_COMMAND, type PlayerCommand } from '@openwebclient/data-types/player';
+import { PLAYBACK_STATUS, PLAYER_COMMAND, type PlayerCommand } from '@openwebclient/data-types/player';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
-import type { LoadingState, VideoPlayerHostLike } from '../constants.ts';
+import { LOADING_STATE, type LoadingState, type VideoPlayerHostLike } from '../constants.ts';
+import { PLAYER_DOM_EVENT } from '../playerProtocol.ts';
 import {
   readAdapterSeekBounds,
   readStateLiveBounds,
@@ -74,8 +75,8 @@ export const isMediaAvailable = (video: HTMLVideoElement, host: VideoPlayerHostL
       video.src ||
       host._state.isLive ||
       host._state.durationSec > 0 ||
-      host._state.status === 'playing' ||
-      host._state.status === 'paused',
+      host._state.status === PLAYBACK_STATUS.PLAYING ||
+      host._state.status === PLAYBACK_STATUS.PAUSED,
   );
 };
 
@@ -94,20 +95,20 @@ export const seekPlayerTo = (host: VideoPlayerHostLike, targetSec: number, optio
     }
   }
 
-  const nextStatus = options.pause ? 'paused' : host._state.status;
-  const currentLoading: LoadingState = host._state.loadingState ?? 'idle';
+  const nextStatus = options.pause ? PLAYBACK_STATUS.PAUSED : host._state.status;
+  const currentLoading: LoadingState = host._state.loadingState ?? LOADING_STATE.IDLE;
   const seekingRequested =
-    Boolean(options.markSeeking) && moved && host._state.status !== 'ad-break' && nextStatus !== 'ended';
+    Boolean(options.markSeeking) && moved && host._state.status !== PLAYBACK_STATUS.AD_BREAK && nextStatus !== PLAYBACK_STATUS.ENDED;
 
   let loadingState: LoadingState = currentLoading;
-  if (seekingRequested) loadingState = currentLoading === 'loading' ? 'loading' : 'seeking';
-  else if (currentLoading === 'seeking') loadingState = 'idle';
+  if (seekingRequested) loadingState = currentLoading === LOADING_STATE.LOADING ? LOADING_STATE.LOADING : LOADING_STATE.SEEKING;
+  else if (currentLoading === LOADING_STATE.SEEKING) loadingState = LOADING_STATE.IDLE;
 
   host._state = { ...host._state, positionSec: clamped, status: nextStatus, loadingState };
   host.updateTimeline();
   host.updateStatusAndButtons();
   host.updateCaption();
-  emitComponentEvent(host, 'sbc-player-action', {
+  emitComponentEvent(host, PLAYER_DOM_EVENT.ACTION, {
     command: options.command ?? PLAYER_COMMAND.SEEK,
     positionSec: clamped,
     ...(options.detail ?? {}),

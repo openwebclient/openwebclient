@@ -1,11 +1,25 @@
 import { STORAGE_KEYS } from '@openwebclient/primitives/storage-keys';
 import { isRecord } from '@openwebclient/primitives/guards';
+import {
+  PLAYER_QUALITY_CEILING,
+  PLAYER_SKIP_MODE,
+  isPlayerQualityCeiling,
+  isPlayerSkipMode,
+  type PlayerQualityCeiling,
+  type PlayerSkipMode,
+} from '../playerEnums.ts';
+import { PLAYER_THRESHOLDS } from '../playerProtocol.ts';
 
-/** Automatic skip behavior persisted for `<sbc-video-player>` intro/outro segments. */
-export type PlayerSkipMode = 'manual' | 'auto';
-
-/** Maximum adaptive video quality ceiling persisted for `<sbc-video-player>`. */
-export type PlayerQualityCeiling = 'auto' | '480p' | '720p' | '1080p' | '2160p';
+export {
+  PLAYER_QUALITY_CEILING,
+  PLAYER_QUALITY_CEILINGS,
+  PLAYER_SKIP_MODE,
+  PLAYER_SKIP_MODES,
+  isPlayerQualityCeiling,
+  isPlayerSkipMode,
+  type PlayerQualityCeiling,
+  type PlayerSkipMode,
+} from '../playerEnums.ts';
 
 /** Complete persisted player preference snapshot owned by the shared preferences store. */
 export interface PlayerPreferences {
@@ -46,7 +60,7 @@ export const AUTOPLAY_NEXT_STORAGE_KEY = STORAGE_KEYS.PLAYER_AUTOPLAY_NEXT_LEGAC
 /** Explicit first-run defaults; also applied per-field when persisted data is invalid. */
 export const DEFAULT_PLAYER_PREFERENCES: PlayerPreferences = Object.freeze({
   subtitleLanguage: 'off', preferredAudioTrack: 'default', playbackSpeed: 1,
-  autoplayNext: false, qualityCeiling: 'auto', skipMode: 'manual',
+  autoplayNext: false, qualityCeiling: PLAYER_QUALITY_CEILING.AUTO, skipMode: PLAYER_SKIP_MODE.MANUAL,
 });
 /** Parsed envelope plus migration signal consumed by the store bootstrap. */
 export interface ParsedPlayerPreferences {
@@ -58,7 +72,7 @@ const def = DEFAULT_PLAYER_PREFERENCES;
 
 const label = (v: unknown, f: string): string => {
   const s = typeof v === 'string' ? v.trim() : '';
-  return s && s.length <= 64 ? s : f;
+  return s && s.length <= PLAYER_THRESHOLDS.LABEL_MAX_LEN ? s : f;
 };
 
 const speed = (v: unknown): number => {
@@ -66,11 +80,11 @@ const speed = (v: unknown): number => {
 };
 
 const quality = (v: unknown): PlayerQualityCeiling => {
-  return v === 'auto' || v === '480p' || v === '720p' || v === '1080p' || v === '2160p' ? v : def.qualityCeiling;
+  return isPlayerQualityCeiling(v) ? v : def.qualityCeiling;
 };
 
 const skipMode = (v: unknown): PlayerSkipMode => {
-  return v === 'auto' || v === 'manual' ? v : def.skipMode;
+  return isPlayerSkipMode(v) ? v : def.skipMode;
 };
 
 /** Normalizes any candidate record into a complete, immutable preference snapshot (invalid fields use defaults). */

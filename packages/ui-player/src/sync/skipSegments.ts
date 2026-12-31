@@ -1,8 +1,14 @@
 import type { SkipSegment } from '@openwebclient/data-types/media';
 import { isRecord } from '@openwebclient/primitives/guards';
+import { SKIP_SEGMENT_KIND, type SkipSegmentKind } from '../playerEnums.ts';
+import { PLAYER_THRESHOLDS } from '../playerProtocol.ts';
 
-/** Semantic classification inferred from a {@link SkipSegment} label. */
-export type SkipSegmentKind = 'intro' | 'recap' | 'outro' | 'segment';
+export {
+  SKIP_SEGMENT_KIND,
+  SKIP_SEGMENT_KINDS,
+  isSkipSegmentKind,
+  type SkipSegmentKind,
+} from '../playerEnums.ts';
 
 const isFiniteNumber = (value: unknown): value is number => {
   return typeof value === 'number' && Number.isFinite(value);
@@ -11,7 +17,9 @@ const isFiniteNumber = (value: unknown): value is number => {
 const normalizeLabel = (value: unknown): string => {
   if (typeof value !== 'string') return '';
   const trimmed = value.trim();
-  return trimmed.length > 64 ? trimmed.slice(0, 64).trim() : trimmed;
+  return trimmed.length > PLAYER_THRESHOLDS.LABEL_MAX_LEN
+    ? trimmed.slice(0, PLAYER_THRESHOLDS.LABEL_MAX_LEN).trim()
+    : trimmed;
 };
 
 const compareSegments = (a: SkipSegment, b: SkipSegment): number => {
@@ -48,11 +56,11 @@ export const normalizeSkipSegments = (raw: unknown): SkipSegment[] => {
 /** Classifies intro, recap, outro/credits, and generic skip labels for prompts and handoff. */
 export const classifySkipSegment = (segment: SkipSegment): SkipSegmentKind => {
   const text = String(segment.label || '').toLowerCase();
-  if (text.includes('recap') || text.includes('previously')) return 'recap';
-  if (text.includes('intro') || text.includes('opening')) return 'intro';
+  if (text.includes('recap') || text.includes('previously')) return SKIP_SEGMENT_KIND.RECAP;
+  if (text.includes('intro') || text.includes('opening')) return SKIP_SEGMENT_KIND.INTRO;
 
-  if (text.includes('outro') || text.includes('credits') || text.includes('ending')) return 'outro';
-  return 'segment';
+  if (text.includes('outro') || text.includes('credits') || text.includes('ending')) return SKIP_SEGMENT_KIND.OUTRO;
+  return SKIP_SEGMENT_KIND.SEGMENT;
 };
 
 /** Returns a stable one-shot key for deduplicating automatic skips per item. */

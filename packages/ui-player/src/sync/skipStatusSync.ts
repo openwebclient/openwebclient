@@ -1,4 +1,6 @@
 import type { PlayerViewState, SkipUiState } from '../constants.ts';
+import { PLAYER_SKIP_MODE, SKIP_SEGMENT_KIND } from '../playerEnums.ts';
+import { PLAYER_DATA_ATTR } from '../playerProtocol.ts';
 import type { PlayerElements } from './playerElements.ts';
 import { classifySkipSegment, formatSkipPrompt } from './skipSegments.ts';
 
@@ -15,10 +17,10 @@ export const syncSkipControls = (
   const btnSkip = els.btnSkip;
   if (btnSkip) {
     const prompt = active ? formatSkipPrompt(active) : 'Skip';
-    const kind = active ? classifySkipSegment(active) : 'segment';
+    const kind = active ? classifySkipSegment(active) : SKIP_SEGMENT_KIND.SEGMENT;
     btnSkip.style.display = active ? 'inline-block' : 'none';
     btnSkip.textContent = active ? prompt : 'Skip';
-    btnSkip.setAttribute?.('data-segment-type', kind);
+    btnSkip.setAttribute?.(PLAYER_DATA_ATTR.SEGMENT_TYPE, kind);
   }
 
   const btnUndo = els.btnUndoSkip;
@@ -31,9 +33,9 @@ export const syncSkipControls = (
 
   const btnMode = els.btnSkipMode;
   if (btnMode) {
-    const mode = skipUi?.skipMode ?? 'manual';
-    btnMode.textContent = mode === 'auto' ? 'Skip: Auto' : 'Skip: Manual';
-    btnMode.setAttribute?.('aria-pressed', String(mode === 'auto'));
+    const mode = skipUi?.skipMode ?? PLAYER_SKIP_MODE.MANUAL;
+    btnMode.textContent = mode === PLAYER_SKIP_MODE.AUTO ? 'Skip: Auto' : 'Skip: Manual';
+    btnMode.setAttribute?.('aria-pressed', String(mode === PLAYER_SKIP_MODE.AUTO));
   }
 
   const status = els.skipStatus;

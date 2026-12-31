@@ -1,4 +1,6 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { SKIP_SEGMENT_KIND } from './playerEnums.ts';
+import { PLAYER_DOM_EVENT } from './playerProtocol.ts';
 
 export class SbcSkipButton extends BaseElement {
   static get observedAttributes(): string[] { return ['label', 'segment-type', 'visible']; }
@@ -9,7 +11,7 @@ export class SbcSkipButton extends BaseElement {
     const root = ensureShadowRoot(this);
     if (!root) return;
     const visible = this.getAttribute('visible') !== 'false';
-    const segmentType = this.getAttribute('segment-type') || 'intro';
+    const segmentType = this.getAttribute('segment-type') || SKIP_SEGMENT_KIND.INTRO;
     const label = this.getAttribute('label') || `Skip ${segmentType}`;
 
     root.innerHTML = visible
@@ -19,7 +21,7 @@ button:hover{background:#fff;color:#0b0c10;border-color:transparent}
       : '';
 
     root.querySelector('button[data-action="skip"]')?.addEventListener('click', () => {
-      emitComponentEvent(this, 'sbc-skip-segment', { segmentType, label });
+      emitComponentEvent(this, PLAYER_DOM_EVENT.SKIP_SEGMENT, { segmentType, label });
     });
   }
 }

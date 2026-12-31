@@ -1,6 +1,7 @@
 import type { EpisodeDrawerItem, EpisodeDrawerSeason } from '@openwebclient/data-types/player-ui';
+import type { EpisodeDrawerCloseReason } from '../playerChromeEnums.ts';
 
-export type { EpisodeDrawerItem, EpisodeDrawerSeason };
+export type { EpisodeDrawerCloseReason, EpisodeDrawerItem, EpisodeDrawerSeason };
 
 /** Full controlled state snapshot for `<sbc-episode-drawer>`. */
 export interface EpisodeDrawerState {
@@ -26,5 +27,5 @@ export interface SeasonChangeEventDetail {
 
 /** Event detail payload emitted with `'sbc-drawer-close'`. */
 export interface EpisodeDrawerCloseDetail {
-  reason: 'escape' | 'backdrop' | 'button';
+  reason: EpisodeDrawerCloseReason;
 }

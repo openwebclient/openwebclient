@@ -1,7 +1,11 @@
-import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
+import { PLAYBACK_STATUS, PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import type { SkipSegment } from '@openwebclient/data-types/media';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
-import type { VideoPlayerHostLike } from '../constants.ts';
+import { LOADING_STATE, SKIP_TRIGGER, type VideoPlayerHostLike } from '../constants.ts';
+import {
+  PLAYER_SKIP_MODE,
+  SKIP_SEGMENT_KIND,
+} from '../playerEnums.ts';
 import {
   getPlayerPreferences,
   subscribePlayerPreferences,
@@ -9,6 +13,7 @@ import {
   type PlayerPreferences,
   type PlayerSkipMode,
 } from '../sync/playerPreferences.ts';
+import { PLAYER_DOM_EVENT } from '../playerProtocol.ts';
 import { classifySkipSegment, findActiveSkipSegment, formatSkipNoun, normalizeSkipSegments, skipSegmentKey } from '../sync/skipSegments.ts';
 import { seekPlayerTo } from './playerSeek.ts';
 import {
@@ -34,19 +39,19 @@ export const handleSkipTimeUpdate = (
   if (activeSeg && host._autoSkipIntros && key && !skippedSegmentKeys.has(key)) {
     skippedSegmentKeys.add(key);
     const target = resolveSkipTarget(activeSeg, positionSec, durationSec);
-    const { kind, prompt } = recordSkipUndo(host, activeSeg, positionSec, 'auto');
+    const { kind, prompt } = recordSkipUndo(host, activeSeg, positionSec, SKIP_TRIGGER.AUTO);
     video.currentTime = target;
     host._state = {
       ...host._state,
       positionSec: target,
       durationSec: durationSec > 0 ? durationSec : host._state.durationSec,
       activeSkipSegment: null,
-      ...(kind === 'outro' ? { status: 'ended', loadingState: 'idle' as const } : {}),
+      ...(kind === SKIP_SEGMENT_KIND.OUTRO ? { status: PLAYBACK_STATUS.ENDED, loadingState: LOADING_STATE.IDLE } : {}),
     };
 
     host.updateTimeline();
     host.updateStatusAndButtons();
-    emitSkipOutcome(host, activeSeg, kind, prompt, 'auto', target);
+    emitSkipOutcome(host, activeSeg, kind, prompt, SKIP_TRIGGER.AUTO, target);
     return { autoSkipped: true, activeSkipSegment: null, positionSec: target, durationSec };
   }
 
@@ -66,17 +71,17 @@ export const skipActiveSegmentManually = (host: VideoPlayerHostLike, video?: HTM
 
   const durationSec = resolveSkipDuration(host, targetVideo);
   const target = resolveSkipTarget(segment, positionSec, durationSec);
-  const { kind, prompt } = recordSkipUndo(host, segment, positionSec, 'manual');
+  const { kind, prompt } = recordSkipUndo(host, segment, positionSec, SKIP_TRIGGER.MANUAL);
   seekPlayerTo(host, target, { command: PLAYER_COMMAND.SKIP, markSeeking: true });
   host._state = {
     ...host._state,
     activeSkipSegment: null,
     durationSec: durationSec > 0 && !host._state.isLive ? durationSec : host._state.durationSec,
-    ...(kind === 'outro' ? { status: 'ended', loadingState: 'idle' as const } : {}),
+    ...(kind === SKIP_SEGMENT_KIND.OUTRO ? { status: PLAYBACK_STATUS.ENDED, loadingState: LOADING_STATE.IDLE } : {}),
   };
 
   host.updateStatusAndButtons();
-  emitSkipOutcome(host, segment, kind, prompt, 'manual', host._state.positionSec);
+  emitSkipOutcome(host, segment, kind, prompt, SKIP_TRIGGER.MANUAL, host._state.positionSec);
   return true;
 };
 
@@ -99,7 +104,7 @@ export const undoLastPlayerSkip = (host: VideoPlayerHostLike): boolean => {
     host.updateStatusAndButtons();
   }
 
-  emitComponentEvent(host, 'sbc-skip-undo', {
+  emitComponentEvent(host, PLAYER_DOM_EVENT.SKIP_UNDO, {
     segment: last.segment,
     segmentType: kind,
     positionSec: restored,
@@ -110,26 +115,26 @@ export const undoLastPlayerSkip = (host: VideoPlayerHostLike): boolean => {
 
 /** Persists the auto/manual skip mode through the shared preferences store and emits a change event. */
 export const setPlayerSkipMode = (host: VideoPlayerHostLike, mode: PlayerSkipMode): PlayerSkipMode => {
-  host._autoSkipIntros = mode === 'auto';
+  host._autoSkipIntros = mode === PLAYER_SKIP_MODE.AUTO;
   updatePlayerPreferences({ skipMode: mode });
   host.updateStatusAndButtons();
-  emitComponentEvent(host, 'sbc-skip-mode-change', { skipMode: mode, autoSkipIntros: host._autoSkipIntros });
+  emitComponentEvent(host, PLAYER_DOM_EVENT.SKIP_MODE_CHANGE, { skipMode: mode, autoSkipIntros: host._autoSkipIntros });
   return mode;
 };
 
 /** Toggles auto-skip vs manual prompts and persists the new mode. */
 export const togglePlayerSkipMode = (host: VideoPlayerHostLike): PlayerSkipMode => {
-  return setPlayerSkipMode(host, host._autoSkipIntros ? 'manual' : 'auto');
+  return setPlayerSkipMode(host, host._autoSkipIntros ? PLAYER_SKIP_MODE.MANUAL : PLAYER_SKIP_MODE.AUTO);
 };
 
 /** Keeps a mounted player synchronized with shared preference changes; returns an idempotent unbind. */
 export const bindPlayerSkipPreferences = (host: VideoPlayerHostLike): () => void => {
   const apply = (prefs: PlayerPreferences): void => {
-    const next = prefs.skipMode === 'auto';
+    const next = prefs.skipMode === PLAYER_SKIP_MODE.AUTO;
     if (host._autoSkipIntros === next) return;
     host._autoSkipIntros = next;
     host.updateStatusAndButtons();
-    emitComponentEvent(host, 'sbc-skip-mode-change', { skipMode: prefs.skipMode, autoSkipIntros: next });
+    emitComponentEvent(host, PLAYER_DOM_EVENT.SKIP_MODE_CHANGE, { skipMode: prefs.skipMode, autoSkipIntros: next });
   };
   apply(getPlayerPreferences());
   return subscribePlayerPreferences((prefs) => apply(prefs));
