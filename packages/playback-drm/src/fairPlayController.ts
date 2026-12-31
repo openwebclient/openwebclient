@@ -1,34 +1,25 @@
+import { HDCP_VERSIONS, isHdcpVersion, type HdcpVersion } from './drmEnums.ts';
+import { resolveHdcpResolutionCap, type HdcpResolutionCap } from './hdcpResolutionCap.ts';
 import {
   createOfflineLicenseManager,
   type OfflineLicenseManager,
   type OfflineLicenseRecord,
 } from './offlineLicenseManager.ts';
 
-export { createOfflineLicenseManager, type OfflineLicenseManager, type OfflineLicenseRecord };
-
-export type HdcpVersion = 'hdcp-2.2' | 'hdcp-1.4' | 'none';
-
-/** Video height (px) and bitrate (Kbps) cap enforced for a detected HDCP output tier. */
-export interface HdcpResolutionCap {
-  readonly hdcp: HdcpVersion;
-  readonly maxHeight: number;
-  readonly maxBitrateKbps: number;
-  readonly downgraded: boolean;
-}
-
-export const resolveHdcpResolutionCap = (hdcp: HdcpVersion): HdcpResolutionCap => {
-  if (hdcp === 'hdcp-2.2') {
-    return Object.freeze({ hdcp, maxHeight: 2160, maxBitrateKbps: 25000, downgraded: false });
-  }
-  if (hdcp === 'hdcp-1.4') {
-    return Object.freeze({ hdcp, maxHeight: 1080, maxBitrateKbps: 8000, downgraded: true });
-  }
-  return Object.freeze({ hdcp, maxHeight: 720, maxBitrateKbps: 3500, downgraded: true });
+export {
+  HDCP_VERSIONS,
+  createOfflineLicenseManager,
+  isHdcpVersion,
+  resolveHdcpResolutionCap,
+  type HdcpResolutionCap,
+  type HdcpVersion,
+  type OfflineLicenseManager,
+  type OfflineLicenseRecord,
 };
 
-export const extractFairPlayContentId = (skdUri: string): string => {
-  return String(skdUri || '').replace(/^skd:\/\//i, '').trim();
-};
+/** Extracts and normalizes a FairPlay ContentId from an `skd://` URI. */
+export const extractFairPlayContentId = (skdUri: string): string =>
+  typeof skdUri === 'string' ? skdUri.trim().replace(/^skd:\/\//i, '').trim() : '';
 
 /** Binary fetch interface for FairPlay application certificate and CKC license requests. */
 export interface FairPlayFetchLike {
@@ -86,6 +77,7 @@ export const createFairPlayController = (options: {
   } = options;
   let cachedCert: Uint8Array | null = null;
   let certExpiresAtMs = 0;
+  let pendingCertFetch: Promise<Uint8Array> | null = null;
 
   const doFetch: FairPlayFetchLike = fetchImpl ?? defaultFairPlayFetch;
 
@@ -98,19 +90,32 @@ export const createFairPlayController = (options: {
     if (!opts.forceRefresh && cachedCert && (certTtlMs <= 0 || now() < certExpiresAtMs)) {
       return cachedCert;
     }
+    if (!opts.forceRefresh && pendingCertFetch) return pendingCertFetch;
 
-    const res = await doFetch(certificateUrl, { method: 'GET', headers });
-    if (!res.ok) throw new Error(`FairPlay certificate fetch failed (${res.status})`);
+    const req = (async () => {
+      const res = await doFetch(certificateUrl, { method: 'GET', headers });
+      if (!res.ok) throw new Error(`FairPlay certificate fetch failed (${res.status})`);
+      cachedCert = new Uint8Array(await res.arrayBuffer());
+      certExpiresAtMs = certTtlMs > 0 ? now() + certTtlMs : Number.POSITIVE_INFINITY;
+      return cachedCert;
+    })().finally(() => {
+      if (pendingCertFetch === req) pendingCertFetch = null;
+    });
 
-    cachedCert = new Uint8Array(await res.arrayBuffer());
-    certExpiresAtMs = certTtlMs > 0 ? now() + certTtlMs : Number.POSITIVE_INFINITY;
-    return cachedCert;
+    pendingCertFetch = req;
+    return req;
   };
 
   const exchangeSpcForCkc = async (spcPayload: Uint8Array, contentId: string): Promise<Uint8Array> => {
+    if (!(spcPayload instanceof Uint8Array) || spcPayload.byteLength === 0) {
+      throw new Error('FairPlay SPC payload must be a non-empty Uint8Array');
+    }
+    const normalizedId = extractFairPlayContentId(contentId);
+    if (!normalizedId) throw new Error('FairPlay contentId must be non-empty');
+
     const reqInit = {
       method: 'POST',
-      headers: { 'Content-Type': 'application/octet-stream', 'X-FairPlay-Content-Id': contentId, ...headers },
+      headers: { 'Content-Type': 'application/octet-stream', 'X-FairPlay-Content-Id': normalizedId, ...headers },
       body: spcPayload,
     };
     let res = await doFetch(licenseUrl, reqInit);

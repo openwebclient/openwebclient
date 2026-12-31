@@ -61,8 +61,42 @@ describe('drm/licenseExchange', () => {
       activeKeySystem: 'com.widevine.alpha',
       eventBus: bus,
     });
-    assert.deepEqual(events, ['skew', 'updated', 'error']);
+    emitDrmKeyStatuses({
+      session: {
+        keyStatuses: { forEach: (cb) => cb('internal-error') },
+        addEventListener() {},
+        generateRequest: async () => {},
+        update: async () => {},
+        close: async () => {},
+      },
+      activeKeySystem: 'com.widevine.alpha',
+      eventBus: bus,
+    });
+    assert.deepEqual(events, ['skew', 'updated', 'error', 'error']);
+
+    assert.deepEqual(detectClockSkewMs('not-a-date', now), { skewed: false, skewMs: 0 });
+    assert.deepEqual(detectClockSkewMs(null, now), { skewed: false, skewMs: 0 });
+
+    await assert.rejects(
+      () =>
+        exchangeDrmLicense({
+          session: { addEventListener() {}, generateRequest: async () => {}, update: async () => {} },
+          messagePayload: new ArrayBuffer(2),
+          licenseUrl: 'https://drm.example/license',
+          fetchImpl: async () => ({
+            ok: false,
+            status: 403,
+            headers: { get: (h) => (h === 'date' ? new Date(Date.now() - 240_000).toUTCString() : null) },
+            arrayBuffer: async () => new ArrayBuffer(0),
+          }),
+          activeKeySystem: 'com.widevine.alpha',
+          eventBus: bus,
+        }),
+      /DRM license request failed \(403\)/,
+    );
+    assert.equal(events.filter((e) => e === 'skew').length, 2);
 
     await raceBoundedTeardown(new Promise(() => {}), 5);
+    await raceBoundedTeardown(Promise.reject(new Error('ignore')), 0);
   });
 });

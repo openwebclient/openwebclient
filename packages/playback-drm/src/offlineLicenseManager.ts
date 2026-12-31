@@ -12,9 +12,10 @@ export interface OfflineLicenseRecord {
 /** Store managing offline DRM license persistence, expiry pruning, and revocation. */
 export interface OfflineLicenseManager {
   saveLicense(record: OfflineLicenseRecord): void;
-  getLicense(itemId: string): OfflineLicenseRecord | null;
+  getLicense(itemId: string, nowMs?: number): OfflineLicenseRecord | null;
   listActiveLicenses(nowMs?: number): ReadonlyArray<OfflineLicenseRecord>;
   revokeLicense(itemId: string): boolean;
+  pruneExpired(nowMs?: number): number;
 }
 
 const STORAGE_KEY = STORAGE_KEYS.DRM_OFFLINE_LICENSES;
@@ -36,12 +37,18 @@ export const createOfflineLicenseManager = (options: {
 
   return Object.freeze({
     saveLicense(record: OfflineLicenseRecord) {
+      if (!record.itemId.trim() || !record.sessionId.trim() || !record.keySystem.trim()) {
+        throw new Error('Offline license record requires non-empty itemId, sessionId, and keySystem.');
+      }
+      if (!Number.isFinite(record.expiresAtMs)) {
+        throw new Error('Offline license record requires a finite expiresAtMs timestamp.');
+      }
       records.set(record.itemId, Object.freeze({ ...record }));
       persist();
     },
-    getLicense(itemId: string) {
+    getLicense(itemId: string, nowMs = Date.now()) {
       const rec = records.get(itemId) ?? null;
-      if (rec && rec.expiresAtMs <= Date.now()) {
+      if (rec && rec.expiresAtMs <= nowMs) {
         records.delete(itemId);
         persist();
         return null;
@@ -55,6 +62,17 @@ export const createOfflineLicenseManager = (options: {
       const existed = records.delete(itemId);
       if (existed) persist();
       return existed;
+    },
+    pruneExpired(nowMs = Date.now()) {
+      let removed = 0;
+      for (const [id, rec] of records.entries()) {
+        if (rec.expiresAtMs <= nowMs) {
+          records.delete(id);
+          removed += 1;
+        }
+      }
+      if (removed > 0) persist();
+      return removed;
     },
   });
 };
