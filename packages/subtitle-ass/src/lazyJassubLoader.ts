@@ -4,6 +4,12 @@ import {
   type LibassSubtitleBridge,
 } from './assRendererBridge.ts';
 
+export {
+  PUBLIC_SHAKA_DEMO_STREAMS,
+  SAMPLE_ASS_SUBTITLE_TRACK,
+  type PublicDemoStream,
+} from './demoStreams.ts';
+
 /** Constructor signature for dynamically imported `jassub` / WASM `libass` renderers. */
 export interface JassubConstructorLike {
   new (options: {
@@ -25,80 +31,72 @@ export interface LazyJassubOptions {
   workerUrl?: string;
   wasmUrl?: string;
   fonts?: ReadonlyArray<string>;
+  lowMemoryMode?: boolean;
+  onDispose?: () => void;
   loadConstructor?: () => Promise<JassubConstructorLike | null>;
 }
 
-/**
- * Sample ASS/SSA anime typesetting script demonstrating styled dialogue,
- * positioning (`\an8`), and karaoke timing tags for WASM `libass` demos.
- */
-export const SAMPLE_ASS_SUBTITLE_TRACK = [
-  '[Script Info]',
-  'ScriptType: v4.00+',
-  'PlayResX: 1920',
-  'PlayResY: 1080',
-  '[V4+ Styles]',
-  'Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, Bold, Alignment',
-  'Style: Default,DejaVu Sans,58,&H00FFFFFF,&H00000000,0,2',
-  'Style: Sign,DejaVu Sans,48,&H0038BDF8,&H000F172A,1,8',
-  '[Events]',
-  'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
-  'Dialogue: 0,0:00:01.00,0:00:05.00,Sign,,0,0,0,,{\\an8}ORBITAL STATION — SECTOR 7',
-  'Dialogue: 0,0:00:05.50,0:00:10.00,Default,,0,0,0,,All telemetry links are nominal.',
-].join('\n');
-
-/** Public DASH/HLS reference stream descriptor bundled with a sample ASS track. */
-export interface PublicDemoStream {
-  readonly id: string;
-  readonly title: string;
-  readonly format: 'dash' | 'hls';
-  readonly manifestUrl: string;
-  readonly sampleAssTrack: string;
+/** Coalescing, reclaimable lazy loader for the optional `jassub` constructor. */
+export interface LazyJassubLoader {
+  load(): Promise<JassubConstructorLike | null>;
+  reclaim(): void;
+  isLoaded(): boolean;
 }
 
-/** Public Creative Commons / Google Shaka reference streams for live playback demos. */
-export const PUBLIC_SHAKA_DEMO_STREAMS: ReadonlyArray<PublicDemoStream> = Object.freeze([
-  Object.freeze({
-    id: 'angel-one-dash',
-    title: 'Angel One (Multi-Audio / Multi-Sub DASH)',
-    format: 'dash',
-    manifestUrl: 'https://storage.googleapis.com/shaka-demo-assets/angel-one/dash.mpd',
-    sampleAssTrack: SAMPLE_ASS_SUBTITLE_TRACK,
-  }),
-  Object.freeze({
-    id: 'angel-one-hls',
-    title: 'Angel One (HLS)',
-    format: 'hls',
-    manifestUrl: 'https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8',
-    sampleAssTrack: SAMPLE_ASS_SUBTITLE_TRACK,
-  }),
-]);
+/** Creates a coalescing, reclaimable loader for `jassub` so concurrent activations share one import. */
+export const createLazyJassubLoader = (
+  loadConstructor?: () => Promise<JassubConstructorLike | null>,
+): LazyJassubLoader => {
+  let cached: JassubConstructorLike | null = null;
+  let inflight: Promise<JassubConstructorLike | null> | null = null;
+
+  return Object.freeze({
+    async load(): Promise<JassubConstructorLike | null> {
+      if (cached) return cached;
+      if (!loadConstructor) return null;
+
+      if (!inflight) {
+        inflight = loadConstructor()
+          .then((ctor) => {
+            cached = ctor;
+            inflight = null;
+            return ctor;
+          })
+          .catch(() => {
+            cached = null;
+            inflight = null;
+            return null;
+          });
+      }
+
+      return inflight;
+    },
+    reclaim(): void {
+      cached = null;
+      inflight = null;
+    },
+    isLoaded: () => cached !== null,
+  });
+};
 
 /**
  * Lazily resolves an optional `jassub` / `libass` WebAssembly renderer on demand
  * (zero upfront bundle cost) and adapts it to `LibassSubtitleBridge`, falling back
- * cleanly to DOM subtitle cues when WASM or the optional package is unavailable.
+ * cleanly to DOM subtitle cues on Smart TV low-memory mode or when WASM is unavailable.
  */
 export const createLazyJassubBridge = async (
   options: LazyJassubOptions = {},
 ): Promise<LibassSubtitleBridge> => {
-  const { video = null, workerUrl, wasmUrl, fonts, loadConstructor } = options;
-  if (!video || !loadConstructor) {
+  const { video = null, workerUrl, wasmUrl, fonts, lowMemoryMode = false, onDispose, loadConstructor } = options;
+  if (lowMemoryMode || !video || !loadConstructor) {
     return createAssSubtitleRenderer({ factory: null });
   }
 
-  let Ctor: JassubConstructorLike | null = null;
-  try {
-    Ctor = await loadConstructor();
-  } catch {
-    Ctor = null;
-  }
-
-  if (!Ctor) {
+  const ResolvedCtor = await createLazyJassubLoader(loadConstructor).load();
+  if (!ResolvedCtor) {
     return createAssSubtitleRenderer({ factory: null });
   }
 
-  const ResolvedCtor = Ctor;
   return createAssSubtitleRenderer({
     factory: (assContent: string): LibassRendererInstance => {
       const instance = new ResolvedCtor({
@@ -108,10 +106,20 @@ export const createLazyJassubBridge = async (
         ...(wasmUrl !== undefined ? { wasmUrl } : {}),
         ...(fonts !== undefined ? { fonts } : {}),
       });
+      let instanceDisposed = false;
+
       return {
         setTrack: (next: string) => instance.setTrack(next),
         resize: () => instance.resize?.(),
-        dispose: () => instance.destroy(),
+        dispose: () => {
+          if (instanceDisposed) return;
+          instanceDisposed = true;
+          try {
+            instance.destroy();
+          } finally {
+            onDispose?.();
+          }
+        },
       };
     },
   });
