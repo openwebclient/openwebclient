@@ -16,6 +16,10 @@ describe('@openwebclient/ui-chrome/shell', () => {
     assert.match(APP_SHELL_STYLES, /\.sbc-tour-slot\{[^}]*height:0;[^}]*overflow:visible;[^}]*pointer-events:none/);
     assert.match(APP_SHELL_STYLES, /\.sbc-tour-slot > sbc-guided-tour\{position:absolute;[^}]*pointer-events:auto/);
     assert.match(APP_SHELL_STYLES, /\.sbc-main:not\(\[data-active-view="home"\]\) \.sbc-tour-slot/);
+    assert.match(APP_SHELL_STYLES, /sbc-guided-tour:not\(:defined\),sbc-persona-lens:not\(:defined\)\{display:none\}/);
+    assert.match(APP_SHELL_STYLES, /min-height:65dvh/);
+    assert.match(APP_SHELL_STYLES, /data-route-loading="true"/);
+    assert.match(APP_SHELL_STYLES, /prefers-reduced-motion:reduce/);
     assert.match(APP_SHELL_STYLES, /\.sbc-devtools-dock/);
     assert.match(APP_SHELL_STYLES, /\.sbc-action-pill,\.filter-pill\{/);
     assert.match(APP_SHELL_STYLES, /\.sbc-action-pill\.active,\.filter-pill\.active\{/);
@@ -34,7 +38,7 @@ describe('@openwebclient/ui-chrome/shell', () => {
     assert.match(html, /<sbc-side-nav id="bmsse-nav"/);
     assert.match(html, /<sbc-persona-lens id="bmsse-persona-lens"/);
     assert.match(html, /<sbc-notification-center id="bmsse-notifs"/);
-    assert.match(html, /<sbc-guided-tour id="bmsse-guided-tour"/);
+    assert.match(html, /<sbc-guided-tour id="bmsse-guided-tour" aria-label="Interactive Guided Walkthrough" hidden>/);
     assert.match(html, /<sbc-glossary-panel id="bmsse-glossary"/);
     assert.match(html, /<sbc-audio-mini-player id="bmsse-audio-bar"/);
     assert.match(html, /<sbc-layout-inspector id="bmsse-layout-inspector" hide-trigger>/);
