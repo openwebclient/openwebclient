@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  ALL_APP_ROUTES,
+  ALL_ROUTE_SLICES,
   APP_PATHS,
+  compileRoutes,
 } from '@openwebclient/app-kit/routing';
 import {
   parsePlaybackStartTimeSec,
@@ -46,25 +47,26 @@ describe('app-kit/routing deepLink', () => {
   });
 
   it('restores cold deep links across basePath, params, and query for all primary routes', () => {
-    const details = restoreDeepLink(ALL_APP_ROUTES, '/app/details/ep-42', { basePath: '/app' });
+    const allRoutes = compileRoutes(ALL_ROUTE_SLICES);
+    const details = restoreDeepLink(allRoutes, '/app/details/ep-42', { basePath: '/app' });
     assert.equal(details.matched.view, 'details');
     assert.equal(details.params['id'], 'ep-42');
 
-    const player = restoreDeepLink(ALL_APP_ROUTES, '/app/player/scifi-007?t=120', { basePath: '/app' });
+    const player = restoreDeepLink(allRoutes, '/app/player/scifi-007?t=120', { basePath: '/app' });
     assert.equal(player.matched.view, 'player');
     assert.equal(player.params['id'], 'scifi-007');
     assert.equal(player.query.startTimeSec, 120);
 
-    const reader = restoreDeepLink(ALL_APP_ROUTES, '/app/reader/ch-3?page=3', { basePath: '/app' });
+    const reader = restoreDeepLink(allRoutes, '/app/reader/ch-3?page=3', { basePath: '/app' });
     assert.equal(reader.matched.view, 'reader');
     assert.equal(reader.params['id'], 'ch-3');
     assert.equal(reader.query.readerPage, 3);
 
-    const library = restoreDeepLink(ALL_APP_ROUTES, '/app/library/anime', { basePath: '/app' });
+    const library = restoreDeepLink(allRoutes, '/app/library/anime', { basePath: '/app' });
     assert.equal(library.matched.view, 'library');
     assert.equal(library.params['id'], 'anime');
 
-    const search = restoreDeepLink(ALL_APP_ROUTES, '/app/search?q=Joe%20Louis', { basePath: '/app' });
+    const search = restoreDeepLink(allRoutes, '/app/search?q=Joe%20Louis', { basePath: '/app' });
     assert.equal(search.matched.view, 'search');
     assert.equal(search.query.searchQuery, 'Joe Louis');
   });

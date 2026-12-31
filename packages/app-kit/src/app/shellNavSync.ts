@@ -1,4 +1,4 @@
-import { ALL_APP_ROUTES, resolveNavPath } from '../routing/index.ts';
+import { ALL_ROUTE_SLICES, compileRoutes, resolveNavPath } from '../routing/index.ts';
 import type { MountOpenClientShellOptions, ShellRouteRenderInput, ShellSideNavLike } from './types.ts';
 
 /** Synchronizes `<sbc-side-nav>` active path, utility state, and profile shortcut. */
@@ -9,7 +9,11 @@ export const syncShellSideNavState = (
   onUtilityState: MountOpenClientShellOptions['onUtilityState'],
 ): void => {
   if (!navEl) return;
-  navEl.activePath = resolveNavPath(routes ?? ALL_APP_ROUTES, input.route, Boolean(input.isLivePlayback));
+  navEl.activePath = resolveNavPath(
+    routes ?? compileRoutes(ALL_ROUTE_SLICES),
+    input.route,
+    Boolean(input.isLivePlayback),
+  );
 
   const util = onUtilityState?.({ view: input.view, route: input.route, isLivePlayback: Boolean(input.isLivePlayback) });
   if (!util) return;

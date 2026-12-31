@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  ALL_APP_ROUTES,
+  ALL_ROUTE_SLICES,
   APP_PATHS,
   APP_ROUTE_MANIFEST,
   APP_VIEW_ID,
-  CORE_APP_ROUTES,
+  CORE_ROUTE_SLICES,
   EXTENDED_APP_ROUTES,
   VIEW_COMPONENT_GROUPS,
+  compileRoutes,
   createTieredViewRegistry,
   needsPlaybackEngine,
   resolveNavPath,
@@ -29,9 +30,11 @@ describe('app-kit/routing manifest, paths & tieredViewRegistry', () => {
     const extCount = ids.filter((id) => APP_ROUTE_MANIFEST[id].tier === 'extended').length;
     assert.equal(coreCount, 13);
     assert.equal(extCount, 26);
-    assert.ok(CORE_APP_ROUTES.length >= 13);
+    const coreRoutes = compileRoutes(CORE_ROUTE_SLICES);
+    const allRoutes = compileRoutes(ALL_ROUTE_SLICES);
+    assert.ok(coreRoutes.length >= 13);
     assert.equal(EXTENDED_APP_ROUTES.length, 26);
-    assert.equal(ALL_APP_ROUTES.length, CORE_APP_ROUTES.length + EXTENDED_APP_ROUTES.length);
+    assert.equal(allRoutes.length, coreRoutes.length + EXTENDED_APP_ROUTES.length);
 
     assert.equal(needsPlaybackEngine('player'), true);
     assert.equal(needsPlaybackEngine('live-tv'), true);
@@ -84,11 +87,12 @@ describe('app-kit/routing manifest, paths & tieredViewRegistry', () => {
     assert.equal(APP_PATHS.sessionExpired(), '/session-expired');
     assert.equal(APP_PATHS.error(), '/error');
 
-    assert.equal(resolveNavPath(ALL_APP_ROUTES, '/library/anime', false), '/browse');
-    assert.equal(resolveNavPath(ALL_APP_ROUTES, '/details/m-1', false), '/browse');
-    assert.equal(resolveNavPath(ALL_APP_ROUTES, '/reader/c-1', false), '/comics');
-    assert.equal(resolveNavPath(ALL_APP_ROUTES, '/player/m-1', true), '/live-tv');
-    assert.equal(resolveNavPath(ALL_APP_ROUTES, '/watch/m-1', false), '/player');
+    const allRoutes = compileRoutes(ALL_ROUTE_SLICES);
+    assert.equal(resolveNavPath(allRoutes, '/library/anime', false), '/browse');
+    assert.equal(resolveNavPath(allRoutes, '/details/m-1', false), '/browse');
+    assert.equal(resolveNavPath(allRoutes, '/reader/c-1', false), '/comics');
+    assert.equal(resolveNavPath(allRoutes, '/player/m-1', true), '/live-tv');
+    assert.equal(resolveNavPath(allRoutes, '/watch/m-1', false), '/player');
   });
 
   it('loads core views eagerly and defers extended views with caching and in-flight deduplication', async () => {

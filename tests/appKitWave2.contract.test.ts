@@ -15,6 +15,7 @@ import {
   APP_VIEW_ID,
   CORE_APP_ROUTES,
   createTieredViewRegistry,
+  extendAppRoutes,
   needsPlaybackEngine,
   resolveNavPath,
   type CoreAppViewId,
@@ -46,6 +47,7 @@ describe('app-kit Wave 2 public package contract', () => {
     assert.equal(Object.keys(SHARED_ROUTE_COPY).length, 39);
     assert.equal(needsPlaybackEngine('player'), true);
     assert.equal(resolveNavPath(ALL_APP_ROUTES, '/library/anime', false), '/browse');
+    assert.ok(extendAppRoutes([{ path: '/custom-ext', view: 'custom-ext' }]).some((r) => r.path === '/custom-ext'));
 
     const built = [
       APP_PATHS.home(), APP_PATHS.browse(), APP_PATHS.library('a'), APP_PATHS.details('b'),
@@ -181,10 +183,22 @@ describe('app-kit Wave 2 public package contract', () => {
       runtimeGlobal: { location: { protocol: 'https:', pathname: '/', search: '' } },
     });
 
+    const navEl = {
+      layout: 'rail' as const,
+      collapsible: false,
+      items: [],
+      activePath: '/',
+      utilityState: null,
+      profile: null,
+      menuOpen: false,
+      closeMenu: () => {},
+    };
     const shell = mountOpenClientShell({
+      navEl,
       viewRegistry: createTieredViewRegistry({ core: Reflect.get(coreHolder, 'coreMap'), loadExtended: async () => Reflect.get(extHolder, 'm') }),
     });
     await shell.renderRoute({ view: 'home', route: '/', ctx: {} });
+    assert.equal(navEl.activePath, '/');
     shell.unmount();
 
     const app = createOpenClientApp({
