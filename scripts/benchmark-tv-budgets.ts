@@ -71,21 +71,22 @@ export const runTvBudgetBenchmark = async (rootDir = ROOT) => {
   const distDirs = (names: ReadonlyArray<string>): string[] =>
     names.map((name) => path.join(pkgs, name, 'dist'));
 
-  const [core, platform, backend, media, components, chrome, fullLibrary] = await Promise.all([
+  const [core, platform, backend, media, components, chrome, fullLibrary, devHarness] = await Promise.all([
     measureJsDirectory(path.join(pkgs, 'core', 'dist')),
     measureJsDirectory(path.join(pkgs, 'platform', 'dist')),
-    measureJsDirectories(distDirs(['transport', 'backend-contract', 'backend-mock', 'backend-conformance', 'backend-jellyfin', 'backend-ott', 'client-env-config'])),
+    measureJsDirectories(distDirs(['transport', 'backend-contract', 'backend-jellyfin', 'backend-ott', 'client-env-config'])),
     measureJsDirectories(distDirs(['media-parsers', 'media-core', 'media-syncplay', 'subtitle-ass', 'playback-drm', 'playback-steering', 'playback-core', 'playback-driver-html', 'playback-driver-tizen', 'playback-driver-shaka', 'media-ads'])),
     measureJsDirectories(distDirs(['ui-tokens', 'ui-kit', 'ui-player', 'ui-player-chrome', 'ui-catalog', 'ui-account', 'ui-recycler', 'ui-reader'])),
     measureJsDirectory(path.join(pkgs, 'ui-chrome', 'dist')),
     measureJsDirectories(
       distDirs([
         'data-types', 'primitives', 'transport', 'media-parsers', 'ui-tokens', 'core', 'platform', 'device-profiles', 'platform-billing',
-        'backend-contract', 'backend-mock', 'backend-conformance', 'backend-jellyfin', 'backend-ott', 'client-env-config',
+        'backend-contract', 'backend-jellyfin', 'backend-ott', 'client-env-config',
         'media-core', 'media-syncplay', 'subtitle-ass', 'playback-drm', 'playback-steering', 'playback-core', 'playback-driver-html', 'playback-driver-tizen', 'playback-driver-shaka', 'media-ads',
         'ui-kit', 'ui-player', 'ui-player-chrome', 'ui-catalog', 'ui-account', 'ui-recycler', 'ui-reader',
       ]),
     ),
+    measureJsDirectories(distDirs(['backend-mock', 'backend-conformance'])),
   ]);
 
   const corePlusPlatformGzipKb = Number((core.gzipKb + platform.gzipKb).toFixed(2));
@@ -111,6 +112,7 @@ export const runTvBudgetBenchmark = async (rootDir = ROOT) => {
     domains: { core, platform, backend, media, components, chrome },
     corePlusPlatformGzipKb,
     fullLibrary,
+    devHarness,
     violations,
   });
 };

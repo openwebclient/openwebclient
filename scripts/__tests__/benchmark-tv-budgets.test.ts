@@ -26,16 +26,23 @@ describe('benchmark-tv-budgets', () => {
     }
   });
 
-  it('evaluates budget compliance against a workspace package tree', async () => {
+  it('evaluates budget compliance against a workspace package tree and isolates devHarness packages', async () => {
     const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'owc-tv-root-'));
     try {
       await fs.mkdir(path.join(tmpRoot, 'packages', 'core', 'dist'), { recursive: true });
       await fs.writeFile(path.join(tmpRoot, 'packages', 'core', 'dist', 'index.js'), 'export const ok = true;\n');
+      await fs.mkdir(path.join(tmpRoot, 'packages', 'backend-mock', 'dist'), { recursive: true });
+      await fs.writeFile(path.join(tmpRoot, 'packages', 'backend-mock', 'dist', 'mock.js'), 'export const mock = true;\n');
+      await fs.mkdir(path.join(tmpRoot, 'packages', 'backend-conformance', 'dist'), { recursive: true });
+      await fs.writeFile(path.join(tmpRoot, 'packages', 'backend-conformance', 'dist', 'suite.js'), 'export const suite = true;\n');
 
       const report = await runTvBudgetBenchmark(tmpRoot);
       assert.equal(report.ok, true);
       assert.deepEqual(report.violations, []);
       assert.equal(report.domains.core.files, 1);
+      assert.equal(report.domains.backend.files, 0);
+      assert.equal(report.fullLibrary.files, 1);
+      assert.equal(report.devHarness.files, 2);
     } finally {
       await fs.rm(tmpRoot, { recursive: true, force: true });
     }
