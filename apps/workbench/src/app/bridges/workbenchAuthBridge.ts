@@ -1,0 +1,74 @@
+import type { AuthenticatedServerPayload } from '@openwebclient/app-kit/servers';
+import type { ClientRouter, ClientState, ReactiveStore } from '@openwebclient/core';
+import type { PlaybackEngine } from '@openwebclient/media-core';
+import type { WorkbenchBackendSnapshot, WorkbenchSampleItem } from '../../shared/index.ts';
+
+/** Dependencies for the cached Workbench `<sbc-server-switcher>` bridge & post-auth hydration. */
+export interface WorkbenchServerSwitcherBridgeDeps {
+  readonly store: ReactiveStore<ClientState>;
+  readonly router: ClientRouter;
+  readonly getPlayer: () => PlaybackEngine;
+  readonly applyBackendFlavor: (flavor: string, persist?: boolean) => Promise<void>;
+  readonly onSummaryChange: (summary: string) => void;
+  readonly setActiveBackend: (backend: WorkbenchBackendSnapshot) => void;
+  readonly setActiveItems: (items: ReadonlyArray<WorkbenchSampleItem>) => void;
+  readonly setActivePlayingItem: (item: WorkbenchSampleItem | null) => void;
+  readonly renderState: () => void;
+}
+
+/** Creates a session-cached server switcher renderer that hydrates live Jellyfin data and navigates home on sign-in. */
+export const createWorkbenchServerSwitcherBridge = (
+  deps: WorkbenchServerSwitcherBridgeDeps,
+): ((host: HTMLElement) => void) => {
+  const handleJellyfinAuthenticated = async (payload: AuthenticatedServerPayload): Promise<void> => {
+    try {
+      const { loadLiveJellyfinSnapshot } = await import('../../features/catalog/index.ts');
+      const snapshot = await loadLiveJellyfinSnapshot({
+        serverUrl: payload.serverUrl,
+        serverName: payload.serverName,
+        user: payload.user,
+        accessToken: payload.accessToken,
+      });
+
+      deps.setActiveBackend(snapshot);
+      deps.setActiveItems(snapshot.items);
+      const first = snapshot.items[0] ?? null;
+      deps.setActivePlayingItem(first);
+      if (first) deps.getPlayer().load(first, { upNextItem: snapshot.items[1] ?? null });
+
+      deps.onSummaryChange(snapshot.label);
+      deps.store.dispatch('NOTIFICATION/PUSH', {
+        message: `Connected to ${snapshot.label} (${snapshot.items.length} items loaded).`,
+      });
+      deps.renderState();
+      deps.router.navigate('/');
+    } catch (err) {
+      const detail = err instanceof Error && err.message ? err.message : 'Failed to load live Jellyfin catalog.';
+      deps.store.dispatch('NOTIFICATION/PUSH', { message: `Jellyfin catalog error: ${detail}` });
+      throw err;
+    }
+  };
+
+  let cachedRenderer: ((host: HTMLElement) => void) | null = null;
+  let rendererPromise: Promise<(host: HTMLElement) => void> | null = null;
+
+  return (host: HTMLElement): void => {
+    if (cachedRenderer) {
+      cachedRenderer(host);
+      return;
+    }
+
+    rendererPromise ??= import('./lazyServerSwitcher.ts').then(({ createLazyServerSwitcher }) => {
+      cachedRenderer = createLazyServerSwitcher({
+        store: deps.store,
+        applyBackendFlavor: deps.applyBackendFlavor,
+        onSummaryChange: deps.onSummaryChange,
+        onAuthenticated: handleJellyfinAuthenticated,
+        renderState: deps.renderState,
+      });
+      return cachedRenderer;
+    });
+
+    void rendererPromise.then((render) => render(host));
+  };
+};

@@ -89,7 +89,13 @@ export const renderSharedSettingsView = (
       : null);
   projectIntoSlot(routerEl, serverHost, 'servers');
   if (serverHost && options.renderServerSwitcher) {
+    serverHost.removeAttribute('hidden');
+    if (typeof HTMLElement !== 'undefined' && serverHost instanceof HTMLElement) serverHost.hidden = false;
     options.renderServerSwitcher(serverHost);
+  } else if (serverHost) {
+    serverHost.innerHTML = '';
+    serverHost.setAttribute('hidden', '');
+    if (typeof HTMLElement !== 'undefined' && serverHost instanceof HTMLElement) serverHost.hidden = true;
   }
 
   const previewerEl =

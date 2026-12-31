@@ -20,7 +20,7 @@ export const renderSettingsView = (ctx: WorkbenchViewRenderContext): void => {
     settings,
     deviceInfo,
     subtitleStyle: selectPlayerState(ctx.player).subtitleStyle ?? null,
-    renderServerSwitcher: ctx.renderServerSwitcher ?? null,
+    renderServerSwitcher: ctx.activeBackend?.flavor === 'jellyfin' ? (ctx.renderServerSwitcher ?? null) : null,
     includeThemeToggle: true,
   });
 };

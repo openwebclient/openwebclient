@@ -10,6 +10,7 @@ import type { WorkbenchBackendSnapshot, WorkbenchSampleItem } from '../../shared
 import { createDynamicActionElements, createLazyDevToolsProxy, createLazyRuntimeConfigBridge, createLazyTourAndRole, createWorkbenchLazyPlayback } from '../appBootHelpers.ts';
 import { mountPlayerInSlot, queryWorkbenchElements } from '../appElements.ts';
 import { renderWorkbenchState } from '../appRender.ts';
+import { createWorkbenchServerSwitcherBridge } from '../bridges/workbenchAuthBridge.ts';
 import { createWorkbenchPreferencesProxy } from '../bridges/workbenchPreferencesProxy.ts';
 import { resolveWorkbenchRoute } from '../routes.ts';
 import { createWorkbenchActions } from '../workbenchActions.ts';
@@ -66,7 +67,12 @@ export const startWorkbench = async (opts: {
   });
 
   let serverSummary = 'Local Mock';
-  const renderServerSwitcher = (host: HTMLElement): void => { void import('../bridges/lazyServerSwitcher.ts').then(({ createLazyServerSwitcher }) => createLazyServerSwitcher({ store, applyBackendFlavor: actions.applyBackendFlavor, onSummaryChange: (s) => { serverSummary = s; }, renderState: () => renderState() })(host)); };
+  const renderServerSwitcher = createWorkbenchServerSwitcherBridge({
+    store, router, getPlayer: () => player, applyBackendFlavor: actions.applyBackendFlavor,
+    onSummaryChange: (s) => { serverSummary = s; }, setActiveBackend: (b) => { refs.activeBackend = b; },
+    setActiveItems: (items) => { activeItems = items; }, setActivePlayingItem: (item) => { activePlayingItem = item; },
+    renderState: () => renderState(),
+  });
   const renderState = (): void => renderWorkbenchState({
     els, shell, router, store, eventBus, guidedTour, devTools, getDeviceContext, getInputManager, getPlayer: () => player,
     getActiveItems: () => activeItems, getActiveBackend: () => refs.activeBackend, getActivePlayingItem: () => activePlayingItem,

@@ -50,6 +50,8 @@ export { bindSyncPlaySocket, computeExpectedPositionSec, createSyncPlayReconcile
 /** Connection, client-header, and transport DI options for `createJellyfinBackendAdapter`. */
 export interface CreateJellyfinBackendOptions {
   serverUrl?: string;
+  accessToken?: string | null;
+  userId?: string | null;
   clientName?: string;
   deviceName?: string;
   deviceId?: string;
@@ -60,16 +62,12 @@ export interface CreateJellyfinBackendOptions {
 
 /** Instantiates a contract-validated Jellyfin REST + WebSocket DI backend adapter. */
 export const createJellyfinBackendAdapter = ({
-  serverUrl = 'http://localhost:8096',
-  clientName = 'OpenClient Media',
-  deviceName = 'Browser Client',
-  deviceId = 'openclient-device-1',
-  version = '0.1.0',
-  fetchImpl = typeof fetch !== 'undefined' ? (u, init) => fetch(u, init) : null,
-  deviceContext = null,
+  serverUrl = 'http://localhost:8096', accessToken = null, userId = null,
+  clientName = 'OpenClient Media', deviceName = 'Browser Client', deviceId = 'openclient-device-1',
+  version = '0.1.0', fetchImpl = typeof fetch !== 'undefined' ? (u, init) => fetch(u, init) : null, deviceContext = null,
 }: CreateJellyfinBackendOptions = {}) => {
   const origin = String(serverUrl).replace(/\/+$/, '');
-  const state: JellyfinAdapterState = { accessToken: null, userId: null, currentUser: null };
+  const state: JellyfinAdapterState = { accessToken: accessToken ?? null, userId: userId ?? null, currentUser: null };
 
   const buildMediaBrowserAuthHeader = (): string => {
     const safe = (v: unknown) => String(v || '').replace(/"/g, '');

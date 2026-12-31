@@ -67,6 +67,8 @@ const createPatchShadowHarness = () => {
     '#add-server-form',
     '#btn-add-server',
     '[data-bind="auth-heading"]',
+    '[data-slot="auth-section"]',
+    '[data-slot="auth-gate-hint"]',
     '#password-auth-form',
     'input[name="username"]',
     'input[name="password"]',
@@ -223,5 +225,23 @@ describe('SbcServerSwitcher', () => {
     assert.equal(dispatched[0]?.detail['serverUrl'], 'https://jf.local:8096');
     assert.equal(dispatched[0]?.detail['username'], 'bob');
     assert.equal(dispatched[0]?.detail['password'], 'hunter2');
+  });
+
+  it('hides [data-slot="auth-section"] and shows [data-slot="auth-gate-hint"] when disconnected or probing', () => {
+    const { el, nodes } = createPatchShadowHarness();
+
+    el.connectionState = { phase: 'disconnected' };
+    assert.equal(nodes.get('[data-slot="auth-section"]')?.getAttribute('hidden'), '');
+    assert.equal(nodes.get('[data-slot="auth-gate-hint"]')?.getAttribute('hidden'), null);
+
+    el.connectionState = { phase: 'probing', serverName: 'Home Jellyfin' };
+    assert.equal(nodes.get('[data-slot="auth-section"]')?.getAttribute('hidden'), '');
+    assert.equal(nodes.get('[data-slot="auth-gate-hint"]')?.getAttribute('hidden'), null);
+
+    for (const phase of ['connected', 'authenticating', 'authenticated'] as const) {
+      el.connectionState = { phase, serverName: 'Home Jellyfin', username: 'alice' };
+      assert.equal(nodes.get('[data-slot="auth-section"]')?.getAttribute('hidden'), null);
+      assert.equal(nodes.get('[data-slot="auth-gate-hint"]')?.getAttribute('hidden'), '');
+    }
   });
 });

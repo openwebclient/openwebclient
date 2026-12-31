@@ -2,6 +2,7 @@ import {
   handleServerActionEvent,
   handleServerAuthEvent,
   probeActiveServerEntry,
+  type AuthenticatedServerPayload,
   type ConnectionStepPhase,
   type SwitcherHostState,
 } from '@openwebclient/app-kit/servers';
@@ -15,6 +16,7 @@ export interface LazyServerSwitcherDeps {
   readonly store: ReactiveStore<ClientState>;
   readonly applyBackendFlavor: (flavor: string, persist?: boolean) => Promise<void>;
   readonly onSummaryChange: (summary: string) => void;
+  readonly onAuthenticated?: (payload: AuthenticatedServerPayload) => Promise<void> | void;
   readonly renderState: () => void;
   readonly loadControllerModule?: () => Promise<{ createServerSwitchController: (deps?: ServerSwitchControllerDeps) => ServerSwitchController }>;
 }
@@ -25,7 +27,15 @@ interface HostSwitcherEntry extends SwitcherHostState {
 }
 
 const resolvePhase = (e: HostSwitcherEntry): ConnectionStepPhase =>
-  e.probing ? 'probing' : e.busy ? 'authenticating' : e.ctrl.getAuthState().authenticated ? 'authenticated' : e.phase === 'disconnected' ? 'disconnected' : e.ctrl.getActiveProfile() ? 'connected' : 'disconnected';
+  e.probing
+    ? 'probing'
+    : e.busy
+      ? 'authenticating'
+      : e.ctrl.getAuthState().authenticated
+        ? 'authenticated'
+        : e.phase === 'connected' && e.ctrl.getActiveProfile()
+          ? 'connected'
+          : 'disconnected';
 
 const syncSwitcher = (entry: HostSwitcherEntry, onSummaryChange: (s: string) => void): void => {
   const { ctrl, el } = entry;
@@ -70,7 +80,8 @@ export const createLazyServerSwitcher = (deps: LazyServerSwitcherDeps) => {
 
       const entry: HostSwitcherEntry = {
         ctrl, busy: false, probing: false, feedback: '', errorBanner: null,
-        phase: ctrl.getAuthState().authenticated ? 'authenticated' : ctrl.getActiveProfile() ? 'connected' : 'disconnected',
+        phase: ctrl.getAuthState().authenticated ? 'authenticated' : 'disconnected',
+        ...(deps.onAuthenticated ? { onAuthenticated: deps.onAuthenticated } : {}),
         el: ensureSharedChildEl<SbcServerSwitcher>(host, 'sbc-server-switcher', 'sbc-server-switcher', (el) => {
           const refresh = () => syncSwitcher(entry, deps.onSummaryChange);
           el.addEventListener('sbc-server-action', (ev: Event) => handleServerActionEvent(entry, ev, refresh));

@@ -121,12 +121,18 @@ export const patchErrorBannerNodes = (
 export const patchAuthSectionNodes = (
   ops: SwitcherPatchOps,
   opts: {
+    readonly phase: ConnectionStepPhase;
     readonly serverName: string | null;
     readonly authBusy: boolean;
     readonly quickConnectCode: string | null;
     readonly statusMessage: string;
   },
 ): void => {
+  const canAuthenticate =
+    opts.phase === 'connected' || opts.phase === 'authenticating' || opts.phase === 'authenticated';
+  ops.patchAttr('[data-slot="auth-section"]', 'hidden', canAuthenticate ? null : '');
+  ops.patchAttr('[data-slot="auth-gate-hint"]', 'hidden', canAuthenticate ? '' : null);
+
   ops.patchText('[data-bind="auth-heading"]', `Sign In to ${opts.serverName ?? 'Jellyfin Server'}`);
   ops.patchText('#btn-password-submit', opts.authBusy ? 'Signing In…' : 'Sign In');
   ops.patchAttr('#btn-password-submit', 'disabled', opts.authBusy ? '' : null);

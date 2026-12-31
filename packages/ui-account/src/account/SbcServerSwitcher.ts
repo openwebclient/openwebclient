@@ -80,14 +80,14 @@ export class SbcServerSwitcher extends PatchableElement {
     if (!root) return;
 
     const activeServer = this.getActiveServer();
-    patchStepHeaderNodes(this.patchOps, this.resolveStepState(activeServer));
+    const stepState = this.resolveStepState(activeServer);
+
+    patchStepHeaderNodes(this.patchOps, stepState);
     patchErrorBannerNodes(this.patchOps, this._errorBanner);
     this.patchServerList();
     patchAuthSectionNodes(this.patchOps, {
-      serverName: activeServer?.name ?? null,
-      authBusy: this._authBusy,
-      quickConnectCode: this._quickConnect?.code ?? null,
-      statusMessage: this._statusMessage,
+      phase: stepState.phase, serverName: activeServer?.name ?? null, authBusy: this._authBusy,
+      quickConnectCode: this._quickConnect?.code ?? null, statusMessage: this._statusMessage,
     });
   }
 
