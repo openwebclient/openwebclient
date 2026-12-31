@@ -1,11 +1,12 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { type ContentDetailsKind } from '../catalogEnums.ts';
 import {
   renderFeaturedEpisodeHtml,
   type ContentEpisodeLike,
   type ContentFeaturedEpisode,
 } from './contentDetailsFeatured.ts';
 
-export type { ContentEpisodeLike, ContentFeaturedEpisode };
+export type { ContentDetailsKind, ContentEpisodeLike, ContentFeaturedEpisode };
 
 /** Season selector tab entry rendered by `SbcContentDetails`. */
 export interface ContentSeasonLike { id: string; title: string; }
@@ -30,7 +31,6 @@ export interface ContentCollectionItem {
 }
 
 /** Supported content presentation modes for `<sbc-content-details>`; `audio` covers music and audio tracks. */
-export type ContentDetailsKind = 'movie' | 'series' | 'live' | 'collection' | 'audio';
 
 /** Title synopsis, artwork, breadcrumbs, seasons, live schedule, or collection items rendered by `SbcContentDetails`. */
 export interface ContentDetailsItem {

@@ -9,6 +9,12 @@ import {
   tComponent,
 } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_DESIGN_TOKENS } from '@openwebclient/ui-kit/tokens';
+import {
+  PHOTO_VIEWER_ACTION,
+  PHOTO_VIEWER_ATTR,
+  PHOTO_VIEWER_EVENT,
+  PHOTO_VIEWER_KEY,
+} from './enums.ts';
 
 /** Gallery image record with optional camera EXIF metadata for `SbcPhotoViewer`. */
 export interface PhotoItem {
@@ -56,8 +62,8 @@ export class SbcPhotoViewer extends BaseElement {
 
     this._index = (this._index + delta + total) % total;
     this.render();
-    emitComponentEvent(this, 'sbc-photo-action', {
-      action: 'navigate',
+    emitComponentEvent(this, PHOTO_VIEWER_EVENT.ACTION, {
+      action: PHOTO_VIEWER_ACTION.NAVIGATE,
       index: this._index,
       photo: this._photos[this._index],
     });
@@ -72,7 +78,7 @@ export class SbcPhotoViewer extends BaseElement {
     }
 
     this.render();
-    emitComponentEvent(this, 'sbc-photo-action', { action: 'slideshow', active: this._slideshow });
+    emitComponentEvent(this, PHOTO_VIEWER_EVENT.ACTION, { action: PHOTO_VIEWER_ACTION.SLIDESHOW, active: this._slideshow });
   }
 
   render(): void {
@@ -117,10 +123,10 @@ button:disabled{opacity:.42;cursor:not-allowed}
 </section>`;
 
     const viewer = asInteractiveElement(root.querySelector('.viewer'));
-    root.querySelector('button[data-action="prev"]')?.addEventListener('click', () => this.step(-1));
-    root.querySelector('button[data-action="next"]')?.addEventListener('click', () => this.step(1));
-    root.querySelector('button[data-action="slideshow"]')?.addEventListener('click', () => this.toggleSlideshow());
-    root.querySelector('button[data-action="fullscreen"]')?.addEventListener('click', () => {
+    root.querySelector(`button[${PHOTO_VIEWER_ATTR.ACTION}="${PHOTO_VIEWER_ACTION.PREV}"]`)?.addEventListener('click', () => this.step(-1));
+    root.querySelector(`button[${PHOTO_VIEWER_ATTR.ACTION}="${PHOTO_VIEWER_ACTION.NEXT}"]`)?.addEventListener('click', () => this.step(1));
+    root.querySelector(`button[${PHOTO_VIEWER_ATTR.ACTION}="${PHOTO_VIEWER_ACTION.SLIDESHOW}"]`)?.addEventListener('click', () => this.toggleSlideshow());
+    root.querySelector(`button[${PHOTO_VIEWER_ATTR.ACTION}="${PHOTO_VIEWER_ACTION.FULLSCREEN}"]`)?.addEventListener('click', () => {
       if (typeof document !== 'undefined' && document.fullscreenElement) void document.exitFullscreen?.().catch(() => false);
       else if (viewer && 'requestFullscreen' in viewer && typeof viewer.requestFullscreen === 'function') {
         void viewer.requestFullscreen().catch(() => false);
@@ -129,8 +135,8 @@ button:disabled{opacity:.42;cursor:not-allowed}
 
     viewer?.addEventListener('keydown', (e: Event) => {
       if (!isKeyboardEventLike(e) || e.defaultPrevented || isEditableEventTarget(e)) return;
-      if (e.key === 'ArrowLeft') { e.preventDefault?.(); this.step(-1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault?.(); this.step(1); }
+      if (e.key === PHOTO_VIEWER_KEY.ARROW_LEFT) { e.preventDefault?.(); this.step(-1); }
+      else if (e.key === PHOTO_VIEWER_KEY.ARROW_RIGHT) { e.preventDefault?.(); this.step(1); }
     });
   }
 }

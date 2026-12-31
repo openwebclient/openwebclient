@@ -1,5 +1,6 @@
 import { escapeHtml, sanitizeCssUrl, setControlDisabled } from '@openwebclient/ui-kit/dom-utils';
 import { computeVirtualWindow, type VirtualWindow } from '../computeVirtualWindow.ts';
+import { RECYCLER_DATA_ATTR, RECYCLER_FOCUS_KIND } from './enums.ts';
 import { bind, focus, type Focus } from './interactions.ts';
 import { RECYCLER_RAIL_STYLES } from './styles.ts';
 import type { RecyclerRailItem } from './types.ts';
@@ -11,13 +12,13 @@ const cardHtml = (it: RecyclerRailItem, i: number): string => {
   const img = art ? `<img class="thumb-img" src="${escapeHtml(art)}" alt="" loading="lazy" decoding="async">` : '';
   const dur = it.durationLabel ? `<span class="dur">${escapeHtml(it.durationLabel)}</span>` : '';
   const year = typeof it.year === 'number' && it.year > 0 ? ` · ${it.year}` : '';
-  return `<button type="button" class="card" data-id="${escapeHtml(it.id)}" data-index="${i}"><div class="thumb"${art ? ` style="background-image:url('${art}');"` : ''}>${img}<span class="kind badge">${escapeHtml(it.kind || 'MEDIA')}</span>${dur}</div><div class="info"><div class="title">${escapeHtml(it.title)}</div><div class="meta">${escapeHtml(it.rating || 'NR')}${escapeHtml(year)}</div></div></button>`;
+  return `<button type="button" class="card" ${RECYCLER_DATA_ATTR.ID}="${escapeHtml(it.id)}" ${RECYCLER_DATA_ATTR.INDEX}="${i}"><div class="thumb"${art ? ` style="background-image:url('${art}');"` : ''}>${img}<span class="kind badge">${escapeHtml(it.kind || 'MEDIA')}</span>${dur}</div><div class="info"><div class="title">${escapeHtml(it.title)}</div><div class="meta">${escapeHtml(it.rating || 'NR')}${escapeHtml(year)}</div></div></button>`;
 };
 
 const renderMarkup = (root: ShadowRoot, c: Rail, win: VirtualWindow, s: ReadonlyArray<RecyclerRailItem>, l: boolean, r: boolean): void => {
   const safe = escapeHtml(c.t);
   const nav = (d: -1 | 1, off: boolean): string =>
-    `<button type="button" class="rail-nav" data-scroll="${d}" aria-controls="recycler-rail-viewport" aria-label="Scroll ${safe} ${d < 0 ? 'left' : 'right'}"${off ? ' disabled aria-disabled="true"' : ''}>${d < 0 ? '\u2039' : '\u203A'}</button>`;
+    `<button type="button" class="rail-nav" ${RECYCLER_DATA_ATTR.SCROLL}="${d}" aria-controls="recycler-rail-viewport" aria-label="Scroll ${safe} ${d < 0 ? 'left' : 'right'}"${off ? ' disabled aria-disabled="true"' : ''}>${d < 0 ? '\u2039' : '\u203A'}</button>`;
   const count = c.k ? 0 : s.length;
   const cards = c.k ? '' : s.map((item, i) => cardHtml(item, win.startIndex + i)).join('');
   root.innerHTML = `<style>${RECYCLER_RAIL_STYLES}</style><section style="--rail-item-width:${c.w}px"><div class="row-head"><h3>${safe}</h3><div class="row-meta"><span class="count stats">Mounted ${count} / ${c.it.length} nodes${c.k ? ' (reclaimed)' : ''}</span><div class="rail-controls">${nav(-1, l)}${nav(1, r)}</div></div></div><div class="viewport" id="recycler-rail-viewport" role="region" aria-label="${safe}" tabindex="0"><div class="track" style="width:${win.totalWidthPx}px"><div class="window" style="inset-inline-start:${win.offsetPx}px">${cards}</div></div></div></section>`;
@@ -75,7 +76,7 @@ export class Rail {
     const s = index * this.w;
     const raw = s < this.x ? s : s + this.w > this.x + vw ? s + this.w - vw : this.x;
     this.x = clamp(raw, max);
-    this._s(root, this.x, max, vw, { k: 'c', i: index });
+    this._s(root, this.x, max, vw, { k: RECYCLER_FOCUS_KIND.CARD, i: index });
   }
 
   vw(): number { return this._h() || 1080; }
@@ -104,7 +105,7 @@ export class Rail {
     const left = max <= 0.5 || target <= 0.5;
     const right = max <= 0.5 || target >= max - 0.5;
     root.querySelectorAll('.rail-nav').forEach((btn) => {
-      setControlDisabled(btn, Number(btn.getAttribute('data-scroll')) < 0 ? left : right);
+      setControlDisabled(btn, Number(btn.getAttribute(RECYCLER_DATA_ATTR.SCROLL)) < 0 ? left : right);
     });
     if (f) focus(root, f);
   }

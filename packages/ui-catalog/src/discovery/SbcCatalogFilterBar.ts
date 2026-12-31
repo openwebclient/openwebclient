@@ -1,19 +1,34 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue, tComponent } from '@openwebclient/ui-kit/dom-utils';
+import {
+  CATALOG_AUDIO_FILTER,
+  CATALOG_EVENT,
+  CATALOG_MEDIA_TYPE_FILTER,
+  CATALOG_SEASON_FILTER,
+  CATALOG_SORT_ORDER,
+  isCatalogAudioFilter,
+  isCatalogMediaTypeFilter,
+  isCatalogSeasonFilter,
+  isCatalogSortOrder,
+  type CatalogAudioFilter,
+  type CatalogMediaTypeFilter,
+  type CatalogSeasonFilter,
+  type CatalogSortOrder,
+} from './catalogEnums.ts';
 
 /** Active faceted catalog filter selection emitted on `sbc-catalog-filter`. */
 export interface CatalogFilterState {
-  audio: 'all' | 'sub' | 'dub';
-  mediaType: 'all' | 'series' | 'movie' | 'music';
-  season: 'all' | 'winter' | 'spring' | 'summer' | 'fall';
-  sort: 'popular' | 'newest' | 'alphabetical';
+  audio: CatalogAudioFilter;
+  mediaType: CatalogMediaTypeFilter;
+  season: CatalogSeasonFilter;
+  sort: CatalogSortOrder;
   genre: string;
 }
 
 const DEFAULT_FILTER: CatalogFilterState = {
-  audio: 'all',
-  mediaType: 'all',
-  season: 'all',
-  sort: 'popular',
+  audio: CATALOG_AUDIO_FILTER.ALL,
+  mediaType: CATALOG_MEDIA_TYPE_FILTER.ALL,
+  season: CATALOG_SEASON_FILTER.ALL,
+  sort: CATALOG_SORT_ORDER.POPULAR,
   genre: 'all',
 };
 
@@ -61,20 +76,20 @@ export class SbcCatalogFilterBar extends BaseElement {
         <button id="btn-reset" type="button">Reset</button>
       </section>`;
 
-    const pickAudio = (v: string): CatalogFilterState['audio'] => v === 'sub' || v === 'dub' ? v : 'all';
-    const pickType = (v: string): CatalogFilterState['mediaType'] => v === 'series' || v === 'movie' || v === 'music' ? v : 'all';
-    const pickSeason = (v: string): CatalogFilterState['season'] => v === 'winter' || v === 'spring' || v === 'summer' || v === 'fall' ? v : 'all';
-    const pickSort = (v: string): CatalogFilterState['sort'] => v === 'newest' || v === 'alphabetical' ? v : 'popular';
-
     const emitChange = () => {
+      const rawAudio = readElementValue(root.querySelector('#f-audio'), CATALOG_AUDIO_FILTER.ALL);
+      const rawType = readElementValue(root.querySelector('#f-type'), CATALOG_MEDIA_TYPE_FILTER.ALL);
+      const rawSeason = readElementValue(root.querySelector('#f-season'), CATALOG_SEASON_FILTER.ALL);
+      const rawSort = readElementValue(root.querySelector('#f-sort'), CATALOG_SORT_ORDER.POPULAR);
+
       this.#filters = {
-        audio: pickAudio(readElementValue(root.querySelector('#f-audio'), 'all')),
-        mediaType: pickType(readElementValue(root.querySelector('#f-type'), 'all')),
-        season: pickSeason(readElementValue(root.querySelector('#f-season'), 'all')),
+        audio: isCatalogAudioFilter(rawAudio) ? rawAudio : CATALOG_AUDIO_FILTER.ALL,
+        mediaType: isCatalogMediaTypeFilter(rawType) ? rawType : CATALOG_MEDIA_TYPE_FILTER.ALL,
+        season: isCatalogSeasonFilter(rawSeason) ? rawSeason : CATALOG_SEASON_FILTER.ALL,
         genre: readElementValue(root.querySelector('#f-genre'), 'all') || 'all',
-        sort: pickSort(readElementValue(root.querySelector('#f-sort'), 'popular')),
+        sort: isCatalogSortOrder(rawSort) ? rawSort : CATALOG_SORT_ORDER.POPULAR,
       };
-      emitComponentEvent(this, 'sbc-catalog-filter', { ...this.#filters });
+      emitComponentEvent(this, CATALOG_EVENT.FILTER, { ...this.#filters });
     };
 
     for (const id of ['f-audio', 'f-type', 'f-season', 'f-genre', 'f-sort']) {
@@ -82,7 +97,7 @@ export class SbcCatalogFilterBar extends BaseElement {
     }
     root.querySelector('#btn-reset')?.addEventListener('click', () => {
       this.#filters = { ...DEFAULT_FILTER };
-      emitComponentEvent(this, 'sbc-catalog-filter', { ...this.#filters });
+      emitComponentEvent(this, CATALOG_EVENT.FILTER, { ...this.#filters });
       this.render();
     });
   }

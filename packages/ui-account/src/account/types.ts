@@ -1,4 +1,7 @@
 import type { UserSafeError } from '@openwebclient/data-types/error';
+import type { ConnectionStepPhase, ServerFlavor } from '../accountEnums.ts';
+
+export type { ConnectionStepPhase, ServerFlavor };
 
 /** Persisted media server connection record displayed by `SbcServerSwitcher`. */
 export interface SavedServerRecord {
@@ -6,7 +9,7 @@ export interface SavedServerRecord {
   name: string;
   url: string;
   targetUrl?: string;
-  flavor?: 'jellyfin' | 'ott';
+  flavor?: ServerFlavor;
   version?: string;
 }
 
@@ -16,14 +19,6 @@ export interface QuickConnectUiState {
   secret: string;
   authenticated?: boolean;
 }
-
-/** Explicit stepped connection & authentication lifecycle phase. */
-export type ConnectionStepPhase =
-  | 'disconnected'
-  | 'probing'
-  | 'connected'
-  | 'authenticating'
-  | 'authenticated';
 
 /** Stepped connection & user-session status rendered by `SbcServerSwitcher`. */
 export interface ServerConnectionStepState {
