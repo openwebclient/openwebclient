@@ -1,6 +1,16 @@
 export { bindRouteLoaders, compileRoutes } from './compileRoutes.ts';
 export { ALL_APP_ROUTES, CORE_APP_ROUTES, CORE_HOME_ROUTE, EXTENDED_APP_ROUTES, extendAppRoutes } from './coreRoutes.ts';
 export {
+  COMPONENT_GROUP_ID,
+  ROUTE_LAYOUT_VARIANT,
+  ROUTE_MOUNT_POLICY,
+  ROUTE_TIER,
+  isComponentGroupId,
+  isRouteLayoutVariant,
+  isRouteMountPolicy,
+  isRouteTier,
+} from './enums.ts';
+export {
   APP_ROUTE_MANIFEST,
   VIEW_COMPONENT_GROUPS,
   assertRouteComponentGroupsCovered,
@@ -38,6 +48,7 @@ export type {
   RouteLayoutVariant,
   RouteMountPolicy,
   RouteSlice,
+  RouteTier,
   SharedAppViewId,
   ViewLifecycleModule,
   ViewRendererOrModule,
