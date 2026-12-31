@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/device-profiles",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "14-target Smart TV, console, and browser DeviceContext capability profiles, OEM hardware hooks, and TTS bridges.",
   "type": "module",
   "sideEffects": false,
@@ -61,7 +61,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/data-types": "^0.1.1"
+    "@openwebclient/data-types": "^0.2.0"
   },
   "publishConfig": {
     "access": "public"
@@ -84,6 +84,6 @@
     "node": ">=22.18.0"
   },
   "devDependencies": {
-    "@openwebclient/core": "^0.1.16"
+    "@openwebclient/core": "^0.1.17"
   }
 }

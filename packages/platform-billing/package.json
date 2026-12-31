@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/platform-billing",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Opt-in Tizen, webOS, Play, and Console IAP store billing adapters behind a unified IapBillingAdapter port.",
   "type": "module",
   "sideEffects": false,

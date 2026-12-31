@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/viewport-reclaimer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-dependency IntersectionObserver-driven offscreen GPU/media bitmap reclaim and rehydration controller for Smart TVs and image-heavy PWAs.",
   "type": "module",
   "sideEffects": false,

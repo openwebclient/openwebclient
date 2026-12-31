@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/spatial-nav",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-dependency, framework-agnostic 2D LRUD spatial navigation, Shadow-DOM focus traversal, focus restoration, and pointer/keyboard/TV-remote/gamepad input modality coordinator.",
   "type": "module",
   "sideEffects": false,

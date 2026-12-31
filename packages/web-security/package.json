@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/web-security",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-dependency, sideEffects: false cycle-safe PII/token redactor and deterministic WebCrypto/Node canonical JSON HMAC-SHA256 signer.",
   "type": "module",
   "sideEffects": false,

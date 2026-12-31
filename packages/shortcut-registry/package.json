@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/shortcut-registry",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-dependency, Shadow-DOM-aware keyboard shortcut registry with deterministic conflict policy and accessible help overlay controller.",
   "type": "module",
   "sideEffects": false,
