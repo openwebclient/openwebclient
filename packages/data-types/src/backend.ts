@@ -58,8 +58,11 @@ export interface ProfileRecord {
   [key: string]: unknown;
 }
 
+/** Canonical delivery mechanisms supported when switching audio or subtitle tracks at runtime. */
+export const TRACK_SWITCH_MODES = /*#__PURE__*/ Object.freeze(['in-band', 'sidecar', 'server-renegotiate'] as const);
+
 /** Delivery mechanism used when switching audio or subtitle tracks at runtime. */
-export type TrackSwitchMode = 'in-band' | 'sidecar' | 'server-renegotiate';
+export type TrackSwitchMode = (typeof TRACK_SWITCH_MODES)[number];
 
 /** Normalized audio track descriptor attached to resolved playback metadata. */
 export interface PlaybackAudioTrackDescriptor {

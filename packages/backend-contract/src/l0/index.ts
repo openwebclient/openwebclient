@@ -28,6 +28,7 @@ export {
 export {
   createPlaybackSourceDescriptor,
   isPlaybackSourceDescriptor,
+  TRACK_SWITCH_MODES,
   type CreatePlaybackSourceInput,
   type L0AudioTrackDescriptor,
   type L0DrmScheme,

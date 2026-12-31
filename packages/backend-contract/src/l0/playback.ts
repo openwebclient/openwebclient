@@ -1,11 +1,17 @@
-import type {
-  PlaybackAudioTrackDescriptor,
-  PlaybackSessionRequest,
-  PlaybackSubtitleTrackDescriptor,
-  TrackSwitchMode,
+import {
+  TRACK_SWITCH_MODES,
+  type PlaybackAudioTrackDescriptor,
+  type PlaybackSessionRequest,
+  type PlaybackSubtitleTrackDescriptor,
+  type TrackSwitchMode,
 } from '@openwebclient/data-types/backend';
 
-export type { PlaybackAudioTrackDescriptor as L0AudioTrackDescriptor, PlaybackSessionRequest, TrackSwitchMode };
+export {
+  TRACK_SWITCH_MODES,
+  type PlaybackAudioTrackDescriptor as L0AudioTrackDescriptor,
+  type PlaybackSessionRequest,
+  type TrackSwitchMode,
+};
 
 /** Streaming transport protocol advertised by a `PlaybackSourceDescriptor`. */
 export type L0PlaybackProtocol = 'hls' | 'dash' | 'mp4' | 'webm' | 'mkv' | 'webrtc' | 'audio' | (string & {});
@@ -90,7 +96,7 @@ export const createPlaybackSourceDescriptor = (input: CreatePlaybackSourceInput)
   });
 };
 
-const VALID_SWITCH_MODES = new Set<string>(['in-band', 'sidecar', 'server-renegotiate']);
+const VALID_SWITCH_MODES = new Set<string>(TRACK_SWITCH_MODES);
 
 const isValidAudioTrack = (track: unknown): boolean => {
   if (!track || typeof track !== 'object' || Array.isArray(track)) return false;
