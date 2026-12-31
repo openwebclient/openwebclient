@@ -77,4 +77,35 @@ describe('workbench L0 player track switching & renegotiation (#382)', () => {
     assert.equal(engine.getState().audioTrack, 'English');
     assert.equal(engine.getState().subtitleTrack, 'off');
   });
+
+  it('preserves existing skipSegments when renegotiation response omits them', async () => {
+    const engine = createPlaybackEngine();
+    const item = {
+      id: 'ep-1', title: 'Ep 1', kind: 'Episode', category: 'anime' as const, rating: 'TV-14', year: 2026,
+      durationSec: 1200, durationLabel: '20m', streamUrl: 'https://jf.invalid/ep1.m3u8', streamFormat: 'hls' as const, synopsis: '',
+      skipSegments: [{ startSec: 10, endSec: 90, kind: 'intro' as const, label: 'Intro' }],
+    };
+    engine.load(item);
+    const loadMediaCalls: Array<{ readonly skipSegments?: ReadonlyArray<unknown> }> = [];
+    const playerEl = {
+      _els: { video: { currentTime: 30 } },
+      playerState: {},
+      loadMedia: async (o: { readonly skipSegments?: ReadonlyArray<unknown> }) => { loadMediaCalls.push(o); return {}; },
+    } as never;
+
+    await renegotiatePlaybackTrack({
+      getActivePlayingItem: () => item,
+      getPlayer: () => engine,
+      getPlayerEl: () => playerEl,
+      resolvePlaybackStream: async () => ({
+        streamUrl: 'https://jf.invalid/ep1-en.m3u8',
+        format: 'hls',
+        audioTracks: ['Japanese', 'English'],
+        subtitleTracks: ['off'],
+      }),
+    }, { audioTrackId: 'audio-2', audioTrack: 'English' });
+
+    assert.equal(loadMediaCalls[0]?.skipSegments?.length, 1);
+    assert.equal(engine.getState().positionSec, 30);
+  });
 });
