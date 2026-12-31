@@ -1,4 +1,7 @@
-export { CLIENT_CLASSES, DRM, DeployedDevice, DeployedDeviceKey, DeviceUserAgent, FetchDeviceInfoStatus, WebAPIEnum } from './enums.ts';
+export {
+  CLIENT_CLASSES, DRM, DeployedDevice, DeployedDeviceKey, DeviceUserAgent, FetchDeviceInfoStatus, WebAPIEnum,
+  isClientClass, isDeployedDevice,
+} from './enums.ts';
 export {
   CONSOLE_VIDEO_CAPABILITY_PROFILE, DEFAULT_DEVICE_TYPE, DEFAULT_VIDEO_CAPABILITY_PROFILE, LOW_SPEC_VIDEO_CAPABILITY_PROFILE,
   MOBILE_VIDEO_CAPABILITY_PROFILE, NOT_SET_CONSTANT, SMART_TV_VIDEO_CAPABILITY_PROFILE

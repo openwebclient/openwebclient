@@ -1,12 +1,12 @@
 /** Broad client form-factor classes used to steer input and layout capability profiles. */
-export const CLIENT_CLASSES = Object.freeze({
+export const CLIENT_CLASSES = /*#__PURE__*/ Object.freeze({
   BROWSER: 'browser',
   SMART_TV: 'smart-tv',
   CONSOLE: 'console',
 } as const);
 
 /** Canonical target identifiers for all 14 supported browser, Smart TV, and console runtimes. */
-export const DeployedDevice = Object.freeze({
+export const DeployedDevice = /*#__PURE__*/ Object.freeze({
   DESKTOP_WEB: 'desktop-web',
   MOBILE_WEB: 'mobile-web',
   TIZEN: 'tizen',
@@ -24,7 +24,22 @@ export const DeployedDevice = Object.freeze({
 } as const);
 
 /** Frozen alias of `DeployedDevice` preserved for target-key lookup parity. */
-export const DeployedDeviceKey = Object.freeze({ ...DeployedDevice });
+export const DeployedDeviceKey = /*#__PURE__*/ Object.freeze({ ...DeployedDevice });
+
+const DEPLOYED_DEVICE_VALUES = new Set<string>(Object.values(DeployedDevice));
+const CLIENT_CLASS_VALUES = new Set<string>(Object.values(CLIENT_CLASSES));
+
+/** Runtime type guard for canonical `DeployedDevice` target identifiers. */
+export const isDeployedDevice = (
+  value: unknown,
+): value is (typeof DeployedDevice)[keyof typeof DeployedDevice] =>
+  typeof value === 'string' && DEPLOYED_DEVICE_VALUES.has(value);
+
+/** Runtime type guard for `CLIENT_CLASSES` form-factor values. */
+export const isClientClass = (
+  value: unknown,
+): value is (typeof CLIENT_CLASSES)[keyof typeof CLIENT_CLASSES] =>
+  typeof value === 'string' && CLIENT_CLASS_VALUES.has(value);
 
 /** Lowercase user-agent substrings quarantined to `platform/` target detection probes. */
 export const DeviceUserAgent = Object.freeze({

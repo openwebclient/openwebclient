@@ -45,4 +45,47 @@ describe('createAppLifecycleGuard', () => {
     assert.equal(docListeners.size, 0);
     assert.equal(winListeners.size, 0);
   });
+
+  it('supports legacy webkitvisibilitychange, deduplicates suspends, and ignores focus while hidden', () => {
+    const callbacks: string[] = [];
+    const docListeners = new Map<string, () => void>();
+    const winListeners = new Map<string, () => void>();
+    const doc = {
+      hidden: true,
+      visibilityState: 'hidden',
+      addEventListener: (t: string, fn: () => void) => { docListeners.set(t, fn); },
+      removeEventListener: (t: string) => { docListeners.delete(t); },
+    };
+    const win = {
+      addEventListener: (t: string, fn: () => void) => { winListeners.set(t, fn); },
+      removeEventListener: (t: string) => { winListeners.delete(t); },
+    };
+
+    const guard = createAppLifecycleGuard({
+      documentTarget: doc,
+      windowTarget: win,
+      onSuspend: (r) => callbacks.push(`suspend:${r}`),
+      onResume: (r) => callbacks.push(`resume:${r}`),
+    });
+    assert.equal(guard.isSuspended(), true);
+    guard.start();
+
+    winListeners.get('focus')?.();
+    assert.equal(guard.isSuspended(), true);
+    assert.deepEqual(callbacks, []);
+
+    doc.hidden = false;
+    doc.visibilityState = 'visible';
+    docListeners.get('webkitvisibilitychange')?.();
+    assert.equal(guard.isSuspended(), false);
+
+    doc.hidden = true;
+    doc.visibilityState = 'hidden';
+    docListeners.get('webkitvisibilitychange')?.();
+    winListeners.get('pagehide')?.(); // deduplicated
+    assert.deepEqual(callbacks, ['resume:visibility-visible', 'suspend:visibility-hidden']);
+
+    guard.stop();
+    guard.stop(); // idempotent
+  });
 });

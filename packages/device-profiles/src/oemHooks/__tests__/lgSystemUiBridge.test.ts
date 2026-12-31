@@ -34,5 +34,18 @@ describe('createLgSystemUiBridge', () => {
       ['lg', true, false],
       ['lg', true, true],
     ]);
+
+    lg.setHelperArrowsVisible(false);
+    assert.equal(lg.getState().helperArrowsVisible, false);
+
+    lg.start();
+    docListeners.get('cursorStateChange')?.({ detail: { visibility: false } });
+    assert.equal(lg.getState().pointerActive, false);
+    lg.stop();
+    lg.stop(); // idempotent
+
+    const noopLg = createLgSystemUiBridge({ documentTarget: null });
+    const stopNoop = noopLg.start();
+    stopNoop();
   });
 });
