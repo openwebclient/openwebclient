@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { normalizeMediaItem } from '@openwebclient/backend-contract/contract';
+import { TRACK_SWITCH_MODE } from '@openwebclient/data-types/backend';
 import type { InMemoryStore } from '#mock/inMemory/authAndProfiles';
 import { createInMemoryPlayback } from '#mock/inMemory/playback';
 
@@ -31,12 +32,12 @@ describe('createInMemoryPlayback', () => {
     const playback = createInMemoryPlayback(store);
     const vod = await playback.resolvePlaybackInfo('vod-1', { lowMemoryMode: true });
     assert.equal(vod.playMethod, 'Transcode');
-    assert.equal(vod.audioTrackDescriptors?.[0]?.switchMode, 'in-band');
-    assert.equal(vod.subtitleTrackDescriptors?.[0]?.switchMode, 'sidecar');
+    assert.equal(vod.audioTrackDescriptors?.[0]?.switchMode, TRACK_SWITCH_MODE.IN_BAND);
+    assert.equal(vod.subtitleTrackDescriptors?.[0]?.switchMode, TRACK_SWITCH_MODE.SIDECAR);
     assert.ok(vod.sampleSubtitlesVtt?.includes('WEBVTT'));
 
     const session = await playback.resolveSession({ itemId: 'vod-1' });
-    assert.equal(session.audioTracks[0]?.switchMode, 'in-band');
+    assert.equal(session.audioTracks[0]?.switchMode, TRACK_SWITCH_MODE.IN_BAND);
 
     const live = await playback.resolvePlaybackInfo('ch-1');
     assert.deepEqual(live.subtitleTracks, ['off']);

@@ -4,7 +4,12 @@ import {
   type PlaybackSessionRequest,
   type PlaybackSourceDescriptor,
 } from '@openwebclient/backend-contract';
-import type { PlaybackAudioTrackDescriptor, PlaybackInfoResult, PlaybackSubtitleTrackDescriptor } from '@openwebclient/data-types/backend';
+import {
+  TRACK_SWITCH_MODE,
+  type PlaybackAudioTrackDescriptor,
+  type PlaybackInfoResult,
+  type PlaybackSubtitleTrackDescriptor,
+} from '@openwebclient/data-types/backend';
 import type { JsonHttpRequest, SkipSegment } from '@openwebclient/data-types';
 
 interface OttPlayResponse {
@@ -45,12 +50,12 @@ export const createStreamingOttPlayback = ({
     const audioList = data.audio_tracks || ['en-US', 'ja-JP'];
     const subtitleList = data.subtitle_tracks || ['off', 'en-US', 'es-419'];
     const audioTrackDescriptors: PlaybackAudioTrackDescriptor[] = audioList.map((lang, idx) => ({
-      id: lang, language: lang, label: lang, default: idx === 0, switchMode: 'in-band',
+      id: lang, language: lang, label: lang, default: idx === 0, switchMode: TRACK_SWITCH_MODE.IN_BAND,
     }));
     const subtitleTrackDescriptors: PlaybackSubtitleTrackDescriptor[] = subtitleList
       .filter((lang) => lang !== 'off')
       .map((lang, idx) => ({
-        id: lang, language: lang, label: lang, format: 'vtt', default: idx === 0, switchMode: 'sidecar', burnedIn: false,
+        id: lang, language: lang, label: lang, format: 'vtt', default: idx === 0, switchMode: TRACK_SWITCH_MODE.SIDECAR, burnedIn: false,
       }));
 
     return {

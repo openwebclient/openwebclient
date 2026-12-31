@@ -59,10 +59,13 @@ export interface ProfileRecord {
 }
 
 /** Canonical delivery mechanisms supported when switching audio or subtitle tracks at runtime. */
-export const TRACK_SWITCH_MODES = /*#__PURE__*/ Object.freeze(['in-band', 'sidecar', 'server-renegotiate'] as const);
+export const TRACK_SWITCH_MODE = /*#__PURE__*/ Object.freeze({ IN_BAND: 'in-band', SIDECAR: 'sidecar', SERVER_RENEGOTIATE: 'server-renegotiate' } as const);
 
 /** Delivery mechanism used when switching audio or subtitle tracks at runtime. */
-export type TrackSwitchMode = (typeof TRACK_SWITCH_MODES)[number];
+export type TrackSwitchMode = (typeof TRACK_SWITCH_MODE)[keyof typeof TRACK_SWITCH_MODE];
+
+/** Ordered canonical track switch mode values for runtime guards and JSON Schema enums. */
+export const TRACK_SWITCH_MODES: readonly TrackSwitchMode[] = /*#__PURE__*/ Object.freeze(Object.values(TRACK_SWITCH_MODE));
 
 /** Normalized audio track descriptor attached to resolved playback metadata. */
 export interface PlaybackAudioTrackDescriptor {

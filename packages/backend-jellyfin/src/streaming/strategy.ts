@@ -1,4 +1,9 @@
-import { createPlaybackSourceDescriptor, type L0TrickplayDescriptor, type PlaybackSourceDescriptor } from '@openwebclient/backend-contract/l0';
+import {
+  createPlaybackSourceDescriptor,
+  TRACK_SWITCH_MODE,
+  type L0TrickplayDescriptor,
+  type PlaybackSourceDescriptor,
+} from '@openwebclient/backend-contract/l0';
 import {
   detectServerBurnedInSubtitleIndex,
   extractDirectPlayDiagnostics,
@@ -75,7 +80,7 @@ export const selectPlaybackStrategy = (input: SelectPlaybackStrategyInput): Play
     : `${origin}/Videos/${encodeURIComponent(input.itemId)}/stream?Static=true&MediaSourceId=${encodeURIComponent(mediaSourceId)}${apiKeyParam}`;
   const headers: Record<string, string> = input.authHeader ? { Authorization: input.authHeader, 'X-Emby-Authorization': input.authHeader } : {};
 
-  const audioSwitchMode = diagnostics.playMethod === 'Transcode' ? 'server-renegotiate' : 'in-band';
+  const audioSwitchMode = diagnostics.playMethod === 'Transcode' ? TRACK_SWITCH_MODE.SERVER_RENEGOTIATE : TRACK_SWITCH_MODE.IN_BAND;
   const audioTracks = disambiguateTrackLabels(
     streams
       .filter((s) => s.Type === 'Audio')
@@ -91,7 +96,7 @@ export const selectPlaybackStrategy = (input: SelectPlaybackStrategyInput): Play
       .filter((s) => s.Type === 'Subtitle')
       .map((s) => {
         const mapped = mapPlaybackTrack(s, 'sub', origin, input.accessToken, { itemId: input.itemId, mediaSourceId });
-        const switchMode = mapped.requiresServerBurnIn ? 'server-renegotiate' : 'sidecar';
+        const switchMode = mapped.requiresServerBurnIn ? TRACK_SWITCH_MODE.SERVER_RENEGOTIATE : TRACK_SWITCH_MODE.SIDECAR;
         const burnedIn = burnedInIdx !== null
           ? mapped.index === burnedInIdx
           : Boolean(mapped.requiresServerBurnIn && input.subtitleStreamIndex === mapped.index);

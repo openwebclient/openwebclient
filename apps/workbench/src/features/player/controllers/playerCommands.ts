@@ -1,5 +1,9 @@
 import { mergePlayerViewState } from '@openwebclient/app-kit/player';
-import type { PlaybackAudioTrackDescriptor, PlaybackSubtitleTrackDescriptor } from '@openwebclient/data-types/backend';
+import {
+  TRACK_SWITCH_MODE,
+  type PlaybackAudioTrackDescriptor,
+  type PlaybackSubtitleTrackDescriptor,
+} from '@openwebclient/data-types/backend';
 import type { LoadingState } from '@openwebclient/ui-player';
 import type { PlaybackEngine, PlaybackState } from '@openwebclient/media-core';
 import {
@@ -109,7 +113,7 @@ export const dispatchWorkbenchPlayerAction = async (
     }
 
     const chosen = subDescriptors.find((t) => t.label === detail.subtitleTrack);
-    if ((chosen?.switchMode === 'server-renegotiate' || hadBurnedIn) && options.renegotiateTrack) {
+    if ((chosen?.switchMode === TRACK_SWITCH_MODE.SERVER_RENEGOTIATE || hadBurnedIn) && options.renegotiateTrack) {
       await options.renegotiateTrack({
         ...(activeAudioId !== undefined ? { audioTrackId: activeAudioId } : {}),
         subtitleTrackId: chosen?.id ?? null,
@@ -122,7 +126,7 @@ export const dispatchWorkbenchPlayerAction = async (
     player.setAudioTrack(detail.audioTrack);
     const chosen = (options.getAudioTrackDescriptors?.() ?? []).find((t) => t.label === detail.audioTrack);
 
-    if (chosen?.switchMode === 'server-renegotiate' && options.renegotiateTrack) {
+    if (chosen?.switchMode === TRACK_SWITCH_MODE.SERVER_RENEGOTIATE && options.renegotiateTrack) {
       const activeSubId = resolveActiveSubtitleId(options, cur.subtitleTrack);
       await options.renegotiateTrack({
         audioTrackId: chosen.id,

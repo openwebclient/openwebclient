@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { TRACK_SWITCH_MODE } from '@openwebclient/data-types/backend';
 import { createPlaybackEngine } from '@openwebclient/media-core';
 import { dispatchWorkbenchPlayerAction, type RenegotiateTrackOptions } from '../playerCommands.ts';
 import { renegotiatePlaybackTrack } from '../trackRenegotiation.ts';
@@ -13,12 +14,12 @@ describe('workbench L0 player track switching & renegotiation (#382)', () => {
     const renegotiations: RenegotiateTrackOptions[] = [];
     const sidecars: Array<string | null> = [];
     const audioDescriptors = [
-      { id: 'audio-1', language: 'jpn', label: 'Japanese', switchMode: 'server-renegotiate' as const },
-      { id: 'audio-2', language: 'eng', label: 'English', switchMode: 'server-renegotiate' as const },
+      { id: 'audio-1', language: 'jpn', label: 'Japanese', switchMode: TRACK_SWITCH_MODE.SERVER_RENEGOTIATE },
+      { id: 'audio-2', language: 'eng', label: 'English', switchMode: TRACK_SWITCH_MODE.SERVER_RENEGOTIATE },
     ];
     let subDescriptors = [
-      { id: 'sub-3', language: 'eng', label: 'English (Signs)', switchMode: 'sidecar' as const, burnedIn: false, url: 'https://jf.invalid/signs.ass' },
-      { id: 'sub-4', language: 'eng', label: 'English (PGS)', switchMode: 'server-renegotiate' as const, burnedIn: false },
+      { id: 'sub-3', language: 'eng', label: 'English (Signs)', switchMode: TRACK_SWITCH_MODE.SIDECAR, burnedIn: false, url: 'https://jf.invalid/signs.ass' },
+      { id: 'sub-4', language: 'eng', label: 'English (PGS)', switchMode: TRACK_SWITCH_MODE.SERVER_RENEGOTIATE, burnedIn: false },
     ];
     const opts = {
       getAudioTrackDescriptors: () => audioDescriptors,
@@ -32,8 +33,8 @@ describe('workbench L0 player track switching & renegotiation (#382)', () => {
     assert.equal(renegotiations.length, 0);
 
     subDescriptors = [
-      { id: 'sub-3', language: 'eng', label: 'English (Signs)', switchMode: 'sidecar' as const, burnedIn: false, url: 'https://jf.invalid/signs.ass' },
-      { id: 'sub-4', language: 'eng', label: 'English (PGS)', switchMode: 'server-renegotiate' as const, burnedIn: true },
+      { id: 'sub-3', language: 'eng', label: 'English (Signs)', switchMode: TRACK_SWITCH_MODE.SIDECAR, burnedIn: false, url: 'https://jf.invalid/signs.ass' },
+      { id: 'sub-4', language: 'eng', label: 'English (PGS)', switchMode: TRACK_SWITCH_MODE.SERVER_RENEGOTIATE, burnedIn: true },
     ];
     await dispatchWorkbenchPlayerAction(engine, { command: 'set-subtitle', subtitleTrack: 'English (PGS)' }, () => true, async () => {}, opts);
     assert.equal(renegotiations[0]?.audioTrackId, 'audio-1');

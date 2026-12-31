@@ -3,10 +3,11 @@ import {
   type PlaybackSessionRequest,
   type PlaybackSourceDescriptor,
 } from '@openwebclient/backend-contract/l0';
-import type {
-  PlaybackAudioTrackDescriptor,
-  PlaybackInfoResult,
-  PlaybackSubtitleTrackDescriptor,
+import {
+  TRACK_SWITCH_MODE,
+  type PlaybackAudioTrackDescriptor,
+  type PlaybackInfoResult,
+  type PlaybackSubtitleTrackDescriptor,
 } from '@openwebclient/data-types/backend';
 import { OPEN_REFERENCE_STREAMS, buildSampleWebVtt } from '../seedData.ts';
 import type { InMemoryStore } from './authAndProfiles.ts';
@@ -45,12 +46,12 @@ export const createInMemoryPlayback = (store: InMemoryStore) => {
       const subtitleTracks = isLive ? ['off'] : hasEmbeddedSubs ? ['off', 'en'] : ['off', 'en-US'];
 
       const audioTrackDescriptors: PlaybackAudioTrackDescriptor[] = audioTracks.map((lang, idx) => ({
-        id: lang, language: lang, label: lang, default: idx === 0, switchMode: 'in-band',
+        id: lang, language: lang, label: lang, default: idx === 0, switchMode: TRACK_SWITCH_MODE.IN_BAND,
       }));
       const subtitleTrackDescriptors: PlaybackSubtitleTrackDescriptor[] = subtitleTracks
         .filter((lang) => lang !== 'off')
         .map((lang, idx) => ({
-          id: lang, language: lang, label: lang, format: 'vtt', default: idx === 0, switchMode: 'sidecar', burnedIn: false,
+          id: lang, language: lang, label: lang, format: 'vtt', default: idx === 0, switchMode: TRACK_SWITCH_MODE.SIDECAR, burnedIn: false,
         }));
       const sampleSubtitlesVtt =
         isLive || hasEmbeddedSubs

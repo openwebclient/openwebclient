@@ -1,8 +1,4 @@
-import type {
-  PlaybackSessionNegotiatorPort,
-  PlaybackSessionRequest,
-  PlaybackSourceDescriptor,
-} from '@openwebclient/backend-contract/l0';
+import { TRACK_SWITCH_MODE, type PlaybackSessionNegotiatorPort, type PlaybackSessionRequest, type PlaybackSourceDescriptor } from '@openwebclient/backend-contract/l0';
 import type { JsonHttpRequest, PlaybackInfoResult } from '@openwebclient/data-types/backend';
 import type { JellyfinAdapterState } from './authAndProfiles.ts';
 import type { JellyfinMediaSource } from './playbackMetadata.ts';
@@ -128,7 +124,10 @@ export const createJellyfinPlayback = ({
         ...(strategy.audioCodec !== undefined ? { audioCodec: strategy.audioCodec } : {}),
         assSubtitleUrl: strategy.assSubtitleUrl, subtitlesUrl: strategy.subtitlesUrl, fontAttachmentUrls: strategy.fontAttachmentUrls,
         audioTracks: strategy.audioTracks.map((t) => t.label),
-        audioTrackDescriptors: strategy.audioTracks.map((t) => ({ ...t, switchMode: t.switchMode ?? (strategy.playMethod === 'Transcode' ? 'server-renegotiate' : 'in-band') })),
+        audioTrackDescriptors: strategy.audioTracks.map((t) => ({
+          ...t,
+          switchMode: t.switchMode ?? (strategy.playMethod === 'Transcode' ? TRACK_SWITCH_MODE.SERVER_RENEGOTIATE : TRACK_SWITCH_MODE.IN_BAND),
+        })),
         subtitleTracks: ['off', ...strategy.subtitleTracks.map((t) => t.label)],
         subtitleTrackDescriptors: strategy.subtitleTracks,
         skipSegments, trickplayCues: trickplay ? trickplay.cues.map((c) => ({ ...c })) : [], adBreaks: [],

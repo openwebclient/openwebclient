@@ -3,13 +3,14 @@ import { describe, it } from 'node:test';
 import {
   createPlaybackSourceDescriptor,
   isPlaybackSourceDescriptor,
+  TRACK_SWITCH_MODE,
   type PlaybackSessionNegotiatorPort,
   type TrackSwitchMode,
 } from '../playback.ts';
 
 describe('L0 PlaybackSourceDescriptor (#168, #382)', () => {
   it('builds a frozen PlaybackSourceDescriptor with audioTracks, switchMode, burnedIn, subtitles, and trickplay', () => {
-    const switchMode: TrackSwitchMode = 'server-renegotiate';
+    const switchMode: TrackSwitchMode = TRACK_SWITCH_MODE.SERVER_RENEGOTIATE;
     const descriptor = createPlaybackSourceDescriptor({
       url: 'https://cdn.example.invalid/streams/master.m3u8',
       protocol: 'hls',
@@ -21,7 +22,7 @@ describe('L0 PlaybackSourceDescriptor (#168, #382)', () => {
         { id: 'audio-1', language: 'jpn', label: 'Japanese', codec: 'aac', channels: 2, default: true, switchMode },
       ],
       subtitles: [
-        { id: 'sub-2', language: 'en', label: 'English', format: 'ass', default: true, switchMode: 'sidecar', burnedIn: false },
+        { id: 'sub-2', language: 'en', label: 'English', format: 'ass', default: true, switchMode: TRACK_SWITCH_MODE.SIDECAR, burnedIn: false },
       ],
       trickplay: {
         width: 320,
@@ -34,11 +35,11 @@ describe('L0 PlaybackSourceDescriptor (#168, #382)', () => {
     assert.equal(descriptor.container, 'hls');
     assert.equal(descriptor.drmScheme, 'widevine');
     assert.equal(descriptor.audioTracks.length, 1);
-    assert.equal(descriptor.audioTracks[0]?.switchMode, 'server-renegotiate');
+    assert.equal(descriptor.audioTracks[0]?.switchMode, TRACK_SWITCH_MODE.SERVER_RENEGOTIATE);
     assert.equal(Object.isFrozen(descriptor.audioTracks), true);
     assert.equal(Object.isFrozen(descriptor.audioTracks[0]), true);
     assert.equal(descriptor.subtitles.length, 1);
-    assert.equal(descriptor.subtitles[0]?.switchMode, 'sidecar');
+    assert.equal(descriptor.subtitles[0]?.switchMode, TRACK_SWITCH_MODE.SIDECAR);
     assert.equal(descriptor.subtitles[0]?.burnedIn, false);
     assert.equal(descriptor.trickplay?.spriteUrls.length, 1);
     assert.equal(Object.isFrozen(descriptor), true);

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { TRACK_SWITCH_MODE } from '@openwebclient/data-types/backend';
 import { buildJellyfinDeviceProfile } from '../capabilities.ts';
 import { createJellyfinPlayback } from '../playback.ts';
 
@@ -51,9 +52,9 @@ describe('backend-jellyfin L0 PlaybackSessionNegotiatorPort & track span (#382)'
     assert.equal(body['AudioStreamIndex'], 2);
     assert.equal(body['SubtitleStreamIndex'], -1);
     assert.equal(body['StartTimeTicks'], 420_000_000);
-    assert.equal(source.audioTracks.every((t) => t.switchMode === 'server-renegotiate'), true);
-    assert.equal(source.subtitles[0]?.switchMode, 'sidecar');
-    assert.equal(source.subtitles[1]?.switchMode, 'server-renegotiate');
+    assert.equal(source.audioTracks.every((t) => t.switchMode === TRACK_SWITCH_MODE.SERVER_RENEGOTIATE), true);
+    assert.equal(source.subtitles[0]?.switchMode, TRACK_SWITCH_MODE.SIDECAR);
+    assert.equal(source.subtitles[1]?.switchMode, TRACK_SWITCH_MODE.SERVER_RENEGOTIATE);
     assert.equal(source.subtitles[1]?.burnedIn, true);
     assert.notEqual(source.subtitles[0]?.label, source.subtitles[1]?.label);
 

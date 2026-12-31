@@ -1,4 +1,5 @@
 import {
+  TRACK_SWITCH_MODE,
   TRACK_SWITCH_MODES,
   type PlaybackAudioTrackDescriptor,
   type PlaybackSessionRequest,
@@ -7,6 +8,7 @@ import {
 } from '@openwebclient/data-types/backend';
 
 export {
+  TRACK_SWITCH_MODE,
   TRACK_SWITCH_MODES,
   type PlaybackAudioTrackDescriptor as L0AudioTrackDescriptor,
   type PlaybackSessionRequest,
