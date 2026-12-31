@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { PLAYER_EVENT } from '@openwebclient/data-types/player';
 
 import {
   DRM_KEY_SYSTEMS,
@@ -317,7 +318,7 @@ Dialogue: 0,0:00:05.00,0:00:08.50,Default,,0,0,0,,{\\pos(320,240)\\i1}Line One\\
 
   const bus = createEventBus();
   const shakaEvents: unknown[] = [];
-  bus.on('player:shaka-error', (e) => shakaEvents.push(e));
+  bus.on(PLAYER_EVENT.SHAKA_ERROR, (e) => shakaEvents.push(e));
 
   let loadedUrl: string | null = null;
   const configuredObjs: Array<{ abr?: { restrictions?: { maxBandwidth?: number } } }> = [];

@@ -1,19 +1,25 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type {
-  DrmConfigInput,
-  MediaSeekRange,
-  PlaybackHardwareConfig,
-  PlaybackState,
-  PlayerDriverFactory,
-  PlayerDriverLoadParams,
-  PlayerDriverPort,
-  QosMetrics,
-  StreamAdapterLike,
-  SubtitleCue,
-  SubtitleStyleOptions,
-  TrickplayCue,
-  VideoElementLike,
+import {
+  isPlayerEvent,
+  PLAYBACK_EVENT_PREFIX,
+  PLAYER_EVENT,
+  PLAYER_EVENT_PREFIX,
+  PLAYER_EVENTS,
+  type DrmConfigInput,
+  type MediaSeekRange,
+  type PlaybackHardwareConfig,
+  type PlaybackState,
+  type PlayerDriverFactory,
+  type PlayerDriverLoadParams,
+  type PlayerDriverPort,
+  type PlayerEvent,
+  type QosMetrics,
+  type StreamAdapterLike,
+  type SubtitleCue,
+  type SubtitleStyleOptions,
+  type TrickplayCue,
+  type VideoElementLike,
 } from '../player.ts';
 
 describe('data-types/player', () => {
@@ -86,5 +92,17 @@ describe('data-types/player', () => {
     assert.equal(state.hardwareConfig.preferredDrm, 'widevine');
     assert.equal(loaded.activeEngine, 'shaka');
     assert.equal(driver.getActiveAdapter()?.getSeekRange?.()?.end, 120);
+  });
+
+  it('exports frozen PLAYER_EVENT constants, prefixes, and isPlayerEvent guard', () => {
+    const sample: PlayerEvent = PLAYER_EVENT.LOADED;
+    assert.equal(Object.isFrozen(PLAYER_EVENT), true);
+    assert.equal(Object.isFrozen(PLAYER_EVENTS), true);
+    assert.equal(PLAYER_EVENTS.length, 20);
+    assert.equal(PLAYBACK_EVENT_PREFIX, 'playback:');
+    assert.ok(PLAYER_EVENTS.every((ev) => ev.startsWith(PLAYER_EVENT_PREFIX)));
+    assert.equal(isPlayerEvent(sample), true);
+    assert.equal(isPlayerEvent('unknown:event'), false);
+    assert.equal(isPlayerEvent(null), false);
   });
 });

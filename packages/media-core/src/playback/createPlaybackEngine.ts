@@ -1,5 +1,6 @@
 import { STORE_ACTIONS } from '@openwebclient/core';
 import type { MediaItem } from '@openwebclient/data-types/media';
+import { PLAYER_EVENT, type PlayerEvent } from '@openwebclient/data-types/player';
 import type { EventBus, ReactiveStore } from '@openwebclient/data-types/runtime';
 import type { DeviceContext } from '@openwebclient/data-types/device';
 import type { LoadPlaybackOptions, PlaybackEngine, PlaybackState, SubtitleStyleOptions } from '../types/index.ts';
@@ -22,7 +23,7 @@ export const createPlaybackEngine = ({
 }: CreatePlaybackEngineOptions = {}): PlaybackEngine => {
   let state: PlaybackState = createInitialPlaybackState(deviceContext);
 
-  const sync = (eventName: string, extra: Record<string, unknown> = {}): PlaybackState => {
+  const sync = (eventName: PlayerEvent, extra: Record<string, unknown> = {}): PlaybackState => {
     if (store) {
       store.dispatch(STORE_ACTIONS.PLAYHEAD_UPDATE, {
         itemId: state.item?.id ?? null,
@@ -43,7 +44,7 @@ export const createPlaybackEngine = ({
     const currentStreams = playbackInfo?.activeStreams ?? activeStreams;
     if (currentStreams > limit) {
       state = { ...state, status: 'error', activeStreams: currentStreams };
-      return sync('player:concurrency-limit', { maxConcurrentStreams: limit, activeStreams: currentStreams });
+      return sync(PLAYER_EVENT.CONCURRENCY_LIMIT, { maxConcurrentStreams: limit, activeStreams: currentStreams });
     }
 
     state = {
@@ -65,15 +66,15 @@ export const createPlaybackEngine = ({
       upNextItem,
       upNextCountdownSec: 0,
     };
-    return sync('player:loaded', { item, playbackInfo });
+    return sync(PLAYER_EVENT.LOADED, { item, playbackInfo });
   };
 
   const seek = (targetSec: number): PlaybackState => {
     if (state.status === 'ad-break') {
-      return sync('player:seek-blocked', { reason: 'ad-break-active' });
+      return sync(PLAYER_EVENT.SEEK_BLOCKED, { reason: 'ad-break-active' });
     }
     state = computeSeekState(state, targetSec);
-    return sync('player:timeupdate', { positionSec: state.positionSec });
+    return sync(PLAYER_EVENT.TIMEUPDATE, { positionSec: state.positionSec });
   };
 
   return Object.freeze({
@@ -82,19 +83,19 @@ export const createPlaybackEngine = ({
     play() {
       if (state.status === 'ad-break') return { ...state };
       state = { ...state, status: 'playing' };
-      return sync('player:play');
+      return sync(PLAYER_EVENT.PLAY);
     },
     pause() {
       if (state.status === 'ad-break') return { ...state };
       state = { ...state, status: 'paused' };
-      return sync('player:pause');
+      return sync(PLAYER_EVENT.PAUSE);
     },
     seek,
     skipActiveSegment() {
       if (!state.activeSkipSegment) return { ...state };
       const skipped = state.activeSkipSegment;
       const next = seek(skipped.endSec);
-      sync('player:skip', { segment: skipped, targetSec: skipped.endSec });
+      sync(PLAYER_EVENT.SKIP, { segment: skipped, targetSec: skipped.endSec });
       return next;
     },
     stop() {
@@ -107,39 +108,39 @@ export const createPlaybackEngine = ({
         activeAdBreak: null,
         upNextCountdownSec: 0,
       };
-      return sync('player:stopped', { stoppedItemId, stoppedAtSec });
+      return sync(PLAYER_EVENT.STOPPED, { stoppedItemId, stoppedAtSec });
     },
     startAdBreak(adBreak: Record<string, unknown>) {
       state = { ...state, status: 'ad-break', activeAdBreak: adBreak };
-      return sync('player:ad-start', { adBreak });
+      return sync(PLAYER_EVENT.AD_START, { adBreak });
     },
     endAdBreak() {
       const finished = state.activeAdBreak;
       state = { ...state, status: 'playing', activeAdBreak: null };
-      return sync('player:ad-end', { adBreak: finished });
+      return sync(PLAYER_EVENT.AD_END, { adBreak: finished });
     },
     setAudioTrack(track: string) {
       state = { ...state, audioTrack: track };
-      return sync('player:audio-change', { audioTrack: track });
+      return sync(PLAYER_EVENT.AUDIO_CHANGE, { audioTrack: track });
     },
     setSubtitleTrack(track: string) {
       state = { ...state, subtitleTrack: track };
-      return sync('player:subtitle-change', { subtitleTrack: track });
+      return sync(PLAYER_EVENT.SUBTITLE_CHANGE, { subtitleTrack: track });
     },
     setPlaybackRate(rate: number) {
       const clamped = Math.max(0.5, Math.min(2, Number(rate) || 1));
       state = { ...state, playbackRate: clamped };
-      return sync('player:rate-change', { playbackRate: clamped });
+      return sync(PLAYER_EVENT.RATE_CHANGE, { playbackRate: clamped });
     },
     setSubtitleStyle(stylePatch: Partial<SubtitleStyleOptions>) {
       state = { ...state, subtitleStyle: { ...state.subtitleStyle, ...stylePatch } };
-      return sync('player:subtitle-style-change', { subtitleStyle: state.subtitleStyle });
+      return sync(PLAYER_EVENT.SUBTITLE_STYLE_CHANGE, { subtitleStyle: state.subtitleStyle });
     },
     sendHeartbeat: () =>
-      sync('player:heartbeat', { itemId: state.item?.id ?? null, positionSec: state.positionSec }),
+      sync(PLAYER_EVENT.HEARTBEAT, { itemId: state.item?.id ?? null, positionSec: state.positionSec }),
     complete() {
       state = { ...state, status: 'ended', positionSec: state.durationSec };
-      return sync('player:ended', { upNextItem: state.upNextItem });
+      return sync(PLAYER_EVENT.ENDED, { upNextItem: state.upNextItem });
     },
   });
 };

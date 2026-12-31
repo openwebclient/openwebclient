@@ -41,11 +41,12 @@ export {
 } from './l1/index.ts';
 export type { LogEntry, LogLevel, LogSink, StructuredLogger } from './logger.ts';
 export {
-  isPlayerCommand, PLAYER_COMMAND, PLAYER_COMMANDS, type AudioQueueState, type AudioTrackItem, type DrmConfigInput,
+  isPlayerCommand, isPlayerEvent, PLAYBACK_EVENT_PREFIX, PLAYER_COMMAND, PLAYER_COMMANDS, PLAYER_EVENT,
+  PLAYER_EVENT_PREFIX, PLAYER_EVENTS, type AudioQueueState, type AudioTrackItem, type DrmConfigInput,
   type MediaSeekRange, type PlaybackHardwareConfig, type PlaybackState, type PlayerCommand, type PlayerDriverFactory,
-  type PlayerDriverLoadParams, type PlayerDriverLoadResult, type PlayerDriverPort, type QosMetrics, type RepeatMode,
-  type StreamAdapterLike, type SubtitleCue, type SubtitleStyleOptions, type TrickplayCue, type VideoElementLike,
-  type VideoQualityLevel
+  type PlayerDriverLoadParams, type PlayerDriverLoadResult, type PlayerDriverPort, type PlayerEvent, type QosMetrics,
+  type RepeatMode, type StreamAdapterLike, type SubtitleCue, type SubtitleStyleOptions, type TrickplayCue,
+  type VideoElementLike, type VideoQualityLevel
 } from './player.ts';
 export type {
   EpisodeDrawerItem, EpisodeDrawerSeason, MediaElementSourceLike, ShakaAudioTrackLike, ShakaModuleLike, ShakaPlayerConstructorLike,

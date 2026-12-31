@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createEventBus } from '@openwebclient/core/eventBus';
+import { PLAYBACK_EVENT_PREFIX, PLAYER_EVENT } from '@openwebclient/data-types/player';
 import { createInitialPlaybackState } from '#src/playback/initialState';
 import { computeSeekState, emitPlaybackEvent } from '#src/playback/playbackHelpers';
 
@@ -29,10 +30,10 @@ describe('playback/playbackHelpers', () => {
   it('forwards player:* events onto canonical playback:* namespace', () => {
     const bus = createEventBus();
     const seen: string[] = [];
-    bus.on('player:play', () => seen.push('player:play'));
-    bus.on('playback:play', () => seen.push('playback:play'));
+    bus.on(PLAYER_EVENT.PLAY, () => seen.push(PLAYER_EVENT.PLAY));
+    bus.on(`${PLAYBACK_EVENT_PREFIX}play`, () => seen.push(`${PLAYBACK_EVENT_PREFIX}play`));
 
-    emitPlaybackEvent(bus, 'player:play', createInitialPlaybackState(), { custom: true });
-    assert.deepEqual(seen, ['player:play', 'playback:play']);
+    emitPlaybackEvent(bus, PLAYER_EVENT.PLAY, createInitialPlaybackState(), { custom: true });
+    assert.deepEqual(seen, [PLAYER_EVENT.PLAY, `${PLAYBACK_EVENT_PREFIX}play`]);
   });
 });

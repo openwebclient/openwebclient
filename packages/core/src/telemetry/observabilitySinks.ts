@@ -1,3 +1,4 @@
+import { PLAYBACK_EVENT_PREFIX, PLAYER_EVENT_PREFIX } from '@openwebclient/data-types/player';
 import type { ConsentManager } from '../consentManager.ts';
 import type { TelemetryEnvelope } from '../types.ts';
 
@@ -61,7 +62,7 @@ export const createObservabilitySinks = (options: {
     datadogRum?.addAction(event.eventName, payload);
     segment?.track(event.eventName, payload);
 
-    if (event.eventName.startsWith('playback:') || event.eventName.startsWith('player:')) {
+    if (event.eventName.startsWith(PLAYBACK_EVENT_PREFIX) || event.eventName.startsWith(PLAYER_EVENT_PREFIX)) {
       muxData?.emit(event.eventName, payload);
     }
     sentry?.addBreadcrumb?.({

@@ -1,3 +1,4 @@
+import { PLAYER_EVENT } from '@openwebclient/data-types/player';
 import type { EventBus } from '@openwebclient/data-types/runtime';
 import type { ShakaPlayerInstanceLike } from './buildShakaConfig.ts';
 
@@ -68,7 +69,7 @@ export const emitShakaErrorEvent = (eventBus: EventBus | null, ev: unknown): voi
     message: String(rawMessage || `Shaka error ${String(rawCode ?? '')}`).trim(),
   };
 
-  eventBus.emit('player:shaka-error', payload);
+  eventBus.emit(PLAYER_EVENT.SHAKA_ERROR, payload);
   eventBus.emit('playback:error', payload);
 
   const codeNum = Number(payload.code);
