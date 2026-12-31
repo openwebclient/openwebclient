@@ -2,7 +2,7 @@ export {
   createViewportReclaimer,
   getDefaultViewportReclaimer,
   resetDefaultViewportReclaimer,
-} from './createViewportReclaimer.ts';
+} from '@openwebclient/viewport-reclaimer';
 export { createBoundedCache, type BoundedCache, type BoundedCacheOptions, type BoundedCacheStats } from './boundedCache.ts';
 export {
   createBoundedPrefetchCache,

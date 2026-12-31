@@ -4,7 +4,7 @@ import {
   createViewportReclaimer,
   getDefaultViewportReclaimer,
   resetDefaultViewportReclaimer,
-} from '../createViewportReclaimer.ts';
+} from '../index.ts';
 
 function createFakeObserverFactory() {
   let cb: IntersectionObserverCallback | null = null;

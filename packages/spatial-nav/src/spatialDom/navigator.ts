@@ -1,6 +1,6 @@
-import type { EventBus } from '@openwebclient/data-types/runtime';
 import { collectFocusableElements, findNearestRectInDirection } from './geometry.ts';
 import type {
+  InputEventBusLike,
   SpatialCandidate,
   SpatialDirection,
   SpatialDomNavigator,
@@ -15,7 +15,7 @@ export const createSpatialDomNavigator = ({
   scrollBehavior = 'auto',
 }: {
   rootContainer?: SpatialNodeLike | null;
-  eventBus?: EventBus | null;
+  eventBus?: Pick<InputEventBusLike, 'emit'> | null;
   scrollBehavior?: 'auto' | 'smooth';
 } = {}): SpatialDomNavigator => {
   let trapRoot: SpatialNodeLike | null = null;

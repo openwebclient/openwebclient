@@ -1,54 +1,13 @@
-import { isEditableEventTarget, isKeyboardEventLike, isNativeArrowControl, resolveEventOrigin, type KeyboardEventLike } from '@openwebclient/ui-kit/dom-utils';
+import { DEFAULT_PLAYER_SHORTCUTS, isIgnoredShortcutOrigin, normalizeKey, normalizeMods, toComboKey } from './defaults.ts';
+import { isKeyboardEventLike, type KeyboardEventLike } from './domGuards.ts';
 import type {
-  NormalizedModifiers, PlayerShortcutAction, ShortcutBinding, ShortcutConflict, ShortcutConflictPolicy,
+  PlayerShortcutAction, ShortcutBinding, ShortcutConflict, ShortcutConflictPolicy,
   ShortcutInvokeContext, ShortcutModifiers, ShortcutRegistryOptions, ShortcutTargetLike,
 } from './types.ts';
 
-const ARROW_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
-const SHIFT_SYMBOLS = new Set([...'?<>!@#$%^&*()_+{}|:"~']);
-const DEFAULT_SPECS: ReadonlyArray<readonly [PlayerShortcutAction, string, string, string]> = [
-  ['play-pause', ' ', 'Play / Pause', 'Playback'], ['play-pause', 'k', 'Play / Pause', 'Playback'],
-  ['seek-back', 'ArrowLeft', 'Rewind', 'Playback'], ['seek-back', 'j', 'Rewind', 'Playback'],
-  ['seek-forward', 'ArrowRight', 'Forward', 'Playback'], ['seek-forward', 'l', 'Forward', 'Playback'],
-  ['speed-down', '<', 'Slower', 'Playback'], ['speed-down', '[', 'Slower', 'Playback'],
-  ['speed-up', '>', 'Faster', 'Playback'], ['speed-up', ']', 'Faster', 'Playback'],
-  ['skip', 's', 'Skip segment', 'Playback'], ['mute', 'm', 'Mute', 'Audio'],
-  ['volume-up', 'ArrowUp', 'Volume up', 'Audio'], ['volume-down', 'ArrowDown', 'Volume down', 'Audio'],
-  ['captions', 'c', 'Captions', 'Display'], ['theater', 't', 'Theater', 'Display'],
-  ['pip', 'p', 'PiP', 'Display'], ['fullscreen', 'f', 'Fullscreen', 'Display'],
-  ['shortcut-help', '?', 'Shortcuts', 'Help'],
-];
+export { DEFAULT_PLAYER_SHORTCUTS };
 
-/** Canonical default player shortcut bindings covering playback, audio, display, and help. */
-export const DEFAULT_PLAYER_SHORTCUTS: ReadonlyArray<ShortcutBinding> = DEFAULT_SPECS.map(
-  ([action, key, description, group]) => ({ action, key, description, group }),
-);
-
-const normalizeKey = (raw: string): string => {
-  if (raw === ' ' || raw.toLowerCase() === 'space' || raw.toLowerCase() === 'spacebar') return ' ';
-  return raw.length === 1 && /^[a-zA-Z]$/.test(raw) ? raw.toLowerCase() : raw;
-};
-
-const normalizeMods = (key: string, mods?: ShortcutModifiers): NormalizedModifiers => {
-  return { ctrl: Boolean(mods?.ctrl), meta: Boolean(mods?.meta), alt: Boolean(mods?.alt), shift: SHIFT_SYMBOLS.has(key) ? false : Boolean(mods?.shift) };
-};
-
-const toComboKey = (key: string, mods?: ShortcutModifiers): string => {
-  const normKey = normalizeKey(key);
-  const m = normalizeMods(normKey, mods);
-  return [m.ctrl ? 'ctrl' : '', m.meta ? 'meta' : '', m.alt ? 'alt' : '', m.shift ? 'shift' : '', normKey === ' ' ? 'space' : normKey].filter(Boolean).join('+');
-};
-
-const isIgnoredOrigin = (event: KeyboardEventLike, normKey: string, lrudMode: boolean): boolean => {
-  if (isEditableEventTarget(event)) return true;
-  const origin = resolveEventOrigin(event);
-  if (origin?.tagName?.toUpperCase() === 'SELECT') return true;
-  const ce = origin?.getAttribute?.('contenteditable');
-  if (ce === 'true' || ce === '') return true;
-  return ARROW_KEYS.has(normKey) && (lrudMode || isNativeArrowControl(event));
-};
-
-/** Centralized, conflict-checked keyboard shortcut registry for `<sbc-video-player>`. */
+/** Centralized, conflict-checked, Shadow-DOM-aware keyboard shortcut registry. */
 export class ShortcutRegistry {
   private readonly bindings = new Map<string, ShortcutBinding>();
   private readonly conflicts: ShortcutConflict[] = [];
@@ -65,6 +24,7 @@ export class ShortcutRegistry {
     this.lrudMode = Boolean(options.lrudMode);
     this.handlers = options.handlers ?? {};
     this.onAction = options.onAction;
+
     if (options.includeDefaults) this.registerAll(DEFAULT_PLAYER_SHORTCUTS);
   }
 
@@ -75,11 +35,12 @@ export class ShortcutRegistry {
   /** Registers a binding; suppresses or replaces duplicate key+modifier combos with diagnostics. */
   register(binding: ShortcutBinding, options?: { replace?: boolean }): boolean {
     if (this.destroyed) return false;
+
     const normKey = normalizeKey(binding.key);
     const modifiers = normalizeMods(normKey, binding.modifiers);
     const combo = toComboKey(normKey, modifiers);
-
     const existing = this.bindings.get(combo);
+
     if (existing) {
       const replace = options?.replace ?? this.policy === 'replace';
       const resolution = replace ? 'replaced' : 'rejected';
@@ -90,12 +51,14 @@ export class ShortcutRegistry {
     this.bindings.set(combo, { ...binding, key: normKey, modifiers });
     return true;
   }
+
   /** Registers multiple bindings sequentially and returns the count accepted. */
   registerAll(bindings: ReadonlyArray<ShortcutBinding>, options?: { replace?: boolean }): number {
     let count = 0;
     for (const b of bindings) if (this.register(b, options)) count += 1;
     return count;
   }
+
   /** Removes a binding for the specified key+modifiers combo. */
   unregister(key: string, modifiers?: ShortcutModifiers): boolean { return this.bindings.delete(toComboKey(key, modifiers)); }
   /** Returns `true` if a binding exists for `key` and optional `modifiers`. */
@@ -108,23 +71,27 @@ export class ShortcutRegistry {
   }
   /** Returns deterministic conflict diagnostics recorded during registration. */
   getConflicts(): ReadonlyArray<ShortcutConflict> { return [...this.conflicts]; }
+
   /** Dispatches a keyboard event through the registry; returns `true` when handled. */
   handleKeyDown(event: KeyboardEventLike): boolean {
     if (this.destroyed || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return false;
+
     const normKey = normalizeKey(event.key);
-    if (isIgnoredOrigin(event, normKey, this.lrudMode)) return false;
+    if (isIgnoredShortcutOrigin(event, normKey, this.lrudMode)) return false;
 
     const combo = toComboKey(normKey, { shift: Boolean(event.shiftKey) });
     const binding = this.bindings.get(combo);
     if (!binding) return false;
 
     if (binding.preventDefault !== false) { event.preventDefault?.(); event.stopPropagation?.(); }
+
     const ctx: ShortcutInvokeContext = { action: binding.action, key: normKey, combo, event };
     binding.handler?.(ctx);
     this.handlers[binding.action]?.(ctx);
     this.onAction?.(ctx);
     return true;
   }
+
   /** Attaches a `keydown` listener on `target` and returns a single-target cleanup callback. */
   attach(target: ShortcutTargetLike | null | undefined): () => void {
     if (this.destroyed || !target || typeof target.addEventListener !== 'function') return () => {};
@@ -132,12 +99,14 @@ export class ShortcutRegistry {
     const entry = { target, listener };
     this.attached.push(entry);
     target.addEventListener('keydown', listener);
+
     return () => {
       target.removeEventListener?.('keydown', listener);
       const idx = this.attached.indexOf(entry);
       if (idx >= 0) this.attached.splice(idx, 1);
     };
   }
+
   /** Detaches all attached listeners and clears registered bindings with zero leaks. */
   destroy(): void {
     if (this.destroyed) return;
@@ -147,3 +116,5 @@ export class ShortcutRegistry {
     this.bindings.clear();
   }
 }
+
+export type { PlayerShortcutAction };

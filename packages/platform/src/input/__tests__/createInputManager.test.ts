@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { createEventBus } from '@openwebclient/core/eventBus';
-import { INPUT_ACTIONS } from '#src/input/constants';
-import { createInputManager } from '#src/input/createInputManager';
+import { INPUT_ACTIONS } from '#src/input/index';
+import { createInputManager } from '#src/input/index';
 
 describe('createInputManager', () => {
   let eventBus: ReturnType<typeof createEventBus>;

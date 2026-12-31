@@ -1,0 +1,59 @@
+{
+  "name": "@openwebclient/viewport-reclaimer",
+  "version": "0.1.0",
+  "description": "Zero-dependency IntersectionObserver-driven offscreen GPU/media bitmap reclaim and rehydration controller for Smart TVs and image-heavy PWAs.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@openclient/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**",
+    "!dist/**/*.test.*",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.tsbuildinfo",
+    "!dist/**/*.map"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openwebclient/openwebclient.git",
+    "directory": "packages/viewport-reclaimer"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {},
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/openwebclient/openwebclient/tree/main/packages/viewport-reclaimer#readme",
+  "bugs": {
+    "url": "https://github.com/openwebclient/openwebclient/issues"
+  },
+  "keywords": [
+    "openwebclient",
+    "viewport",
+    "intersection-observer",
+    "memory",
+    "smart-tv",
+    "pwa",
+    "typescript",
+    "esm",
+    "zero-dependency"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

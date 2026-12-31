@@ -8,7 +8,7 @@ import {
   INPUT_ACTIONS,
   KEYCODE_TO_ACTION,
   KEY_TO_ACTION,
-} from '#src/input/constants';
+} from '@openwebclient/spatial-nav/input';
 
 describe('input/constants', () => {
   it('defines frozen key, keyCode, and gamepad action lookup tables', () => {

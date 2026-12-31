@@ -1,4 +1,4 @@
-import { directionalDistance } from '@build-once-spa/math/geometry';
+import { directionalDistance } from '../spatialDom/directionalMath.ts';
 import {
   DEFAULT_GAMEPAD_DEADZONE,
   GAMEPAD_BUTTON_TO_ACTION,
@@ -31,6 +31,7 @@ export interface ExtractGamepadActionsOptions {
   deadzone?: number;
 }
 
+/** Finds the lowest-cost directional focus candidate in `focusRegistry` relative to `current`. */
 export const findBestSpatialTarget = (
   focusRegistry: ReadonlyMap<string, FocusableEntry>,
   current: FocusableEntry,
@@ -54,6 +55,7 @@ export const findBestSpatialTarget = (
   return best;
 };
 
+/** Resolves a normalized directional `InputAction` from analog stick `[x, y]` axes. */
 export const resolveAxisDirection = (
   axes: ReadonlyArray<number> | null | undefined,
   deadzone = DEFAULT_GAMEPAD_DEADZONE,
@@ -74,6 +76,7 @@ export const resolveAxisDirection = (
   return ay > 0 ? INPUT_ACTIONS.DOWN : INPUT_ACTIONS.UP;
 };
 
+/** Extracts discrete button-edge and analog-axis actions from a single gamepad snapshot. */
 export const extractGamepadActions = (
   gamepad: GamepadSnapshotLike | null | undefined,
   previousButtons: ReadonlyArray<boolean> = [],

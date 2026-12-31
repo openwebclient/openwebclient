@@ -1,23 +1,17 @@
+import {
+  cancelPendingReclaim,
+  createObserverAdapter,
+  type ObservedEntry,
+  type ObserverAdapter,
+} from './observerAdapter.ts';
 import type {
-  ViewportObserverLike,
+  ViewportIntersectionRecordLike,
   ViewportReclaimHandlers,
   ViewportReclaimer,
   ViewportReclaimerOptions,
   ViewportReclaimerStats,
+  ViewportTargetLike,
 } from './types.ts';
-
-interface ObservedEntry {
-  handlers: ViewportReclaimHandlers;
-  state: 'pending' | 'active' | 'reclaimed';
-  pendingTimer: ReturnType<typeof setTimeout> | null;
-}
-
-const cancelPending = (entry: ObservedEntry): void => {
-  if (entry.pendingTimer !== null) {
-    clearTimeout(entry.pendingTimer);
-    entry.pendingTimer = null;
-  }
-};
 
 /**
  * Coordinates a single shared `IntersectionObserver` across many media cards or catalog rails
@@ -26,12 +20,12 @@ const cancelPending = (entry: ObservedEntry): void => {
 export const createViewportReclaimer = (options: ViewportReclaimerOptions = {}): ViewportReclaimer => {
   const rootMargin = options.rootMargin ?? '320px 0px';
   const reclaimDelayMs = Math.max(0, options.reclaimDelayMs ?? 1200);
-  const entries = new Map<Element, ObservedEntry>();
+  const entries = new Map<ViewportTargetLike, ObservedEntry>();
   let totalReclamations = 0;
   let totalRestorations = 0;
-  let observer: ViewportObserverLike | null = null;
+  let observer: ObserverAdapter | null = null;
 
-  const evictEntry = (target: Element, entry: ObservedEntry): void => {
+  const evictEntry = (target: ViewportTargetLike, entry: ObservedEntry): void => {
     entry.pendingTimer = null;
     if (!entries.has(target) || entry.state === 'reclaimed') return;
     if (entry.handlers.isPinned?.()) return;
@@ -41,7 +35,7 @@ export const createViewportReclaimer = (options: ViewportReclaimerOptions = {}):
     entry.handlers.onLeave();
   };
 
-  const processRecord = (record: IntersectionObserverEntry): void => {
+  const processRecord = (record: ViewportIntersectionRecordLike): void => {
     let target = record.target;
     let entry = target ? entries.get(target) : undefined;
     if (!entry && entries.size === 1) {
@@ -52,7 +46,7 @@ export const createViewportReclaimer = (options: ViewportReclaimerOptions = {}):
     if (!entry || !target) return;
 
     if (record.isIntersecting) {
-      cancelPending(entry);
+      cancelPendingReclaim(entry);
       if (entry.state !== 'active') {
         if (entry.state === 'reclaimed') totalRestorations += 1;
         entry.state = 'active';
@@ -66,36 +60,31 @@ export const createViewportReclaimer = (options: ViewportReclaimerOptions = {}):
     else entry.pendingTimer = setTimeout(() => evictEntry(target, entry), reclaimDelayMs);
   };
 
-  const handleIntersections = (records: ReadonlyArray<IntersectionObserverEntry>): void => {
+  const handleIntersections = (records: ReadonlyArray<ViewportIntersectionRecordLike>): void => {
     for (const record of records) processRecord(record);
   };
 
-  const ensureObserver = (): ViewportObserverLike | null => {
+  const ensureObserver = (): ObserverAdapter | null => {
     if (observer) return observer;
-    if (options.observerFactory) {
-      observer = options.observerFactory(handleIntersections, { rootMargin });
-      return observer;
-    }
-
-    if (typeof IntersectionObserver === 'undefined') return null;
-    observer = new IntersectionObserver(handleIntersections, { rootMargin });
+    observer = createObserverAdapter(options, rootMargin, handleIntersections);
     return observer;
   };
 
-  const unobserve = (target: Element): void => {
+  const unobserve = (target: ViewportTargetLike): void => {
     const entry = entries.get(target);
     if (!entry) return;
-    cancelPending(entry);
-    entries.delete(target);
 
-    observer?.unobserve?.(target);
+    cancelPendingReclaim(entry);
+    entries.delete(target);
+    observer?.unobserve(target);
+
     if (entries.size === 0 && observer) {
       observer.disconnect();
       observer = null;
     }
   };
 
-  const observe = (target: Element, handlers: ViewportReclaimHandlers): () => void => {
+  const observe = (target: ViewportTargetLike, handlers: ViewportReclaimHandlers): () => void => {
     unobserve(target);
     const activeObserver = ensureObserver();
     const entry: ObservedEntry = { handlers, state: activeObserver ? 'pending' : 'active', pendingTimer: null };
@@ -124,7 +113,7 @@ export const createViewportReclaimer = (options: ViewportReclaimerOptions = {}):
   };
 
   const destroy = (): void => {
-    for (const entry of entries.values()) cancelPending(entry);
+    for (const entry of entries.values()) cancelPendingReclaim(entry);
     entries.clear();
     observer?.disconnect();
     observer = null;

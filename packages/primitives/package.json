@@ -103,7 +103,10 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@openwebclient/qr-svg": "^0.1.0",
+    "@openwebclient/viewport-reclaimer": "^0.1.0"
+  },
   "publishConfig": {
     "access": "public"
   },

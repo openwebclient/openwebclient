@@ -1,4 +1,4 @@
-import { findNearestRectCandidate } from '@build-once-spa/math/geometry';
+import { findNearestRectCandidate } from './directionalMath.ts';
 import type {
   SpatialCandidate,
   SpatialDirection,

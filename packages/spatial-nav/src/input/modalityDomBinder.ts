@@ -1,5 +1,4 @@
-import type { EventBus, Unsubscribe } from '@openwebclient/data-types/runtime';
-import type { InputManager } from './types.ts';
+import type { InputEventBusLike, InputManager, InputUnsubscribe } from './types.ts';
 
 /** Minimal DOM document contract required by `bindInputModalityDom` for browser and test environments. */
 export interface ModalityDocumentLike {
@@ -12,20 +11,22 @@ export interface ModalityDocumentLike {
 export interface BindInputModalityDomOptions {
   targetDocument?: ModalityDocumentLike | null;
   inputManager: Pick<InputManager, 'getMode' | 'handlePointerActivity'>;
-  eventBus?: EventBus | null;
+  eventBus?: Pick<InputEventBusLike, 'on'> | null;
 }
 
-const readNum = (obj: object, key: string): number | undefined => {
-  const val = Reflect.get(obj, key);
-  return typeof val === 'number' ? val : undefined;
-};
+const readPointerCoords = (ev: Event) => ({
+  movementX: 'movementX' in ev && typeof ev.movementX === 'number' ? ev.movementX : 0,
+  movementY: 'movementY' in ev && typeof ev.movementY === 'number' ? ev.movementY : 0,
+  clientX: 'clientX' in ev && typeof ev.clientX === 'number' ? ev.clientX : undefined,
+  clientY: 'clientY' in ev && typeof ev.clientY === 'number' ? ev.clientY : undefined,
+});
 
 /** Binds pointer/wheel activity to `inputManager.handlePointerActivity()` and mirrors active modality on `<html>`. */
 export const bindInputModalityDom = ({
   targetDocument = typeof document !== 'undefined' ? document : null,
   inputManager,
   eventBus = null,
-}: BindInputModalityDomOptions): Unsubscribe => {
+}: BindInputModalityDomOptions): InputUnsubscribe => {
   const syncAttr = (mode: string): void => {
     if (targetDocument?.documentElement?.dataset) {
       targetDocument.documentElement.dataset['inputModality'] = mode;
@@ -43,12 +44,8 @@ export const bindInputModalityDom = ({
   };
 
   const onPointerMove = (raw: Event): void => {
-    const moveX = readNum(raw, 'movementX') ?? 0;
-    const moveY = readNum(raw, 'movementY') ?? 0;
-    const clientX = readNum(raw, 'clientX');
-    const clientY = readNum(raw, 'clientY');
-
-    const deltaMove = Math.abs(moveX) + Math.abs(moveY);
+    const { movementX, movementY, clientX, clientY } = readPointerCoords(raw);
+    const deltaMove = Math.abs(movementX) + Math.abs(movementY);
     const hasCoords = clientX !== undefined && clientY !== undefined;
     const deltaCoords =
       hasCoords && lastX !== null && lastY !== null
@@ -65,8 +62,11 @@ export const bindInputModalityDom = ({
 
   const offBus = eventBus
     ? eventBus.on('input:mode-change', (payload: unknown) => {
-        const mode = payload && typeof payload === 'object' ? Reflect.get(payload, 'mode') : undefined;
-        syncAttr(typeof mode === 'string' && mode ? mode : inputManager.getMode());
+        const mode =
+          payload && typeof payload === 'object' && 'mode' in payload && typeof payload.mode === 'string'
+            ? payload.mode
+            : '';
+        syncAttr(mode || inputManager.getMode());
       })
     : () => {};
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createGamepadPoller } from '#src/input/gamepadPoller';
+import { createGamepadPoller } from '#src/input/index';
 
 describe('createGamepadPoller', () => {
   it('prunes disconnected gamepad state and supports manual reset', () => {

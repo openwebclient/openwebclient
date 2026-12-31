@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { INPUT_ACTIONS } from '#src/input/constants';
+import { INPUT_ACTIONS } from '#src/input/index';
 import {
   extractGamepadActions,
   findBestSpatialTarget,
   resolveAxisDirection,
   type FocusableEntry,
-} from '#src/input/spatialAndGamepad';
+} from '#src/input/index';
 
 describe('input/spatialAndGamepad', () => {
   it('applies configurable deadzone and dominant-axis resolution', () => {
