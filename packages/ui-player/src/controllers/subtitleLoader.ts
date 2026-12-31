@@ -109,6 +109,10 @@ export const loadPlayerSubtitles = async (
   }
 
   host._cues = [];
+  if (host._assBridge) {
+    host._assBridge.destroy();
+    host._assBridge = null;
+  }
 };
 
 /** Binds native `<video>.textTracks` `addtrack` and `cuechange` events for immediate embedded caption sync. */

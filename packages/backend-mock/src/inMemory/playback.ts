@@ -1,4 +1,14 @@
-import type { PlaybackInfoResult } from '@openwebclient/data-types/backend';
+import {
+  createPlaybackSourceDescriptor,
+  type PlaybackSessionRequest,
+  type PlaybackSourceDescriptor,
+} from '@openwebclient/backend-contract/l0';
+import {
+  TRACK_SWITCH_MODE,
+  type PlaybackAudioTrackDescriptor,
+  type PlaybackInfoResult,
+  type PlaybackSubtitleTrackDescriptor,
+} from '@openwebclient/data-types/backend';
 import { OPEN_REFERENCE_STREAMS, buildSampleWebVtt } from '../seedData.ts';
 import type { InMemoryStore } from './authAndProfiles.ts';
 import { resolveInMemoryItem } from './catalog.ts';
@@ -8,6 +18,15 @@ export const createInMemoryPlayback = (store: InMemoryStore) => {
   const { catalogItems, watchHistory, isJellyfin } = store;
 
   return {
+    async resolveSession(req: PlaybackSessionRequest): Promise<PlaybackSourceDescriptor> {
+      const info = await this.resolvePlaybackInfo(req.itemId);
+      return createPlaybackSourceDescriptor({
+        url: info.streamUrl,
+        protocol: info.format === 'hls' ? 'hls' : 'dash',
+        audioTracks: info.audioTrackDescriptors ?? [],
+        subtitles: (info.subtitleTrackDescriptors ?? []).map((s) => ({ ...s, format: s.format ?? 'vtt' })),
+      });
+    },
     async resolvePlaybackInfo(
       itemId: string,
       { lowMemoryMode = false }: { lowMemoryMode?: boolean } = {},
@@ -23,7 +42,17 @@ export const createInMemoryPlayback = (store: InMemoryStore) => {
 
       const streamUrl = customUrl ?? (isJellyfin ? OPEN_REFERENCE_STREAMS.hls : OPEN_REFERENCE_STREAMS.dash);
       const format = customFmt ?? (isJellyfin ? 'hls' : 'dash');
+      const audioTracks = hasEmbeddedSubs ? ['en-US'] : ['Default'];
       const subtitleTracks = isLive ? ['off'] : hasEmbeddedSubs ? ['off', 'en'] : ['off', 'en-US'];
+
+      const audioTrackDescriptors: PlaybackAudioTrackDescriptor[] = audioTracks.map((lang, idx) => ({
+        id: lang, language: lang, label: lang, default: idx === 0, switchMode: TRACK_SWITCH_MODE.IN_BAND,
+      }));
+      const subtitleTrackDescriptors: PlaybackSubtitleTrackDescriptor[] = subtitleTracks
+        .filter((lang) => lang !== 'off')
+        .map((lang, idx) => ({
+          id: lang, language: lang, label: lang, format: 'vtt', default: idx === 0, switchMode: TRACK_SWITCH_MODE.SIDECAR, burnedIn: false,
+        }));
       const sampleSubtitlesVtt =
         isLive || hasEmbeddedSubs
           ? undefined
@@ -34,8 +63,10 @@ export const createInMemoryPlayback = (store: InMemoryStore) => {
         streamUrl,
         format,
         playMethod: isJellyfin ? (lowMemoryMode ? 'Transcode' : 'DirectPlay') : 'DirectStream',
-        audioTracks: hasEmbeddedSubs ? ['en-US'] : ['Default'],
+        audioTracks,
+        audioTrackDescriptors,
         subtitleTracks,
+        subtitleTrackDescriptors,
         ...(sampleSubtitlesVtt ? { sampleSubtitlesVtt } : {}),
         skipSegments: item?.skipSegments ?? [],
         trickplayCues: [

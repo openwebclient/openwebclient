@@ -11,14 +11,9 @@ export { buildJellyfinSubtitleFallbackUrls, fetchJellyfinSkipSegments, isImageSu
 
 /** Minimal Jellyfin media stream descriptor returned inside `MediaSources[].MediaStreams`. */
 export interface JellyfinMediaStream {
-  readonly Type?: string;
-  readonly Codec?: string;
-  readonly Language?: string;
-  readonly DisplayTitle?: string;
-  readonly Index?: number;
-  readonly DeliveryUrl?: string;
-  readonly IsDefault?: boolean;
-  readonly Path?: string;
+  readonly Type?: string; readonly Codec?: string; readonly Language?: string;
+  readonly DisplayTitle?: string; readonly Index?: number; readonly DeliveryUrl?: string;
+  readonly DeliveryMethod?: string; readonly Channels?: number; readonly IsDefault?: boolean; readonly Path?: string;
 }
 
 /** Minimal Jellyfin `MediaSources[0]` descriptor returned by `/Items/{id}/PlaybackInfo`. */
@@ -63,34 +58,34 @@ const parseTranscodeUrlReasons = (transcodingUrl: string): string[] => {
   }
 };
 
-export const extractDirectPlayDiagnostics = (
-  source: JellyfinMediaSource,
-  streams: ReadonlyArray<JellyfinMediaStream>,
-): DirectPlayDiagnostics => {
-  const playMethod = source.SupportsDirectPlay
-    ? 'DirectPlay'
-    : source.SupportsDirectStream
-      ? 'DirectStream'
-      : 'Transcode';
-
+export const extractDirectPlayDiagnostics = (source: JellyfinMediaSource, streams: ReadonlyArray<JellyfinMediaStream>): DirectPlayDiagnostics => {
+  const playMethod = source.SupportsDirectPlay ? 'DirectPlay' : source.SupportsDirectStream ? 'DirectStream' : 'Transcode';
   const reasons = new Set<string>(source.TranscodeReasons ?? []);
-  if (source.TranscodingUrl) {
-    for (const token of parseTranscodeUrlReasons(source.TranscodingUrl)) {
-      reasons.add(token);
-    }
-  }
+  if (source.TranscodingUrl) for (const token of parseTranscodeUrlReasons(source.TranscodingUrl)) reasons.add(token);
 
   const videoStream = streams.find((s) => s.Type === 'Video');
-  const audioStream = streams.find((s) => s.Type === 'Audio' && s.IsDefault)
-    ?? streams.find((s) => s.Type === 'Audio');
+  const audioStream = streams.find((s) => s.Type === 'Audio' && s.IsDefault) ?? streams.find((s) => s.Type === 'Audio');
+  return { playMethod, transcodeReasons: Array.from(reasons), container: source.Container, videoCodec: videoStream?.Codec, audioCodec: audioStream?.Codec };
+};
 
-  return {
-    playMethod,
-    transcodeReasons: Array.from(reasons),
-    container: source.Container,
-    videoCodec: videoStream?.Codec,
-    audioCodec: audioStream?.Codec,
-  };
+export const detectServerBurnedInSubtitleIndex = (
+  source: JellyfinMediaSource,
+  streams: ReadonlyArray<JellyfinMediaStream>,
+): number | null => {
+  if (source.TranscodingUrl) {
+    try {
+      const parsed = new URL(source.TranscodingUrl, 'http://localhost');
+      const method = (parsed.searchParams.get('SubtitleMethod') ?? '').toLowerCase();
+      const idxRaw = parsed.searchParams.get('SubtitleStreamIndex');
+      if (method === 'encode' && idxRaw !== null) {
+        const idx = Number(idxRaw);
+        if (Number.isFinite(idx) && idx >= 0) return idx;
+      }
+    } catch { return null; }
+  }
+
+  const encoded = streams.find((s) => s.Type === 'Subtitle' && s.DeliveryMethod?.toLowerCase() === 'encode' && typeof s.Index === 'number');
+  return encoded?.Index ?? null;
 };
 
 export const extractJellyfinSubtitleAssets = (
@@ -101,6 +96,15 @@ export const extractJellyfinSubtitleAssets = (
   selectedSubtitleIndex?: number,
   accessToken?: string | null,
 ): JellyfinSubtitleAssets => {
+  const fontAttachmentUrls = streams
+    .filter((s) => s.Type === 'Attachment' || FONT_EXT_RE.test(String(s.Path || s.DeliveryUrl || '')))
+    .map((s) => (s.DeliveryUrl ? appendApiKey(buildAbsoluteUrl(origin, s.DeliveryUrl), accessToken) : null))
+    .filter((u): u is string => Boolean(u));
+
+  if (selectedSubtitleIndex === -1) {
+    return { assSubtitleUrl: null, subtitlesUrl: null, fallbackUrls: [], requiresServerBurnIn: false, fontAttachmentUrls };
+  }
+
   const subtitles = streams.filter((s) => s.Type === 'Subtitle');
   const textSubtitles = subtitles.filter((s) => !IMAGE_SUBTITLE_CODECS.has(String(s.Codec || '').toLowerCase()));
   const preferred = selectedSubtitleIndex !== undefined
@@ -122,11 +126,6 @@ export const extractJellyfinSubtitleAssets = (
     const rawVttUrl = `${origin}/Videos/${encodeURIComponent(itemId)}/${encodeURIComponent(mediaSourceId)}/Subtitles/${String(preferred.Index ?? 0)}/0/Stream.vtt`;
     subtitlesUrl = appendApiKey(rawVttUrl, accessToken);
   }
-
-  const fontAttachmentUrls = streams
-    .filter((s) => s.Type === 'Attachment' || FONT_EXT_RE.test(String(s.Path || s.DeliveryUrl || '')))
-    .map((s) => (s.DeliveryUrl ? appendApiKey(buildAbsoluteUrl(origin, s.DeliveryUrl), accessToken) : null))
-    .filter((u): u is string => Boolean(u));
 
   const requiresServerBurnIn = Boolean(preferred && isImageSubtitleCodec(preferred.Codec));
   const fallbackUrls = preferred && !requiresServerBurnIn

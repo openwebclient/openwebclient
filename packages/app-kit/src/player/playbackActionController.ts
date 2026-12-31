@@ -32,7 +32,7 @@ export const createPlaybackActionController = <
         return;
       }
 
-      const maybeInfo = deps.resolvePlaybackInfo?.(fullItem) ?? null;
+      const maybeInfo = deps.resolvePlaybackInfo?.(fullItem, playOptions) ?? null;
       const resolvedInfo = maybeInfo && 'then' in maybeInfo ? await maybeInfo.catch(() => null) : maybeInfo;
 
       const maybeNext = deps.resolveNextItem?.(fullItem) ?? null;
@@ -61,6 +61,8 @@ export const createPlaybackActionController = <
           playMethod: resolvedInfo?.playMethod ?? 'DirectStream',
           audioTracks: resolvedInfo?.audioTracks ? [...resolvedInfo.audioTracks] : (fullItem.hasEmbeddedSubtitles ? ['en-US'] : ['Default']),
           subtitleTracks: [...subtitleTracks],
+          ...(resolvedInfo?.audioTrackDescriptors ? { audioTrackDescriptors: [...resolvedInfo.audioTrackDescriptors] } : {}),
+          ...(resolvedInfo?.subtitleTrackDescriptors ? { subtitleTrackDescriptors: [...resolvedInfo.subtitleTrackDescriptors] } : {}),
           ...(assSubtitleUrl !== null ? { assSubtitleUrl } : {}),
           ...(subtitlesUrl !== null ? { subtitlesUrl } : {}),
           ...(fontAttachmentUrls ? { fontAttachmentUrls: [...fontAttachmentUrls] } : {}),
@@ -95,6 +97,7 @@ export const createPlaybackActionController = <
           ? null
           : await deps.buildSubtitlesText(fullItem);
 
+      const resolvedAudioTracks = resolvedInfo?.audioTracks ? [...resolvedInfo.audioTracks] : undefined;
       const loaded = await mounted.loadMedia({
         streamUrl,
         format: streamFormat,
@@ -106,6 +109,7 @@ export const createPlaybackActionController = <
         ...(assSubtitleUrl !== null ? { assSubtitleUrl } : {}),
         ...(subtitlesUrl !== null ? { subtitlesUrl } : {}),
         ...(fontAttachmentUrls?.length ? { fontAttachmentUrls: [...fontAttachmentUrls] } : {}),
+        ...(resolvedAudioTracks?.length ? { audioTracks: resolvedAudioTracks } : {}),
         subtitleTracks: [...subtitleTracks],
       });
 

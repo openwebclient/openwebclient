@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { TRACK_SWITCH_MODE } from '@openwebclient/data-types/backend';
 import { createJsonHttpClient } from '@openwebclient/transport/http';
 import { createStreamingOttPlaybackAndEcosystem } from '#ott/playbackAndEcosystem';
 
@@ -52,7 +53,13 @@ describe('createStreamingOttPlaybackAndEcosystem', () => {
     const play = await sut.playback.resolvePlaybackInfo('ott-1');
     assert.equal(play.streamUrl, 'https://cdn.ott/ott-1.mpd');
     assert.equal(play.maxConcurrentStreams, 3);
+    assert.equal(play.audioTrackDescriptors?.[0]?.switchMode, TRACK_SWITCH_MODE.IN_BAND);
+    assert.equal(play.subtitleTrackDescriptors?.[0]?.switchMode, TRACK_SWITCH_MODE.SIDECAR);
     assert.ok(calls[0]?.search.includes('max_bitrate=8000'));
+
+    const session = await sut.playback.resolveSession({ itemId: 'ott-1', audioTrackId: 'ja-JP', subtitleTrackId: null });
+    assert.equal(session.url, 'https://cdn.ott/ott-1.mpd');
+    assert.equal(session.audioTracks[0]?.switchMode, TRACK_SWITCH_MODE.IN_BAND);
 
     await sut.playback.reportProgress({ itemId: 'ott-1', positionSec: 90, state: 'playing', sessionToken: 'lease-1' });
     await sut.playback.stopPlayback({ itemId: 'ott-1', positionSec: 90, sessionToken: 'lease-1' });

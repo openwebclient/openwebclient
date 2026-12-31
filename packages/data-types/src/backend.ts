@@ -58,6 +58,37 @@ export interface ProfileRecord {
   [key: string]: unknown;
 }
 
+/** Canonical delivery mechanisms supported when switching audio or subtitle tracks at runtime. */
+export const TRACK_SWITCH_MODE = /*#__PURE__*/ Object.freeze({ IN_BAND: 'in-band', SIDECAR: 'sidecar', SERVER_RENEGOTIATE: 'server-renegotiate' } as const);
+
+/** Delivery mechanism used when switching audio or subtitle tracks at runtime. */
+export type TrackSwitchMode = (typeof TRACK_SWITCH_MODE)[keyof typeof TRACK_SWITCH_MODE];
+
+/** Ordered canonical track switch mode values for runtime guards and JSON Schema enums. */
+export const TRACK_SWITCH_MODES: readonly TrackSwitchMode[] = /*#__PURE__*/ Object.freeze(Object.values(TRACK_SWITCH_MODE));
+
+/** Normalized audio track descriptor attached to resolved playback metadata. */
+export interface PlaybackAudioTrackDescriptor {
+  readonly id: string; readonly language: string; readonly label: string;
+  readonly codec?: string; readonly channels?: number; readonly default?: boolean;
+  readonly switchMode: TrackSwitchMode;
+}
+
+/** Normalized subtitle or closed-caption track descriptor attached to resolved playback metadata. */
+export interface PlaybackSubtitleTrackDescriptor {
+  readonly id: string; readonly language: string; readonly label: string;
+  readonly format?: 'vtt' | 'srt' | 'ass' | 'ttml' | (string & {}); readonly url?: string; readonly codec?: string;
+  readonly fallbackUrls?: ReadonlyArray<string>; readonly requiresServerBurnIn?: boolean;
+  readonly switchMode?: TrackSwitchMode; readonly burnedIn?: boolean; readonly embedded?: boolean;
+  readonly forced?: boolean; readonly default?: boolean;
+}
+
+/** Request payload for negotiating or re-negotiating an L0 playback session. */
+export interface PlaybackSessionRequest {
+  readonly itemId: string; readonly audioTrackId?: string;
+  readonly subtitleTrackId?: string | null; readonly resumePositionSec?: number;
+}
+
 /** Resolved stream manifest, tracks, DRM, trickplay, and ad-break metadata for starting playback. */
 export interface PlaybackInfoResult {
   itemId: string;
@@ -73,16 +104,8 @@ export interface PlaybackInfoResult {
   assSubtitleUrl?: string | null;
   subtitlesUrl?: string | null;
   fontAttachmentUrls?: string[];
-  subtitleTrackDescriptors?: ReadonlyArray<{
-    readonly index: number;
-    readonly language: string;
-    readonly displayTitle: string;
-    readonly codec?: string;
-    readonly isDefault: boolean;
-    readonly isExternal?: boolean;
-    readonly deliveryUrl?: string;
-    readonly label: string;
-  }>;
+  audioTrackDescriptors?: ReadonlyArray<PlaybackAudioTrackDescriptor>;
+  subtitleTrackDescriptors?: ReadonlyArray<PlaybackSubtitleTrackDescriptor>;
   sessionToken?: string;
   drm?: unknown;
   audioTracks: string[];

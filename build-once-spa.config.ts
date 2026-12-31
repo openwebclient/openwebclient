@@ -90,19 +90,21 @@ export default defineGovernanceConfig({
       'Testing Instructions',
       'Operational Readiness Checklist',
     ],
+    requiredBodySectionsMode: 'error',
     conventionalTitle: {
       enabled: true,
       requireScope: false,
     },
     operationalChecklist: {
       enabled: true,
-      mode: 'warn',
+      mode: 'error',
     },
     previewTesting: {
       enabled: true,
     },
     visualEvidence: {
       enabled: true,
+      mode: 'error',
     },
     publishSafety: {
       enabled: true,

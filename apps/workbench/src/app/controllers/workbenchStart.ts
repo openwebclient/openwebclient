@@ -129,14 +129,12 @@ export const startWorkbench = async (opts: {
     router, store, getPlayer: () => player, getActiveItems: () => activeItems, getActivePlayingItem: () => activePlayingItem,
     getStreamLoaded: () => refs.streamLoaded, getPlayerEl: () => refs.playerEl, feedback: actionFeedback, downloadItem: actions.downloadItem, removeDownload: actions.removeDownload,
     onSelectSeason: actions.selectSeason, setSearchQuery: (q) => { searchQuery = q; }, playItem: actions.playItem,
+    resolvePlaybackStream: (item, playOpts) => refs.activeBackend?.resolvePlaybackStream?.(item, playOpts) ?? Promise.resolve(null),
+    getDeviceContext, eventBus,
     renderState, browseFilters: null, browseScale: null, comicPicker: null,
-    openDetails: (item) => {
-      if (item.seriesId) {
-        router.navigate(`/details/${encodeURIComponent(item.seriesId)}?nextEpisode=${encodeURIComponent(item.id)}`);
-        return;
-      }
-      router.navigate(`/details/${encodeURIComponent(item.id)}`);
-    },
+    openDetails: (item) => router.navigate(item.seriesId
+      ? `/details/${encodeURIComponent(item.seriesId)}?nextEpisode=${encodeURIComponent(item.id)}`
+      : `/details/${encodeURIComponent(item.id)}`),
     onUtilityAction: (action) => handleWorkbenchUtilityAction(action, { layoutInspectorEl: els.layoutInspectorEl, devTools, updateTheme: prefs.updateTheme, renderState }),
     onSelectCategory: (cat) => { activeCategory = cat; renderState(); }, onSelectScale: (scale) => { activeScale = scale; renderState(); }, onSelectComic: (id) => { activeComicId = id; renderState(); },
     onKeyDown: (e) => handleShellKeyDown(e, { getInputManager, spatialNav, router, devTools, getLayoutInspectorEl: () => els.layoutInspectorEl, getNavEl: () => els.navEl, getSearchViewEl: () => els.viewHostEl?.querySelector<SbcSearchView>('sbc-search-view') ?? null }),

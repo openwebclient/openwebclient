@@ -63,6 +63,19 @@ npm install @openwebclient/backend-contract
 - **Required Domains (`REQUIRED_BACKEND_DOMAINS`):** Every adapter MUST expose an `id` (string), `capabilities` object, and all 10 domain objects: `auth`, `profiles`, `catalog`, `userData`, `playback`, `liveTv`, `syncPlay`, `sessions`, `downloads`, `admin`. Missing fields throw a descriptive `Error`.
 - **Baseline Capabilities (`DEFAULT_BACKEND_CAPABILITIES`):** All 20 boolean flags default to `false` except `emailPasswordAuth: true`; adapters opt in via `createCapabilityMap(overrides)`.
 
+### Universal L0 Playback Track Delivery Span (`TrackSwitchMode`, `PlaybackSessionNegotiatorPort`)
+
+To span commercial OTT manifests, DirectPlay containers, and server-transcoded media servers without leaking vendor wire indices into UI layers, `PlaybackSourceDescriptor` models the complete 3-state execution boundary:
+
+| `TrackSwitchMode` | Execution Boundary | When Used | Client Behavior |
+| :--- | :--- | :--- | :--- |
+| `'in-band'` | Client demuxer / MSE | Multi-audio DASH/HLS OTT, DirectPlay MP4/WebM, CEA-608 | Switches track locally via driver (`0ms`, no network reload). |
+| `'sidecar'` | Client text/ASS overlay | External WebVTT, SRT/SubRip, ASS/SSA | Swaps/hides overlay locally via `loadSubtitleTrack`; server keeps video unburned. |
+| `'server-renegotiate'` | Server transcode session | Single-audio HLS transcodes or image subs (`pgssub`/`dvdsub`) | Calls `PlaybackSessionNegotiatorPort.resolveSession({ itemId, audioTrackId, subtitleTrackId, resumePositionSec })` and resumes at `currentTime`. |
+
+- **`L0AudioTrackDescriptor` & `L0SubtitleDescriptor`:** Carry authoritative opaque `id`, `language`, `label`, `codec`, `switchMode`, and `burnedIn` so single-track HLS playlists never overwrite multi-track metadata.
+- **Explicit Subtitle Off (`subtitleTrackId: null`):** Distinguishes "off" from "server default" so transcoding servers never silently burn in default subtitles.
+
 ### Resolution Precedence & Failure Modes
 
 - **Timeout Precedence:** Per-request `HttpRequestOptions.timeoutMs` > client-level `CreateJsonHttpClientOptions.timeoutMs` (`15000`).

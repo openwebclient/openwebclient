@@ -1,4 +1,5 @@
 import { L0_CONTRACT_VERSION } from './envelope.ts';
+import { TRACK_SWITCH_MODES } from './playback.ts';
 
 /** JSON Schema Draft 2020-12 definitions for core L0 interoperability types. */
 export const L0_JSON_SCHEMA = /*#__PURE__*/ Object.freeze({
@@ -57,7 +58,7 @@ export const L0_JSON_SCHEMA = /*#__PURE__*/ Object.freeze({
     },
     PlaybackSourceDescriptor: {
       type: 'object',
-      required: ['url', 'protocol', 'container', 'videoCodec', 'audioCodec', 'bitrateBps', 'drmScheme', 'subtitles', 'trickplay'],
+      required: ['url', 'protocol', 'container', 'videoCodec', 'audioCodec', 'bitrateBps', 'drmScheme', 'audioTracks', 'subtitles', 'trickplay'],
       properties: {
         url: { type: 'string', minLength: 1 },
         protocol: { type: 'string', minLength: 1 },
@@ -66,7 +67,14 @@ export const L0_JSON_SCHEMA = /*#__PURE__*/ Object.freeze({
         audioCodec: { type: ['string', 'null'] },
         bitrateBps: { type: ['integer', 'null'], minimum: 0 },
         drmScheme: { type: 'string', minLength: 1 },
-        subtitles: { type: 'array', items: { type: 'object' } },
+        audioTracks: {
+          type: 'array',
+          items: { type: 'object', required: ['id', 'language', 'label', 'switchMode'], properties: { id: { type: 'string' }, language: { type: 'string' }, label: { type: 'string' }, switchMode: { type: 'string', enum: TRACK_SWITCH_MODES } } },
+        },
+        subtitles: {
+          type: 'array',
+          items: { type: 'object', properties: { id: { type: 'string' }, language: { type: 'string' }, label: { type: 'string' }, switchMode: { type: 'string', enum: TRACK_SWITCH_MODES }, burnedIn: { type: 'boolean' } } },
+        },
         trickplay: { type: ['object', 'null'] },
       },
     },

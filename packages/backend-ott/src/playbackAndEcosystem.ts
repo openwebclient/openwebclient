@@ -1,20 +1,7 @@
 import type { DeviceContext } from '@openwebclient/data-types/device';
-import { normalizeMediaItem, type RawMediaItemInput } from '@openwebclient/backend-contract/contract';
-import type { JsonHttpRequest, PlaybackInfoResult, SkipSegment } from '@openwebclient/data-types';
-
-interface OttPlayResponse {
-  url?: string;
-  format?: string;
-  token?: string;
-  drm?: unknown;
-  audio_tracks?: string[];
-  subtitle_tracks?: string[];
-  skip_segments?: SkipSegment[];
-  bif_cues?: Array<Record<string, unknown>>;
-  ad_breaks?: Array<Record<string, unknown>>;
-  max_concurrent_streams?: number;
-  active_streams?: number;
-}
+import { normalizeMediaItem, type RawMediaItemInput } from '@openwebclient/backend-contract';
+import type { JsonHttpRequest } from '@openwebclient/data-types';
+import { createStreamingOttPlayback } from './ottPlayback.ts';
 
 export const createStreamingOttPlaybackAndEcosystem = ({
   request,
@@ -24,61 +11,7 @@ export const createStreamingOttPlaybackAndEcosystem = ({
   deviceContext?: Pick<DeviceContext, 'playbackProfile'> | null;
 }) => {
   return {
-    playback: {
-      async resolvePlaybackInfo(
-        itemId: string,
-        {
-          preferredAudio = 'en-US',
-          preferredSubtitle = 'off',
-        }: { preferredAudio?: string; preferredSubtitle?: string; lowMemoryMode?: boolean } = {},
-      ): Promise<PlaybackInfoResult> {
-        const data = await request<OttPlayResponse>(
-          'GET',
-          `/playback/v2/${encodeURIComponent(itemId)}/play`,
-          {
-            query: {
-              audio: preferredAudio,
-              subtitle: preferredSubtitle,
-              max_bitrate: deviceContext?.playbackProfile?.maxBitrateKbps,
-            },
-          },
-        );
-        return {
-          itemId,
-          streamUrl: data.url ?? '',
-          format: data.format || 'dash',
-          playMethod: 'DirectStream',
-          ...(data.token !== undefined ? { sessionToken: data.token } : {}),
-          drm: data.drm || null,
-          audioTracks: data.audio_tracks || ['en-US', 'ja-JP'],
-          subtitleTracks: data.subtitle_tracks || ['off', 'en-US', 'es-419'],
-          skipSegments: data.skip_segments || [],
-          trickplayCues: data.bif_cues || [],
-          adBreaks: data.ad_breaks || [],
-          maxConcurrentStreams: data.max_concurrent_streams ?? 4,
-          activeStreams: data.active_streams ?? 1,
-        };
-      },
-      async reportProgress({
-        itemId,
-        positionSec,
-        state,
-        sessionToken,
-      }: { itemId: string; positionSec?: number; state?: string; sessionToken?: string }) {
-        return request('POST', `/playback/v2/${encodeURIComponent(itemId)}/heartbeat`, {
-          body: { playhead: positionSec, state, token: sessionToken },
-        });
-      },
-      async stopPlayback({
-        itemId,
-        positionSec,
-        sessionToken,
-      }: { itemId: string; positionSec?: number; sessionToken?: string }) {
-        return request('DELETE', `/playback/v2/${encodeURIComponent(itemId)}/session`, {
-          body: { playhead: positionSec, token: sessionToken },
-        });
-      },
-    },
+    playback: createStreamingOttPlayback({ request, ...(deviceContext !== undefined ? { deviceContext } : {}) }),
 
     liveTv: {
       async getChannels() {
