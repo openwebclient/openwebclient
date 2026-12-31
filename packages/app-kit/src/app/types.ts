@@ -25,7 +25,7 @@ export interface ShellLayoutInspectorLike { open: boolean; }
 export interface ShellUtilityStateInput { readonly view: AppViewId; readonly route: string; readonly isLivePlayback: boolean; }
 
 /** Utility state returned by `onUtilityState`. */
-export interface ShellUtilityStateResult { readonly inspectorOpen?: boolean; readonly devToolsOpen?: boolean; readonly profileName?: string; readonly themeMode?: 'light' | 'dark'; }
+export interface ShellUtilityStateResult { readonly inspectorOpen?: boolean; readonly devToolsOpen?: boolean; readonly profileName?: string; readonly profileMode?: 'navigate' | 'menu'; readonly themeMode?: 'light' | 'dark'; }
 
 /** Options for `mountOpenClientShell`. */
 export interface MountOpenClientShellOptions<TCtx = unknown, TView extends AppViewId = AppViewId> {

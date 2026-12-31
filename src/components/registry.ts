@@ -58,6 +58,8 @@ export const COMPONENT_REGISTRY = /*#__PURE__*/ Object.freeze({
   [SBC_TAGS.SEARCH_VIEW]: Discovery.SbcSearchView,
   [SBC_TAGS.SDUI_PAGE]: Discovery.SbcSduiPage,
   [SBC_TAGS.AUTH_GATE]: Account.SbcAuthGate,
+  [SBC_TAGS.ACCOUNT_MENU]: Account.SbcAccountMenu,
+  [SBC_TAGS.STEP_FLOW_MODAL]: Account.SbcStepFlowModal,
   [SBC_TAGS.AVATAR_PICKER]: Account.SbcAvatarPicker,
   [SBC_TAGS.BACKDROP_PICKER]: Account.SbcBackdropPicker,
   [SBC_TAGS.PROFILE_SWITCHER]: Account.SbcProfileSwitcher,

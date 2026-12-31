@@ -38,6 +38,8 @@ export const SBC_TAGS = /*#__PURE__*/ Object.freeze({
   SEARCH_VIEW: 'sbc-search-view',
   SDUI_PAGE: 'sbc-sdui-page',
   AUTH_GATE: 'sbc-auth-gate',
+  ACCOUNT_MENU: 'sbc-account-menu',
+  STEP_FLOW_MODAL: 'sbc-step-flow-modal',
   AVATAR_PICKER: 'sbc-avatar-picker',
   BACKDROP_PICKER: 'sbc-backdrop-picker',
   PROFILE_SWITCHER: 'sbc-profile-switcher',

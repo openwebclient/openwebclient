@@ -2,7 +2,7 @@ import { VIEW_COMPONENT_GROUPS, type AppViewId, type ComponentGroupId } from '@o
 
 export type { ComponentGroupId };
 
-/** Maps every `sbc-*` Custom Element tag name (73 total) to its lazy-load domain group. */
+/** Maps every `sbc-*` Custom Element tag name (75 total) to its lazy-load domain group. */
 export const COMPONENT_GROUP_MAP: Readonly<Record<string, ComponentGroupId>> = /*#__PURE__*/ Object.freeze({
   'sbc-badge': 'shell', 'sbc-progress-bar': 'shell', 'sbc-spinner': 'shell', 'sbc-empty-state': 'shell',
   'sbc-qr-code': 'shell', 'sbc-slider': 'shell', 'sbc-media-card': 'shell', 'sbc-pagination-bar': 'shell',
@@ -17,7 +17,8 @@ export const COMPONENT_GROUP_MAP: Readonly<Record<string, ComponentGroupId>> = /
   'sbc-recycler-rail': 'discovery', 'sbc-content-details': 'discovery', 'sbc-search-view': 'discovery',
   'sbc-sdui-page': 'discovery', 'sbc-photo-viewer': 'discovery', 'sbc-community-panel': 'discovery',
   'sbc-downloads-panel': 'discovery',
-  'sbc-auth-gate': 'account', 'sbc-avatar-picker': 'account', 'sbc-backdrop-picker': 'account',
+  'sbc-auth-gate': 'account', 'sbc-account-menu': 'account', 'sbc-step-flow-modal': 'account',
+  'sbc-avatar-picker': 'account', 'sbc-backdrop-picker': 'account',
   'sbc-profile-switcher': 'account', 'sbc-profile-manager': 'account', 'sbc-profile-customization': 'account',
   'sbc-server-switcher': 'account', 'sbc-metadata-editor': 'account', 'sbc-paywall-plans': 'account',
   'sbc-settings-panel': 'account', 'sbc-settings-router': 'account', 'sbc-compliance-gate': 'account',

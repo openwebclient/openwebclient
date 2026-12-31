@@ -35,6 +35,7 @@ export interface BindWorkbenchEventsOptions {
   removeDownload: (itemId: string) => void;
   onSelectSeason: (itemId: string, seasonId: string) => void;
   onUtilityAction: (action: string) => void;
+  onToggleAccountMenu?: () => void;
   onSelectCategory: (category: string) => void;
   onSelectScale?: (scale: number) => void;
   onSelectComic: (comicId: string) => void;
@@ -76,12 +77,12 @@ export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): (() => vo
     const action = readRecordString(getEventDetailRecord(e), 'action');
     if (action) opts.onUtilityAction(action);
   });
+  listenDoc('sbc-profile-menu-toggle', () => { opts.onToggleAccountMenu?.(); });
 
   listenDoc('sbc-hero-action', async (e) => {
     const detail = getEventDetailRecord(e);
     const item = parseSampleItem(detail?.['item']);
     if (!item) return;
-
     const action = readRecordString(detail, 'action');
     if (action === 'play') await opts.playItem(item, 'hero');
     else if (action === 'details') opts.openDetails(item);
@@ -99,10 +100,8 @@ export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): (() => vo
   }));
 
   listenDoc('sbc-select-season', (e) => {
-    const detail = getEventDetailRecord(e);
-    const rawItem = detail?.['item'];
-    const itemId = isObjectLike(rawItem) ? readRecordString(rawItem, 'id') : undefined;
-    const seasonId = readRecordString(detail, 'seasonId');
+    const detail = getEventDetailRecord(e), rawItem = detail?.['item'];
+    const itemId = isObjectLike(rawItem) ? readRecordString(rawItem, 'id') : undefined, seasonId = readRecordString(detail, 'seasonId');
     if (itemId && seasonId) opts.onSelectSeason(itemId, seasonId);
   });
 

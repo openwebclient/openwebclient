@@ -44,8 +44,10 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
   const quality = await checkRepoQualityContract(REPO_ROOT);
   assert.equal(quality.ok, true, JSON.stringify(quality));
 
-  // All 73 framework-agnostic Web Components registered in COMPONENT_REGISTRY
-  assert.equal(Object.keys(COMPONENT_REGISTRY).length, 73);
+  // All 75 framework-agnostic Web Components registered in COMPONENT_REGISTRY
+  assert.equal(Object.keys(COMPONENT_REGISTRY).length, 75);
+  assert.ok('sbc-account-menu' in COMPONENT_REGISTRY);
+  assert.ok('sbc-step-flow-modal' in COMPONENT_REGISTRY);
   assert.ok('sbc-episode-drawer' in COMPONENT_REGISTRY);
   assert.ok('sbc-slider' in COMPONENT_REGISTRY);
   assert.ok('sbc-layout-inspector' in COMPONENT_REGISTRY);
@@ -1428,6 +1430,72 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           }
         }
         assert.equal(readerPageRestored, true, 'Cold deep-link /reader/comic-pepper-carrot-ep01?page=2 must restore page index 1');
+
+        // Live Account Menu & Stepped Auth Flow Modal E2E
+        await sendComicsCdp('Page.navigate', { url: `${baseUrl}/` });
+        await new Promise((r) => setTimeout(r, 600));
+        await sendComicsCdp('Runtime.evaluate', {
+          expression: `document.getElementById('nav')?.shadowRoot?.querySelector('[data-profile-path="/profiles"]')?.click()`,
+        });
+        let accountMenuOpen = false;
+        const menuDeadline = Date.now() + 6000;
+        while (Date.now() < menuDeadline) {
+          await new Promise((r) => setTimeout(r, 120));
+          const res = await sendComicsCdp('Runtime.evaluate', {
+            expression: `Boolean(document.querySelector('sbc-account-menu[open]')?.shadowRoot?.querySelector('[role="menu"]'))`,
+            returnByValue: true,
+          });
+          if ((res['result'] as { value?: boolean } | undefined)?.value) { accountMenuOpen = true; break; }
+        }
+        assert.equal(accountMenuOpen, true, 'Clicking top-right profile avatar must open <sbc-account-menu>');
+
+        await sendComicsCdp('Runtime.evaluate', {
+          expression: `document.querySelector('sbc-account-menu')?.shadowRoot?.querySelector('button.primary-cta')?.click()`,
+        });
+        let stepModalOpen = false;
+        const modalDeadline = Date.now() + 6000;
+        while (Date.now() < modalDeadline) {
+          await new Promise((r) => setTimeout(r, 120));
+          const res = await sendComicsCdp('Runtime.evaluate', {
+            expression: `Boolean(document.querySelector('sbc-step-flow-modal[open]')?.shadowRoot?.querySelector('[role="dialog"][aria-modal="true"]'))`,
+            returnByValue: true,
+          });
+          if ((res['result'] as { value?: boolean } | undefined)?.value) { stepModalOpen = true; break; }
+        }
+        assert.equal(stepModalOpen, true, 'Clicking Connect/Switch Server CTA must open <sbc-step-flow-modal>');
+
+        await sendComicsCdp('Runtime.evaluate', {
+          expression: `(() => {
+            const m = document.querySelector('sbc-step-flow-modal');
+            const inp = m?.shadowRoot?.querySelector('input[name="serverUrl"]');
+            if (inp) inp.value = '';
+            m?.shadowRoot?.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+          })()`,
+        });
+        await new Promise((r) => setTimeout(r, 200));
+        const failedStepRes = await sendComicsCdp('Runtime.evaluate', {
+          expression: `(() => {
+            const m = document.querySelector('sbc-step-flow-modal');
+            return {
+              stillOpen: Boolean(m?.hasAttribute('open')),
+              hasAlert: Boolean(m?.shadowRoot?.querySelector('[role="alert"]')),
+            };
+          })()`,
+          returnByValue: true,
+        });
+        const failedStepVal = (failedStepRes['result'] as { value?: { stillOpen: boolean; hasAlert: boolean } } | undefined)?.value;
+        assert.equal(failedStepVal?.stillOpen, true, 'Failed step must block forward progression');
+        assert.equal(failedStepVal?.hasAlert, true, 'Failed step must render inline role="alert" error');
+
+        await sendComicsCdp('Runtime.evaluate', {
+          expression: `document.querySelector('sbc-step-flow-modal')?.shadowRoot?.querySelector('[data-flow-close]')?.click()`,
+        });
+        await new Promise((r) => setTimeout(r, 150));
+        const closedRes = await sendComicsCdp('Runtime.evaluate', {
+          expression: `Boolean(document.querySelector('sbc-step-flow-modal[open]'))`,
+          returnByValue: true,
+        });
+        assert.equal((closedRes['result'] as { value?: boolean } | undefined)?.value, false, 'Close button must dismiss <sbc-step-flow-modal>');
 
         wsComics.close();
         assert.deepEqual(comicsPageErrors, [], `Expected zero page errors on comics/reader E2E: ${comicsPageErrors.join('; ')}`);

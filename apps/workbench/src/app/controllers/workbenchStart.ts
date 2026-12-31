@@ -11,7 +11,8 @@ import type { WorkbenchBackendSnapshot, WorkbenchSampleItem } from '../../shared
 import { createDynamicActionElements, createLazyDevToolsProxy, createLazyRuntimeConfigBridge, createLazyTourAndRole, createWorkbenchLazyPlayback } from '../appBootHelpers.ts';
 import { mountPlayerInSlot, queryWorkbenchElements } from '../appElements.ts';
 import { renderWorkbenchState } from '../appRender.ts';
-import { createWorkbenchServerSwitcherBridge } from '../bridges/workbenchAuthBridge.ts';
+import { createWorkbenchAccountMenuBridge } from '../bridges/workbenchAccountMenuBridge.ts';
+import { createJellyfinAuthHydrator, createWorkbenchServerSwitcherBridge } from '../bridges/workbenchAuthBridge.ts';
 import { createWorkbenchPreferencesProxy } from '../bridges/workbenchPreferencesProxy.ts';
 import { resolveWorkbenchRoute } from '../routes.ts';
 import { createWorkbenchActions } from '../workbenchActions.ts';
@@ -29,11 +30,8 @@ export interface WorkbenchBootRefs {
 /** Tier 3 workbench `start` phase wiring actions, lazy DevTools, deep links, and route events. */
 export const startWorkbench = async (opts: {
   readonly env: { readonly els: ReturnType<typeof queryWorkbenchElements>; readonly urlQuery: Record<string, string> };
-  readonly services: MediaBootPresetServices;
-  readonly mounted: MediaBootPresetMounted;
-  readonly refs: WorkbenchBootRefs;
-  readonly onDispose: (fn: DisposeCallback) => void;
-  readonly unmountPlayer: () => void;
+  readonly services: MediaBootPresetServices; readonly mounted: MediaBootPresetMounted;
+  readonly refs: WorkbenchBootRefs; readonly onDispose: (fn: DisposeCallback) => void; readonly unmountPlayer: () => void;
 }): Promise<void> => {
   const { env: { els, urlQuery }, services, mounted: { shell }, refs, onDispose, unmountPlayer } = opts;
   const { eventBus, store, router, spatialNav, opsSignals, getDeviceContext, getInputManager, switchDeviceTarget } = services;
@@ -68,12 +66,15 @@ export const startWorkbench = async (opts: {
   });
 
   let serverSummary = 'Local Mock';
-  const renderServerSwitcher = createWorkbenchServerSwitcherBridge({
+  const authDeps = {
     store, router, getPlayer: () => player, applyBackendFlavor: actions.applyBackendFlavor,
-    onSummaryChange: (s) => { serverSummary = s; }, setActiveBackend: (b) => { refs.activeBackend = b; },
-    setActiveItems: (items) => { activeItems = items; }, setActivePlayingItem: (item) => { activePlayingItem = item; },
+    onSummaryChange: (s: string) => { serverSummary = s; }, setActiveBackend: (b: WorkbenchBackendSnapshot) => { refs.activeBackend = b; },
+    setActiveItems: (items: ReadonlyArray<WorkbenchSampleItem>) => { activeItems = items; }, setActivePlayingItem: (item: WorkbenchSampleItem | null) => { activePlayingItem = item; },
     renderState: () => renderState(),
-  });
+  };
+
+  const renderServerSwitcher = createWorkbenchServerSwitcherBridge(authDeps);
+  const toggleAccountMenu = createWorkbenchAccountMenuBridge({ router, store, getActiveBackend: () => refs.activeBackend, getServerSummary: () => serverSummary, onAuthenticated: createJellyfinAuthHydrator(authDeps) });
   const renderState = (): void => renderWorkbenchState({
     els, shell, router, store, eventBus, guidedTour, devTools, getDeviceContext, getInputManager, getPlayer: () => player,
     getActiveItems: () => activeItems, getActiveBackend: () => refs.activeBackend, getActivePlayingItem: () => activePlayingItem,
@@ -136,6 +137,7 @@ export const startWorkbench = async (opts: {
       ? `/details/${encodeURIComponent(item.seriesId)}?nextEpisode=${encodeURIComponent(item.id)}`
       : `/details/${encodeURIComponent(item.id)}`),
     onUtilityAction: (action) => handleWorkbenchUtilityAction(action, { layoutInspectorEl: els.layoutInspectorEl, devTools, updateTheme: prefs.updateTheme, renderState }),
+    onToggleAccountMenu: () => { void toggleAccountMenu(); },
     onSelectCategory: (cat) => { activeCategory = cat; renderState(); }, onSelectScale: (scale) => { activeScale = scale; renderState(); }, onSelectComic: (id) => { activeComicId = id; renderState(); },
     onKeyDown: (e) => handleShellKeyDown(e, { getInputManager, spatialNav, router, devTools, getLayoutInspectorEl: () => els.layoutInspectorEl, getNavEl: () => els.navEl, getSearchViewEl: () => els.viewHostEl?.querySelector<SbcSearchView>('sbc-search-view') ?? null }),
   }));

@@ -67,6 +67,11 @@
       "types": "./dist/playerUi.d.ts",
       "import": "./dist/playerUi.js"
     },
+    "./account": {
+      "@openclient/source": "./src/account/index.ts",
+      "types": "./dist/account/index.d.ts",
+      "import": "./dist/account/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
