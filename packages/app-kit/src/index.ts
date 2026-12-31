@@ -71,13 +71,15 @@ export {
   type ServerStorageLike, type ServerSwitchController, type ServerSwitchControllerOptions,
 } from './servers/index.ts';
 export {
-  ALL_APP_ROUTES, ALL_ROUTE_SLICES, CORE_APP_ROUTES, CORE_HOME_ROUTE, CORE_ROUTE_SLICES,
-  EXTENDED_APP_ROUTES, EXTENDED_ROUTE_SLICES,
+  ALL_APP_ROUTES, ALL_ROUTE_SLICES, COMPONENT_GROUP_ID, CORE_APP_ROUTES, CORE_HOME_ROUTE, CORE_ROUTE_SLICES,
+  EXTENDED_APP_ROUTES, EXTENDED_ROUTE_SLICES, ROUTE_LAYOUT_VARIANT, ROUTE_MOUNT_POLICY, ROUTE_TIER,
   bindRouteLoaders, buildAppNavItems, compileRoutes, defineRoute, extendAppRoutes,
+  isComponentGroupId, isRouteLayoutVariant, isRouteMountPolicy, isRouteTier,
   resolveAppRoute, resolveMatchedAppRoute, resolveNavPath,
   type AppNavCapabilityFlags, type AppNavItem, type AppRouteMatch, type AppRouteMeta,
-  type BoundRoute, type BuildAppNavItemsOptions, type CompiledRoute,
-  type CoreAppViewId, type ExtendedAppViewId, type RouteSlice, type SharedAppViewId,
+  type BoundRoute, type BuildAppNavItemsOptions, type CompiledRoute, type ComponentGroupId,
+  type CoreAppViewId, type ExtendedAppViewId, type RouteLayoutVariant, type RouteMountPolicy,
+  type RouteSlice, type RouteTier, type SharedAppViewId,
 } from './routing/index.ts';
 export {
   parsePlaybackStartTimeSec, parseReaderPageNumber, parseSearchQueryParam,
