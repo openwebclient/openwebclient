@@ -83,6 +83,7 @@
   },
   "dependencies": {
     "@build-once-spa/runtime-base-path": "^0.1.2",
+    "@openwebclient/data-types": "^0.1.4",
     "@openwebclient/primitives": "^0.1.0",
     "@openwebclient/ui-tokens": "^0.1.0"
   },

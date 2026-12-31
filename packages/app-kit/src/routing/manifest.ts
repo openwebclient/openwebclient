@@ -14,7 +14,7 @@ const buildManifest = (): Readonly<Record<AppViewId, RouteDescriptor>> => {
 
 /**
  * Compile-time-exhaustive manifest of all 39 canonical OpenClient route views.
- * @deprecated Use `compileRoutes(ALL_ROUTE_SLICES)` for 1-hop route metadata.
+ * @deprecated Use `compileRoutes(ALL_ROUTE_SLICES)` for 1-hop route metadata. sunset: 1.0.0
  */
 export const APP_ROUTE_MANIFEST: Readonly<Record<AppViewId, RouteDescriptor>> = /*#__PURE__*/ buildManifest();
 
@@ -35,7 +35,7 @@ const buildViewComponentGroups = (): Readonly<Record<AppViewId, readonly Compone
 
 /**
  * Map from every `AppViewId` to its minimal lazy-loaded component groups.
- * @deprecated Use `matched.componentGroups` from `compileRoutes(...)` for 1-hop resolution.
+ * @deprecated Use `matched.componentGroups` from `compileRoutes(...)` for 1-hop resolution. sunset: 1.0.0
  */
 export const VIEW_COMPONENT_GROUPS: Readonly<Record<AppViewId, readonly ComponentGroupId[]>> = /*#__PURE__*/ buildViewComponentGroups();
 

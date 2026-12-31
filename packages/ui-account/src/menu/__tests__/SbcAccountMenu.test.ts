@@ -2,7 +2,15 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ACCOUNT_ACTION_KIND, ACCOUNT_SESSION_KIND, type AccountMenuContract } from '@openwebclient/data-types/account';
 import { mountComponent } from '#test-harness';
-import { ACCOUNT_MENU_EVENT, SbcAccountMenu } from '@openwebclient/ui-account';
+import {
+  ACCOUNT_MENU_CLOSE_REASON,
+  ACCOUNT_MENU_CLOSE_REASONS,
+  ACCOUNT_MENU_EVENT,
+  ACCOUNT_MENU_EVENT_NAMES,
+  SbcAccountMenu,
+  isAccountMenuCloseReason,
+  isAccountMenuEventName,
+} from '@openwebclient/ui-account';
 
 const baseContract: AccountMenuContract = {
   sessionKind: ACCOUNT_SESSION_KIND.AUTHENTICATED,
@@ -14,6 +22,20 @@ const baseContract: AccountMenuContract = {
 };
 
 describe('SbcAccountMenu', () => {
+  it('freezes ACCOUNT_MENU_EVENT_NAMES and ACCOUNT_MENU_CLOSE_REASON with runtime guards', () => {
+    assert.equal(Object.isFrozen(ACCOUNT_MENU_EVENT), true);
+    assert.equal(Object.isFrozen(ACCOUNT_MENU_EVENT_NAMES), true);
+    assert.deepEqual(ACCOUNT_MENU_EVENT_NAMES, ['sbc-account-action', 'sbc-account-close']);
+    for (const evName of ACCOUNT_MENU_EVENT_NAMES) assert.equal(isAccountMenuEventName(evName), true);
+    assert.equal(isAccountMenuEventName('sbc-unknown'), false);
+
+    assert.equal(Object.isFrozen(ACCOUNT_MENU_CLOSE_REASON), true);
+    assert.equal(Object.isFrozen(ACCOUNT_MENU_CLOSE_REASONS), true);
+    assert.deepEqual(ACCOUNT_MENU_CLOSE_REASONS, ['escape', 'outside', 'action']);
+    for (const reason of ACCOUNT_MENU_CLOSE_REASONS) assert.equal(isAccountMenuCloseReason(reason), true);
+    assert.equal(isAccountMenuCloseReason('timeout'), false);
+  });
+
   it('hides profile switcher when profiles.length <= 1 and renders identity, CTA, links, and <sbc-app-version>', () => {
     const { el, root } = mountComponent(SbcAccountMenu);
     el.contract = baseContract;

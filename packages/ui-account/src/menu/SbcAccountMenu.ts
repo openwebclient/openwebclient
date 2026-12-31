@@ -1,7 +1,12 @@
 import { isAccountActionKind, type AccountMenuContract } from '@openwebclient/data-types/account';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, isKeyboardEventLike } from '@openwebclient/ui-kit/dom-utils';
 import { renderAccountMenuMarkup } from './accountMenuDom.ts';
-import { ACCOUNT_MENU_EVENT, type AccountMenuActionDetail } from './accountMenuEvents.ts';
+import {
+  ACCOUNT_MENU_CLOSE_REASON,
+  ACCOUNT_MENU_EVENT,
+  type AccountMenuActionDetail,
+  type AccountMenuCloseReason,
+} from './accountMenuEvents.ts';
 
 /** Compact capability-projected account popover (`<sbc-account-menu>`). */
 export class SbcAccountMenu extends BaseElement {
@@ -33,7 +38,7 @@ export class SbcAccountMenu extends BaseElement {
     this.render();
   }
 
-  close(reason: 'escape' | 'outside' | 'action' = 'action'): void {
+  close(reason: AccountMenuCloseReason = ACCOUNT_MENU_CLOSE_REASON.ACTION): void {
     if (!this._open) return;
     this._open = false;
     this.toggleAttribute?.('open', false);
@@ -48,7 +53,7 @@ export class SbcAccountMenu extends BaseElement {
       const onKeyDown = (ev: Event): void => {
         if (this._open && isKeyboardEventLike(ev) && ev.key === 'Escape') {
           ev.preventDefault?.();
-          this.close('escape');
+          this.close(ACCOUNT_MENU_CLOSE_REASON.ESCAPE);
         }
       };
 
@@ -56,7 +61,7 @@ export class SbcAccountMenu extends BaseElement {
         if (!this._open) return;
         const path = typeof ev.composedPath === 'function' ? ev.composedPath() : [];
         if (path.includes(this) || ev.target === this) return;
-        this.close('outside');
+        this.close(ACCOUNT_MENU_CLOSE_REASON.OUTSIDE);
       };
 
       document.addEventListener('keydown', onKeyDown);
@@ -97,7 +102,7 @@ export class SbcAccountMenu extends BaseElement {
           ...(profileId ? { profileId } : {}),
         };
 
-        this.close('action');
+        this.close(ACCOUNT_MENU_CLOSE_REASON.ACTION);
         emitComponentEvent(this, ACCOUNT_MENU_EVENT.ACTION, { ...detail });
       });
     });

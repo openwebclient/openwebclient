@@ -1,3 +1,4 @@
+import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 import type { ComponentGroupId } from './lazyRegistryMaps.ts';
 
 /** Key/constructor pair loaded asynchronously for a component domain group. */
@@ -55,7 +56,7 @@ export const COMPONENT_GROUP_LOADERS: Readonly<Record<ComponentGroupId, Componen
       import('@openwebclient/ui-player-chrome/end-slate'),
     ]);
     return [
-      ['sbc-auth-gate', Account.SbcAuthGate], ['sbc-account-menu', Account.SbcAccountMenu], ['sbc-step-flow-modal', Account.SbcStepFlowModal],
+      ['sbc-auth-gate', Account.SbcAuthGate], [SBC_TAGS.ACCOUNT_MENU, Account.SbcAccountMenu], [SBC_TAGS.STEP_FLOW_MODAL, Account.SbcStepFlowModal],
       ['sbc-avatar-picker', Account.SbcAvatarPicker], ['sbc-backdrop-picker', Account.SbcBackdropPicker],
       ['sbc-profile-switcher', Account.SbcProfileSwitcher], ['sbc-profile-manager', Account.SbcProfileManager],
       ['sbc-profile-customization', Account.SbcProfileCustomization], ['sbc-server-switcher', Account.SbcServerSwitcher],

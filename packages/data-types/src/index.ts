@@ -69,9 +69,11 @@ export type {
   DrmKeySystem, ExitAppResult, FetchDeviceInfoStatusValue, GamepadButtonLabels, RuntimeGlobalLike, VideoCapabilityProfile
 } from './device.ts';
 export {
-  ACCOUNT_ACTION_KIND, ACCOUNT_ACTION_KINDS, ACCOUNT_SESSION_KIND, ACCOUNT_SESSION_KINDS, AUTH_FLOW_STEP_STATUS,
-  AUTH_FLOW_STEP_STATUSES, isAccountActionKind, isAccountSessionKind, isAuthFlowStepStatus, type AccountActionKind,
-  type AccountIdentity, type AccountMenuAction, type AccountMenuContract, type AccountMenuLink, type AccountProfileOption,
-  type AccountSessionKind, type AuthFlowPlugin, type AuthFlowStepField, type AuthFlowStepFieldOption,
-  type AuthFlowStepGateResult, type AuthFlowStepSpec, type AuthFlowStepStatus
+  ACCOUNT_ACTION_KIND, ACCOUNT_ACTION_KINDS, ACCOUNT_SESSION_KIND, ACCOUNT_SESSION_KINDS, AUTH_FLOW_FIELD_TYPE,
+  AUTH_FLOW_FIELD_TYPES, AUTH_FLOW_STEP_STATUS, AUTH_FLOW_STEP_STATUSES, SIDE_NAV_PROFILE_MODE, SIDE_NAV_PROFILE_MODES,
+  isAccountActionKind, isAccountSessionKind, isAuthFlowFieldType, isAuthFlowStepStatus, isSideNavProfileMode,
+  type AccountActionKind, type AccountIdentity, type AccountMenuAction, type AccountMenuContract, type AccountMenuLink,
+  type AccountProfileOption, type AccountSessionKind, type AuthFlowFieldType, type AuthFlowPlugin, type AuthFlowStepField,
+  type AuthFlowStepFieldOption, type AuthFlowStepGateResult, type AuthFlowStepSpec, type AuthFlowStepStatus,
+  type SideNavProfileMode
 } from './account/index.ts';
