@@ -10,6 +10,7 @@ import type { ResolvedDisplayLayout, ShellContainerElementLike } from '@openwebc
 import type { AppNavItem, AppRouteMeta, AppViewId, ComponentGroupId, TieredViewRegistry } from '../routing/index.ts';
 import type { AppOpsSignalsHandle } from '../shell/opsSignalsClient.ts';
 import type { RouteOpsSignalsSinkLike, ShellDisplayBridge, ShellKeyHandlerDeps } from '../shell/index.ts';
+import type { ChunkRecoveryOptions } from './routeChunkRecovery.ts';
 
 /** Minimal `<sbc-side-nav>` contract synchronized by `mountOpenClientShell`. */
 export type ShellSideNavLike = Pick<
@@ -45,6 +46,7 @@ export interface MountOpenClientShellOptions<TCtx = unknown> {
   readonly getReclaimedCount?: () => number;
   readonly onLeaveView?: (previousView: AppViewId, nextView: AppViewId) => void;
   readonly onUtilityState?: (opts: ShellUtilityStateInput) => ShellUtilityStateResult | void;
+  readonly chunkRecovery?: ChunkRecoveryOptions;
 }
 
 /** Input passed to `MountedOpenClientShell.renderRoute`. */
