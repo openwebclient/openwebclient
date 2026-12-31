@@ -1,4 +1,13 @@
 import { emitComponentEvent, readElementValue } from '@openwebclient/ui-kit/dom-utils';
+import {
+  BOOK_READER_ACTION,
+  BOOK_READER_ATTR,
+  BOOK_READER_DIRECTION,
+  BOOK_READER_EVENT,
+  BOOK_READER_FIT_MODE,
+  BOOK_READER_MODE,
+  BOOK_READER_ZONE,
+} from './bookReaderEnums.ts';
 import { resolveZoneStepPage, type BookReaderState } from './bookReaderHelpers.ts';
 
 /** Callbacks invoked by `<sbc-book-reader>` shadow DOM controls. */
@@ -18,52 +27,52 @@ export const bindBookReaderShadowEvents = (
   const total = Math.max(1, st.pages.length);
   const pageIdx = Math.max(0, Math.min(total - 1, st.currentPage ?? 0));
   const zoom = Math.max(50, Math.min(250, st.zoomPct ?? 100));
-  const dir = st.readingDirection === 'rtl' ? 'rtl' : 'ltr';
+  const dir = st.readingDirection === BOOK_READER_DIRECTION.RTL ? BOOK_READER_DIRECTION.RTL : BOOK_READER_DIRECTION.LTR;
 
-  const mode = st.readingMode ?? 'single';
-  const fitMode = st.fitMode ?? 'height';
+  const mode = st.readingMode ?? BOOK_READER_MODE.SINGLE;
+  const fitMode = st.fitMode ?? BOOK_READER_FIT_MODE.HEIGHT;
   const chapters = st.chapters ?? [];
   const currentChIdx = st.chapterId ? chapters.findIndex((c) => c.id === st.chapterId) : -1;
 
-  root.querySelector('input[data-action="scrubber"]')?.addEventListener('input', (ev) => {
+  root.querySelector(`input[${BOOK_READER_ATTR.ACTION}="${BOOK_READER_ACTION.SCRUBBER}"]`)?.addEventListener('input', (ev) => {
     const val = Number(readElementValue(ev.target));
-    if (Number.isFinite(val)) actions.navigate(val, 'input[data-action="scrubber"]');
+    if (Number.isFinite(val)) actions.navigate(val, `input[${BOOK_READER_ATTR.ACTION}="${BOOK_READER_ACTION.SCRUBBER}"]`);
   });
 
-  root.querySelector('select[data-action="chapter"]')?.addEventListener('change', (ev) => {
+  root.querySelector(`select[${BOOK_READER_ATTR.ACTION}="${BOOK_READER_ACTION.CHAPTER}"]`)?.addEventListener('change', (ev) => {
     actions.emitChapter(readElementValue(ev.target));
   });
 
-  root.querySelectorAll('[data-zone]').forEach((zoneEl) => {
+  root.querySelectorAll(`[${BOOK_READER_ATTR.ZONE}]`).forEach((zoneEl) => {
     zoneEl.addEventListener('click', () => {
-      const zone = zoneEl.getAttribute('data-zone');
-      if (zone === 'left' || zone === 'right') {
+      const zone = zoneEl.getAttribute(BOOK_READER_ATTR.ZONE);
+      if (zone === BOOK_READER_ZONE.LEFT || zone === BOOK_READER_ZONE.RIGHT) {
         actions.navigate(resolveZoneStepPage(zone, st));
-      } else if (zone === 'center') {
+      } else if (zone === BOOK_READER_ZONE.CENTER) {
         actions.updateState({ ...st, hudVisible: st.hudVisible === false });
       }
     });
   });
 
-  root.querySelectorAll('button[data-action]').forEach((btn) => {
+  root.querySelectorAll(`button[${BOOK_READER_ATTR.ACTION}]`).forEach((btn) => {
     btn.addEventListener('click', () => {
-      const act = btn.getAttribute('data-action');
-      if (act === 'back') {
-        emitComponentEvent(host, 'sbc-reader-close', { page: pageIdx, seriesId: st.seriesId });
+      const act = btn.getAttribute(BOOK_READER_ATTR.ACTION);
+      if (act === BOOK_READER_ACTION.BACK) {
+        emitComponentEvent(host, BOOK_READER_EVENT.CLOSE, { page: pageIdx, seriesId: st.seriesId });
         return;
       }
 
-      if (act === 'prev-chapter' && currentChIdx > 0) {
+      if (act === BOOK_READER_ACTION.PREV_CHAPTER && currentChIdx > 0) {
         actions.emitChapter(chapters[currentChIdx - 1]?.id);
         return;
       }
 
-      if ((act === 'next-chapter' || act === 'end-next-chapter') && currentChIdx >= 0 && currentChIdx + 1 < chapters.length) {
+      if ((act === BOOK_READER_ACTION.NEXT_CHAPTER || act === BOOK_READER_ACTION.END_NEXT_CHAPTER) && currentChIdx >= 0 && currentChIdx + 1 < chapters.length) {
         actions.emitChapter(chapters[currentChIdx + 1]?.id);
         return;
       }
 
-      if (act === 'fullscreen') {
+      if (act === BOOK_READER_ACTION.FULLSCREEN) {
         if (typeof document !== 'undefined') {
           if (document.fullscreenElement) void document.exitFullscreen?.();
           else void host.requestFullscreen?.();
@@ -71,12 +80,12 @@ export const bindBookReaderShadowEvents = (
         return;
       }
 
-      const focusSel = `button[data-action="${act}"]`;
-      if (act === 'mode') actions.updateState({ ...st, readingMode: mode === 'spread' ? 'single' : 'spread' }, focusSel);
-      else if (act === 'dir') actions.updateState({ ...st, readingDirection: dir === 'rtl' ? 'ltr' : 'rtl' }, focusSel);
-      else if (act === 'fit') actions.updateState({ ...st, fitMode: fitMode === 'height' ? 'width' : 'height' }, focusSel);
-      else if (act === 'zoom-in') actions.updateState({ ...st, fitMode: 'custom', zoomPct: Math.min(250, zoom + 15) }, focusSel);
-      else if (act === 'zoom-out') actions.updateState({ ...st, fitMode: 'custom', zoomPct: Math.max(50, zoom - 15) }, focusSel);
+      const focusSel = `button[${BOOK_READER_ATTR.ACTION}="${act}"]`;
+      if (act === BOOK_READER_ACTION.MODE) actions.updateState({ ...st, readingMode: mode === BOOK_READER_MODE.SPREAD ? BOOK_READER_MODE.SINGLE : BOOK_READER_MODE.SPREAD }, focusSel);
+      else if (act === BOOK_READER_ACTION.DIR) actions.updateState({ ...st, readingDirection: dir === BOOK_READER_DIRECTION.RTL ? BOOK_READER_DIRECTION.LTR : BOOK_READER_DIRECTION.RTL }, focusSel);
+      else if (act === BOOK_READER_ACTION.FIT) actions.updateState({ ...st, fitMode: fitMode === BOOK_READER_FIT_MODE.HEIGHT ? BOOK_READER_FIT_MODE.WIDTH : BOOK_READER_FIT_MODE.HEIGHT }, focusSel);
+      else if (act === BOOK_READER_ACTION.ZOOM_IN) actions.updateState({ ...st, fitMode: BOOK_READER_FIT_MODE.CUSTOM, zoomPct: Math.min(250, zoom + 15) }, focusSel);
+      else if (act === BOOK_READER_ACTION.ZOOM_OUT) actions.updateState({ ...st, fitMode: BOOK_READER_FIT_MODE.CUSTOM, zoomPct: Math.max(50, zoom - 15) }, focusSel);
     });
   });
 };

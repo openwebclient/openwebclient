@@ -1,6 +1,7 @@
 import { getDefaultViewportReclaimer } from '@openwebclient/primitives/memory';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { Rail } from './helpers/controller.ts';
+import { RECYCLER_EVENT } from './helpers/enums.ts';
 import type { RecyclerRailItem } from './helpers/types.ts';
 
 export type { RecyclerRailItem } from './helpers/types.ts';
@@ -8,7 +9,7 @@ export type { RecyclerRailItem } from './helpers/types.ts';
 /** Virtualized horizontal catalog rail with scroll controls, wheel, and keyboard support. */
 export class SbcRecyclerRail extends BaseElement {
   private readonly _r = new Rail(
-    (id, item) => emitComponentEvent(this, 'sbc-select-item', { id, item }),
+    (id, item) => emitComponentEvent(this, RECYCLER_EVENT.SELECT_ITEM, { id, item }),
     () => this.clientWidth || 0,
   );
   private _unobserve: (() => void) | null = null;

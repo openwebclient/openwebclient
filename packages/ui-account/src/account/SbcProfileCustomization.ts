@@ -1,5 +1,10 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, getEventDetailRecord, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 import {
+  ACCOUNT_UI_EVENT,
+  PROFILE_CUSTOMIZATION_MODE,
+  type ProfileCustomizationMode,
+} from '../accountEnums.ts';
+import {
   PROFILE_AVATARS,
   PROFILE_BACKDROPS,
   computeProfileDowngradePlan,
@@ -7,7 +12,7 @@ import {
 
 /** Mode and profile data controlling `SbcProfileCustomization` (customize, welcome, or downgrade). */
 export interface ProfileCustomizationConfig {
-  mode: 'customize' | 'welcome' | 'downgrade';
+  mode: ProfileCustomizationMode;
   profileId?: string;
   profileName?: string;
   avatarId?: string;
@@ -17,11 +22,11 @@ export interface ProfileCustomizationConfig {
 }
 
 export class SbcProfileCustomization extends BaseElement {
-  private _config: ProfileCustomizationConfig = { mode: 'customize' };
+  private _config: ProfileCustomizationConfig = { mode: PROFILE_CUSTOMIZATION_MODE.CUSTOMIZE };
   private _pendingDeleteConfirm = false;
 
   set config(value: ProfileCustomizationConfig | null | undefined) {
-    this._config = value && value.mode ? value : { mode: 'customize' };
+    this._config = value && value.mode ? value : { mode: PROFILE_CUSTOMIZATION_MODE.CUSTOMIZE };
     this._pendingDeleteConfirm = false;
     this.render();
   }
@@ -38,11 +43,11 @@ export class SbcProfileCustomization extends BaseElement {
     const selectedBackdrop = cfg.backdropId || PROFILE_BACKDROPS[0]?.id || 'bg-midnight';
 
     let bodyHtml = '';
-    if (cfg.mode === 'welcome') {
+    if (cfg.mode === PROFILE_CUSTOMIZATION_MODE.WELCOME) {
       bodyHtml = `<h3>Welcome, ${escapeHtml(cfg.profileName || 'Viewer')}</h3>
         <p>Your profile is ready with personalized recommendations and watch history.</p>
         <button type="button" data-action="continue-welcome">Start Watching</button>`;
-    } else if (cfg.mode === 'downgrade') {
+    } else if (cfg.mode === PROFILE_CUSTOMIZATION_MODE.DOWNGRADE) {
       const profiles = cfg.profiles ?? [];
       const plan = computeProfileDowngradePlan(profiles, cfg.maxAllowedProfiles ?? 1);
       bodyHtml = `<h3>Plan Downgrade: Remove ${plan.excessCount} Profile(s)</h3>
@@ -105,7 +110,7 @@ button{padding:.45rem .85rem;border-radius:8px;border:none;background:var(--sbc-
 
     const delConfirm = root.querySelector('#delete-confirm');
     delConfirm?.addEventListener('sbc-confirm', () => {
-      emitComponentEvent(this, 'sbc-profile-customize', { action: 'delete', profileId: cfg.profileId });
+      emitComponentEvent(this, ACCOUNT_UI_EVENT.PROFILE_CUSTOMIZE, { action: 'delete', profileId: cfg.profileId });
     });
     delConfirm?.addEventListener('sbc-cancel', () => {
       this._pendingDeleteConfirm = false;
@@ -113,7 +118,7 @@ button{padding:.45rem .85rem;border-radius:8px;border:none;background:var(--sbc-
     });
 
     root.querySelector('button[data-action="save"]')?.addEventListener('click', () => {
-      emitComponentEvent(this, 'sbc-profile-customize', {
+      emitComponentEvent(this, ACCOUNT_UI_EVENT.PROFILE_CUSTOMIZE, {
         action: 'save', profileId: cfg.profileId, avatarId: this._config.avatarId || selectedAvatar,
         backdropId: this._config.backdropId || selectedBackdrop,
       });
@@ -124,11 +129,11 @@ button{padding:.45rem .85rem;border-radius:8px;border:none;background:var(--sbc-
     });
 
     root.querySelector('button[data-action="continue-welcome"]')?.addEventListener('click', () => {
-      emitComponentEvent(this, 'sbc-profile-customize', { action: 'welcome-complete', profileId: cfg.profileId });
+      emitComponentEvent(this, ACCOUNT_UI_EVENT.PROFILE_CUSTOMIZE, { action: 'welcome-complete', profileId: cfg.profileId });
     });
     root.querySelectorAll('button[data-prune]').forEach((b) =>
       b.addEventListener('click', () => {
-        emitComponentEvent(this, 'sbc-profile-customize', { action: 'downgrade-prune', profileId: b.getAttribute('data-prune') });
+        emitComponentEvent(this, ACCOUNT_UI_EVENT.PROFILE_CUSTOMIZE, { action: 'downgrade-prune', profileId: b.getAttribute('data-prune') });
       }),
     );
   }

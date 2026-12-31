@@ -5,6 +5,7 @@ import {
   isKeyboardEventLike,
   type DomControlLike,
 } from '@openwebclient/ui-kit/dom-utils';
+import { BOOK_READER_ACTION, BOOK_READER_ATTR, BOOK_READER_EVENT, BOOK_READER_KEY } from './bookReaderEnums.ts';
 import { resolveStageKeyCommand, type BookReaderState } from './bookReaderHelpers.ts';
 
 /** Action callbacks invoked by keyboard/LRUD handlers on `<sbc-book-reader>`. */
@@ -32,7 +33,7 @@ const isTextOrFormInputTarget = (ev: Event, root: ShadowRoot): boolean => {
     if (!el) continue;
 
     const tag = el.tagName?.toUpperCase() ?? '';
-    if (tag === 'INPUT' && el.getAttribute?.('data-action') === 'scrubber') return false;
+    if (tag === 'INPUT' && el.getAttribute?.(BOOK_READER_ATTR.ACTION) === BOOK_READER_ACTION.SCRUBBER) return false;
     if (FORM_CONTROL_TAGS.has(tag)) return true;
 
     const editable = el.getAttribute?.('contenteditable');
@@ -51,14 +52,14 @@ export const isReaderActiveAndVisible = (host: EventTarget): boolean => {
   return true;
 };
 
-const NON_TOOLBAR_ACTIONS = new Set(['scrubber', 'end-next-chapter']);
+const NON_TOOLBAR_ACTIONS: ReadonlySet<string> = new Set([BOOK_READER_ACTION.SCRUBBER, BOOK_READER_ACTION.END_NEXT_CHAPTER]);
 
 const getEnabledToolbarControls = (root: ShadowRoot): Array<HTMLElement & DomControlLike> =>
-  Array.from(root.querySelectorAll('[data-action]'))
+  Array.from(root.querySelectorAll(`[${BOOK_READER_ATTR.ACTION}]`))
     .map((n) => asInteractiveElement(n))
     .filter((el): el is HTMLElement & DomControlLike => {
       if (!el || el.hasAttribute?.('disabled') || isElementDisabled(el)) return false;
-      const act = el.getAttribute?.('data-action') ?? '';
+      const act = el.getAttribute?.(BOOK_READER_ATTR.ACTION) ?? '';
       return !NON_TOOLBAR_ACTIONS.has(act);
     });
 
@@ -76,10 +77,10 @@ export const handleBookReaderKeyDown = (
   const total = Math.max(1, state.pages.length);
   const pageIdx = Math.max(0, Math.min(total - 1, state.currentPage ?? 0));
 
-  if (ev.key === 'Escape') {
+  if (ev.key === BOOK_READER_KEY.ESCAPE) {
     ev.preventDefault?.();
     ev.stopPropagation?.();
-    emitComponentEvent(host, 'sbc-reader-close', { page: pageIdx, seriesId: state.seriesId });
+    emitComponentEvent(host, BOOK_READER_EVENT.CLOSE, { page: pageIdx, seriesId: state.seriesId });
     return;
   }
 
@@ -88,39 +89,39 @@ export const handleBookReaderKeyDown = (
   const toolbarIdx = active ? toolbarControls.findIndex((c) => Object.is(c, active)) : -1;
 
   if (toolbarIdx >= 0) {
-    if (ev.key === 'ArrowDown') {
+    if (ev.key === BOOK_READER_KEY.ARROW_DOWN) {
       ev.preventDefault?.();
       ev.stopPropagation?.();
-      asInteractiveElement(root.querySelector('[data-reader-stage="true"]'))?.focus?.();
+      asInteractiveElement(root.querySelector(`[${BOOK_READER_ATTR.STAGE}="true"]`))?.focus?.();
       return;
     }
-    if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+    if (ev.key === BOOK_READER_KEY.ARROW_LEFT || ev.key === BOOK_READER_KEY.ARROW_RIGHT) {
       ev.preventDefault?.();
       ev.stopPropagation?.();
-      const delta = ev.key === 'ArrowRight' ? 1 : -1;
+      const delta = ev.key === BOOK_READER_KEY.ARROW_RIGHT ? 1 : -1;
       toolbarControls[(toolbarIdx + delta + toolbarControls.length) % toolbarControls.length]?.focus?.();
       return;
     }
-    if (ev.key === 'Enter' || ev.key === ' ') return;
+    if (ev.key === BOOK_READER_KEY.ENTER || ev.key === BOOK_READER_KEY.SPACE) return;
   }
 
-  const isScrubber = active?.getAttribute?.('data-action') === 'scrubber';
-  if (isScrubber && ev.key === 'ArrowUp') {
+  const isScrubber = active?.getAttribute?.(BOOK_READER_ATTR.ACTION) === BOOK_READER_ACTION.SCRUBBER;
+  if (isScrubber && ev.key === BOOK_READER_KEY.ARROW_UP) {
     ev.preventDefault?.();
     ev.stopPropagation?.();
-    asInteractiveElement(root.querySelector('[data-reader-stage="true"]'))?.focus?.();
+    asInteractiveElement(root.querySelector(`[${BOOK_READER_ATTR.STAGE}="true"]`))?.focus?.();
     return;
   }
 
-  const isStage = active?.getAttribute?.('data-reader-stage') === 'true';
-  if (isStage && ev.key === 'ArrowUp' && toolbarControls[0]) {
+  const isStage = active?.getAttribute?.(BOOK_READER_ATTR.STAGE) === 'true';
+  if (isStage && ev.key === BOOK_READER_KEY.ARROW_UP && toolbarControls[0]) {
     ev.preventDefault?.();
     ev.stopPropagation?.();
     toolbarControls[0].focus?.();
     return;
   }
-  if (isStage && ev.key === 'ArrowDown') {
-    const scrubber = asInteractiveElement(root.querySelector('[data-action="scrubber"]'));
+  if (isStage && ev.key === BOOK_READER_KEY.ARROW_DOWN) {
+    const scrubber = asInteractiveElement(root.querySelector(`[${BOOK_READER_ATTR.ACTION}="${BOOK_READER_ACTION.SCRUBBER}"]`));
     if (scrubber) { ev.preventDefault?.(); ev.stopPropagation?.(); scrubber.focus?.(); return; }
   }
 
@@ -128,7 +129,7 @@ export const handleBookReaderKeyDown = (
   if (!cmd) return;
   ev.preventDefault?.();
   ev.stopPropagation?.();
-  const focusTarget = isStage ? '[data-reader-stage="true"]' : undefined;
+  const focusTarget = isStage ? `[${BOOK_READER_ATTR.STAGE}="true"]` : undefined;
   if (cmd.kind === 'page') actions.navigate(cmd.nextPage, focusTarget);
   else if (cmd.kind === 'zoom') actions.setZoom(cmd.zoomPct, focusTarget);
 };

@@ -1,5 +1,10 @@
 import { escapeHtml, sanitizeCssUrl } from '@openwebclient/ui-kit/dom-utils';
 import {
+  CONTENT_DETAILS_KIND,
+  isContentDetailsKind,
+  type DetailsBusyAction,
+} from '../catalogEnums.ts';
+import {
   renderBreadcrumbsHtml,
   renderDetailsBodySections,
   type ContentBreadcrumb,
@@ -14,12 +19,6 @@ import {
 
 export type { ContentBreadcrumb, ContentCollectionItem, ContentDetailsItem, ContentDetailsKind, ContentEpisodeLike, ContentFeaturedEpisode, ContentLiveScheduleEntry, ContentSeasonLike };
 
-const CONTENT_DETAILS_KINDS: ReadonlyArray<ContentDetailsKind> = ['movie', 'series', 'live', 'collection', 'audio'];
-
-const isContentDetailsKind = (value: unknown): value is ContentDetailsKind => {
-  return CONTENT_DETAILS_KINDS.some((kind) => kind === value);
-};
-
 /**
  * Resolves the effective details presentation mode.
  * Recognized `contentKind` values take precedence; unrecognized runtime values are ignored and inferred
@@ -27,17 +26,17 @@ const isContentDetailsKind = (value: unknown): value is ContentDetailsKind => {
  */
 export const resolveContentDetailsKind = (item: ContentDetailsItem): ContentDetailsKind => {
   if (isContentDetailsKind(item.contentKind)) return item.contentKind;
-  if (Array.isArray(item.collectionItems)) return 'collection';
+  if (Array.isArray(item.collectionItems)) return CONTENT_DETAILS_KIND.COLLECTION;
 
   const kindUpper = String(item.kind ?? '').toUpperCase();
   const libraryUpper = String(item.libraryId ?? '').toUpperCase();
   const seasons = Array.isArray(item.seasons) ? item.seasons : [];
   const episodes = Array.isArray(item.episodes) ? item.episodes : [];
 
-  if (kindUpper.includes('AUDIO') || kindUpper.includes('MUSIC') || libraryUpper.includes('MUSIC')) return 'audio';
-  if (seasons.length > 0 || episodes.length > 0 || kindUpper.includes('SERIES')) return 'series';
-  if (Boolean(item['isLive']) || kindUpper.includes('LIVE')) return 'live';
-  return 'movie';
+  if (kindUpper.includes('AUDIO') || kindUpper.includes('MUSIC') || libraryUpper.includes('MUSIC')) return CONTENT_DETAILS_KIND.AUDIO;
+  if (seasons.length > 0 || episodes.length > 0 || kindUpper.includes('SERIES')) return CONTENT_DETAILS_KIND.SERIES;
+  if (Boolean(item['isLive']) || kindUpper.includes('LIVE')) return CONTENT_DETAILS_KIND.LIVE;
+  return CONTENT_DETAILS_KIND.MOVIE;
 };
 
 const resolveBadgeText = (kind: ContentDetailsKind, collectionCount: number): string => {
@@ -71,7 +70,7 @@ const resolvePrimaryCta = (kind: ContentDetailsKind): string => {
 };
 
 /** Busy-state descriptor for action and episode buttons inside `<sbc-content-details>`. */
-export type ContentDetailsBusyState = { action?: 'play' | 'watchlist' | 'download' | null; episodeId?: string | null };
+export type ContentDetailsBusyState = { action?: DetailsBusyAction | null; episodeId?: string | null };
 
 /** Builds the complete Shadow DOM HTML body for `<sbc-content-details>`. */
 export const renderContentDetailsHtml = (item: ContentDetailsItem, inWatchlist: boolean, busy?: ContentDetailsBusyState): string => {

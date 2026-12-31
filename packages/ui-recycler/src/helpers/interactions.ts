@@ -5,8 +5,16 @@ import {
   readRecordNumber as num,
 } from '@openwebclient/ui-kit/dom-utils';
 
+import {
+  isRecyclerNavKey,
+  RECYCLER_DATA_ATTR,
+  RECYCLER_FOCUS_KIND,
+  RECYCLER_NAV_KEY,
+  type RecyclerFocusKind,
+} from './enums.ts';
+
 /** Logical focus target preserved across virtualized rail re-renders. */
-export type Focus = { readonly k: 'c' | 'n'; readonly i: number };
+export type Focus = { readonly k: RecyclerFocusKind; readonly i: number };
 
 interface RailView {
   readonly it: ReadonlyArray<unknown>;
@@ -19,14 +27,12 @@ interface RailView {
   p(id: string | null): void;
 }
 
-const KEYS = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
-
 /** Applies focus to a rendered rail card or scroll control target. */
 export const focus = (root: ShadowRoot, t: Focus | null): void => {
   if (!t) return;
-  const sel = t.k === 'c' ? `button[data-index="${t.i}"]` : `button[data-scroll="${t.i}"]`;
+  const sel = t.k === RECYCLER_FOCUS_KIND.CARD ? `button[${RECYCLER_DATA_ATTR.INDEX}="${t.i}"]` : `button[${RECYCLER_DATA_ATTR.SCROLL}="${t.i}"]`;
   let node = root.querySelector(sel);
-  if (t.k === 'n' && node && el(node)?.disabled) node = root.querySelector(`button[data-scroll="${-t.i}"]`);
+  if (t.k === RECYCLER_FOCUS_KIND.NAV && node && el(node)?.disabled) node = root.querySelector(`button[${RECYCLER_DATA_ATTR.SCROLL}="${-t.i}"]`);
   el(node)?.focus?.();
 };
 
@@ -53,17 +59,17 @@ const key = (r: ShadowRoot, c: RailView, e: Event): void => {
   const ev: unknown = e;
   if (!kb(ev)) return;
   const k = ev.key;
-  if (!KEYS.includes(k) || ev.ctrlKey || ev.metaKey || ev.altKey || c.it.length === 0) return;
+  if (!isRecyclerNavKey(k) || ev.ctrlKey || ev.metaKey || ev.altKey || c.it.length === 0) return;
 
   const o = el(Reflect.get(ev, 'target'));
   if (!o) return;
   const card = o.classList.contains('card');
   if (!card && !o.classList.contains('viewport')) return;
 
-  const raw = Number(o.getAttribute('data-index'));
+  const raw = Number(o.getAttribute(RECYCLER_DATA_ATTR.INDEX));
   const total = c.it.length;
   const cur = card && Number.isFinite(raw) ? raw : c.at();
-  const next = k === 'Home' ? 0 : k === 'End' ? total - 1 : Math.min(total - 1, Math.max(0, cur + (k === 'ArrowRight' ? 1 : -1)));
+  const next = k === RECYCLER_NAV_KEY.HOME ? 0 : k === RECYCLER_NAV_KEY.END ? total - 1 : Math.min(total - 1, Math.max(0, cur + (k === RECYCLER_NAV_KEY.ARROW_RIGHT ? 1 : -1)));
 
   ev.preventDefault?.();
   ev.stopPropagation?.();
@@ -90,13 +96,13 @@ export const bind = (root: ShadowRoot, rail: RailView): void => {
   root.querySelectorAll('.rail-nav').forEach((btn) => {
     btn.addEventListener('click', () => {
       const w = rail.vw();
-      const d = Number(btn.getAttribute('data-scroll')) < 0 ? -1 : 1;
-      rail.to(root, rail.x + d * Math.max(rail.w, w - rail.w), w, { k: 'n', i: d });
+      const d = Number(btn.getAttribute(RECYCLER_DATA_ATTR.SCROLL)) < 0 ? -1 : 1;
+      rail.to(root, rail.x + d * Math.max(rail.w, w - rail.w), w, { k: RECYCLER_FOCUS_KIND.NAV, i: d });
     });
   });
 
   root.querySelectorAll('.card').forEach((btn) => {
-    btn.addEventListener('click', () => rail.p(btn.getAttribute('data-id')));
+    btn.addEventListener('click', () => rail.p(btn.getAttribute(RECYCLER_DATA_ATTR.ID)));
     btn.addEventListener('keydown', onKey);
   });
 };

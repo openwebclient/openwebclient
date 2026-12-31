@@ -1,5 +1,11 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_DESIGN_TOKENS } from '@openwebclient/ui-kit/tokens';
+import {
+  CATALOG_EVENT,
+  isMusicHubTab,
+  MUSIC_HUB_TAB,
+  type MusicHubTab,
+} from '../discovery/catalogEnums.ts';
 
 /** Album tracklist, time-synced lyrics, and audiobook chapter markers for `SbcMusicHub`. */
 export interface MusicHubState {
@@ -13,7 +19,7 @@ export interface MusicHubState {
 
 export class SbcMusicHub extends BaseElement {
   private _state: MusicHubState = { tracks: [] };
-  private _tab: 'tracks' | 'lyrics' | 'chapters' = 'tracks';
+  private _tab: MusicHubTab = MUSIC_HUB_TAB.TRACKS;
 
   set musicState(val: MusicHubState | null | undefined) {
     this._state = val ?? { tracks: [] };
@@ -31,12 +37,12 @@ export class SbcMusicHub extends BaseElement {
     const nowSec = st.currentTimeSec ?? 0;
 
     let bodyHtml = '';
-    if (this._tab === 'lyrics') {
+    if (this._tab === MUSIC_HUB_TAB.LYRICS) {
       const lines = st.lyrics ?? [];
       bodyHtml = lines.length
         ? lines.map((l) => `<div class="line ${l.timeSec <= nowSec ? 'active' : ''}">${escapeHtml(l.text)}</div>`).join('')
         : '<div class="muted">No synced lyrics available.</div>';
-    } else if (this._tab === 'chapters') {
+    } else if (this._tab === MUSIC_HUB_TAB.CHAPTERS) {
       const chapters = st.chapters ?? [];
       bodyHtml = chapters.length
         ? chapters.map((c) => `<div class="item"><span>${escapeHtml(c.title)}</span><button type="button" data-chapter="${c.startSec}">Jump (${c.startSec}s)</button></div>`).join('')
@@ -63,9 +69,9 @@ export class SbcMusicHub extends BaseElement {
           <button type="button" data-action="instant-mix">Instant Mix</button>
         </div>
         <div class="row">
-          <button type="button" class="${this._tab === 'tracks' ? 'tab-active' : ''}" data-tab="tracks">Tracks</button>
-          <button type="button" class="${this._tab === 'lyrics' ? 'tab-active' : ''}" data-tab="lyrics">Synced Lyrics</button>
-          <button type="button" class="${this._tab === 'chapters' ? 'tab-active' : ''}" data-tab="chapters">Chapters</button>
+          <button type="button" class="${this._tab === MUSIC_HUB_TAB.TRACKS ? 'tab-active' : ''}" data-tab="${MUSIC_HUB_TAB.TRACKS}">Tracks</button>
+          <button type="button" class="${this._tab === MUSIC_HUB_TAB.LYRICS ? 'tab-active' : ''}" data-tab="${MUSIC_HUB_TAB.LYRICS}">Synced Lyrics</button>
+          <button type="button" class="${this._tab === MUSIC_HUB_TAB.CHAPTERS ? 'tab-active' : ''}" data-tab="${MUSIC_HUB_TAB.CHAPTERS}">Chapters</button>
         </div>
         <div style="display:grid;gap:0.4rem;">${bodyHtml}</div>
       </section>
@@ -74,23 +80,23 @@ export class SbcMusicHub extends BaseElement {
     root.querySelectorAll('button[data-tab]').forEach((b) =>
       b.addEventListener('click', () => {
         const raw = b.getAttribute('data-tab');
-        this._tab = raw === 'lyrics' || raw === 'chapters' ? raw : 'tracks';
+        this._tab = isMusicHubTab(raw) ? raw : MUSIC_HUB_TAB.TRACKS;
         this.render();
       }),
     );
 
     root.querySelector('button[data-action="instant-mix"]')?.addEventListener('click', () => {
-      emitComponentEvent(this, 'sbc-music-action', { action: 'instant-mix', artistName: st.artistName });
+      emitComponentEvent(this, CATALOG_EVENT.MUSIC_ACTION, { action: 'instant-mix', artistName: st.artistName });
     });
 
     root.querySelectorAll('button[data-play]').forEach((b) =>
       b.addEventListener('click', () => {
-        emitComponentEvent(this, 'sbc-music-action', { action: 'play-track', trackId: b.getAttribute('data-play') });
+        emitComponentEvent(this, CATALOG_EVENT.MUSIC_ACTION, { action: 'play-track', trackId: b.getAttribute('data-play') });
       }),
     );
     root.querySelectorAll('button[data-chapter]').forEach((b) =>
       b.addEventListener('click', () => {
-        emitComponentEvent(this, 'sbc-music-action', { action: 'seek-chapter', startSec: Number(b.getAttribute('data-chapter') || 0) });
+        emitComponentEvent(this, CATALOG_EVENT.MUSIC_ACTION, { action: 'seek-chapter', startSec: Number(b.getAttribute('data-chapter') || 0) });
       }),
     );
   }

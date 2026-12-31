@@ -1,3 +1,4 @@
+import { HERO_BUSY_ACTION, type HeroBusyAction } from '../catalogEnums.ts';
 import { HERO_ICONS } from './heroStyles.ts';
 
 /** Text and button state mirrored into an already-rendered `SbcHero` while an ambient preview keeps playing. */
@@ -9,7 +10,7 @@ export interface HeroDomPatchInput {
   readonly dur: string;
   readonly title: string;
   readonly synopsis: string;
-  readonly busy: 'play' | 'watchlist' | null;
+  readonly busy: HeroBusyAction | null;
   readonly playCtaLabel: string;
   readonly listed: boolean;
   readonly muted: boolean;
@@ -20,7 +21,7 @@ const syncHeroButtons = (input: HeroDomPatchInput): void => {
   const playBtn = root.querySelector('button[data-action="play"]');
 
   if (playBtn) {
-    if (busy === 'play') {
+    if (busy === HERO_BUSY_ACTION.PLAY) {
       playBtn.setAttribute('aria-disabled', 'true');
       playBtn.setAttribute('aria-busy', 'true');
     } else {
@@ -29,14 +30,14 @@ const syncHeroButtons = (input: HeroDomPatchInput): void => {
     }
 
     const playSpan = playBtn.querySelector('span');
-    if (playSpan) playSpan.textContent = busy === 'play' ? 'Loading…' : playCtaLabel;
+    if (playSpan) playSpan.textContent = busy === HERO_BUSY_ACTION.PLAY ? 'Loading…' : playCtaLabel;
   }
 
   const wlBtn = root.querySelector('button[data-action="watchlist"]');
   if (wlBtn) {
     wlBtn.setAttribute('aria-pressed', listed ? 'true' : 'false');
 
-    if (busy === 'watchlist') {
+    if (busy === HERO_BUSY_ACTION.WATCHLIST) {
       wlBtn.setAttribute('aria-disabled', 'true');
       wlBtn.setAttribute('aria-busy', 'true');
     } else {
@@ -44,7 +45,7 @@ const syncHeroButtons = (input: HeroDomPatchInput): void => {
       wlBtn.removeAttribute('aria-busy');
     }
 
-    const wlLabel = busy === 'watchlist' ? 'Updating…' : listed ? 'Remove from List' : 'Add to List';
+    const wlLabel = busy === HERO_BUSY_ACTION.WATCHLIST ? 'Updating…' : listed ? 'Remove from List' : 'Add to List';
     wlBtn.innerHTML = `${listed ? '✓' : HERO_ICONS.plus}<span>${wlLabel}</span>`;
   }
 

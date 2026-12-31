@@ -1,6 +1,12 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue, tComponent } from '@openwebclient/ui-kit/dom-utils';
+import {
+  ACCOUNT_MIGRATION_MODE,
+  ACCOUNT_UI_EVENT,
+  isAccountMigrationMode,
+  type AccountMigrationMode,
+} from '../accountEnums.ts';
 
-export type AccountMigrationMode = 'migrate' | 'soft-register' | 'sso';
+export type { AccountMigrationMode };
 
 const MIGRATION_CSS = `:host{display:block;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
 .card{max-width:460px;background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:14px;padding:18px;display:grid;gap:12px}
@@ -18,7 +24,7 @@ input{width:100%;background:var(--sbc-surface-deep);color:var(--sbc-text);border
  * upgrade (`route-soft-registration`), and federated SSO handoff component.
  */
 export class SbcAccountMigration extends BaseElement {
-  #mode: AccountMigrationMode = 'migrate';
+  #mode: AccountMigrationMode = ACCOUNT_MIGRATION_MODE.MIGRATE;
   #legacyBrand = 'Legacy Account';
   #statusMessage = '';
 
@@ -38,12 +44,12 @@ export class SbcAccountMigration extends BaseElement {
     if (!root) return;
 
     const mode = this.#mode;
-    const body = mode === 'migrate'
+    const body = mode === ACCOUNT_MIGRATION_MODE.MIGRATE
       ? `<p class="muted">${escapeHtml(tComponent('migration.desc', `Merge your ${this.#legacyBrand} watchlist and watch history into OpenClient.`))}</p>
          <input id="mig-email" type="email" placeholder="Legacy account email" />
          <input id="mig-pass" type="password" placeholder="Legacy account password" />
          <button id="btn-migrate" class="primary" type="button">Merge Account & History</button>`
-      : mode === 'soft-register'
+      : mode === ACCOUNT_MIGRATION_MODE.SOFT_REGISTER
         ? `<p class="muted">Save your guest watch progress by attaching an email and password.</p>
            <input id="soft-email" type="email" placeholder="Email address" />
            <input id="soft-pass" type="password" placeholder="Create password" />
@@ -59,9 +65,9 @@ export class SbcAccountMigration extends BaseElement {
     root.innerHTML = `<style>${MIGRATION_CSS}</style>
       <section class="card" aria-label="Account Migration and Identity">
         <div class="tabs">
-          <button type="button" data-mode="migrate" class="${mode === 'migrate' ? 'active' : ''}">Migrate Legacy</button>
-          <button type="button" data-mode="soft-register" class="${mode === 'soft-register' ? 'active' : ''}">Soft Register</button>
-          <button type="button" data-mode="sso" class="${mode === 'sso' ? 'active' : ''}">SSO Sign-In</button>
+          <button type="button" data-mode="${ACCOUNT_MIGRATION_MODE.MIGRATE}" class="${mode === ACCOUNT_MIGRATION_MODE.MIGRATE ? 'active' : ''}">Migrate Legacy</button>
+          <button type="button" data-mode="${ACCOUNT_MIGRATION_MODE.SOFT_REGISTER}" class="${mode === ACCOUNT_MIGRATION_MODE.SOFT_REGISTER ? 'active' : ''}">Soft Register</button>
+          <button type="button" data-mode="${ACCOUNT_MIGRATION_MODE.SSO}" class="${mode === ACCOUNT_MIGRATION_MODE.SSO ? 'active' : ''}">SSO Sign-In</button>
         </div>
         ${body}
         ${this.#statusMessage ? `<div class="muted" role="status">${escapeHtml(this.#statusMessage)}</div>` : ''}
@@ -70,7 +76,7 @@ export class SbcAccountMigration extends BaseElement {
     root.querySelectorAll<HTMLElement>('[data-mode]').forEach((btn: HTMLElement) => {
       btn.addEventListener('click', () => {
         const raw = btn.getAttribute('data-mode');
-        this.#mode = raw === 'soft-register' || raw === 'sso' ? raw : 'migrate';
+        this.#mode = isAccountMigrationMode(raw) ? raw : ACCOUNT_MIGRATION_MODE.MIGRATE;
         this.render();
       });
     });
@@ -78,22 +84,22 @@ export class SbcAccountMigration extends BaseElement {
     root.querySelector('#btn-migrate')?.addEventListener('click', () => {
       const email = readElementValue(root.querySelector('#mig-email')).trim();
       const password = readElementValue(root.querySelector('#mig-pass'));
-      emitComponentEvent(this, 'sbc-account-migration', { action: 'migrate', email, hasPassword: Boolean(password) });
+      emitComponentEvent(this, ACCOUNT_UI_EVENT.ACCOUNT_MIGRATION, { action: ACCOUNT_MIGRATION_MODE.MIGRATE, email, hasPassword: Boolean(password) });
     });
 
     root.querySelector('#btn-soft')?.addEventListener('click', () => {
       const email = readElementValue(root.querySelector('#soft-email')).trim();
       const password = readElementValue(root.querySelector('#soft-pass'));
-      emitComponentEvent(this, 'sbc-account-migration', { action: 'soft-register', email, hasPassword: Boolean(password) });
+      emitComponentEvent(this, ACCOUNT_UI_EVENT.ACCOUNT_MIGRATION, { action: ACCOUNT_MIGRATION_MODE.SOFT_REGISTER, email, hasPassword: Boolean(password) });
     });
 
     root.querySelector('#btn-skip-soft')?.addEventListener('click', () => {
-      emitComponentEvent(this, 'sbc-account-migration', { action: 'skip-guest' });
+      emitComponentEvent(this, ACCOUNT_UI_EVENT.ACCOUNT_MIGRATION, { action: 'skip-guest' });
     });
 
     root.querySelectorAll<HTMLElement>('[data-sso]').forEach((btn: HTMLElement) => {
       btn.addEventListener('click', () => {
-        emitComponentEvent(this, 'sbc-account-migration', { action: 'sso', provider: btn.getAttribute('data-sso') });
+        emitComponentEvent(this, ACCOUNT_UI_EVENT.ACCOUNT_MIGRATION, { action: ACCOUNT_MIGRATION_MODE.SSO, provider: btn.getAttribute('data-sso') });
       });
     });
   }

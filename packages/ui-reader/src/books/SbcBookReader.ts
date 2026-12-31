@@ -1,6 +1,12 @@
 import { decodeBookArchive, type DecodeBookArchiveOptions } from '@openwebclient/media-parsers';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { bindBookReaderShadowEvents } from './helpers/bookReaderBind.ts';
+import {
+  BOOK_READER_DIRECTION,
+  BOOK_READER_EVENT,
+  BOOK_READER_FIT_MODE,
+  BOOK_READER_MODE,
+} from './helpers/bookReaderEnums.ts';
 import { handleBookReaderKeyDown, restoreBookReaderFocus } from './helpers/bookReaderEvents.ts';
 import type { BookReaderState } from './helpers/bookReaderHelpers.ts';
 import { renderBookReaderTemplate } from './helpers/bookReaderTemplate.ts';
@@ -9,7 +15,7 @@ export type { BookReaderChapterOption, BookReaderFitMode, BookReaderPage, BookRe
 
 export class SbcBookReader extends BaseElement {
   private _state: BookReaderState = {
-    title: 'Document', pages: [], currentPage: 0, zoomPct: 100, readingMode: 'single', readingDirection: 'ltr', fitMode: 'height', hudVisible: true,
+    title: 'Document', pages: [], currentPage: 0, zoomPct: 100, readingMode: BOOK_READER_MODE.SINGLE, readingDirection: BOOK_READER_DIRECTION.LTR, fitMode: BOOK_READER_FIT_MODE.HEIGHT, hudVisible: true,
   };
   private _revokeArchive: (() => void) | null = null;
   private _pendingFocusSelector: string | null = null;
@@ -17,8 +23,8 @@ export class SbcBookReader extends BaseElement {
 
   set bookState(val: BookReaderState | null | undefined) {
     this._state = val
-      ? { currentPage: 0, zoomPct: 100, readingMode: 'single', readingDirection: 'ltr', fitMode: 'height', hudVisible: true, ...val }
-      : { title: 'Document', pages: [], currentPage: 0, readingDirection: 'ltr', fitMode: 'height', hudVisible: true };
+      ? { currentPage: 0, zoomPct: 100, readingMode: BOOK_READER_MODE.SINGLE, readingDirection: BOOK_READER_DIRECTION.LTR, fitMode: BOOK_READER_FIT_MODE.HEIGHT, hudVisible: true, ...val }
+      : { title: 'Document', pages: [], currentPage: 0, readingDirection: BOOK_READER_DIRECTION.LTR, fitMode: BOOK_READER_FIT_MODE.HEIGHT, hudVisible: true };
     this.render();
   }
   get bookState(): BookReaderState { return this._state; }
@@ -30,7 +36,7 @@ export class SbcBookReader extends BaseElement {
     this._revokeArchive = decoded.revoke;
     this.bookState = decoded.state;
 
-    emitComponentEvent(this, 'sbc-reader-loaded', {
+    emitComponentEvent(this, BOOK_READER_EVENT.LOADED, {
       title: decoded.state.title, format: decoded.state.format, totalPages: decoded.state.pages.length,
     });
     return this._state;
@@ -42,7 +48,7 @@ export class SbcBookReader extends BaseElement {
         navigate: (nextPage, focusSelector) => this._navigate(nextPage, focusSelector),
         setZoom: (zoomPct, focusSelector) => {
           this._pendingFocusSelector = focusSelector ?? null;
-          this._state = { ...this._state, fitMode: 'custom', zoomPct };
+          this._state = { ...this._state, fitMode: BOOK_READER_FIT_MODE.CUSTOM, zoomPct };
           this.render();
         },
       });
@@ -69,7 +75,7 @@ export class SbcBookReader extends BaseElement {
     this._pendingFocusSelector = focusSelector ?? null;
     this._state = { ...this._state, currentPage: clamped };
     this.render();
-    emitComponentEvent(this, 'sbc-reader-progress', {
+    emitComponentEvent(this, BOOK_READER_EVENT.PROGRESS, {
       page: clamped,
       totalPages: total,
       pct: Math.round(((clamped + 1) / total) * 100),
@@ -85,7 +91,7 @@ export class SbcBookReader extends BaseElement {
     bindBookReaderShadowEvents(this, root, this._state, {
       navigate: (nextPage, focusSel) => this._navigate(nextPage, focusSel),
       emitChapter: (chapterId) => {
-        if (chapterId) emitComponentEvent(this, 'sbc-reader-chapter', { chapterId, seriesId: this._state.seriesId });
+        if (chapterId) emitComponentEvent(this, BOOK_READER_EVENT.CHAPTER, { chapterId, seriesId: this._state.seriesId });
       },
       updateState: (next, focusSel) => {
         this._pendingFocusSelector = focusSel ?? null;

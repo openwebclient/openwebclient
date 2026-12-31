@@ -3,6 +3,7 @@ import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, keepShad
 import { getActiveTheme, subscribeTheme } from '@openwebclient/ui-kit/theme';
 import { HERO_ICONS, HERO_STYLES } from './helpers/heroStyles.ts';
 import { patchHeroDomInPlace } from './helpers/heroDomPatch.ts';
+import { CATALOG_EVENT, HERO_BUSY_ACTION, HERO_OBSERVED_ATTR, type HeroBusyAction } from './catalogEnums.ts';
 
 /** Featured showcase title metadata displayed in the `SbcHero` cinema billboard. */
 export interface HeroItemLike {
@@ -15,11 +16,10 @@ const DEFAULT_HERO_ITEM: HeroItemLike = Object.freeze({
   id: 'featured-1', title: 'Featured Program', rating: 'PG', year: 2026, kind: 'FEATURE', durationLabel: '60m',
   synopsis: 'Unbranded reference media item composed for browser, Smart TV, and game console clients.',
 });
-type HeroBusyAction = 'play' | 'watchlist';
 const FOCUS_ATTRS = ['data-action', 'data-preview-toggle', 'data-preview-mute'];
 
 export class SbcHero extends BaseElement {
-  static observedAttributes = ['preview-url', 'full-bleed'];
+  static observedAttributes = [HERO_OBSERVED_ATTR.PREVIEW_URL, HERO_OBSERVED_ATTR.FULL_BLEED];
   private _item: HeroItemLike | null = null;
   private _previewUrl = '';
   private _previewGate: AmbientPreviewGateInput | null = null;
@@ -69,8 +69,8 @@ export class SbcHero extends BaseElement {
   set fullBleed(val: boolean) { this._fullBleed = Boolean(val); this.toggleAttribute?.('full-bleed', this._fullBleed); }
 
   attributeChangedCallback(name: string, _prev: string | null, next: string | null): void {
-    if (name === 'full-bleed') this._fullBleed = next !== null;
-    if (name === 'preview-url') {
+    if (name === HERO_OBSERVED_ATTR.FULL_BLEED) this._fullBleed = next !== null;
+    if (name === HERO_OBSERVED_ATTR.PREVIEW_URL) {
       this._previewUrl = next?.trim() ?? '';
       this._previewActive = Boolean(this._previewUrl && this.isPreviewAllowed());
       this.render();
@@ -121,13 +121,13 @@ export class SbcHero extends BaseElement {
     this._renderedVideoKey = nextVideoKey;
     const a = ' aria-disabled="true" aria-busy="true"';
 
-    root.innerHTML = `<section class="hero"><div class="hero-media">${artUrl ? `<img class="hero-img" src="${escapeHtml(artUrl)}" alt="" />` : ''}${showVideo ? `<video class="hero-video" src="${escapeHtml(previewUrl)}" ${artUrl ? `poster="${escapeHtml(artUrl)}"` : ''} autoplay playsinline loop preload="metadata" ${this._muted ? 'muted' : ''}></video>` : ''}<div class="hero-scrim-h" aria-hidden="true"></div><div class="hero-scrim-v" aria-hidden="true"></div></div><div class="hero-body"><div class="eyebrow"><span class="kind-pill">${escapeHtml(kind)}</span><span class="meta">${escapeHtml(item.rating || 'NR')} · ${escapeHtml(item.year || '')}${escapeHtml(dur)}</span></div><h2>${escapeHtml(item.title)}</h2><p>${escapeHtml(item.synopsis || '')}</p><div class="actions"><button type="button" class="cta play" data-action="play"${b === 'play' ? a : ''}>${HERO_ICONS.play}<span>${escapeHtml(b === 'play' ? 'Loading…' : theme.brand.playCtaLabel)}</span></button><button type="button" class="cta secondary" data-action="watchlist" aria-pressed="${listed ? 'true' : 'false'}"${b === 'watchlist' ? a : ''}>${listed ? '✓' : HERO_ICONS.plus}<span>${b === 'watchlist' ? 'Updating…' : listed ? 'Remove from List' : 'Add to List'}</span></button><button type="button" class="cta secondary" data-action="details">${HERO_ICONS.info}<span>More Info</span></button></div></div>${previewUrl ? `<div class="preview-controls">${showVideo ? `<button type="button" class="icon-btn" data-preview-mute="true" aria-label="${this._muted ? 'Unmute preview' : 'Mute preview'}">${this._muted ? HERO_ICONS.volOff : HERO_ICONS.volOn}<span>${this._muted ? 'Muted' : 'Sound'}</span></button>` : ''}<button type="button" class="icon-btn" data-preview-toggle="true" aria-pressed="${showVideo ? 'true' : 'false'}">${showVideo ? 'Stop Preview' : 'Preview'}</button></div>` : ''}</section>`;
+    root.innerHTML = `<section class="hero"><div class="hero-media">${artUrl ? `<img class="hero-img" src="${escapeHtml(artUrl)}" alt="" />` : ''}${showVideo ? `<video class="hero-video" src="${escapeHtml(previewUrl)}" ${artUrl ? `poster="${escapeHtml(artUrl)}"` : ''} autoplay playsinline loop preload="metadata" ${this._muted ? 'muted' : ''}></video>` : ''}<div class="hero-scrim-h" aria-hidden="true"></div><div class="hero-scrim-v" aria-hidden="true"></div></div><div class="hero-body"><div class="eyebrow"><span class="kind-pill">${escapeHtml(kind)}</span><span class="meta">${escapeHtml(item.rating || 'NR')} · ${escapeHtml(item.year || '')}${escapeHtml(dur)}</span></div><h2>${escapeHtml(item.title)}</h2><p>${escapeHtml(item.synopsis || '')}</p><div class="actions"><button type="button" class="cta play" data-action="play"${b === HERO_BUSY_ACTION.PLAY ? a : ''}>${HERO_ICONS.play}<span>${escapeHtml(b === HERO_BUSY_ACTION.PLAY ? 'Loading…' : theme.brand.playCtaLabel)}</span></button><button type="button" class="cta secondary" data-action="watchlist" aria-pressed="${listed ? 'true' : 'false'}"${b === HERO_BUSY_ACTION.WATCHLIST ? a : ''}>${listed ? '✓' : HERO_ICONS.plus}<span>${b === HERO_BUSY_ACTION.WATCHLIST ? 'Updating…' : listed ? 'Remove from List' : 'Add to List'}</span></button><button type="button" class="cta secondary" data-action="details">${HERO_ICONS.info}<span>More Info</span></button></div></div>${previewUrl ? `<div class="preview-controls">${showVideo ? `<button type="button" class="icon-btn" data-preview-mute="true" aria-label="${this._muted ? 'Unmute preview' : 'Mute preview'}">${this._muted ? HERO_ICONS.volOff : HERO_ICONS.volOn}<span>${this._muted ? 'Muted' : 'Sound'}</span></button>` : ''}<button type="button" class="icon-btn" data-preview-toggle="true" aria-pressed="${showVideo ? 'true' : 'false'}">${showVideo ? 'Stop Preview' : 'Preview'}</button></div>` : ''}</section>`;
     adoptSharedStyles(root, 'sbc-hero', HERO_STYLES);
 
     root.querySelectorAll('button[data-action]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (btn.getAttribute('aria-disabled') === 'true' || btn.hasAttribute('disabled')) return;
-        emitComponentEvent(this, 'sbc-hero-action', { action: btn.getAttribute('data-action'), item: this._currentItem });
+        emitComponentEvent(this, CATALOG_EVENT.HERO_ACTION, { action: btn.getAttribute('data-action'), item: this._currentItem });
       });
     });
     root.querySelector('[data-preview-toggle]')?.addEventListener('click', () => { this._previewActive = !this._previewActive && this.isPreviewAllowed(); this.render(); });

@@ -1,5 +1,6 @@
 import { adoptSharedStyles } from '@openwebclient/ui-kit';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, keepShadowFocus } from '@openwebclient/ui-kit/dom-utils';
+import { CATALOG_EVENT } from './catalogEnums.ts';
 import {
   renderContentDetailsHtml, resolveContentDetailsKind,
   type ContentBreadcrumb, type ContentCollectionItem, type ContentDetailsBusyState, type ContentDetailsItem,
@@ -60,22 +61,22 @@ export class SbcContentDetails extends BaseElement {
     const eps = Array.isArray(item.episodes) ? item.episodes : [];
     const col = Array.isArray(item.collectionItems) ? item.collectionItems : [];
 
-    this.on(root, 'button[data-crumb-path]', (btn) => { const path = btn.getAttribute('data-crumb-path'); if (path) emitComponentEvent(this, 'sbc-navigate', { path }); });
-    this.on(root, 'button[data-action]', (btn) => { if (!off(btn)) emitComponentEvent(this, 'sbc-details-action', { action: btn.getAttribute('data-action'), item }); });
+    this.on(root, 'button[data-crumb-path]', (btn) => { const path = btn.getAttribute('data-crumb-path'); if (path) emitComponentEvent(this, CATALOG_EVENT.NAVIGATE, { path }); });
+    this.on(root, 'button[data-action]', (btn) => { if (!off(btn)) emitComponentEvent(this, CATALOG_EVENT.DETAILS_ACTION, { action: btn.getAttribute('data-action'), item }); });
 
-    this.on(root, 'button[data-season]', (btn) => { const seasonId = btn.getAttribute('data-season'); if (seasonId) emitComponentEvent(this, 'sbc-select-season', { item, seasonId }); });
+    this.on(root, 'button[data-season]', (btn) => { const seasonId = btn.getAttribute('data-season'); if (seasonId) emitComponentEvent(this, CATALOG_EVENT.SELECT_SEASON, { item, seasonId }); });
     this.on(root, 'button[data-featured-episode]', () => {
-      if (item.featuredEpisode) emitComponentEvent(this, 'sbc-select-episode', { item: this._item, episode: item.featuredEpisode });
+      if (item.featuredEpisode) emitComponentEvent(this, CATALOG_EVENT.SELECT_EPISODE, { item: this._item, episode: item.featuredEpisode });
     });
     this.on(root, 'button[data-episode]', (btn) => {
       if (off(btn)) return;
       const episode = eps.find((entry) => entry.id === btn.getAttribute('data-episode'));
-      emitComponentEvent(this, 'sbc-select-episode', { item: this._item, episode });
+      emitComponentEvent(this, CATALOG_EVENT.SELECT_EPISODE, { item: this._item, episode });
     });
 
     this.on(root, 'button[data-collection-item]', (btn) => {
       const selected = col.find((entry) => entry.id === btn.getAttribute('data-collection-item'));
-      if (selected) emitComponentEvent(this, 'sbc-select-item', { id: selected.id, item: selected });
+      if (selected) emitComponentEvent(this, CATALOG_EVENT.SELECT_ITEM, { id: selected.id, item: selected });
     });
   }
 
