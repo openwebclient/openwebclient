@@ -11,3 +11,4 @@ export {
   type ConformanceOptions,
   type ConformanceRunReport,
 } from './runConformance.ts';
+export { verifySubtitleTrackDeliveryDescriptors } from './subtitleChecks.ts';

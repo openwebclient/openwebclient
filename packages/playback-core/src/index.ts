@@ -42,3 +42,12 @@ export {
   type CustomAbrOptions,
   type CustomAbrTelemetrySnapshot,
 } from './abr/index.ts';
+export {
+  createSubtitleFallbackResolver,
+  diffSubtitleTrackManifest,
+  fetchSubtitleWithFallback,
+  type FetchSubtitleFallbackOptions,
+  type FetchSubtitleFallbackResult,
+  type SubtitleTextFetcher,
+  type SubtitleTrackManifestDiff,
+} from './subtitles/index.ts';

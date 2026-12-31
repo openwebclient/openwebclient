@@ -31,6 +31,23 @@ describe('playerCaptionSync', () => {
     assert.equal(missing.status, 'source-unavailable');
     assert.ok(el._els.subtitleStatus?.textContent?.includes('no embedded caption track'));
     assert.equal(el._els.caption.style.display, 'none');
+
+    const burnIn = syncCaption(
+      el._els,
+      { ...DEFAULT_PLAYER_STATE, subtitleTrack: 'ja', positionSec: 2 },
+      '',
+      [],
+      {
+        subtitleLoadError: {
+          kind: 'bitmap-burnin-required',
+          message: 'Bitmap subtitle track requires server-side burn-in transcode',
+          action: 'transcode-burn-in',
+        },
+      },
+    );
+    assert.equal(burnIn.status, 'bitmap-burnin-required');
+    assert.equal(burnIn.action, 'transcode-burn-in');
+    assert.equal(el._els.subtitleStatus?.getAttribute?.('data-action'), 'transcode-burn-in');
     el.disconnectedCallback();
   });
 });

@@ -1,5 +1,13 @@
 export { MEDIA_ITEM_KINDS, type MediaEpisode, type MediaItem, type MediaItemKind, type MediaSeason, type RawMediaItemInput, type SkipSegment } from './media.ts';
 export type {
+  SubtitleDiagnosticState,
+  SubtitleDiagnosticStatus,
+  SubtitleFallbackResolution,
+  SubtitleFallbackResolverPort,
+  SubtitleRecoveryAction,
+  SubtitleTrackDeliveryDescriptor,
+} from './subtitleDelivery.ts';
+export type {
   BackendCapabilities, BackendUser, HomeFeedResult, HttpRequestOptions, JsonHttpRequest, MediaBackendContract, PlaybackInfoResult,
   ProfileRecord
 } from './backend.ts';

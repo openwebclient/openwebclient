@@ -1,6 +1,13 @@
 import { fetchJellyfinSkipSegments } from './skipSegments.ts';
+import {
+  IMAGE_SUBTITLE_CODECS,
+  appendApiKey,
+  buildAbsoluteUrl,
+  buildJellyfinSubtitleFallbackUrls,
+  isImageSubtitleCodec,
+} from './subtitleDeliveryUrls.ts';
 
-export { fetchJellyfinSkipSegments };
+export { buildJellyfinSubtitleFallbackUrls, fetchJellyfinSkipSegments, isImageSubtitleCodec };
 
 /** Minimal Jellyfin media stream descriptor returned inside `MediaSources[].MediaStreams`. */
 export interface JellyfinMediaStream {
@@ -38,22 +45,13 @@ export interface DirectPlayDiagnostics {
 export interface JellyfinSubtitleAssets {
   readonly assSubtitleUrl: string | null;
   readonly subtitlesUrl: string | null;
+  readonly fallbackUrls: ReadonlyArray<string>;
+  readonly requiresServerBurnIn: boolean;
   readonly fontAttachmentUrls: string[];
 }
 
 const FONT_EXT_RE = /\.(ttf|otf|woff|woff2|ttc)$/i;
-const IMAGE_SUBTITLE_CODECS = new Set(['pgssub', 'dvdsub', 'dvbsub', 'hdmv_pgs_subtitle', 'dvd_subtitle', 'xsub']);
 const TEXT_SUBTITLE_CODECS = new Set(['srt', 'subrip', 'vtt', 'webvtt', 'mov_text', 'ttml', 'smi']);
-
-const buildAbsoluteUrl = (origin: string, maybeRelative: string): string => {
-  if (/^https?:\/\//i.test(maybeRelative)) return maybeRelative;
-  return `${origin}${maybeRelative.startsWith('/') ? '' : '/'}${maybeRelative}`;
-};
-
-const appendApiKey = (url: string, accessToken?: string | null): string => {
-  if (!accessToken || /[?&]api_key=/i.test(url)) return url;
-  return `${url}${url.includes('?') ? '&' : '?'}api_key=${encodeURIComponent(accessToken)}`;
-};
 
 const parseTranscodeUrlReasons = (transcodingUrl: string): string[] => {
   try {
@@ -130,5 +128,10 @@ export const extractJellyfinSubtitleAssets = (
     .map((s) => (s.DeliveryUrl ? appendApiKey(buildAbsoluteUrl(origin, s.DeliveryUrl), accessToken) : null))
     .filter((u): u is string => Boolean(u));
 
-  return { assSubtitleUrl, subtitlesUrl, fontAttachmentUrls };
+  const requiresServerBurnIn = Boolean(preferred && isImageSubtitleCodec(preferred.Codec));
+  const fallbackUrls = preferred && !requiresServerBurnIn
+    ? buildJellyfinSubtitleFallbackUrls(origin, itemId, mediaSourceId, preferred, accessToken)
+    : [];
+
+  return { assSubtitleUrl, subtitlesUrl, fallbackUrls, requiresServerBurnIn, fontAttachmentUrls };
 };

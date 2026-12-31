@@ -28,6 +28,9 @@
       "path": "../media-parsers"
     },
     {
+      "path": "../playback-core"
+    },
+    {
       "path": "../primitives"
     },
     {

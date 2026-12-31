@@ -1,4 +1,4 @@
-import type { SkipSegment } from '@openwebclient/data-types/media';
+import type { SkipSegment, SubtitleRecoveryAction } from '@openwebclient/data-types/media';
 import type { ParsedBif } from '@openwebclient/media-parsers/bif';
 import type { LibassSubtitleBridge } from '@openwebclient/subtitle-ass/assRendererBridge';
 import type { DrmConfigInput, QosMetrics, StreamAdapterLike, SubtitleCue } from '@openwebclient/media-core/types';
@@ -66,6 +66,13 @@ export interface PlayerDriverLike {
   destroy(): void;
 }
 
+/** Structured subtitle load error attached to a player host. */
+export interface SubtitleLoadError {
+  readonly kind: 'fetch-error' | 'parse-error' | 'render-error' | 'bitmap-burnin-required' | 'extraction-failed';
+  readonly message: string;
+  readonly action?: SubtitleRecoveryAction;
+}
+
 /** Internal host contract shared between `SbcVideoPlayer` and its event/loader controllers. */
 export interface VideoPlayerHostLike extends EventTarget {
   _els: PlayerElements | null;
@@ -83,7 +90,9 @@ export interface VideoPlayerHostLike extends EventTarget {
   _subtitleDiag?: SubtitleDiagnostics;
   _manualCaption?: string;
   _subStatusTimer?: ReturnType<typeof setTimeout> | null;
-  _subtitleLoadError?: { kind: 'fetch-error' | 'parse-error' | 'render-error'; message: string } | null;
+  _subtitleFallbackActive?: boolean;
+  _lastSubtitleTrackManifest?: ReadonlyArray<string>;
+  _subtitleLoadError?: SubtitleLoadError | null;
   _unbindTracks?: (() => void) | null;
   _skipSegments?: SkipSegment[];
   _autoSkipIntros?: boolean;

@@ -4,7 +4,7 @@ import type { LibassSubtitleBridge } from '@openwebclient/subtitle-ass/assRender
 import type { QosMetrics, SubtitleCue } from '@openwebclient/data-types/player';
 import { BaseElement, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { createBifThumbPreview } from './bifThumbPreview.ts';
-import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerDriverLike, type PlayerViewState, type SkipUndoState, type SubtitleDiagnostics } from './constants.ts';
+import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerDriverLike, type PlayerViewState, type SkipUndoState, type SubtitleDiagnostics, type SubtitleLoadError } from './constants.ts';
 import { createInitialPlayerViewState } from './sync/playerDefaults.ts';
 import { getPlayerPreferences, updatePlayerPreferences, type PlayerQualityCeiling, type PlayerSkipMode } from './sync/playerPreferences.ts';
 import { setPlayerPlaybackSpeed, setPlayerQualityCeiling } from './controllers/playback/playbackPreferencesController.ts';
@@ -31,8 +31,8 @@ export class SbcVideoPlayer extends BaseElement {
   _cues: SubtitleCue[] = [];
   _liveStartPosSec: number | null = null;
   _streamTextTracks: string[] = [];
-  _subtitleDiag: SubtitleDiagnostics = DEFAULT_SUBTITLE_DIAGNOSTICS;
-  _subtitleLoadError: { kind: 'fetch-error' | 'parse-error' | 'render-error'; message: string } | null = null;
+  _subtitleDiag: SubtitleDiagnostics = DEFAULT_SUBTITLE_DIAGNOSTICS; _subtitleFallbackActive = false;
+  _subtitleLoadError: SubtitleLoadError | null = null;
   _subStatusTimer: ReturnType<typeof setTimeout> | null = null;
   _unbindTracks: (() => void) | null = null;
   _skipSegments: SkipSegment[] = []; _skipItemId: string | null = null; _playbackStatusText = '';

@@ -33,6 +33,7 @@ export const updatePlayerCaption = (host: VideoPlayerHostLike & {
   const next = syncCaption(host._els, host._state, host._manualCaption ?? '', host._cues, {
     liveStartPosSec: host._liveStartPosSec ?? null,
     streamTextTracks: host._streamTextTracks ?? [],
+    fallbackActive: Boolean(host._subtitleFallbackActive),
     subtitleLoadError: host._subtitleLoadError ?? null,
     hasAssBridge: Boolean(host._assBridge),
   });
