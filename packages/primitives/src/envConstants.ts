@@ -37,3 +37,24 @@ export const SERVER_PROVIDER_FLAVORS = /*#__PURE__*/ Object.freeze({
   PEERTUBE: 'peertube',
   CUSTOM: 'custom',
 } as const);
+
+const CANONICAL_BACKEND_ENV_SET: ReadonlySet<string> = new Set(Object.values(CANONICAL_BACKEND_ENVS));
+const CANONICAL_CLIENT_ENV_SET: ReadonlySet<string> = new Set(Object.values(CANONICAL_CLIENT_ENVS));
+const BACKEND_ENV_LEVEL_SET: ReadonlySet<string> = new Set(Object.values(BACKEND_ENV_LEVELS));
+const SERVER_PROVIDER_FLAVOR_SET: ReadonlySet<string> = new Set(Object.values(SERVER_PROVIDER_FLAVORS));
+
+/** Runtime type guard verifying whether a value is a canonical backend environment ID. */
+export const isCanonicalBackendEnv = (value: unknown): value is (typeof CANONICAL_BACKEND_ENVS)[keyof typeof CANONICAL_BACKEND_ENVS] =>
+  typeof value === 'string' && CANONICAL_BACKEND_ENV_SET.has(value);
+
+/** Runtime type guard verifying whether a value is a canonical client environment ID. */
+export const isCanonicalClientEnv = (value: unknown): value is (typeof CANONICAL_CLIENT_ENVS)[keyof typeof CANONICAL_CLIENT_ENVS] =>
+  typeof value === 'string' && CANONICAL_CLIENT_ENV_SET.has(value);
+
+/** Runtime type guard verifying whether a value is a canonical backend environment tier level. */
+export const isBackendEnvLevel = (value: unknown): value is (typeof BACKEND_ENV_LEVELS)[keyof typeof BACKEND_ENV_LEVELS] =>
+  typeof value === 'string' && BACKEND_ENV_LEVEL_SET.has(value);
+
+/** Runtime type guard verifying whether a value is a canonical server provider flavor. */
+export const isServerProviderFlavor = (value: unknown): value is (typeof SERVER_PROVIDER_FLAVORS)[keyof typeof SERVER_PROVIDER_FLAVORS] =>
+  typeof value === 'string' && SERVER_PROVIDER_FLAVOR_SET.has(value);

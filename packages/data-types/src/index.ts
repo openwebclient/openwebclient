@@ -1,13 +1,14 @@
-export { MEDIA_ITEM_KINDS, type MediaEpisode, type MediaItem, type MediaItemKind, type MediaSeason, type RawMediaItemInput, type SkipSegment } from './media.ts';
 export {
-  IMAGE_SUBTITLE_CODECS,
-  isImageSubtitleCodec,
-  type SubtitleDiagnosticState,
-  type SubtitleDiagnosticStatus,
-  type SubtitleFallbackResolution,
-  type SubtitleFallbackResolverPort,
-  type SubtitleRecoveryAction,
-  type SubtitleTrackDeliveryDescriptor,
+  MEDIA_ITEM_KINDS, MEDIA_ITEM_KIND_VALUES, READER_FORMAT, READER_FORMATS, READING_DIRECTION, READING_DIRECTIONS,
+  isMediaItemKind, isReaderFormat, isReadingDirection, type MediaChapter, type MediaEpisode, type MediaItem,
+  type MediaItemKind, type MediaSeason, type RawMediaItemInput, type ReaderFormat, type ReaderPageDescriptor,
+  type ReadingDirection, type SkipSegment
+} from './media.ts';
+export {
+  IMAGE_SUBTITLE_CODECS, SUBTITLE_DIAGNOSTIC_STATE, SUBTITLE_DIAGNOSTIC_STATES, SUBTITLE_RECOVERY_ACTION,
+  SUBTITLE_RECOVERY_ACTIONS, isImageSubtitleCodec, isSubtitleDiagnosticState, isSubtitleRecoveryAction,
+  type SubtitleDiagnosticState, type SubtitleDiagnosticStatus, type SubtitleFallbackResolution,
+  type SubtitleFallbackResolverPort, type SubtitleRecoveryAction, type SubtitleTrackDeliveryDescriptor
 } from './subtitleDelivery.ts';
 export type {
   BackendCapabilities, BackendUser, HomeFeedResult, HttpRequestOptions, JsonHttpRequest, MediaBackendContract, PlaybackInfoResult,
@@ -20,9 +21,10 @@ export type {
   ResolvedClientEnvConfig, ResolvedRuntimeBootConfig, RuntimeEnvSignals, SavedServerProfile, SignedRuntimeConfigOverlay,
   SpaDeploymentSurfaceConfig, SpaSurfaceId, UrlToClientEnvEntry, UrlToClientEnvMap
 } from './env/index.ts';
-export type {
-  ClientStateLike, EnvBackendRouteResult, ReactiveRuntimeConfigSlice, RuntimeConfigSnapshotLike, RuntimeConfigStateHolder,
-  RuntimeConfigTransitionReason, RuntimeConfigUpdatedDetail, ServerConnectionProfile, TransportMode
+export {
+  TRANSPORT_MODE, TRANSPORT_MODES, isTransportMode, type ClientStateLike, type EnvBackendRouteResult,
+  type ReactiveRuntimeConfigSlice, type RuntimeConfigSnapshotLike, type RuntimeConfigStateHolder,
+  type RuntimeConfigTransitionReason, type RuntimeConfigUpdatedDetail, type ServerConnectionProfile, type TransportMode
 } from './reactiveConfig.ts';
 export {
   L0_CONTRACT_VERSION, type ContractError, type ContractErrorOptions, type L0Capabilities, type L0DrmScheme, type L0EnvelopeMeta,
@@ -41,7 +43,7 @@ export {
   type PhotoAssetDescriptor, type RichMediaExtension, type RichPlaylistDescriptor, type ScheduledTaskSummary, type VodEpisodeSummary,
   type VodLibraryExtension, type VodMediaSegment, type VodPlayState, type VodSeasonSummary, type VodSeriesSummary, type VodTrickplaySheet
 } from './l1/index.ts';
-export type { LogEntry, LogLevel, LogSink, StructuredLogger } from './logger.ts';
+export { LOG_LEVEL, LOG_LEVELS, isLogLevel, type LogEntry, type LogLevel, type LogSink, type StructuredLogger } from './logger.ts';
 export {
   isMediaErrorCode, isPlaybackStatus, isPlayerCommand, isPlayerEvent, isPlayMethod, MEDIA_ERROR_CODE, MEDIA_ERROR_CODES,
   MEDIA_ERROR_NAME, PLAY_METHOD, PLAY_METHODS, PLAYBACK_EVENT_PREFIX, PLAYBACK_STATUS, PLAYBACK_STATUSES, PLAYER_COMMAND,
@@ -62,14 +64,18 @@ export type {
   StoreAction, StoreReducer, TelemetryEnvelope, TelemetryPipeline, Unsubscribe
 } from './runtime.ts';
 export {
-  ERROR_REGISTRY, lookupErrorRegistryEntry, toUserSafeError, type ErrorDomain, type ErrorRecoveryAction, type ErrorRegistryEntry,
-  type ErrorSeverity, type ErrorTaxonomyCode, type ErrorTelemetryEvent, type ErrorTelemetryPort, type ToUserSafeErrorInput,
-  type UserSafeError
+  ERROR_DOMAIN, ERROR_DOMAINS, ERROR_RECOVERY_ACTION, ERROR_RECOVERY_ACTIONS, ERROR_REGISTRY, ERROR_SEVERITIES,
+  ERROR_SEVERITY, isErrorDomain, isErrorRecoveryAction, isErrorSeverity, lookupErrorRegistryEntry, toUserSafeError,
+  type ErrorDomain, type ErrorRecoveryAction, type ErrorRegistryEntry, type ErrorSeverity, type ErrorTaxonomyCode,
+  type ErrorTelemetryEvent, type ErrorTelemetryPort, type ToUserSafeErrorInput, type UserSafeError
 } from './error/index.ts';
-export type {
-  ClientClass, DeployedDeviceValue, DeviceContext, DeviceContextOptions, DeviceDetectionProbe, DeviceInfoSlice, DeviceLifecycleHooks,
-  DrmKeySystem, ExitAppResult, FetchDeviceInfoStatusValue, GamepadButtonLabels, RuntimeGlobalLike, VideoCapabilityProfile
-} from './device.ts';
+export {
+  CLIENT_CLASS, CLIENT_CLASSES, DEPLOYED_DEVICE, DEPLOYED_DEVICES, DRM_KEY_SYSTEM, DRM_KEY_SYSTEMS,
+  FETCH_DEVICE_INFO_STATUS, FETCH_DEVICE_INFO_STATUSES, isClientClass, isDeployedDevice, isDrmKeySystem,
+  isFetchDeviceInfoStatus, type ClientClass, type DeployedDeviceValue, type DeviceContext, type DeviceContextOptions,
+  type DeviceDetectionProbe, type DeviceInfoSlice, type DeviceLifecycleHooks, type DrmKeySystem, type ExitAppResult,
+  type FetchDeviceInfoStatusValue, type GamepadButtonLabels, type RuntimeGlobalLike, type VideoCapabilityProfile
+} from './device/index.ts';
 export {
   ACCOUNT_ACTION_KIND, ACCOUNT_ACTION_KINDS, ACCOUNT_SESSION_KIND, ACCOUNT_SESSION_KINDS, AUTH_FLOW_FIELD_TYPE,
   AUTH_FLOW_FIELD_TYPES, AUTH_FLOW_STEP_STATUS, AUTH_FLOW_STEP_STATUSES, SIDE_NAV_PROFILE_MODE, SIDE_NAV_PROFILE_MODES,

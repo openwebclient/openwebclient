@@ -1,11 +1,6 @@
-/** Canonical error domains for `ERR-<DOMAIN>-<NNN>` and `BEX-*` taxonomy codes. */
-export type ErrorDomain = 'NET' | 'AUTH' | 'DRM' | 'PLAY' | 'SUB' | 'ROUTE' | 'SRV' | 'BEX';
+import type { ErrorDomain, ErrorRecoveryAction, ErrorSeverity } from './enums.ts';
 
-/** Severity level attached to normalized errors and telemetry signals. */
-export type ErrorSeverity = 'info' | 'warn' | 'error' | 'fatal';
-
-/** Supported user recovery actions rendered by `<sbc-error-screen>` and handled by view controllers. */
-export type ErrorRecoveryAction = 'retry' | 'reconnect' | 'reauth' | 'home' | 'copy-code' | 'dismiss';
+export type { ErrorDomain, ErrorRecoveryAction, ErrorSeverity };
 
 /** Exhaustive Layer 0 error taxonomy code union (`ERR-*` technical faults + `BEX-*` policy gates). */
 export type ErrorTaxonomyCode =

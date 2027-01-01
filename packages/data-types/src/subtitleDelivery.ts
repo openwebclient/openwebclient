@@ -1,3 +1,5 @@
+import { createEnumGuard, freezeEnumValues } from './enumGuard.ts';
+
 /** Bitmap/image subtitle codecs that require server-side burn-in rather than client-side text rendering. */
 export const IMAGE_SUBTITLE_CODECS: ReadonlySet<string> = new Set([
   'pgssub',
@@ -12,15 +14,43 @@ export const IMAGE_SUBTITLE_CODECS: ReadonlySet<string> = new Set([
 export const isImageSubtitleCodec = (codec?: string | null): boolean =>
   IMAGE_SUBTITLE_CODECS.has(String(codec ?? '').trim().toLowerCase());
 
+/** Canonical subtitle delivery and fallback diagnostic states. */
+export const SUBTITLE_DIAGNOSTIC_STATE = /*#__PURE__*/ Object.freeze({
+  OK: 'ok',
+  FALLBACK_ACTIVE: 'fallback-active',
+  BITMAP_BURNIN_REQUIRED: 'bitmap-burnin-required',
+  EXTRACTION_FAILED: 'extraction-failed',
+} as const);
+
 /** Diagnostic state classifying subtitle delivery and fallback resolution outcomes. */
 export type SubtitleDiagnosticState =
-  | 'ok'
-  | 'fallback-active'
-  | 'bitmap-burnin-required'
-  | 'extraction-failed';
+  (typeof SUBTITLE_DIAGNOSTIC_STATE)[keyof typeof SUBTITLE_DIAGNOSTIC_STATE];
+
+/** Ordered canonical subtitle diagnostic states. */
+export const SUBTITLE_DIAGNOSTIC_STATES: readonly SubtitleDiagnosticState[] = freezeEnumValues(
+  SUBTITLE_DIAGNOSTIC_STATE,
+);
+
+/** Runtime type guard verifying whether a value is a canonical `SubtitleDiagnosticState`. */
+export const isSubtitleDiagnosticState = createEnumGuard(SUBTITLE_DIAGNOSTIC_STATES);
+
+/** Canonical actionable player recovery hints surfaced alongside subtitle diagnostics. */
+export const SUBTITLE_RECOVERY_ACTION = /*#__PURE__*/ Object.freeze({
+  RETRY: 'retry',
+  TRANSCODE_BURN_IN: 'transcode-burn-in',
+} as const);
 
 /** Actionable player recovery hint surfaced alongside subtitle diagnostics. */
-export type SubtitleRecoveryAction = 'retry' | 'transcode-burn-in';
+export type SubtitleRecoveryAction =
+  (typeof SUBTITLE_RECOVERY_ACTION)[keyof typeof SUBTITLE_RECOVERY_ACTION];
+
+/** Ordered canonical subtitle recovery actions. */
+export const SUBTITLE_RECOVERY_ACTIONS: readonly SubtitleRecoveryAction[] = freezeEnumValues(
+  SUBTITLE_RECOVERY_ACTION,
+);
+
+/** Runtime type guard verifying whether a value is a canonical `SubtitleRecoveryAction`. */
+export const isSubtitleRecoveryAction = createEnumGuard(SUBTITLE_RECOVERY_ACTIONS);
 
 /** Structured subtitle delivery diagnostic status emitted by resolvers and players. */
 export interface SubtitleDiagnosticStatus {

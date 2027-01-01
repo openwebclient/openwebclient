@@ -1,27 +1,4 @@
-export type ClientClass = 'browser' | 'smart-tv' | 'console';
-
-export type DeployedDeviceValue =
-  | 'desktop-web'
-  | 'mobile-web'
-  | 'tizen'
-  | 'webos'
-  | 'vidaa'
-  | 'vizio'
-  | 'sky'
-  | 'titanos'
-  | 'firebolt'
-  | 'vewd'
-  | 'fetchtv'
-  | 'claro'
-  | 'playstation'
-  | 'xbox';
-
-export type DrmKeySystem =
-  | 'com.widevine.alpha'
-  | 'com.microsoft.playready'
-  | 'com.apple.fps.1_0';
-
-export type FetchDeviceInfoStatusValue = 'idle' | 'loading' | 'succeeded' | 'failed';
+import type { ClientClass, FetchDeviceInfoStatusValue } from './enums.ts';
 
 /** Declarative media bitrate, buffer, memory, ad, and DRM limits for a device runtime. */
 export interface VideoCapabilityProfile {
