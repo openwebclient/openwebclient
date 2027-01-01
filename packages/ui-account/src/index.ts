@@ -1,12 +1,16 @@
 export {
+  ACCOUNT_MENU_ATTR,
+  ACCOUNT_MENU_ATTRS,
   ACCOUNT_MENU_CLOSE_REASON,
   ACCOUNT_MENU_CLOSE_REASONS,
   ACCOUNT_MENU_EVENT,
   ACCOUNT_MENU_EVENT_NAMES,
   SbcAccountMenu,
+  isAccountMenuAttr,
   isAccountMenuCloseReason,
   isAccountMenuEventName,
   type AccountMenuActionDetail,
+  type AccountMenuAttr,
   type AccountMenuCloseReason,
   type AccountMenuEventName,
 } from './menu/index.ts';
@@ -27,6 +31,8 @@ export {
   STEP_FLOW_CLOSE_REASONS,
   STEP_FLOW_EVENT,
   STEP_FLOW_EVENT_NAMES,
+  STEP_FLOW_MODAL_ATTR,
+  STEP_FLOW_MODAL_ATTRS,
   SbcStepFlowModal,
   createBackendConnectionFlowPlugin,
   createJellyfinAuthFlowPlugin,
@@ -37,6 +43,7 @@ export {
   isJellyfinAuthStepId,
   isStepFlowCloseReason,
   isStepFlowEventName,
+  isStepFlowModalAttr,
   type BackendAuthResult,
   type BackendConnectionCompletion,
   type BackendConnectionFlowOptions,
@@ -55,6 +62,7 @@ export {
   type StepFlowCloseReason,
   type StepFlowEventName,
   type StepFlowHistoryPort,
+  type StepFlowModalAttr,
 } from './stepFlow/index.ts';
 export {
   PROFILE_AVATARS,

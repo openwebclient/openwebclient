@@ -31,6 +31,20 @@ export const ACCOUNT_MENU_CLOSE_REASONS: readonly AccountMenuCloseReason[] = fre
 /** Runtime type guard checking whether an unknown value is a canonical `AccountMenuCloseReason`. */
 export const isAccountMenuCloseReason = createEnumGuard(ACCOUNT_MENU_CLOSE_REASONS);
 
+/** Canonical host attributes observed by `<sbc-account-menu>`. */
+export const ACCOUNT_MENU_ATTR = /*#__PURE__*/ Object.freeze({
+  OPEN: 'open',
+} as const);
+
+/** Union of canonical `<sbc-account-menu>` host attribute names. */
+export type AccountMenuAttr = (typeof ACCOUNT_MENU_ATTR)[keyof typeof ACCOUNT_MENU_ATTR];
+
+/** Ordered canonical `<sbc-account-menu>` host attribute names for runtime guards and validation. */
+export const ACCOUNT_MENU_ATTRS: readonly AccountMenuAttr[] = freezeEnumValues(ACCOUNT_MENU_ATTR);
+
+/** Runtime type guard checking whether an unknown value is a canonical `AccountMenuAttr`. */
+export const isAccountMenuAttr = createEnumGuard(ACCOUNT_MENU_ATTRS);
+
 /** Detail payload emitted with `sbc-account-action`. */
 export interface AccountMenuActionDetail {
   readonly kind: AccountActionKind;

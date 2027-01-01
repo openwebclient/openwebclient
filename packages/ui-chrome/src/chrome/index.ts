@@ -1,5 +1,10 @@
 export { SbcErrorScreen, type ErrorScreenActionConfig, type ErrorScreenInfo, type ErrorScreenRecoveryAction } from './SbcErrorScreen.ts';
 export { SbcGuidedTour } from './SbcGuidedTour.ts';
+export {
+  GUIDED_TOUR_DOM_ATTR,
+  isGuidedTourDomAttr,
+  type GuidedTourDomAttr,
+} from './guidedTourEnums.ts';
 export { SbcThemeToggle } from './SbcThemeToggle.ts';
 export { SbcPersonaLens } from './SbcPersonaLens.ts';
 export {

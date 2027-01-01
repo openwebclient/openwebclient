@@ -3,6 +3,7 @@ import { BaseElement, emitComponentEvent, ensureShadowRoot, isKeyboardEventLike 
 import { captureVisibleFocusTarget, restoreFocusSafely, type FocusableTarget } from '../stepFlow/stepFlowDom.ts';
 import { renderAccountMenuMarkup } from './accountMenuDom.ts';
 import {
+  ACCOUNT_MENU_ATTR,
   ACCOUNT_MENU_CLOSE_REASON,
   ACCOUNT_MENU_EVENT,
   type AccountMenuActionDetail,
@@ -16,7 +17,7 @@ export class SbcAccountMenu extends BaseElement {
   private _previousFocus: FocusableTarget | null = null;
 
   static get observedAttributes(): string[] {
-    return ['open'];
+    return [ACCOUNT_MENU_ATTR.OPEN];
   }
 
   get contract(): AccountMenuContract | null {
@@ -37,14 +38,14 @@ export class SbcAccountMenu extends BaseElement {
     if (this._open === next) return;
     if (next) this._previousFocus = captureVisibleFocusTarget(this);
     this._open = next;
-    this.toggleAttribute?.('open', next);
+    this.toggleAttribute?.(ACCOUNT_MENU_ATTR.OPEN, next);
     this.render();
   }
 
   close(reason: AccountMenuCloseReason = ACCOUNT_MENU_CLOSE_REASON.ACTION): void {
     if (!this._open) return;
     this._open = false;
-    this.toggleAttribute?.('open', false);
+    this.toggleAttribute?.(ACCOUNT_MENU_ATTR.OPEN, false);
     this.render();
 
     if (reason === ACCOUNT_MENU_CLOSE_REASON.ESCAPE) {
@@ -59,7 +60,7 @@ export class SbcAccountMenu extends BaseElement {
   }
 
   connectedCallback(): void {
-    this._open = this.hasAttribute?.('open') ?? false;
+    this._open = this.hasAttribute?.(ACCOUNT_MENU_ATTR.OPEN) ?? false;
 
     if (typeof document !== 'undefined') {
       const onKeyDown = (ev: Event): void => {
@@ -89,8 +90,8 @@ export class SbcAccountMenu extends BaseElement {
   }
 
   attributeChangedCallback(name: string): void {
-    if (name === 'open') {
-      this._open = this.hasAttribute?.('open') ?? false;
+    if (name === ACCOUNT_MENU_ATTR.OPEN) {
+      this._open = this.hasAttribute?.(ACCOUNT_MENU_ATTR.OPEN) ?? false;
       this.render();
     }
   }

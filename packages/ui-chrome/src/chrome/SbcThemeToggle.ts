@@ -1,11 +1,10 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
-import { SBC_DATA_ATTRS, SBC_EVENTS } from '@openwebclient/ui-tokens';
+import { SBC_DATA_ATTRS, SBC_EVENTS, THEME_POLARITY, isThemePolarity } from '@openwebclient/ui-tokens';
 import {
   applyDisplayTheme,
   DEFAULT_DISPLAY_THEME_STORAGE_KEY,
   isSbcThemeMode,
   resolveInitialTheme,
-  SBC_THEME_MODE,
   toggleTheme,
   type SbcThemeMode,
 } from '@openwebclient/ui-tokens/theme';
@@ -20,13 +19,13 @@ export class SbcThemeToggle extends BaseElement {
   static observedAttributes = ['storage-key', 'mode'];
 
   private _storageKey = DEFAULT_DISPLAY_THEME_STORAGE_KEY;
-  private _mode: SbcThemeMode = 'dark';
+  private _mode: SbcThemeMode = THEME_POLARITY.DARK;
 
   get storageKey(): string { return this.getAttribute?.('storage-key') || this._storageKey; }
   set storageKey(val: string) { this._storageKey = String(val || DEFAULT_DISPLAY_THEME_STORAGE_KEY); this.syncFromEnvironment(); }
   get mode(): SbcThemeMode { return this._mode; }
   set mode(val: SbcThemeMode) {
-    this._mode = val === 'light' ? 'light' : 'dark';
+    this._mode = val === THEME_POLARITY.LIGHT ? THEME_POLARITY.LIGHT : THEME_POLARITY.DARK;
     applyDisplayTheme(this._mode, this.storageKey);
     this.render();
   }
@@ -36,7 +35,7 @@ export class SbcThemeToggle extends BaseElement {
   }
 
   attributeChangedCallback(name: string, _prev: string | null, next: string | null): void {
-    if (name === 'mode' && (next === 'light' || next === 'dark')) {
+    if (name === 'mode' && isThemePolarity(next)) {
       this._mode = next;
       this.render();
     } else if (name === 'storage-key') {
@@ -62,7 +61,7 @@ export class SbcThemeToggle extends BaseElement {
   toggle(): SbcThemeMode {
     const next = typeof document !== 'undefined'
       ? toggleTheme(this.storageKey)
-      : (this._mode === SBC_THEME_MODE.LIGHT ? SBC_THEME_MODE.DARK : SBC_THEME_MODE.LIGHT);
+      : (this._mode === THEME_POLARITY.LIGHT ? THEME_POLARITY.DARK : THEME_POLARITY.LIGHT);
     this._mode = next;
     this.render();
     emitComponentEvent(this, SBC_EVENTS.THEME_CHANGE, { mode: next });
@@ -73,7 +72,7 @@ export class SbcThemeToggle extends BaseElement {
     const root = ensureShadowRoot(this);
     if (!root) return;
 
-    const isLight = this._mode === SBC_THEME_MODE.LIGHT;
+    const isLight = this._mode === THEME_POLARITY.LIGHT;
     const title = isLight ? 'Switch to dark theme' : 'Switch to light theme';
     const ariaLabel = 'Toggle light and dark theme';
 

@@ -1,3 +1,4 @@
+import { DISPLAY_LAYOUT_QUERY_MODE } from '../layout/displayEnums.ts';
 import type { DisplayNavChrome, ResolvedDisplayLayout } from '../layout/types.ts';
 import type { SbcSideNav, SideNavLayout } from '@openwebclient/ui-kit/primitives/index';
 import type { DevToolsOptionItem } from '../devtools/SbcDevToolsOverlay.ts';
@@ -6,7 +7,7 @@ const DEFAULT_NOTIFICATION_AUTO_DISMISS_MS = 5000;
 
 /** Canonical Display Matrix mode options shared by Workbench and composer DevTools drawers. */
 export const SHELL_LAYOUT_MODE_OPTIONS: ReadonlyArray<DevToolsOptionItem> = Object.freeze([
-  { id: 'auto', label: 'Auto (Matrix)' }, { id: 'mobile-compact', label: 'Mobile Compact' },
+  { id: DISPLAY_LAYOUT_QUERY_MODE.AUTO, label: 'Auto (Matrix)' }, { id: 'mobile-compact', label: 'Mobile Compact' },
   { id: 'mobile-landscape', label: 'Mobile Landscape' }, { id: 'tablet-split', label: 'Tablet Split' },
   { id: 'desktop-standard', label: 'Desktop Standard' }, { id: 'desktop-wide', label: 'Desktop Wide' },
   { id: 'tv-compact', label: 'TV Compact' }, { id: 'tv-10ft', label: 'TV 10ft' },

@@ -34,3 +34,17 @@ export const STEP_FLOW_CLOSE_REASONS: readonly StepFlowCloseReason[] = freezeEnu
 
 /** Runtime type guard checking whether an unknown value is a canonical `StepFlowCloseReason`. */
 export const isStepFlowCloseReason = createEnumGuard(STEP_FLOW_CLOSE_REASONS);
+
+/** Canonical host attributes observed by `<sbc-step-flow-modal>`. */
+export const STEP_FLOW_MODAL_ATTR = /*#__PURE__*/ Object.freeze({
+  OPEN: 'open',
+} as const);
+
+/** Union of canonical `<sbc-step-flow-modal>` host attribute names. */
+export type StepFlowModalAttr = (typeof STEP_FLOW_MODAL_ATTR)[keyof typeof STEP_FLOW_MODAL_ATTR];
+
+/** Ordered canonical `<sbc-step-flow-modal>` host attribute names for runtime guards and validation. */
+export const STEP_FLOW_MODAL_ATTRS: readonly StepFlowModalAttr[] = freezeEnumValues(STEP_FLOW_MODAL_ATTR);
+
+/** Runtime type guard checking whether an unknown value is a canonical `StepFlowModalAttr`. */
+export const isStepFlowModalAttr = createEnumGuard(STEP_FLOW_MODAL_ATTRS);

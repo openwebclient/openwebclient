@@ -1,3 +1,4 @@
+import { DISPLAY_LAYOUT_QUERY_MODE, type DisplayLayoutQueryMode } from './displayEnums.ts';
 import type {
   ContainerDimensions, DisplayDensity, DisplayDeviceInput, DisplayDiagramMode,
   DisplayHeroDensity, DisplayLayoutMode, DisplayLayoutPreset, DisplayNavChrome,
@@ -58,10 +59,10 @@ export const sampleContinuousScaleSteps = (steps = 11, range: DisplayScaleRange 
 };
 
 /** Parses `?layout=<mode|auto>` from URL search string. */
-export const parseLayoutQueryOverride = (search: string | null | undefined): DisplayLayoutMode | 'auto' | null => {
+export const parseLayoutQueryOverride = (search: string | null | undefined): DisplayLayoutMode | DisplayLayoutQueryMode | null => {
   if (!search) return null;
   const raw = new URLSearchParams(search).get('layout')?.trim().toLowerCase() ?? '';
-  return raw === 'auto' ? 'auto' : (isMode(raw) ? raw : null);
+  return raw === DISPLAY_LAYOUT_QUERY_MODE.AUTO ? DISPLAY_LAYOUT_QUERY_MODE.AUTO : (isMode(raw) ? raw : null);
 };
 
 /** Parses clamped `?layoutScale=<0..1>` from URL search string. */
@@ -128,14 +129,14 @@ export const resolveDisplayLayout = (
     }
 
     const qMode = parseLayoutQueryOverride(override?.querySearch);
-    if (qMode && qMode !== 'auto') return build(qMode, w, h, false, 'query', s);
+    if (qMode && qMode !== DISPLAY_LAYOUT_QUERY_MODE.AUTO) return build(qMode, w, h, false, 'query', s);
 
-    const qDims = qMode === 'auto' ? null : parseLayoutDimensionsQuery(override?.querySearch);
+    const qDims = qMode === DISPLAY_LAYOUT_QUERY_MODE.AUTO ? null : parseLayoutDimensionsQuery(override?.querySearch);
     if (qDims) {
       return build(autoMode(device, qDims.width, qDims.height), qDims.width, qDims.height, false, 'query', containerWidthToScale(qDims.width, range));
     }
 
-    const qScale = qMode === 'auto' ? null : parseLayoutScaleQuery(override?.querySearch);
+    const qScale = qMode === DISPLAY_LAYOUT_QUERY_MODE.AUTO ? null : parseLayoutScaleQuery(override?.querySearch);
     if (qScale !== null) {
       const sw = scaleToContainerWidth(qScale, range);
       return build(autoMode(device, sw, h), sw, h, false, 'query', qScale);
