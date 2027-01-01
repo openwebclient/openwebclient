@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/middleware",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Self-hostable zero-dependency HTTPS/WSS LAN Jellyfin gateway, RFC 6455 WebSocket tunnel, HLS/DASH manifest rewriter, circuit-breaker, CLI bridge, and <=8KB browser/TV client SDK.",
   "type": "module",
   "sideEffects": false,
