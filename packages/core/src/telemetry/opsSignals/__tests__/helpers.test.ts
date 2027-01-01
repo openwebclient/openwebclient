@@ -6,8 +6,20 @@ import {
   readJsHeapUsedMb,
   resolveDefaultBeacon,
 } from '#core/telemetry/opsSignals/helpers';
+import {
+  CLIENT_OPS_SIGNAL_KIND,
+  isClientOpsSignalKind,
+} from '#core/telemetry/opsSignals/constants';
 
 describe('opsSignals helpers', () => {
+  it('freezes CLIENT_OPS_SIGNAL_KIND and validates kinds via isClientOpsSignalKind', () => {
+    assert.equal(Object.isFrozen(CLIENT_OPS_SIGNAL_KIND), true);
+    assert.equal(isClientOpsSignalKind(CLIENT_OPS_SIGNAL_KIND.WEB_VITAL), true);
+    assert.equal(isClientOpsSignalKind(CLIENT_OPS_SIGNAL_KIND.RUNTIME_ERROR), true);
+    assert.equal(isClientOpsSignalKind('unknown_kind'), false);
+    assert.equal(isClientOpsSignalKind(42), false);
+  });
+
   it('should compute deterministic sampling, resolve beacon overrides, and safely guard Node browser globals', () => {
     assert.equal(computeSessionSampled('sess-1', 1), true);
     assert.equal(computeSessionSampled('sess-1', 0), false);

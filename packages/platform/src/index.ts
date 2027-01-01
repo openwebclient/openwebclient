@@ -22,6 +22,6 @@ export {
 } from './spatialDom/index.ts';
 export { installAutomationBridge, type AutomationBridgeApi, type AutomationBridgeTarget } from './automation/index.ts';
 export {
-  installDebugInspector, redactSensitiveValue, type DebugAppInfo, type DebugHelpEntry, type DebugInspectorApi, type DebugInspectorHandle,
-  type DebugInspectorOptions, type DebugStateListener
+  DEBUG_SLICE_KEY, installDebugInspector, isDebugSliceKey, redactSensitiveValue, type DebugAppInfo, type DebugHelpEntry,
+  type DebugInspectorApi, type DebugInspectorHandle, type DebugInspectorOptions, type DebugSliceKey, type DebugStateListener
 } from './debug/index.ts';

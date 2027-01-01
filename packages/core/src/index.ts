@@ -15,7 +15,7 @@ export {
   createClientRouter, createDeepLinkCoordinator, createPageStateSaver, type CreateClientRouterOptions, type DeepLinkCoordinator,
   type DeepLinkGateKind, type DeepLinkGateStatus, type PageStateInput, type PageStateSaver, type PendingDeepLink, type SavedPageState
 } from './router/index.ts';
-export { createI18n, type CreateI18nOptions, type I18nInstance, type TextDirection } from './i18n.ts';
+export { TEXT_DIRECTION, createI18n, isTextDirection, type CreateI18nOptions, type I18nInstance, type TextDirection } from './i18n.ts';
 export { DEFAULT_LOCALES, type LocaleCatalog, type LocaleDictionary } from './locales.ts';
 export { generateQrMatrix, renderQrSvg, type RenderQrSvgOptions } from './qrSvg.ts';
 export {
@@ -33,14 +33,16 @@ export {
   compareSemver, evaluateComplianceGate, type ComplianceGateDecision, type ComplianceGateKind, type ComplianceGateState
 } from './complianceGate.ts';
 export {
-  createConsentManager, type ConsentCategory, type ConsentManager, type ConsentSnapshot, type OneTrustLike, type TcfApiLike
+  CONSENT_CATEGORY, createConsentManager, isConsentCategory, type ConsentCategory, type ConsentManager, type ConsentSnapshot,
+  type OneTrustLike, type TcfApiLike
 } from './consentManager.ts';
 export {
-  createAccessibilityAnnouncer, createAppAnalyticsPlugin, createLogger, createObservabilitySinks, createOpsSignalsClient,
-  createTelemetryPipeline, type AppAnalyticsPluginConfig, type ClientMemoryMetrics, type ClientOpsSignal, type ClientOpsSignalKind,
-  type CreateAccessibilityAnnouncerOptions, type CreateOpsSignalsClientOptions, type CreateTelemetryPipelineOptions, type DatadogRumLike,
-  type LogEntry, type LogLevel, type LogSink, type MuxDataLike, type ObservabilitySinks, type OpsSignalsClient,
-  type OpsSignalsClientSnapshot, type SegmentLike, type SentryLike, type StructuredLogger, type TelemetryDeviceContextLike
+  CLIENT_OPS_SIGNAL_KIND, createAccessibilityAnnouncer, createAppAnalyticsPlugin, createLogger, createObservabilitySinks,
+  createOpsSignalsClient, createTelemetryPipeline, isClientOpsSignalKind, type AppAnalyticsPluginConfig, type ClientMemoryMetrics,
+  type ClientOpsSignal, type ClientOpsSignalKind, type CreateAccessibilityAnnouncerOptions, type CreateOpsSignalsClientOptions,
+  type CreateTelemetryPipelineOptions, type DatadogRumLike, type LogEntry, type LogLevel, type LogSink, type MuxDataLike,
+  type ObservabilitySinks, type OpsSignalsClient, type OpsSignalsClientSnapshot, type SegmentLike, type SentryLike,
+  type StructuredLogger, type TelemetryDeviceContextLike
 } from './telemetry/index.ts';
 export {
   createBoundedCache, createBoundedPrefetchCache, createMemoryPressureManager, createViewportReclaimer, getDefaultViewportReclaimer,
@@ -50,11 +52,12 @@ export {
   type ViewportReclaimerStats
 } from './memory/index.ts';
 export {
-  BUILT_IN_THEMES, computeContrastRatio, createPersistedStorage, createPwaManager, createSeoMetadataManager, createThemeManager, escapeHtml,
-  escapeHtmlAttr, generateServiceWorkerSource, renderSsrDocument, runA11yAudit, serializeInitialStateSafe, type A11yAuditReport,
-  type A11yNodeLike, type A11yViolation, type BuiltInThemeId, type DisplayPreferences, type HeadDocumentLike, type OfflineShellManifest,
-  type PersistedStorage, type PwaManager, type SeoMetadataInput, type SeoMetadataManager, type ServiceWorkerConfig,
-  type ServiceWorkerContainerLike, type ServiceWorkerRegistrationLike, type SsrDocumentInput, type StorageBackendLike, type ThemeManager
+  A11Y_VIOLATION_SEVERITY, BUILT_IN_THEMES, computeContrastRatio, createPersistedStorage, createPwaManager, createSeoMetadataManager,
+  createThemeManager, escapeHtml, escapeHtmlAttr, generateServiceWorkerSource, isA11yViolationSeverity, renderSsrDocument, runA11yAudit,
+  serializeInitialStateSafe, type A11yAuditReport, type A11yNodeLike, type A11yViolation, type A11yViolationSeverity,
+  type BuiltInThemeId, type DisplayPreferences, type HeadDocumentLike, type OfflineShellManifest, type PersistedStorage,
+  type PwaManager, type SeoMetadataInput, type SeoMetadataManager, type ServiceWorkerConfig, type ServiceWorkerContainerLike,
+  type ServiceWorkerRegistrationLike, type SsrDocumentInput, type StorageBackendLike, type ThemeManager
 } from './web/index.ts';
 export {
   SUPPORTED_SDUI_SCHEMA_VERSION, createSduiLayoutClient, resolveSduiSections, sanitizeSduiProps, validateSduiDocument, type SduiAction,

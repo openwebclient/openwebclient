@@ -1,7 +1,25 @@
+/** Canonical severity levels emitted by `runA11yAudit`. */
+export const A11Y_VIOLATION_SEVERITY = /*#__PURE__*/ Object.freeze({
+  ERROR: 'error',
+  WARNING: 'warning',
+} as const);
+
+/** Severity level of a WCAG 2.1 accessibility audit finding. */
+export type A11yViolationSeverity =
+  (typeof A11Y_VIOLATION_SEVERITY)[keyof typeof A11Y_VIOLATION_SEVERITY];
+
+const A11Y_VIOLATION_SEVERITIES: ReadonlySet<string> = new Set(
+  Object.values(A11Y_VIOLATION_SEVERITY),
+);
+
+/** Runtime type guard verifying whether a value is a canonical `A11yViolationSeverity`. */
+export const isA11yViolationSeverity = (value: unknown): value is A11yViolationSeverity =>
+  typeof value === 'string' && A11Y_VIOLATION_SEVERITIES.has(value);
+
 /** Single WCAG 2.1 accessibility audit finding scoped to a DOM or Shadow-DOM selector. */
 export interface A11yViolation {
   readonly rule: string;
-  readonly severity: 'error' | 'warning';
+  readonly severity: A11yViolationSeverity;
   readonly message: string;
   readonly selector: string;
 }
@@ -71,7 +89,7 @@ export const runA11yAudit = (
 
       if (id) {
         if (seenIds.has(id)) {
-          violations.push({ rule: 'duplicate-id', severity: 'error', message: `Duplicate id="${id}"`, selector });
+          violations.push({ rule: 'duplicate-id', severity: A11Y_VIOLATION_SEVERITY.ERROR, message: `Duplicate id="${id}"`, selector });
         }
         seenIds.add(id);
       }
@@ -79,14 +97,14 @@ export const runA11yAudit = (
       if (tag === 'main' || node.getAttribute?.('role') === 'main') hasMain = true;
 
       if (tag === 'img' && node.getAttribute?.('alt') === null) {
-        violations.push({ rule: 'img-alt', severity: 'error', message: 'Image element missing alt attribute', selector });
+        violations.push({ rule: 'img-alt', severity: A11Y_VIOLATION_SEVERITY.ERROR, message: 'Image element missing alt attribute', selector });
       }
 
       if (tag === 'button') {
         const text = String(node.textContent || '').trim();
         const label = node.getAttribute?.('aria-label') || node.getAttribute?.('title') || '';
         if (!text && !label) {
-          violations.push({ rule: 'button-name', severity: 'error', message: 'Button has no accessible name', selector });
+          violations.push({ rule: 'button-name', severity: A11Y_VIOLATION_SEVERITY.ERROR, message: 'Button has no accessible name', selector });
         }
       }
 
@@ -95,7 +113,7 @@ export const runA11yAudit = (
         if (type !== 'hidden') {
           const accessible = node.getAttribute?.('aria-label') || node.getAttribute?.('placeholder') || node.getAttribute?.('id');
           if (!accessible) {
-            violations.push({ rule: 'input-label', severity: 'warning', message: 'Input lacks aria-label/id/placeholder', selector });
+            violations.push({ rule: 'input-label', severity: A11Y_VIOLATION_SEVERITY.WARNING, message: 'Input lacks aria-label/id/placeholder', selector });
           }
         }
       }
@@ -110,11 +128,11 @@ export const runA11yAudit = (
   auditScope(root, '');
 
   if (requireMainLandmark && !hasMain) {
-    violations.push({ rule: 'landmark-main', severity: 'error', message: 'Document missing <main> landmark', selector: 'document' });
+    violations.push({ rule: 'landmark-main', severity: A11Y_VIOLATION_SEVERITY.ERROR, message: 'Document missing <main> landmark', selector: 'document' });
   }
 
   return Object.freeze({
-    passed: !violations.some((v) => v.severity === 'error'),
+    passed: !violations.some((v) => v.severity === A11Y_VIOLATION_SEVERITY.ERROR),
     violations: Object.freeze(violations),
     checkedNodes,
     shadowRootsVisited,

@@ -1,3 +1,4 @@
+import { CLIENT_OPS_SIGNAL_KIND, type ClientOpsSignalKind } from './constants.ts';
 import {
   attachOpsBrowserListeners,
   computeSessionSampled,
@@ -7,7 +8,6 @@ import {
 import type {
   ClientMemoryMetrics,
   ClientOpsSignal,
-  ClientOpsSignalKind,
   CreateOpsSignalsClientOptions,
   OpsSignalsClient,
   OpsSignalsClientSnapshot,
@@ -36,7 +36,7 @@ export const createOpsSignalsClient = (options: CreateOpsSignalsClientOptions = 
 
   const canEmit = (kind: ClientOpsSignalKind): boolean => {
     if (destroyed || !sampledIn) return false;
-    if (kind === 'runtime_error') return true;
+    if (kind === CLIENT_OPS_SIGNAL_KIND.RUNTIME_ERROR) return true;
     return options.consentManager ? options.consentManager.canTrack('analytics') : true;
   };
 
@@ -106,24 +106,24 @@ export const createOpsSignalsClient = (options: CreateOpsSignalsClientOptions = 
     cleanups.push(
       attachOpsBrowserListeners(
         () => void flush(true),
-        (msg) => record('runtime_error', msg),
+        (msg) => record(CLIENT_OPS_SIGNAL_KIND.RUNTIME_ERROR, msg),
       ),
     );
   }
 
   return Object.freeze({
     record,
-    recordRouteView: (route: string) => record('route_view', 'navigate', { route }),
+    recordRouteView: (route: string) => record(CLIENT_OPS_SIGNAL_KIND.ROUTE_VIEW, 'navigate', { route }),
     recordWebVital: (name: string, value: number, route?: string) =>
-      record('web_vital', name, { value, ...(route !== undefined ? { route } : {}) }),
+      record(CLIENT_OPS_SIGNAL_KIND.WEB_VITAL, name, { value, ...(route !== undefined ? { route } : {}) }),
     recordPlaybackQoe: (name: string, value: number, attrs?: Record<string, unknown>) =>
-      record('playback_qoe', name, { value, ...(attrs !== undefined ? { attrs } : {}) }),
+      record(CLIENT_OPS_SIGNAL_KIND.PLAYBACK_QOE, name, { value, ...(attrs !== undefined ? { attrs } : {}) }),
     recordError: (error: unknown, route?: string) =>
-      record('runtime_error', error instanceof Error ? error.message : String(error ?? 'error'), {
+      record(CLIENT_OPS_SIGNAL_KIND.RUNTIME_ERROR, error instanceof Error ? error.message : String(error ?? 'error'), {
         ...(route !== undefined ? { route } : {}),
       }),
     recordMemorySnapshot: (metrics: ClientMemoryMetrics) =>
-      record('memory_snapshot', 'residency', {
+      record(CLIENT_OPS_SIGNAL_KIND.MEMORY_SNAPSHOT, 'residency', {
         attrs: {
           mountedComponents: metrics.mountedComponents,
           reclaimedRegions: metrics.reclaimedRegions,

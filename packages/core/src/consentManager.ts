@@ -1,6 +1,21 @@
 import type { EventBus } from './types.ts';
 
-export type ConsentCategory = 'necessary' | 'analytics' | 'advertising' | 'personalization';
+/** Canonical GDPR/CCPA privacy consent categories. */
+export const CONSENT_CATEGORY = /*#__PURE__*/ Object.freeze({
+  NECESSARY: 'necessary',
+  ANALYTICS: 'analytics',
+  ADVERTISING: 'advertising',
+  PERSONALIZATION: 'personalization',
+} as const);
+
+/** Privacy consent category gated by `ConsentManager`. */
+export type ConsentCategory = (typeof CONSENT_CATEGORY)[keyof typeof CONSENT_CATEGORY];
+
+const CONSENT_CATEGORIES: ReadonlySet<string> = new Set(Object.values(CONSENT_CATEGORY));
+
+/** Runtime type guard verifying whether a value is a canonical `ConsentCategory`. */
+export const isConsentCategory = (value: unknown): value is ConsentCategory =>
+  typeof value === 'string' && CONSENT_CATEGORIES.has(value);
 
 /** Immutable GDPR/CCPA consent flags and IAB TCF string snapshot. */
 export interface ConsentSnapshot {

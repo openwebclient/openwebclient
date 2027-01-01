@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { createEventBus } from '#core/eventBus';
-import { createI18n } from '#core/i18n';
+import { TEXT_DIRECTION, createI18n, isTextDirection } from '#core/i18n';
 
 function readProp(value: unknown, key: string): unknown {
   return value && typeof value === 'object' ? Reflect.get(value, key) : undefined;
@@ -14,6 +14,14 @@ describe('createI18n', () => {
   beforeEach(() => {
     eventBus = createEventBus();
     sut = createI18n({ locale: 'en-US', eventBus });
+  });
+
+  it('freezes TEXT_DIRECTION and validates directions via isTextDirection', () => {
+    assert.equal(Object.isFrozen(TEXT_DIRECTION), true);
+    assert.equal(isTextDirection(TEXT_DIRECTION.LTR), true);
+    assert.equal(isTextDirection(TEXT_DIRECTION.RTL), true);
+    assert.equal(isTextDirection('ttb'), false);
+    assert.equal(isTextDirection(null), false);
   });
 
   it('should translate keys, switch RTL direction for Arabic, and fall back to key name on missing strings', () => {

@@ -1,9 +1,21 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createConsentManager } from '#core/consentManager';
+import {
+  CONSENT_CATEGORY,
+  createConsentManager,
+  isConsentCategory,
+} from '#core/consentManager';
 import { createEventBus } from '#core/eventBus';
 
 describe('createConsentManager', () => {
+  it('freezes CONSENT_CATEGORY and validates categories via isConsentCategory', () => {
+    assert.equal(Object.isFrozen(CONSENT_CATEGORY), true);
+    assert.equal(isConsentCategory(CONSENT_CATEGORY.NECESSARY), true);
+    assert.equal(isConsentCategory(CONSENT_CATEGORY.ANALYTICS), true);
+    assert.equal(isConsentCategory('marketing'), false);
+    assert.equal(isConsentCategory(undefined), false);
+  });
+
   it('should always permit necessary category, enforce CCPA opt-out on advertising, and sync OneTrust and TCF v2.2 payloads', async () => {
     const bus = createEventBus();
     const updates: unknown[] = [];

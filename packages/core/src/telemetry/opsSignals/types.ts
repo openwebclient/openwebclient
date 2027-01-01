@@ -1,13 +1,7 @@
 import type { ConsentManager } from '#core/consentManager';
+import type { ClientOpsSignalKind } from './constants.ts';
 
-/** Categories accepted by the Option B `/v1/ops/signals` backend endpoint. */
-export type ClientOpsSignalKind =
-  | 'web_vital'
-  | 'playback_qoe'
-  | 'route_view'
-  | 'runtime_error'
-  | 'memory_snapshot'
-  | 'custom';
+export type { ClientOpsSignalKind };
 
 /** Single ad-blocker-proof operational signal emitted by a client app. */
 export interface ClientOpsSignal {
