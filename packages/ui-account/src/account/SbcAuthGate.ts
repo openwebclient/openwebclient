@@ -7,7 +7,9 @@ import {
   readElementChecked,
   readElementValue,
 } from '@openwebclient/ui-kit/dom-utils';
-import { ACCOUNT_LABEL_KEY, resolveAccountCopy } from '../accountCopy.ts';
+import { ACCOUNT_LABEL_KEY, resolveAccountCopy, type AccountLabelKey } from '../accountCopy.ts';
+
+const copy = (key: AccountLabelKey): string => escapeHtml(resolveAccountCopy(key));
 
 const HEADINGS: Readonly<Record<string, string>> = {
   email: resolveAccountCopy(ACCOUNT_LABEL_KEY.AUTH_SIGN_IN),
@@ -38,16 +40,22 @@ export class SbcAuthGate extends BaseElement {
 
   private renderBody(mode: string, code: string, activationBase: string): string {
     if (mode === 'email') {
-      return `<form novalidate><input name="email" type="email" placeholder="user@example.com" aria-required="true" /><input name="password" type="password" placeholder="${escapeHtml(resolveAccountCopy(ACCOUNT_LABEL_KEY.SERVERS_PASSWORD_PLACEHOLDER))}" /><div class="row"><button type="submit">${escapeHtml(resolveAccountCopy(ACCOUNT_LABEL_KEY.AUTH_CONTINUE))}</button><button type="button" class="link" data-switch="register">${escapeHtml(resolveAccountCopy(ACCOUNT_LABEL_KEY.AUTH_CREATE_ACCOUNT))}</button><button type="button" class="link" data-switch="forgot-password">${escapeHtml(resolveAccountCopy(ACCOUNT_LABEL_KEY.AUTH_FORGOT_PASSWORD))}</button></div></form>`;
+      return `<form novalidate><input name="email" type="email" placeholder="${copy(ACCOUNT_LABEL_KEY.AUTH_EMAIL_PLACEHOLDER)}" aria-required="true" /><input name="password" type="password" placeholder="${copy(ACCOUNT_LABEL_KEY.SERVERS_PASSWORD_PLACEHOLDER)}" /><div class="row"><button type="submit">${copy(ACCOUNT_LABEL_KEY.AUTH_CONTINUE)}</button><button type="button" class="link" data-switch="register">${copy(ACCOUNT_LABEL_KEY.AUTH_CREATE_ACCOUNT)}</button><button type="button" class="link" data-switch="forgot-password">${copy(ACCOUNT_LABEL_KEY.AUTH_FORGOT_PASSWORD)}</button></div></form>`;
     }
     if (mode === 'register') {
-      return `<form><input name="displayName" type="text" placeholder="Display name" required /><input name="email" type="email" placeholder="user@example.com" required /><input name="password" type="password" placeholder="Password (min 8 chars)" required /><label class="tos"><input name="acceptTos" type="checkbox" required /> I accept the Terms of Service</label><div class="row"><button type="submit">${escapeHtml(resolveAccountCopy(ACCOUNT_LABEL_KEY.AUTH_CREATE_ACCOUNT))}</button><button type="button" class="link" data-switch="email">${escapeHtml(resolveAccountCopy(ACCOUNT_LABEL_KEY.AUTH_BACK_TO_SIGN_IN))}</button></div></form>`;
+      return `<form><input name="displayName" type="text" placeholder="${copy(ACCOUNT_LABEL_KEY.AUTH_DISPLAY_NAME_PLACEHOLDER)}" required /><input name="email" type="email" placeholder="${copy(ACCOUNT_LABEL_KEY.AUTH_EMAIL_PLACEHOLDER)}" required /><input name="password" type="password" placeholder="${copy(ACCOUNT_LABEL_KEY.AUTH_PASSWORD_MIN_PLACEHOLDER)}" required /><label class="tos"><input name="acceptTos" type="checkbox" required /> ${copy(ACCOUNT_LABEL_KEY.AUTH_ACCEPT_TOS)}</label><div class="row"><button type="submit">${copy(ACCOUNT_LABEL_KEY.AUTH_CREATE_ACCOUNT)}</button><button type="button" class="link" data-switch="email">${copy(ACCOUNT_LABEL_KEY.AUTH_BACK_TO_SIGN_IN)}</button></div></form>`;
     }
     if (mode === 'forgot-password') {
-      return `<form><input name="email" type="email" placeholder="Account email" required /><div class="row"><button type="submit">${escapeHtml(resolveAccountCopy(ACCOUNT_LABEL_KEY.AUTH_SEND_RESET))}</button><button type="button" class="link" data-switch="email">${escapeHtml(resolveAccountCopy(ACCOUNT_LABEL_KEY.AUTH_BACK_TO_SIGN_IN))}</button></div></form>`;
+      return `<form><input name="email" type="email" placeholder="${copy(ACCOUNT_LABEL_KEY.AUTH_ACCOUNT_EMAIL_PLACEHOLDER)}" required /><div class="row"><button type="submit">${copy(ACCOUNT_LABEL_KEY.AUTH_SEND_RESET)}</button><button type="button" class="link" data-switch="email">${copy(ACCOUNT_LABEL_KEY.AUTH_BACK_TO_SIGN_IN)}</button></div></form>`;
     }
-    const instructions = mode === 'quick-connect' ? 'Approve this code on a signed-in client:' : 'Enter or scan this pairing code:';
-    return `<p>${escapeHtml(instructions)}</p>${mode === 'qr' || mode === 'quick-connect' ? `<div style="margin:0.5rem auto;width:fit-content;">${renderQrSvg(`${activationBase}?code=${code}`, { sizePx: 128 })}</div>` : ''}<div class="code">${escapeHtml(code)}</div><button type="button" data-action="pair">${mode === 'quick-connect' ? 'Check Quick Connect' : 'Verify Pairing'}</button>`;
+
+    const instructions = resolveAccountCopy(
+      mode === 'quick-connect' ? ACCOUNT_LABEL_KEY.AUTH_QC_INSTRUCTIONS : ACCOUNT_LABEL_KEY.AUTH_PAIR_INSTRUCTIONS,
+    );
+    const pairCta = copy(
+      mode === 'quick-connect' ? ACCOUNT_LABEL_KEY.AUTH_QC_CHECK_CTA : ACCOUNT_LABEL_KEY.AUTH_VERIFY_PAIRING_CTA,
+    );
+    return `<p>${escapeHtml(instructions)}</p>${mode === 'qr' || mode === 'quick-connect' ? `<div style="margin:0.5rem auto;width:fit-content;">${renderQrSvg(`${activationBase}?code=${code}`, { sizePx: 128 })}</div>` : ''}<div class="code">${escapeHtml(code)}</div><button type="button" data-action="pair">${pairCta}</button>`;
   }
 
   render(): void {

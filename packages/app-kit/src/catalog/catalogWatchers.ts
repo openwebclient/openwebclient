@@ -1,4 +1,20 @@
+import { createEnumGuard, freezeEnumValues } from '@openwebclient/data-types/account';
 import type { Unsubscribe } from '@openwebclient/core/types';
+
+/** Canonical store action types dispatched by `setCatalogWatchers`. */
+export const CATALOG_WATCHER_ACTION = /*#__PURE__*/ Object.freeze({
+  FETCH_EPISODE: 'CATALOG/FETCH_EPISODE',
+  FETCH_VIDEOS: 'CATALOG/FETCH_VIDEOS',
+} as const);
+
+/** Union of canonical `CATALOG_WATCHER_ACTION` strings. */
+export type CatalogWatcherAction = (typeof CATALOG_WATCHER_ACTION)[keyof typeof CATALOG_WATCHER_ACTION];
+
+/** Ordered list of canonical `CatalogWatcherAction` strings. */
+export const CATALOG_WATCHER_ACTIONS: readonly CatalogWatcherAction[] = freezeEnumValues(CATALOG_WATCHER_ACTION);
+
+/** Runtime type guard verifying whether a value is a canonical `CatalogWatcherAction`. */
+export const isCatalogWatcherAction = createEnumGuard(CATALOG_WATCHER_ACTIONS);
 
 /** Store state slice watched to trigger episode metadata and stream manifest fetches. */
 export interface CatalogWatcherStateLike {
@@ -47,7 +63,7 @@ export const setCatalogWatchers = (context: CatalogWatcherContext) => {
     const slug = state?.route?.params?.episodeId ?? state?.selectedItemId ?? null;
     if (!slug || slug === lastEpisodeSlug) return;
     lastEpisodeSlug = slug;
-    context.dispatch('CATALOG/FETCH_EPISODE', {
+    context.dispatch(CATALOG_WATCHER_ACTION.FETCH_EPISODE, {
       contentId: slug,
       episodeToGet: 'currentEpisode',
     });
@@ -58,7 +74,7 @@ export const setCatalogWatchers = (context: CatalogWatcherContext) => {
     const episodeId = state?.catalog?.currentEpisode?.id ?? state?.currentEpisode?.id ?? null;
     if (!episodeId || episodeId === lastEpisodeId) return;
     lastEpisodeId = episodeId;
-    context.dispatch('CATALOG/FETCH_VIDEOS', {
+    context.dispatch(CATALOG_WATCHER_ACTION.FETCH_VIDEOS, {
       episodeId,
       episodeToGet: 'currentEpisode',
     });

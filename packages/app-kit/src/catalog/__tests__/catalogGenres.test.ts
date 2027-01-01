@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  CATALOG_CATEGORY_ID,
+  CATALOG_CATEGORY_IDS,
   CATALOG_CATEGORY_LABELS,
   CATALOG_GENRE_FILTERS,
   CATALOG_LOAD_TEST_SCALES,
   CATALOG_STREAM_FORMAT,
   CATALOG_STREAM_FORMATS,
   inferCatalogCategory,
+  isCatalogCategoryId,
   isCatalogStreamFormat,
   normalizeStreamFormat,
   readClosestDataAttr,
@@ -26,6 +29,12 @@ describe('app-kit/catalog/catalogGenres', () => {
     assert.equal(inferCatalogCategory(['Classic Anime']), 'anime');
     assert.equal(inferCatalogCategory(['Space Documentary']), 'documentary');
     assert.equal(inferCatalogCategory(undefined), 'scifi');
+
+    assert.equal(Object.isFrozen(CATALOG_CATEGORY_ID), true);
+    assert.equal(Object.isFrozen(CATALOG_CATEGORY_IDS), true);
+    assert.equal(isCatalogCategoryId(CATALOG_CATEGORY_ID.ANIME), true);
+    assert.equal(isCatalogCategoryId(CATALOG_CATEGORY_ID.LIVE), true);
+    assert.equal(isCatalogCategoryId('unknown'), false);
 
     assert.equal(Object.isFrozen(CATALOG_STREAM_FORMAT), true);
     assert.equal(Object.isFrozen(CATALOG_STREAM_FORMATS), true);

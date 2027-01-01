@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createEventBus } from '@openwebclient/core/eventBus';
 import {
+  JELLYFIN_SYNCPLAY_EVENT,
+  JELLYFIN_SYNCPLAY_EVENTS,
   bindSyncPlaySocket,
   createSyncPlayReconciler,
+  isJellyfinSyncPlayEvent,
   type SyncPlayReconcilePlan,
 } from '#jellyfin/syncPlayReconcile';
 
@@ -75,13 +78,18 @@ describe('syncPlayReconcile', () => {
       onPlan: (p) => plans.push(p),
     });
 
+    assert.equal(Object.isFrozen(JELLYFIN_SYNCPLAY_EVENT), true);
+    assert.equal(Object.isFrozen(JELLYFIN_SYNCPLAY_EVENTS), true);
+    assert.equal(isJellyfinSyncPlayEvent(JELLYFIN_SYNCPLAY_EVENT.SYNCPLAY), true);
+    assert.equal(isJellyfinSyncPlayEvent('jellyfin:unknown'), false);
+
     // Initial open (isReconnect: false) does not trigger recovery
-    bus.emit('jellyfin:socket-open', { url: 'wss://jf.example.invalid/socket', isReconnect: false });
+    bus.emit(JELLYFIN_SYNCPLAY_EVENT.SOCKET_OPEN, { url: 'wss://jf.example.invalid/socket', isReconnect: false });
     await new Promise((r) => setTimeout(r, 10));
     assert.equal(plans.length, 0);
 
     // Reconnect open (isReconnect: true) triggers deterministic room state sync
-    bus.emit('jellyfin:socket-open', { url: 'wss://jf.example.invalid/socket', isReconnect: true });
+    bus.emit(JELLYFIN_SYNCPLAY_EVENT.SOCKET_OPEN, { url: 'wss://jf.example.invalid/socket', isReconnect: true });
     await new Promise((r) => setTimeout(r, 10));
     assert.equal(plans.length, 1);
     assert.equal(plans[0]?.targetState, 'Paused');

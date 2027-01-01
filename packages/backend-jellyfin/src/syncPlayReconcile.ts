@@ -6,6 +6,12 @@ import {
   reconcileSyncPlayState,
   TICKS_PER_SECOND,
 } from './syncplay/math.ts';
+import {
+  JELLYFIN_SYNCPLAY_EVENT,
+  JELLYFIN_SYNCPLAY_EVENTS,
+  isJellyfinSyncPlayEvent,
+  type JellyfinSyncPlayEvent,
+} from './syncplay/events.ts';
 import type {
   SyncPlayClockSnapshot,
   SyncPlayEventKind,
@@ -17,11 +23,15 @@ import type {
 } from './syncplay/types.ts';
 
 export {
+  JELLYFIN_SYNCPLAY_EVENT,
+  JELLYFIN_SYNCPLAY_EVENTS,
   computeExpectedPositionSec,
+  isJellyfinSyncPlayEvent,
   parseSyncPlaySocketPayload,
   reconcileSyncPlayState,
 };
 export type {
+  JellyfinSyncPlayEvent,
   SyncPlayClockSnapshot,
   SyncPlayEventKind,
   SyncPlayIncomingEvent,
@@ -110,18 +120,22 @@ export const bindSyncPlaySocket = ({
 }) => {
   const reconciler = createSyncPlayReconciler({ groupId, config });
 
-  const offSyncPlay = eventBus.on('jellyfin:syncplay', (payload) => {
+  const offSyncPlay = eventBus.on(JELLYFIN_SYNCPLAY_EVENT.SYNCPLAY, (payload) => {
     if (!payload || typeof payload !== 'object') return;
     const type = Reflect.get(payload, 'type');
     if (typeof type !== 'string') return;
     const plan = reconciler.handleSocketMessage(type, Reflect.get(payload, 'data'), getClock());
-    if (plan) { eventBus.emit('jellyfin:syncplay-plan', plan); onPlan?.(plan); }
+    if (plan) { eventBus.emit(JELLYFIN_SYNCPLAY_EVENT.SYNCPLAY_PLAN, plan); onPlan?.(plan); }
   });
 
-  const offOpen = eventBus.on('jellyfin:socket-open', (payload) => {
+  const offOpen = eventBus.on(JELLYFIN_SYNCPLAY_EVENT.SOCKET_OPEN, (payload) => {
     if (!Boolean(payload && typeof payload === 'object' && Reflect.get(payload, 'isReconnect'))) return;
     void reconciler.recoverOnReconnect({ listGroups, getClock }).then((plan) => {
-      if (plan) { eventBus.emit('jellyfin:syncplay-resync', plan); eventBus.emit('jellyfin:syncplay-plan', plan); onPlan?.(plan); }
+      if (plan) {
+        eventBus.emit(JELLYFIN_SYNCPLAY_EVENT.SYNCPLAY_RESYNC, plan);
+        eventBus.emit(JELLYFIN_SYNCPLAY_EVENT.SYNCPLAY_PLAN, plan);
+        onPlan?.(plan);
+      }
     }).catch(() => undefined);
   });
 

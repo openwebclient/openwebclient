@@ -1,10 +1,13 @@
 export {
+  CATALOG_CATEGORY_ID,
+  CATALOG_CATEGORY_IDS,
   CATALOG_CATEGORY_LABELS,
   CATALOG_GENRE_FILTERS,
   CATALOG_LOAD_TEST_SCALES,
   CATALOG_STREAM_FORMAT,
   CATALOG_STREAM_FORMATS,
   inferCatalogCategory,
+  isCatalogCategoryId,
   isCatalogStreamFormat,
   normalizeStreamFormat,
   readClosestDataAttr,
@@ -29,9 +32,13 @@ export {
   type EpisodeSlotLike,
 } from './createEpisodeSelectors.ts';
 export {
+  CATALOG_WATCHER_ACTION,
+  CATALOG_WATCHER_ACTIONS,
   episodeSlugRequiredStateValidate,
   episodeVideosRequiredStateValidate,
+  isCatalogWatcherAction,
   setCatalogWatchers,
+  type CatalogWatcherAction,
   type CatalogWatcherContext,
   type CatalogWatcherStateLike,
 } from './catalogWatchers.ts';

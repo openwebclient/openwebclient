@@ -45,14 +45,16 @@ export {
 } from './l1/index.ts';
 export { LOG_LEVEL, LOG_LEVELS, isLogLevel, type LogEntry, type LogLevel, type LogSink, type StructuredLogger } from './logger.ts';
 export {
-  isMediaErrorCode, isPlaybackStatus, isPlayerCommand, isPlayerEvent, isPlayMethod, MEDIA_ERROR_CODE, MEDIA_ERROR_CODES,
-  MEDIA_ERROR_NAME, PLAY_METHOD, PLAY_METHODS, PLAYBACK_EVENT_PREFIX, PLAYBACK_STATUS, PLAYBACK_STATUSES, PLAYER_COMMAND,
-  PLAYER_COMMANDS, PLAYER_EVENT, PLAYER_EVENT_PREFIX, PLAYER_EVENTS, VIDEO_ERROR_EVENT, VIDEO_EVENT, type AudioQueueState,
-  type AudioTrackItem, type DrmConfigInput, type MediaErrorCode, type MediaSeekRange, type PlaybackHardwareConfig,
-  type PlaybackState, type PlaybackStatus, type PlayerCommand, type PlayerDriverFactory, type PlayerDriverLoadParams,
-  type PlayerDriverLoadResult, type PlayerDriverPort, type PlayerEvent, type PlayMethod, type QosMetrics, type RepeatMode,
-  type StreamAdapterLike, type SubtitleCue, type SubtitleStyleOptions, type TrickplayCue, type VideoElementLike,
-  type VideoQualityLevel
+  DOWNLOAD_ITEM_SOURCE, DOWNLOAD_ITEM_SOURCES, isDownloadItemSource, isMediaErrorCode, isPlaybackStatus, isPlayerCommand,
+  isPlayerEvent, isPlayItemSource, isPlayMethod, MEDIA_ERROR_CODE, MEDIA_ERROR_CODES, MEDIA_ERROR_NAME,
+  PLAY_ITEM_SOURCE, PLAY_ITEM_SOURCES, PLAY_METHOD, PLAY_METHODS, PLAYBACK_EVENT_PREFIX, PLAYBACK_STATUS,
+  PLAYBACK_STATUSES, PLAYER_COMMAND, PLAYER_COMMANDS, PLAYER_EVENT, PLAYER_EVENT_PREFIX, PLAYER_EVENTS,
+  VIDEO_ERROR_EVENT, VIDEO_EVENT, type AudioQueueState, type AudioTrackItem, type DownloadItemSource,
+  type DrmConfigInput, type MediaErrorCode, type MediaSeekRange, type PlaybackHardwareConfig, type PlaybackState,
+  type PlaybackStatus, type PlayerCommand, type PlayerDriverFactory, type PlayerDriverLoadParams,
+  type PlayerDriverLoadResult, type PlayerDriverPort, type PlayerEvent, type PlayItemSource, type PlayMethod,
+  type QosMetrics, type RepeatMode, type StreamAdapterLike, type SubtitleCue, type SubtitleStyleOptions,
+  type TrickplayCue, type VideoElementLike, type VideoQualityLevel
 } from './player/index.ts';
 export type {
   EpisodeDrawerItem, EpisodeDrawerSeason, MediaElementSourceLike, ShakaAudioTrackLike, ShakaModuleLike, ShakaPlayerConstructorLike,
