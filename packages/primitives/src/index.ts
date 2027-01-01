@@ -29,6 +29,10 @@ export {
   CANONICAL_BACKEND_ENVS,
   CANONICAL_CLIENT_ENVS,
   SERVER_PROVIDER_FLAVORS,
+  isBackendEnvLevel,
+  isCanonicalBackendEnv,
+  isCanonicalClientEnv,
+  isServerProviderFlavor,
 } from './envConstants.ts';
 export {
   createBoundedCache,

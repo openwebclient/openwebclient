@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { DeviceContext, VideoCapabilityProfile } from '../device.ts';
+import type { DeviceContext, VideoCapabilityProfile } from '../device/index.ts';
 
 describe('@openwebclient/data-types/device', () => {
   it('should define pure DeviceContext and VideoCapabilityProfile structural contracts', () => {

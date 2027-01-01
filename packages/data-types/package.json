@@ -38,9 +38,9 @@
       "import": "./dist/runtime.js"
     },
     "./device": {
-      "@openclient/source": "./src/device.ts",
-      "types": "./dist/device.d.ts",
-      "import": "./dist/device.js"
+      "@openclient/source": "./src/device/index.ts",
+      "types": "./dist/device/index.d.ts",
+      "import": "./dist/device/index.js"
     },
     "./error": {
       "@openclient/source": "./src/error/index.ts",

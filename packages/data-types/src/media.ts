@@ -1,8 +1,10 @@
 import type { MediaChapter, ReaderFormat, ReaderPageDescriptor, ReadingDirection } from './reader.ts';
 
-export type { MediaChapter, ReaderFormat, ReaderPageDescriptor, ReadingDirection } from './reader.ts';
-
-export { MEDIA_ITEM_KINDS, type MediaItemKind } from './mediaKinds.ts';
+export {
+  READER_FORMAT, READER_FORMATS, READING_DIRECTION, READING_DIRECTIONS, isReaderFormat, isReadingDirection,
+  type MediaChapter, type ReaderFormat, type ReaderPageDescriptor, type ReadingDirection,
+} from './reader.ts';
+export { MEDIA_ITEM_KINDS, MEDIA_ITEM_KIND_VALUES, isMediaItemKind, type MediaItemKind } from './mediaKinds.ts';
 export type {
   SubtitleDiagnosticState,
   SubtitleDiagnosticStatus,

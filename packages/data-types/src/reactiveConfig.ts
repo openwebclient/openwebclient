@@ -1,3 +1,4 @@
+import { createEnumGuard, freezeEnumValues } from './enumGuard.ts';
 import type {
   BackendEnvironmentLevel,
   CanonicalBackendEnvId,
@@ -8,8 +9,20 @@ import type {
 
 export type { BackendEnvironmentLevel };
 
+/** Canonical transport strategies selected between direct requests and the HTTPS/WSS gateway. */
+export const TRANSPORT_MODE = /*#__PURE__*/ Object.freeze({
+  DIRECT: 'direct',
+  GATEWAY: 'gateway',
+} as const);
+
 /** Transport strategy selected between direct browser/TV requests and the HTTPS/WSS gateway. */
-export type TransportMode = 'direct' | 'gateway';
+export type TransportMode = (typeof TRANSPORT_MODE)[keyof typeof TRANSPORT_MODE];
+
+/** Ordered canonical transport modes. */
+export const TRANSPORT_MODES: readonly TransportMode[] = freezeEnumValues(TRANSPORT_MODE);
+
+/** Runtime type guard verifying whether a value is a canonical `TransportMode`. */
+export const isTransportMode = createEnumGuard(TRANSPORT_MODES);
 
 /** Runtime server connection profile persisted without raw credential tokens. */
 export interface ServerConnectionProfile {
