@@ -30,7 +30,8 @@ describe('readerLabels', () => {
 
     const html = renderBookReaderTemplate(
       {
-        pages: [{ kind: 'image', url: 'https://example.com/1.png', label: 'Page 1' }],
+        title: 'Test Manga',
+        pages: [{ index: 0, imageUrl: 'https://example.com/1.png', chapterTitle: 'Chapter 1' }],
         currentPage: 0,
         readingDirection: 'ltr',
         readingMode: 'single',
