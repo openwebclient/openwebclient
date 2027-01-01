@@ -1,75 +1,65 @@
 import {
+  composePrepareSteps,
+  createRouteViewIndex,
   createSpaBootPipeline,
-  type BootEnvContext,
-  type BootMountContext,
-  type BootPrepareContext,
-  type BootServicesContext,
+  pickBootPassthroughOptions,
+  preloadInitialRoute,
+  resolveTargetDocument,
   type SpaBootPipeline,
 } from '@build-once-spa/app-boot';
 import { createClientRouter } from '@build-once-spa/client-router';
 import { createEventBus } from '@openwebclient/core/eventBus';
 import { createReactiveStore } from '@openwebclient/core/store/index';
 import { createSpatialDomNavigator } from '@openwebclient/platform/spatialDomNavigator';
-import { APP_KIT_ERROR_CODE, AppKitError } from '../errors/index.ts';
 import { assertNavItemsCoveredByRoutes, resolveAppRoute, type AppViewId, type BoundRoute } from '../routing/index.ts';
 import type { RouteOpsSignalsSinkLike } from '../shell/index.ts';
 import { createPlatformRuntime } from './createPlatformRuntime.ts';
 import { mountOpenClientShell } from './mountOpenClientShell.ts';
-import type {
-  MediaAppBootMounted,
-  MediaAppBootOptions,
-  MediaAppBootServices,
-  ShellUtilityStateInput,
-} from './types/index.ts';
+import type { MediaAppBootMounted, MediaAppBootOptions, MediaAppBootServices } from './types/index.ts';
+
+type BaseServices = MediaAppBootServices<AppViewId, RouteOpsSignalsSinkLike>;
+type BaseMounted = MediaAppBootMounted<unknown, AppViewId>;
 
 /**
  * Single-call OpenClient media SPA boot pipeline with DOM-free `services()`,
  * 1-hop `BoundRoute[]` resolution, single `getShellElements()` lookup in `mount()`,
  * and opt-in telemetry.
  */
-export const createMediaAppBoot = <
+export function createMediaAppBoot<
   TEnv = undefined,
   TCtx = unknown,
   TView extends AppViewId = AppViewId,
   TSink extends RouteOpsSignalsSinkLike = RouteOpsSignalsSinkLike,
 >(
   options: MediaAppBootOptions<TEnv, TCtx, TView, TSink>,
-): SpaBootPipeline<TEnv, undefined, MediaAppBootServices<TView, TSink>, MediaAppBootMounted<TCtx, TView>> => {
-  const routeByView = new Map<TView, BoundRoute<TCtx, TView>>();
-  for (const route of options.routes) {
-    if (!routeByView.has(route.view)) routeByView.set(route.view, route);
-  }
+): SpaBootPipeline<TEnv, void, MediaAppBootServices<TView, TSink>, MediaAppBootMounted<TCtx, TView>>;
+export function createMediaAppBoot(
+  options: MediaAppBootOptions<unknown, unknown, AppViewId, RouteOpsSignalsSinkLike>,
+): SpaBootPipeline<unknown, void, BaseServices, BaseMounted> {
+  const { routes, navItems, onLeaveView, onUtilityState, onPreloadView } = options;
+  const routeIndex = createRouteViewIndex<AppViewId, BoundRoute<unknown, AppViewId>>(routes);
 
-  return createSpaBootPipeline<TEnv, undefined, MediaAppBootServices<TView, TSink>, MediaAppBootMounted<TCtx, TView>>({
-    env: options.env,
-    start: options.start,
-    dispose: options.dispose,
-    onPhase: options.onPhase,
-    pageHideTarget: options.pageHideTarget,
-    now: options.now,
+  return createSpaBootPipeline<unknown, void, BaseServices, BaseMounted>({
+    ...pickBootPassthroughOptions<unknown, void, BaseServices, BaseMounted>(options),
 
-    prepare: async (_ctx: BootEnvContext<TEnv>): Promise<undefined> => {
-      if (options.navItems) assertNavItemsCoveredByRoutes(options.navItems, options.routes);
-      await options.registerShellComponents?.();
-      options.initTheme?.();
-      return undefined;
-    },
+    prepare: composePrepareSteps(
+      navItems ? () => assertNavItemsCoveredByRoutes(navItems, routes) : undefined,
+      options.registerShellComponents,
+      options.initTheme,
+    ),
 
-    services: (ctx: BootPrepareContext<TEnv, undefined>): MediaAppBootServices<TView, TSink> => {
+    services: (ctx): BaseServices => {
       const eventBus = createEventBus();
       const store = createReactiveStore({ eventBus });
-
-      const platform = createPlatformRuntime({
+      const platform = ctx.track(createPlatformRuntime({
         eventBus,
         initialTargetId: options.getInitialTargetId?.(ctx.env),
-      });
-      ctx.onDispose(() => platform.dispose());
+      }));
 
-      const router = createClientRouter<TView>({
+      const router = createClientRouter<AppViewId>({
         eventBus,
-        routes: options.routes.map((r) => ({ path: r.path, view: r.view })),
+        routes: routes.map((r) => ({ path: r.path, view: r.view })),
       });
-
       const telemetry = options.createTelemetry
         ? options.createTelemetry({ appName: options.appName, targetId: platform.getDeviceContext().targetId })
         : null;
@@ -87,63 +77,49 @@ export const createMediaAppBoot = <
       };
     },
 
-    mount: (ctx: BootServicesContext<TEnv, undefined, MediaAppBootServices<TView, TSink>>): MediaAppBootMounted<TCtx, TView> => {
-      if (!ctx.services) {
-        throw new AppKitError(
-          APP_KIT_ERROR_CODE.BOOT_SERVICES_UNINITIALIZED,
-          'Media app boot services were not initialized',
-        );
-      }
-
-      const targetDoc = options.getTargetDocument
-        ? options.getTargetDocument(ctx.env)
-        : (typeof document !== 'undefined' ? document : null);
-      ctx.services.attachModalityDom(targetDoc);
+    mount: (ctx): BaseMounted => {
+      ctx.services.attachModalityDom(resolveTargetDocument(options.getTargetDocument, ctx.env));
 
       const { viewHostEl = null, mainEl = null, shellEl = null, navEl = null } = options.getShellElements(ctx.env);
       const spatialNav = shellEl ? createSpatialDomNavigator({ rootContainer: shellEl, eventBus: ctx.services.eventBus }) : null;
+      const { telemetry } = ctx.services;
 
-      const { onLeaveView, onUtilityState } = options;
-      const telemetry = ctx.services.telemetry;
-
-      const shell = mountOpenClientShell<TCtx, TView>({
+      const shell = ctx.track(mountOpenClientShell<unknown, AppViewId>({
         viewHostEl,
         mainEl,
         shellEl,
         navEl,
-        navItems: options.navItems,
-        routes: options.routes,
+        navItems,
+        routes,
         getDeviceContext: ctx.services.getDeviceContext,
         opsSignals: telemetry?.opsSignals,
         getMountedCount: telemetry?.getMountedCount,
         getReclaimedCount: telemetry?.getReclaimedCount,
         onDisplaySync: options.onDisplaySync,
-        onLeaveView: onLeaveView
-          ? (previousView: TView, nextView: TView) => onLeaveView(previousView, nextView, ctx.env)
-          : undefined,
-        onUtilityState: onUtilityState
-          ? (opts: ShellUtilityStateInput<TView>) => onUtilityState(opts, ctx.env)
-          : undefined,
+        onLeaveView: onLeaveView ? (prev, next) => onLeaveView(prev, next, ctx.env) : undefined,
+        onUtilityState: onUtilityState ? (opts) => onUtilityState(opts, ctx.env) : undefined,
         chunkRecovery: options.chunkRecovery,
-      });
+      }));
 
-      ctx.onDispose(() => shell.unmount());
       return { shell, spatialNav };
     },
 
-    preloadRoute: async (
-      ctx: BootMountContext<TEnv, undefined, MediaAppBootServices<TView, TSink>, MediaAppBootMounted<TCtx, TView>>,
-    ): Promise<void> => {
-      if (!ctx.services) return;
-      const current = ctx.services.router.resolveCurrent();
-      const currentView = current.matched?.view;
-      const matched = (currentView !== undefined ? routeByView.get(currentView) : undefined)
-        ?? resolveAppRoute(options.routes, current.path).matched;
-      await Promise.all([
-        matched.ensureComponents?.(),
-        matched.loadView(),
-        options.onPreloadView?.(matched.view, ctx),
-      ]);
+    preloadRoute: async (ctx): Promise<void> => {
+      await preloadInitialRoute<AppViewId, BoundRoute<unknown, AppViewId>>({
+        routes,
+        routeIndex,
+        router: {
+          resolveCurrent: () => {
+            const { path, matched } = ctx.services.router.resolveCurrent();
+            return { path, matched: matched?.view !== undefined ? { view: matched.view } : null };
+          },
+        },
+        resolveFallback: (path) => resolveAppRoute(routes, path).matched,
+        preload: async (route) => {
+          await Promise.all([route.ensureComponents?.(), route.loadView()]);
+        },
+        onPreload: onPreloadView ? async (route) => { await onPreloadView(route.view, ctx); } : undefined,
+      });
     },
   });
-};
+}

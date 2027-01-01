@@ -44,7 +44,7 @@ describe('ui-tokens Wave-0 design tokens & zero-dependency contract', () => {
     assert.ok(typeof pkgJson === 'object' && pkgJson !== null);
 
     const deps = Reflect.get(pkgJson, 'dependencies');
-    assert.deepEqual(deps, { '@build-once-spa/app-boot': '^0.2.0' });
+    assert.deepEqual(deps, { '@build-once-spa/app-boot': '^0.4.0' });
     assert.equal(Reflect.get(pkgJson, 'sideEffects'), false);
 
     const srcRoot = path.join(pkgRoot, 'src');

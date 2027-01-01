@@ -1,4 +1,4 @@
-import type { BootMountContext, SpaBootPipelineOptions } from '@build-once-spa/app-boot';
+import type { BootMountContext, SpaBootPassthroughOptions } from '@build-once-spa/app-boot';
 import type { ClientRouter } from '@build-once-spa/client-router';
 import type { ClientState, EventBus, ReactiveStore } from '@openwebclient/core';
 import type { DeviceContext } from '@openwebclient/platform';
@@ -30,33 +30,30 @@ export interface MediaAppTelemetryPlugin<TSink extends RouteOpsSignalsSinkLike =
 }
 
 /** Configuration options for `createMediaAppBoot`. */
-export interface MediaAppBootOptions<
+export type MediaAppBootOptions<
   TEnv = undefined,
   TCtx = unknown,
   TView extends AppViewId = AppViewId,
   TSink extends RouteOpsSignalsSinkLike = RouteOpsSignalsSinkLike,
-> extends Pick<
-    SpaBootPipelineOptions<TEnv, undefined, MediaAppBootServices<TView, TSink>, MediaAppBootMounted<TCtx, TView>>,
-    'env' | 'start' | 'dispose' | 'onPhase' | 'pageHideTarget' | 'now'
-  > {
+> = SpaBootPassthroughOptions<TEnv, void, MediaAppBootServices<TView, TSink>, MediaAppBootMounted<TCtx, TView>> & {
   readonly appName: string;
   readonly routes: ReadonlyArray<BoundRoute<TCtx, TView>>;
   readonly navItems?: MountOpenClientShellOptions<TCtx, TView>['navItems'];
   readonly registerShellComponents?: () => Promise<unknown>;
   readonly initTheme?: () => void;
-  readonly getShellElements: (env: TEnv | undefined) => MediaBootShellElements;
-  readonly getInitialTargetId?: (env: TEnv | undefined) => string;
-  readonly getTargetDocument?: (env: TEnv | undefined) => EventTarget | null;
+  readonly getShellElements: (env: TEnv) => MediaBootShellElements;
+  readonly getInitialTargetId?: (env: TEnv) => string;
+  readonly getTargetDocument?: (env: TEnv) => Document | null;
   readonly createTelemetry?: (ctx: { readonly appName: string; readonly targetId: string }) => MediaAppTelemetryPlugin<TSink>;
   readonly onDisplaySync?: MountOpenClientShellOptions<TCtx, TView>['onDisplaySync'];
-  readonly onLeaveView?: ((previousView: TView, nextView: TView, env: TEnv | undefined) => void) | undefined;
-  readonly onUtilityState?: ((opts: ShellUtilityStateInput<TView>, env: TEnv | undefined) => ShellUtilityStateResult | void) | undefined;
+  readonly onLeaveView?: ((previousView: TView, nextView: TView, env: TEnv) => void) | undefined;
+  readonly onUtilityState?: ((opts: ShellUtilityStateInput<TView>, env: TEnv) => ShellUtilityStateResult | void) | undefined;
   readonly chunkRecovery?: ChunkRecoveryOptions | undefined;
   readonly onPreloadView?: (
     view: TView,
-    ctx: BootMountContext<TEnv, undefined, MediaAppBootServices<TView, TSink>, MediaAppBootMounted<TCtx, TView>>,
+    ctx: BootMountContext<TEnv, void, MediaAppBootServices<TView, TSink>, MediaAppBootMounted<TCtx, TView>>,
   ) => Promise<unknown> | void;
-}
+};
 
 /** DOM-free core media services created during the `services` phase of `createMediaAppBoot`. */
 export interface MediaAppBootServices<

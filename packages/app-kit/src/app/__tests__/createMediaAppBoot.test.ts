@@ -17,7 +17,7 @@ interface TestEnv {
   readonly mainEl: HTMLElement;
   readonly shellEl: HTMLElement;
   readonly navEl: {
-    layout: 'top-bar' | 'rail' | 'bottom-tabs';
+    layout: 'top-bar' | 'rail';
     collapsible: boolean;
     items: Array<{ path: string; label: string }>;
     activePath: string;
@@ -91,7 +91,7 @@ describe('app-kit/app/createMediaAppBoot', () => {
       getShellElements: (env) => {
         getShellElementsCalls += 1;
         assert.equal(phases.includes('services'), true);
-        return env ?? {};
+        return env;
       },
       getTargetDocument: () => null,
       onPhase: (entry) => { phases.push(entry.phase); },
@@ -150,7 +150,7 @@ describe('app-kit/app/createMediaAppBoot', () => {
         };
       },
       start: async ({ mounted }) => {
-        await mounted?.shell.renderRoute({ view: 'home', route: '/', ctx: {} });
+        await mounted.shell.renderRoute({ view: 'home', route: '/', ctx: {} });
       },
     });
 
@@ -164,7 +164,7 @@ describe('app-kit/app/createMediaAppBoot', () => {
     const phases: string[] = [];
     let getTargetDocumentCalls = 0;
     const listenerCounts = new Map<string, number>();
-    const targetDoc: EventTarget = {
+    const rawTargetDoc: EventTarget = {
       addEventListener: (type: string) => {
         assert.equal(phases.includes('services'), true);
         assert.equal(phases.includes('mount'), false);
@@ -175,6 +175,8 @@ describe('app-kit/app/createMediaAppBoot', () => {
       },
       dispatchEvent: () => true,
     };
+    const docHolder: object = { rawTargetDoc };
+    const targetDoc: Document = Reflect.get(docHolder, 'rawTargetDoc');
 
     const makeRegistry = () =>
       createTieredViewRegistry({
@@ -259,9 +261,9 @@ describe('app-kit/app/createMediaAppBoot', () => {
         };
       },
       start: async ({ services, mounted }) => {
-        assert.ok(services?.telemetry);
+        assert.ok(services.telemetry);
         assert.equal(services.opsSignals, services.telemetry.opsSignals);
-        await mounted?.shell.renderRoute({ view: 'home', route: '/', ctx: {} });
+        await mounted.shell.renderRoute({ view: 'home', route: '/', ctx: {} });
       },
     });
 
@@ -324,5 +326,50 @@ describe('app-kit/app/createMediaAppBoot', () => {
     assert.equal(activeView, 'browse');
     assert.deepEqual(utilityViews, []);
     ctx.dispose();
+  });
+
+  it('runs composePrepareSteps sequentially and passes non-optional ctx into onPreloadView', async () => {
+    const order: string[] = [];
+    const routes = bindRouteLoaders(
+      compileRoutes(CORE_ROUTE_SLICES),
+      createTieredViewRegistry({
+        core: {
+          home: async () => ({ mount: () => {} }),
+          browse: async () => ({ mount: () => {} }),
+          details: async () => ({ mount: () => {} }),
+          player: async () => ({ mount: () => {} }),
+          watchlist: async () => ({ mount: () => {} }),
+          'open-media': async () => ({ mount: () => {} }),
+          search: async () => ({ mount: () => {} }),
+          profiles: async () => ({ mount: () => {} }),
+          settings: async () => ({ mount: () => {} }),
+        },
+        loadExtended: async () => ({}),
+      }),
+    );
+
+    const pipeline = createMediaAppBoot({
+      appName: 'prepare-preload-app',
+      routes,
+      navItems: [{ path: '/', label: 'Home' }],
+      registerShellComponents: async () => {
+        await Promise.resolve();
+        order.push('registerShellComponents');
+      },
+      initTheme: () => {
+        order.push('initTheme');
+      },
+      getShellElements: () => ({}),
+      getTargetDocument: () => null,
+      onPreloadView: (view, ctx) => {
+        assert.equal(typeof ctx.services.router.resolveCurrent, 'function');
+        assert.equal(typeof ctx.mounted.shell.renderRoute, 'function');
+        order.push(`preload:${view}`);
+      },
+    });
+
+    const handle = await pipeline.boot();
+    assert.deepEqual(order, ['registerShellComponents', 'initTheme', 'preload:home']);
+    await handle.dispose();
   });
 });
