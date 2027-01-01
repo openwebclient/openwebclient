@@ -1,0 +1,76 @@
+import { createEnumGuard, freezeEnumValues } from '@openwebclient/data-types/account';
+
+/** Closed-world i18n-ready UI copy keys for `<sbc-video-player>`. */
+export const PLAYER_LABEL_KEY = /*#__PURE__*/ Object.freeze({
+  PLAY_VIDEO_ARIA: 'player.playVideoAria',
+  CLICK_TO_PLAY: 'player.clickToPlay',
+  STREAM_UNAVAILABLE: 'player.streamUnavailable',
+  RETRY: 'player.retry',
+  SEEK_PREVIEW_ALT: 'player.seekPreviewAlt',
+  UP_NEXT_ARIA: 'player.upNextAria',
+  PLAY_NEXT: 'player.playNext',
+  DISMISS_UP_NEXT_ARIA: 'player.dismissUpNextAria',
+  DISMISS: 'player.dismiss',
+  UNMUTE_OVERLAY: 'player.unmuteOverlay',
+  SKIP: 'player.skip',
+  UNDO: 'player.undo',
+  QOS_ARIA: 'player.qosAria',
+  DEFAULT_TITLE: 'player.defaultTitle',
+  DEFAULT_STATUS: 'player.defaultStatus',
+  OPEN_URL_ARIA: 'player.openUrlAria',
+  OPEN_URL: 'player.openUrl',
+  TOGGLE_QOS_ARIA: 'player.toggleQosAria',
+  TOGGLE_QOS_TITLE: 'player.toggleQosTitle',
+  STATS: 'player.stats',
+  STREAM_URL_PLACEHOLDER: 'player.streamUrlPlaceholder',
+  STREAM_URL_ARIA: 'player.streamUrlAria',
+  SEEK_TIMELINE_ARIA: 'player.seekTimelineAria',
+  PLAY_ARIA: 'player.playAria',
+  PLAY: 'player.play',
+  SEEK_BACK_ARIA: 'player.seekBackAria',
+  SEEK_BACK: 'player.seekBack',
+  SEEK_FORWARD_ARIA: 'player.seekForwardAria',
+  SEEK_FORWARD: 'player.seekForward',
+  JUMP_TO_LIVE: 'player.jumpToLive',
+  MUTE_ARIA: 'player.muteAria',
+  MUTE: 'player.mute',
+  VOLUME_ARIA: 'player.volumeAria',
+  SETTINGS_ARIA: 'player.settingsAria',
+  SETTINGS: 'player.settings',
+  PIP_ARIA: 'player.pipAria',
+  PIP: 'player.pip',
+  THEATER_ARIA: 'player.theaterAria',
+  THEATER: 'player.theater',
+  FULLSCREEN_ARIA: 'player.fullscreenAria',
+  FULLSCREEN: 'player.fullscreen',
+  SETTINGS_MENU_ARIA: 'player.settingsMenuAria',
+  SPEED_LABEL: 'player.speedLabel',
+  SPEED_ARIA: 'player.speedAria',
+  QUALITY_LABEL: 'player.qualityLabel',
+  QUALITY_ARIA: 'player.qualityAria',
+  QUALITY_AUTO: 'player.qualityAuto',
+  AUDIO_LABEL: 'player.audioLabel',
+  AUDIO_ARIA: 'player.audioAria',
+  SUBTITLES_LABEL: 'player.subtitlesLabel',
+  SUBTITLES_ARIA: 'player.subtitlesAria',
+  AUTOPLAY_ARIA: 'player.autoplayAria',
+  AUTOPLAY_OFF: 'player.autoplayOff',
+  SKIP_MANUAL: 'player.skipManual',
+  FRAME_BACK_ARIA: 'player.frameBackAria',
+  FRAME_BACK: 'player.frameBack',
+  FRAME_FWD_ARIA: 'player.frameFwdAria',
+  FRAME_FWD: 'player.frameFwd',
+  DOWNLOAD_ARIA: 'player.downloadAria',
+  DOWNLOAD: 'player.download',
+  SHORTCUTS_ARIA: 'player.shortcutsAria',
+  SHORTCUTS: 'player.shortcuts',
+} as const);
+
+/** Union of all canonical `<sbc-video-player>` UI copy keys. */
+export type PlayerLabelKey = (typeof PLAYER_LABEL_KEY)[keyof typeof PLAYER_LABEL_KEY];
+
+/** Ordered canonical `<sbc-video-player>` UI copy keys. */
+export const PLAYER_LABEL_KEYS: readonly PlayerLabelKey[] = freezeEnumValues(PLAYER_LABEL_KEY);
+
+/** Runtime type guard for `PlayerLabelKey`. */
+export const isPlayerLabelKey = createEnumGuard(PLAYER_LABEL_KEYS);

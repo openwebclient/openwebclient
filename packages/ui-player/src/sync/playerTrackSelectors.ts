@@ -1,4 +1,5 @@
 import type { PlayerViewState } from '../constants.ts';
+import { DEFAULT_AUDIO_TRACK_LABEL } from '../playerLabels.ts';
 import type { PlayerElements } from '../template.ts';
 
 export const syncSelectOptions = (
@@ -27,9 +28,9 @@ export const syncSelectOptions = (
 };
 
 export const syncTrackSelectors = (els: PlayerElements, state: PlayerViewState): void => {
-  const audioList = state.audioTracks && state.audioTracks.length > 0 ? state.audioTracks : ['Default'];
+  const audioList = state.audioTracks && state.audioTracks.length > 0 ? state.audioTracks : [DEFAULT_AUDIO_TRACK_LABEL];
   const subList = state.subtitleTracks && state.subtitleTracks.length > 0 ? state.subtitleTracks : ['off'];
-  const selectedAudio = audioList.includes(state.audioTrack) ? state.audioTrack : (audioList[0] ?? 'Default');
+  const selectedAudio = audioList.includes(state.audioTrack) ? state.audioTrack : (audioList[0] ?? DEFAULT_AUDIO_TRACK_LABEL);
   const selectedSub = subList.includes(state.subtitleTrack) ? state.subtitleTrack : 'off';
 
   syncSelectOptions(els.selAudio, audioList, selectedAudio, 'Audio');
