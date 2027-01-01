@@ -33,7 +33,13 @@ export {
   assertRouteComponentGroupsCovered,
   needsPlaybackEngine,
 } from './manifest.ts';
-export { assertNavItemsCoveredByRoutes, buildAppNavItems } from './navItems.ts';
+export {
+  PRIMARY_NAV_VIEW_IDS,
+  assertNavItemsCoveredByRoutes,
+  buildAppNavItems,
+  isPrimaryNavViewId,
+  type PrimaryNavViewId,
+} from './navItems.ts';
 export { APP_PATHS } from './paths.ts';
 export { resolveAppRoute, resolveMatchedAppRoute, resolveNavPath } from './resolveRoute.ts';
 export { ROUTE_PATH, isRoutePath, type RoutePath } from './routePaths.ts';
