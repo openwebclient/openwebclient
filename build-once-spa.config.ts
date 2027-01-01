@@ -1,4 +1,5 @@
 import { defineGovernanceConfig } from '@build-once-spa/governance';
+import { SHARED_UI_SURFACE_GLOBS, VISUAL_EVIDENCE_SURFACES } from './scripts/visualSurfaces.ts';
 
 export default defineGovernanceConfig({
   presets: ['rfc-001', 'spa-app'],
@@ -105,6 +106,8 @@ export default defineGovernanceConfig({
     visualEvidence: {
       enabled: true,
       mode: 'error',
+      sharedUiGlobs: SHARED_UI_SURFACE_GLOBS,
+      surfaces: VISUAL_EVIDENCE_SURFACES,
     },
     publishSafety: {
       enabled: true,
