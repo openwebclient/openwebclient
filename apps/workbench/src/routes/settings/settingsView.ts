@@ -5,9 +5,9 @@ import { selectPlayerState, selectSettings, type WorkbenchViewRenderContext } fr
 const buildBackendSummary = (ctx: WorkbenchViewRenderContext): SharedSettingsBackendSummary => {
   const b = ctx.activeBackend;
   const diLayer =
-    b?.flavor === 'jellyfin'
+    b?.flavor === SERVER_PROVIDER_FLAVORS.JELLYFIN
       ? 'Self-Hosted Media Server'
-      : b?.flavor === 'ott'
+      : b?.flavor === SERVER_PROVIDER_FLAVORS.OTT
         ? 'HTTPS / OTT Catalog'
         : 'Local Mock Sandbox';
   const isAuthed = b?.backendId === SERVER_PROVIDER_FLAVORS.JELLYFIN && (b.profiles?.length ?? 0) > 0;
@@ -41,7 +41,7 @@ export const renderSettingsView = (ctx: WorkbenchViewRenderContext): void => {
     deviceInfo,
     backendSummary: buildBackendSummary(ctx),
     subtitleStyle: selectPlayerState(ctx.player).subtitleStyle ?? null,
-    renderServerSwitcher: ctx.activeBackend?.flavor === 'jellyfin' ? (ctx.renderServerSwitcher ?? null) : null,
+    renderServerSwitcher: null,
     onOpenConnectionFlow: ctx.openBackendConnectionFlow ?? null,
     includeThemeToggle: true,
   });

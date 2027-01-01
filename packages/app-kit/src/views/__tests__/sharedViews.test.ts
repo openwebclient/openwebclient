@@ -100,7 +100,9 @@ describe('app-kit/views', () => {
       assert.equal(switcherMounted, true);
       assert.equal((settingsRes.settingsRouterEl?.deviceInfo as Record<string, unknown> | null)?.['targetId'], 'desktop-web');
       assert.equal(settingsRes.settingsRouterEl?.backendSummary?.providerLabel, 'OpenClient OTT');
-      assert.ok(settingsRes.connectionCardEl?.innerHTML.includes('OpenClient OTT'));
+      assert.equal(settingsRes.connectionCardEl, null);
+      assert.equal(settingsHost.querySelector('[data-settings-connection-card]'), null);
+      assert.equal(settingsHost.querySelector('[data-settings-connect-cta]'), null);
       assert.equal((settingsRes.subtitlePreviewerEl?.subtitleStyle as Record<string, unknown> | null)?.['fontSize'], 'large');
       assert.ok(settingsHost.querySelector(SBC_TAGS.THEME_TOGGLE));
       settingsRes.settingsRouterEl?.dispatchEvent(asDomDouble<Event>({ type: 'sbc-open-connection-flow' }));
