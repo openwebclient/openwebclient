@@ -1,5 +1,21 @@
+/** Closed-world identifiers for the 6 stakeholder evaluation perspectives. */
+export const ROLE_PERSPECTIVE_ID = /*#__PURE__*/ Object.freeze({
+  DESIGNER: 'designer',
+  STAFF: 'staff',
+  EM_PM: 'em-pm',
+  CTO: 'cto',
+  FOUNDER: 'founder',
+  RESEARCHER: 'researcher',
+} as const);
+
 /** Stable identifier for each of the 6 stakeholder evaluation perspectives. */
-export type RolePerspectiveId = 'designer' | 'staff' | 'em-pm' | 'cto' | 'founder' | 'researcher';
+export type RolePerspectiveId = (typeof ROLE_PERSPECTIVE_ID)[keyof typeof ROLE_PERSPECTIVE_ID];
+
+const ROLE_PERSPECTIVE_ID_SET: ReadonlySet<string> = new Set<string>(Object.values(ROLE_PERSPECTIVE_ID));
+
+/** Runtime type guard for `RolePerspectiveId`. */
+export const isRolePerspectiveId = (value: unknown): value is RolePerspectiveId =>
+  typeof value === 'string' && ROLE_PERSPECTIVE_ID_SET.has(value);
 
 /** Single metric key/value pair shown inside a role perspective card. */
 export interface RolePerspectiveMetric {

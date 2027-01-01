@@ -11,12 +11,9 @@ import type { SbcVideoPlayer } from '@openwebclient/ui-player';
 import { bindPlayerEvents } from '../../features/player/index.ts';
 import { createToggleWatchlist } from '../../features/watchlist/index.ts';
 import {
-  createActionFeedback,
-  type DownloadItemSource,
-  type PlayItemSource,
-  type ActionFeedbackController,
-  type ResolvePlaybackStreamOptions,
-  type WorkbenchSampleItem,
+  createActionFeedback, isWorkbenchUtilityAction,
+  type DownloadItemSource, type PlayItemSource, type ActionFeedbackController,
+  type ResolvePlaybackStreamOptions, type WorkbenchSampleItem, type WorkbenchUtilityAction,
 } from '../../shared/index.ts';
 import { bindDetailsActionEvent } from './workbenchDetailsEvent.ts';
 import { bindEpisodeAndLiveEvents, bindFilterAndWindowEvents, parseSampleItem } from './workbenchEventHelpers.ts';
@@ -35,7 +32,7 @@ export interface BindWorkbenchEventsOptions {
   downloadItem: (item: WorkbenchSampleItem, source?: DownloadItemSource) => Promise<void>;
   removeDownload: (itemId: string) => void;
   onSelectSeason: (itemId: string, seasonId: string) => void;
-  onUtilityAction: (action: string) => void;
+  onUtilityAction: (action: WorkbenchUtilityAction) => void;
   onToggleAccountMenu?: () => void;
   onSelectCategory: (category: string) => void;
   onSelectScale?: (scale: number) => void;
@@ -76,7 +73,7 @@ export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): (() => vo
 
   listenDoc(SIDE_NAV_EVENT.NAV_UTILITY, (e) => {
     const action = readRecordString(getEventDetailRecord(e), 'action');
-    if (action) opts.onUtilityAction(action);
+    if (isWorkbenchUtilityAction(action)) opts.onUtilityAction(action);
   });
   listenDoc(SIDE_NAV_EVENT.PROFILE_MENU_TOGGLE, () => { opts.onToggleAccountMenu?.(); });
 

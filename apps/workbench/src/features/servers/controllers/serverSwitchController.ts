@@ -12,6 +12,8 @@ import {
   type ServerProfileStore,
 } from '../state/index.ts';
 
+import type { WorkbenchBackendFlavor } from '../../../shared/index.ts';
+
 export type { SaveCustomServerInput };
 
 /** Dependencies injected into `createServerSwitchController`. */
@@ -21,7 +23,7 @@ export interface ServerSwitchControllerDeps {
   readonly eventTarget?: EventTarget | null;
   readonly fetchImpl?: MiddlewareFetchLike | null;
   readonly onNotify?: (message: string) => void;
-  readonly onFlavorSwitch?: (flavor: 'jellyfin' | 'ott') => Promise<void> | void;
+  readonly onFlavorSwitch?: (flavor: WorkbenchBackendFlavor) => Promise<void> | void;
   readonly onStateChange?: () => void;
 }
 

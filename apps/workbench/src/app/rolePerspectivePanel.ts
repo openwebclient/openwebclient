@@ -2,6 +2,7 @@ import type { SbcPersonaLens } from '@openwebclient/ui-chrome';
 import { getEventDetailRecord, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 import {
   ROLE_PERSPECTIVES,
+  isRolePerspectiveId,
   type RolePerspectiveEntry,
   type RolePerspectiveId,
   type RolePerspectiveMetric,
@@ -25,12 +26,6 @@ export interface RolePerspectiveController {
   getActiveRole(): RolePerspectiveId;
   selectRole(roleId: RolePerspectiveId): boolean;
 }
-
-const VALID_ROLE_IDS: ReadonlySet<string> = new Set(ROLE_PERSPECTIVES.map((entry) => entry.id));
-
-const isRolePerspectiveId = (value: string | null | undefined): value is RolePerspectiveId => {
-  return typeof value === 'string' && VALID_ROLE_IDS.has(value);
-};
 
 /** Binds the canonical `<sbc-persona-lens>` element to the Workbench 6-Role Stakeholder entries. */
 export const mountRolePerspectiveSwitcher = (

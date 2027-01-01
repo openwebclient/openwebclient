@@ -1,12 +1,13 @@
 import type { ClientState, ReactiveStore } from '@openwebclient/core';
 import type { LazyPreferencesHandle } from './lazyPreferencesAndDeepLink.ts';
 import type { PlayerDeepLinkDeps } from '../playerDeepLink.ts';
+import type { WorkbenchThemeMode } from '../../shared/index.ts';
 
 /** Lazy proxy around `lazyPreferencesAndDeepLink` keeping preferences off the eager boot bundle. */
 export interface WorkbenchPreferencesProxy {
   readonly getSearchQuery: (path: string) => string | null;
   readonly syncDeepLink: (deps: Omit<PlayerDeepLinkDeps, 'search'>) => Promise<string>;
-  readonly updateTheme: (theme: 'light' | 'dark') => void;
+  readonly updateTheme: (theme: WorkbenchThemeMode) => void;
   readonly dispose: () => void;
 }
 

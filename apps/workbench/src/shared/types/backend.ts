@@ -2,6 +2,7 @@ import type { ProfileRecord } from '@openwebclient/data-types/backend';
 import type { ResolvedPlaybackInfoLike } from '@openwebclient/app-kit/player';
 import type { ContentEpisodeLike, ContentSeasonLike } from '@openwebclient/ui-catalog';
 import type { WorkbenchSampleItem } from './catalog.ts';
+import type { WorkbenchBackendFlavor } from '../enums.ts';
 
 /** Contract-derived home rail projected from the active backend's home feed or libraries. */
 export interface WorkbenchHomeRail {
@@ -28,7 +29,7 @@ export interface ResolvePlaybackStreamOptions {
 
 /** Resolved catalog, profile, and metadata snapshot loaded from the active workbench DI backend. */
 export interface WorkbenchBackendSnapshot {
-  readonly flavor: 'jellyfin' | 'ott';
+  readonly flavor: WorkbenchBackendFlavor;
   readonly backendId: string;
   readonly label: string;
   readonly items: ReadonlyArray<WorkbenchSampleItem>;

@@ -5,6 +5,7 @@ import {
   selectWatchlist,
   yieldToNextPaint,
   type ActionFeedbackController,
+  type WatchlistActionSource,
   type WorkbenchSampleItem,
 } from '../../../shared/index.ts';
 
@@ -20,7 +21,7 @@ export interface WatchlistActionDeps {
 /** Creates the watchlist toggle with immediate busy state, paint yield, settled toast, and guard. */
 export const createToggleWatchlist = (deps: WatchlistActionDeps): (
   item: WorkbenchSampleItem,
-  origin: 'hero' | 'details',
+  origin: WatchlistActionSource,
 ) => Promise<void> => {
   const { store, feedback } = deps;
   const pushToast = (message: string): void => {

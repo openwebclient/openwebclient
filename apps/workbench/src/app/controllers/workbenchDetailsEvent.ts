@@ -1,7 +1,7 @@
 import type { ClientRouter } from '@build-once-spa/client-router';
 import { isReadableCatalogKind } from '@openwebclient/app-kit/catalog';
 import { getEventDetailRecord, isObjectLike, readRecordString } from '@openwebclient/ui-kit/dom-utils';
-import type { DownloadItemSource, PlayItemSource, WorkbenchSampleItem } from '../../shared/index.ts';
+import type { DownloadItemSource, PlayItemSource, WatchlistActionSource, WorkbenchSampleItem } from '../../shared/index.ts';
 
 /** Binds `sbc-details-action` on `document` and returns a disposer. */
 export const bindDetailsActionEvent = (opts: {
@@ -9,7 +9,7 @@ export const bindDetailsActionEvent = (opts: {
   renderState: () => void;
   getActiveItems: () => ReadonlyArray<WorkbenchSampleItem>;
   playItem: (item: WorkbenchSampleItem, source?: PlayItemSource) => Promise<void>;
-  toggleWatchlist: (item: WorkbenchSampleItem, source: 'hero' | 'details') => Promise<void>;
+  toggleWatchlist: (item: WorkbenchSampleItem, source: WatchlistActionSource) => Promise<void>;
   downloadItem: (item: WorkbenchSampleItem, source?: DownloadItemSource) => Promise<void>;
 }): (() => void) => {
   const onDetailsAction: EventListener = async (e) => {
