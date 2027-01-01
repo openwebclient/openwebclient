@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { TRACK_SWITCH_MODE } from '@openwebclient/data-types/backend';
-import { createUniversalTrackCoordinator } from '../trackCoordinator.ts';
+import { createUniversalTrackCoordinator, isTrackToggleMode, TRACK_TOGGLE_MODE } from '../trackCoordinator.ts';
 import type { TrackCoordinatorEngineLike, TrackCoordinatorStateLike } from '../types/index.ts';
 
 const makeEngine = (initial?: Partial<TrackCoordinatorStateLike>): {
@@ -34,6 +34,12 @@ const makeEngine = (initial?: Partial<TrackCoordinatorStateLike>): {
 };
 
 describe('app-kit/player/trackCoordinator', () => {
+  it('freezes TRACK_TOGGLE_MODE and validates via isTrackToggleMode', () => {
+    assert.equal(Object.isFrozen(TRACK_TOGGLE_MODE), true);
+    assert.equal(isTrackToggleMode(TRACK_TOGGLE_MODE.OFF), true);
+    assert.equal(isTrackToggleMode('en-US'), false);
+  });
+
   it('preserves authoritative descriptors and prevents driver stub ["Default"] from stomping labels', () => {
     const { engine } = makeEngine();
     const coordinator = createUniversalTrackCoordinator({

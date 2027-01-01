@@ -5,6 +5,7 @@ import type { QosMetrics, SubtitleCue } from '@openwebclient/data-types/player';
 import { BaseElement, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { createBifThumbPreview } from './bifThumbPreview.ts';
 import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerDriverLike, type PlayerViewState, type SkipUndoState, type SubtitleDiagnostics, type SubtitleLoadError } from './constants.ts';
+import { CAPTION_TRACK_MODE, PLAYER_SKIP_MODE, isPlayerSkipMode } from './playerEnums.ts';
 import { createInitialPlayerViewState } from './sync/playerDefaults.ts';
 import { getPlayerPreferences, updatePlayerPreferences, type PlayerQualityCeiling, type PlayerSkipMode } from './sync/playerPreferences.ts';
 import { setPlayerPlaybackSpeed, setPlayerQualityCeiling } from './controllers/playback/playbackPreferencesController.ts';
@@ -38,7 +39,7 @@ export class SbcVideoPlayer extends BaseElement {
   _unbindTracks: (() => void) | null = null;
   _skipSegments: SkipSegment[] = []; _skipItemId: string | null = null; _playbackStatusText = '';
   _skippedSegmentKeys: Set<string> = new Set(); _lastSkip: SkipUndoState | null = null; _skipStatusText = '';
-  _autoSkipIntros = getPlayerPreferences().skipMode === 'auto';
+  _autoSkipIntros = getPlayerPreferences().skipMode === PLAYER_SKIP_MODE.AUTO;
   _bif: ParsedBif | null = null;
   _bifPreview = createBifThumbPreview();
   _assBridge: LibassSubtitleBridge | null = null;
@@ -61,7 +62,7 @@ export class SbcVideoPlayer extends BaseElement {
 
     if (val && 'subtitleTrack' in val && val.subtitleTrack !== undefined) {
       this._driver?.selectTextTrack(val.subtitleTrack);
-      if (val.subtitleTrack === 'off' && this._assBridge) { this._assBridge.destroy(); this._assBridge = null; }
+      if (val.subtitleTrack === CAPTION_TRACK_MODE.OFF && this._assBridge) { this._assBridge.destroy(); this._assBridge = null; }
     }
     this.updateView();
   }
@@ -89,11 +90,11 @@ export class SbcVideoPlayer extends BaseElement {
   get streamGatewayUrl(): string | null { return this._streamGatewayUrl; }
   set autoSkipIntros(enabled: boolean) {
     this._autoSkipIntros = Boolean(enabled);
-    updatePlayerPreferences({ skipMode: this._autoSkipIntros ? 'auto' : 'manual' }); this.updateStatusAndButtons();
+    updatePlayerPreferences({ skipMode: this._autoSkipIntros ? PLAYER_SKIP_MODE.AUTO : PLAYER_SKIP_MODE.MANUAL }); this.updateStatusAndButtons();
   }
   get autoSkipIntros(): boolean { return this._autoSkipIntros; }
-  get skipMode(): PlayerSkipMode { return this._autoSkipIntros ? 'auto' : 'manual'; }
-  set skipMode(mode: PlayerSkipMode) { if (mode === 'auto' || mode === 'manual') this.autoSkipIntros = mode === 'auto'; }
+  get skipMode(): PlayerSkipMode { return this._autoSkipIntros ? PLAYER_SKIP_MODE.AUTO : PLAYER_SKIP_MODE.MANUAL; }
+  set skipMode(mode: PlayerSkipMode) { if (isPlayerSkipMode(mode)) this.autoSkipIntros = mode === PLAYER_SKIP_MODE.AUTO; }
   get playbackSpeed(): number { return getPlayerPreferences().playbackSpeed; } set playbackSpeed(rate: number) { setPlayerPlaybackSpeed(this, rate); }
   get playbackRate(): number { return this._state.playbackRate; } set playbackRate(rate: number) { setPlayerPlaybackSpeed(this, rate); }
   get qualityCeiling(): PlayerQualityCeiling { return getPlayerPreferences().qualityCeiling; } set qualityCeiling(ceiling: PlayerQualityCeiling) { setPlayerQualityCeiling(this, ceiling); }

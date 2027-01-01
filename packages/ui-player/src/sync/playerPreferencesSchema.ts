@@ -2,6 +2,7 @@ import type { SubtitleStyleOptions } from '@openwebclient/data-types/player';
 import { STORAGE_KEYS } from '@openwebclient/primitives/storage-keys';
 import { isRecord } from '@openwebclient/primitives/guards';
 import {
+  CAPTION_TRACK_MODE,
   PLAYER_QUALITY_CEILING,
   PLAYER_SKIP_MODE,
   isPlayerQualityCeiling,
@@ -62,7 +63,7 @@ export const PLAYER_PREFERENCES_STORAGE_KEY = STORAGE_KEYS.PLAYER_PREFERENCES;
 export const AUTOPLAY_NEXT_STORAGE_KEY = STORAGE_KEYS.PLAYER_AUTOPLAY_NEXT_LEGACY;
 /** Explicit first-run defaults; also applied per-field when persisted data is invalid. */
 export const DEFAULT_PLAYER_PREFERENCES: PlayerPreferences = Object.freeze({
-  subtitleLanguage: 'off', preferredAudioTrack: 'default', playbackSpeed: 1,
+  subtitleLanguage: CAPTION_TRACK_MODE.OFF, preferredAudioTrack: 'default', playbackSpeed: 1,
   autoplayNext: false, qualityCeiling: PLAYER_QUALITY_CEILING.AUTO, skipMode: PLAYER_SKIP_MODE.MANUAL,
 });
 /** Parsed envelope plus migration signal consumed by the store bootstrap. */

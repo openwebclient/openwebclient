@@ -1,6 +1,7 @@
 import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../../constants.ts';
+import { PLAYER_QUALITY_CEILING } from '../../playerEnums.ts';
 import { PLAYER_DOM_EVENT } from '../../playerProtocol.ts';
 import {
   formatPlaybackSpeed,
@@ -30,7 +31,7 @@ const markSynced = (host: VideoPlayerHostLike, prefs: PlayerPreferences): void =
 };
 
 const qualityStatus = (ceiling: PlayerQualityCeiling): string => {
-  return ceiling === 'auto' ? 'Quality: Auto' : `Quality: Up to ${ceiling}`;
+  return ceiling === PLAYER_QUALITY_CEILING.AUTO ? 'Quality: Auto' : `Quality: Up to ${ceiling}`;
 };
 
 const applySpeed = (
@@ -68,7 +69,7 @@ const applyQuality = (
   if (options.announce) {
     host._playbackStatusText = appliedToEngine
       ? qualityStatus(ceiling)
-      : `Quality preference saved (${ceiling === 'auto' ? 'Auto' : ceiling}); this stream keeps its current quality.`;
+      : `Quality preference saved (${ceiling === PLAYER_QUALITY_CEILING.AUTO ? 'Auto' : ceiling}); this stream keeps its current quality.`;
   }
 
   host.updateStatusAndButtons();
@@ -92,7 +93,7 @@ export const setPlayerPlaybackSpeed = (host: VideoPlayerHostLike, rawRate: unkno
 
 /** Applies and persists an adaptive quality ceiling (Auto or a height cap) without reloading media. */
 export const setPlayerQualityCeiling = (host: VideoPlayerHostLike, rawCeiling: unknown): PlayerQualityCeiling => {
-  const candidate: PlayerQualityCeiling = isPlayerQualityCeiling(rawCeiling) ? rawCeiling : 'auto';
+  const candidate: PlayerQualityCeiling = isPlayerQualityCeiling(rawCeiling) ? rawCeiling : PLAYER_QUALITY_CEILING.AUTO;
   suppressedHosts.add(host);
   let prefs: PlayerPreferences;
   try {

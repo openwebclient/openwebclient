@@ -1,5 +1,6 @@
 import type { VideoQualityLevel } from '@openwebclient/media-core/types';
 import type { PlayerDriverLike } from '../../constants.ts';
+import { PLAYER_QUALITY_CEILING, PLAYER_QUALITY_CEILINGS } from '../../playerEnums.ts';
 import type { PlayerQualityCeiling } from '../playerPreferencesSchema.ts';
 
 /** Inclusive supported playback rate bounds shared with the preferences schema. */
@@ -11,11 +12,9 @@ export const PLAYBACK_SPEED_OPTIONS: readonly number[] = Object.freeze([
   0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4,
 ]);
 /** Supported persisted adaptive quality ceilings, including unconstrained `auto`. */
-export const QUALITY_CEILING_OPTIONS: readonly PlayerQualityCeiling[] = Object.freeze([
-  'auto', '480p', '720p', '1080p', '2160p',
-]);
+export const QUALITY_CEILING_OPTIONS: readonly PlayerQualityCeiling[] = PLAYER_QUALITY_CEILINGS;
 /** Numeric height caps corresponding to each non-auto quality ceiling. */
-export const QUALITY_CEILING_HEIGHTS: Readonly<Record<Exclude<PlayerQualityCeiling, 'auto'>, number>> = Object.freeze({
+export const QUALITY_CEILING_HEIGHTS: Readonly<Record<Exclude<PlayerQualityCeiling, typeof PLAYER_QUALITY_CEILING.AUTO>, number>> = Object.freeze({
   '480p': 480,
   '720p': 720,
   '1080p': 1080,
@@ -55,7 +54,7 @@ export const isPlayerQualityCeiling = (value: unknown): value is PlayerQualityCe
 
 /** Maps a persisted ceiling to a Shaka/max-height restriction (`null` for unconstrained Auto). */
 export const qualityCeilingHeight = (ceiling: PlayerQualityCeiling): number | null => {
-  return ceiling === 'auto' ? null : QUALITY_CEILING_HEIGHTS[ceiling];
+  return ceiling === PLAYER_QUALITY_CEILING.AUTO ? null : QUALITY_CEILING_HEIGHTS[ceiling];
 };
 
 /** Normalizes advertised adapter renditions into unique ascending positive heights. */
@@ -103,8 +102,8 @@ export const resolveQualityAvailability = (driver: PlayerDriverLike | null | und
   const minHeight = levels[0]?.height ?? 0;
   const maxHeight = levels[levels.length - 1]?.height ?? 0;
 
-  const caps = QUALITY_CEILING_OPTIONS.filter((ceiling): ceiling is Exclude<PlayerQualityCeiling, 'auto'> => {
-    if (ceiling === 'auto') return false;
+  const caps = QUALITY_CEILING_OPTIONS.filter((ceiling): ceiling is Exclude<PlayerQualityCeiling, typeof PLAYER_QUALITY_CEILING.AUTO> => {
+    if (ceiling === PLAYER_QUALITY_CEILING.AUTO) return false;
 
     const height = QUALITY_CEILING_HEIGHTS[ceiling];
     return height >= minHeight && height <= maxHeight;

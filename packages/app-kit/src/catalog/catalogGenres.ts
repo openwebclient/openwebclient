@@ -1,5 +1,22 @@
+import { createEnumGuard, freezeEnumValues } from '@openwebclient/data-types/account';
 import { isObjectLike } from '@openwebclient/ui-kit';
-import type { CatalogCategoryId, CatalogFilterOption, CatalogStreamFormat } from './types.ts';
+import type {
+  CatalogCategoryId,
+  CatalogFilterOption,
+  CatalogStreamFormat,
+} from './types.ts';
+
+/** Canonical normalized playback stream container formats. */
+export const CATALOG_STREAM_FORMAT = /*#__PURE__*/ Object.freeze({
+  DASH: 'dash',
+  HLS: 'hls',
+  DIRECT: 'direct',
+} as const);
+
+/** Ordered canonical playback stream container formats. */
+export const CATALOG_STREAM_FORMATS: readonly CatalogStreamFormat[] = freezeEnumValues(CATALOG_STREAM_FORMAT);
+/** Runtime type guard verifying whether a value is a canonical `CatalogStreamFormat`. */
+export const isCatalogStreamFormat = createEnumGuard(CATALOG_STREAM_FORMATS);
 
 /** Canonical genre filter pills shared between Workbench and composer `/browse` screens. */
 export const CATALOG_GENRE_FILTERS: ReadonlyArray<CatalogFilterOption> = Object.freeze([
@@ -51,8 +68,8 @@ export const inferCatalogCategory = (genres: readonly string[] | undefined, isLi
 
 /** Normalizes arbitrary backend stream format values onto `'dash' | 'hls' | 'direct'`. */
 export const normalizeStreamFormat = (raw: unknown): CatalogStreamFormat => {
-  const s = String(raw ?? 'dash').toLowerCase();
-  return s === 'hls' || s === 'direct' ? s : 'dash';
+  const s = String(raw ?? CATALOG_STREAM_FORMAT.DASH).toLowerCase();
+  return isCatalogStreamFormat(s) ? s : CATALOG_STREAM_FORMAT.DASH;
 };
 
 /** Reads a `data-*` attribute from the closest DOM ancestor matching `selector`. */

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  CAPTION_TRACK_MODE,
+  CAPTION_TRACK_MODES,
+  isCaptionTrackMode,
   isLoadingState,
   isPlayerQualityCeiling,
   isPlayerSkipMode,
@@ -30,13 +33,13 @@ import {
 describe('playerEnums', () => {
   it('freezes all enum objects and ordered value arrays', () => {
     for (const obj of [
-      LOADING_STATE, PLAYER_SKIP_MODE, SKIP_TRIGGER, PLAYER_QUALITY_CEILING,
+      CAPTION_TRACK_MODE, LOADING_STATE, PLAYER_SKIP_MODE, SKIP_TRIGGER, PLAYER_QUALITY_CEILING,
       SKIP_SEGMENT_KIND, SUBTITLE_LOAD_ERROR_KIND, SUBTITLE_STATUS_KIND, SUBTITLE_SOURCE_KIND,
     ]) {
       assert.equal(Object.isFrozen(obj), true);
     }
     for (const arr of [
-      LOADING_STATES, PLAYER_SKIP_MODES, SKIP_TRIGGERS, PLAYER_QUALITY_CEILINGS,
+      CAPTION_TRACK_MODES, LOADING_STATES, PLAYER_SKIP_MODES, SKIP_TRIGGERS, PLAYER_QUALITY_CEILINGS,
       SKIP_SEGMENT_KINDS, SUBTITLE_LOAD_ERROR_KINDS, SUBTITLE_STATUS_KINDS, SUBTITLE_SOURCE_KINDS,
     ]) {
       assert.equal(Object.isFrozen(arr), true);
@@ -44,6 +47,8 @@ describe('playerEnums', () => {
   });
 
   it('validates canonical values and rejects unknown inputs via runtime guards', () => {
+    assert.equal(isCaptionTrackMode('off'), true);
+    assert.equal(isCaptionTrackMode('en-US'), false);
     assert.equal(isLoadingState('loading'), true);
     assert.equal(isLoadingState('invalid'), false);
     assert.equal(isPlayerSkipMode('auto'), true);

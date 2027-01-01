@@ -6,7 +6,7 @@ import {
   resolveInitialTheme,
   type SbcThemeMode,
 } from '@openwebclient/ui-tokens/display-theme';
-import { applyTheme, DEFAULT_THEME_ID, type ThemeDefinition } from '@openwebclient/ui-tokens/theme';
+import { applyTheme, DEFAULT_THEME_ID, isThemePolarity, type ThemeDefinition } from '@openwebclient/ui-tokens/theme';
 import { getEventDetailRecord, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 
 /** Options configuring `initOpenClientTheme`. */
@@ -23,11 +23,10 @@ export const initOpenClientTheme = (options: InitOpenClientThemeOptions = {}): T
   const params = search ? new URLSearchParams(search) : null;
   const queryTheme = params?.get('theme');
 
-  const displayMode: SbcThemeMode =
-    queryTheme === 'light' || queryTheme === 'dark' ? queryTheme : resolveInitialTheme(storageKey);
+  const displayMode: SbcThemeMode = isThemePolarity(queryTheme) ? queryTheme : resolveInitialTheme(storageKey);
 
   const defaultPreset = options.defaultThemeId ?? DEFAULT_THEME_ID;
-  const presetId = queryTheme && queryTheme !== 'light' && queryTheme !== 'dark' ? queryTheme : defaultPreset;
+  const presetId = queryTheme && !isThemePolarity(queryTheme) ? queryTheme : defaultPreset;
   const preset = applyTheme(presetId);
 
   applyDisplayTheme(displayMode, storageKey);
@@ -47,6 +46,6 @@ export const bindThemeToggle = (
 
   toggleEl.addEventListener(SBC_EVENTS.THEME_CHANGE, (ev: Event) => {
     const mode = readRecordString(getEventDetailRecord(ev), 'mode');
-    if (mode === 'light' || mode === 'dark') onChange(mode);
+    if (isThemePolarity(mode)) onChange(mode);
   });
 };
