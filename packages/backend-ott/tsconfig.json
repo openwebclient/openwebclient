@@ -25,6 +25,9 @@
       "path": "../data-types"
     },
     {
+      "path": "../primitives"
+    },
+    {
       "path": "../transport"
     }
   ]
