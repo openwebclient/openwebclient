@@ -1,4 +1,5 @@
 import {
+  CIRCUIT_STATE,
   DEFAULT_CIRCUIT_POLICY,
   type CircuitBreakerPolicy,
   type CircuitState,
@@ -32,14 +33,14 @@ export const createCircuitBreaker = (
     halfOpenMaxProbes: Math.max(1, policyOverride.halfOpenMaxProbes ?? DEFAULT_CIRCUIT_POLICY.halfOpenMaxProbes),
   };
 
-  let state: CircuitState = 'closed';
+  let state: CircuitState = CIRCUIT_STATE.CLOSED;
   let consecutiveFailures = 0;
   let openedAt: number | null = null;
   let halfOpenInFlight = 0;
 
   const evaluateState = (): CircuitState => {
-    if (state === 'open' && openedAt !== null && now() - openedAt >= policy.openDurationMs) {
-      state = 'half-open';
+    if (state === CIRCUIT_STATE.OPEN && openedAt !== null && now() - openedAt >= policy.openDurationMs) {
+      state = CIRCUIT_STATE.HALF_OPEN;
       halfOpenInFlight = 0;
     }
     return state;
@@ -48,8 +49,8 @@ export const createCircuitBreaker = (
   return Object.freeze({
     canExecute(): boolean {
       const current = evaluateState();
-      if (current === 'closed') return true;
-      if (current === 'open') return false;
+      if (current === CIRCUIT_STATE.CLOSED) return true;
+      if (current === CIRCUIT_STATE.OPEN) return false;
       if (halfOpenInFlight < policy.halfOpenMaxProbes) {
         halfOpenInFlight += 1;
         return true;
@@ -57,15 +58,15 @@ export const createCircuitBreaker = (
       return false;
     },
     recordSuccess(): void {
-      state = 'closed';
+      state = CIRCUIT_STATE.CLOSED;
       consecutiveFailures = 0;
       openedAt = null;
       halfOpenInFlight = 0;
     },
     recordFailure(): void {
       const current = evaluateState();
-      if (current === 'half-open') {
-        state = 'open';
+      if (current === CIRCUIT_STATE.HALF_OPEN) {
+        state = CIRCUIT_STATE.OPEN;
         openedAt = now();
         halfOpenInFlight = 0;
         consecutiveFailures = policy.failureThreshold;
@@ -74,7 +75,7 @@ export const createCircuitBreaker = (
 
       consecutiveFailures += 1;
       if (consecutiveFailures >= policy.failureThreshold) {
-        state = 'open';
+        state = CIRCUIT_STATE.OPEN;
         openedAt = now();
       }
     },

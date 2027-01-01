@@ -42,3 +42,19 @@ export const KEYBOARD_KEY = /*#__PURE__*/ Object.freeze({
 
 /** Union of canonical `KEYBOARD_KEY` values. */
 export type KeyboardKey = (typeof KEYBOARD_KEY)[keyof typeof KEYBOARD_KEY];
+
+/** Canonical ARIA state attribute names managed by `@openwebclient/ui-kit` and downstream components. */
+export const ARIA_STATE_ATTR = /*#__PURE__*/ Object.freeze({
+  DISABLED: 'aria-disabled',
+  BUSY: 'aria-busy',
+  PRESSED: 'aria-pressed',
+} as const);
+
+/** Union of canonical `ARIA_STATE_ATTR` attribute names. */
+export type AriaStateAttr = (typeof ARIA_STATE_ATTR)[keyof typeof ARIA_STATE_ATTR];
+
+/** Runtime type guard verifying whether `value` is a recognized `AriaStateAttr`. */
+export const isAriaStateAttr = (value: unknown): value is AriaStateAttr =>
+  value === ARIA_STATE_ATTR.DISABLED ||
+  value === ARIA_STATE_ATTR.BUSY ||
+  value === ARIA_STATE_ATTR.PRESSED;

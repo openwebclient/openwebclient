@@ -1,6 +1,7 @@
 import { BRIDGE_SERVICE_NAME } from '../protocol/constants.ts';
 import {
   GATEWAY_HEALTH_PATH,
+  isCircuitState,
   isPrivateOrLoopbackHost,
   normalizeOrigin,
   type CapabilityNegotiationResult,
@@ -109,7 +110,7 @@ export const probeGatewayHealth = async (
       typeof version !== 'string' ||
       typeof targetOrigin !== 'string' ||
       typeof uptimeMs !== 'number' ||
-      (circuitState !== 'closed' && circuitState !== 'open' && circuitState !== 'half-open')
+      !isCircuitState(circuitState)
     ) {
       return { ok: false, status: res.status };
     }

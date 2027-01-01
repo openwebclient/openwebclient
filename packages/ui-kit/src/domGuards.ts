@@ -1,4 +1,5 @@
 /** Runtime DOM, event, and JSON narrowing helpers avoiding unsafe casts across real and mock DOM nodes. */
+import { ARIA_STATE_ATTR } from './uiKitConstants.ts';
 
 /** Minimal structural control contract shared by real DOM controls and test mocks. */
 export interface DomControlLike {
@@ -61,8 +62,8 @@ export const isElementDisabled = (node: unknown): boolean => {
 export const setControlDisabled = (node: Element | null | undefined, disabled: boolean): void => {
   if (!node) return;
   if ('disabled' in node) Reflect.set(node, 'disabled', disabled);
-  if (disabled) { node.setAttribute('disabled', ''); node.setAttribute('aria-disabled', 'true'); }
-  else { node.removeAttribute?.('disabled'); node.removeAttribute?.('aria-disabled'); }
+  if (disabled) { node.setAttribute('disabled', ''); node.setAttribute(ARIA_STATE_ATTR.DISABLED, 'true'); }
+  else { node.removeAttribute?.('disabled'); node.removeAttribute?.(ARIA_STATE_ATTR.DISABLED); }
 };
 
 /** Synchronizes `.hidden` and the `hidden` attribute on an element node. */

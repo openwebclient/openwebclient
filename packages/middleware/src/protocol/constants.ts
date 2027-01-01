@@ -42,6 +42,22 @@ export const GATEWAY_PASSTHROUGH_RESPONSE_HEADERS: readonly string[] = Object.fr
   'content-disposition',
 ]);
 
+/** Canonical lifecycle states of the upstream gateway circuit breaker. */
+export const CIRCUIT_STATE = Object.freeze({
+  CLOSED: 'closed',
+  OPEN: 'open',
+  HALF_OPEN: 'half-open',
+} as const);
+
+/** Lifecycle state of the upstream gateway circuit breaker. */
+export type CircuitState = (typeof CIRCUIT_STATE)[keyof typeof CIRCUIT_STATE];
+
+/** Runtime type guard verifying whether `value` is a recognized `CircuitState`. */
+export const isCircuitState = (value: unknown): value is CircuitState =>
+  value === CIRCUIT_STATE.CLOSED ||
+  value === CIRCUIT_STATE.OPEN ||
+  value === CIRCUIT_STATE.HALF_OPEN;
+
 /** Default circuit-breaker thresholds for upstream gateway calls. */
 export const DEFAULT_CIRCUIT_POLICY: CircuitBreakerPolicy = Object.freeze({
   failureThreshold: 3,

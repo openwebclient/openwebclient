@@ -1,5 +1,6 @@
 export {
   BRIDGE_SERVICE_NAME,
+  CIRCUIT_STATE,
   DEFAULT_BRIDGE_PORT,
   DEFAULT_CIRCUIT_POLICY,
   GATEWAY_FORWARDED_AUTH_HEADERS,
@@ -9,6 +10,7 @@ export {
   GATEWAY_HEALTH_PATH,
   GATEWAY_PASSTHROUGH_RESPONSE_HEADERS,
   GATEWAY_PROXY_TARGET_PREFIX,
+  isCircuitState,
 } from './constants.ts';
 export type {
   CapabilityNegotiationResult,
