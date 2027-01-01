@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import type { AuthFlowPlugin, AuthFlowStepSpec } from '@openwebclient/data-types/account';
 import {
   BACKEND_CONNECTION_PLUGIN_ID,
   BACKEND_CONNECTION_PROVIDER,
@@ -8,12 +9,24 @@ import {
   BACKEND_CONNECTION_STEP_IDS,
   BACKEND_DI_LAYER,
   BACKEND_DI_LAYERS,
+  JELLYFIN_AUTH_METHOD,
   createBackendConnectionFlowPlugin,
   isBackendConnectionProvider,
   isBackendConnectionStepId,
   isBackendDiLayer,
   type BackendConnectionCompletion,
 } from '@openwebclient/ui-account';
+
+const requireInitialContext = (plugin: AuthFlowPlugin): Record<string, unknown> => {
+  assert.ok(plugin.initialContext, 'expected plugin.initialContext to be defined');
+  return plugin.initialContext();
+};
+
+const requireStep = (plugin: AuthFlowPlugin, index: number): AuthFlowStepSpec => {
+  const step = plugin.steps[index];
+  assert.ok(step, `expected step at index ${index}`);
+  return step;
+};
 
 describe('createBackendConnectionFlowPlugin', () => {
   it('freezes BACKEND_DI_LAYER, BACKEND_CONNECTION_PROVIDER, and BACKEND_CONNECTION_STEP_ID with runtime guards', () => {
@@ -37,13 +50,13 @@ describe('createBackendConnectionFlowPlugin', () => {
   it('completes immediately after Step 1 when Local Mock Sandbox is chosen', async () => {
     const completions: BackendConnectionCompletion[] = [];
     const plugin = createBackendConnectionFlowPlugin({ onComplete: (res) => { completions.push(res); } });
-    const ctx = plugin.initialContext!();
+    const ctx = requireInitialContext(plugin);
 
-    const s1 = await plugin.steps[0]!.validateAndAdvance({ layer: BACKEND_DI_LAYER.LOCAL_MOCK }, ctx);
+    const s1 = await requireStep(plugin, 0).validateAndAdvance({ layer: BACKEND_DI_LAYER.LOCAL_MOCK }, ctx);
     assert.equal(s1.ok, true);
-    assert.equal(plugin.steps[1]!.shouldSkip?.(ctx), true);
-    assert.equal(plugin.steps[2]!.shouldSkip?.(ctx), true);
-    assert.equal(plugin.steps[3]!.shouldSkip?.(ctx), true);
+    assert.equal(requireStep(plugin, 1).shouldSkip?.(ctx), true);
+    assert.equal(requireStep(plugin, 2).shouldSkip?.(ctx), true);
+    assert.equal(requireStep(plugin, 3).shouldSkip?.(ctx), true);
 
     await plugin.onComplete?.(ctx);
     assert.equal(completions.length, 1);
@@ -68,17 +81,17 @@ describe('createBackendConnectionFlowPlugin', () => {
       onComplete: (res) => { completions.push(res); },
     });
 
-    const ctx = plugin.initialContext!();
-    const s1 = await plugin.steps[0]!.validateAndAdvance({ layer: BACKEND_DI_LAYER.HTTPS_OTT }, ctx);
+    const ctx = requireInitialContext(plugin);
+    const s1 = await requireStep(plugin, 0).validateAndAdvance({ layer: BACKEND_DI_LAYER.HTTPS_OTT }, ctx);
     assert.equal(s1.ok, true);
-    assert.equal(plugin.steps[1]!.shouldSkip?.(ctx), true);
-    assert.equal(plugin.steps[2]!.shouldSkip?.(ctx), false);
-    assert.equal(plugin.steps[3]!.shouldSkip?.(ctx), true);
+    assert.equal(requireStep(plugin, 1).shouldSkip?.(ctx), true);
+    assert.equal(requireStep(plugin, 2).shouldSkip?.(ctx), false);
+    assert.equal(requireStep(plugin, 3).shouldSkip?.(ctx), true);
 
-    const badProbe = await plugin.steps[2]!.validateAndAdvance({ serverUrl: 'https://bad.ott.local' }, ctx);
+    const badProbe = await requireStep(plugin, 2).validateAndAdvance({ serverUrl: 'https://bad.ott.local' }, ctx);
     assert.deepEqual(badProbe, { ok: false, error: 'Catalog unreachable' });
 
-    const goodProbe = await plugin.steps[2]!.validateAndAdvance({ serverUrl: 'https://ott.local/catalog.json' }, ctx);
+    const goodProbe = await requireStep(plugin, 2).validateAndAdvance({ serverUrl: 'https://ott.local/catalog.json' }, ctx);
     assert.equal(goodProbe.ok, true);
     await plugin.onComplete?.(ctx);
     assert.equal(completions[0]?.serverName, 'OTT Edge');
@@ -95,8 +108,8 @@ describe('createBackendConnectionFlowPlugin', () => {
           layer: BACKEND_DI_LAYER.SELF_HOSTED,
           requiresEndpoint: true,
           requiresAuth: true,
-          authMethods: ['password', 'quick-connect'],
-          probe: () => ({ ok: true, serverName: 'Home JF', authMethods: ['password', 'quick-connect'] }),
+          authMethods: [JELLYFIN_AUTH_METHOD.PASSWORD, JELLYFIN_AUTH_METHOD.QUICK_CONNECT],
+          probe: () => ({ ok: true, serverName: 'Home JF', authMethods: [JELLYFIN_AUTH_METHOD.PASSWORD, JELLYFIN_AUTH_METHOD.QUICK_CONNECT] }),
           authenticate: ({ serverUrl, authMethod, username }) => ({
             ok: true,
             session: { serverUrl, serverName: 'Home JF', user: { id: 'u-1', name: username || authMethod }, accessToken: 'tok-abc' },
@@ -107,14 +120,14 @@ describe('createBackendConnectionFlowPlugin', () => {
       onComplete: (res) => { completions.push(res); },
     });
 
-    const ctx = plugin.initialContext!();
-    await plugin.steps[0]!.validateAndAdvance({ layer: BACKEND_DI_LAYER.SELF_HOSTED }, ctx);
-    assert.equal(plugin.steps[1]!.shouldSkip?.(ctx), false);
-    const s2 = await plugin.steps[1]!.validateAndAdvance({ providerId: 'jellyfin-lan' }, ctx);
+    const ctx = requireInitialContext(plugin);
+    await requireStep(plugin, 0).validateAndAdvance({ layer: BACKEND_DI_LAYER.SELF_HOSTED }, ctx);
+    assert.equal(requireStep(plugin, 1).shouldSkip?.(ctx), false);
+    const s2 = await requireStep(plugin, 1).validateAndAdvance({ providerId: 'jellyfin-lan' }, ctx);
     assert.equal(s2.ok, true);
-    const s3 = await plugin.steps[2]!.validateAndAdvance({ serverUrl: 'https://jf.home' }, ctx);
+    const s3 = await requireStep(plugin, 2).validateAndAdvance({ serverUrl: 'https://jf.home' }, ctx);
     assert.equal(s3.ok, true);
-    const s4 = await plugin.steps[3]!.validateAndAdvance({ authMethod: 'password', username: 'alice', password: 'pw' }, ctx);
+    const s4 = await requireStep(plugin, 3).validateAndAdvance({ authMethod: JELLYFIN_AUTH_METHOD.PASSWORD, username: 'alice', password: 'pw' }, ctx);
     assert.equal(s4.ok, true);
     await plugin.onComplete?.(ctx);
     assert.equal(completions[0]?.providerId, 'jellyfin-lan');

@@ -89,7 +89,7 @@ export const createWorkbenchAccountMenuController = (deps: WorkbenchAccountMenuB
       providers: buildBackendConnectionProviders(ctrl, active?.targetUrl),
       onComplete: async (result) => {
         if (result.session) { await deps.onAuthenticated(result.session); return; }
-        if (result.layer === BACKEND_DI_LAYER.HTTPS_OTT) { await deps.applyBackendFlavor?.('ott', true); return; }
+        if (result.layer === BACKEND_DI_LAYER.HTTPS_OTT) { await deps.applyBackendFlavor?.(SERVER_PROVIDER_FLAVORS.OTT, true); return; }
         if (result.layer === BACKEND_DI_LAYER.LOCAL_MOCK) await deps.onSignOut?.();
       },
     }));

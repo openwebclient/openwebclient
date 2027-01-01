@@ -11,8 +11,8 @@ import type { WorkbenchBackendSnapshot } from '../../shared/index.ts';
 
 /** Resolves the default DI layer for the active workbench backend snapshot. */
 export const resolveDefaultBackendDiLayer = (backend: WorkbenchBackendSnapshot | null): BackendDiLayer => {
-  if (backend?.flavor === 'ott') return BACKEND_DI_LAYER.HTTPS_OTT;
-  if (backend?.flavor === 'jellyfin') return BACKEND_DI_LAYER.SELF_HOSTED;
+  if (backend?.flavor === SERVER_PROVIDER_FLAVORS.OTT) return BACKEND_DI_LAYER.HTTPS_OTT;
+  if (backend?.flavor === SERVER_PROVIDER_FLAVORS.JELLYFIN) return BACKEND_DI_LAYER.SELF_HOSTED;
   return BACKEND_DI_LAYER.LOCAL_MOCK;
 };
 

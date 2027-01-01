@@ -4,6 +4,7 @@ import {
   BACKEND_CONNECTION_PROVIDER,
   BACKEND_CONNECTION_STEP_ID,
   BACKEND_DI_LAYER,
+  JELLYFIN_AUTH_METHOD,
   isBackendDiLayer,
   type BackendDiLayer,
 } from './enums.ts';
@@ -19,7 +20,7 @@ interface FlowState {
 }
 
 const DEFAULT_PROVIDERS: ReadonlyArray<BackendConnectionProviderSpec> = [
-  { id: BACKEND_CONNECTION_PROVIDER.JELLYFIN, label: 'Jellyfin Local / HTTPS', layer: BACKEND_DI_LAYER.SELF_HOSTED, requiresEndpoint: true, requiresAuth: true, authMethods: ['password', 'quick-connect'] },
+  { id: BACKEND_CONNECTION_PROVIDER.JELLYFIN, label: 'Jellyfin Local / HTTPS', layer: BACKEND_DI_LAYER.SELF_HOSTED, requiresEndpoint: true, requiresAuth: true, authMethods: [JELLYFIN_AUTH_METHOD.PASSWORD, JELLYFIN_AUTH_METHOD.QUICK_CONNECT] },
   { id: BACKEND_CONNECTION_PROVIDER.OPENCLIENT_OTT, label: 'OpenClient OTT JSON', layer: BACKEND_DI_LAYER.HTTPS_OTT, requiresEndpoint: true, requiresAuth: false },
   { id: BACKEND_CONNECTION_PROVIDER.LOCAL_MOCK, label: 'Local Mock Sandbox', layer: BACKEND_DI_LAYER.LOCAL_MOCK, requiresEndpoint: false, requiresAuth: false },
 ];
@@ -35,7 +36,7 @@ const STATES = new WeakMap<object, FlowState>();
 const getState = (ctx: Record<string, unknown>, layer: BackendDiLayer, serverUrl: string): FlowState => {
   let state = STATES.get(ctx);
   if (!state) {
-    state = { layer, providerId: '', serverUrl, serverName: '', authMethods: ['password'], session: null };
+    state = { layer, providerId: '', serverUrl, serverName: '', authMethods: [JELLYFIN_AUTH_METHOD.PASSWORD], session: null };
     STATES.set(ctx, state);
   }
   return state;
@@ -109,7 +110,7 @@ export const createBackendConnectionFlowPlugin = (options: BackendConnectionFlow
 
           s.serverUrl = url;
           s.serverName = probed.serverName;
-          s.authMethods = probed.authMethods?.length ? probed.authMethods : (p?.authMethods ?? ['password']);
+          s.authMethods = probed.authMethods?.length ? probed.authMethods : (p?.authMethods ?? [JELLYFIN_AUTH_METHOD.PASSWORD]);
           return { ok: true };
         },
       },
@@ -119,16 +120,16 @@ export const createBackendConnectionFlowPlugin = (options: BackendConnectionFlow
         fields: (ctx): ReadonlyArray<AuthFlowStepField> => {
           const s = getState(ctx, defaultLayer, defaultUrl);
           const methodField: ReadonlyArray<AuthFlowStepField> = s.authMethods.length > 1
-            ? [{ name: 'authMethod', label: 'Auth Method', type: AUTH_FLOW_FIELD_TYPE.SELECT, value: s.authMethods[0] ?? 'password', options: s.authMethods.map((m) => ({ value: m, label: m === 'quick-connect' ? 'Quick Connect' : 'Username & Password' })) }]
+            ? [{ name: 'authMethod', label: 'Auth Method', type: AUTH_FLOW_FIELD_TYPE.SELECT, value: s.authMethods[0] ?? JELLYFIN_AUTH_METHOD.PASSWORD, options: s.authMethods.map((m) => ({ value: m, label: m === JELLYFIN_AUTH_METHOD.QUICK_CONNECT ? 'Quick Connect' : 'Username & Password' })) }]
             : [];
           return [...methodField, { name: 'username', label: 'Username', type: AUTH_FLOW_FIELD_TYPE.TEXT, placeholder: 'alice' }, { name: 'password', label: 'Password', type: AUTH_FLOW_FIELD_TYPE.PASSWORD, placeholder: 'Optional if Quick Connect' }];
         },
         validateAndAdvance: async (values, ctx) => {
           const s = getState(ctx, defaultLayer, defaultUrl);
           const p = pickProvider(s);
-          const authMethod = (values['authMethod'] ?? s.authMethods[0] ?? 'password').trim();
+          const authMethod = (values['authMethod'] ?? s.authMethods[0] ?? JELLYFIN_AUTH_METHOD.PASSWORD).trim();
           const username = (values['username'] ?? '').trim();
-          if (authMethod !== 'quick-connect' && !username) return { ok: false, error: 'Username is required.' };
+          if (authMethod !== JELLYFIN_AUTH_METHOD.QUICK_CONNECT && !username) return { ok: false, error: 'Username is required.' };
           if (!p?.authenticate) return { ok: true };
 
           const res = await p.authenticate({ serverUrl: s.serverUrl, authMethod, username, password: values['password'] ?? '' });
