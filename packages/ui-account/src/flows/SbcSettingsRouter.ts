@@ -1,15 +1,6 @@
 import { SETTINGS_SLOTS } from '@openwebclient/ui-tokens/constants';
 import { PatchableElement } from '@openwebclient/ui-kit';
-import {
-  emitComponentEvent,
-  ensureShadowRoot,
-  escapeHtml,
-  readElementChecked,
-  readElementValue,
-  readRecordString,
-  writeElementChecked,
-  writeElementValue,
-} from '@openwebclient/ui-kit/dom-utils';
+import { emitComponentEvent, ensureShadowRoot, escapeHtml, readElementChecked, readElementValue, readRecordString, writeElementChecked, writeElementValue } from '@openwebclient/ui-kit/dom-utils';
 import { ensureChildNodesCompat } from '../account/serverSwitcherPatch.ts';
 
 const SETTINGS_TABS = [
@@ -22,10 +13,19 @@ const SETTINGS_TABS = [
 
 export type SettingsRouterTabId = (typeof SETTINGS_TABS)[number]['id'];
 
-const toTabId = (val: string): SettingsRouterTabId =>
-  SETTINGS_TABS.find((t) => t.id === val)?.id ?? 'general';
+/** Active backend DI, provider, endpoint, and session summary projected into `<sbc-settings-router>`. */
+export interface SettingsBackendSummary {
+  readonly diLayer?: string;
+  readonly providerLabel?: string;
+  readonly endpoint?: string;
+  readonly sessionStatus?: string;
+  readonly supportedTabs?: ReadonlyArray<SettingsRouterTabId>;
+}
+
+const toTabId = (val: string): SettingsRouterTabId => SETTINGS_TABS.find((t) => t.id === val)?.id ?? 'general';
 
 const ROUTER_STYLES = `[hidden]{display:none!important}.wrap{display:grid;gap:.85rem;font-family:var(--sbc-font-sans);color:var(--sbc-text)}
+.backend-bar{background:var(--sbc-surface-alt);border:1px solid var(--sbc-border);border-radius:10px;padding:.6rem .85rem;font-size:.82rem;color:var(--sbc-text-secondary)}
 .tabs{display:flex;gap:.45rem;flex-wrap:wrap}.tabs button{padding:.45rem .8rem;border-radius:8px;border:1px solid var(--sbc-border);background:var(--sbc-surface);color:var(--sbc-text-secondary);cursor:pointer;font-weight:700}
 .tabs button.active{background:var(--sbc-primary);border-color:transparent;color:var(--sbc-on-primary,#fff)}
 .pane{background:var(--sbc-surface);border:1px solid var(--sbc-border);border-radius:12px;padding:1rem;display:grid;gap:.75rem}
@@ -38,9 +38,9 @@ const createRouterTemplate = (): string => {
     (t) => `<button type="button" role="tab" aria-selected="false" data-tab="${t.id}">${escapeHtml(t.label)}</button>`,
   ).join('');
 
-  return `<div class="wrap"><div class="tabs" role="tablist">${tabsHtml}</div>` +
+  return `<div class="wrap"><div class="backend-bar" data-bind="backend-summary" hidden></div><div class="tabs" role="tablist">${tabsHtml}</div>` +
 `<div class="pane" role="tabpanel" data-pane="general"><label>App Language:<select data-setting="appLanguage"><option value="en-US">English (US)</option><option value="es-419">Español (LatAm)</option><option value="fr-FR">Français</option><option value="ja-JP">日本語</option><option value="ar-SA">العربية (RTL)</option></select></label><div class="slot-card"><slot name="${SETTINGS_SLOTS.APPEARANCE}"></slot></div></div>` +
-`<div class="pane" role="tabpanel" data-pane="servers" hidden><div class="slot-card"><h3 class="slot-title">Runtime Server &amp; LAN Gateway</h3><p class="slot-desc">Switch Open Catalog, Jellyfin, or LAN targets.</p><slot name="${SETTINGS_SLOTS.SERVERS}"></slot></div></div>` +
+`<div class="pane" role="tabpanel" data-pane="servers" hidden><div class="slot-card"><h3 class="slot-title">Backend Connection &amp; DI</h3><p class="slot-desc" data-bind="backend-pane-desc">Configure active DI layer, provider, server endpoint, or session.</p><div class="row"><button type="button" class="act" data-action="open-connection-flow">Connect / Switch Backend</button></div><slot name="${SETTINGS_SLOTS.SERVERS}"></slot></div></div>` +
 `<div class="pane" role="tabpanel" data-pane="subtitles" hidden><label><input type="checkbox" data-setting="closedCaptions" /> Enable Closed Captions</label><label><input type="checkbox" data-setting="autoplayNext" checked /> Autoplay Next Episode</label><div class="slot-card"><slot name="${SETTINGS_SLOTS.SUBTITLES}"></slot></div></div>` +
 `<div class="pane" role="tabpanel" data-pane="privacy" hidden><div class="row"><button type="button" class="act" data-privacy="clear-watch-history">Clear Watch History</button><button type="button" class="act" data-privacy="clear-search-history">Clear Search History</button><button type="button" class="act" data-privacy="do-not-sell">Do Not Sell My Data</button></div></div>` +
 `<div class="pane" role="tabpanel" data-pane="legal" hidden><div>MIT Open-Source Client — Terms &amp; Privacy.</div><pre data-bind="device-info">{}</pre></div></div>`;
@@ -51,6 +51,7 @@ export class SbcSettingsRouter extends PatchableElement {
   private _tab: SettingsRouterTabId = 'general';
   private _settings: Record<string, unknown> = {};
   private _deviceInfo: Record<string, unknown> = {};
+  private _backendSummary: SettingsBackendSummary | null = null;
 
   get activeTab(): SettingsRouterTabId { return this._tab; }
   set activeTab(val: string) {
@@ -62,6 +63,7 @@ export class SbcSettingsRouter extends PatchableElement {
 
   set settings(val: Record<string, unknown> | null | undefined) { this._settings = val || {}; this.render(); }
   set deviceInfo(val: Record<string, unknown> | null | undefined) { this._deviceInfo = val || {}; this.render(); }
+  set backendSummary(val: SettingsBackendSummary | null | undefined) { this._backendSummary = val ?? null; this.render(); }
   connectedCallback(): void { this.render(); }
 
   render(): void {
@@ -69,12 +71,25 @@ export class SbcSettingsRouter extends PatchableElement {
     const root = this.mountOnce(ROUTER_STYLES, createRouterTemplate(), (r) => this.bindEvents(r));
     if (!root) return;
 
+    const supported = this._backendSummary?.supportedTabs;
+    if (supported && supported.length > 0 && !supported.includes(this._tab)) {
+      this._tab = toTabId(supported[0] ?? 'general');
+    }
+
     for (const t of SETTINGS_TABS) {
-      const isActive = t.id === this._tab;
+      const isSupported = !supported || supported.length === 0 || supported.includes(t.id);
+      const isActive = isSupported && t.id === this._tab;
+      this.patchAttr(`button[data-tab="${t.id}"]`, 'hidden', isSupported ? null : '');
       this.patchAttr(`button[data-tab="${t.id}"]`, 'aria-selected', isActive ? 'true' : 'false');
       this.patchClass(`button[data-tab="${t.id}"]`, 'active', isActive);
       this.patchAttr(`[data-pane="${t.id}"]`, 'hidden', isActive ? null : '');
     }
+
+    const summaryText = this._backendSummary
+      ? [this._backendSummary.diLayer, this._backendSummary.providerLabel, this._backendSummary.endpoint, this._backendSummary.sessionStatus].filter(Boolean).join(' · ')
+      : '';
+    this.patchAttr('[data-bind="backend-summary"]', 'hidden', summaryText ? null : '');
+    this.patchText('[data-bind="backend-summary"]', summaryText);
 
     const s = this._settings || {};
     const langEl = root.querySelector('[data-setting="appLanguage"]');
@@ -92,6 +107,10 @@ export class SbcSettingsRouter extends PatchableElement {
         this.render();
         emitComponentEvent(this, 'sbc-settings-tab-change', { tab: this._tab });
       });
+    });
+
+    root.querySelector('[data-action="open-connection-flow"]')?.addEventListener('click', () => {
+      emitComponentEvent(this, 'sbc-open-connection-flow', {});
     });
 
     root.querySelectorAll('[data-setting]').forEach((el) => {

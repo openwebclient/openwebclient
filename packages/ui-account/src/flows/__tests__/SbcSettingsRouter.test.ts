@@ -31,4 +31,33 @@ describe('SbcSettingsRouter', () => {
     clearBtn?.click();
     assert.ok(dispatched.some((e) => e.type === 'sbc-privacy-action'));
   });
+
+  it('renders backend summary, scopes tabs to backend capabilities, and emits sbc-open-connection-flow', () => {
+    const { el, root, dispatched } = mountComponent(SbcSettingsRouter, {
+      props: {
+        settings: { appLanguage: 'en-US' },
+        deviceInfo: { targetId: 'desktop-web' },
+        backendSummary: {
+          diLayer: 'HTTPS / OTT Catalog',
+          providerLabel: 'OpenClient OTT',
+          endpoint: 'https://ott.example.com',
+          sessionStatus: 'Guest',
+          supportedTabs: ['general', 'servers'],
+        },
+      },
+    });
+
+    const summaryEl = root.querySelector('[data-bind="backend-summary"]');
+    assert.equal(summaryEl?.hasAttribute('hidden'), false);
+    assert.ok(summaryEl?.textContent.includes('HTTPS / OTT Catalog'));
+    assert.ok(summaryEl?.textContent.includes('OpenClient OTT'));
+    assert.equal(root.querySelector('button[data-tab="subtitles"]')?.hasAttribute('hidden'), true);
+    assert.equal(root.querySelector('button[data-tab="servers"]')?.hasAttribute('hidden'), false);
+
+    root.querySelector('[data-action="open-connection-flow"]')?.click();
+    assert.ok(dispatched.some((e) => e.type === 'sbc-open-connection-flow'));
+
+    el.backendSummary = { diLayer: 'Local Mock Sandbox', supportedTabs: ['servers'] };
+    assert.equal(el.activeTab, 'servers');
+  });
 });

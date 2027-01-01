@@ -26,6 +26,7 @@ export {
 } from './watchlistPersistence.ts';
 export {
   renderSharedSettingsView,
+  type SharedSettingsBackendSummary,
   type SharedSettingsRouterElementLike,
   type SharedSettingsViewOptions,
   type SharedSettingsViewResult,

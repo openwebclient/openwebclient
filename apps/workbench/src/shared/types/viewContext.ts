@@ -35,6 +35,7 @@ export interface WorkbenchViewRenderContext {
   readonly requiresVirtualKeyboard: boolean;
   readonly ensurePlayerMounted: () => SbcVideoPlayer | null;
   readonly renderServerSwitcher?: ((host: HTMLElement) => void) | null;
+  readonly openBackendConnectionFlow?: (() => void) | null;
 }
 
 /** View renderer contract for Workbench views. */

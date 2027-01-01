@@ -11,6 +11,13 @@ export {
   type AccountMenuEventName,
 } from './menu/index.ts';
 export {
+  BACKEND_CONNECTION_PLUGIN_ID,
+  BACKEND_CONNECTION_PROVIDER,
+  BACKEND_CONNECTION_PROVIDERS,
+  BACKEND_CONNECTION_STEP_ID,
+  BACKEND_CONNECTION_STEP_IDS,
+  BACKEND_DI_LAYER,
+  BACKEND_DI_LAYERS,
   JELLYFIN_AUTH_METHOD,
   JELLYFIN_AUTH_METHODS,
   JELLYFIN_AUTH_PLUGIN_ID,
@@ -21,11 +28,24 @@ export {
   STEP_FLOW_EVENT,
   STEP_FLOW_EVENT_NAMES,
   SbcStepFlowModal,
+  createBackendConnectionFlowPlugin,
   createJellyfinAuthFlowPlugin,
+  isBackendConnectionProvider,
+  isBackendConnectionStepId,
+  isBackendDiLayer,
   isJellyfinAuthMethod,
   isJellyfinAuthStepId,
   isStepFlowCloseReason,
   isStepFlowEventName,
+  type BackendAuthResult,
+  type BackendConnectionCompletion,
+  type BackendConnectionFlowOptions,
+  type BackendConnectionProvider,
+  type BackendConnectionProviderSpec,
+  type BackendConnectionSession,
+  type BackendConnectionStepId,
+  type BackendDiLayer,
+  type BackendProbeResult,
   type JellyfinAuthFlowOptions,
   type JellyfinAuthMethod,
   type JellyfinAuthResult,
@@ -61,7 +81,7 @@ export { SbcComplianceGate, type ComplianceGateConfig } from './flows/SbcComplia
 export { SbcOnboardingSplash, type OnboardingStep } from './flows/SbcOnboardingSplash.ts';
 export { SbcPaywallPlans, type SubscriptionPlan } from './flows/SbcPaywallPlans.ts';
 export { SbcProfileManager } from './flows/SbcProfileManager.ts';
-export { SbcSettingsRouter } from './flows/SbcSettingsRouter.ts';
+export { SbcSettingsRouter, type SettingsBackendSummary, type SettingsRouterTabId } from './flows/SbcSettingsRouter.ts';
 export {
   SbcAdminDashboard,
   SbcServerAdminConsole,
