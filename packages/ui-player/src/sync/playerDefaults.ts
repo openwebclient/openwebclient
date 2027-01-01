@@ -55,6 +55,7 @@ export interface PlayerViewState {
   audioTracks: string[];
   subtitleTrack: string;
   subtitleTracks: string[];
+  subtitleOffsetMs?: number;
   subtitleStyle: SubtitleStyleOptions;
   isLive: boolean;
   liveEdgeSec?: number | null;
@@ -129,6 +130,9 @@ export const createInitialPlayerViewState = (p: PlayerPreferences = getPlayerPre
     playbackRate: p.playbackSpeed,
     audioTrack: p.preferredAudioTrack,
     subtitleTrack: p.subtitleLanguage,
+    subtitleStyle: p.subtitleStyle
+      ? { ...DEFAULT_PLAYER_STATE.subtitleStyle, ...p.subtitleStyle }
+      : DEFAULT_PLAYER_STATE.subtitleStyle,
     autoplayNext: p.autoplayNext,
   };
 };

@@ -17,6 +17,8 @@ export interface PlaybackActionItemLike {
   readonly hasEmbeddedSubtitles?: boolean;
   readonly assSubtitleUrl?: string | null;
   readonly subtitlesUrl?: string | null;
+  readonly subtitleFallbackUrls?: ReadonlyArray<string>;
+  readonly subtitleRequiresServerBurnIn?: boolean;
   readonly fontAttachmentUrls?: ReadonlyArray<string>;
   readonly subtitleTracks?: ReadonlyArray<string>;
   readonly skipSegments?: ReadonlyArray<import('@openwebclient/data-types').SkipSegment>;
@@ -31,6 +33,8 @@ export interface ResolvedPlaybackInfoLike {
   readonly playMethod?: PlayMethod;
   readonly assSubtitleUrl?: string | null;
   readonly subtitlesUrl?: string | null;
+  readonly subtitleFallbackUrls?: ReadonlyArray<string>;
+  readonly subtitleRequiresServerBurnIn?: boolean;
   readonly fontAttachmentUrls?: ReadonlyArray<string>;
   readonly audioTracks?: ReadonlyArray<string>;
   readonly subtitleTracks?: ReadonlyArray<string>;
@@ -59,6 +63,8 @@ export interface MountedPlaybackTargetLike<TDevice = unknown, TEventBus = unknow
     readonly posterUrl: string | null;
     readonly subtitlesText: string | null;
     readonly subtitlesUrl?: string | null;
+    readonly subtitleFallbackUrls?: ReadonlyArray<string>;
+    readonly subtitleRequiresServerBurnIn?: boolean;
     readonly assSubtitleUrl?: string | null;
     readonly fontAttachmentUrls?: ReadonlyArray<string>;
     readonly audioTracks?: ReadonlyArray<string>;

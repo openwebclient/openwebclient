@@ -134,3 +134,14 @@ export const formatSubtitleStyleCss = (style: SubtitleStyleOptions = {}) => {
     color: style.color || '#ffffff',
   };
 };
+
+export {
+  applySubtitleOffset,
+  normalizeSubtitleCues,
+  selectPreferredAudioTrack,
+  selectPreferredSubtitleTrack,
+  type AudioTrackPolicy,
+  type AudioTrackPolicyCandidate,
+  type SubtitleTrackPolicy,
+  type SubtitleTrackPolicyCandidate,
+} from './subtitlePolicy.ts';

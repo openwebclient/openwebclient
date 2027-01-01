@@ -1,3 +1,4 @@
+import type { SubtitleStyleOptions } from '@openwebclient/data-types/player';
 import { STORAGE_KEYS } from '@openwebclient/primitives/storage-keys';
 import { isRecord } from '@openwebclient/primitives/guards';
 import {
@@ -35,6 +36,8 @@ export interface PlayerPreferences {
   readonly qualityCeiling: PlayerQualityCeiling;
   /** Whether intro skip hints advance automatically (`'auto'`) or wait for user click (`'manual'`). */
   readonly skipMode: PlayerSkipMode;
+  /** Optional persisted caption appearance preferences. */
+  readonly subtitleStyle?: SubtitleStyleOptions;
 }
 
 /** Partial preference patch accepted by `PlayerPreferencesStore.update()`. */
@@ -87,9 +90,26 @@ const skipMode = (v: unknown): PlayerSkipMode => {
   return isPlayerSkipMode(v) ? v : def.skipMode;
 };
 
+const sanitizeSubtitleStyle = (v: unknown): SubtitleStyleOptions | undefined => {
+  if (!isRecord(v)) return undefined;
+
+  const out: { fontSize?: string; backgroundOpacity?: number; edgeStyle?: string; color?: string } = {};
+  if (v['fontSize'] === 'small' || v['fontSize'] === 'medium' || v['fontSize'] === 'large') out.fontSize = v['fontSize'];
+
+  if (typeof v['backgroundOpacity'] === 'number' && Number.isFinite(v['backgroundOpacity'])) {
+    out.backgroundOpacity = Math.max(0, Math.min(1, v['backgroundOpacity']));
+  }
+
+  if (v['edgeStyle'] === 'none' || v['edgeStyle'] === 'drop-shadow' || v['edgeStyle'] === 'outline') out.edgeStyle = v['edgeStyle'];
+  if (typeof v['color'] === 'string' && v['color'].trim() && v['color'].trim().length <= 32) out.color = v['color'].trim();
+
+  return Object.keys(out).length > 0 ? Object.freeze(out) : undefined;
+};
+
 /** Normalizes any candidate record into a complete, immutable preference snapshot (invalid fields use defaults). */
 export const sanitizePlayerPreferences = (x: unknown): PlayerPreferences => {
   if (!isRecord(x)) return def;
+  const subtitleStyle = sanitizeSubtitleStyle(x['subtitleStyle']);
   return Object.freeze({
     subtitleLanguage: label(x['subtitleLanguage'], def.subtitleLanguage),
     preferredAudioTrack: label(x['preferredAudioTrack'], def.preferredAudioTrack),
@@ -97,6 +117,7 @@ export const sanitizePlayerPreferences = (x: unknown): PlayerPreferences => {
     autoplayNext: typeof x['autoplayNext'] === 'boolean' ? x['autoplayNext'] : def.autoplayNext,
     qualityCeiling: quality(x['qualityCeiling']),
     skipMode: skipMode(x['skipMode']),
+    ...(subtitleStyle ? { subtitleStyle } : {}),
   });
 };
 
