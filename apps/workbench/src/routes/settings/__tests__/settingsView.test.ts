@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { MockElement, asDomDouble } from '#test-harness';
+import { SERVER_PROVIDER_FLAVORS } from '@openwebclient/backend-contract';
 import { renderSettingsView } from '../settingsView.ts';
 import { createViewTestContext } from '../../../__fixtures__/viewTestContext.ts';
 import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
@@ -24,14 +25,13 @@ class TestPanelEl extends MockElement {
 }
 
 describe('workbench/views/settingsView', () => {
-  it('mounts server switcher when activeBackend.flavor is jellyfin and removes stale host when switching to ott', () => {
+  it('renders unified connection CTA without invoking renderServerSwitcher for jellyfin or ott', () => {
     const prevDoc: unknown = Reflect.get(globalThis, 'document');
     Reflect.set(globalThis, 'document', { createElement: (tag: string) => new TestPanelEl(tag) });
     try {
       const panelMock = new TestPanelEl('section');
       panelMock.dataset['panel'] = 'settings';
       const panel = asDomDouble<HTMLElement>(panelMock);
-      let renderedHost: HTMLElement | null = null;
       let renderCalls = 0;
 
       const jellyfinCtx = createViewTestContext({
@@ -39,15 +39,14 @@ describe('workbench/views/settingsView', () => {
         route: '/settings',
         viewHost: panel,
         activeBackend: {
-          flavor: 'jellyfin',
-          backendId: 'jellyfin',
+          flavor: SERVER_PROVIDER_FLAVORS.JELLYFIN,
+          backendId: SERVER_PROVIDER_FLAVORS.JELLYFIN,
           label: 'Jellyfin',
           items: [],
           profiles: [{ id: 'p-1', name: 'Alice', maturity: 'All Ages' }],
           capabilitiesSummary: 'Jellyfin',
         },
-        renderServerSwitcher: (host) => {
-          renderedHost = host;
+        renderServerSwitcher: () => {
           renderCalls += 1;
         },
       });
@@ -59,8 +58,14 @@ describe('workbench/views/settingsView', () => {
       assert.equal(routerEl?.deviceInfo?.['packaged'], jellyfinCtx.router.packaged);
       assert.equal(routerEl?.backendSummary?.['diLayer'], 'Self-Hosted Media Server');
       assert.equal(routerEl?.backendSummary?.['sessionStatus'], 'Authenticated');
-      assert.ok(renderedHost);
-      assert.equal(renderCalls, 1);
+      assert.equal(renderCalls, 0, 'renderServerSwitcher must not be called for jellyfin');
+      assert.equal(panel.querySelector('[data-settings-connection-card]'), null);
+      assert.equal(panel.querySelector('[data-settings-connect-cta]'), null);
+      const jellyfinSlot = panel.querySelector(SBC_TAGS.SETTINGS_ROUTER)?.querySelector('[data-settings-server-slot]')
+        ?? panel.querySelector('[data-settings-server-slot]');
+      assert.ok(jellyfinSlot);
+      assert.equal(jellyfinSlot.getAttribute('hidden'), '');
+      assert.equal(jellyfinSlot.innerHTML, '');
       assert.ok(panel.querySelector(SBC_TAGS.SETTINGS_ROUTER));
       assert.ok(panel.querySelector(SBC_TAGS.SUBTITLE_PREVIEWER));
       assert.ok(panel.querySelector(SBC_TAGS.THEME_TOGGLE));
@@ -71,7 +76,7 @@ describe('workbench/views/settingsView', () => {
         route: '/settings',
         viewHost: panel,
         activeBackend: {
-          flavor: 'ott',
+          flavor: SERVER_PROVIDER_FLAVORS.OTT,
           backendId: 'streaming-ott',
           label: 'OTT',
           items: [],
@@ -87,13 +92,11 @@ describe('workbench/views/settingsView', () => {
       });
 
       renderSettingsView(ottCtx);
-      assert.equal(renderCalls, 1, 'renderServerSwitcher must not be called when flavor is ott');
+      assert.equal(renderCalls, 0, 'renderServerSwitcher must not be called when flavor is ott');
       assert.equal(routerEl?.backendSummary?.['diLayer'], 'HTTPS / OTT Catalog');
       assert.equal(routerEl?.backendSummary?.['sessionStatus'], 'Guest / Unauthenticated');
-      const connectionCard = panel.querySelector(SBC_TAGS.SETTINGS_ROUTER)?.querySelector('[data-settings-connection-card]')
-        ?? panel.querySelector('[data-settings-connection-card]');
-      assert.ok(connectionCard, 'Unified connection workflow card must remain visible for OTT');
-      assert.equal(connectionCard.hasAttribute('hidden'), false);
+      assert.equal(panel.querySelector('[data-settings-connection-card]'), null);
+      assert.equal(panel.querySelector('[data-settings-connect-cta]'), null);
       panel.querySelector(SBC_TAGS.SETTINGS_ROUTER)?.dispatchEvent(asDomDouble<Event>({ type: 'sbc-open-connection-flow' }));
       assert.equal(flowTriggered, 1);
       const staleSlot = panel.querySelector(SBC_TAGS.SETTINGS_ROUTER)?.querySelector('[data-settings-server-slot]')

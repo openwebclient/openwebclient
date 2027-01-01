@@ -1306,23 +1306,26 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
               if (!router || !tab) return null;
               tab.click();
               const pane = router.shadowRoot?.querySelector('div[data-pane="servers"]');
+              const routerCta = pane?.querySelector('button[data-action="open-connection-flow"]');
+              const duplicateCard = router.querySelector('[data-settings-connection-card], button[data-settings-connect-cta="true"]');
               const slotHost = router.querySelector('[data-settings-server-slot][slot="servers"], #server-switcher-host[slot="servers"]');
               const switcher = slotHost?.querySelector('sbc-server-switcher');
               return {
-                hasHeading: Boolean(switcher?.shadowRoot?.textContent?.includes('Connected Jellyfin Servers')),
+                hasRouterCta: Boolean(routerCta),
                 paneVisible: pane ? !pane.hasAttribute('hidden') : false,
-                hasSlotHost: Boolean(slotHost),
+                noDuplicateCard: !duplicateCard,
+                noInlineSwitcher: !switcher && (slotHost ? slotHost.hasAttribute('hidden') : true),
               };
             })()`,
             returnByValue: true,
           });
-          const val = (res['result'] as { value?: { hasHeading: boolean; paneVisible: boolean; hasSlotHost: boolean } | null } | undefined)?.value;
-          if (val?.hasHeading && val.paneVisible && val.hasSlotHost) {
+          const val = (res['result'] as { value?: { hasRouterCta: boolean; paneVisible: boolean; noDuplicateCard: boolean; noInlineSwitcher: boolean } | null } | undefined)?.value;
+          if (val?.hasRouterCta && val.paneVisible && val.noDuplicateCard && val.noInlineSwitcher) {
             settingsRouterOk = true;
             break;
           }
         }
-        assert.equal(settingsRouterOk, true, '/settings must render <sbc-server-switcher> inside <sbc-settings-router> servers tab');
+        assert.equal(settingsRouterOk, true, '/settings must render single router CTA without duplicate card or inline <sbc-server-switcher> inside <sbc-settings-router> servers tab');
 
         for (const [routePath, panelId, expectedTag] of [
           ['/libraries', 'libraries', 'sbc-carousel'],
@@ -1457,15 +1460,24 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         while (Date.now() < settingsCtaDeadline) {
           await new Promise((r) => setTimeout(r, 120));
           const res = await sendComicsCdp('Runtime.evaluate', {
-            expression: `Boolean(window.location.pathname.endsWith('/settings') && document.querySelector('button[data-settings-connect-cta="true"]'))`,
+            expression: `(() => {
+              if (!window.location.pathname.endsWith('/settings')) return false;
+              const router = document.querySelector('sbc-settings-router');
+              const tab = router?.shadowRoot?.querySelector('button[data-tab="servers"]');
+              tab?.click();
+              const noDuplicateCta = !document.querySelector('button[data-settings-connect-cta="true"]');
+              const noInlineSwitcher = !document.querySelector('sbc-settings-router sbc-server-switcher');
+              const routerCta = router?.shadowRoot?.querySelector('button[data-action="open-connection-flow"]');
+              return Boolean(noDuplicateCta && noInlineSwitcher && routerCta);
+            })()`,
             returnByValue: true,
           });
           if ((res['result'] as { value?: boolean } | undefined)?.value) { settingsCtaReady = true; break; }
         }
-        assert.equal(settingsCtaReady, true, 'Guest profile overlay CTA must navigate to /settings with unified connection CTA');
+        assert.equal(settingsCtaReady, true, 'Guest profile overlay CTA must navigate to /settings with single router CTA and zero duplicates');
 
         await sendComicsCdp('Runtime.evaluate', {
-          expression: `document.querySelector('button[data-settings-connect-cta="true"]')?.click()`,
+          expression: `document.querySelector('sbc-settings-router')?.shadowRoot?.querySelector('button[data-action="open-connection-flow"]')?.click()`,
         });
         let stepModalOpen = false;
         const modalDeadline = Date.now() + 6000;

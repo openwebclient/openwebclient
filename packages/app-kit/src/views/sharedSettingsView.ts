@@ -1,4 +1,3 @@
-import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import { ensureSharedChildEl, renderSharedPanelHeader } from './domHelpers.ts';
 import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
@@ -91,17 +90,7 @@ export const renderSharedSettingsView = (options: SharedSettingsViewOptions): Sh
     projectIntoSlot(routerEl, ensureSharedChildEl(host, SBC_TAGS.THEME_TOGGLE, SBC_TAGS.THEME_TOGGLE), 'appearance');
   }
 
-  const connectionCardEl = host
-    ? ensureSharedChildEl(host, '[data-settings-connection-card]', 'div', (el) => { el.setAttribute('data-settings-connection-card', 'true'); })
-    : null;
-  if (connectionCardEl) {
-    const summary = options.backendSummary;
-    const detail = [summary?.diLayer, summary?.providerLabel, summary?.endpoint, summary?.sessionStatus].filter(Boolean).join(' · ') || 'Active backend connection';
-    connectionCardEl.innerHTML = `<div class="sbc-connection-card"><div><strong>Backend Connection</strong><p>${escapeHtml(detail)}</p></div><button type="button" data-settings-connect-cta="true">Configure Backend &amp; Sign In</button></div>`;
-    projectIntoSlot(routerEl, connectionCardEl, 'servers');
-    const ctaBtn = connectionCardEl.querySelector?.('[data-settings-connect-cta]') ?? null;
-    bindConnectionFlowTrigger(ctaBtn, 'click', options.onOpenConnectionFlow ?? null);
-  }
+  host?.querySelector('[data-settings-connection-card]')?.remove?.();
 
   const serverHost =
     options.serverSwitcherHostEl ??
@@ -123,5 +112,5 @@ export const renderSharedSettingsView = (options: SharedSettingsViewOptions): Sh
   projectIntoSlot(routerEl, previewerEl, 'subtitles');
   if (previewerEl && options.subtitleStyle !== undefined) previewerEl.subtitleStyle = options.subtitleStyle;
 
-  return { settingsRouterEl: routerEl, subtitlePreviewerEl: previewerEl, serverSwitcherHostEl: serverHost, connectionCardEl };
+  return { settingsRouterEl: routerEl, subtitlePreviewerEl: previewerEl, serverSwitcherHostEl: serverHost, connectionCardEl: null };
 };
