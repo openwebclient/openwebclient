@@ -92,18 +92,18 @@ export const createFairPlayController = (options: {
     }
     if (!opts.forceRefresh && pendingCertFetch) return pendingCertFetch;
 
-    const req = (async () => {
+    const req = (async (): Promise<Uint8Array> => {
       const res = await doFetch(certificateUrl, { method: 'GET', headers });
       if (!res.ok) throw new Error(`FairPlay certificate fetch failed (${res.status})`);
       cachedCert = new Uint8Array(await res.arrayBuffer());
       certExpiresAtMs = certTtlMs > 0 ? now() + certTtlMs : Number.POSITIVE_INFINITY;
       return cachedCert;
-    })().finally(() => {
-      if (pendingCertFetch === req) pendingCertFetch = null;
-    });
+    })();
 
     pendingCertFetch = req;
-    return req;
+    return req.finally(() => {
+      if (pendingCertFetch === req) pendingCertFetch = null;
+    });
   };
 
   const exchangeSpcForCkc = async (spcPayload: Uint8Array, contentId: string): Promise<Uint8Array> => {
