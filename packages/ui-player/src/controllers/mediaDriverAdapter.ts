@@ -3,6 +3,7 @@ import type { MediaElementSourceLike } from '@openwebclient/data-types/player-ui
 import { readRecordNumber } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { CAPTION_TRACK_MODE } from '../playerEnums.ts';
+import { DEFAULT_AUDIO_TRACK_LABEL } from '../playerLabels.ts';
 import { extractTextTrackLabels } from '../playerViewSync.ts';
 
 /** Wraps an `HTMLVideoElement` as a structural `VideoElementLike` without unsafe type casts. */
@@ -62,7 +63,7 @@ export const syncDiscoveredMediaTracks = (
   const existingAudio = Array.isArray(host._state.audioTracks)
     ? host._state.audioTracks.map((l) => String(l || '').trim()).filter(Boolean)
     : [];
-  const hasAuthoritativeAudio = existingAudio.length > 1 || (existingAudio.length === 1 && existingAudio[0] !== 'Default');
+  const hasAuthoritativeAudio = existingAudio.length > 1 || (existingAudio.length === 1 && existingAudio[0] !== DEFAULT_AUDIO_TRACK_LABEL);
 
   const nextAudio =
     discoveredAudio.length > 1
@@ -71,7 +72,7 @@ export const syncDiscoveredMediaTracks = (
         ? existingAudio
         : discoveredAudio.length > 0
           ? Array.from(new Set(discoveredAudio))
-          : ['Default'];
+          : [DEFAULT_AUDIO_TRACK_LABEL];
 
   const existingSubs = Array.isArray(host._state.subtitleTracks)
     ? host._state.subtitleTracks.map((l) => String(l || '').trim()).filter(Boolean)
@@ -87,7 +88,7 @@ export const syncDiscoveredMediaTracks = (
     ]),
   );
 
-  const nextAudioTrack = nextAudio.includes(host._state.audioTrack) ? host._state.audioTrack : (nextAudio[0] ?? 'Default');
+  const nextAudioTrack = nextAudio.includes(host._state.audioTrack) ? host._state.audioTrack : (nextAudio[0] ?? DEFAULT_AUDIO_TRACK_LABEL);
   const nextSubTrack = mergedSubs.includes(host._state.subtitleTrack) ? host._state.subtitleTrack : CAPTION_TRACK_MODE.OFF;
 
   host._state = {
