@@ -14,29 +14,41 @@ export interface PlatformRuntimeOptions {
 export interface PlatformRuntime {
   getDeviceContext(): DeviceContext;
   getInputManager(): InputManager;
+  attachModalityDom(targetDocument: EventTarget | null): void;
   switchDeviceTarget(targetId: string): DeviceContext;
   dispose(): void;
 }
 
 /**
  * Creates a self-contained platform runtime owning `deviceContext`, `inputManager`,
- * optional input-modality DOM listeners, `switchDeviceTarget()`, and `dispose()`.
+ * optional input-modality DOM listeners, `attachModalityDom()`, `switchDeviceTarget()`, and `dispose()`.
  */
 export const createPlatformRuntime = (options: PlatformRuntimeOptions): PlatformRuntime => {
-  const { eventBus, targetDocument = null } = options;
+  const { eventBus } = options;
+  let currentTargetDocument: EventTarget | null = options.targetDocument ?? null;
   let deviceContext = createDeviceContext({ targetId: options.initialTargetId || 'desktop-web' });
   let inputManager = createInputManager({ eventBus, deviceContext });
-  let cleanupModality = targetDocument
-    ? bindInputModalityDom({ targetDocument, inputManager, eventBus })
-    : () => {};
+  let cleanupModality = () => {};
+
+  const attachModalityDom = (targetDocument: EventTarget | null): void => {
+    cleanupModality();
+    cleanupModality = () => {};
+    currentTargetDocument = targetDocument;
+    if (currentTargetDocument) {
+      cleanupModality = bindInputModalityDom({ targetDocument: currentTargetDocument, inputManager, eventBus });
+    }
+  };
+
+  if (currentTargetDocument) {
+    attachModalityDom(currentTargetDocument);
+  }
 
   const switchDeviceTarget = (targetId: string): DeviceContext => {
     cleanupModality();
+    cleanupModality = () => {};
     deviceContext = createDeviceContext({ targetId });
     inputManager = createInputManager({ eventBus, deviceContext });
-    cleanupModality = targetDocument
-      ? bindInputModalityDom({ targetDocument, inputManager, eventBus })
-      : () => {};
+    attachModalityDom(currentTargetDocument);
     return deviceContext;
   };
 
@@ -48,6 +60,7 @@ export const createPlatformRuntime = (options: PlatformRuntimeOptions): Platform
   return Object.freeze({
     getDeviceContext: () => deviceContext,
     getInputManager: () => inputManager,
+    attachModalityDom,
     switchDeviceTarget,
     dispose,
   });

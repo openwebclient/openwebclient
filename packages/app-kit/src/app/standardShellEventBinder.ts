@@ -1,6 +1,6 @@
 import { createEventBinder, type SharedEventBinder } from '../shell/eventBinder.ts';
 import { createShellKeyHandler } from '../shell/shellKeyHandler.ts';
-import type { StandardShellEventBinderOptions } from './types.ts';
+import type { StandardShellEventBinderOptions } from './types/index.ts';
 
 /** Handle returned by `createStandardShellEventBinder`. */
 export interface StandardShellEventBinderHandle {

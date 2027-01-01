@@ -159,4 +159,170 @@ describe('app-kit/app/createMediaAppBoot', () => {
     assert.deepEqual(recordedRoutes, ['/']);
     ctx.dispose();
   });
+
+  it('never accesses getTargetDocument or binds DOM listeners before mount()', async () => {
+    const phases: string[] = [];
+    let getTargetDocumentCalls = 0;
+    const listenerCounts = new Map<string, number>();
+    const targetDoc: EventTarget = {
+      addEventListener: (type: string) => {
+        assert.equal(phases.includes('services'), true);
+        assert.equal(phases.includes('mount'), false);
+        listenerCounts.set(type, (listenerCounts.get(type) ?? 0) + 1);
+      },
+      removeEventListener: (type: string) => {
+        listenerCounts.set(type, Math.max(0, (listenerCounts.get(type) ?? 0) - 1));
+      },
+      dispatchEvent: () => true,
+    };
+
+    const makeRegistry = () =>
+      createTieredViewRegistry({
+        core: {
+          home: async () => ({ mount: () => {} }),
+          browse: async () => ({ mount: () => {} }),
+          details: async () => ({ mount: () => {} }),
+          player: async () => ({ mount: () => {} }),
+          watchlist: async () => ({ mount: () => {} }),
+          'open-media': async () => ({ mount: () => {} }),
+          search: async () => ({ mount: () => {} }),
+          profiles: async () => ({ mount: () => {} }),
+          settings: async () => ({ mount: () => {} }),
+        },
+        loadExtended: async () => ({}),
+      });
+    const routes = bindRouteLoaders(compileRoutes(CORE_ROUTE_SLICES), makeRegistry());
+
+    const pipeline = createMediaAppBoot({
+      appName: 'dom-free-services-app',
+      routes,
+      navItems: [{ path: '/', label: 'Home' }],
+      getShellElements: () => ({}),
+      getTargetDocument: () => {
+        getTargetDocumentCalls += 1;
+        assert.equal(phases.includes('services'), true);
+        assert.equal(phases.includes('mount'), false);
+        return targetDoc;
+      },
+      onPhase: (entry) => {
+        phases.push(entry.phase);
+        if (entry.phase === 'services') {
+          assert.equal(getTargetDocumentCalls, 0);
+          assert.equal(listenerCounts.size, 0);
+        }
+      },
+    });
+
+    const ctx = await pipeline.boot();
+    assert.equal(getTargetDocumentCalls, 1);
+    assert.ok(listenerCounts.size > 0);
+    await ctx.dispose();
+    for (const count of listenerCounts.values()) {
+      assert.equal(count, 0);
+    }
+  });
+
+  it('carries services.telemetry cleanly across phases and isolates multiple boot()/dispose() cycles', async () => {
+    const routes = bindRouteLoaders(
+      compileRoutes(CORE_ROUTE_SLICES),
+      createTieredViewRegistry({
+        core: {
+          home: async () => ({ mount: () => {} }),
+          browse: async () => ({ mount: () => {} }),
+          details: async () => ({ mount: () => {} }),
+          player: async () => ({ mount: () => {} }),
+          watchlist: async () => ({ mount: () => {} }),
+          'open-media': async () => ({ mount: () => {} }),
+          search: async () => ({ mount: () => {} }),
+          profiles: async () => ({ mount: () => {} }),
+          settings: async () => ({ mount: () => {} }),
+        },
+        loadExtended: async () => ({}),
+      }),
+    );
+
+    let cycle = 0;
+    const recordedByCycle: string[][] = [[], []];
+    const pipeline = createMediaAppBoot({
+      appName: 'multi-cycle-app',
+      routes,
+      navItems: [{ path: '/', label: 'Home' }],
+      getShellElements: () => ({}),
+      getTargetDocument: () => null,
+      createTelemetry: () => {
+        const idx = cycle++;
+        return {
+          opsSignals: {
+            recordRouteView: (r) => { recordedByCycle[idx]?.push(r); },
+            recordMemorySnapshot: () => {},
+          },
+        };
+      },
+      start: async ({ services, mounted }) => {
+        assert.ok(services?.telemetry);
+        assert.equal(services.opsSignals, services.telemetry.opsSignals);
+        await mounted?.shell.renderRoute({ view: 'home', route: '/', ctx: {} });
+      },
+    });
+
+    const first = await pipeline.boot();
+    first.dispose();
+    const second = await pipeline.boot();
+    second.dispose();
+
+    assert.deepEqual(recordedByCycle[0], ['/']);
+    assert.deepEqual(recordedByCycle[1], ['/']);
+  });
+
+  it('preserves strict TView typing across onLeaveView, onUtilityState, and getActiveView()', async () => {
+    type StrictCoreView = CoreAppViewId;
+    const coreRoutes = bindRouteLoaders(
+      compileRoutes(CORE_ROUTE_SLICES),
+      createTieredViewRegistry({
+        core: {
+          home: async () => ({ mount: () => {} }),
+          browse: async () => ({ mount: () => {} }),
+          details: async () => ({ mount: () => {} }),
+          player: async () => ({ mount: () => {} }),
+          watchlist: async () => ({ mount: () => {} }),
+          'open-media': async () => ({ mount: () => {} }),
+          search: async () => ({ mount: () => {} }),
+          profiles: async () => ({ mount: () => {} }),
+          settings: async () => ({ mount: () => {} }),
+        },
+        loadExtended: async () => ({}),
+      }),
+    );
+
+    const leavePairs: Array<[StrictCoreView, StrictCoreView]> = [];
+    const utilityViews: StrictCoreView[] = [];
+    let activeView: StrictCoreView | null = null;
+
+    const pipeline = createMediaAppBoot<undefined, unknown, StrictCoreView>({
+      appName: 'tview-strict-app',
+      routes: coreRoutes,
+      navItems: [{ path: '/', label: 'Home' }, { path: '/browse', label: 'Browse' }],
+      getShellElements: () => ({}),
+      getTargetDocument: () => null,
+      onLeaveView: (prev: StrictCoreView, next: StrictCoreView) => {
+        leavePairs.push([prev, next]);
+      },
+      onUtilityState: (opts) => {
+        const view: StrictCoreView = opts.view;
+        utilityViews.push(view);
+      },
+      start: async ({ mounted }) => {
+        assert.ok(mounted);
+        await mounted.shell.renderRoute({ view: 'home', route: '/', ctx: {} });
+        await mounted.shell.renderRoute({ view: 'browse', route: '/browse', ctx: {} });
+        activeView = mounted.shell.getActiveView();
+      },
+    });
+
+    const ctx = await pipeline.boot();
+    assert.deepEqual(leavePairs, [['home', 'browse']]);
+    assert.equal(activeView, 'browse');
+    assert.deepEqual(utilityViews, []);
+    ctx.dispose();
+  });
 });

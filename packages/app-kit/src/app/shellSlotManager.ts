@@ -1,19 +1,21 @@
 import { ROUTE_MOUNT_POLICY, type AppViewId, type ResolvedViewEntry, type RouteMountPolicy } from '../routing/index.ts';
 
 /** Options for managing `replace` and `keep-alive` route slots inside `mountOpenClientShell`. */
-export interface ShellSlotManagerOptions {
+export interface ShellSlotManagerOptions<TView extends AppViewId = AppViewId> {
   readonly viewHostEl: HTMLElement | null;
   readonly doc: Document | null;
-  readonly getMountPolicy: (view: AppViewId) => RouteMountPolicy;
-  readonly onLeaveView?: ((previousView: AppViewId, nextView: AppViewId) => void) | undefined;
+  readonly getMountPolicy: (view: TView) => RouteMountPolicy;
+  readonly onLeaveView?: ((previousView: TView, nextView: TView) => void) | undefined;
 }
 
 /** Creates a slot lifecycle manager for `keep-alive` and `replace` route views. */
-export const createShellSlotManager = <TCtx>(options: ShellSlotManagerOptions) => {
+export const createShellSlotManager = <TCtx, TView extends AppViewId = AppViewId>(
+  options: ShellSlotManagerOptions<TView>,
+) => {
   const { viewHostEl, doc, getMountPolicy, onLeaveView } = options;
-  const keepAliveSlots = new Map<AppViewId, HTMLElement>();
+  const keepAliveSlots = new Map<TView, HTMLElement>();
 
-  const resolveSlot = (view: AppViewId): HTMLElement | null => {
+  const resolveSlot = (view: TView): HTMLElement | null => {
     if (!viewHostEl) return null;
     if (getMountPolicy(view) !== ROUTE_MOUNT_POLICY.KEEP_ALIVE) return viewHostEl;
     let slot = keepAliveSlots.get(view);
@@ -30,8 +32,8 @@ export const createShellSlotManager = <TCtx>(options: ShellSlotManagerOptions) =
   };
 
   const leaveView = (
-    activeView: AppViewId | null,
-    nextView: AppViewId,
+    activeView: TView | null,
+    nextView: TView,
     activeEntry: ResolvedViewEntry<TCtx> | null,
     activeHost: HTMLElement | null,
   ): void => {

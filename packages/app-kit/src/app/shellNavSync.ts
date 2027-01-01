@@ -1,12 +1,12 @@
-import { ALL_ROUTE_SLICES, compileRoutes, resolveNavPath } from '../routing/index.ts';
-import type { MountOpenClientShellOptions, ShellRouteRenderInput, ShellSideNavLike } from './types.ts';
+import { ALL_ROUTE_SLICES, compileRoutes, resolveNavPath, type AppViewId } from '../routing/index.ts';
+import type { MountOpenClientShellOptions, ShellRouteRenderInput, ShellSideNavLike } from './types/index.ts';
 
 /** Synchronizes `<sbc-side-nav>` active path, utility state, and profile shortcut. */
-export const syncShellSideNavState = (
+export const syncShellSideNavState = <TCtx = unknown, TView extends AppViewId = AppViewId>(
   navEl: ShellSideNavLike | null | undefined,
-  routes: MountOpenClientShellOptions['routes'],
-  input: ShellRouteRenderInput,
-  onUtilityState: MountOpenClientShellOptions['onUtilityState'],
+  routes: MountOpenClientShellOptions<TCtx, TView>['routes'],
+  input: ShellRouteRenderInput<TCtx, TView>,
+  onUtilityState: MountOpenClientShellOptions<TCtx, TView>['onUtilityState'],
 ): void => {
   if (!navEl) return;
   navEl.activePath = resolveNavPath(

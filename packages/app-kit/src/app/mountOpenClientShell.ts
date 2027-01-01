@@ -5,7 +5,7 @@ import { handleRouteLoadError } from './routeChunkRecovery.ts';
 import { attachRoutePrefetch } from './routePrefetch.ts';
 import { syncShellSideNavState } from './shellNavSync.ts';
 import { createShellSlotManager } from './shellSlotManager.ts';
-import type { MountOpenClientShellOptions, MountedOpenClientShell, ShellRouteRenderInput } from './types.ts';
+import type { MountOpenClientShellOptions, MountedOpenClientShell, ShellRouteRenderInput } from './types/index.ts';
 
 /**
  * Mounts and manages a dynamic `<section id="openclient-view-host">` shell with
@@ -22,7 +22,7 @@ export const mountOpenClientShell = <TCtx = unknown, TView extends AppViewId = A
 
   if (options.navEl && options.navItems) options.navEl.items = [...options.navItems];
 
-  const routeByView = new Map<AppViewId, BoundRoute<TCtx, TView>>();
+  const routeByView = new Map<TView, BoundRoute<TCtx, TView>>();
   for (const route of options.routes) {
     if (!routeByView.has(route.view)) routeByView.set(route.view, route);
   }
@@ -46,7 +46,7 @@ export const mountOpenClientShell = <TCtx = unknown, TView extends AppViewId = A
 
   const stopPrefetch = attachRoutePrefetch({ navEl: options.navEl, routes: options.routes });
 
-  const slots = createShellSlotManager<TCtx>({
+  const slots = createShellSlotManager<TCtx, TView>({
     viewHostEl,
     doc,
     getMountPolicy: (view) => routeByView.get(view)?.mountPolicy ?? ROUTE_MOUNT_POLICY.REPLACE,
@@ -96,7 +96,7 @@ export const mountOpenClientShell = <TCtx = unknown, TView extends AppViewId = A
     }
 
     const seq = ++renderSeq;
-    syncShellSideNavState(options.navEl, options.routes, input, options.onUtilityState);
+    syncShellSideNavState<TCtx, TView>(options.navEl, options.routes, input, options.onUtilityState);
     opsBridge?.recordRoute(input.route);
 
     const cached = bound.getCachedView?.() ?? null;

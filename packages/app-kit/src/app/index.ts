@@ -42,4 +42,4 @@ export type {
   ShellUtilityStateInput,
   ShellUtilityStateResult,
   StandardShellEventBinderOptions,
-} from './types.ts';
+} from './types/index.ts';
