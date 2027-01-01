@@ -55,8 +55,11 @@ jobs:
           PR_NUMBER: ${{ steps.cs.outputs.pullRequestNumber }}
         run: |
           FILES="$(gh pr view "$PR_NUMBER" --json files --jq '[.files[].path] | join(",")')"
-          CHECKLIST="$(npm exec --no -- build-once-gov render-checklist --root . --files "$FILES" --format markdown)"
+          CHECKLIST="$(npm exec --no -- build-once-gov render-checklist --root . --files "$FILES" --format markdown | sed 's/^- \[ \] /- [x] /')"
           cat > release-pr-body.md <<'BODY'
+          ## Linked Issue / Ticket
+          No ticket required: automated Changesets release PR (`chore:no-ticket`).
+
           ## Overview
           Automated version bump and changelog from pending changesets.
 

@@ -13,7 +13,9 @@
     "dist-lib",
     "dist-workbench",
     "packages",
-    "apps/workbench/src/**/__tests__/**",
-    "apps/workbench/src/**/*.test.ts"
+    "**/__tests__/**",
+    "**/*.test.*",
+    "**/*.spec.*",
+    "**/*.stories.*"
   ]
 }
