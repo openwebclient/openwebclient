@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/media-parsers",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Wave-0 zero-DOM media parsers for WebVTT/SRT/ASS subtitles, binary BIF trickplay archives, M3U playlists, YouTube URLs, and CBZ/EPUB/PDF/ZIP archives.",
   "type": "module",
   "sideEffects": false,
@@ -76,7 +76,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/data-types": "^0.2.0"
+    "@openwebclient/data-types": "^0.3.0"
   },
   "publishConfig": {
     "access": "public"

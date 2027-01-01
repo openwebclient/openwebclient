@@ -1,0 +1,16 @@
+# @openwebclient/playback-drm
+
+## 0.2.0
+
+### Minor Changes
+
+- 405f901: Harden `@openwebclient/playback-drm` with frozen EME/HDCP/key-status enums and runtime guards, FairPlay `skd://` and concurrent cert-fetch coalescing, idempotent disposal, deterministic offline license pruning, 1:1 mirrored unit tests, runnable micro-benchmark, and standalone OSS README (#232).
+
+### Patch Changes
+
+- 115401c: Avoid self-referential promise initializer in `createFairPlayController` to satisfy `@build-once-spa/governance@0.47.1` (`RFC-001-SINGLE-LIFECYCLE-OWNER`).
+- Updated dependencies [188b91f]
+- Updated dependencies [2661d9a]
+- Updated dependencies [8da6dfd]
+  - @openwebclient/data-types@0.3.0
+  - @openwebclient/primitives@0.3.0

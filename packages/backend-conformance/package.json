@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/backend-conformance",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Backend contract conformance test runner and deterministic mock conformance provider.",
   "type": "module",
   "sideEffects": false,
@@ -34,11 +34,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/backend-contract": "^0.2.0",
-    "@openwebclient/backend-mock": "^0.1.4",
-    "@openwebclient/data-types": "^0.2.0",
-    "@openwebclient/primitives": "^0.2.0",
-    "@openwebclient/transport": "^0.1.2"
+    "@openwebclient/backend-contract": "^0.2.1",
+    "@openwebclient/backend-mock": "^0.1.5",
+    "@openwebclient/data-types": "^0.3.0",
+    "@openwebclient/primitives": "^0.3.0",
+    "@openwebclient/transport": "^0.1.3"
   },
   "publishConfig": {
     "access": "public"

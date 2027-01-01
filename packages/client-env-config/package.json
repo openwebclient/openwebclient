@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/client-env-config",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Zero-side-effect finite-state runtime environment evaluator, cross-SPA deployment config contract, schema validator, and signed overlay loader.",
   "type": "module",
   "sideEffects": false,
@@ -74,10 +74,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/backend-contract": "^0.2.0",
-    "@openwebclient/core": "^0.1.17",
-    "@openwebclient/data-types": "^0.2.0",
-    "@openwebclient/primitives": "^0.2.0"
+    "@openwebclient/backend-contract": "^0.2.1",
+    "@openwebclient/core": "^0.1.18",
+    "@openwebclient/data-types": "^0.3.0",
+    "@openwebclient/primitives": "^0.3.0"
   },
   "publishConfig": {
     "access": "public"
