@@ -8,6 +8,7 @@ import type {
   PlaybackAudioTrackDescriptor,
   PlaybackSubtitleTrackDescriptor,
 } from '@openwebclient/data-types/backend';
+import type { PlaybackStatus } from '@openwebclient/data-types/player';
 import type { LoadingState } from '@openwebclient/ui-player';
 import type { PlaybackEngine, PlaybackState } from '@openwebclient/media-core';
 import {
@@ -28,7 +29,7 @@ export const mergeWorkbenchPlayerState: (
     durationSec: number;
     audioTracks: string[];
     subtitleTracks: string[];
-    status?: string;
+    status?: PlaybackStatus;
     loadingState?: LoadingState;
     autoplayBlocked?: boolean;
   },

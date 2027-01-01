@@ -4,10 +4,11 @@ import { needsPlaybackEngine } from '@openwebclient/app-kit/routing';
 import { parseSearchQueryParam } from '@openwebclient/app-kit/routing/deep-link';
 import { resolveWorkbenchRoute } from '../routes.ts';
 import { syncPlayerDeepLink, type PlayerDeepLinkDeps } from '../playerDeepLink.ts';
+import type { WorkbenchThemeMode } from '../../shared/index.ts';
 
 /** Lazy-loaded preferences and deep-link restoration controller for the workbench shell. */
 export interface LazyPreferencesHandle {
-  readonly updateTheme: (theme: 'light' | 'dark') => void;
+  readonly updateTheme: (theme: WorkbenchThemeMode) => void;
   readonly syncDeepLink: (deps: Omit<PlayerDeepLinkDeps, 'search'>) => Promise<void>;
   readonly getSearchQuery: (path: string) => string;
   readonly dispose: () => void;

@@ -1,18 +1,18 @@
 import type { MediaItem } from '@openwebclient/data-types/media';
 import type { WorkbenchSampleItem } from '../../../shared/index.ts';
 
-export const readOptStr = (obj: Record<string, unknown>, key: string): string | undefined => {
-  const val = obj[key];
+export const readOptStr = (obj: object, key: string): string | undefined => {
+  const val: unknown = Reflect.get(obj, key);
   return typeof val === 'string' && val.length > 0 ? val : undefined;
 };
 
-export const readOptNum = (obj: Record<string, unknown>, key: string): number | undefined => {
-  const val = obj[key];
+export const readOptNum = (obj: object, key: string): number | undefined => {
+  const val: unknown = Reflect.get(obj, key);
   return typeof val === 'number' && Number.isFinite(val) ? val : undefined;
 };
 
-export const readOptBool = (obj: Record<string, unknown>, key: string): boolean | undefined => {
-  const val = obj[key];
+export const readOptBool = (obj: object, key: string): boolean | undefined => {
+  const val: unknown = Reflect.get(obj, key);
   return typeof val === 'boolean' ? val : undefined;
 };
 

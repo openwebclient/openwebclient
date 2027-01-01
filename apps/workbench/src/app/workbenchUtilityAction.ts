@@ -4,15 +4,20 @@ import {
   resolveInitialTheme,
 } from '@openwebclient/ui-tokens/display-theme';
 import { syncThemeFavicon } from '../shared/themeFavicon.ts';
+import {
+  WORKBENCH_UTILITY_ACTION,
+  type WorkbenchThemeMode,
+  type WorkbenchUtilityAction,
+} from '../shared/index.ts';
 
 /** Minimal dependencies required to execute workbench shell utility actions. */
 export interface WorkbenchUtilityActionDeps {
   readonly layoutInspectorEl: { open: boolean } | null;
   readonly devTools: { isOpen: () => boolean; close: () => void; toggle: () => void };
-  readonly updateTheme: (theme: 'light' | 'dark') => void;
+  readonly updateTheme: (theme: WorkbenchThemeMode) => void;
   readonly renderState: () => void;
   readonly rootElement?: { getAttribute: (name: string) => string | null } | null;
-  readonly applyTheme?: (theme: 'light' | 'dark', storageKey: string) => void;
+  readonly applyTheme?: (theme: WorkbenchThemeMode, storageKey: string) => void;
 }
 
 /** Reads the current shell utility state for header/drawer controls. */
@@ -32,8 +37,8 @@ export const readWorkbenchUtilityState = (deps: {
 };
 
 /** Handles shell utility actions (`toggle-theme`, `toggle-inspector`, `toggle-devtools`). */
-export const handleWorkbenchUtilityAction = (action: string, deps: WorkbenchUtilityActionDeps): void => {
-  if (action === 'toggle-theme') {
+export const handleWorkbenchUtilityAction = (action: WorkbenchUtilityAction, deps: WorkbenchUtilityActionDeps): void => {
+  if (action === WORKBENCH_UTILITY_ACTION.TOGGLE_THEME) {
     const root = deps.rootElement ?? document.documentElement;
     const nextTheme = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     (deps.applyTheme ?? applyDisplayTheme)(nextTheme, DEFAULT_DISPLAY_THEME_STORAGE_KEY);
@@ -47,13 +52,13 @@ export const handleWorkbenchUtilityAction = (action: string, deps: WorkbenchUtil
     deps.renderState();
     return;
   }
-  if (action === 'toggle-inspector' && deps.layoutInspectorEl) {
+  if (action === WORKBENCH_UTILITY_ACTION.TOGGLE_INSPECTOR && deps.layoutInspectorEl) {
     if (deps.devTools.isOpen()) deps.devTools.close();
     deps.layoutInspectorEl.open = !deps.layoutInspectorEl.open;
     deps.renderState();
     return;
   }
-  if (action === 'toggle-devtools') {
+  if (action === WORKBENCH_UTILITY_ACTION.TOGGLE_DEVTOOLS) {
     if (deps.layoutInspectorEl?.open) deps.layoutInspectorEl.open = false;
     deps.devTools.toggle();
     deps.renderState();

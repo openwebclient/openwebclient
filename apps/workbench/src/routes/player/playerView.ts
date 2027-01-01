@@ -1,3 +1,4 @@
+import { PLAYBACK_STATUS, isPlaybackStatus } from '@openwebclient/data-types/player';
 import { resolvePlayableCatalogItem } from '@openwebclient/app-kit/catalog';
 import { ensureSharedChildEl, renderSharedPlayerView } from '@openwebclient/app-kit/views';
 import { mergeWorkbenchPlayerState, syncWorkbenchPlayerParity } from '../../features/player/index.ts';
@@ -41,9 +42,13 @@ export const renderPlayerView = (ctx: WorkbenchViewRenderContext): void => {
     displayItem,
     syncPlayer: (mounted) => {
       if (mounted) {
+        const curStatus = mounted.playerState.status;
         const merged = mergeWorkbenchPlayerState(
           selectPlayerState(ctx.player),
-          mounted.playerState,
+          {
+            ...mounted.playerState,
+            status: isPlaybackStatus(curStatus) ? curStatus : PLAYBACK_STATUS.IDLE,
+          },
           ctx.streamLoaded,
         );
         const awaitingDeepLink = !ctx.streamLoaded && Boolean(routeItem || (!routeId && ctx.activePlayingItem));

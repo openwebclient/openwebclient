@@ -1,7 +1,7 @@
 import type { GuidedTourSnapshot } from '@openwebclient/ui-chrome';
+import type { GuidedTourStepId } from '../enums.ts';
 
-/** Stable identifier for each quest step in the Workbench Guided Walkthrough. */
-export type GuidedTourStepId = 'player' | 'layout' | 'role';
+export type { GuidedTourStepId };
 
 /** Imperative controller returned by the Guided Walkthrough bar mount. */
 export interface GuidedTourController {

@@ -1,5 +1,5 @@
 import type { GuidedTourSnapshot, GuidedTourStep, GuidedTourStorageLike, SbcGuidedTour } from '@openwebclient/ui-chrome';
-import { selectTourSnapshot } from '../shared/index.ts';
+import { isGuidedTourStepId, selectTourSnapshot } from '../shared/index.ts';
 import type { GuidedTourController, GuidedTourStepId } from '../shared/index.ts';
 
 export type { GuidedTourSnapshot, GuidedTourStep, GuidedTourStorageLike };
@@ -40,12 +40,6 @@ export const GUIDED_TOUR_STEPS: ReadonlyArray<GuidedTourStep> = Object.freeze([
     ctaLabel: 'Explore Roles',
   }),
 ]);
-
-const VALID_STEP_IDS: ReadonlySet<string> = new Set(GUIDED_TOUR_STEPS.map((s) => s.id));
-
-const isGuidedTourStepId = (value: string): value is GuidedTourStepId => {
-  return VALID_STEP_IDS.has(value);
-};
 
 /** Binds the canonical `<sbc-guided-tour>` element to Workbench quests and callbacks. */
 export const mountGuidedTourBar = (

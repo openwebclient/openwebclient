@@ -9,7 +9,7 @@ import type { SbcDevToolsOverlay } from '@openwebclient/ui-chrome';
 import { STORE_ACTIONS, getDefaultViewportReclaimer } from '@openwebclient/core';
 import type { OpsSignalsClient } from '@openwebclient/core';
 import type { ShellDisplayBridge } from '@openwebclient/app-kit/shell';
-import { selectStoreSnapshot, type WorkbenchBackendSnapshot } from '../../shared/index.ts';
+import { selectStoreSnapshot, type WorkbenchBackendSnapshot, type WorkbenchLayoutMode } from '../../shared/index.ts';
 
 /** Dependencies for lazy-loading and syncing the Workbench DevTools overlay. */
 export interface LazyDevToolsDeps {
@@ -26,7 +26,7 @@ export interface LazyDevToolsDeps {
   readonly applyBackendFlavor: (flavor: string, persist?: boolean) => Promise<void>;
   readonly switchDeviceTarget: (targetId: string) => void;
   readonly toggleStrictLayout: (enabled: boolean) => void;
-  readonly selectLayoutMode: (mode: 'desktop' | 'tablet' | 'mobile' | 'tv') => void;
+  readonly selectLayoutMode: (mode: WorkbenchLayoutMode) => void;
   readonly selectLayoutScale: (scale01: number) => void;
   readonly spatialNav: SpatialDomNavigator;
   readonly router: ClientRouter;
