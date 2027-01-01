@@ -42,8 +42,13 @@
   },
   "dependencies": {
     "@openwebclient/backend-contract": "^0.2.0",
+    "@openwebclient/client-env-config": "^0.1.5",
     "@openwebclient/data-types": "^0.2.0",
+    "@openwebclient/primitives": "^0.2.0",
     "@openwebclient/transport": "^0.1.2"
+  },
+  "devDependencies": {
+    "@openwebclient/backend-conformance": "^0.1.1"
   },
   "publishConfig": {
     "access": "public"
