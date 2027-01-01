@@ -11,7 +11,7 @@ import { createEventBus } from '@openwebclient/core/eventBus';
 import { createReactiveStore } from '@openwebclient/core/store/index';
 import { createSpatialDomNavigator } from '@openwebclient/platform/spatialDomNavigator';
 import { APP_KIT_ERROR_CODE, AppKitError } from '../errors/index.ts';
-import { assertNavItemsCoveredByRoutes, resolveAppRoute, type AppViewId } from '../routing/index.ts';
+import { assertNavItemsCoveredByRoutes, resolveAppRoute, type AppViewId, type BoundRoute } from '../routing/index.ts';
 import type { RouteOpsSignalsSinkLike } from '../shell/index.ts';
 import { createPlatformRuntime } from './createPlatformRuntime.ts';
 import { mountOpenClientShell } from './mountOpenClientShell.ts';
@@ -19,9 +19,8 @@ import type {
   MediaAppBootMounted,
   MediaAppBootOptions,
   MediaAppBootServices,
-  MediaAppTelemetryPlugin,
   ShellUtilityStateInput,
-} from './types.ts';
+} from './types/index.ts';
 
 /**
  * Single-call OpenClient media SPA boot pipeline with DOM-free `services()`,
@@ -36,7 +35,10 @@ export const createMediaAppBoot = <
 >(
   options: MediaAppBootOptions<TEnv, TCtx, TView, TSink>,
 ): SpaBootPipeline<TEnv, undefined, MediaAppBootServices<TView, TSink>, MediaAppBootMounted<TCtx, TView>> => {
-  let telemetry: MediaAppTelemetryPlugin<TSink> | null = null;
+  const routeByView = new Map<TView, BoundRoute<TCtx, TView>>();
+  for (const route of options.routes) {
+    if (!routeByView.has(route.view)) routeByView.set(route.view, route);
+  }
 
   return createSpaBootPipeline<TEnv, undefined, MediaAppBootServices<TView, TSink>, MediaAppBootMounted<TCtx, TView>>({
     env: options.env,
@@ -56,14 +58,10 @@ export const createMediaAppBoot = <
     services: (ctx: BootPrepareContext<TEnv, undefined>): MediaAppBootServices<TView, TSink> => {
       const eventBus = createEventBus();
       const store = createReactiveStore({ eventBus });
-      const targetDoc = options.getTargetDocument
-        ? options.getTargetDocument(ctx.env)
-        : (typeof document !== 'undefined' ? document : null);
 
       const platform = createPlatformRuntime({
         eventBus,
         initialTargetId: options.getInitialTargetId?.(ctx.env),
-        targetDocument: targetDoc,
       });
       ctx.onDispose(() => platform.dispose());
 
@@ -72,7 +70,7 @@ export const createMediaAppBoot = <
         routes: options.routes.map((r) => ({ path: r.path, view: r.view })),
       });
 
-      telemetry = options.createTelemetry
+      const telemetry = options.createTelemetry
         ? options.createTelemetry({ appName: options.appName, targetId: platform.getDeviceContext().targetId })
         : null;
 
@@ -80,9 +78,11 @@ export const createMediaAppBoot = <
         eventBus,
         store,
         router,
+        telemetry,
         opsSignals: telemetry?.opsSignals ?? null,
         getDeviceContext: platform.getDeviceContext,
         getInputManager: platform.getInputManager,
+        attachModalityDom: platform.attachModalityDom,
         switchDeviceTarget: platform.switchDeviceTarget,
       };
     },
@@ -95,37 +95,36 @@ export const createMediaAppBoot = <
         );
       }
 
+      const targetDoc = options.getTargetDocument
+        ? options.getTargetDocument(ctx.env)
+        : (typeof document !== 'undefined' ? document : null);
+      ctx.services.attachModalityDom(targetDoc);
+
       const { viewHostEl = null, mainEl = null, shellEl = null, navEl = null } = options.getShellElements(ctx.env);
       const spatialNav = shellEl ? createSpatialDomNavigator({ rootContainer: shellEl, eventBus: ctx.services.eventBus }) : null;
+
+      const { onLeaveView, onUtilityState } = options;
+      const telemetry = ctx.services.telemetry;
 
       const shell = mountOpenClientShell<TCtx, TView>({
         viewHostEl,
         mainEl,
         shellEl,
         navEl,
-        ...(options.navItems ? { navItems: options.navItems } : {}),
+        navItems: options.navItems,
         routes: options.routes,
         getDeviceContext: ctx.services.getDeviceContext,
-        ...(telemetry
-          ? {
-              opsSignals: telemetry.opsSignals,
-              ...(telemetry.getMountedCount ? { getMountedCount: telemetry.getMountedCount } : {}),
-              ...(telemetry.getReclaimedCount ? { getReclaimedCount: telemetry.getReclaimedCount } : {}),
-            }
-          : {}),
-        ...(options.onDisplaySync ? { onDisplaySync: options.onDisplaySync } : {}),
-        ...(options.onLeaveView
-          ? {
-              onLeaveView: (previousView: AppViewId, nextView: AppViewId) => {
-                options.onLeaveView?.(previousView, nextView, ctx.env);
-              },
-            }
-          : {}),
-        ...(options.onUtilityState
-          ? {
-              onUtilityState: (opts: ShellUtilityStateInput) => options.onUtilityState?.(opts, ctx.env),
-            }
-          : {}),
+        opsSignals: telemetry?.opsSignals,
+        getMountedCount: telemetry?.getMountedCount,
+        getReclaimedCount: telemetry?.getReclaimedCount,
+        onDisplaySync: options.onDisplaySync,
+        onLeaveView: onLeaveView
+          ? (previousView: TView, nextView: TView) => onLeaveView(previousView, nextView, ctx.env)
+          : undefined,
+        onUtilityState: onUtilityState
+          ? (opts: ShellUtilityStateInput<TView>) => onUtilityState(opts, ctx.env)
+          : undefined,
+        chunkRecovery: options.chunkRecovery,
       });
 
       ctx.onDispose(() => shell.unmount());
@@ -137,7 +136,9 @@ export const createMediaAppBoot = <
     ): Promise<void> => {
       if (!ctx.services) return;
       const current = ctx.services.router.resolveCurrent();
-      const matched = resolveAppRoute(options.routes, current.path).matched;
+      const currentView = current.matched?.view;
+      const matched = (currentView !== undefined ? routeByView.get(currentView) : undefined)
+        ?? resolveAppRoute(options.routes, current.path).matched;
       await Promise.all([
         matched.ensureComponents?.(),
         matched.loadView(),

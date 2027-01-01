@@ -1,14 +1,15 @@
 import { parseQuery } from '@build-once-spa/client-router';
 import { createMediaAppBoot } from '@openwebclient/app-kit/app';
-import type { AppViewId } from '@openwebclient/app-kit/routing';
+import { APP_VIEW_ID, COMPONENT_GROUP_ID, type AppViewId } from '@openwebclient/app-kit/routing';
 import { createAppOpsSignalsClient } from '@openwebclient/app-kit/shell';
 import type { OpsSignalsClient } from '@openwebclient/core';
 import { getDefaultViewportReclaimer } from '@openwebclient/core/memory';
 import { SIDE_NAV_PROFILE_MODE } from '@openwebclient/data-types/account';
+import { DeployedDeviceKey } from '@openwebclient/device-profiles';
 import { getComponentMemoryStats } from '@openwebclient/ui-kit/dom-utils';
 import type { SbcSourceLauncher } from '@openwebclient/ui-player-chrome';
 import { registerComponentGroup } from '#src/components/lazyRegistry.js';
-import type { WorkbenchViewRenderContext } from '../shared/index.ts';
+import type { WorkbenchDomElements, WorkbenchViewRenderContext } from '../shared/index.ts';
 import { loadWorkbenchGlossary } from './appBootHelpers.ts';
 import { queryWorkbenchElements, unmountPlayerFromSlot } from './appElements.ts';
 import { WORKBENCH_NAV_ITEMS, WORKBENCH_ROUTES } from './routes.ts';
@@ -18,7 +19,6 @@ import { startWorkbench, type WorkbenchBootRefs } from './controllers/workbenchS
 import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 interface WorkbenchBootEnv {
-  readonly els: ReturnType<typeof queryWorkbenchElements>;
   readonly urlQuery: Record<string, string>;
 }
 
@@ -31,6 +31,9 @@ export const bootWorkbench = async (): Promise<void> => {
     devTools: null,
     player: null,
   };
+
+  let els: WorkbenchDomElements | null = null;
+  const getOrQueryElements = (): WorkbenchDomElements => (els ??= queryWorkbenchElements());
 
   const unmountPlayer = (viewHostEl: HTMLElement | null): void => {
     refs.playerEl = unmountPlayerFromSlot(
@@ -45,11 +48,11 @@ export const bootWorkbench = async (): Promise<void> => {
     appName: 'openclient-workbench',
     routes: WORKBENCH_ROUTES,
     navItems: WORKBENCH_NAV_ITEMS,
-    env: () => ({ els: queryWorkbenchElements(), urlQuery: parseQuery(window.location.search) }),
-    registerShellComponents: () => registerComponentGroup('shell'),
+    env: () => ({ urlQuery: parseQuery(window.location.search) }),
+    registerShellComponents: () => registerComponentGroup(COMPONENT_GROUP_ID.SHELL),
     initTheme: () => { loadWorkbenchGlossary(); initWorkbenchTheme(); },
-    getShellElements: (env) => env?.els ?? queryWorkbenchElements(),
-    getInitialTargetId: (env) => env?.urlQuery['target'] || 'desktop-web',
+    getShellElements: () => getOrQueryElements(),
+    getInitialTargetId: (env) => env?.urlQuery['target'] || DeployedDeviceKey.DESKTOP_WEB,
     createTelemetry: ({ appName, targetId }) => {
       const getMountedCount = () => getComponentMemoryStats().mountedCount;
       const getReclaimedCount = () => getDefaultViewportReclaimer().getStats().reclaimedCount;
@@ -62,15 +65,16 @@ export const bootWorkbench = async (): Promise<void> => {
       return { opsSignals, getMountedCount, getReclaimedCount };
     },
     onDisplaySync: () => refs.devTools?.sync(),
-    onLeaveView: (prev, _next, env) => {
-      if (prev === 'player') unmountPlayer(env?.els.viewHostEl ?? null);
-      if (prev === 'open-media') {
-        env?.els.viewHostEl?.querySelector<SbcSourceLauncher>(SBC_TAGS.SOURCE_LAUNCHER)?.stop?.();
+    onLeaveView: (prev) => {
+      const viewHostEl = els?.viewHostEl ?? null;
+      if (prev === APP_VIEW_ID.PLAYER) unmountPlayer(viewHostEl);
+      if (prev === APP_VIEW_ID.OPEN_MEDIA) {
+        viewHostEl?.querySelector<SbcSourceLauncher>(SBC_TAGS.SOURCE_LAUNCHER)?.stop?.();
       }
     },
-    onUtilityState: (_opts, env) => ({
+    onUtilityState: () => ({
       ...readWorkbenchUtilityState({
-        layoutInspectorEl: env?.els.layoutInspectorEl ?? null,
+        layoutInspectorEl: els?.layoutInspectorEl ?? null,
         devTools: refs.devTools ?? { isOpen: () => false },
         profileName: refs.activeBackend?.profiles[0]?.name,
       }),
@@ -78,13 +82,14 @@ export const bootWorkbench = async (): Promise<void> => {
     }),
     start: async ({ env, services, mounted, onDispose }) => {
       if (!env || !services || !mounted) return;
+      const resolvedEls = getOrQueryElements();
       await startWorkbench({
-        env,
+        env: { els: resolvedEls, urlQuery: env.urlQuery },
         services,
         mounted,
         refs,
         onDispose,
-        unmountPlayer: () => unmountPlayer(env.els.viewHostEl),
+        unmountPlayer: () => unmountPlayer(resolvedEls.viewHostEl),
       });
     },
   });
