@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { JELLYFIN_CAPABILITIES, STREAMING_OTT_CAPABILITIES } from '@openwebclient/backend-contract/providerCapabilities';
 import { createInMemoryBackendAdapter } from '#mock/inMemory/index';
 import { OPEN_REFERENCE_STREAM_CATALOG } from '#mock/streamCatalog';
 
@@ -7,6 +8,8 @@ describe('createInMemoryBackendAdapter', () => {
   it('should expose distinct libraries, rails, and playback formats for Jellyfin vs OTT flavors', async () => {
     const jf = createInMemoryBackendAdapter({ flavor: 'jellyfin' });
     const ott = createInMemoryBackendAdapter({ flavor: 'streaming-ott' });
+    assert.equal(jf.capabilities, JELLYFIN_CAPABILITIES);
+    assert.equal(ott.capabilities, STREAMING_OTT_CAPABILITIES);
 
     const jfLibs = await jf.catalog.getLibraries();
     const ottLibs = await ott.catalog.getLibraries();

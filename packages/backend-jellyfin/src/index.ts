@@ -38,7 +38,10 @@ export { describeJellyfinL0Capabilities, toJellyfinContractError, toL0MediaEnvel
 export { createJellyfinLiveBroadcastL1 } from './l0l1/liveBroadcastL1.ts';
 export { createJellyfinRichMediaL1 } from './l0l1/richMediaL1.ts';
 export { createJellyfinVodLibraryExtension } from './l0l1/vodLibrary.ts';
-export { selectPlaybackStrategy, type PlaybackStrategyResult, type PlaybackTrackDescriptor, type SelectPlaybackStrategyInput } from './streaming/strategy.ts';
+export {
+  isStreamingFormat, selectPlaybackStrategy, STREAMING_FORMAT, STREAMING_FORMATS,
+  type PlaybackStrategyResult, type PlaybackTrackDescriptor, type SelectPlaybackStrategyInput, type StreamingFormat,
+} from './streaming/strategy.ts';
 export { createJellyfinPlayStateReporter, type PlaybackProgressInput, type PlaybackStartInput, type PlaybackStoppedInput } from './streaming/playState.ts';
 export { fetchTrickplayInfo } from './streaming/trickplay.ts';
 export { normalizeTrickplayMetadata, toL0TrickplayDescriptor, type JellyfinTrickplayCue, type JellyfinTrickplayMap, type JellyfinTrickplaySpec, type TrickplayInfoResult } from './streaming/trickplayNormalize.ts';

@@ -1,9 +1,9 @@
 import {
   assertMediaBackendContract,
-  createCapabilityMap,
   normalizeMediaItem,
   type RawMediaItemInput,
 } from '@openwebclient/backend-contract/contract';
+import { resolveProviderCapabilities } from '@openwebclient/backend-contract/providerCapabilities';
 import {
   DEFAULT_EPG,
   DEFAULT_LIVE_CHANNELS,
@@ -90,28 +90,7 @@ export const createInMemoryBackendAdapter = ({
     label: isJellyfin
       ? 'Jellyfin Server (Local DI Simulation)'
       : 'Streaming OTT / SVOD (Local DI Simulation)',
-    capabilities: createCapabilityMap({
-      emailPasswordAuth: true,
-      devicePinAuth: !isJellyfin,
-      qrPairing: true,
-      quickConnect: isJellyfin,
-      multiProfile: !isJellyfin,
-      multiLibrary: isJellyfin,
-      directPlayTranscode: isJellyfin,
-      liveTvEpg: true,
-      dvrTimers: isJellyfin,
-      syncPlay: isJellyfin,
-      remoteCast: isJellyfin,
-      offlineDownloads: true,
-      audioQueue: isJellyfin,
-      collections: true,
-      playlists: true,
-      concurrentStreamLease: !isJellyfin,
-      adBreaks: !isJellyfin,
-      markPlayed: true,
-      reviewsAndRatings: !isJellyfin,
-      serverAdmin: isJellyfin,
-    }),
+    capabilities: resolveProviderCapabilities(flavor),
     ...createInMemoryAuthAndProfiles(store),
     ...createInMemoryCatalogAndPlayback(store),
     userData: createInMemoryUserData(store),

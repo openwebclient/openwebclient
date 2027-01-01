@@ -1,3 +1,4 @@
+import { PLAY_METHOD, type PlayMethod } from '@openwebclient/data-types/player';
 import {
   createPlaybackSourceDescriptor,
   TRACK_SWITCH_MODE,
@@ -11,15 +12,11 @@ import {
   type JellyfinMediaSource,
 } from '../playbackMetadata.ts';
 import {
-  chooseMediaSource,
-  disambiguateTrackLabels,
-  mapPlaybackTrack,
-  resolveProtocol,
-  toL0SubtitleFormat,
-  type PlaybackTrackDescriptor,
+  chooseMediaSource, disambiguateTrackLabels, isStreamingFormat, mapPlaybackTrack, resolveProtocol,
+  STREAMING_FORMAT, STREAMING_FORMATS, toL0SubtitleFormat, type PlaybackTrackDescriptor, type StreamingFormat,
 } from './strategyHelpers.ts';
 
-export type { PlaybackTrackDescriptor };
+export { isStreamingFormat, STREAMING_FORMAT, STREAMING_FORMATS, type PlaybackTrackDescriptor, type StreamingFormat };
 
 /** Input parameters for negotiating Direct Play vs. HLS transcode playback strategy. */
 export interface SelectPlaybackStrategyInput {
@@ -40,8 +37,8 @@ export interface PlaybackStrategyResult {
   readonly itemId: string;
   readonly mediaSourceId: string;
   readonly playSessionId: string | null;
-  readonly playMethod: 'DirectPlay' | 'DirectStream' | 'Transcode';
-  readonly format: 'direct' | 'hls';
+  readonly playMethod: PlayMethod;
+  readonly format: StreamingFormat;
   readonly streamUrl: string;
   readonly headers: Readonly<Record<string, string>>;
   readonly container: string | undefined;
@@ -72,15 +69,15 @@ export const selectPlaybackStrategy = (input: SelectPlaybackStrategyInput): Play
     input.subtitleStreamIndex,
     input.accessToken,
   );
-  const format: 'direct' | 'hls' = diagnostics.playMethod === 'Transcode' ? 'hls' : 'direct';
+  const format: StreamingFormat = diagnostics.playMethod === PLAY_METHOD.TRANSCODE ? STREAMING_FORMAT.HLS : STREAMING_FORMAT.DIRECT;
 
   const apiKeyParam = input.accessToken ? `&api_key=${encodeURIComponent(input.accessToken)}` : '';
-  const streamUrl = diagnostics.playMethod === 'Transcode' && source.TranscodingUrl
+  const streamUrl = diagnostics.playMethod === PLAY_METHOD.TRANSCODE && source.TranscodingUrl
     ? (/^https?:\/\//i.test(source.TranscodingUrl) ? source.TranscodingUrl : `${origin}${source.TranscodingUrl.startsWith('/') ? '' : '/'}${source.TranscodingUrl}`)
     : `${origin}/Videos/${encodeURIComponent(input.itemId)}/stream?Static=true&MediaSourceId=${encodeURIComponent(mediaSourceId)}${apiKeyParam}`;
   const headers: Record<string, string> = input.authHeader ? { Authorization: input.authHeader, 'X-Emby-Authorization': input.authHeader } : {};
 
-  const audioSwitchMode = diagnostics.playMethod === 'Transcode' ? TRACK_SWITCH_MODE.SERVER_RENEGOTIATE : TRACK_SWITCH_MODE.IN_BAND;
+  const audioSwitchMode = diagnostics.playMethod === PLAY_METHOD.TRANSCODE ? TRACK_SWITCH_MODE.SERVER_RENEGOTIATE : TRACK_SWITCH_MODE.IN_BAND;
   const audioTracks = disambiguateTrackLabels(
     streams
       .filter((s) => s.Type === 'Audio')
@@ -107,7 +104,7 @@ export const selectPlaybackStrategy = (input: SelectPlaybackStrategyInput): Play
   const sourceDescriptor = createPlaybackSourceDescriptor({
     url: streamUrl,
     protocol: resolveProtocol(format, diagnostics.container),
-    container: diagnostics.container ?? (format === 'hls' ? 'hls' : 'mp4'),
+    container: diagnostics.container ?? (format === STREAMING_FORMAT.HLS ? STREAMING_FORMAT.HLS : 'mp4'),
     videoCodec: diagnostics.videoCodec ?? null,
     audioCodec: diagnostics.audioCodec ?? null,
     audioTracks: audioTracks.map((t) => ({
