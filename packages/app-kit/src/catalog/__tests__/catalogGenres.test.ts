@@ -4,7 +4,10 @@ import {
   CATALOG_CATEGORY_LABELS,
   CATALOG_GENRE_FILTERS,
   CATALOG_LOAD_TEST_SCALES,
+  CATALOG_STREAM_FORMAT,
+  CATALOG_STREAM_FORMATS,
   inferCatalogCategory,
+  isCatalogStreamFormat,
   normalizeStreamFormat,
   readClosestDataAttr,
 } from '../catalogGenres.ts';
@@ -24,9 +27,13 @@ describe('app-kit/catalog/catalogGenres', () => {
     assert.equal(inferCatalogCategory(['Space Documentary']), 'documentary');
     assert.equal(inferCatalogCategory(undefined), 'scifi');
 
-    assert.equal(normalizeStreamFormat('hls'), 'hls');
-    assert.equal(normalizeStreamFormat('DIRECT'), 'direct');
-    assert.equal(normalizeStreamFormat('unknown'), 'dash');
+    assert.equal(Object.isFrozen(CATALOG_STREAM_FORMAT), true);
+    assert.equal(Object.isFrozen(CATALOG_STREAM_FORMATS), true);
+    assert.equal(isCatalogStreamFormat(CATALOG_STREAM_FORMAT.HLS), true);
+    assert.equal(isCatalogStreamFormat('mkv'), false);
+    assert.equal(normalizeStreamFormat('hls'), CATALOG_STREAM_FORMAT.HLS);
+    assert.equal(normalizeStreamFormat('DIRECT'), CATALOG_STREAM_FORMAT.DIRECT);
+    assert.equal(normalizeStreamFormat('unknown'), CATALOG_STREAM_FORMAT.DASH);
   });
 
   it('reads closest element dataset attribute safely from DOM-like event targets', () => {

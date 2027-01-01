@@ -26,6 +26,8 @@ export {
   type SubtitleStatusKind,
 } from './sync/playerDefaults.ts';
 export {
+  CAPTION_TRACK_MODE,
+  CAPTION_TRACK_MODES,
   LOADING_STATE,
   LOADING_STATES,
   SKIP_TRIGGER,
@@ -36,11 +38,13 @@ export {
   SUBTITLE_SOURCE_KINDS,
   SUBTITLE_STATUS_KIND,
   SUBTITLE_STATUS_KINDS,
+  isCaptionTrackMode,
   isLoadingState,
   isSkipTrigger,
   isSubtitleLoadErrorKind,
   isSubtitleSourceKind,
   isSubtitleStatusKind,
+  type CaptionTrackMode,
   type SkipTrigger,
   type SubtitleLoadErrorKind,
   type SubtitleSourceKind,

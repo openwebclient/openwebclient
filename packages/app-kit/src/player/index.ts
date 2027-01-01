@@ -14,6 +14,12 @@ export {
 export { createPlaybackActionController } from './playbackActionController.ts';
 export { createUniversalTrackCoordinator } from './trackCoordinator.ts';
 export {
+  isTrackToggleMode,
+  TRACK_TOGGLE_MODE,
+  TRACK_TOGGLE_MODES,
+  type TrackToggleMode,
+} from './trackToggleMode.ts';
+export {
   createPlayerTrackBridge,
   isPlayerTrackKind,
   PLAYER_TRACK_KIND,

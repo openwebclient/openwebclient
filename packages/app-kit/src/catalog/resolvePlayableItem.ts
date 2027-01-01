@@ -1,9 +1,5 @@
+import { normalizeStreamFormat } from './catalogGenres.ts';
 import { buildSeriesEpisodes, readRawEpisodes } from './seriesMetadata.ts';
-
-const normalizeFormat = (raw: unknown): 'dash' | 'hls' | 'direct' => {
-  const s = String(raw ?? 'dash').toLowerCase();
-  return s === 'hls' || s === 'direct' ? s : 'dash';
-};
 
 /** Structural catalog item shape accepted by `resolvePlayableCatalogItem`. */
 export interface PlayableCatalogItemLike {
@@ -53,7 +49,7 @@ export const resolvePlayableCatalogItem = <TItem extends PlayableCatalogItemLike
       title,
       kind: 'EPISODE',
       streamUrl: ep.streamUrl || series.streamUrl,
-      streamFormat: normalizeFormat(ep.streamFormat ?? series.streamFormat),
+      streamFormat: normalizeStreamFormat(ep.streamFormat ?? series.streamFormat),
       isLive: false,
       ...(durationSec !== undefined ? { durationSec } : {}),
       ...(durationLabel !== undefined ? { durationLabel } : {}),

@@ -15,6 +15,7 @@ export {
 export type { PlayerQualityCeiling, PlayerPreferences, PlayerSkipMode } from './sync/playerPreferences.ts';
 export { formatTimecode, type PlayerElements } from './template.ts';
 export type {
+  CaptionTrackMode,
   ContentRatingAdvisory,
   LoadingState,
   PlayerViewState,
@@ -27,6 +28,8 @@ export type {
   SubtitleStatusKind,
 } from './constants.ts';
 export {
+  CAPTION_TRACK_MODE,
+  CAPTION_TRACK_MODES,
   LOADING_STATE,
   LOADING_STATES,
   SKIP_TRIGGER,
@@ -37,6 +40,7 @@ export {
   SUBTITLE_SOURCE_KINDS,
   SUBTITLE_STATUS_KIND,
   SUBTITLE_STATUS_KINDS,
+  isCaptionTrackMode,
   isLoadingState,
   isSkipTrigger,
   isSubtitleLoadErrorKind,

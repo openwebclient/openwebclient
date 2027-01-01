@@ -102,6 +102,18 @@ export const SUBTITLE_STATUS_KINDS: readonly SubtitleStatusKind[] = freezeEnumVa
 /** Runtime type guard for `SubtitleStatusKind`. */
 export const isSubtitleStatusKind = createEnumGuard(SUBTITLE_STATUS_KINDS);
 
+/** Closed-world caption/subtitle off-sentinel mode for `<sbc-video-player>`. */
+export const CAPTION_TRACK_MODE = /*#__PURE__*/ Object.freeze({
+  OFF: 'off',
+} as const);
+
+/** Canonical caption/subtitle off-sentinel mode. */
+export type CaptionTrackMode = (typeof CAPTION_TRACK_MODE)[keyof typeof CAPTION_TRACK_MODE];
+/** Ordered canonical caption track modes. */
+export const CAPTION_TRACK_MODES: readonly CaptionTrackMode[] = freezeEnumValues(CAPTION_TRACK_MODE);
+/** Runtime type guard for `CaptionTrackMode`. */
+export const isCaptionTrackMode = createEnumGuard(CAPTION_TRACK_MODES);
+
 /** Closed-world subtitle delivery source kinds. */
 export const SUBTITLE_SOURCE_KIND = /*#__PURE__*/ Object.freeze({
   NONE: 'none',

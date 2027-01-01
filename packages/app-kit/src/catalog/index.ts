@@ -2,7 +2,10 @@ export {
   CATALOG_CATEGORY_LABELS,
   CATALOG_GENRE_FILTERS,
   CATALOG_LOAD_TEST_SCALES,
+  CATALOG_STREAM_FORMAT,
+  CATALOG_STREAM_FORMATS,
   inferCatalogCategory,
+  isCatalogStreamFormat,
   normalizeStreamFormat,
   readClosestDataAttr,
 } from './catalogGenres.ts';

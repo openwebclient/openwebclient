@@ -1,7 +1,7 @@
 import type { SubtitleRecoveryAction } from '@openwebclient/data-types/media';
 import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerViewState, type SubtitleDiagnostics } from '../constants.ts';
 import type { PlayerElements } from '../template.ts';
-import { SUBTITLE_STATUS_KIND, type SubtitleLoadErrorKind } from '../playerEnums.ts';
+import { CAPTION_TRACK_MODE, SUBTITLE_STATUS_KIND, type SubtitleLoadErrorKind } from '../playerEnums.ts';
 import { PLAYER_THRESHOLDS } from '../playerProtocol.ts';
 
 /** Live stream & subtitle pipeline metadata used to compute `SubtitleDiagnostics`. */
@@ -68,9 +68,9 @@ export const scheduleSubtitleUnavailableReset = (
       host._els.subtitleStatus.style.display = 'none';
       host._els.subtitleStatus.textContent = '';
     }
-    const hasPlayable = host._state.subtitleTracks.some((t) => t && t !== 'off');
-    if (!hasPlayable && host._state.subtitleTrack !== 'off') {
-      host._state = { ...host._state, subtitleTrack: 'off' };
+    const hasPlayable = host._state.subtitleTracks.some((t) => t && t !== CAPTION_TRACK_MODE.OFF);
+    if (!hasPlayable && host._state.subtitleTrack !== CAPTION_TRACK_MODE.OFF) {
+      host._state = { ...host._state, subtitleTrack: CAPTION_TRACK_MODE.OFF };
       host._subtitleDiag = DEFAULT_SUBTITLE_DIAGNOSTICS;
       host.updateTrackSelectors();
     }

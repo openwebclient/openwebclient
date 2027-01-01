@@ -2,7 +2,7 @@ import type { SubtitleStyleOptions } from '@openwebclient/media-core/types';
 import type { SkipSegment, SubtitleRecoveryAction } from '@openwebclient/data-types/media';
 import { PLAY_METHOD, PLAYBACK_STATUS } from '@openwebclient/data-types/player';
 import {
-  LOADING_STATE, SUBTITLE_SOURCE_KIND, SUBTITLE_STATUS_KIND,
+  CAPTION_TRACK_MODE, LOADING_STATE, SUBTITLE_SOURCE_KIND, SUBTITLE_STATUS_KIND,
   type LoadingState, type SubtitleSourceKind, type SubtitleStatusKind,
 } from '../playerEnums.ts';
 import { getPlayerPreferences, updatePlayerPreferences, type PlayerPreferences } from './playerPreferences.ts';
@@ -35,7 +35,7 @@ export interface SubtitleDiagnostics {
 /** Idle default subtitle diagnostics state when captions are turned off. */
 export const DEFAULT_SUBTITLE_DIAGNOSTICS: SubtitleDiagnostics = Object.freeze({
   status: SUBTITLE_STATUS_KIND.OFF,
-  track: 'off',
+  track: CAPTION_TRACK_MODE.OFF,
   message: '',
   cueCount: 0,
   sourceKind: SUBTITLE_SOURCE_KIND.NONE,

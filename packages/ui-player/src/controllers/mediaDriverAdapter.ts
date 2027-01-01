@@ -2,6 +2,7 @@ import type { StreamAdapterLike, VideoElementLike } from '@openwebclient/data-ty
 import type { MediaElementSourceLike } from '@openwebclient/data-types/player-ui';
 import { readRecordNumber } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
+import { CAPTION_TRACK_MODE } from '../playerEnums.ts';
 import { extractTextTrackLabels } from '../playerViewSync.ts';
 
 /** Wraps an `HTMLVideoElement` as a structural `VideoElementLike` without unsafe type casts. */
@@ -78,8 +79,8 @@ export const syncDiscoveredMediaTracks = (
   const hasEnglishStreamTrack = textLabels.some((l) => l.toLowerCase().startsWith('en'));
   const mergedSubs = Array.from(
     new Set([
-      'off',
-      ...existingSubs.filter((t) => t !== 'off'),
+      CAPTION_TRACK_MODE.OFF,
+      ...existingSubs.filter((t) => t !== CAPTION_TRACK_MODE.OFF),
       ...textLabels,
       ...(host._cues.length > 0 && (!hasEnglishStreamTrack || hasExplicitSubtitlesUrl) ? ['en-US'] : []),
       ...(host._assBridge ? ['ass'] : []),
@@ -87,7 +88,7 @@ export const syncDiscoveredMediaTracks = (
   );
 
   const nextAudioTrack = nextAudio.includes(host._state.audioTrack) ? host._state.audioTrack : (nextAudio[0] ?? 'Default');
-  const nextSubTrack = mergedSubs.includes(host._state.subtitleTrack) ? host._state.subtitleTrack : 'off';
+  const nextSubTrack = mergedSubs.includes(host._state.subtitleTrack) ? host._state.subtitleTrack : CAPTION_TRACK_MODE.OFF;
 
   host._state = {
     ...host._state,
@@ -96,7 +97,7 @@ export const syncDiscoveredMediaTracks = (
     subtitleTracks: mergedSubs,
     subtitleTrack: nextSubTrack,
   };
-  if (nextSubTrack && nextSubTrack !== 'off') {
+  if (nextSubTrack && nextSubTrack !== CAPTION_TRACK_MODE.OFF) {
     host._driver?.selectTextTrack(nextSubTrack);
   }
 };

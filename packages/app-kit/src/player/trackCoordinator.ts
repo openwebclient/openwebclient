@@ -1,5 +1,6 @@
 import { TRACK_SWITCH_MODE, type PlaybackAudioTrackDescriptor, type PlaybackSubtitleTrackDescriptor, type TrackSwitchMode } from '@openwebclient/data-types/backend';
 import { isDriverStubTrackList } from './playerStateMerge.ts';
+import { TRACK_TOGGLE_MODE } from './trackToggleMode.ts';
 import type { RenegotiateTrackOptions, TrackCoordinatorDescriptors, TrackCoordinatorItemLike, UniversalTrackCoordinator, UniversalTrackCoordinatorDeps } from './types/index.ts';
 
 interface SwitchCtx {
@@ -65,7 +66,7 @@ export const createUniversalTrackCoordinator = <
     deps.onDescriptorsUpdated?.(descPatch);
 
     const audioTracks = pickLabels(info.audioTracks, curState.audioTracks, audioDescriptors);
-    const subtitleTracks = pickLabels(info.subtitleTracks, curState.subtitleTracks, subtitleDescriptors, 'off');
+    const subtitleTracks = pickLabels(info.subtitleTracks, curState.subtitleTracks, subtitleDescriptors, TRACK_TOGGLE_MODE.OFF);
     const skipSegments = info.skipSegments?.length ? [...info.skipSegments] : curState.item?.skipSegments ? [...curState.item.skipSegments] : undefined;
     const sharedOpts = {
       streamUrl: info.streamUrl ?? active.streamUrl, format: info.format ?? active.streamFormat, audioTracks, subtitleTracks,
@@ -92,7 +93,7 @@ export const createUniversalTrackCoordinator = <
   };
 
   const resolveAudioId = (label: string | undefined): string | undefined => label ? audioDescriptors.find((t) => t.label === label)?.id : undefined;
-  const resolveSubId = (label: string | undefined): string | null | undefined => !label || label === 'off' ? null : subtitleDescriptors.find((t) => t.label === label)?.id;
+  const resolveSubId = (label: string | undefined): string | null | undefined => !label || label === TRACK_TOGGLE_MODE.OFF ? null : subtitleDescriptors.find((t) => t.label === label)?.id;
 
   const switchAudioTrack = async (label: string): Promise<void> => {
     const player = deps.getPlayer();
@@ -111,10 +112,10 @@ export const createUniversalTrackCoordinator = <
     const hadBurnedIn = subtitleDescriptors.some((t) => t.burnedIn);
     const activeAudioId = resolveAudioId(player.getState().audioTrack);
 
-    if (label === 'off') {
+    if (label === TRACK_TOGGLE_MODE.OFF) {
       await deps.loadSidecarSubtitle?.(null);
       await TRACK_SWITCH_HANDLERS[hadBurnedIn ? TRACK_SWITCH_MODE.SERVER_RENEGOTIATE : TRACK_SWITCH_MODE.IN_BAND]({
-        renegotiateOptions: { ...(activeAudioId !== undefined ? { audioTrackId: activeAudioId } : {}), subtitleTrackId: null, subtitleTrack: 'off' },
+        renegotiateOptions: { ...(activeAudioId !== undefined ? { audioTrackId: activeAudioId } : {}), subtitleTrackId: null, subtitleTrack: TRACK_TOGGLE_MODE.OFF },
         renegotiate,
       });
       return;
@@ -133,7 +134,7 @@ export const createUniversalTrackCoordinator = <
   return {
     getAudioTrackDescriptors: () => audioDescriptors, getSubtitleTrackDescriptors: () => subtitleDescriptors, setDescriptors,
     resolveAudioTrackLabels: (driverTracks) => pickLabels(driverTracks, [], audioDescriptors),
-    resolveSubtitleTrackLabels: (driverTracks) => pickLabels(driverTracks, [], subtitleDescriptors, 'off'),
+    resolveSubtitleTrackLabels: (driverTracks) => pickLabels(driverTracks, [], subtitleDescriptors, TRACK_TOGGLE_MODE.OFF),
     switchAudioTrack, switchSubtitleTrack, renegotiate,
   };
 };

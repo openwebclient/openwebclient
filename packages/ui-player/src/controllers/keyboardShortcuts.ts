@@ -1,6 +1,7 @@
 import { PLAYBACK_STATUS, PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { asInteractiveElement, emitComponentEvent, isElementDisabled, type DomControlLike } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
+import { CAPTION_TRACK_MODE } from '../playerEnums.ts';
 import { updatePlayerPreferences } from '../sync/playerPreferences.ts';
 import { PLAYER_DATA_ATTR, PLAYER_DOM_EVENT, PLAYER_KEY } from '../playerProtocol.ts';
 import type { PlayerElements } from '../template.ts';
@@ -105,8 +106,8 @@ export const handlePlayerShortcutKey = (
   }
 
   if (lower === 'c') {
-    const tracks = host._state.subtitleTracks.filter((t) => t && t !== 'off');
-    const next = host._state.subtitleTrack === 'off' ? (tracks[0] ?? 'en-US') : 'off';
+    const tracks = host._state.subtitleTracks.filter((t) => t && t !== CAPTION_TRACK_MODE.OFF);
+    const next = host._state.subtitleTrack === CAPTION_TRACK_MODE.OFF ? (tracks[0] ?? 'en-US') : CAPTION_TRACK_MODE.OFF;
     els.selSub.value = next;
     host._driver?.selectTextTrack(next);
     host._state = { ...host._state, subtitleTrack: next };
@@ -114,7 +115,7 @@ export const handlePlayerShortcutKey = (
 
     host.updateCaption();
     emitComponentEvent(host, PLAYER_DOM_EVENT.ACTION, { command: PLAYER_COMMAND.SET_SUBTITLE, subtitleTrack: next });
-    showToast(next === 'off' ? 'Captions Off' : `CC: ${next}`);
+    showToast(next === CAPTION_TRACK_MODE.OFF ? 'Captions Off' : `CC: ${next}`);
     return true;
   }
 
