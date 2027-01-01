@@ -1,4 +1,8 @@
 export {
+  formatConformanceReport,
+  type FormatConformanceReportOptions,
+} from './formatReport.ts';
+export {
   createMockConformanceAdapter,
   type CreateMockConformanceOptions,
   type MockConformanceAdapter,
