@@ -1,10 +1,10 @@
 export {
-  ROVING_ORIENTATION, BaseElement, appendChildSafe, asInteractiveElement, bindComponentKillSwitch, bindRovingFocusRow, clearMediaElementNode,
-  emitComponentEvent, ensureShadowRoot, escapeHtml, getComponentMemoryStats, getEventDetailRecord, isComponentKilled, isEditableEventTarget,
+  ROVING_ORIENTATION, ARIA_STATE_ATTR, BaseElement, appendChildSafe, asInteractiveElement, bindComponentKillSwitch, bindRovingFocusRow, clearMediaElementNode,
+  emitComponentEvent, ensureShadowRoot, escapeHtml, getComponentMemoryStats, getEventDetailRecord, isAriaStateAttr, isComponentKilled, isEditableEventTarget,
   isElementDisabled, isKeyboardEventLike, isNativeArrowControl, isObjectLike, keepShadowFocus, parseJsonRecord, readElementChecked,
   readElementValue, readRecordBoolean, readRecordNumber, readRecordString, resetComponentMemoryStats, resolveEventOrigin, sanitizeCssUrl,
   setComponentFeatureFlags, setComponentTranslator, setControlDisabled, setElementHidden, tComponent, trapModalFocusKeyDown,
-  writeElementChecked, writeElementValue, type ComponentFeatureFlagsLike, type ComponentFlagBusLike, type ComponentMemoryStats,
+  writeElementChecked, writeElementValue, type AriaStateAttr, type ComponentFeatureFlagsLike, type ComponentFlagBusLike, type ComponentMemoryStats,
   type ComponentTranslator, type ComposedEventLike, type DomControlLike, type KeyboardEventLike, type RovingFocusOptions, type RovingOrientation
 } from './domUtils.ts';
 export { PatchableElement, applyConstructableStyle } from './patchableElement.ts';

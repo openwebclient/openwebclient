@@ -1,3 +1,4 @@
+import { ARIA_STATE_ATTR } from '@openwebclient/ui-kit/dom-utils';
 import { HERO_BUSY_ACTION, type HeroBusyAction } from '../catalogEnums.ts';
 import { HERO_ICONS } from './heroStyles.ts';
 
@@ -22,11 +23,11 @@ const syncHeroButtons = (input: HeroDomPatchInput): void => {
 
   if (playBtn) {
     if (busy === HERO_BUSY_ACTION.PLAY) {
-      playBtn.setAttribute('aria-disabled', 'true');
-      playBtn.setAttribute('aria-busy', 'true');
+      playBtn.setAttribute(ARIA_STATE_ATTR.DISABLED, 'true');
+      playBtn.setAttribute(ARIA_STATE_ATTR.BUSY, 'true');
     } else {
-      playBtn.removeAttribute('aria-disabled');
-      playBtn.removeAttribute('aria-busy');
+      playBtn.removeAttribute(ARIA_STATE_ATTR.DISABLED);
+      playBtn.removeAttribute(ARIA_STATE_ATTR.BUSY);
     }
 
     const playSpan = playBtn.querySelector('span');
@@ -35,14 +36,14 @@ const syncHeroButtons = (input: HeroDomPatchInput): void => {
 
   const wlBtn = root.querySelector('button[data-action="watchlist"]');
   if (wlBtn) {
-    wlBtn.setAttribute('aria-pressed', listed ? 'true' : 'false');
+    wlBtn.setAttribute(ARIA_STATE_ATTR.PRESSED, listed ? 'true' : 'false');
 
     if (busy === HERO_BUSY_ACTION.WATCHLIST) {
-      wlBtn.setAttribute('aria-disabled', 'true');
-      wlBtn.setAttribute('aria-busy', 'true');
+      wlBtn.setAttribute(ARIA_STATE_ATTR.DISABLED, 'true');
+      wlBtn.setAttribute(ARIA_STATE_ATTR.BUSY, 'true');
     } else {
-      wlBtn.removeAttribute('aria-disabled');
-      wlBtn.removeAttribute('aria-busy');
+      wlBtn.removeAttribute(ARIA_STATE_ATTR.DISABLED);
+      wlBtn.removeAttribute(ARIA_STATE_ATTR.BUSY);
     }
 
     const wlLabel = busy === HERO_BUSY_ACTION.WATCHLIST ? 'Updating…' : listed ? 'Remove from List' : 'Add to List';

@@ -62,3 +62,35 @@ export const buildTvDeviceContext = (
     isNativeKeyboardPresent: false,
     ...overrides,
   });
+
+/** Builds a Game Console `DeviceContext` with gamepad/spatial/keyboard defaults. */
+export const buildConsoleDeviceContext = (
+  options: DeviceContextOptions,
+  device: DeviceContext['targetId'],
+  overrides: DeviceContextOverrides,
+): DeviceContext =>
+  buildDeviceContext(options, device, {
+    clientClass: CLIENT_CLASSES.CONSOLE,
+    inputModalities: ['gamepad', 'spatial', 'keyboard'],
+    supportsPointer: false,
+    supportsTouch: false,
+    supportsGamepad: true,
+    requiresVirtualKeyboard: true,
+    isNativeKeyboardPresent: false,
+    ...overrides,
+  });
+
+export type DeviceContextBuilder = (
+  options: DeviceContextOptions,
+  device: DeviceContext['targetId'],
+  overrides: DeviceContextOverrides,
+) => DeviceContext;
+
+/** Creates a `getDeviceContext` factory bound to a context builder, target device, and static overrides. */
+export const createDeviceContextGetter = (
+  builder: DeviceContextBuilder,
+  device: DeviceContext['targetId'],
+  overrides: DeviceContextOverrides,
+): ((options?: DeviceContextOptions) => DeviceContext) =>
+  (options: DeviceContextOptions = {}): DeviceContext =>
+    builder(options, device, overrides);

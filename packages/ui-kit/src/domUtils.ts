@@ -48,6 +48,11 @@ export {
   type RovingOrientation,
 } from './interactionUtils.ts';
 export {
+  ARIA_STATE_ATTR,
+  isAriaStateAttr,
+  type AriaStateAttr,
+} from './uiKitConstants.ts';
+export {
   bindComponentKillSwitch,
   isComponentKilled,
   setComponentFeatureFlags,

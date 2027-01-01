@@ -1,8 +1,10 @@
+import type { CircuitState } from './constants.ts';
+
 /** Transport strategy selected between direct browser/TV requests and the HTTPS/WSS gateway. */
 export type TransportMode = 'direct' | 'gateway';
 
 /** Lifecycle state of the upstream gateway circuit breaker. */
-export type CircuitState = 'closed' | 'open' | 'half-open';
+export type { CircuitState };
 
 /** Machine-readable error codes emitted in gateway JSON error envelopes. */
 export type GatewayRouteErrorCode =

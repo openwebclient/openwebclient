@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   BRIDGE_SERVICE_NAME,
+  CIRCUIT_STATE,
   DEFAULT_BRIDGE_PORT,
   DEFAULT_CIRCUIT_POLICY,
   GATEWAY_FORWARDED_AUTH_HEADERS,
@@ -11,6 +12,7 @@ import {
   GATEWAY_HEALTH_PATH,
   GATEWAY_PASSTHROUGH_RESPONSE_HEADERS,
   GATEWAY_PROXY_TARGET_PREFIX,
+  isCircuitState,
 } from '../constants.ts';
 
 describe('middleware/protocol/constants', () => {
@@ -32,5 +34,19 @@ describe('middleware/protocol/constants', () => {
       openDurationMs: 15_000,
       halfOpenMaxProbes: 1,
     });
+  });
+
+  it('freezes CIRCUIT_STATE and validates isCircuitState runtime guard', () => {
+    assert.equal(Object.isFrozen(CIRCUIT_STATE), true);
+    assert.equal(CIRCUIT_STATE.CLOSED, 'closed');
+    assert.equal(CIRCUIT_STATE.OPEN, 'open');
+    assert.equal(CIRCUIT_STATE.HALF_OPEN, 'half-open');
+
+    assert.equal(isCircuitState('closed'), true);
+    assert.equal(isCircuitState('open'), true);
+    assert.equal(isCircuitState('half-open'), true);
+    assert.equal(isCircuitState('draining'), false);
+    assert.equal(isCircuitState(null), false);
+    assert.equal(isCircuitState(42), false);
   });
 });
