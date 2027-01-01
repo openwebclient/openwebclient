@@ -19,6 +19,13 @@ export type {
   ResolvedPlaybackInfoLike,
 } from './playbackAction.ts';
 export type {
+  PlayerSidecarSubtitleRoute,
+  PlayerTrackBridge,
+  PlayerTrackBridgeDeps,
+  PlayerTrackBridgeElementLike,
+  PlayerTrackBridgeTrackInput,
+  PlayerTrackKind,
+  PlayerTrackRenegotiationOptions,
   RenegotiateTrackOptions,
   TrackCoordinatorDescriptors,
   TrackCoordinatorEngineLike,
@@ -29,12 +36,3 @@ export type {
   UniversalTrackCoordinator,
   UniversalTrackCoordinatorDeps,
 } from './trackCoordinator.ts';
-export type {
-  PlayerSidecarSubtitleRoute,
-  PlayerTrackBridge,
-  PlayerTrackBridgeDeps,
-  PlayerTrackBridgeElementLike,
-  PlayerTrackBridgeTrackInput,
-  PlayerTrackKind,
-  PlayerTrackRenegotiationOptions,
-} from './playerTrackBridge.ts';

@@ -1,6 +1,4 @@
-import { IMAGE_SUBTITLE_CODECS, isImageSubtitleCodec } from '@openwebclient/data-types';
-
-export { IMAGE_SUBTITLE_CODECS, isImageSubtitleCodec };
+import { isImageSubtitleCodec } from '@openwebclient/data-types';
 
 /** Normalizes a relative or absolute Jellyfin URL against `origin`. */
 export const buildAbsoluteUrl = (origin: string, maybeRelative: string): string => {
@@ -23,7 +21,7 @@ export const buildJellyfinSubtitleFallbackUrls = (
   accessToken?: string | null,
 ): ReadonlyArray<string> => {
   const codec = String(stream.Codec || '').toLowerCase();
-  if (!codec || IMAGE_SUBTITLE_CODECS.has(codec)) return [];
+  if (!codec || isImageSubtitleCodec(codec)) return [];
 
   const idx = String(stream.Index ?? 0);
   const base = `${origin}/Videos/${encodeURIComponent(itemId)}/${encodeURIComponent(mediaSourceId)}/Subtitles/${idx}`;

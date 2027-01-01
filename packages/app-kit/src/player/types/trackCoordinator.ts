@@ -1,31 +1,18 @@
-import type {
-  PlaybackAudioTrackDescriptor,
-  PlaybackSubtitleTrackDescriptor,
-} from '@openwebclient/data-types/backend';
+import type { PlaybackAudioTrackDescriptor, PlaybackSubtitleTrackDescriptor } from '@openwebclient/data-types/backend';
 import type { SkipSegment } from '@openwebclient/data-types';
 import type { ResolvedPlaybackInfoLike } from './playbackAction.ts';
 
 /** Minimal media item shape accepted by `createUniversalTrackCoordinator`. */
-export type TrackCoordinatorItemLike = {
-  readonly id: string;
-  readonly streamUrl: string;
-  readonly streamFormat: string;
-  readonly posterUrl?: string;
-};
+export type TrackCoordinatorItemLike = { readonly id: string; readonly streamUrl: string; readonly streamFormat: string; readonly posterUrl?: string };
 
 /** Track re-negotiation parameters using opaque L0 track identifiers. */
 export interface RenegotiateTrackOptions {
-  readonly audioTrackId?: string;
-  readonly subtitleTrackId?: string | null;
-  readonly audioTrack?: string;
-  readonly subtitleTrack?: string;
+  readonly audioTrackId?: string; readonly subtitleTrackId?: string | null;
+  readonly audioTrack?: string; readonly subtitleTrack?: string;
 }
 
 /** Authoritative L0 audio and subtitle descriptor sets managed by the track coordinator. */
-export interface TrackCoordinatorDescriptors {
-  readonly audio?: ReadonlyArray<PlaybackAudioTrackDescriptor>;
-  readonly subtitle?: ReadonlyArray<PlaybackSubtitleTrackDescriptor>;
-}
+export interface TrackCoordinatorDescriptors { readonly audio?: ReadonlyArray<PlaybackAudioTrackDescriptor>; readonly subtitle?: ReadonlyArray<PlaybackSubtitleTrackDescriptor> }
 
 /** Structural playback state snapshot read by `createUniversalTrackCoordinator`. */
 export interface TrackCoordinatorStateLike {
@@ -71,11 +58,7 @@ export interface TrackCoordinatorPlayerElementLike<TDevice = unknown, TEventBus 
 }
 
 /** Options passed to `resolvePlaybackStream` during server track renegotiation. */
-export interface TrackRenegotiationResolveOptions {
-  readonly audioTrackId?: string;
-  readonly subtitleTrackId?: string | null;
-  readonly startTimeSec?: number;
-}
+export interface TrackRenegotiationResolveOptions { readonly audioTrackId?: string; readonly subtitleTrackId?: string | null; readonly startTimeSec?: number }
 
 /** Dependencies injected into `createUniversalTrackCoordinator`. */
 export interface UniversalTrackCoordinatorDeps<
@@ -91,10 +74,7 @@ export interface UniversalTrackCoordinatorDeps<
   readonly initialAudioDescriptors?: ReadonlyArray<PlaybackAudioTrackDescriptor>;
   readonly initialSubtitleDescriptors?: ReadonlyArray<PlaybackSubtitleTrackDescriptor>;
   readonly loadSidecarSubtitle?: (descriptor: PlaybackSubtitleTrackDescriptor | null) => Promise<void>;
-  readonly resolvePlaybackStream?: (
-    item: TItem,
-    options?: TrackRenegotiationResolveOptions,
-  ) => Promise<ResolvedPlaybackInfoLike | null>;
+  readonly resolvePlaybackStream?: (item: TItem, options?: TrackRenegotiationResolveOptions) => Promise<ResolvedPlaybackInfoLike | null>;
   readonly renegotiateTrack?: (opts: RenegotiateTrackOptions) => Promise<void>;
   readonly onDescriptorsUpdated?: (next: TrackCoordinatorDescriptors) => void;
 }
@@ -109,4 +89,61 @@ export interface UniversalTrackCoordinator {
   switchAudioTrack(label: string): Promise<void>;
   switchSubtitleTrack(label: string): Promise<void>;
   renegotiate(opts: RenegotiateTrackOptions): Promise<void>;
+}
+
+/** Track kind accepted by `PlayerTrackBridge.switchTrack`. */
+export type PlayerTrackKind = 'subtitle' | 'audio';
+
+/** Normalized sidecar subtitle routing payload emitted for `.ass`/`.ssa` vs `.vtt` tracks or clearing. */
+export interface PlayerSidecarSubtitleRoute {
+  readonly assSubtitleUrl: string | null; readonly subtitlesUrl: string | null;
+  readonly subtitleFallbackUrls: ReadonlyArray<string>; readonly descriptor: PlaybackSubtitleTrackDescriptor | null;
+}
+
+/** Structural player element interface extended with optional sidecar subtitle loading. */
+export interface PlayerTrackBridgeElementLike<TDevice = unknown, TEventBus = unknown>
+  extends TrackCoordinatorPlayerElementLike<TDevice, TEventBus> {
+  loadSidecarSubtitle?(route: PlayerSidecarSubtitleRoute): Promise<void> | void;
+}
+
+/** Server track renegotiation options enriched with stream indices and memory-mode hints. */
+export interface PlayerTrackRenegotiationOptions extends TrackRenegotiationResolveOptions { readonly audioStreamIndex?: number; readonly subtitleStreamIndex?: number; readonly lowMemoryMode?: boolean }
+
+/** Mixed descriptor and/or string track input accepted by `PlayerTrackBridge.setTracks`. */
+export interface PlayerTrackBridgeTrackInput {
+  readonly audioTrackDescriptors?: ReadonlyArray<PlaybackAudioTrackDescriptor | string>;
+  readonly subtitleTrackDescriptors?: ReadonlyArray<PlaybackSubtitleTrackDescriptor | string>;
+  readonly audioTracks?: ReadonlyArray<PlaybackAudioTrackDescriptor | string>;
+  readonly subtitleTracks?: ReadonlyArray<PlaybackSubtitleTrackDescriptor | string>;
+}
+
+/** Dependencies injected into `createPlayerTrackBridge`. */
+export interface PlayerTrackBridgeDeps<
+  TItem extends TrackCoordinatorItemLike = TrackCoordinatorItemLike,
+  TDevice = unknown,
+  TEventBus = unknown,
+> {
+  readonly getPlayer: () => TrackCoordinatorEngineLike<TItem>;
+  readonly getActivePlayingItem?: () => TItem | null;
+  readonly getPlayerEl?: () => PlayerTrackBridgeElementLike<TDevice, TEventBus> | null;
+  readonly getDeviceContext?: () => TDevice;
+  readonly eventBus?: TEventBus;
+  readonly initialAudioDescriptors?: ReadonlyArray<PlaybackAudioTrackDescriptor | string>;
+  readonly initialSubtitleDescriptors?: ReadonlyArray<PlaybackSubtitleTrackDescriptor | string>;
+  readonly audioTracks?: ReadonlyArray<PlaybackAudioTrackDescriptor | string>;
+  readonly subtitleTracks?: ReadonlyArray<PlaybackSubtitleTrackDescriptor | string>;
+  readonly lowMemoryMode?: boolean;
+  readonly getLowMemoryMode?: () => boolean;
+  readonly onSidecarSubtitle?: (route: PlayerSidecarSubtitleRoute) => Promise<void> | void;
+  readonly resolvePlaybackStream?: (item: TItem, options?: PlayerTrackRenegotiationOptions) => Promise<ResolvedPlaybackInfoLike | null>;
+  readonly onDescriptorsUpdated?: (next: TrackCoordinatorDescriptors) => void;
+}
+
+/** High-level track-switching bridge wrapping `createUniversalTrackCoordinator`. */
+export interface PlayerTrackBridge {
+  readonly coordinator: UniversalTrackCoordinator;
+  switchTrack(kind: PlayerTrackKind, trackIdOrLabel: string | number): Promise<void>;
+  setTracks(next: PlayerTrackBridgeTrackInput): void;
+  getAudioTrackDescriptors(): ReadonlyArray<PlaybackAudioTrackDescriptor>;
+  getSubtitleTrackDescriptors(): ReadonlyArray<PlaybackSubtitleTrackDescriptor>;
 }
