@@ -4,10 +4,14 @@ export {
   STEP_FLOW_CLOSE_REASONS,
   STEP_FLOW_EVENT,
   STEP_FLOW_EVENT_NAMES,
+  STEP_FLOW_MODAL_ATTR,
+  STEP_FLOW_MODAL_ATTRS,
   isStepFlowCloseReason,
   isStepFlowEventName,
+  isStepFlowModalAttr,
   type StepFlowCloseReason,
   type StepFlowEventName,
+  type StepFlowModalAttr,
 } from './stepFlowEvents.ts';
 export type { StepFlowHistoryPort } from './stepFlowHistory.ts';
 export { createJellyfinAuthFlowPlugin } from './jellyfinAuthFlowPlugin.ts';

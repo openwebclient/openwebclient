@@ -7,6 +7,7 @@ import {
   type AuthFlowStepStatus,
 } from '@openwebclient/data-types/account';
 import { escapeHtml, isObjectLike, readElementValue } from '@openwebclient/ui-kit/dom-utils';
+import { ACCOUNT_MENU_ATTR } from '../menu/accountMenuEvents.ts';
 import { STEP_FLOW_STYLES } from './stepFlowStyles.ts';
 
 /** Minimal structural interface for safely capturing and restoring DOM focus across Shadow DOM boundaries. */
@@ -20,7 +21,7 @@ const toFocusable = (val: unknown): FocusableTarget | null => (isObjectLike(val)
 /** Returns true when `target` is a connected, visible, focusable element (excluding closed `<sbc-account-menu>`). */
 export const isVisibleFocusable = (target: FocusableTarget | null): target is FocusableTarget => {
   if (!target || typeof target.focus !== 'function' || target.isConnected === false) return false;
-  if (target.tagName?.toUpperCase() === 'SBC-ACCOUNT-MENU' && target.hasAttribute && !target.hasAttribute('open')) return false;
+  if (target.tagName?.toUpperCase() === 'SBC-ACCOUNT-MENU' && target.hasAttribute && !target.hasAttribute(ACCOUNT_MENU_ATTR.OPEN)) return false;
   if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && typeof Element !== 'undefined' && target instanceof Element) {
     const style = window.getComputedStyle(target);
     if (style.display === 'none' || style.visibility === 'hidden' || target.getClientRects().length === 0) return false;

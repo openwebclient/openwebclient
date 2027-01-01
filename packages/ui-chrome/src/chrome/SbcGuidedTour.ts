@@ -1,6 +1,7 @@
 import { SBC_EVENTS } from '@openwebclient/ui-tokens';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { buildGuidedTourHtml, patchGuidedTourDom } from './guidedTourDom.ts';
+import { GUIDED_TOUR_DOM_ATTR } from './guidedTourEnums.ts';
 import { readCompletedSteps, readDismissedFlag, writeCompletedSteps, writeDismissedFlag } from './tourStorage.ts';
 import type { GuidedTourSnapshot, GuidedTourStep, GuidedTourStorageLike } from './types.ts';
 
@@ -131,7 +132,7 @@ export class SbcGuidedTour extends BaseElement {
   private _bindEvents(root: ShadowRoot): void {
     root.querySelectorAll('button[data-tour-action]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (btn.hasAttribute('disabled') || btn.getAttribute('aria-disabled') === 'true') return;
+        if (btn.hasAttribute(GUIDED_TOUR_DOM_ATTR.DISABLED) || btn.getAttribute(GUIDED_TOUR_DOM_ATTR.ARIA_DISABLED) === 'true') return;
         const action = btn.getAttribute('data-tour-action') || '';
         if (action === 'dismiss') this.dismiss();
         else if (action) { this._onStepAction?.(action); emitComponentEvent(this, SBC_EVENTS.TOUR_STEP, { stepId: action }); }

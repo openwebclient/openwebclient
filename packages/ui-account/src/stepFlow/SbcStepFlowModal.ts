@@ -14,7 +14,7 @@ import {
   restoreFocusSafely,
   type FocusableTarget,
 } from './stepFlowDom.ts';
-import { STEP_FLOW_CLOSE_REASON, STEP_FLOW_EVENT, type StepFlowCloseReason } from './stepFlowEvents.ts';
+import { STEP_FLOW_CLOSE_REASON, STEP_FLOW_EVENT, STEP_FLOW_MODAL_ATTR, type StepFlowCloseReason } from './stepFlowEvents.ts';
 import { createBrowserHistoryPort, StepFlowHistoryController, type StepFlowHistoryPort } from './stepFlowHistory.ts';
 
 /** Centered dismissible stepped modal (`<sbc-step-flow-modal>`) executing any `AuthFlowPlugin`. */
@@ -30,7 +30,7 @@ export class SbcStepFlowModal extends BaseElement {
   private _historyCtrl = new StepFlowHistoryController(this._historyPort);
   private _previousFocus: FocusableTarget | null = null;
 
-  static get observedAttributes(): string[] { return ['open']; }
+  static get observedAttributes(): string[] { return [STEP_FLOW_MODAL_ATTR.OPEN]; }
 
   get plugin(): AuthFlowPlugin | null { return this._plugin; }
   set plugin(value: AuthFlowPlugin | null | undefined) { this._plugin = value ?? null; this.resetFlowState(); this.render(); }
@@ -54,7 +54,7 @@ export class SbcStepFlowModal extends BaseElement {
     this.resetFlowState();
     this._previousFocus = captureVisibleFocusTarget(this);
     this._open = true;
-    this.toggleAttribute?.('open', true);
+    this.toggleAttribute?.(STEP_FLOW_MODAL_ATTR.OPEN, true);
 
     this._historyCtrl.attach(() => this.handlePopBack());
     this.render();
@@ -64,7 +64,7 @@ export class SbcStepFlowModal extends BaseElement {
   close(reason: StepFlowCloseReason = STEP_FLOW_CLOSE_REASON.CLOSE_BUTTON): void {
     if (!this._open) return;
     this._open = false;
-    this.toggleAttribute?.('open', false);
+    this.toggleAttribute?.(STEP_FLOW_MODAL_ATTR.OPEN, false);
     this._historyCtrl.detach();
     this.render();
 
@@ -76,7 +76,7 @@ export class SbcStepFlowModal extends BaseElement {
   back(): void { this._historyCtrl.triggerBack(() => this.handlePopBack()); }
 
   connectedCallback(): void {
-    this._open = this.hasAttribute?.('open') ?? false;
+    this._open = this.hasAttribute?.(STEP_FLOW_MODAL_ATTR.OPEN) ?? false;
     if (typeof document !== 'undefined') {
       const onKeyDown = (ev: Event): void => { if (this._open && isKeyboardEventLike(ev) && ev.key === 'Escape') { ev.preventDefault?.(); this.close(STEP_FLOW_CLOSE_REASON.ESCAPE); } };
       document.addEventListener('keydown', onKeyDown);
@@ -85,7 +85,7 @@ export class SbcStepFlowModal extends BaseElement {
     this.render();
   }
 
-  attributeChangedCallback(name: string): void { if (name === 'open') { this._open = this.hasAttribute?.('open') ?? false; this.render(); } }
+  attributeChangedCallback(name: string): void { if (name === STEP_FLOW_MODAL_ATTR.OPEN) { this._open = this.hasAttribute?.(STEP_FLOW_MODAL_ATTR.OPEN) ?? false; this.render(); } }
 
   private resetFlowState(): void {
     this._context = this._plugin?.initialContext ? { ...this._plugin.initialContext() } : {};

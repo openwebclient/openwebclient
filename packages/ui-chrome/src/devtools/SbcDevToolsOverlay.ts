@@ -4,6 +4,7 @@ import {
   DEVTOOLS_OVERLAY_STYLES, DEVTOOLS_SLIDERS_SVG, renderDevToolsLayoutSection, renderDevToolsPillGroup,
   syncDevToolsLayoutReadout, type DevToolsLayoutControl, type DevToolsOptionItem,
 } from './devToolsStyles.ts';
+import { DEVTOOLS_OVERLAY_ATTR } from './devToolsEnums.ts';
 
 export type { DevToolsLayoutControl, DevToolsOptionItem } from './devToolsStyles.ts';
 
@@ -40,8 +41,8 @@ export class SbcDevToolsOverlay extends BaseElement {
 
   set open(val: boolean) {
     this._open = Boolean(val);
-    if (this._open) this.setAttribute?.('open', '');
-    else this.removeAttribute?.('open');
+    if (this._open) this.setAttribute?.(DEVTOOLS_OVERLAY_ATTR.OPEN, '');
+    else this.removeAttribute?.(DEVTOOLS_OVERLAY_ATTR.OPEN);
     this.render();
   }
 
@@ -53,7 +54,7 @@ export class SbcDevToolsOverlay extends BaseElement {
     const next = Boolean(val);
     if (this._compact === next) return;
     this._compact = next;
-    this.toggleAttribute?.('compact', next);
+    this.toggleAttribute?.(DEVTOOLS_OVERLAY_ATTR.COMPACT, next);
     this.render();
   }
 
@@ -62,14 +63,14 @@ export class SbcDevToolsOverlay extends BaseElement {
   }
 
   connectedCallback(): void {
-    if (this.hasAttribute?.('compact')) this._compact = true;
+    if (this.hasAttribute?.(DEVTOOLS_OVERLAY_ATTR.COMPACT)) this._compact = true;
     this.render();
   }
 
   private setOpenState(next: boolean): void {
     this._open = next;
-    if (this._open) this.setAttribute?.('open', '');
-    else this.removeAttribute?.('open');
+    if (this._open) this.setAttribute?.(DEVTOOLS_OVERLAY_ATTR.OPEN, '');
+    else this.removeAttribute?.(DEVTOOLS_OVERLAY_ATTR.OPEN);
     this.render();
     emitComponentEvent(this, SBC_EVENTS.DEVTOOLS_TOGGLE, { open: this._open });
   }

@@ -62,3 +62,17 @@ export const DISPLAY_OVERRIDE_SOURCE = /*#__PURE__*/ Object.freeze({
 
 /** Provenance of the active layout override when `strictBinding` is unlocked. */
 export type DisplayOverrideSource = (typeof DISPLAY_OVERRIDE_SOURCE)[keyof typeof DISPLAY_OVERRIDE_SOURCE];
+
+/** Canonical auto-resolution sentinel for layout query overrides (`?layout=auto`). */
+export const DISPLAY_LAYOUT_QUERY_MODE = /*#__PURE__*/ Object.freeze({
+  AUTO: 'auto',
+} as const);
+
+/** Union of canonical `DisplayLayoutQueryMode` sentinel values. */
+export type DisplayLayoutQueryMode = (typeof DISPLAY_LAYOUT_QUERY_MODE)[keyof typeof DISPLAY_LAYOUT_QUERY_MODE];
+
+const DISPLAY_LAYOUT_QUERY_MODE_SET: ReadonlySet<string> = new Set(Object.values(DISPLAY_LAYOUT_QUERY_MODE));
+
+/** Runtime type guard verifying whether an unknown value is a canonical `DisplayLayoutQueryMode`. */
+export const isDisplayLayoutQueryMode = (value: unknown): value is DisplayLayoutQueryMode =>
+  typeof value === 'string' && DISPLAY_LAYOUT_QUERY_MODE_SET.has(value);
