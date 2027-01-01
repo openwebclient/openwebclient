@@ -101,4 +101,18 @@ describe('SbcAccountMenu', () => {
       else (globalThis as { document?: unknown }).document = prevDoc;
     }
   });
+
+  it('renders empty style-only markup when closed and lifts open z-index above NAV_BAR/DEVTOOLS_DOCK', () => {
+    const { el, root } = mountComponent(SbcAccountMenu);
+    el.contract = baseContract;
+
+    assert.equal(root.querySelector('.menu'), null);
+    assert.ok(root.innerHTML.includes(':host{display:none;pointer-events:none;'));
+    assert.ok(root.innerHTML.includes(':host([open]){display:block;pointer-events:auto;position:fixed;top:58px;right:16px;z-index:75}'));
+
+    el.open = true;
+    assert.ok(root.querySelector('.menu'));
+    el.close(ACCOUNT_MENU_CLOSE_REASON.ACTION);
+    assert.equal(root.querySelector('.menu'), null);
+  });
 });

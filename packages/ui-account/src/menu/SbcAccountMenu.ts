@@ -1,5 +1,6 @@
 import { isAccountActionKind, type AccountMenuContract } from '@openwebclient/data-types/account';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, isKeyboardEventLike } from '@openwebclient/ui-kit/dom-utils';
+import { captureVisibleFocusTarget, restoreFocusSafely, type FocusableTarget } from '../stepFlow/stepFlowDom.ts';
 import { renderAccountMenuMarkup } from './accountMenuDom.ts';
 import {
   ACCOUNT_MENU_CLOSE_REASON,
@@ -12,6 +13,7 @@ import {
 export class SbcAccountMenu extends BaseElement {
   private _contract: AccountMenuContract | null = null;
   private _open = false;
+  private _previousFocus: FocusableTarget | null = null;
 
   static get observedAttributes(): string[] {
     return ['open'];
@@ -33,6 +35,7 @@ export class SbcAccountMenu extends BaseElement {
   set open(value: boolean) {
     const next = Boolean(value);
     if (this._open === next) return;
+    if (next) this._previousFocus = captureVisibleFocusTarget(this);
     this._open = next;
     this.toggleAttribute?.('open', next);
     this.render();
@@ -43,6 +46,15 @@ export class SbcAccountMenu extends BaseElement {
     this._open = false;
     this.toggleAttribute?.('open', false);
     this.render();
+
+    if (reason === ACCOUNT_MENU_CLOSE_REASON.ESCAPE) {
+      restoreFocusSafely(this._previousFocus, this);
+    } else if (typeof document !== 'undefined' && document.activeElement === this) {
+      this._previousFocus = null;
+      restoreFocusSafely(null, this);
+    }
+
+    this._previousFocus = null;
     emitComponentEvent(this, ACCOUNT_MENU_EVENT.CLOSE, { reason });
   }
 
@@ -86,7 +98,7 @@ export class SbcAccountMenu extends BaseElement {
   render(): void {
     const root = ensureShadowRoot(this);
     if (!root) return;
-    root.innerHTML = renderAccountMenuMarkup(this._contract);
+    root.innerHTML = renderAccountMenuMarkup(this._open ? this._contract : null);
 
     root.querySelectorAll('button[data-account-action]').forEach((btn) => {
       btn.addEventListener('click', () => {

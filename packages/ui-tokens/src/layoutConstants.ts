@@ -29,6 +29,8 @@ export const SBC_Z_INDEX = /*#__PURE__*/ Object.freeze({
   DRAWER: 55,
   DEVTOOLS_DOCK: 60,
   OVERLAY_BACKDROP: 70,
+  MODAL_BACKDROP: 72,
   OVERLAY_PANEL: 75,
+  MODAL_PANEL: 76,
   SKIP_LINK: 80,
 } as const);

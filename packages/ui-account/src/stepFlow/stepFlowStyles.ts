@@ -2,10 +2,10 @@ import { SBC_Z_INDEX } from '@openwebclient/ui-tokens';
 
 /** Centered modal styles for `<sbc-step-flow-modal>` using standard CSS variables. */
 export const STEP_FLOW_STYLES =
-  `:host{display:none;position:fixed;inset:0;z-index:${SBC_Z_INDEX.MODAL};place-items:center;padding:1rem;font-family:var(--sbc-font-sans)}` +
-  `:host([open]){display:grid}` +
-  `.backdrop{position:fixed;inset:0;background:rgba(4,5,9,.76);backdrop-filter:blur(8px)}` +
-  `.dialog{position:relative;z-index:1;width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow-y:auto;background:var(--sbc-surface);border:1px solid var(--sbc-border-strong);border-radius:var(--sbc-radius-lg);box-shadow:0 24px 64px rgba(0,0,0,.68);color:var(--sbc-text);padding:1.15rem 1.25rem 1.3rem;box-sizing:border-box}` +
+  `:host{display:none;pointer-events:none;font-family:var(--sbc-font-sans)}` +
+  `:host([open]){display:grid;pointer-events:auto;position:fixed;inset:0;z-index:${SBC_Z_INDEX.OVERLAY_PANEL};place-items:center;padding:1rem}` +
+  `.backdrop{position:fixed;inset:0;z-index:${SBC_Z_INDEX.OVERLAY_BACKDROP};background:rgba(4,5,9,.76);backdrop-filter:blur(8px)}` +
+  `.dialog{position:relative;z-index:${SBC_Z_INDEX.OVERLAY_PANEL};width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow-y:auto;background:var(--sbc-surface);border:1px solid var(--sbc-border-strong);border-radius:var(--sbc-radius-lg);box-shadow:0 24px 64px rgba(0,0,0,.68);color:var(--sbc-text);padding:1.15rem 1.25rem 1.3rem;box-sizing:border-box}` +
   `.top-bar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.85rem}` +
   `.icon-btn{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 .55rem;border-radius:var(--sbc-radius-sm);border:1px solid var(--sbc-border);background:var(--sbc-tint-subtle);color:var(--sbc-text);font:700 .88rem inherit;cursor:pointer}` +
   `.icon-btn:hover,.icon-btn:focus-visible{background:var(--sbc-tint-hover);border-color:var(--sbc-border-accent);outline:none}` +
