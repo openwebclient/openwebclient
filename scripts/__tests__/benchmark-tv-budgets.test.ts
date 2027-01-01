@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -20,7 +21,16 @@ describe('benchmark-tv-budgets', () => {
       assert.equal(metrics.files, 2);
       assert.ok(metrics.rawBytes > 0);
       assert.ok(metrics.gzipBytes > 0);
-      assert.equal(TV_BUDGETS_GZIP_KB.corePlusPlatform, 55);
+      assert.deepEqual(TV_BUDGETS_GZIP_KB, {
+        core: 30,
+        platform: 25,
+        corePlusPlatform: 55,
+        backend: 50,
+        media: 50,
+        chrome: 40,
+        components: 165,
+        fullLibrary60Components: 320,
+      });
     } finally {
       await fs.rm(tmpDir, { recursive: true, force: true });
     }
@@ -52,5 +62,24 @@ describe('benchmark-tv-budgets', () => {
     assert.equal(resolveTvBudgetMode(undefined), 'enforce');
     assert.equal(resolveTvBudgetMode('enforce'), 'enforce');
     assert.equal(resolveTvBudgetMode('warn'), 'warn');
+  });
+
+  it('reports per-domain violations when backend or chrome exceeds its Smart TV ceiling', async () => {
+    const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'owc-tv-viol-'));
+    try {
+      await fs.mkdir(path.join(tmpRoot, 'packages', 'ui-chrome', 'dist'), { recursive: true });
+      // Incompressible random hex payload (~64 KB gzipped) exceeding the 40 KB chrome ceiling.
+      const hex = crypto.randomBytes(64 * 1024).toString('hex');
+      await fs.writeFile(
+        path.join(tmpRoot, 'packages', 'ui-chrome', 'dist', 'heavy.js'),
+        `export const data = "${hex}";\n`,
+      );
+
+      const report = await runTvBudgetBenchmark(tmpRoot);
+      assert.equal(report.ok, false);
+      assert.ok(report.violations.some((v) => v.startsWith('chrome gzip ')));
+    } finally {
+      await fs.rm(tmpRoot, { recursive: true, force: true });
+    }
   });
 });

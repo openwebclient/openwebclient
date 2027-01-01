@@ -20,13 +20,17 @@ export const measureJsDirectory = async (dir: string): Promise<DirSizeMetrics> =
   return measureJsDirectories([dir]);
 };
 
-/** Maximum gzipped bundle budgets (in KiB) enforced for constrained smart-TV targets (72-component suite, ~3.33 KB/component). */
+/** Maximum gzipped bundle budgets (in KiB) enforced for constrained smart-TV boot surfaces and per-domain ceilings. */
 export const TV_BUDGETS_GZIP_KB = Object.freeze({
   core: 30,
   platform: 25,
   corePlusPlatform: 55,
-  // +10 KB headroom for compact-world enum rollout and frozen enum/routing hardening (#239, #240, #406, #407, #421).
-  fullLibrary60Components: 260,
+  backend: 50,
+  media: 50,
+  chrome: 40,
+  components: 165,
+  // Upper monorepo sanity ceiling; per-domain caps above enforce real Smart TV boot-surface discipline.
+  fullLibrary60Components: 320,
 });
 
 const measureJsDirectories = async (dirs: ReadonlyArray<string>): Promise<DirSizeMetrics> => {
@@ -93,18 +97,21 @@ export const runTvBudgetBenchmark = async (rootDir = ROOT) => {
   const corePlusPlatformGzipKb = Number((core.gzipKb + platform.gzipKb).toFixed(2));
   const violations: string[] = [];
 
-  if (core.gzipKb > TV_BUDGETS_GZIP_KB.core) {
-    violations.push(`core gzip ${core.gzipKb}KB > ${TV_BUDGETS_GZIP_KB.core}KB`);
-  }
-  if (platform.gzipKb > TV_BUDGETS_GZIP_KB.platform) {
-    violations.push(`platform gzip ${platform.gzipKb}KB > ${TV_BUDGETS_GZIP_KB.platform}KB`);
-  }
+  const domainChecks: ReadonlyArray<readonly [string, number, number]> = [
+    ['core', core.gzipKb, TV_BUDGETS_GZIP_KB.core],
+    ['platform', platform.gzipKb, TV_BUDGETS_GZIP_KB.platform],
+    ['core+platform', corePlusPlatformGzipKb, TV_BUDGETS_GZIP_KB.corePlusPlatform],
+    ['backend', backend.gzipKb, TV_BUDGETS_GZIP_KB.backend],
+    ['media', media.gzipKb, TV_BUDGETS_GZIP_KB.media],
+    ['chrome', chrome.gzipKb, TV_BUDGETS_GZIP_KB.chrome],
+    ['components', components.gzipKb, TV_BUDGETS_GZIP_KB.components],
+    ['fullLibrary', fullLibrary.gzipKb, TV_BUDGETS_GZIP_KB.fullLibrary60Components],
+  ];
 
-  if (corePlusPlatformGzipKb > TV_BUDGETS_GZIP_KB.corePlusPlatform) {
-    violations.push(`core+platform gzip ${corePlusPlatformGzipKb}KB > ${TV_BUDGETS_GZIP_KB.corePlusPlatform}KB`);
-  }
-  if (fullLibrary.gzipKb > TV_BUDGETS_GZIP_KB.fullLibrary60Components) {
-    violations.push(`fullLibrary gzip ${fullLibrary.gzipKb}KB > ${TV_BUDGETS_GZIP_KB.fullLibrary60Components}KB`);
+  for (const [label, actualKb, ceilingKb] of domainChecks) {
+    if (actualKb > ceilingKb) {
+      violations.push(`${label} gzip ${actualKb}KB > ${ceilingKb}KB`);
+    }
   }
 
   return Object.freeze({
