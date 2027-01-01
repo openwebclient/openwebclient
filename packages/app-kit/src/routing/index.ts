@@ -42,6 +42,14 @@ export {
 } from './navItems.ts';
 export { APP_PATHS } from './paths.ts';
 export { resolveAppRoute, resolveMatchedAppRoute, resolveNavPath } from './resolveRoute.ts';
+export {
+  DEFAULT_ROUTE_LABELS,
+  ROUTE_LABEL_KEY,
+  isRouteLabelKey,
+  resolveRouteLabel,
+  type RouteLabelKey,
+  type RouteLabelTranslator,
+} from './labels/routeLabels.ts';
 export { ROUTE_PATH, isRoutePath, type RoutePath } from './routePaths.ts';
 export { defineRoute } from './routeSlice.ts';
 export { ALL_ROUTE_SLICES, CORE_ROUTE_SLICES, EXTENDED_ROUTE_SLICES } from './slices.ts';

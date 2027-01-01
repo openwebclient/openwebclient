@@ -2,6 +2,7 @@ export {
   DEFAULT_SCALE_RANGE,
   DISPLAY_LAYOUT_MATRIX,
   DISPLAY_LAYOUT_QUERY_MODE,
+  LAYOUT_DEFAULTS,
   bindContainerDisplayMatrix,
   containerWidthToScale,
   isDisplayLayoutQueryMode,

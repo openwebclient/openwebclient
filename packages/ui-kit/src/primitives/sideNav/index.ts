@@ -25,6 +25,14 @@ export {
   renderRouteIconSvg,
 } from './sideNavIcons.ts';
 export {
+  DEFAULT_NAV_LABELS,
+  NAV_LABEL_KEY,
+  isNavLabelKey,
+  resolveNavLabel,
+  type NavLabelKey,
+  type NavLabelTranslator,
+} from './navCopy.ts';
+export {
   DEFAULT_NAV_ITEMS,
   renderNavButtonHtml,
   renderSideNavMarkup,

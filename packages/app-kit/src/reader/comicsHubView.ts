@@ -1,4 +1,5 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { READER_DEFAULTS } from './readerDefaults.ts';
 import type { SharedComicsHubOptions, SharedComicsViewContext } from './types.ts';
 
 /** Renders the `/comics` Series Catalog Hub cards into `comicPickerEl`. */
@@ -8,11 +9,11 @@ export const renderSharedComicsHub = (
 ): void => {
   if (!comicPickerEl) return;
 
-  const detailsPrefix = options.detailsPathPrefix ?? '/details/';
-  const readerPrefix = options.readerPathPrefix ?? '/reader/';
+  const detailsPrefix = options.detailsPathPrefix ?? READER_DEFAULTS.detailsPathPrefix;
+  const readerPrefix = options.readerPathPrefix ?? READER_DEFAULTS.readerPathPrefix;
 
   comicPickerEl.innerHTML = `<div class="comics-series-grid">${options.seriesItems.map((series) => {
-    const dir = (series.readingDirection ?? 'ltr').toUpperCase();
+    const dir = (series.readingDirection ?? READER_DEFAULTS.readingDirection).toUpperCase();
     const chapters = series.chapters ?? [];
     const firstCh = chapters[0];
     const isActive = series.id === options.activeComicId;

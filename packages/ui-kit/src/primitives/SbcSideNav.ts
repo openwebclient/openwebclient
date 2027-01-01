@@ -8,8 +8,8 @@ import {
   type SideNavBrandConfig, type SideNavItem, type SideNavLayout, type SideNavProfileConfig, type SideNavUtilityState,
 } from './sideNav/index.ts';
 export {
-  SIDE_NAV_EVENT, SIDE_NAV_EVENT_NAMES, SIDE_NAV_LAYOUT, isSideNavEventName, isSideNavLayout,
-  type SideNavBrandConfig, type SideNavEventName, type SideNavItem, type SideNavLayout, type SideNavProfileConfig, type SideNavUtilityState,
+  DEFAULT_NAV_LABELS, NAV_LABEL_KEY, SIDE_NAV_EVENT, SIDE_NAV_EVENT_NAMES, SIDE_NAV_LAYOUT, isNavLabelKey, isSideNavEventName, isSideNavLayout, resolveNavLabel,
+  type NavLabelKey, type NavLabelTranslator, type SideNavBrandConfig, type SideNavEventName, type SideNavItem, type SideNavLayout, type SideNavProfileConfig, type SideNavUtilityState,
 } from './sideNav/index.ts';
 
 const TOP_BAR_PRIMARY_LIMIT = 5;

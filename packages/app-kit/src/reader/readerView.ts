@@ -5,6 +5,7 @@ import {
   resolveSeriesForItem,
 } from '../catalog/resolveReadableItem.ts';
 import { parseReaderPageNumber } from '../routing/deepLink.ts';
+import { READER_DEFAULTS } from './readerDefaults.ts';
 import type { SharedReaderViewContext } from './types.ts';
 
 const boundReaders = new WeakSet<object>();
@@ -22,9 +23,9 @@ export const renderSharedReaderView = (ctx: SharedReaderViewContext): void => {
   const readerEl = ctx.bookReaderEl;
   if (!readerEl) return;
 
-  const readerPrefix = ctx.readerPathPrefix ?? '/reader/';
-  const detailsPrefix = ctx.detailsPathPrefix ?? '/details/';
-  const comicsPath = ctx.comicsPath ?? '/comics';
+  const readerPrefix = ctx.readerPathPrefix ?? READER_DEFAULTS.readerPathPrefix;
+  const detailsPrefix = ctx.detailsPathPrefix ?? READER_DEFAULTS.detailsPathPrefix;
+  const comicsPath = ctx.comicsPath ?? READER_DEFAULTS.comicsPath;
 
   const rawRouteId = ctx.route.startsWith(readerPrefix)
     ? decodeURIComponent(ctx.route.slice(readerPrefix.length).split('?')[0] ?? '')
@@ -86,11 +87,11 @@ export const renderSharedReaderView = (ctx: SharedReaderViewContext): void => {
       ...(ch.chapterNumber !== undefined ? { chapterNumber: ch.chapterNumber } : {}),
     })),
     ...(resolved.attribution ? { attribution: resolved.attribution } : {}),
-    format: resolved.format ?? 'cbz',
-    readingDirection: resolved.readingDirection ?? 'ltr',
+    format: resolved.format ?? READER_DEFAULTS.format,
+    readingDirection: resolved.readingDirection ?? READER_DEFAULTS.readingDirection,
     pages: resolved.pages ?? [],
     currentPage: isSameChapter ? (prev.currentPage ?? currentPage) : currentPage,
-    fitMode: prev.fitMode ?? 'height',
-    hudVisible: prev.hudVisible ?? true,
+    fitMode: prev.fitMode ?? READER_DEFAULTS.fitMode,
+    hudVisible: prev.hudVisible ?? READER_DEFAULTS.hudVisible,
   };
 };

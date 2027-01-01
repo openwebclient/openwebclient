@@ -2,6 +2,7 @@ import { ensureSharedChildEl, renderSharedDetailsView } from '@openwebclient/app
 import type { ContentDetailsItem, ContentFeaturedEpisode, SbcContentDetails } from '@openwebclient/ui-catalog';
 import { buildWorkbenchItemDetails, resolveWorkbenchCatalogPool } from '../../features/catalog/index.ts';
 import type { WorkbenchSeriesDetailsPayload, WorkbenchViewRenderContext } from '../../shared/index.ts';
+import { WORKBENCH_DEFAULTS } from '../../shared/workbenchDefaults.ts';
 import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 const seriesDetailsCache = new Map<string, WorkbenchSeriesDetailsPayload>();
@@ -16,8 +17,8 @@ const readQueryParam = (route: string, key: string): string | undefined => {
 
 const extractDetailsId = (ctx: WorkbenchViewRenderContext): string => {
   if (ctx.params['id']) return ctx.params['id'];
-  if (!ctx.route.startsWith('/details/')) return '';
-  const raw = ctx.route.slice('/details/'.length).split('?')[0] ?? '';
+  if (!ctx.route.startsWith(WORKBENCH_DEFAULTS.detailsPathPrefix)) return '';
+  const raw = ctx.route.slice(WORKBENCH_DEFAULTS.detailsPathPrefix.length).split('?')[0] ?? '';
   return decodeURIComponent(raw);
 };
 
@@ -49,7 +50,7 @@ export const renderDetailsView = (ctx: WorkbenchViewRenderContext): void => {
     (el) => { el.id = 'content-details'; },
   );
 
-  const cacheKey = `${ctx.activeBackend?.backendId ?? 'local'}:${id}`;
+  const cacheKey = `${ctx.activeBackend?.backendId ?? WORKBENCH_DEFAULTS.storageScope}:${id}`;
   const cached = seriesDetailsCache.get(cacheKey);
 
   if (cached) {
