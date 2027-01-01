@@ -42,7 +42,7 @@ jobs:
         id: cs
         uses: changesets/action@v1
         with:
-          version: npx --yes @changesets/cli version && npm install --package-lock-only --ignore-scripts
+          version: npm run version-packages
           title: 'chore(release): version packages'
           commit: 'chore(release): version packages'
         env:
@@ -55,7 +55,7 @@ jobs:
           PR_NUMBER: ${{ steps.cs.outputs.pullRequestNumber }}
         run: |
           FILES="$(gh pr view "$PR_NUMBER" --json files --jq '[.files[].path] | join(",")')"
-          CHECKLIST="$(npx --yes @build-once-spa/governance@0.40.0 render-checklist --root . --files "$FILES" --format markdown)"
+          CHECKLIST="$(npm exec --no -- build-once-gov render-checklist --root . --files "$FILES" --format markdown)"
           cat > release-pr-body.md <<'BODY'
           ## Overview
           Automated version bump and changelog from pending changesets.

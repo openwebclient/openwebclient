@@ -131,7 +131,8 @@
     "test:e2e:run": "node --test tests/components.e2e.test.ts",
     "test": "npm run build:lib && node --test --test-reporter=spec 'packages/*/src/**/__tests__/*.test.ts' 'src/**/__tests__/*.test.ts' 'apps/workbench/src/**/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'",
     "test:run": "node --test --test-reporter=spec 'packages/*/src/**/__tests__/*.test.ts' 'src/**/__tests__/*.test.ts' 'apps/workbench/src/**/__tests__/*.test.ts' 'scripts/**/__tests__/*.test.ts' 'tests/*.test.ts'",
-    "openclient-bridge": "node packages/middleware/bin/openclient-bridge.mjs"
+    "openclient-bridge": "node packages/middleware/bin/openclient-bridge.mjs",
+    "version-packages": "npx --yes @changesets/cli version && npm install --package-lock-only --ignore-scripts"
   },
   "dependencies": {
     "@build-once-spa/app-boot": "^0.4.0",
@@ -142,7 +143,7 @@
   },
   "devDependencies": {
     "@build-once-spa/deploy-cli": "^0.6.11",
-    "@build-once-spa/governance": "^0.48.0",
+    "@build-once-spa/governance": "^0.50.0",
     "@build-once-spa/npm-publisher": "^0.1.5",
     "@build-once-spa/vite": "^0.2.0",
     "@types/node": "^22.10.2",
