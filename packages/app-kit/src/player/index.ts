@@ -12,13 +12,13 @@ export {
   type LivePlayerViewSnapshot,
 } from './playerStateMerge.ts';
 export { createPlaybackActionController } from './playbackActionController.ts';
+export { createUniversalTrackCoordinator } from './trackCoordinator.ts';
 export {
-  createUniversalTrackCoordinator,
   isTrackToggleMode,
   TRACK_TOGGLE_MODE,
   TRACK_TOGGLE_MODES,
   type TrackToggleMode,
-} from './trackCoordinator.ts';
+} from './trackToggleMode.ts';
 export {
   createPlayerTrackBridge,
   isPlayerTrackKind,

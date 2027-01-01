@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { TRACK_SWITCH_MODE } from '@openwebclient/data-types/backend';
-import { createUniversalTrackCoordinator, isTrackToggleMode, TRACK_TOGGLE_MODE } from '../trackCoordinator.ts';
+import { createUniversalTrackCoordinator } from '../trackCoordinator.ts';
+import { isTrackToggleMode, TRACK_TOGGLE_MODE } from '../trackToggleMode.ts';
 import type { TrackCoordinatorEngineLike, TrackCoordinatorStateLike } from '../types/index.ts';
 
 const makeEngine = (initial?: Partial<TrackCoordinatorStateLike>): {
