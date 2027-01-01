@@ -28,12 +28,12 @@ export interface JassubConstructorLike {
 /** Configuration for lazy on-demand loading of a WASM `jassub` subtitle worker. */
 export interface LazyJassubOptions {
   video?: HTMLVideoElement | null;
-  workerUrl?: string;
-  wasmUrl?: string;
+  workerUrl?: string | undefined;
+  wasmUrl?: string | undefined;
   fonts?: ReadonlyArray<string>;
   lowMemoryMode?: boolean;
   onDispose?: () => void;
-  loadConstructor?: () => Promise<JassubConstructorLike | null>;
+  loadConstructor?: (() => Promise<JassubConstructorLike | null>) | undefined;
 }
 
 /** Coalescing, reclaimable lazy loader for the optional `jassub` constructor. */

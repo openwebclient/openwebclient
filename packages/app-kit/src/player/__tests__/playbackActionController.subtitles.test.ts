@@ -67,4 +67,46 @@ describe('app-kit/player/playbackActionController (subtitle fallback & burn-in)'
     assert.deepEqual(playerPlaybackInfo?.['subtitleFallbackUrls'], []);
     assert.equal(playerPlaybackInfo?.['subtitleRequiresServerBurnIn'], true);
   });
+
+  it('forwards jassubWorkerUrl, jassubWasmUrl, and jassubLoader into mounted.loadMedia', async () => {
+    let loadedOpts: Record<string, unknown> | null = null;
+    const item = {
+      id: 'ass-1',
+      title: 'ASS Forwarding Test',
+      streamUrl: 'https://jf.local/Videos/ass-1/stream?Static=true',
+      streamFormat: 'direct',
+      durationSec: 1200,
+    };
+    const jassubLoader = async () => null;
+    const controller = createPlaybackActionController({
+      defaultSource: 'details',
+      navigate: () => {},
+      notify: () => {},
+      feedback: { begin: () => true, settle: () => {}, fail: () => {} },
+      getDeviceContext: () => ({ profile: 'desktop' }),
+      eventBus: {},
+      getActiveItems: () => [item],
+      setActivePlayingItem: () => {},
+      getPlayer: () => ({ load: () => {} }),
+      setStreamLoaded: () => {},
+      ensurePlayerMounted: async () => ({
+        loadMedia: async (opts) => {
+          loadedOpts = { ...opts };
+          return true;
+        },
+      }),
+      renderState: () => {},
+      jassubWorkerUrl: '/assets/jassub/worker.js',
+      jassubWasmUrl: '/assets/jassub/jassub-worker.wasm',
+      jassubLoader,
+      resolvePlaybackInfo: async () => ({
+        assSubtitleUrl: 'https://jf.local/Videos/ass-1/Subtitles/2/Stream.ass',
+      }),
+    });
+
+    await controller(item);
+    assert.equal(loadedOpts?.['jassubWorkerUrl'], '/assets/jassub/worker.js');
+    assert.equal(loadedOpts?.['jassubWasmUrl'], '/assets/jassub/jassub-worker.wasm');
+    assert.equal(loadedOpts?.['jassubLoader'], jassubLoader);
+  });
 });

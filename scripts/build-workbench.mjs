@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { rolldown } from 'rolldown';
 
 import { stampVersionManifest } from '@build-once-spa/deploy-cli';
+import { copyJassubAssets } from './copy-jassub-assets.mjs';
 import { transformAppShellHtml } from '@build-once-spa/runtime-base-path';
 import { createViteRuntimeBootstrapScript } from '@build-once-spa/vite';
 import { APP_SHELL_STYLES, renderAppShellMarkup } from '@openwebclient/ui-chrome/shell';
@@ -145,6 +146,8 @@ async function main() {
   const shakaSrc = path.join(ROOT, 'node_modules', 'shaka-player', 'dist', 'shaka-player.compiled.js');
   await fs.mkdir(path.join(DIST, 'vendor', 'shaka-player'), { recursive: true });
   await fs.copyFile(shakaSrc, path.join(DIST, 'vendor', 'shaka-player', 'shaka-player.compiled.js'));
+
+  await copyJassubAssets(ROOT, DIST);
 
   const artworkSrcDir = path.join(ROOT, 'packages', 'backend-mock', 'assets', 'artwork');
   const artworkDistDir = path.join(DIST, 'artwork');

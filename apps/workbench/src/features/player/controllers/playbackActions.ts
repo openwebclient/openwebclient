@@ -15,6 +15,7 @@ import {
 } from '../../../shared/index.ts';
 import type { WorkbenchActionElements } from '../types.ts';
 import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
+import { loadWorkbenchJassubConstructor, resolveJassubAssetUrl } from './jassubLoader.ts';
 
 /** Runtime dependencies required to start playback with pending + settled feedback. */
 export interface PlaybackActionDeps {
@@ -85,4 +86,7 @@ export const createPlayItem = (deps: PlaybackActionDeps): (
         fullItem.durationSec,
         fullItem.synopsis,
       ),
+    jassubWorkerUrl: resolveJassubAssetUrl('worker.js'),
+    jassubWasmUrl: resolveJassubAssetUrl('jassub-worker.wasm'),
+    jassubLoader: loadWorkbenchJassubConstructor,
   });

@@ -146,6 +146,7 @@
     "@build-once-spa/npm-publisher": "^0.1.5",
     "@build-once-spa/vite": "^0.2.0",
     "@types/node": "^22.10.2",
+    "jassub": "^2.5.43",
     "typescript": "^5.9.3"
   },
   "keywords": [

@@ -118,6 +118,9 @@ export const createPlaybackActionController = <
         ...(subtitleFallbackUrls !== undefined ? { subtitleFallbackUrls: [...subtitleFallbackUrls] } : {}),
         ...(subtitleRequiresServerBurnIn !== undefined ? { subtitleRequiresServerBurnIn } : {}),
         ...(fontAttachmentUrls?.length ? { fontAttachmentUrls: [...fontAttachmentUrls] } : {}),
+        ...(deps.jassubWorkerUrl ? { jassubWorkerUrl: deps.jassubWorkerUrl } : {}),
+        ...(deps.jassubWasmUrl ? { jassubWasmUrl: deps.jassubWasmUrl } : {}),
+        ...(deps.jassubLoader ? { jassubLoader: deps.jassubLoader } : {}),
         ...(resolvedAudioTracks?.length ? { audioTracks: resolvedAudioTracks } : {}),
         subtitleTracks: [...subtitleTracks],
       });

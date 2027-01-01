@@ -16,6 +16,7 @@ import {
   type WorkbenchSampleItem,
 } from '../../../shared/index.ts';
 import { dispatchWorkbenchPlayerAction } from './playerCommands.ts';
+import { loadWorkbenchJassubConstructor, resolveJassubAssetUrl } from './jassubLoader.ts';
 import { renegotiatePlaybackTrack } from './trackRenegotiation.ts';
 
 /** Dependencies injected into the player CustomEvent bindings. */
@@ -64,7 +65,14 @@ export const bindPlayerEvents = (deps: WorkbenchPlayerEventDeps): (() => void) =
     const isAss = desc.format === 'ass' || desc.codec?.toLowerCase() === 'ass' || desc.codec?.toLowerCase() === 'ssa';
     const subUrl = desc.url ?? desc.fallbackUrls?.[0] ?? null;
     await playerEl.loadSubtitleTrack({
-      ...(isAss ? { assSubtitleUrl: subUrl } : { subtitlesUrl: subUrl }),
+      ...(isAss
+        ? {
+            assSubtitleUrl: subUrl,
+            jassubWorkerUrl: resolveJassubAssetUrl('worker.js'),
+            jassubWasmUrl: resolveJassubAssetUrl('jassub-worker.wasm'),
+            jassubLoader: loadWorkbenchJassubConstructor,
+          }
+        : { subtitlesUrl: subUrl }),
       ...(desc.fallbackUrls ? { subtitleFallbackUrls: desc.fallbackUrls } : {}),
     });
   };
