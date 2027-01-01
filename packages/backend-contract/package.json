@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/backend-contract",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Zero-dependency MediaBackendContract, HTTP retry/errors/sanitizer, L0/L1 protocols & ServerRegistry.",
   "type": "module",
   "sideEffects": false,
