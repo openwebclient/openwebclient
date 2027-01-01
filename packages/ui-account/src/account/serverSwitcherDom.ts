@@ -1,13 +1,18 @@
 import { escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
+import {
+  ACCOUNT_LABEL_KEY,
+  resolveAccountCopy,
+  type AccountCopyTranslator,
+} from '../accountCopy.ts';
 import type { ConnectionStepPhase, SavedServerRecord } from './types.ts';
 
 /** Canonical ordered phases of the stepped server connection & auth flow. */
 export const CONNECTION_STEPS: ReadonlyArray<{ readonly id: ConnectionStepPhase; readonly label: string }> = [
-  { id: 'disconnected', label: 'Disconnected' },
-  { id: 'probing', label: 'Probing' },
-  { id: 'connected', label: 'Connected' },
-  { id: 'authenticating', label: 'Authenticating' },
-  { id: 'authenticated', label: 'Signed In' },
+  { id: 'disconnected', label: resolveAccountCopy(ACCOUNT_LABEL_KEY.STEP_DISCONNECTED) },
+  { id: 'probing', label: resolveAccountCopy(ACCOUNT_LABEL_KEY.STEP_PROBING) },
+  { id: 'connected', label: resolveAccountCopy(ACCOUNT_LABEL_KEY.STEP_CONNECTED) },
+  { id: 'authenticating', label: resolveAccountCopy(ACCOUNT_LABEL_KEY.STEP_AUTHENTICATING) },
+  { id: 'authenticated', label: resolveAccountCopy(ACCOUNT_LABEL_KEY.STEP_AUTHENTICATED) },
 ];
 
 export const stripGatewayLabel = (rawUrl: string): string => {
@@ -17,18 +22,19 @@ export const stripGatewayLabel = (rawUrl: string): string => {
 };
 
 /** Static Shadow DOM shell mounted strictly once by `SbcServerSwitcher`. */
-export const createServerSwitcherTemplate = (): string => {
+export const createServerSwitcherTemplate = (t?: AccountCopyTranslator): string => {
+  const c = (key: Parameters<typeof resolveAccountCopy>[0]): string => escapeHtml(resolveAccountCopy(key, t));
   const stepPills = CONNECTION_STEPS.map(
     (step) =>
       `<span class="step-pill" data-step-pill="${step.id}" data-step-state="idle">${escapeHtml(step.label)}</span>`,
   ).join('');
 
-  return `<section class="box" aria-label="${escapeHtml(tComponent('servers.title', 'Connect Jellyfin Media Server'))}">
-    <div class="step-header" aria-label="Connection State">
+  return `<section class="box" aria-label="${escapeHtml(tComponent(ACCOUNT_LABEL_KEY.SERVERS_TITLE, resolveAccountCopy(ACCOUNT_LABEL_KEY.SERVERS_TITLE, t)))}">
+    <div class="step-header" aria-label="${c(ACCOUNT_LABEL_KEY.SERVERS_CONNECTION_STATE_ARIA)}">
       <div class="step-bar" role="status" aria-live="polite">${stepPills}</div>
       <div class="status-row">
-        <span class="badge" data-bind="server-reachability">Server: Disconnected</span>
-        <span class="badge" data-bind="user-session">Session: Signed Out</span>
+        <span class="badge" data-bind="server-reachability">${c(ACCOUNT_LABEL_KEY.SERVERS_STATUS_DISCONNECTED)}</span>
+        <span class="badge" data-bind="user-session">${c(ACCOUNT_LABEL_KEY.SERVERS_SESSION_SIGNED_OUT)}</span>
       </div>
     </div>
     <div class="error-banner" data-slot="error-banner" role="alert" hidden>
@@ -39,36 +45,36 @@ export const createServerSwitcherTemplate = (): string => {
       <div class="error-msg" data-bind="error-message"></div>
       <div class="error-hint" data-bind="error-hint" hidden></div>
       <div class="btn-row">
-        <button type="button" id="btn-err-retry">Retry</button>
-        <button type="button" id="btn-err-dismiss">Dismiss</button>
+        <button type="button" id="btn-err-retry">${c(ACCOUNT_LABEL_KEY.SERVERS_RETRY_CTA)}</button>
+        <button type="button" id="btn-err-dismiss">${c(ACCOUNT_LABEL_KEY.SERVERS_DISMISS_CTA)}</button>
       </div>
     </div>
     <div class="section">
-      <h3 data-bind="servers-heading">Connected Jellyfin Servers (0)</h3>
+      <h3 data-bind="servers-heading">${c(ACCOUNT_LABEL_KEY.SERVERS_HEADING_EMPTY)}</h3>
       <div data-slot="server-list"></div>
       <form id="add-server-form">
-        <input name="serverUrl" type="url" placeholder="https://jellyfin.myhome.arpa:8096" required />
-        <button type="submit" class="primary" id="btn-add-server">Add &amp; Ping Server</button>
+        <input name="serverUrl" type="url" placeholder="${c(ACCOUNT_LABEL_KEY.SERVERS_URL_PLACEHOLDER)}" required />
+        <button type="submit" class="primary" id="btn-add-server">${c(ACCOUNT_LABEL_KEY.SERVERS_ADD_CTA)}</button>
       </form>
     </div>
     <div class="section muted" data-slot="auth-gate-hint">
-      Connect to a Jellyfin server above before signing in.
+      ${c(ACCOUNT_LABEL_KEY.SERVERS_AUTH_GATE_HINT)}
     </div>
     <div class="section" data-slot="auth-section" hidden>
-      <h3 data-bind="auth-heading">Sign In to Jellyfin Server</h3>
+      <h3 data-bind="auth-heading">${c(ACCOUNT_LABEL_KEY.SERVERS_AUTH_HEADING)}</h3>
       <form id="password-auth-form" novalidate>
-        <input name="username" type="text" placeholder="Username" aria-required="true" />
-        <input name="password" type="password" placeholder="Password (optional)" />
-        <button type="submit" class="primary" id="btn-password-submit">Sign In</button>
+        <input name="username" type="text" placeholder="${c(ACCOUNT_LABEL_KEY.SERVERS_USERNAME_PLACEHOLDER)}" aria-required="true" />
+        <input name="password" type="password" placeholder="${c(ACCOUNT_LABEL_KEY.SERVERS_PASSWORD_PLACEHOLDER)}" />
+        <button type="submit" class="primary" id="btn-password-submit">${c(ACCOUNT_LABEL_KEY.SERVERS_SIGN_IN_CTA)}</button>
       </form>
       <div class="btn-row">
-        <button type="button" id="btn-qc-start">Start QuickConnect (6-Digit Code)</button>
-        <button type="button" class="primary" id="btn-qc-poll" hidden>Verify QuickConnect</button>
-        <button type="button" id="btn-demo-mode">Use Built-In Open Catalog</button>
+        <button type="button" id="btn-qc-start">${c(ACCOUNT_LABEL_KEY.SERVERS_QC_START_CTA)}</button>
+        <button type="button" class="primary" id="btn-qc-poll" hidden>${c(ACCOUNT_LABEL_KEY.SERVERS_QC_VERIFY_CTA)}</button>
+        <button type="button" id="btn-demo-mode">${c(ACCOUNT_LABEL_KEY.SERVERS_DEMO_MODE_CTA)}</button>
       </div>
       <div data-slot="qc-panel" hidden>
-        <div class="qc-code" aria-label="QuickConnect Code" data-bind="qc-code"></div>
-        <div class="muted">Approve this code in Jellyfin Dashboard → Quick Connect, then click Verify QuickConnect.</div>
+        <div class="qc-code" aria-label="${c(ACCOUNT_LABEL_KEY.SERVERS_QC_CODE_ARIA)}" data-bind="qc-code"></div>
+        <div class="muted">${c(ACCOUNT_LABEL_KEY.SERVERS_QC_HINT)}</div>
       </div>
     </div>
     <div class="status" data-slot="status-message" role="status" hidden></div>
@@ -80,12 +86,17 @@ export const renderServerRowsHtml = (
   servers: ReadonlyArray<SavedServerRecord>,
   activeId: string | null,
   probeBusy: boolean,
+  t?: AccountCopyTranslator,
 ): string => {
   if (servers.length === 0) {
-    return '<div class="muted">No saved Jellyfin servers yet. Add your personal anime server URL below.</div>';
+    return `<div class="muted">${escapeHtml(resolveAccountCopy(ACCOUNT_LABEL_KEY.SERVERS_EMPTY_LIST, t))}</div>`;
   }
 
   const disabledAttr = probeBusy ? ' disabled' : '';
+  const connectText = escapeHtml(resolveAccountCopy(ACCOUNT_LABEL_KEY.SERVERS_CONNECT_CTA, t));
+  const probingText = escapeHtml(resolveAccountCopy(ACCOUNT_LABEL_KEY.SERVERS_PROBING_CTA, t));
+  const removeText = escapeHtml(resolveAccountCopy(ACCOUNT_LABEL_KEY.SERVERS_REMOVE_CTA, t));
+
   return servers
     .map(
       (s) => `<div class="row" data-server-id="${escapeHtml(s.id)}">
@@ -93,8 +104,8 @@ export const renderServerRowsHtml = (
           <div class="muted">${escapeHtml(s.url)}${s.version ? ` · v${escapeHtml(s.version)}` : ''}</div>
         </div>
         <div class="btn-row">
-          <button type="button" class="primary" data-connect="${escapeHtml(s.id)}"${disabledAttr}>${probeBusy && s.id === activeId ? 'Probing…' : 'Connect'}</button>
-          <button type="button" class="danger" data-remove="${escapeHtml(s.id)}"${disabledAttr}>Remove</button>
+          <button type="button" class="primary" data-connect="${escapeHtml(s.id)}"${disabledAttr}>${probeBusy && s.id === activeId ? probingText : connectText}</button>
+          <button type="button" class="danger" data-remove="${escapeHtml(s.id)}"${disabledAttr}>${removeText}</button>
         </div>
       </div>`,
     )

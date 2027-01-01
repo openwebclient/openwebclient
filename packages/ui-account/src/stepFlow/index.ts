@@ -17,6 +17,15 @@ export type { StepFlowHistoryPort } from './stepFlowHistory.ts';
 export { createJellyfinAuthFlowPlugin } from './jellyfinAuthFlowPlugin.ts';
 export { createBackendConnectionFlowPlugin } from './backendConnectionFlowPlugin.ts';
 export {
+  CONNECTION_LABEL_KEY,
+  CONNECTION_LABEL_KEYS,
+  DEFAULT_CONNECTION_LABELS,
+  isConnectionLabelKey,
+  resolveConnectionCopy,
+  type ConnectionCopyTranslator,
+  type ConnectionLabelKey,
+} from './connectionCopy.ts';
+export {
   BACKEND_CONNECTION_PLUGIN_ID,
   BACKEND_CONNECTION_PROVIDER,
   BACKEND_CONNECTION_PROVIDERS,

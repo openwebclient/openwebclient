@@ -1,3 +1,4 @@
+import type { ConnectionCopyTranslator } from './connectionCopy.ts';
 import type { BackendDiLayer, JellyfinAuthMethod } from './enums.ts';
 
 /** Authenticated session returned by a backend connection provider. */
@@ -50,6 +51,7 @@ export interface BackendConnectionFlowOptions {
   readonly defaultLayer?: BackendDiLayer;
   readonly defaultServerUrl?: string;
   readonly providers?: ReadonlyArray<BackendConnectionProviderSpec>;
+  readonly t?: ConnectionCopyTranslator;
   readonly onComplete: (result: BackendConnectionCompletion) => Promise<void> | void;
 }
 
@@ -74,6 +76,7 @@ export type JellyfinAuthResult =
 /** Dependency injection contract for `createJellyfinAuthFlowPlugin`. */
 export interface JellyfinAuthFlowOptions {
   readonly defaultServerUrl?: string;
+  readonly t?: ConnectionCopyTranslator;
   readonly probeServer: (serverUrl: string) => Promise<JellyfinProbeResult> | JellyfinProbeResult;
   readonly authenticatePassword: (input: {
     readonly serverUrl: string;
