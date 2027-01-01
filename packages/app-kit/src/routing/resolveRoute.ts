@@ -1,3 +1,4 @@
+import { APP_KIT_ERROR_CODE, AppKitError } from '../errors/index.ts';
 import { CORE_HOME_ROUTE } from './compileRoutes.ts';
 import { ROUTE_PATH } from './routePaths.ts';
 import { ALL_ROUTE_SLICES } from './slices.ts';
@@ -49,7 +50,10 @@ const isTargetRoute = <TRoute extends AppRouteMeta>(r: AppRouteMeta): r is TRout
 
 const defaultFallbackRoute = <TRoute extends AppRouteMeta>(): TRoute => {
   if (isTargetRoute<TRoute>(CORE_HOME_ROUTE)) return CORE_HOME_ROUTE;
-  throw new Error();
+  throw new AppKitError(
+    APP_KIT_ERROR_CODE.MISSING_FALLBACK_ROUTE,
+    'No fallback route available and CORE_HOME_ROUTE does not satisfy target route shape',
+  );
 };
 
 /** Matches `appPath` against `routes`, returning the canonical route and decoded params. */

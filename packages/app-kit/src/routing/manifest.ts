@@ -1,3 +1,4 @@
+import { APP_KIT_ERROR_CODE, AppKitError } from '../errors/index.ts';
 import { ALL_ROUTE_SLICES } from './slices.ts';
 import type { ComponentGroupId, RouteSlice } from './types.ts';
 import { isAppViewId } from './viewIds.ts';
@@ -19,11 +20,17 @@ export const assertRouteComponentGroupsCovered = (
 ): void => {
   for (const slice of slices) {
     if (slice.componentGroups.length === 0) {
-      throw new Error(`RouteSlice "${slice.id}" has empty componentGroups`);
+      throw new AppKitError(
+        APP_KIT_ERROR_CODE.EMPTY_COMPONENT_GROUPS,
+        `RouteSlice "${slice.id}" has empty componentGroups`,
+      );
     }
     for (const group of slice.componentGroups) {
       if (!Object.prototype.hasOwnProperty.call(loaders, group)) {
-        throw new Error(`RouteSlice "${slice.id}" references unknown componentGroup "${group}"`);
+        throw new AppKitError(
+          APP_KIT_ERROR_CODE.UNKNOWN_COMPONENT_GROUP,
+          `RouteSlice "${slice.id}" references unknown componentGroup "${group}"`,
+        );
       }
     }
   }

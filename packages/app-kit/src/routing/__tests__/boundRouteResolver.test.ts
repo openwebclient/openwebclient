@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   ALL_ROUTE_SLICES,
+  APP_KIT_ERROR_CODE,
   APP_VIEW_ID,
+  AppKitError,
   ROUTE_PATH,
   ROUTE_TIER,
   createBoundRouteResolver,
@@ -89,7 +91,7 @@ describe('app-kit/routing createBoundRouteResolver', () => {
           slices: [],
           registry: createTestRegistry(),
         }),
-      /requires at least one route/,
+      (err: unknown) => err instanceof AppKitError && err.code === APP_KIT_ERROR_CODE.MISSING_FALLBACK_ROUTE && /requires at least one route/.test(err.message),
     );
   });
 });

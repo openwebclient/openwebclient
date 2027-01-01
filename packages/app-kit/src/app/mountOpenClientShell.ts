@@ -1,3 +1,4 @@
+import { APP_KIT_ERROR_CODE, AppKitError } from '../errors/index.ts';
 import { ROUTE_MOUNT_POLICY, type AppViewId, type BoundRoute, type ViewLifecycleModule } from '../routing/index.ts';
 import { createRouteOpsSignalsBridge, createShellDisplayBridge, type ShellDisplayBridge } from '../shell/index.ts';
 import { handleRouteLoadError } from './routeChunkRecovery.ts';
@@ -87,7 +88,12 @@ export const mountOpenClientShell = <TCtx = unknown, TView extends AppViewId = A
 
   const renderRoute = async (input: ShellRouteRenderInput<TCtx, TView>): Promise<void> => {
     const bound = routeByView.get(input.view);
-    if (!bound) throw new Error(`Unknown route view "${input.view}"`);
+    if (!bound) {
+      throw new AppKitError(
+        APP_KIT_ERROR_CODE.UNKNOWN_ROUTE_VIEW,
+        `Unknown route view "${input.view}"`,
+      );
+    }
 
     const seq = ++renderSeq;
     syncShellSideNavState(options.navEl, options.routes, input, options.onUtilityState);

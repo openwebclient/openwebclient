@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  APP_KIT_ERROR_CODE,
+  AppKitError,
   ALL_ROUTE_SLICES,
   APP_PATHS,
   APP_VIEW_ID,
@@ -173,12 +175,12 @@ describe('app-kit/routing manifest, paths & tieredViewRegistry', () => {
     assert.doesNotThrow(() => assertNavItemsCoveredByRoutes(navItems, allRoutes));
     assert.throws(
       () => assertNavItemsCoveredByRoutes([{ path: '/dead-link', label: 'Dead' }], allRoutes),
-      /not covered by any route/,
+      (err: unknown) => err instanceof AppKitError && err.code === APP_KIT_ERROR_CODE.UNCOVERED_NAV_ITEM && /not covered by any route/.test(err.message),
     );
 
     assert.throws(
       () => assertRouteComponentGroupsCovered(ALL_ROUTE_SLICES, { shell: () => {} } as never),
-      /unknown componentGroup/,
+      (err: unknown) => err instanceof AppKitError && err.code === APP_KIT_ERROR_CODE.UNKNOWN_COMPONENT_GROUP && /unknown componentGroup/.test(err.message),
     );
   });
 });
