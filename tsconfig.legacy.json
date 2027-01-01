@@ -12,5 +12,16 @@
     "declarationMap": false,
     "sourceMap": false,
     "composite": false
-  }
+  },
+  "exclude": [
+    "src/**/__tests__/**",
+    "**/__tests__/**",
+    "**/*.test.*",
+    "**/*.spec.*",
+    "**/*.stories.*",
+    "node_modules",
+    "dist",
+    "packages",
+    "src/**/__fixtures__/**"
+  ]
 }
