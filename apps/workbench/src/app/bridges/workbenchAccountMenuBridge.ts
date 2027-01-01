@@ -2,11 +2,12 @@ import { APP_PATHS } from '@openwebclient/app-kit/routing';
 import { SERVER_PROVIDER_FLAVORS } from '@openwebclient/backend-contract';
 import { ACCOUNT_ACTION_KIND, ACCOUNT_SESSION_KIND, type AccountMenuContract } from '@openwebclient/data-types/account';
 import { STORE_ACTIONS, type ClientRouter, type ClientState, type ReactiveStore } from '@openwebclient/core';
-import { ACCOUNT_MENU_EVENT, JELLYFIN_AUTH_METHOD, type SbcAccountMenu, type SbcStepFlowModal } from '@openwebclient/ui-account';
+import { ACCOUNT_MENU_EVENT, BACKEND_DI_LAYER, type SbcAccountMenu, type SbcStepFlowModal } from '@openwebclient/ui-account';
 import { getEventDetailRecord, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 import { ensureComponentsForTags } from '#src/components/lazyRegistry.js';
 import type { WorkbenchBackendSnapshot } from '../../shared/index.ts';
+import { buildBackendConnectionProviders, resolveDefaultBackendDiLayer } from './backendConnectionProviders.ts';
 
 /** Dependencies for the lazy Workbench `<sbc-account-menu>` and `<sbc-step-flow-modal>` bridge. */
 export interface WorkbenchAccountMenuBridgeDeps {
@@ -14,6 +15,9 @@ export interface WorkbenchAccountMenuBridgeDeps {
   readonly store: ReactiveStore<ClientState>;
   readonly getActiveBackend: () => WorkbenchBackendSnapshot | null;
   readonly getServerSummary: () => string;
+  readonly isAuthenticated?: () => boolean;
+  readonly applyBackendFlavor?: (flavor: string, announce?: boolean) => Promise<void>;
+  readonly onSignOut?: () => Promise<void> | void;
   readonly onAuthenticated: (payload: {
     readonly serverUrl: string;
     readonly serverName: string;
@@ -22,33 +26,46 @@ export interface WorkbenchAccountMenuBridgeDeps {
   }) => Promise<void>;
 }
 
-const buildAccountMenuContract = (deps: WorkbenchAccountMenuBridgeDeps): AccountMenuContract => {
+/** Controller returned by `createWorkbenchAccountMenuController`. */
+export interface WorkbenchAccountMenuController {
+  readonly toggleAccountMenu: () => Promise<void>;
+  readonly openConnectionFlow: () => Promise<void>;
+}
+
+/** Builds a session-aware `AccountMenuContract` from the active backend and auth state. */
+export const buildAccountMenuContract = (deps: WorkbenchAccountMenuBridgeDeps): AccountMenuContract => {
   const backend = deps.getActiveBackend();
-  const isJellyfin = backend?.backendId === SERVER_PROVIDER_FLAVORS.JELLYFIN;
+  const authed = deps.isAuthenticated ? deps.isAuthenticated() : backend?.backendId === SERVER_PROVIDER_FLAVORS.JELLYFIN;
+
+  if (!authed) {
+    return {
+      sessionKind: ACCOUNT_SESSION_KIND.ANONYMOUS,
+      identity: { displayName: 'Guest', subtitle: `Disconnected · ${backend?.label ?? deps.getServerSummary()}`, initials: 'G' },
+      primaryAction: { kind: ACCOUNT_ACTION_KIND.NAVIGATE, label: 'Open Settings', targetPath: APP_PATHS.settings() },
+      links: [],
+    };
+  }
+
   const profiles = (backend?.profiles ?? []).map((p, idx) => ({ id: p.id || `p-${idx}`, name: p.name || `Profile ${idx + 1}`, active: idx === 0 }));
-  const displayName = profiles[0]?.name ?? 'Household Profile';
+  const displayName = profiles[0]?.name ?? 'Signed-In User';
 
   return {
-    sessionKind: isJellyfin ? ACCOUNT_SESSION_KIND.AUTHENTICATED : ACCOUNT_SESSION_KIND.ANONYMOUS,
-    identity: { displayName, subtitle: backend?.label ?? deps.getServerSummary(), initials: displayName.slice(0, 2) },
+    sessionKind: ACCOUNT_SESSION_KIND.AUTHENTICATED,
+    identity: { displayName, subtitle: `${backend?.label ?? deps.getServerSummary()} · ${backend?.capabilitiesSummary ?? 'Connected'}`, initials: displayName.slice(0, 2) },
     ...(profiles.length > 0 ? { profiles } : {}),
-    primaryAction: isJellyfin ? { kind: ACCOUNT_ACTION_KIND.MANAGE_CONNECTION, label: 'Switch Server' } : { kind: ACCOUNT_ACTION_KIND.SIGN_IN, label: 'Connect Jellyfin Server' },
-    links: [
-      { label: 'Profiles', path: APP_PATHS.profiles() },
-      { label: 'Server Connection', path: APP_PATHS.servers() },
-      { label: 'Settings', path: APP_PATHS.settings() },
-    ],
+    primaryAction: { kind: ACCOUNT_ACTION_KIND.MANAGE_CONNECTION, label: 'Switch Backend / Server' },
+    links: [{ label: 'Profiles', path: APP_PATHS.profiles() }, { label: 'Settings', path: APP_PATHS.settings() }, { label: 'Sign Out', path: '#sign-out' }],
   };
 };
 
-/** Creates a lazy toggle controller for `<sbc-account-menu>` and `<sbc-step-flow-modal>` in Workbench. */
-export const createWorkbenchAccountMenuBridge = (deps: WorkbenchAccountMenuBridgeDeps): (() => Promise<void>) => {
+/** Creates a lazy controller for `<sbc-account-menu>` and the unified `<sbc-step-flow-modal>` connection flow. */
+export const createWorkbenchAccountMenuController = (deps: WorkbenchAccountMenuBridgeDeps): WorkbenchAccountMenuController => {
   let menuEl: SbcAccountMenu | null = null;
   let modalEl: SbcStepFlowModal | null = null;
 
-  const openAuthFlowModal = async (): Promise<void> => {
+  const openConnectionFlow = async (): Promise<void> => {
     await ensureComponentsForTags([SBC_TAGS.ACCOUNT_MENU, SBC_TAGS.STEP_FLOW_MODAL]);
-    const [{ SbcStepFlowModal: StepModalCtor, createJellyfinAuthFlowPlugin }, { createServerSwitchController }] = await Promise.all([
+    const [{ SbcStepFlowModal: StepModalCtor, createBackendConnectionFlowPlugin }, { createServerSwitchController }] = await Promise.all([
       import('@openwebclient/ui-account'),
       import('../../features/servers/index.ts'),
     ]);
@@ -66,51 +83,19 @@ export const createWorkbenchAccountMenuBridge = (deps: WorkbenchAccountMenuBridg
     });
     const active = ctrl.getActiveProfile();
 
-    modalEl.openFlow(createJellyfinAuthFlowPlugin({
+    modalEl.openFlow(createBackendConnectionFlowPlugin({
+      defaultLayer: resolveDefaultBackendDiLayer(deps.getActiveBackend()),
       ...(active?.targetUrl ? { defaultServerUrl: active.targetUrl } : {}),
-      probeServer: async (serverUrl) => {
-        try {
-          const saved = await ctrl.saveCustomServer({ targetUrl: serverUrl, name: serverUrl, flavor: SERVER_PROVIDER_FLAVORS.JELLYFIN });
-          if (!saved.ok) return { ok: false, error: saved.error || 'Unable to save Jellyfin server URL.' };
-
-          const probed = await ctrl.probeActiveGateway();
-          if (!probed.ok) return { ok: false, error: probed.message || 'Unable to reach Jellyfin server.' };
-
-          const profile = ctrl.getActiveProfile();
-          return { ok: true, serverName: profile?.name || serverUrl, authMethods: [JELLYFIN_AUTH_METHOD.PASSWORD, JELLYFIN_AUTH_METHOD.QUICK_CONNECT] };
-        } catch (err) {
-          return { ok: false, error: err instanceof Error ? err.message : 'Server probe failed.' };
-        }
+      providers: buildBackendConnectionProviders(ctrl, active?.targetUrl),
+      onComplete: async (result) => {
+        if (result.session) { await deps.onAuthenticated(result.session); return; }
+        if (result.layer === BACKEND_DI_LAYER.HTTPS_OTT) { await deps.applyBackendFlavor?.('ott', true); return; }
+        if (result.layer === BACKEND_DI_LAYER.LOCAL_MOCK) await deps.onSignOut?.();
       },
-      authenticatePassword: async ({ serverUrl, username, password }) => {
-        try {
-          const auth = await ctrl.signInWithPassword({ serverUrl, username, password });
-          const profile = ctrl.getActiveProfile();
-          if (!auth.ok || !auth.user || !auth.accessToken || !profile) {
-            return { ok: false, error: auth.error || 'Invalid credentials or server session.' };
-          }
-
-          return {
-            ok: true,
-            session: { serverUrl: profile.targetUrl, serverName: profile.name, user: { id: auth.user.id, name: auth.user.name || username }, accessToken: auth.accessToken },
-          };
-        } catch (err) {
-          return { ok: false, error: err instanceof Error ? err.message : 'Authentication failed.' };
-        }
-      },
-      authenticateQuickConnect: async ({ serverUrl }) => {
-        try {
-          const qc = await ctrl.startQuickConnect({ serverUrl });
-          return { ok: false, error: `Approve Quick Connect code ${qc.code ?? 'pending'} on a signed-in client, or use Password.` };
-        } catch (err) {
-          return { ok: false, error: err instanceof Error ? err.message : 'Quick Connect failed.' };
-        }
-      },
-      onAuthenticated: deps.onAuthenticated,
     }));
   };
 
-  return async (): Promise<void> => {
+  const toggleAccountMenu = async (): Promise<void> => {
     await ensureComponentsForTags([SBC_TAGS.ACCOUNT_MENU, SBC_TAGS.STEP_FLOW_MODAL]);
     if (!menuEl) {
       const { SbcAccountMenu: AccountMenuCtor } = await import('@openwebclient/ui-account');
@@ -123,15 +108,21 @@ export const createWorkbenchAccountMenuBridge = (deps: WorkbenchAccountMenuBridg
         const kind = readRecordString(detail, 'kind');
         const targetPath = readRecordString(detail, 'targetPath');
 
-        if (kind === ACCOUNT_ACTION_KIND.SIGN_IN || kind === ACCOUNT_ACTION_KIND.MANAGE_CONNECTION) void openAuthFlowModal();
+        if (kind === ACCOUNT_ACTION_KIND.SIGN_OUT || targetPath === '#sign-out') void deps.onSignOut?.();
+        else if (kind === ACCOUNT_ACTION_KIND.SIGN_IN || kind === ACCOUNT_ACTION_KIND.MANAGE_CONNECTION) void openConnectionFlow();
         else if (kind === ACCOUNT_ACTION_KIND.NAVIGATE && targetPath) deps.router.navigate(targetPath);
         else if (kind === ACCOUNT_ACTION_KIND.SWITCH_PROFILE) deps.router.navigate(APP_PATHS.profiles());
       });
-
       document.body.appendChild(menuEl);
     }
 
     menuEl.contract = buildAccountMenuContract(deps);
     menuEl.open = !menuEl.open;
   };
+
+  return { toggleAccountMenu, openConnectionFlow };
 };
+
+/** Backwards-compatible toggle factory for `<sbc-account-menu>` in Workbench. */
+export const createWorkbenchAccountMenuBridge = (deps: WorkbenchAccountMenuBridgeDeps): (() => Promise<void>) =>
+  createWorkbenchAccountMenuController(deps).toggleAccountMenu;

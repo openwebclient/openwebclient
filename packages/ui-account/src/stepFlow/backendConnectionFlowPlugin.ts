@@ -1,0 +1,146 @@
+import { AUTH_FLOW_FIELD_TYPE, type AuthFlowPlugin, type AuthFlowStepField } from '@openwebclient/data-types/account';
+import {
+  BACKEND_CONNECTION_PLUGIN_ID,
+  BACKEND_CONNECTION_PROVIDER,
+  BACKEND_CONNECTION_STEP_ID,
+  BACKEND_DI_LAYER,
+  isBackendDiLayer,
+  type BackendDiLayer,
+} from './enums.ts';
+import type { BackendConnectionFlowOptions, BackendConnectionProviderSpec, BackendConnectionSession } from './types.ts';
+
+interface FlowState {
+  layer: BackendDiLayer;
+  providerId: string;
+  serverUrl: string;
+  serverName: string;
+  authMethods: ReadonlyArray<string>;
+  session: BackendConnectionSession | null;
+}
+
+const DEFAULT_PROVIDERS: ReadonlyArray<BackendConnectionProviderSpec> = [
+  { id: BACKEND_CONNECTION_PROVIDER.JELLYFIN, label: 'Jellyfin Local / HTTPS', layer: BACKEND_DI_LAYER.SELF_HOSTED, requiresEndpoint: true, requiresAuth: true, authMethods: ['password', 'quick-connect'] },
+  { id: BACKEND_CONNECTION_PROVIDER.OPENCLIENT_OTT, label: 'OpenClient OTT JSON', layer: BACKEND_DI_LAYER.HTTPS_OTT, requiresEndpoint: true, requiresAuth: false },
+  { id: BACKEND_CONNECTION_PROVIDER.LOCAL_MOCK, label: 'Local Mock Sandbox', layer: BACKEND_DI_LAYER.LOCAL_MOCK, requiresEndpoint: false, requiresAuth: false },
+];
+
+const LAYER_OPTIONS = [
+  { value: BACKEND_DI_LAYER.SELF_HOSTED, label: 'Self-Hosted Media Server' },
+  { value: BACKEND_DI_LAYER.HTTPS_OTT, label: 'HTTPS / OTT Catalog' },
+  { value: BACKEND_DI_LAYER.LOCAL_MOCK, label: 'Local Mock Sandbox' },
+];
+
+const STATES = new WeakMap<object, FlowState>();
+
+const getState = (ctx: Record<string, unknown>, layer: BackendDiLayer, serverUrl: string): FlowState => {
+  let state = STATES.get(ctx);
+  if (!state) {
+    state = { layer, providerId: '', serverUrl, serverName: '', authMethods: ['password'], session: null };
+    STATES.set(ctx, state);
+  }
+  return state;
+};
+
+/** Creates a 4-step DI-first `AuthFlowPlugin` for backend layer, provider, server probe, and login. */
+export const createBackendConnectionFlowPlugin = (options: BackendConnectionFlowOptions): AuthFlowPlugin => {
+  const providers = options.providers && options.providers.length > 0 ? options.providers : DEFAULT_PROVIDERS;
+  const defaultLayer = options.defaultLayer ?? BACKEND_DI_LAYER.SELF_HOSTED;
+  const defaultUrl = options.defaultServerUrl ?? '';
+  const forLayer = (layer: BackendDiLayer): ReadonlyArray<BackendConnectionProviderSpec> => providers.filter((p) => p.layer === layer);
+  const pickProvider = (s: FlowState): BackendConnectionProviderSpec | undefined => providers.find((p) => p.id === s.providerId) ?? forLayer(s.layer)[0];
+
+  return {
+    id: BACKEND_CONNECTION_PLUGIN_ID,
+    title: 'Connect Backend',
+    initialContext: (): Record<string, unknown> => {
+      const ctx: Record<string, unknown> = {};
+      getState(ctx, defaultLayer, defaultUrl);
+      return ctx;
+    },
+    steps: [
+      {
+        id: BACKEND_CONNECTION_STEP_ID.LAYER, title: 'Choose Backend DI Abstraction', primaryActionLabel: 'Continue',
+        subtitle: 'Select self-hosted, OTT catalog, or local mock sandbox.',
+        fields: () => [{ name: 'layer', label: 'Backend Layer', type: AUTH_FLOW_FIELD_TYPE.SELECT, value: defaultLayer, options: LAYER_OPTIONS }],
+        validateAndAdvance: (values, ctx) => {
+          const layer = values['layer'];
+          if (!isBackendDiLayer(layer)) return { ok: false, error: 'Select a valid backend DI layer.' };
+
+          const s = getState(ctx, defaultLayer, defaultUrl);
+          const matching = forLayer(layer);
+          s.layer = layer;
+          s.providerId = matching[0]?.id ?? layer;
+
+          s.serverUrl = matching[0]?.defaultUrl ?? defaultUrl;
+          s.serverName = layer === BACKEND_DI_LAYER.LOCAL_MOCK ? 'Local Mock Sandbox' : '';
+          s.session = null;
+          return { ok: true };
+        },
+      },
+      {
+        id: BACKEND_CONNECTION_STEP_ID.PROVIDER, title: 'Choose Concrete Provider', primaryActionLabel: 'Continue',
+        shouldSkip: (ctx) => { const s = getState(ctx, defaultLayer, defaultUrl); return s.layer === BACKEND_DI_LAYER.LOCAL_MOCK || forLayer(s.layer).length <= 1; },
+        fields: (ctx) => {
+          const s = getState(ctx, defaultLayer, defaultUrl);
+          const list = forLayer(s.layer);
+          return [{ name: 'providerId', label: 'Provider', type: AUTH_FLOW_FIELD_TYPE.SELECT, value: s.providerId || list[0]?.id || '', options: list.map((p) => ({ value: p.id, label: p.label })) }];
+        },
+        validateAndAdvance: (values, ctx) => {
+          const s = getState(ctx, defaultLayer, defaultUrl);
+          const chosen = forLayer(s.layer).find((p) => p.id === values['providerId']);
+          if (!chosen) return { ok: false, error: 'Select a valid backend provider.' };
+          s.providerId = chosen.id;
+          s.serverUrl = chosen.defaultUrl ?? s.serverUrl;
+          return { ok: true };
+        },
+      },
+      {
+        id: BACKEND_CONNECTION_STEP_ID.SERVER, title: 'Server Info & Probe', primaryActionLabel: 'Connect & Probe',
+        shouldSkip: (ctx) => { const s = getState(ctx, defaultLayer, defaultUrl); return s.layer === BACKEND_DI_LAYER.LOCAL_MOCK || pickProvider(s)?.requiresEndpoint === false; },
+        fields: (ctx) => [{ name: 'serverUrl', label: 'Server / Catalog URL', type: AUTH_FLOW_FIELD_TYPE.URL, placeholder: 'https://jellyfin.example.com', value: getState(ctx, defaultLayer, defaultUrl).serverUrl, required: true }],
+        validateAndAdvance: async (values, ctx) => {
+          const url = (values['serverUrl'] ?? '').trim();
+          if (!url) return { ok: false, error: 'Enter a server or catalog URL.' };
+
+          const s = getState(ctx, defaultLayer, defaultUrl);
+          const p = pickProvider(s);
+          const probed = p?.probe ? await p.probe(url) : { ok: true as const, serverName: url };
+          if (!probed.ok) return { ok: false, error: probed.error };
+
+          s.serverUrl = url;
+          s.serverName = probed.serverName;
+          s.authMethods = probed.authMethods?.length ? probed.authMethods : (p?.authMethods ?? ['password']);
+          return { ok: true };
+        },
+      },
+      {
+        id: BACKEND_CONNECTION_STEP_ID.AUTHENTICATE, title: 'Provider Login', primaryActionLabel: 'Sign In',
+        shouldSkip: (ctx) => { const s = getState(ctx, defaultLayer, defaultUrl); return s.layer === BACKEND_DI_LAYER.LOCAL_MOCK || !pickProvider(s)?.requiresAuth; },
+        fields: (ctx): ReadonlyArray<AuthFlowStepField> => {
+          const s = getState(ctx, defaultLayer, defaultUrl);
+          const methodField: ReadonlyArray<AuthFlowStepField> = s.authMethods.length > 1
+            ? [{ name: 'authMethod', label: 'Auth Method', type: AUTH_FLOW_FIELD_TYPE.SELECT, value: s.authMethods[0] ?? 'password', options: s.authMethods.map((m) => ({ value: m, label: m === 'quick-connect' ? 'Quick Connect' : 'Username & Password' })) }]
+            : [];
+          return [...methodField, { name: 'username', label: 'Username', type: AUTH_FLOW_FIELD_TYPE.TEXT, placeholder: 'alice' }, { name: 'password', label: 'Password', type: AUTH_FLOW_FIELD_TYPE.PASSWORD, placeholder: 'Optional if Quick Connect' }];
+        },
+        validateAndAdvance: async (values, ctx) => {
+          const s = getState(ctx, defaultLayer, defaultUrl);
+          const p = pickProvider(s);
+          const authMethod = (values['authMethod'] ?? s.authMethods[0] ?? 'password').trim();
+          const username = (values['username'] ?? '').trim();
+          if (authMethod !== 'quick-connect' && !username) return { ok: false, error: 'Username is required.' };
+          if (!p?.authenticate) return { ok: true };
+
+          const res = await p.authenticate({ serverUrl: s.serverUrl, authMethod, username, password: values['password'] ?? '' });
+          if (!res.ok) return { ok: false, error: res.error };
+          s.session = res.session;
+          return { ok: true };
+        },
+      },
+    ],
+    onComplete: async (ctx) => {
+      const s = getState(ctx, defaultLayer, defaultUrl);
+      await options.onComplete({ layer: s.layer, providerId: s.providerId, serverUrl: s.serverUrl, serverName: s.serverName, session: s.session });
+    },
+  };
+};

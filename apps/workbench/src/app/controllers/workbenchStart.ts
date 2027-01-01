@@ -11,7 +11,7 @@ import type { WorkbenchBackendSnapshot, WorkbenchSampleItem } from '../../shared
 import { createDynamicActionElements, createLazyDevToolsProxy, createLazyRuntimeConfigBridge, createLazyTourAndRole, createWorkbenchLazyPlayback } from '../appBootHelpers.ts';
 import { mountPlayerInSlot, queryWorkbenchElements } from '../appElements.ts';
 import { renderWorkbenchState } from '../appRender.ts';
-import { createWorkbenchAccountMenuBridge } from '../bridges/workbenchAccountMenuBridge.ts';
+import { createWorkbenchAccountMenuController } from '../bridges/workbenchAccountMenuBridge.ts';
 import { createJellyfinAuthHydrator, createWorkbenchServerSwitcherBridge } from '../bridges/workbenchAuthBridge.ts';
 import { createWorkbenchPreferencesProxy } from '../bridges/workbenchPreferencesProxy.ts';
 import { resolveWorkbenchRoute } from '../routes.ts';
@@ -76,13 +76,15 @@ export const startWorkbench = async (opts: {
   };
 
   const renderServerSwitcher = createWorkbenchServerSwitcherBridge(authDeps);
-  const toggleAccountMenu = createWorkbenchAccountMenuBridge({ router, store, getActiveBackend: () => refs.activeBackend, getServerSummary: () => serverSummary, onAuthenticated: createJellyfinAuthHydrator(authDeps) });
+  const accountMenuCtrl = createWorkbenchAccountMenuController({ router, store, getActiveBackend: () => refs.activeBackend, getServerSummary: () => serverSummary, applyBackendFlavor: actions.applyBackendFlavor, onSignOut: () => actions.applyBackendFlavor('jellyfin', true), onAuthenticated: createJellyfinAuthHydrator(authDeps) });
+
   const renderState = (): void => renderWorkbenchState({
     els, shell, router, store, eventBus, guidedTour, devTools, getDeviceContext, getInputManager, getPlayer: () => player,
     getActiveItems: () => activeItems, getActiveBackend: () => refs.activeBackend, getActivePlayingItem: () => activePlayingItem,
     getActiveCategory: () => activeCategory, getActiveScale: () => activeScale, getActiveComicId: () => activeComicId,
     getSearchQuery: () => searchQuery, getStreamLoaded: () => refs.streamLoaded, getDownloads: actions.getDownloads,
     getActiveSeasonId: actions.getActiveSeasonId, ensurePlayerMounted, renderServerSwitcher,
+    openBackendConnectionFlow: () => { void accountMenuCtrl.openConnectionFlow(); },
   });
 
   const guidedTour = createLazyTourAndRole({ guidedTourEl: els.guidedTourEl, rolePanelEl: els.rolePanelEl, layoutInspectorEl: els.layoutInspectorEl, onPlayFirstItem: () => { if (activeItems[0]) void actions.playItem(activeItems[0], 'tour'); else router.navigate('/player'); } });
@@ -135,11 +137,9 @@ export const startWorkbench = async (opts: {
     resolvePlaybackStream: (item, playOpts) => refs.activeBackend?.resolvePlaybackStream?.(item, playOpts) ?? Promise.resolve(null),
     getDeviceContext, eventBus,
     renderState, browseFilters: null, browseScale: null, comicPicker: null,
-    openDetails: (item) => router.navigate(item.seriesId
-      ? `/details/${encodeURIComponent(item.seriesId)}?nextEpisode=${encodeURIComponent(item.id)}`
-      : `/details/${encodeURIComponent(item.id)}`),
+    openDetails: (item) => router.navigate(item.seriesId ? `/details/${encodeURIComponent(item.seriesId)}?nextEpisode=${encodeURIComponent(item.id)}` : `/details/${encodeURIComponent(item.id)}`),
     onUtilityAction: (action) => handleWorkbenchUtilityAction(action, { layoutInspectorEl: els.layoutInspectorEl, devTools, updateTheme: prefs.updateTheme, renderState }),
-    onToggleAccountMenu: () => { void toggleAccountMenu(); },
+    onToggleAccountMenu: () => { void accountMenuCtrl.toggleAccountMenu(); },
     onSelectCategory: (cat) => { activeCategory = cat; renderState(); }, onSelectScale: (scale) => { activeScale = scale; renderState(); }, onSelectComic: (id) => { activeComicId = id; renderState(); },
     onKeyDown: (e) => handleShellKeyDown(e, { getInputManager, spatialNav, router, devTools, getLayoutInspectorEl: () => els.layoutInspectorEl, getNavEl: () => els.navEl, getSearchViewEl: () => els.viewHostEl?.querySelector<SbcSearchView>(SBC_TAGS.SEARCH_VIEW) ?? null }),
   }));

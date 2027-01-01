@@ -3,4 +3,4 @@ export { SbcComplianceGate, type ComplianceGateConfig } from './SbcComplianceGat
 export { SbcOnboardingSplash, type OnboardingStep } from './SbcOnboardingSplash.ts';
 export { SbcPaywallPlans, type SubscriptionPlan } from './SbcPaywallPlans.ts';
 export { SbcProfileManager } from './SbcProfileManager.ts';
-export { SbcSettingsRouter } from './SbcSettingsRouter.ts';
+export { SbcSettingsRouter, type SettingsBackendSummary, type SettingsRouterTabId } from './SbcSettingsRouter.ts';

@@ -40,6 +40,7 @@ export interface WorkbenchRenderContext {
   readonly getActiveSeasonId: (itemId: string) => string | undefined;
   readonly ensurePlayerMounted: () => SbcVideoPlayer | null;
   readonly renderServerSwitcher?: ((host: HTMLElement) => void) | null;
+  readonly openBackendConnectionFlow?: (() => void) | null;
 }
 
 /** Renders the active Workbench view into `#openclient-view-host` and syncs shell diagnostics. */
@@ -91,6 +92,7 @@ export const renderWorkbenchState = (ctx: WorkbenchRenderContext): void => {
     requiresVirtualKeyboard: deviceCap.requiresVirtualKeyboard,
     ensurePlayerMounted: ctx.ensurePlayerMounted,
     renderServerSwitcher: ctx.renderServerSwitcher ?? null,
+    openBackendConnectionFlow: ctx.openBackendConnectionFlow ?? null,
   };
 
   void ctx.shell.renderRoute({
