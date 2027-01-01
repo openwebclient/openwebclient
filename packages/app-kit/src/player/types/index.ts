@@ -19,6 +19,13 @@ export type {
   ResolvedPlaybackInfoLike,
 } from './playbackAction.ts';
 export type {
+  PlayerSidecarSubtitleRoute,
+  PlayerTrackBridge,
+  PlayerTrackBridgeDeps,
+  PlayerTrackBridgeElementLike,
+  PlayerTrackBridgeTrackInput,
+  PlayerTrackKind,
+  PlayerTrackRenegotiationOptions,
   RenegotiateTrackOptions,
   TrackCoordinatorDescriptors,
   TrackCoordinatorEngineLike,

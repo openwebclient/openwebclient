@@ -1,3 +1,17 @@
+/** Bitmap/image subtitle codecs that require server-side burn-in rather than client-side text rendering. */
+export const IMAGE_SUBTITLE_CODECS: ReadonlySet<string> = new Set([
+  'pgssub',
+  'dvdsub',
+  'dvbsub',
+  'hdmv_pgs_subtitle',
+  'dvd_subtitle',
+  'xsub',
+]);
+
+/** Returns true when `codec` is a bitmap/image subtitle format requiring server burn-in. */
+export const isImageSubtitleCodec = (codec?: string | null): boolean =>
+  IMAGE_SUBTITLE_CODECS.has(String(codec ?? '').trim().toLowerCase());
+
 /** Diagnostic state classifying subtitle delivery and fallback resolution outcomes. */
 export type SubtitleDiagnosticState =
   | 'ok'

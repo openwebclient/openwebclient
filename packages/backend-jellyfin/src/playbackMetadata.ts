@@ -1,13 +1,12 @@
+import { isImageSubtitleCodec } from '@openwebclient/data-types';
 import { fetchJellyfinSkipSegments } from './skipSegments.ts';
 import {
-  IMAGE_SUBTITLE_CODECS,
   appendApiKey,
   buildAbsoluteUrl,
   buildJellyfinSubtitleFallbackUrls,
-  isImageSubtitleCodec,
 } from './subtitleDeliveryUrls.ts';
 
-export { buildJellyfinSubtitleFallbackUrls, fetchJellyfinSkipSegments, isImageSubtitleCodec };
+export { buildJellyfinSubtitleFallbackUrls, fetchJellyfinSkipSegments };
 
 /** Minimal Jellyfin media stream descriptor returned inside `MediaSources[].MediaStreams`. */
 export interface JellyfinMediaStream {
@@ -106,7 +105,7 @@ export const extractJellyfinSubtitleAssets = (
   }
 
   const subtitles = streams.filter((s) => s.Type === 'Subtitle');
-  const textSubtitles = subtitles.filter((s) => !IMAGE_SUBTITLE_CODECS.has(String(s.Codec || '').toLowerCase()));
+  const textSubtitles = subtitles.filter((s) => !isImageSubtitleCodec(s.Codec));
   const preferred = selectedSubtitleIndex !== undefined
     ? subtitles.find((s) => s.Index === selectedSubtitleIndex)
     : textSubtitles.find((s) => s.IsDefault) ?? textSubtitles[0];
@@ -127,7 +126,7 @@ export const extractJellyfinSubtitleAssets = (
     subtitlesUrl = appendApiKey(rawVttUrl, accessToken);
   }
 
-  const requiresServerBurnIn = Boolean(preferred && isImageSubtitleCodec(preferred.Codec));
+  const requiresServerBurnIn = isImageSubtitleCodec(preferred?.Codec);
   const fallbackUrls = preferred && !requiresServerBurnIn
     ? buildJellyfinSubtitleFallbackUrls(origin, itemId, mediaSourceId, preferred, accessToken)
     : [];

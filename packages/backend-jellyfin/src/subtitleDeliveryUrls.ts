@@ -1,15 +1,4 @@
-export const IMAGE_SUBTITLE_CODECS = new Set([
-  'pgssub',
-  'dvdsub',
-  'dvbsub',
-  'hdmv_pgs_subtitle',
-  'dvd_subtitle',
-  'xsub',
-]);
-
-/** Returns true when `codec` is a bitmap/image subtitle format requiring server burn-in. */
-export const isImageSubtitleCodec = (codec?: string): boolean =>
-  IMAGE_SUBTITLE_CODECS.has(String(codec || '').toLowerCase());
+import { isImageSubtitleCodec } from '@openwebclient/data-types';
 
 /** Normalizes a relative or absolute Jellyfin URL against `origin`. */
 export const buildAbsoluteUrl = (origin: string, maybeRelative: string): string => {
@@ -32,7 +21,7 @@ export const buildJellyfinSubtitleFallbackUrls = (
   accessToken?: string | null,
 ): ReadonlyArray<string> => {
   const codec = String(stream.Codec || '').toLowerCase();
-  if (!codec || IMAGE_SUBTITLE_CODECS.has(codec)) return [];
+  if (!codec || isImageSubtitleCodec(codec)) return [];
 
   const idx = String(stream.Index ?? 0);
   const base = `${origin}/Videos/${encodeURIComponent(itemId)}/${encodeURIComponent(mediaSourceId)}/Subtitles/${idx}`;

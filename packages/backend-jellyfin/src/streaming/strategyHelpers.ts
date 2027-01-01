@@ -1,7 +1,7 @@
 import type { L0PlaybackProtocol, L0SubtitleDescriptor, TrackSwitchMode } from '@openwebclient/backend-contract/l0';
+import { isImageSubtitleCodec } from '@openwebclient/data-types';
 import {
   buildJellyfinSubtitleFallbackUrls,
-  isImageSubtitleCodec,
   type JellyfinMediaSource,
   type JellyfinMediaStream,
 } from '../playbackMetadata.ts';
