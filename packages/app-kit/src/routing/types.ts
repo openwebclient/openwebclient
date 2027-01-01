@@ -66,7 +66,7 @@ export interface AppNavCapabilityFlags {
 /** Options for building capability-driven primary navigation items. */
 export interface BuildAppNavItemsOptions {
   readonly capabilities?: AppNavCapabilityFlags;
-  readonly labels?: Readonly<Record<string, string>>;
+  readonly labels?: Partial<Readonly<Record<AppViewId, string>>>;
   readonly includeLibraries?: boolean;
   readonly includeLiveTv?: boolean;
   readonly includeComics?: boolean;
