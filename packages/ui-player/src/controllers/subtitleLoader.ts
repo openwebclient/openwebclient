@@ -17,6 +17,8 @@ export interface LoadSubtitlesInput {
   subtitleTimeoutMs?: number;
   assSubtitleUrl?: string | null;
   fontAttachmentUrls?: ReadonlyArray<string>;
+  jassubWorkerUrl?: string;
+  jassubWasmUrl?: string;
   jassubLoader?: () => Promise<JassubConstructorLike | null>;
 }
 
@@ -55,15 +57,16 @@ export const loadPlayerSubtitles = async (
       const bridge = await createLazyJassubBridge({
         video: host._els?.video ?? null,
         fonts: input.fontAttachmentUrls ?? [],
-        ...(input.jassubLoader !== undefined ? { loadConstructor: input.jassubLoader } : {}),
+        workerUrl: input.jassubWorkerUrl,
+        wasmUrl: input.jassubWasmUrl,
+        loadConstructor: input.jassubLoader,
       });
       bridge.loadAssTrack(rawAss);
       host._assBridge = bridge;
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
       host._subtitleLoadError = {
         kind: host._cues.length > 0 ? 'render-error' : 'fetch-error',
-        message: msg || 'ASS subtitle loading failed',
+        message: (err instanceof Error ? err.message : String(err)) || 'ASS subtitle loading failed',
       };
     }
     return;
@@ -109,10 +112,8 @@ export const loadPlayerSubtitles = async (
   }
 
   host._cues = [];
-  if (host._assBridge) {
-    host._assBridge.destroy();
-    host._assBridge = null;
-  }
+  host._assBridge?.destroy();
+  host._assBridge = null;
 };
 
 /** Binds native `<video>.textTracks` `addtrack` and `cuechange` events for immediate embedded caption sync. */
@@ -136,12 +137,8 @@ export const bindNativeTextTrackListeners = (
   };
 
   attachAll();
-  const onAddTrack = (): void => {
-    attachAll();
-    onTracksChanged();
-  };
-
-  if (typeof Reflect.get(list, 'addEventListener') === 'function') {
+  const onAddTrack = (): void => { attachAll(); onTracksChanged(); };
+  if (typeof list.addEventListener === 'function') {
     list.addEventListener('addtrack', onAddTrack);
     cleanups.push(() => list.removeEventListener?.('addtrack', onAddTrack));
   }

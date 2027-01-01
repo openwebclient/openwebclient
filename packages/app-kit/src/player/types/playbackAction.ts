@@ -52,6 +52,21 @@ export interface PlaybackFeedbackLike {
   fail(action: string, message: string): void;
 }
 
+/** Structural constructor signature for a lazily loaded `jassub` / WASM `libass` renderer. */
+export interface JassubConstructorTargetLike {
+  new (options: {
+    video: HTMLVideoElement;
+    subContent: string;
+    workerUrl?: string;
+    wasmUrl?: string;
+    fonts?: ReadonlyArray<string>;
+  }): {
+    setTrack(assContent: string): void;
+    resize?(): void;
+    destroy(): void;
+  };
+}
+
 /** Structural mounted player element interface decoupled from `@openwebclient/ui-player`. */
 export interface MountedPlaybackTargetLike<TDevice = unknown, TEventBus = unknown, TResult = unknown> {
   loadMedia(options: {
@@ -67,6 +82,9 @@ export interface MountedPlaybackTargetLike<TDevice = unknown, TEventBus = unknow
     readonly subtitleRequiresServerBurnIn?: boolean;
     readonly assSubtitleUrl?: string | null;
     readonly fontAttachmentUrls?: ReadonlyArray<string>;
+    readonly jassubWorkerUrl?: string;
+    readonly jassubWasmUrl?: string;
+    readonly jassubLoader?: () => Promise<JassubConstructorTargetLike | null>;
     readonly audioTracks?: ReadonlyArray<string>;
     readonly subtitleTracks?: ReadonlyArray<string>;
   }): Promise<TResult>;
@@ -116,5 +134,8 @@ export interface PlaybackActionControllerOptions<
   ) => Promise<ResolvedPlaybackInfoLike | null> | ResolvedPlaybackInfoLike | null;
   readonly resolveNextItem?: (item: TItem) => Promise<TItem | null> | TItem | null;
   readonly preflightCheck?: (item: TItem) => string | null;
+  readonly jassubWorkerUrl?: string;
+  readonly jassubWasmUrl?: string;
+  readonly jassubLoader?: () => Promise<JassubConstructorTargetLike | null>;
   readonly defaultSource?: TSource;
 }

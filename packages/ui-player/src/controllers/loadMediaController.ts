@@ -30,7 +30,7 @@ export interface LoadPlayerMediaOptions {
   subtitleFallbackUrls?: ReadonlyArray<string>; subtitleRequiresServerBurnIn?: boolean;
   subtitleFetcher?: SubtitleTextFetcher; subtitleTimeoutMs?: number;
   assSubtitleUrl?: string | null; fontAttachmentUrls?: ReadonlyArray<string>;
-  jassubLoader?: () => Promise<JassubConstructorLike | null>;
+  jassubWorkerUrl?: string; jassubWasmUrl?: string; jassubLoader?: () => Promise<JassubConstructorLike | null>;
   audioTracks?: ReadonlyArray<string>; subtitleTracks?: ReadonlyArray<string>;
   skipSegments?: ReadonlyArray<SkipSegment>; autoSkipIntros?: boolean;
   bifBuffer?: Uint8Array | ArrayBuffer | ArrayBufferView | null;
