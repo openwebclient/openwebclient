@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-account",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Zero-framework account, profile, settings, auth, paywall, onboarding, compliance, and server-admin components.",
   "type": "module",
   "sideEffects": false,
@@ -57,12 +57,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/core": "^0.1.17",
-    "@openwebclient/data-types": "^0.2.0",
+    "@openwebclient/core": "^0.1.18",
+    "@openwebclient/data-types": "^0.3.0",
     "@openwebclient/platform-billing": "^0.1.1",
-    "@openwebclient/primitives": "^0.2.0",
-    "@openwebclient/ui-kit": "^0.2.0",
-    "@openwebclient/ui-tokens": "^0.3.0"
+    "@openwebclient/primitives": "^0.3.0",
+    "@openwebclient/ui-kit": "^0.2.1",
+    "@openwebclient/ui-tokens": "^0.3.1"
   },
   "publishConfig": {
     "access": "public"

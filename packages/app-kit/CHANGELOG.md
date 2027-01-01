@@ -1,0 +1,33 @@
+# @openwebclient/app-kit
+
+## 0.5.0
+
+### Minor Changes
+
+- f35a880: Breaking `0.x` untangle of `@openwebclient/app-kit` boot pipeline and 1-hop routing (`#410`):
+  
+  - Extract DOM-free `createPlatformRuntime` owning `deviceContext`, `inputManager`, modality DOM listeners, `switchDeviceTarget()`, and `dispose()`.
+  - Consolidate `createOpenClientApp`, `createMediaBootPreset`, and `createMediaSpaBootPipeline` into a single `createMediaAppBoot` with DOM-free `services()`, single `getShellElements()` lookup in `mount()`, `spatialNav` moved to `mounted`, and opt-in `createTelemetry`.
+  - Unify `mountOpenClientShell` and `routePrefetch` onto a single 1-hop `BoundRoute[]` table (`bindRouteLoaders`) and remove the 4 `@deprecated` exports (`CORE_APP_ROUTES`, `ALL_APP_ROUTES`, `APP_ROUTE_MANIFEST`, `VIEW_COMPONENT_GROUPS`).
+  - Enforce `RFC-005 §4.7` atomic post-`await` shell attribute commits (`data-active-view`, `data-layout-variant`, `data-panel`) in `mountOpenClientShell`.
+- 188b91f: Export `createPlayerTrackBridge` / `PLAYER_TRACK_KIND` from `@openwebclient/app-kit/player` and `IMAGE_SUBTITLE_CODECS` / `isImageSubtitleCodec` from `@openwebclient/data-types`.
+- 2661d9a: Lift `IMAGE_SUBTITLE_CODECS` / `isImageSubtitleCodec` into `@openwebclient/data-types` (re-exported from `@openwebclient/backend-jellyfin`) and lift `createPlayerTrackBridge` / `PLAYER_TRACK_KIND` into `@openwebclient/app-kit/player`.
+
+### Patch Changes
+
+- 7597369: Replace naked string-literal routing unions with frozen `Object.freeze` enum objects and runtime guards (`ROUTE_TIER`/`isRouteTier`, `ROUTE_LAYOUT_VARIANT`/`isRouteLayoutVariant`, `ROUTE_MOUNT_POLICY`/`isRouteMountPolicy`, `COMPONENT_GROUP_ID`/`isComponentGroupId`), add structured `sunset: 1.0.0` metadata to deprecated routing exports, and migrate `apps/workbench/src/app/routes.ts` to 1-hop `compileRoutes` + `bindRouteLoaders`.
+- Updated dependencies [188b91f]
+- Updated dependencies [9412afe]
+- Updated dependencies [2661d9a]
+- Updated dependencies [8da6dfd]
+- Updated dependencies [5cd53c6]
+- Updated dependencies [d1dc678]
+  - @openwebclient/data-types@0.3.0
+  - @openwebclient/ui-tokens@0.3.1
+  - @openwebclient/ui-kit@0.2.1
+  - @openwebclient/ui-chrome@0.3.1
+  - @openwebclient/backend-jellyfin@0.2.1
+  - @openwebclient/primitives@0.3.0
+  - @openwebclient/core@0.1.18
+  - @openwebclient/platform@0.1.16
+  - @openwebclient/client-env-config@0.1.6

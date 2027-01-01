@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/primitives",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Wave-0 zero-dependency isomorphic TypeScript primitives: type guards, HTML escaping, semver comparison, FNV-1a/constant-time comparison, and canonical JSON serialization.",
   "type": "module",
   "sideEffects": false,

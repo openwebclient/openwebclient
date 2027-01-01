@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/platform",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "Slim platform runtime: DeviceContext composition, LRUD/Gamepad input, spatial DOM nav, selectors, debug & automation.",
   "type": "module",
   "sideEffects": false,
@@ -63,9 +63,9 @@
   "dependencies": {
     "@build-once-spa/math": "^0.2.0",
     "@build-once-spa/runtime-base-path": "^0.1.2",
-    "@openwebclient/data-types": "^0.2.0",
-    "@openwebclient/device-profiles": "^0.1.2",
-    "@openwebclient/primitives": "^0.2.0",
+    "@openwebclient/data-types": "^0.3.0",
+    "@openwebclient/device-profiles": "^0.2.0",
+    "@openwebclient/primitives": "^0.3.0",
     "@openwebclient/spatial-nav": "^0.1.1"
   },
   "publishConfig": {
@@ -89,6 +89,6 @@
     "node": ">=22.18.0"
   },
   "devDependencies": {
-    "@openwebclient/core": "^0.1.17"
+    "@openwebclient/core": "^0.1.18"
   }
 }

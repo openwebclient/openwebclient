@@ -1,0 +1,17 @@
+# @openwebclient/ui-catalog
+
+## 0.2.1
+
+### Patch Changes
+
+- 6b9cf00: Compact-world closed-world enums, runtime guards, and protocol constant sweep across `ui-catalog`, `ui-account`, `ui-reader`, and `ui-recycler`.
+- Updated dependencies [188b91f]
+- Updated dependencies [9412afe]
+- Updated dependencies [2661d9a]
+- Updated dependencies [8da6dfd]
+- Updated dependencies [5cd53c6]
+  - @openwebclient/data-types@0.3.0
+  - @openwebclient/ui-tokens@0.3.1
+  - @openwebclient/ui-kit@0.2.1
+  - @openwebclient/primitives@0.3.0
+  - @openwebclient/core@0.1.18

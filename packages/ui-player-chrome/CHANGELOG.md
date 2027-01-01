@@ -1,0 +1,16 @@
+# @openwebclient/ui-player-chrome
+
+## 0.1.3
+
+### Patch Changes
+
+- 7183f15: Replace inline/naked string unions, bare-literal guard chains, and repeated `sbc-*`, `data-*`, `.key`, and threshold literals with frozen `Object.freeze({...} as const)` closed-world enums, runtime `is*` guards, and protocol constant maps across `ui-player` and `ui-player-chrome`.
+- Updated dependencies [188b91f]
+- Updated dependencies [9412afe]
+- Updated dependencies [2661d9a]
+- Updated dependencies [8da6dfd]
+  - @openwebclient/data-types@0.3.0
+  - @openwebclient/ui-kit@0.2.1
+  - @openwebclient/primitives@0.3.0
+  - @openwebclient/media-parsers@0.1.4
+  - @openwebclient/media-syncplay@0.1.3

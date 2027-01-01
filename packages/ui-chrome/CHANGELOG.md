@@ -1,0 +1,17 @@
+# @openwebclient/ui-chrome
+
+## 0.3.1
+
+### Patch Changes
+
+- 9412afe: Compact-world Slice 1: replace inline string unions and bare-literal guard chains in `ui-tokens`, `ui-kit`, and `ui-chrome` with frozen `Object.freeze({...} as const)` enums, derived union types, `is*` runtime guards, and canonical `SBC_EVENTS` / `SBC_DATA_ATTRS` / `KEYBOARD_KEY` / `ERROR_CODE_PREFIX` constants.
+- d1dc678: Lift repeated open-state, aria-disabled, theme polarity, and auto-layout discriminants in ui-chrome and ui-account to frozen enum constants with runtime guards.
+- Updated dependencies [188b91f]
+- Updated dependencies [9412afe]
+- Updated dependencies [2661d9a]
+- Updated dependencies [8da6dfd]
+- Updated dependencies [5cd53c6]
+  - @openwebclient/data-types@0.3.0
+  - @openwebclient/ui-tokens@0.3.1
+  - @openwebclient/ui-kit@0.2.1
+  - @openwebclient/primitives@0.3.0
