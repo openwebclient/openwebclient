@@ -2,8 +2,8 @@ import { SBC_Z_INDEX } from '@openwebclient/ui-tokens';
 
 /** Compact popover styles for `<sbc-account-menu>` using standard CSS variables. */
 export const ACCOUNT_MENU_STYLES =
-  `:host{display:none;position:fixed;top:58px;right:16px;z-index:${SBC_Z_INDEX.MODAL};font-family:var(--sbc-font-sans)}` +
-  `:host([open]){display:block}` +
+  `:host{display:none;pointer-events:none;font-family:var(--sbc-font-sans)}` +
+  `:host([open]){display:block;pointer-events:auto;position:fixed;top:58px;right:16px;z-index:${SBC_Z_INDEX.OVERLAY_PANEL}}` +
   `.menu{width:min(300px,calc(100vw - 24px));background:var(--sbc-surface-glass);border:1px solid var(--sbc-border-strong);border-radius:var(--sbc-radius-md);box-shadow:0 20px 48px rgba(0,0,0,.58);backdrop-filter:blur(18px) saturate(140%);color:var(--sbc-text);overflow:hidden}` +
   `.header{display:flex;align-items:center;gap:.72rem;padding:.85rem .95rem;border-bottom:1px solid var(--sbc-border)}` +
   `.avatar{width:38px;height:38px;border-radius:999px;background:var(--sbc-surface-alt);border:1px solid var(--sbc-border);display:grid;place-items:center;font-size:.78rem;font-weight:800;flex-shrink:0}` +

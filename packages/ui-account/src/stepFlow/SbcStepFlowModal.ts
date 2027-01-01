@@ -4,13 +4,18 @@ import {
   type AuthFlowStepSpec,
   type AuthFlowStepStatus,
 } from '@openwebclient/data-types/account';
-import { BaseElement, emitComponentEvent, ensureShadowRoot, isKeyboardEventLike, isObjectLike } from '@openwebclient/ui-kit/dom-utils';
-import { captureStepDraftValues, findNextVisibleStepIndex, renderStepFlowMarkup, resolveStepFields } from './stepFlowDom.ts';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, isKeyboardEventLike } from '@openwebclient/ui-kit/dom-utils';
+import {
+  captureStepDraftValues,
+  captureVisibleFocusTarget,
+  findNextVisibleStepIndex,
+  renderStepFlowMarkup,
+  resolveStepFields,
+  restoreFocusSafely,
+  type FocusableTarget,
+} from './stepFlowDom.ts';
 import { STEP_FLOW_CLOSE_REASON, STEP_FLOW_EVENT, type StepFlowCloseReason } from './stepFlowEvents.ts';
 import { createBrowserHistoryPort, StepFlowHistoryController, type StepFlowHistoryPort } from './stepFlowHistory.ts';
-
-interface FocusableTarget { focus?: () => void }
-const toFocusable = (val: unknown): FocusableTarget | null => (isObjectLike(val) ? val : null);
 
 /** Centered dismissible stepped modal (`<sbc-step-flow-modal>`) executing any `AuthFlowPlugin`. */
 export class SbcStepFlowModal extends BaseElement {
@@ -47,13 +52,9 @@ export class SbcStepFlowModal extends BaseElement {
   openFlow(plugin?: AuthFlowPlugin): void {
     if (plugin) this._plugin = plugin;
     this.resetFlowState();
+    this._previousFocus = captureVisibleFocusTarget(this);
     this._open = true;
     this.toggleAttribute?.('open', true);
-
-    if (typeof document !== 'undefined') {
-      const active = toFocusable(document.activeElement);
-      this._previousFocus = active && active !== this ? active : null;
-    }
 
     this._historyCtrl.attach(() => this.handlePopBack());
     this.render();
@@ -67,7 +68,7 @@ export class SbcStepFlowModal extends BaseElement {
     this._historyCtrl.detach();
     this.render();
 
-    this._previousFocus?.focus?.();
+    restoreFocusSafely(this._previousFocus, this);
     this._previousFocus = null;
     emitComponentEvent(this, STEP_FLOW_EVENT.CLOSE, { reason });
   }
@@ -127,7 +128,7 @@ export class SbcStepFlowModal extends BaseElement {
     if (!root) return;
     const currentIdx = this._historyStack[this._historyStack.length - 1] ?? 0;
     const step = this._plugin?.steps[currentIdx] ?? null;
-    if (!step || !this._plugin) { root.innerHTML = renderStepFlowMarkup(null); return; }
+    if (!this._open || !step || !this._plugin) { root.innerHTML = renderStepFlowMarkup(null); return; }
 
     root.innerHTML = renderStepFlowMarkup({
       step, stepPosition: currentIdx + 1, totalSteps: this._plugin.steps.length,

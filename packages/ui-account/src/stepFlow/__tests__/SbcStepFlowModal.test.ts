@@ -157,4 +157,50 @@ describe('SbcStepFlowModal', () => {
       else (globalThis as { document?: unknown }).document = prevDoc;
     }
   });
+
+  it('renders empty style-only markup when closed, lifts z-index above NAV_BAR/DEVTOOLS_DOCK, and reconciles history on dismiss', () => {
+    const history = createMockHistory();
+    const { el, root } = mountComponent(SbcStepFlowModal);
+    el.historyPort = history;
+    el.plugin = createTwoStepPlugin();
+
+    assert.equal(root.querySelector('.backdrop'), null);
+    assert.equal(root.querySelector('.dialog'), null);
+    assert.ok(root.innerHTML.includes(':host{display:none;pointer-events:none;'));
+    assert.ok(root.innerHTML.includes(':host([open]){display:grid;pointer-events:auto;position:fixed;inset:0;z-index:75;'));
+
+    el.openFlow();
+    assert.ok(root.querySelector('.backdrop'));
+    assert.ok(root.querySelector('.dialog'));
+    assert.equal(history.pushed.length, 1);
+
+    el.close(STEP_FLOW_CLOSE_REASON.CLOSE_BUTTON);
+    assert.equal(root.querySelector('.backdrop'), null);
+    assert.equal(root.querySelector('.dialog'), null);
+    assert.equal(history.pushed.length, 0);
+  });
+
+  it('skips hidden <sbc-account-menu> and disconnected elements when capturing/restoring focus', () => {
+    let menuFocused = false;
+    let bodyFocused = false;
+    const closedMenu = { tagName: 'SBC-ACCOUNT-MENU', hasAttribute: () => false, isConnected: true, focus: () => { menuFocused = true; } };
+    const prevDoc = (globalThis as { document?: unknown }).document;
+    (globalThis as { document?: unknown }).document = {
+      activeElement: closedMenu,
+      body: { focus: () => { bodyFocused = true; } },
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    };
+    try {
+      const { el } = mountComponent(SbcStepFlowModal);
+      el.historyPort = createMockHistory();
+      el.openFlow(createTwoStepPlugin());
+      el.close(STEP_FLOW_CLOSE_REASON.BACKDROP);
+      assert.equal(menuFocused, false);
+      assert.equal(bodyFocused, true);
+    } finally {
+      if (prevDoc === undefined) delete (globalThis as { document?: unknown }).document;
+      else (globalThis as { document?: unknown }).document = prevDoc;
+    }
+  });
 });

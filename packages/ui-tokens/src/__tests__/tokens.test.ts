@@ -20,6 +20,10 @@ describe('ui-tokens Wave-0 design tokens & zero-dependency contract', () => {
 
   it('re-exports all public symbols from the root barrel and defines dark + light semantic tokens', () => {
     assert.equal(barrel.SBC_DESIGN_TOKENS, SBC_DESIGN_TOKENS);
+    assert.ok(barrel.SBC_Z_INDEX.MODAL > 0);
+    assert.ok(barrel.SBC_Z_INDEX.MODAL_BACKDROP > barrel.SBC_Z_INDEX.DEVTOOLS_DOCK);
+    assert.ok(barrel.SBC_Z_INDEX.MODAL_PANEL > barrel.SBC_Z_INDEX.MODAL_BACKDROP);
+    assert.ok(barrel.SBC_Z_INDEX.MODAL_BACKDROP > barrel.SBC_Z_INDEX.NAV_BAR);
     assert.equal(typeof barrel.adoptSharedStyles, 'function');
     assert.equal(typeof barrel.applyTheme, 'function');
     assert.equal(typeof barrel.applyDisplayTheme, 'function');

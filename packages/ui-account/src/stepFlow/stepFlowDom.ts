@@ -6,8 +6,44 @@ import {
   type AuthFlowStepSpec,
   type AuthFlowStepStatus,
 } from '@openwebclient/data-types/account';
-import { escapeHtml, readElementValue } from '@openwebclient/ui-kit/dom-utils';
+import { escapeHtml, isObjectLike, readElementValue } from '@openwebclient/ui-kit/dom-utils';
 import { STEP_FLOW_STYLES } from './stepFlowStyles.ts';
+
+/** Minimal structural interface for safely capturing and restoring DOM focus across Shadow DOM boundaries. */
+export interface FocusableTarget {
+  focus?: () => void; blur?: () => void; isConnected?: boolean;
+  tagName?: string; hasAttribute?: (name: string) => boolean; getClientRects?: () => { length: number };
+}
+
+const toFocusable = (val: unknown): FocusableTarget | null => (isObjectLike(val) ? val : null);
+
+/** Returns true when `target` is a connected, visible, focusable element (excluding closed `<sbc-account-menu>`). */
+export const isVisibleFocusable = (target: FocusableTarget | null): target is FocusableTarget => {
+  if (!target || typeof target.focus !== 'function' || target.isConnected === false) return false;
+  if (target.tagName?.toUpperCase() === 'SBC-ACCOUNT-MENU' && target.hasAttribute && !target.hasAttribute('open')) return false;
+  if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && typeof Element !== 'undefined' && target instanceof Element) {
+    const style = window.getComputedStyle(target);
+    if (style.display === 'none' || style.visibility === 'hidden' || target.getClientRects().length === 0) return false;
+  }
+  return true;
+};
+
+/** Captures the currently focused visible element outside `host`, skipping hidden menus and `body`. */
+export const captureVisibleFocusTarget = (host: unknown): FocusableTarget | null => {
+  if (typeof document === 'undefined') return null;
+  const active = toFocusable(document.activeElement);
+  if (!active || active === host || active === document.body || active === document.documentElement) return null;
+  return isVisibleFocusable(active) ? active : null;
+};
+
+/** Restores focus to `target` if still connected and visible; otherwise blurs `host` and focuses `document.body`. */
+export const restoreFocusSafely = (target: FocusableTarget | null, host: unknown): void => {
+  if (isVisibleFocusable(target)) { target.focus?.(); return; }
+  if (typeof document === 'undefined') return;
+  const active = toFocusable(document.activeElement);
+  if (active === host) active?.blur?.();
+  toFocusable(document.body)?.focus?.();
+};
 
 /** Finds the first step index at or after `startIndex` whose `shouldSkip` predicate returns false. */
 export const findNextVisibleStepIndex = (
