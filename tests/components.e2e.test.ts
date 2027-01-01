@@ -1452,6 +1452,21 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
         await sendComicsCdp('Runtime.evaluate', {
           expression: `document.querySelector('sbc-account-menu')?.shadowRoot?.querySelector('button.primary-cta')?.click()`,
         });
+        let settingsCtaReady = false;
+        const settingsCtaDeadline = Date.now() + 6000;
+        while (Date.now() < settingsCtaDeadline) {
+          await new Promise((r) => setTimeout(r, 120));
+          const res = await sendComicsCdp('Runtime.evaluate', {
+            expression: `Boolean(window.location.pathname.endsWith('/settings') && document.querySelector('button[data-settings-connect-cta="true"]'))`,
+            returnByValue: true,
+          });
+          if ((res['result'] as { value?: boolean } | undefined)?.value) { settingsCtaReady = true; break; }
+        }
+        assert.equal(settingsCtaReady, true, 'Guest profile overlay CTA must navigate to /settings with unified connection CTA');
+
+        await sendComicsCdp('Runtime.evaluate', {
+          expression: `document.querySelector('button[data-settings-connect-cta="true"]')?.click()`,
+        });
         let stepModalOpen = false;
         const modalDeadline = Date.now() + 6000;
         while (Date.now() < modalDeadline) {
@@ -1462,7 +1477,22 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
           });
           if ((res['result'] as { value?: boolean } | undefined)?.value) { stepModalOpen = true; break; }
         }
-        assert.equal(stepModalOpen, true, 'Clicking Connect/Switch Server CTA must open <sbc-step-flow-modal>');
+        assert.equal(stepModalOpen, true, 'Clicking /settings Configure Backend CTA must open <sbc-step-flow-modal>');
+
+        await sendComicsCdp('Runtime.evaluate', {
+          expression: `document.querySelector('sbc-step-flow-modal')?.shadowRoot?.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }))`,
+        });
+        let serverStepReady = false;
+        const serverStepDeadline = Date.now() + 4000;
+        while (Date.now() < serverStepDeadline) {
+          await new Promise((r) => setTimeout(r, 100));
+          const res = await sendComicsCdp('Runtime.evaluate', {
+            expression: `Boolean(document.querySelector('sbc-step-flow-modal')?.shadowRoot?.querySelector('input[name="serverUrl"]'))`,
+            returnByValue: true,
+          });
+          if ((res['result'] as { value?: boolean } | undefined)?.value) { serverStepReady = true; break; }
+        }
+        assert.equal(serverStepReady, true, 'Submitting Step 1 DI layer must advance to Step 3 serverUrl probe');
 
         await sendComicsCdp('Runtime.evaluate', {
           expression: `(() => {

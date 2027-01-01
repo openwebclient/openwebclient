@@ -91,7 +91,7 @@ describe('@openwebclient/client-env-config security, schema, and overlays (#393)
     assert.equal(merged.config.defaults.defaultBackendFlavor, 'ott');
 
     await assert.rejects(
-      () => verifyRuntimeConfigOverlay({ ...overlay, payload: { label: 'Tampered' } }, secret),
+      () => verifyRuntimeConfigOverlay({ ...overlay, payload: { label: 'Tampered' } }, secret, { nowMs: Date.parse('2026-12-28T00:00:00.000Z') }),
       (err: unknown) => err instanceof ClientEnvConfigError && err.code === 'INVALID_OVERLAY_SIGNATURE',
     );
     await assert.rejects(
