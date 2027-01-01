@@ -13,11 +13,17 @@ import { runTvBudgetBenchmark } from '../scripts/benchmark-tv-budgets.ts';
 import { mountComponent } from './helpers/domTestHarness.ts';
 
 describe('Smart TV Performance Budgets, Zero-Leak Teardown & Lazy JASSUB / Shaka Demo', () => {
-  it('stays strictly under Smart TV gzipped bundle-size budgets across all 60 Web Components', async () => {
+  it('stays strictly under Smart TV gzipped bundle-size budgets across all per-domain ceilings', async () => {
     const report = await runTvBudgetBenchmark();
     assert.equal(report.ok, true, `Smart TV bundle budget exceeded: ${report.violations.join('; ')}`);
     assert.ok(report.fullLibrary.files > 100);
+    assert.ok(report.domains.core.gzipKb <= report.budgetsGzipKb.core);
+    assert.ok(report.domains.platform.gzipKb <= report.budgetsGzipKb.platform);
     assert.ok(report.corePlusPlatformGzipKb <= report.budgetsGzipKb.corePlusPlatform);
+    assert.ok(report.domains.backend.gzipKb <= report.budgetsGzipKb.backend);
+    assert.ok(report.domains.media.gzipKb <= report.budgetsGzipKb.media);
+    assert.ok(report.domains.chrome.gzipKb <= report.budgetsGzipKb.chrome);
+    assert.ok(report.domains.components.gzipKb <= report.budgetsGzipKb.components);
     assert.ok(report.fullLibrary.gzipKb <= report.budgetsGzipKb.fullLibrary60Components);
   });
 
