@@ -1,4 +1,5 @@
 import { MIDNIGHT_CINEMA_THEME } from './presets.ts';
+import { THEME_POLARITY } from './themeEnums.ts';
 import type {
   ThemeBrand,
   ThemeDefinition,
@@ -44,7 +45,7 @@ const LIGHT_BASE_PALETTE: Partial<ThemePalette> = Object.freeze({
 
 /** Builds an immutable `ThemeDefinition` by merging compact polarity defaults and overrides. */
 export const createThemePreset = (spec: ThemePresetSpec): ThemeDefinition => {
-  const polarityDefaults = spec.polarity === 'light' ? LIGHT_BASE_PALETTE : {};
+  const polarityDefaults = spec.polarity === THEME_POLARITY.LIGHT ? LIGHT_BASE_PALETTE : {};
   return Object.freeze({
     ...MIDNIGHT_CINEMA_THEME,
     id: spec.id,

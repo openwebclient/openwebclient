@@ -3,7 +3,20 @@ import type { EventBus } from './types.ts';
 
 const RTL_LOCALES = new Set(['ar', 'he', 'fa', 'ur']);
 
-export type TextDirection = 'ltr' | 'rtl';
+/** Canonical document reading directions supported by `createI18n` and SSR rendering. */
+export const TEXT_DIRECTION = /*#__PURE__*/ Object.freeze({
+  LTR: 'ltr',
+  RTL: 'rtl',
+} as const);
+
+/** Document reading direction (`ltr` or `rtl`). */
+export type TextDirection = (typeof TEXT_DIRECTION)[keyof typeof TEXT_DIRECTION];
+
+const TEXT_DIRECTIONS: ReadonlySet<string> = new Set(Object.values(TEXT_DIRECTION));
+
+/** Runtime type guard verifying whether a value is a canonical `TextDirection`. */
+export const isTextDirection = (value: unknown): value is TextDirection =>
+  typeof value === 'string' && TEXT_DIRECTIONS.has(value);
 
 /** Initial locale, translation dictionaries, and EventBus options for `createI18n`. */
 export interface CreateI18nOptions {
@@ -33,7 +46,7 @@ export const createI18n = ({
 
   const getDirection = (loc = activeLocale): TextDirection => {
     const lang = (String(loc || 'en').split('-')[0] ?? 'en').toLowerCase();
-    return RTL_LOCALES.has(lang) ? 'rtl' : 'ltr';
+    return RTL_LOCALES.has(lang) ? TEXT_DIRECTION.RTL : TEXT_DIRECTION.LTR;
   };
 
   const setLocale = (nextLocale: string): { locale: string; dir: TextDirection } => {

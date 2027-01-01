@@ -1,3 +1,4 @@
+import type { TextDirection } from '../i18n.ts';
 import { escapeHtmlAttr } from './escapeHtml.ts';
 import type { SeoMetadataInput } from './seoMetadataManager.ts';
 
@@ -5,7 +6,7 @@ import type { SeoMetadataInput } from './seoMetadataManager.ts';
 export interface SsrDocumentInput {
   readonly basePath: string;
   readonly lang?: string;
-  readonly dir?: 'ltr' | 'rtl';
+  readonly dir?: TextDirection;
   readonly seo: SeoMetadataInput;
   readonly bodyHtml: string;
   readonly initialState?: Record<string, unknown>;

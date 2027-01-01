@@ -1,6 +1,21 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { installDebugInspector, redactSensitiveValue } from '../index.ts';
+import {
+  DEBUG_SLICE_KEY,
+  installDebugInspector,
+  isDebugSliceKey,
+  redactSensitiveValue,
+} from '../index.ts';
+
+describe('DEBUG_SLICE_KEY', () => {
+  it('freezes slice keys and validates values via isDebugSliceKey', () => {
+    assert.equal(Object.isFrozen(DEBUG_SLICE_KEY), true);
+    assert.equal(isDebugSliceKey(DEBUG_SLICE_KEY.APP), true);
+    assert.equal(isDebugSliceKey(DEBUG_SLICE_KEY.DEVICE), true);
+    assert.equal(isDebugSliceKey('unknown'), false);
+    assert.equal(isDebugSliceKey(123), false);
+  });
+});
 
 describe('redactSensitiveValue', () => {
   it('redacts built-in and extra sensitive keys case-insensitively across nested structures', () => {

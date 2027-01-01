@@ -30,7 +30,9 @@ export {
   type SentryLike,
 } from './observabilitySinks.ts';
 export {
+  CLIENT_OPS_SIGNAL_KIND,
   createOpsSignalsClient,
+  isClientOpsSignalKind,
   type ClientMemoryMetrics,
   type ClientOpsSignal,
   type ClientOpsSignalKind,

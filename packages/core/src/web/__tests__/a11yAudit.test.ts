@@ -1,12 +1,22 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  A11Y_VIOLATION_SEVERITY,
   computeContrastRatio,
+  isA11yViolationSeverity,
   runA11yAudit,
   type A11yNodeLike,
 } from '#core/web/a11yAudit';
 
 describe('a11yAudit', () => {
+  it('freezes A11Y_VIOLATION_SEVERITY and validates values via isA11yViolationSeverity', () => {
+    assert.equal(Object.isFrozen(A11Y_VIOLATION_SEVERITY), true);
+    assert.equal(isA11yViolationSeverity(A11Y_VIOLATION_SEVERITY.ERROR), true);
+    assert.equal(isA11yViolationSeverity(A11Y_VIOLATION_SEVERITY.WARNING), true);
+    assert.equal(isA11yViolationSeverity('info'), false);
+    assert.equal(isA11yViolationSeverity(null), false);
+  });
+
   it('should compute WCAG 2.1 contrast ratios accurately', () => {
     assert.equal(computeContrastRatio('#ffffff', '#000000'), 21);
     assert.equal(computeContrastRatio('#000', '#000'), 1);

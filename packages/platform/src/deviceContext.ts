@@ -2,6 +2,7 @@ import { isPackagedAppRuntime } from '@build-once-spa/runtime-base-path';
 import {
   CLIENT_CLASSES,
   DEVICE_CONTEXT_GETTERS,
+  DeployedDeviceKey,
   PLATFORM_PROFILES,
   resolveDeviceContextKey,
 } from '@openwebclient/device-profiles';
@@ -70,7 +71,7 @@ export const createDeviceContext = ({
 
   const getter = isKnownDeviceTarget(resolvedTarget)
     ? DEVICE_CONTEXT_GETTERS[resolvedTarget]
-    : DEVICE_CONTEXT_GETTERS['desktop-web'];
+    : DEVICE_CONTEXT_GETTERS[DeployedDeviceKey.DESKTOP_WEB];
   const ctxOpts: DeviceContextOptions = {
     userAgent,
     ...(runtimeGlobal !== undefined ? { runtimeGlobal } : {}),

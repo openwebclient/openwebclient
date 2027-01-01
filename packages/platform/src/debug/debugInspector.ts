@@ -1,3 +1,4 @@
+import { DEBUG_SLICE_KEY, isDebugSliceKey, type DebugSliceKey } from './constants.ts';
 import { isSensitiveKey, redactSensitiveValue } from './redactSensitive.ts';
 import type {
   DebugAppInfo,
@@ -67,8 +68,12 @@ export const installDebugInspector = (options: DebugInspectorOptions = {}): Debu
   const getDevice = (): unknown => read(options.getDeviceState);
   const getFlags = (): unknown => read(options.getFlagsState);
 
-  const appSlices: Record<string, () => unknown> = {
-    app: getAppInfo, store: getStore, player: getPlayer, device: getDevice, flags: getFlags,
+  const appSlices: Readonly<Record<DebugSliceKey, () => unknown>> = {
+    [DEBUG_SLICE_KEY.APP]: getAppInfo,
+    [DEBUG_SLICE_KEY.STORE]: getStore,
+    [DEBUG_SLICE_KEY.PLAYER]: getPlayer,
+    [DEBUG_SLICE_KEY.DEVICE]: getDevice,
+    [DEBUG_SLICE_KEY.FLAGS]: getFlags,
   };
 
   const getSlice = (key: string): unknown => {
@@ -76,7 +81,7 @@ export const installDebugInspector = (options: DebugInspectorOptions = {}): Debu
     if (store !== null && typeof store === 'object' && Object.hasOwn(store, key)) {
       return isSensitiveKey(key, extra) ? '[REDACTED]' : redact(Reflect.get(store, key));
     }
-    const val = Object.hasOwn(appSlices, key) ? appSlices[key]?.() : undefined;
+    const val = isDebugSliceKey(key) ? appSlices[key]() : undefined;
     return val === undefined ? undefined : isSensitiveKey(key, extra) ? '[REDACTED]' : val;
   };
 
