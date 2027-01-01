@@ -169,7 +169,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@build-once-spa/app-boot": "^0.2.0",
+    "@build-once-spa/app-boot": "^0.4.0",
     "@build-once-spa/client-router": "^0.3.0",
     "@openwebclient/backend-jellyfin": "^0.2.0",
     "@openwebclient/client-env-config": "^0.1.5",

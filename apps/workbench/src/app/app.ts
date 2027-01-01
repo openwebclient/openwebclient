@@ -52,7 +52,7 @@ export const bootWorkbench = async (): Promise<void> => {
     registerShellComponents: () => registerComponentGroup(COMPONENT_GROUP_ID.SHELL),
     initTheme: () => { loadWorkbenchGlossary(); initWorkbenchTheme(); },
     getShellElements: () => getOrQueryElements(),
-    getInitialTargetId: (env) => env?.urlQuery['target'] || DeployedDeviceKey.DESKTOP_WEB,
+    getInitialTargetId: (env) => env.urlQuery['target'] || DeployedDeviceKey.DESKTOP_WEB,
     createTelemetry: ({ appName, targetId }) => {
       const getMountedCount = () => getComponentMemoryStats().mountedCount;
       const getReclaimedCount = () => getDefaultViewportReclaimer().getStats().reclaimedCount;
@@ -81,7 +81,6 @@ export const bootWorkbench = async (): Promise<void> => {
       profileMode: SIDE_NAV_PROFILE_MODE.MENU,
     }),
     start: async ({ env, services, mounted, onDispose }) => {
-      if (!env || !services || !mounted) return;
       const resolvedEls = getOrQueryElements();
       await startWorkbench({
         env: { els: resolvedEls, urlQuery: env.urlQuery },
