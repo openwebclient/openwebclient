@@ -1,5 +1,14 @@
 # @openwebclient/app-kit
 
+## 0.5.1
+
+### Patch Changes
+
+- 32629ab: Lift repeated L0 discriminants (`CAPTION_TRACK_MODE`, `PLAYER_SKIP_MODE`, `PLAYER_QUALITY_CEILING`, `CATALOG_STREAM_FORMAT`, `TRACK_TOGGLE_MODE`, and `THEME_POLARITY`) into frozen enums with runtime `is*` guards across `ui-player` and `app-kit`.
+- Updated dependencies [992b9bb]
+  - @openwebclient/middleware@0.1.5
+  - @openwebclient/ui-kit@0.2.2
+
 ## 0.5.0
 
 ### Minor Changes
