@@ -14,6 +14,12 @@ export {
 export { createPlaybackActionController } from './playbackActionController.ts';
 export { createUniversalTrackCoordinator } from './trackCoordinator.ts';
 export {
+  createPlayerTrackBridge,
+  isPlayerTrackKind,
+  PLAYER_TRACK_KIND,
+  PLAYER_TRACK_KINDS,
+} from './playerTrackBridge.ts';
+export {
   createLazyPlaybackController,
   type LazyPlaybackBaseState,
   type LazyPlaybackController,
@@ -47,6 +53,15 @@ export type {
   TrackRenegotiationResolveOptions,
   UniversalTrackCoordinator,
   UniversalTrackCoordinatorDeps,
+} from './types/index.ts';
+export type {
+  PlayerSidecarSubtitleRoute,
+  PlayerTrackBridge,
+  PlayerTrackBridgeDeps,
+  PlayerTrackBridgeElementLike,
+  PlayerTrackBridgeTrackInput,
+  PlayerTrackKind,
+  PlayerTrackRenegotiationOptions,
 } from './types/index.ts';
 export type {
   MediaSegmentRecord,

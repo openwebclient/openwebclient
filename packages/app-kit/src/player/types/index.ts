@@ -29,3 +29,12 @@ export type {
   UniversalTrackCoordinator,
   UniversalTrackCoordinatorDeps,
 } from './trackCoordinator.ts';
+export type {
+  PlayerSidecarSubtitleRoute,
+  PlayerTrackBridge,
+  PlayerTrackBridgeDeps,
+  PlayerTrackBridgeElementLike,
+  PlayerTrackBridgeTrackInput,
+  PlayerTrackKind,
+  PlayerTrackRenegotiationOptions,
+} from './playerTrackBridge.ts';

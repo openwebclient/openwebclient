@@ -1,15 +1,6 @@
-export const IMAGE_SUBTITLE_CODECS = new Set([
-  'pgssub',
-  'dvdsub',
-  'dvbsub',
-  'hdmv_pgs_subtitle',
-  'dvd_subtitle',
-  'xsub',
-]);
+import { IMAGE_SUBTITLE_CODECS, isImageSubtitleCodec } from '@openwebclient/data-types';
 
-/** Returns true when `codec` is a bitmap/image subtitle format requiring server burn-in. */
-export const isImageSubtitleCodec = (codec?: string): boolean =>
-  IMAGE_SUBTITLE_CODECS.has(String(codec || '').toLowerCase());
+export { IMAGE_SUBTITLE_CODECS, isImageSubtitleCodec };
 
 /** Normalizes a relative or absolute Jellyfin URL against `origin`. */
 export const buildAbsoluteUrl = (origin: string, maybeRelative: string): string => {
