@@ -28,4 +28,4 @@ jobs:
       run-quality-check: false
       run-pr-gate: true
       require-ticket: true
-      gov-cli: npx --yes @build-once-spa/governance@0.34.0
+      gov-cli: npm exec --no -- build-once-gov
