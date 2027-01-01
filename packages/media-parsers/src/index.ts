@@ -16,6 +16,16 @@ export {
   parseSubtitles,
 } from './subtitleParser.ts';
 export {
+  applySubtitleOffset,
+  normalizeSubtitleCues,
+  selectPreferredAudioTrack,
+  selectPreferredSubtitleTrack,
+  type AudioTrackPolicy,
+  type AudioTrackPolicyCandidate,
+  type SubtitleTrackPolicy,
+  type SubtitleTrackPolicyCandidate,
+} from './subtitlePolicy.ts';
+export {
   decodeCbzArchive,
   type BookUrlApiLike,
   type DecodeBookArchiveOptions,

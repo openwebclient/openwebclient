@@ -106,11 +106,17 @@ export const setPlayerQualityCeiling = (host: VideoPlayerHostLike, rawCeiling: u
   return prefs.qualityCeiling;
 };
 
+const applySubtitleStyle = (host: VideoPlayerHostLike, prefs: PlayerPreferences): void => {
+  if (!prefs.subtitleStyle) return;
+  host._state = { ...host._state, subtitleStyle: { ...host._state.subtitleStyle, ...prefs.subtitleStyle } };
+};
+
 /** Re-applies persisted speed and quality after a new stream/adapter attaches. */
 export const applyStoredPlaybackControls = (host: VideoPlayerHostLike): void => {
   const prefs = getPlayerPreferences();
   applySpeed(host, prefs.playbackSpeed, { emit: false, announce: false });
   applyQuality(host, prefs.qualityCeiling, { emit: false, announce: false });
+  applySubtitleStyle(host, prefs);
   markSynced(host, prefs);
 };
 
@@ -119,6 +125,7 @@ export const bindPlayerPlaybackPreferences = (host: VideoPlayerHostLike): () => 
   const initial = getPlayerPreferences();
   applySpeed(host, initial.playbackSpeed, { emit: false, announce: false });
   applyQuality(host, initial.qualityCeiling, { emit: false, announce: false });
+  applySubtitleStyle(host, initial);
   markSynced(host, initial);
 
   const unsubscribe = subscribePlayerPreferences((prefs) => {
@@ -130,6 +137,7 @@ export const bindPlayerPlaybackPreferences = (host: VideoPlayerHostLike): () => 
     if (prefs.qualityCeiling !== previous.ceiling) {
       applyQuality(host, prefs.qualityCeiling, { emit: true, announce: true });
     }
+    applySubtitleStyle(host, prefs);
 
     markSynced(host, prefs);
   });

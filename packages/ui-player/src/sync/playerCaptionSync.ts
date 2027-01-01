@@ -1,4 +1,4 @@
-import { formatSubtitleStyleCss, getActiveCues } from '@openwebclient/media-parsers/subtitles';
+import { applySubtitleOffset, formatSubtitleStyleCss, getActiveCues } from '@openwebclient/media-parsers/subtitles';
 import type { SubtitleCue } from '@openwebclient/media-core/types';
 import { DEFAULT_SUBTITLE_DIAGNOSTICS, type PlayerViewState, type SubtitleDiagnostics } from '../constants.ts';
 import type { PlayerElements } from '../template.ts';
@@ -62,10 +62,11 @@ export const syncCaption = (
   if (enabled) {
     const pos = state.positionSec || 0;
     if (!text && cues.length > 0) {
-      let active = getActiveCues(cues, pos);
+      const effectiveCues = state.subtitleOffsetMs ? applySubtitleOffset(cues, state.subtitleOffsetMs) : cues;
+      let active = getActiveCues(effectiveCues, pos);
       const startOffset = liveCtx?.liveStartPosSec ?? null;
       if (active.length === 0 && state.isLive && startOffset !== null && startOffset > 0) {
-        active = getActiveCues(cues, Math.max(0, pos - startOffset));
+        active = getActiveCues(effectiveCues, Math.max(0, pos - startOffset));
       }
       text = active.map((c) => c.text).join('\n');
     }

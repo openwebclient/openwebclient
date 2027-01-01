@@ -1,4 +1,5 @@
 import { resolveNextPlayableItem, resolvePlayableCatalogItem } from '../catalog/resolvePlayableItem.ts';
+import { resolveInitialSubtitlePolicy } from './subtitleForwarding.ts';
 import type {
   PlaybackActionControllerOptions,
   PlaybackActionItemLike,
@@ -44,6 +45,10 @@ export const createPlaybackActionController = <
       const assSubtitleUrl = resolvedInfo?.assSubtitleUrl ?? fullItem.assSubtitleUrl ?? null;
       const subtitlesUrl = resolvedInfo?.subtitlesUrl ?? fullItem.subtitlesUrl ?? null;
       const fontAttachmentUrls = resolvedInfo?.fontAttachmentUrls ?? fullItem.fontAttachmentUrls;
+
+      const { subtitleFallbackUrls, subtitleRequiresServerBurnIn } = resolveInitialSubtitlePolicy(
+        resolvedInfo, fullItem, playOptions, subtitlesUrl, assSubtitleUrl,
+      );
       const subtitleTracks = resolvedInfo?.subtitleTracks
         ?? fullItem.subtitleTracks
         ?? (fullItem.isLive ? ['off'] : fullItem.hasEmbeddedSubtitles ? ['off', 'en'] : ['off', 'en-US']);
@@ -65,6 +70,8 @@ export const createPlaybackActionController = <
           ...(resolvedInfo?.subtitleTrackDescriptors ? { subtitleTrackDescriptors: [...resolvedInfo.subtitleTrackDescriptors] } : {}),
           ...(assSubtitleUrl !== null ? { assSubtitleUrl } : {}),
           ...(subtitlesUrl !== null ? { subtitlesUrl } : {}),
+          ...(subtitleFallbackUrls !== undefined ? { subtitleFallbackUrls: [...subtitleFallbackUrls] } : {}),
+          ...(subtitleRequiresServerBurnIn !== undefined ? { subtitleRequiresServerBurnIn } : {}),
           ...(fontAttachmentUrls ? { fontAttachmentUrls: [...fontAttachmentUrls] } : {}),
           skipSegments: resolvedInfo?.skipSegments ? [...resolvedInfo.skipSegments] : (fullItem.skipSegments ?? []),
           trickplayCues: resolvedInfo?.trickplayCues ? [...resolvedInfo.trickplayCues] : [],
@@ -108,6 +115,8 @@ export const createPlaybackActionController = <
         subtitlesText,
         ...(assSubtitleUrl !== null ? { assSubtitleUrl } : {}),
         ...(subtitlesUrl !== null ? { subtitlesUrl } : {}),
+        ...(subtitleFallbackUrls !== undefined ? { subtitleFallbackUrls: [...subtitleFallbackUrls] } : {}),
+        ...(subtitleRequiresServerBurnIn !== undefined ? { subtitleRequiresServerBurnIn } : {}),
         ...(fontAttachmentUrls?.length ? { fontAttachmentUrls: [...fontAttachmentUrls] } : {}),
         ...(resolvedAudioTracks?.length ? { audioTracks: resolvedAudioTracks } : {}),
         subtitleTracks: [...subtitleTracks],
