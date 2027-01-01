@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { isPlaybackSourceDescriptor } from '@openwebclient/backend-contract/l0';
-import { selectPlaybackStrategy } from '#jellyfin/streaming/strategy';
+import {
+  isStreamingFormat,
+  selectPlaybackStrategy,
+  STREAMING_FORMAT,
+  STREAMING_FORMATS,
+} from '#jellyfin/streaming/strategy';
 
 describe('selectPlaybackStrategy', () => {
   it('should prefer DirectPlay, expose auth headers, tracks, ASS URL, and valid PlaybackSourceDescriptor', () => {
@@ -65,5 +70,14 @@ describe('selectPlaybackStrategy', () => {
     assert.equal(result.streamUrl, 'https://jf.example.invalid/videos/mov-9/master.m3u8?TranscodeReasons=VideoCodecNotSupported');
     assert.deepEqual(result.transcodeReasons, ['ContainerNotSupported', 'VideoCodecNotSupported']);
     assert.equal(result.sourceDescriptor.protocol, 'hls');
+  });
+
+  it('exports frozen STREAMING_FORMAT enum and isStreamingFormat runtime guard', () => {
+    assert.equal(Object.isFrozen(STREAMING_FORMAT), true);
+    assert.equal(Object.isFrozen(STREAMING_FORMATS), true);
+    assert.equal(isStreamingFormat(STREAMING_FORMAT.DIRECT), true);
+    assert.equal(isStreamingFormat(STREAMING_FORMAT.HLS), true);
+    assert.equal(isStreamingFormat('dash'), false);
+    assert.equal(isStreamingFormat(null), false);
   });
 });

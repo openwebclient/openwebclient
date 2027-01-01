@@ -9,6 +9,7 @@ import {
   DEFAULT_ROOT_CONFIG,
   DEFAULT_URL_TO_CLIENT_ENV_MAP,
   JELLYFIN_CAPABILITIES,
+  resolveProviderCapabilities,
   STREAMING_OTT_CAPABILITIES,
 } from '../index.ts';
 
@@ -18,6 +19,9 @@ describe('backend-contract/envDefaults & providerCapabilities', () => {
     assert.equal(JELLYFIN_CAPABILITIES.serverAdmin, true);
     assert.equal(STREAMING_OTT_CAPABILITIES.concurrentStreamLease, true);
     assert.equal(STREAMING_OTT_CAPABILITIES.multiProfile, true);
+    assert.equal(resolveProviderCapabilities('jellyfin'), JELLYFIN_CAPABILITIES);
+    assert.equal(resolveProviderCapabilities('streaming-ott'), STREAMING_OTT_CAPABILITIES);
+    assert.equal(Object.keys(JELLYFIN_CAPABILITIES).length, 20);
   });
 
   it('exposes schema constants, allowlist, deployments, and 4-tier root config', () => {

@@ -1,34 +1,55 @@
 import type { JsonHttpRequest } from '@openwebclient/data-types/backend';
 import type { JellyfinAdapterState } from './authAndProfiles.ts';
+import type {
+  JellyfinApiKeySummary,
+  JellyfinCollectionCreateResult,
+  JellyfinItemMetadataPatch,
+  JellyfinRemoteSearchInfo,
+  JellyfinRemoteSearchResult,
+  JellyfinScheduledTaskSummary,
+  JellyfinServerLogSummary,
+  JellyfinStartupConfiguration,
+  JellyfinUserSummary,
+} from './domains/types.ts';
+
+export type {
+  JellyfinApiKeySummary,
+  JellyfinCollectionCreateResult,
+  JellyfinItemMetadataPatch,
+  JellyfinRemoteSearchInfo,
+  JellyfinRemoteSearchResult,
+  JellyfinScheduledTaskSummary,
+  JellyfinServerLogSummary,
+  JellyfinStartupConfiguration,
+  JellyfinUserSummary,
+};
 
 /** Extended Jellyfin REST surface for server administration, metadata editing, and setup wizard flows. */
 export interface JellyfinAdminAndMetadataApi {
   readonly adminExtended: {
-    listUsers(): Promise<ReadonlyArray<Record<string, unknown>>>;
-    listScheduledTasks(): Promise<ReadonlyArray<Record<string, unknown>>>;
+    listUsers(): Promise<ReadonlyArray<JellyfinUserSummary>>;
+    listScheduledTasks(): Promise<ReadonlyArray<JellyfinScheduledTaskSummary>>;
     runScheduledTask(taskId: string): Promise<{ started: boolean; taskId: string }>;
     stopScheduledTask(taskId: string): Promise<{ stopped: boolean; taskId: string }>;
-    listApiKeys(): Promise<ReadonlyArray<Record<string, unknown>>>;
+    listApiKeys(): Promise<ReadonlyArray<JellyfinApiKeySummary>>;
     createApiKey(appName: string): Promise<{ created: boolean; appName: string }>;
     revokeApiKey(key: string): Promise<{ revoked: boolean; key: string }>;
-    listServerLogs(): Promise<ReadonlyArray<Record<string, unknown>>>;
+    listServerLogs(): Promise<ReadonlyArray<JellyfinServerLogSummary>>;
   };
   readonly metadata: {
-    updateItem(itemId: string, patch: Record<string, unknown>): Promise<{ updated: boolean; itemId: string }>;
-    identifyItem(itemId: string, searchInfo: Record<string, unknown>): Promise<ReadonlyArray<Record<string, unknown>>>;
-    createCollection(name: string, itemIds?: ReadonlyArray<string>): Promise<Record<string, unknown>>;
+    updateItem(itemId: string, patch: JellyfinItemMetadataPatch): Promise<{ updated: boolean; itemId: string }>;
+    identifyItem(itemId: string, searchInfo: JellyfinRemoteSearchInfo): Promise<ReadonlyArray<JellyfinRemoteSearchResult>>;
+    createCollection(name: string, itemIds?: ReadonlyArray<string>): Promise<JellyfinCollectionCreateResult>;
   };
   readonly wizard: {
-    updateStartupConfiguration(config: Record<string, unknown>): Promise<{ saved: boolean }>;
+    updateStartupConfiguration(config: JellyfinStartupConfiguration): Promise<{ saved: boolean }>;
     createInitialAdminUser(user: { name: string; password: string }): Promise<{ saved: boolean }>;
     completeStartupWizard(): Promise<{ completed: boolean }>;
   };
 }
 
-const toRecordArray = (res: unknown): Array<Record<string, unknown>> => {
-  if (!Array.isArray(res)) return [];
-  return res.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object' && !Array.isArray(item)));
-};
+const normalizeSummaryArray = <T>(res: unknown): ReadonlyArray<T> =>
+  (Array.isArray(res) ? res : []);
 
 /**
  * Live Jellyfin Server REST mutations for the 8-tab Admin Console,
@@ -43,10 +64,10 @@ export const createJellyfinAdminAndMetadata = ({
   return Object.freeze({
     adminExtended: {
       async listUsers() {
-        return toRecordArray(await request<unknown>('GET', '/Users'));
+        return normalizeSummaryArray<JellyfinUserSummary>(await request<ReadonlyArray<JellyfinUserSummary>>('GET', '/Users'));
       },
       async listScheduledTasks() {
-        return toRecordArray(await request<unknown>('GET', '/ScheduledTasks'));
+        return normalizeSummaryArray<JellyfinScheduledTaskSummary>(await request<ReadonlyArray<JellyfinScheduledTaskSummary>>('GET', '/ScheduledTasks'));
       },
       async runScheduledTask(taskId: string) {
         await request('POST', `/ScheduledTasks/Running/${encodeURIComponent(taskId)}`);
@@ -57,7 +78,7 @@ export const createJellyfinAdminAndMetadata = ({
         return { stopped: true, taskId };
       },
       async listApiKeys() {
-        const res = await request<{ Items?: Array<Record<string, unknown>> }>('GET', '/Auth/Keys');
+        const res = await request<{ Items?: Array<JellyfinApiKeySummary> }>('GET', '/Auth/Keys');
         return Array.isArray(res?.Items) ? res.Items : [];
       },
       async createApiKey(appName: string) {
@@ -69,30 +90,30 @@ export const createJellyfinAdminAndMetadata = ({
         return { revoked: true, key };
       },
       async listServerLogs() {
-        return toRecordArray(await request<unknown>('GET', '/System/Logs'));
+        return normalizeSummaryArray<JellyfinServerLogSummary>(await request<ReadonlyArray<JellyfinServerLogSummary>>('GET', '/System/Logs'));
       },
     },
 
     metadata: {
-      async updateItem(itemId: string, patch: Record<string, unknown>) {
+      async updateItem(itemId: string, patch: JellyfinItemMetadataPatch) {
         await request('POST', `/Items/${encodeURIComponent(itemId)}`, { body: patch });
         return { updated: true, itemId };
       },
-      async identifyItem(itemId: string, searchInfo: Record<string, unknown>) {
-        const res = await request<unknown>('POST', '/Items/RemoteSearch/Movie', {
+      async identifyItem(itemId: string, searchInfo: JellyfinRemoteSearchInfo) {
+        const res = await request<ReadonlyArray<JellyfinRemoteSearchResult>>('POST', '/Items/RemoteSearch/Movie', {
           body: { ItemId: itemId, SearchInfo: searchInfo },
         });
-        return toRecordArray(res);
+        return normalizeSummaryArray<JellyfinRemoteSearchResult>(res);
       },
       async createCollection(name: string, itemIds: ReadonlyArray<string> = []) {
-        return request<Record<string, unknown>>('POST', '/Collections', {
+        return request<JellyfinCollectionCreateResult>('POST', '/Collections', {
           query: { Name: name, Ids: itemIds.join(',') },
         });
       },
     },
 
     wizard: {
-      async updateStartupConfiguration(config: Record<string, unknown>) {
+      async updateStartupConfiguration(config: JellyfinStartupConfiguration) {
         await request('POST', '/Startup/Configuration', { body: config });
         return { saved: true };
       },

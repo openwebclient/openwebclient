@@ -129,5 +129,5 @@ export {
   type VodSeriesSummary,
   type VodTrickplaySheet,
 } from './l1/index.ts';
-export { JELLYFIN_CAPABILITIES, STREAMING_OTT_CAPABILITIES } from './providerCapabilities.ts';
+export { JELLYFIN_CAPABILITIES, STREAMING_OTT_CAPABILITIES, resolveProviderCapabilities } from './providerCapabilities.ts';
 export { createServerRegistry, type ServerPingResult, type ServerRegistry } from './serverRegistry.ts';

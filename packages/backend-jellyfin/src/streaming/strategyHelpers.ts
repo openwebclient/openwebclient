@@ -6,6 +6,24 @@ import {
   type JellyfinMediaStream,
 } from '../playbackMetadata.ts';
 
+/** Streaming transport format selected by `selectPlaybackStrategy`. */
+export const STREAMING_FORMAT = /*#__PURE__*/ Object.freeze({
+  DIRECT: 'direct',
+  HLS: 'hls',
+} as const);
+
+/** Union of supported Jellyfin playback strategy streaming formats. */
+export type StreamingFormat = (typeof STREAMING_FORMAT)[keyof typeof STREAMING_FORMAT];
+
+/** Frozen list of valid `StreamingFormat` values. */
+export const STREAMING_FORMATS: readonly StreamingFormat[] = /*#__PURE__*/ Object.freeze(
+  Object.values(STREAMING_FORMAT),
+);
+
+/** Runtime type guard verifying whether `value` is a valid `StreamingFormat`. */
+export const isStreamingFormat = (value: unknown): value is StreamingFormat =>
+  value === STREAMING_FORMAT.DIRECT || value === STREAMING_FORMAT.HLS;
+
 /** Normalized audio or subtitle track descriptor returned by `selectPlaybackStrategy`. */
 export interface PlaybackTrackDescriptor {
   readonly id: string;
@@ -41,8 +59,8 @@ export const chooseMediaSource = (
   return list.find((s) => s.SupportsDirectPlay) ?? list.find((s) => s.SupportsDirectStream) ?? list[0] ?? {};
 };
 
-export const resolveProtocol = (format: 'direct' | 'hls', container: string | undefined): L0PlaybackProtocol => {
-  if (format === 'hls') return 'hls';
+export const resolveProtocol = (format: StreamingFormat, container: string | undefined): L0PlaybackProtocol => {
+  if (format === STREAMING_FORMAT.HLS) return STREAMING_FORMAT.HLS;
   return String(container || 'mp4').toLowerCase() || 'mp4';
 };
 
