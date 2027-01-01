@@ -39,7 +39,7 @@ jobs:
       upload-artifact-name: openwebclient-dist-${{ github.sha }}
       upload-artifact-path: dist
       run-pr-gate: false
-      gov-cli: npx --yes @build-once-spa/governance@0.34.0
+      gov-cli: npm exec --no -- build-once-gov
 
   deploy-firebase:
     name: Firebase
@@ -54,7 +54,7 @@ jobs:
       channel-id: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'live' }}
       verify-expect-selector: 'sbc-side-nav'
       deploy-cli: npx --yes @build-once-spa/deploy-cli@0.6.1
-      gov-cli: npx --yes @build-once-spa/governance@0.34.0
+      gov-cli: npm exec --no -- build-once-gov
     secrets:
       GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
       GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
@@ -75,7 +75,7 @@ jobs:
       verify-live-url: https://openwebclient.github.io/openwebclient/
       verify-expect-selector: 'sbc-side-nav'
       deploy-cli: npx --yes @build-once-spa/deploy-cli@0.6.1
-      gov-cli: npx --yes @build-once-spa/governance@0.34.0
+      gov-cli: npm exec --no -- build-once-gov
     secrets:
       GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
       GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
