@@ -1,5 +1,15 @@
 # @openwebclient/ui-player
 
+## 0.2.3
+
+### Patch Changes
+
+- a964c17: Extract inline UI/UX copy from player, source launcher, and book reader templates into typed i18n-ready catalogs and centralize the `'Default'` audio track fallback.
+- Updated dependencies [9ade53e]
+- Updated dependencies [a964c17]
+  - @openwebclient/ui-kit@0.2.3
+  - @openwebclient/ui-player-chrome@0.1.4
+
 ## 0.2.2
 
 ### Patch Changes

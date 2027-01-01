@@ -1,5 +1,13 @@
 # @openwebclient/ui-account
 
+## 0.2.2
+
+### Patch Changes
+
+- 39701dd: Extract inline UI/UX copy in `@openwebclient/ui-account` into typed i18n-ready catalogs (`accountCopy.ts` and `connectionCopy.ts`).
+- Updated dependencies [9ade53e]
+  - @openwebclient/ui-kit@0.2.3
+
 ## 0.2.1
 
 ### Patch Changes

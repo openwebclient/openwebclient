@@ -1,5 +1,14 @@
 # @openwebclient/app-kit
 
+## 0.5.2
+
+### Patch Changes
+
+- 9ade53e: Centralize Phase-4 canonical reader/layout defaults (`READER_DEFAULTS`, `LAYOUT_DEFAULTS`) and typed route/navigation UI copy catalogs (`routeLabels.ts`, `navCopy.ts`).
+- Updated dependencies [9ade53e]
+  - @openwebclient/ui-chrome@0.3.2
+  - @openwebclient/ui-kit@0.2.3
+
 ## 0.5.1
 
 ### Patch Changes
