@@ -1,4 +1,5 @@
 import type { UserSafeError } from '@openwebclient/data-types/error';
+import { ACCOUNT_LABEL_KEY, resolveAccountCopy } from '../accountCopy.ts';
 import { CONNECTION_STEPS } from './serverSwitcherDom.ts';
 import type {
   ConnectionStepPhase,
@@ -58,16 +59,16 @@ export const deriveConnectionStepDisplay = (
 
   switch (state.phase) {
     case 'probing':
-      return { phase: 'probing', serverBadge: `Server: Probing ${serverLabel}…`, authBadge: 'Session: Signed Out' };
+      return { phase: 'probing', serverBadge: `Server: Probing ${serverLabel}…`, authBadge: resolveAccountCopy(ACCOUNT_LABEL_KEY.SERVERS_SESSION_SIGNED_OUT) };
     case 'connected':
-      return { phase: 'connected', serverBadge: `Server: Connected (${serverLabel})${latencySuffix}`, authBadge: 'Session: Signed Out' };
+      return { phase: 'connected', serverBadge: `Server: Connected (${serverLabel})${latencySuffix}`, authBadge: resolveAccountCopy(ACCOUNT_LABEL_KEY.SERVERS_SESSION_SIGNED_OUT) };
     case 'authenticating':
       return { phase: 'authenticating', serverBadge: `Server: Connected (${serverLabel})`, authBadge: 'Session: Authenticating…' };
     case 'authenticated':
       return { phase: 'authenticated', serverBadge: `Server: Connected (${serverLabel})`, authBadge: `Signed In as ${state.username || 'User'}` };
     case 'disconnected':
     default:
-      return { phase: 'disconnected', serverBadge: 'Server: Disconnected', authBadge: 'Session: Signed Out' };
+      return { phase: 'disconnected', serverBadge: resolveAccountCopy(ACCOUNT_LABEL_KEY.SERVERS_STATUS_DISCONNECTED), authBadge: resolveAccountCopy(ACCOUNT_LABEL_KEY.SERVERS_SESSION_SIGNED_OUT) };
   }
 };
 
@@ -104,7 +105,7 @@ export const patchErrorBannerNodes = (
   const hint = isWrapped && input.recoveryHint
     ? input.recoveryHint
     : showLanHint
-      ? 'LAN / Mixed-Content Hint: Run the OpenClient LAN Bridge or use an HTTPS Gateway URL.'
+      ? resolveAccountCopy(ACCOUNT_LABEL_KEY.SERVERS_LAN_HINT)
       : '';
 
   ops.patchAttr('[data-slot="error-banner"]', 'hidden', null);
@@ -134,7 +135,7 @@ export const patchAuthSectionNodes = (
   ops.patchAttr('[data-slot="auth-gate-hint"]', 'hidden', canAuthenticate ? '' : null);
 
   ops.patchText('[data-bind="auth-heading"]', `Sign In to ${opts.serverName ?? 'Jellyfin Server'}`);
-  ops.patchText('#btn-password-submit', opts.authBusy ? 'Signing In…' : 'Sign In');
+  ops.patchText('#btn-password-submit', resolveAccountCopy(opts.authBusy ? ACCOUNT_LABEL_KEY.SERVERS_SIGNING_IN_CTA : ACCOUNT_LABEL_KEY.SERVERS_SIGN_IN_CTA));
   ops.patchAttr('#btn-password-submit', 'disabled', opts.authBusy ? '' : null);
   ops.patchAttr('#btn-qc-start', 'disabled', opts.authBusy ? '' : null);
 
