@@ -35,6 +35,7 @@ export {
   sampleContinuousScaleSteps,
   scaleToContainerWidth,
 } from './displayMatrix.ts';
+export { LAYOUT_DEFAULTS, type LayoutDefaults } from './layoutDefaults.ts';
 export {
   bindContainerDisplayMatrix,
   type ContainerDisplayMatrixController,

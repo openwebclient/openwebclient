@@ -1,3 +1,4 @@
+import { READER_DEFAULTS } from '../reader/readerDefaults.ts';
 import {
   resolveChaptersForSeries,
   resolveSeriesForItem,
@@ -20,7 +21,7 @@ export const buildReadableSeriesDetails = (
     { label: 'Home', path: '/' },
     { label: 'Comics & Manga', path: '/comics' },
   ];
-  if (isChapterTarget) breadcrumbs.push({ label: series.title, path: `/details/${series.id}` });
+  if (isChapterTarget) breadcrumbs.push({ label: series.title, path: `${READER_DEFAULTS.detailsPathPrefix}${series.id}` });
   breadcrumbs.push({ label: item.title });
 
   const attributionLine = item.attribution ?? series.attribution;
@@ -40,8 +41,8 @@ export const buildReadableSeriesDetails = (
     ...(item.rating !== undefined ? { rating: item.rating } : {}),
     ...(item.year !== undefined ? { year: item.year } : {}),
     durationLabel: isChapterTarget
-      ? `${item.pages?.length ?? 0} pages · ${(item.readingDirection ?? 'ltr').toUpperCase()}`
-      : `${chapters.length} chapters · ${(series.readingDirection ?? 'ltr').toUpperCase()}`,
+      ? `${item.pages?.length ?? 0} pages · ${(item.readingDirection ?? READER_DEFAULTS.readingDirection).toUpperCase()}`
+      : `${chapters.length} chapters · ${(series.readingDirection ?? READER_DEFAULTS.readingDirection).toUpperCase()}`,
     synopsis: synopsisParts.filter(Boolean).join(' · '),
     ...(posterUrl !== undefined ? { posterUrl } : {}),
     ...(backdropUrl !== undefined ? { backdropUrl } : {}),
@@ -53,7 +54,7 @@ export const buildReadableSeriesDetails = (
       id: ch.id,
       seasonId: 'chapters',
       title: ch.title,
-      durationLabel: `${ch.pages?.length ?? 0} pages · ${(ch.readingDirection ?? 'ltr').toUpperCase()}`,
+      durationLabel: `${ch.pages?.length ?? 0} pages · ${(ch.readingDirection ?? READER_DEFAULTS.readingDirection).toUpperCase()}`,
     })),
     readChapterId: firstChapter.id,
     ...(isChapterTarget ? { parentSeriesId: series.id, parentSeriesTitle: series.title } : {}),

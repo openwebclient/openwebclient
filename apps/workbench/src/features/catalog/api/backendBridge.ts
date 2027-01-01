@@ -1,13 +1,13 @@
 import { buildCinemaArtworkDataUri, createInMemoryBackendAdapter, DEFAULT_LIVE_CHANNELS, OPEN_REFERENCE_STREAM_CATALOG } from '@openwebclient/backend-mock';
-import type { WorkbenchBackendSnapshot, WorkbenchSampleItem } from '../../../shared/index.ts';
+import { WORKBENCH_DEFAULTS, type WorkbenchBackendSnapshot, type WorkbenchSampleItem } from '../../../shared/index.ts';
 import { SAMPLE_ITEMS } from '../data/sampleItems.ts';
 import { OTT_BASE_ITEMS } from '../data/backendOttItems.ts';
 
 export type { WorkbenchBackendSnapshot } from '../../../shared/index.ts';
 
 const normalizeFormat = (raw: unknown): 'dash' | 'hls' | 'direct' => {
-  const s = String(raw ?? 'dash');
-  return s === 'hls' || s === 'direct' ? s : 'dash';
+  const s = String(raw ?? WORKBENCH_DEFAULTS.streamFormat);
+  return s === 'hls' || s === 'direct' ? s : WORKBENCH_DEFAULTS.streamFormat;
 };
 
 const LIVE_WORKBENCH_ITEMS: ReadonlyArray<WorkbenchSampleItem> = Object.freeze(

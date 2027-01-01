@@ -23,12 +23,18 @@ export {
   type ResponsiveImageSource,
 } from './SbcResponsiveImage.ts';
 export {
+  DEFAULT_NAV_LABELS,
+  NAV_LABEL_KEY,
   SIDE_NAV_EVENT,
   SIDE_NAV_EVENT_NAMES,
   SIDE_NAV_LAYOUT,
   SbcSideNav,
+  isNavLabelKey,
   isSideNavEventName,
   isSideNavLayout,
+  resolveNavLabel,
+  type NavLabelKey,
+  type NavLabelTranslator,
   type SideNavBrandConfig,
   type SideNavEventName,
   type SideNavItem,

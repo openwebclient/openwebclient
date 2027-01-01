@@ -1,6 +1,6 @@
 import { SERVER_PROVIDER_FLAVORS } from '@openwebclient/backend-contract';
 import { renderSharedSettingsView, type SharedSettingsBackendSummary } from '@openwebclient/app-kit/views';
-import { selectPlayerState, selectSettings, type WorkbenchViewRenderContext } from '../../shared/index.ts';
+import { selectPlayerState, selectSettings, WORKBENCH_DEFAULTS, type WorkbenchViewRenderContext } from '../../shared/index.ts';
 
 const buildBackendSummary = (ctx: WorkbenchViewRenderContext): SharedSettingsBackendSummary => {
   const b = ctx.activeBackend;
@@ -28,8 +28,8 @@ export const renderSettingsView = (ctx: WorkbenchViewRenderContext): void => {
     targetId: ctx.deviceContext.targetId,
     clientClass: ctx.deviceContext.clientClass,
     inputMode: ctx.inputManager.getMode(),
-    backendId: ctx.activeBackend?.backendId ?? 'local',
-    capabilities: ctx.activeBackend?.capabilitiesSummary ?? 'local',
+    backendId: ctx.activeBackend?.backendId ?? WORKBENCH_DEFAULTS.storageScope,
+    capabilities: ctx.activeBackend?.capabilitiesSummary ?? WORKBENCH_DEFAULTS.storageScope,
     basePath: ctx.router.basePath,
     packaged: ctx.router.packaged,
     playbackProfile: ctx.deviceContext.playbackProfile,

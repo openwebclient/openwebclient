@@ -1,4 +1,5 @@
 import { DISPLAY_LAYOUT_QUERY_MODE, type DisplayLayoutQueryMode } from './displayEnums.ts';
+import { LAYOUT_DEFAULTS } from './layoutDefaults.ts';
 import type {
   ContainerDimensions, DisplayDensity, DisplayDeviceInput, DisplayDiagramMode,
   DisplayHeroDensity, DisplayLayoutMode, DisplayLayoutPreset, DisplayNavChrome,
@@ -12,7 +13,7 @@ export type {
 } from './types.ts';
 
 /** Default `320px -> 1920px` pixel span for continuous `0 -> 1` scale. */
-export const DEFAULT_SCALE_RANGE: DisplayScaleRange = Object.freeze({ minWidth: 320, maxWidth: 1920 });
+export const DEFAULT_SCALE_RANGE: DisplayScaleRange = LAYOUT_DEFAULTS.scaleRange;
 
 const row = (
   mode: DisplayLayoutMode, navChrome: DisplayNavChrome, gridColumns: number,
@@ -50,7 +51,7 @@ export const containerWidthToScale = (widthPx: number, range: DisplayScaleRange 
 };
 
 /** Generates evenly spaced `0 -> 1` scale/width samples. */
-export const sampleContinuousScaleSteps = (steps = 11, range: DisplayScaleRange = DEFAULT_SCALE_RANGE): ReadonlyArray<DisplayScaleSample> => {
+export const sampleContinuousScaleSteps = (steps: number = LAYOUT_DEFAULTS.sweepSteps, range: DisplayScaleRange = DEFAULT_SCALE_RANGE): ReadonlyArray<DisplayScaleSample> => {
   const n = Math.max(2, Math.floor(steps));
   return Object.freeze(Array.from({ length: n }, (_, i) => {
     const scale = Number((i / (n - 1)).toFixed(4));

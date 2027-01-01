@@ -1,7 +1,7 @@
 import { SBC_EVENTS } from '@openwebclient/ui-tokens';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, readElementChecked, readElementValue } from '@openwebclient/ui-kit/dom-utils';
 import type { ContainerDisplayMatrixController } from '../layout/containerLayoutObserver.ts';
-import { resolveDisplayLayout } from '../layout/displayMatrix.ts';
+import { LAYOUT_DEFAULTS, resolveDisplayLayout } from '../layout/index.ts';
 import type { ResolvedDisplayLayout } from '../layout/types.ts';
 import { measureElementBoxLeaks, runContinuousSweepAudit, type ContainmentNodeLike, type LayoutSweepAuditReport } from './layoutInspectorAudit.ts';
 import { buildLayoutInspectorQuery, findLayoutInspectorPreset, syncLayoutInspectorUrl } from './layoutInspectorPresets.ts';
@@ -105,7 +105,7 @@ export class SbcLayoutInspector extends BaseElement {
     return this.syncState(true, true, true);
   }
 
-  runSweep(steps = 11): LayoutSweepAuditReport | null {
+  runSweep(steps: number = LAYOUT_DEFAULTS.sweepSteps): LayoutSweepAuditReport | null {
     if (!this._controller) return null;
     this._lastAudit = runContinuousSweepAudit(this._controller, this._targetElement, steps);
     this._boxLeaks = this._lastAudit.totalLeaks;

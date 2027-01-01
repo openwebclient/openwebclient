@@ -1,5 +1,6 @@
 import type { ContainerDisplayMatrixController } from '../layout/containerLayoutObserver.ts';
 import { sampleContinuousScaleSteps } from '../layout/displayMatrix.ts';
+import { LAYOUT_DEFAULTS } from '../layout/layoutDefaults.ts';
 import type { DisplayLayoutMode } from '../layout/types.ts';
 
 /** Bounding-box structure used for pure element containment checks. */
@@ -79,7 +80,7 @@ export const measureElementBoxLeaks = (rootEl: ContainmentNodeLike | null | unde
 export const runContinuousSweepAudit = (
   controller: ContainerDisplayMatrixController,
   targetEl?: ContainmentNodeLike | null,
-  steps = 11,
+  steps: number = LAYOUT_DEFAULTS.sweepSteps,
 ): LayoutSweepAuditReport => {
   const prev = controller.getLayout();
   const samples = sampleContinuousScaleSteps(steps);

@@ -6,6 +6,7 @@ import type { DownloadEntry, PlaybackEngine } from '@openwebclient/media-core';
 import type { DeviceContext, InputManager } from '@openwebclient/platform';
 import type { SbcVideoPlayer } from '@openwebclient/ui-player';
 import {
+  WORKBENCH_DEFAULTS,
   selectNotifications,
   selectWatchlist,
   type GuidedTourController,
@@ -116,7 +117,7 @@ export const renderWorkbenchState = (ctx: WorkbenchRenderContext): void => {
       layoutMode: layout?.mode ?? 'desktop',
       navChrome: layout?.navChrome ?? 'top-bar',
       strictBinding: layout?.strictBinding ?? true,
-      backendId: activeBackend?.backendId ?? 'local',
+      backendId: activeBackend?.backendId ?? WORKBENCH_DEFAULTS.storageScope,
     });
   }
   ctx.devTools.sync();

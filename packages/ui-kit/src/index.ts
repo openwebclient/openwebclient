@@ -33,10 +33,13 @@ export {
   computeProgressPercent, isBadgeTone, type BadgeTone, type MediaCardData, type SbcSliderEventDetail
 } from './atoms/index.ts';
 export {
-  DEFAULT_NOTIFICATION_AUTO_DISMISS_MS, NOTIFICATION_AUTO_DISMISS_ATTR, RESPONSIVE_IMAGE_FORMAT, SIDE_NAV_EVENT, SIDE_NAV_EVENT_NAMES,
-  SIDE_NAV_LAYOUT, SbcAppVersion, SbcAuditTracePanel, SbcBeforeAfterCard, SbcButton, SbcColdStartBanner, SbcModal, SbcNotificationCenter,
-  SbcResponsiveImage, SbcSideNav, SbcVirtualKeyboard, VERSION_CHECK_STATUS, buildSrcSet, isSideNavEventName, isSideNavLayout,
-  isVersionCheckStatus, type AuditTraceEntry, type BeforeAfterContrast, type ColdStartStep, type NotificationItem, type PlainGlossaryTerm,
-  type ResponsiveImageFormat, type ResponsiveImageSource, type SideNavEventName, type SideNavItem, type SideNavLayout,
-  type SideNavProfileConfig, type SideNavUtilityState, type VersionCheckStatus, type VersionManifestInfo
+  DEFAULT_NAV_LABELS, DEFAULT_NOTIFICATION_AUTO_DISMISS_MS, NAV_LABEL_KEY, NOTIFICATION_AUTO_DISMISS_ATTR,
+  RESPONSIVE_IMAGE_FORMAT, SIDE_NAV_EVENT, SIDE_NAV_EVENT_NAMES, SIDE_NAV_LAYOUT, SbcAppVersion,
+  SbcAuditTracePanel, SbcBeforeAfterCard, SbcButton, SbcColdStartBanner, SbcModal, SbcNotificationCenter,
+  SbcResponsiveImage, SbcSideNav, SbcVirtualKeyboard, VERSION_CHECK_STATUS, buildSrcSet,
+  isNavLabelKey, isSideNavEventName, isSideNavLayout, isVersionCheckStatus, resolveNavLabel,
+  type AuditTraceEntry, type BeforeAfterContrast, type ColdStartStep, type NavLabelKey, type NavLabelTranslator,
+  type NotificationItem, type PlainGlossaryTerm, type ResponsiveImageFormat, type ResponsiveImageSource,
+  type SideNavEventName, type SideNavItem, type SideNavLayout, type SideNavProfileConfig,
+  type SideNavUtilityState, type VersionCheckStatus, type VersionManifestInfo,
 } from './primitives/index.ts';

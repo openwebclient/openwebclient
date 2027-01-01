@@ -1,4 +1,5 @@
 import type { MediaChapter } from '@openwebclient/data-types/media';
+import { READER_DEFAULTS } from '../reader/readerDefaults.ts';
 import type { ReadableCatalogItemLike } from './types.ts';
 
 export type { ReadableCatalogItemLike } from './types.ts';
@@ -33,8 +34,8 @@ const toResolvedChapter = <TItem extends ReadableCatalogItemLike>(
   chapter: MediaChapter | TItem,
   series?: TItem | null,
 ): TItem => {
-  const readingDirection = chapter.readingDirection ?? series?.readingDirection ?? 'ltr';
-  const format = chapter.format ?? series?.format ?? 'cbz';
+  const readingDirection = chapter.readingDirection ?? series?.readingDirection ?? READER_DEFAULTS.readingDirection;
+  const format = chapter.format ?? series?.format ?? READER_DEFAULTS.format;
   const seriesId = ('seriesId' in chapter ? chapter.seriesId : undefined) ?? series?.id;
   const seriesName = ('seriesName' in chapter ? chapter.seriesName : undefined) ?? series?.title;
 
