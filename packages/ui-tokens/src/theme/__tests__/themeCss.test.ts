@@ -7,6 +7,7 @@ describe('theme/themeCss', () => {
   it('emits Shadow-DOM-piercing CSS variables, keyframes, reduced-motion guards, and injects style sheet', () => {
     const vars = themeToCssVariables(GOLDEN_WIND_THEME);
     assert.equal(vars['--sbc-primary'], '#ffd447');
+    assert.equal(vars['--sbc-primary-strong'], GOLDEN_WIND_THEME.palette.primaryHover);
     assert.equal(vars['--sbc-accent'], '#ff2a85');
     assert.equal(vars['--sbc-hover-lift'], '-7px');
     assert.equal(vars['--sbc-hover-scale'], '1.035');

@@ -6,6 +6,8 @@ describe('sideNavPatch', () => {
   it('compares nav items, utility states, and profiles shallowly', () => {
     assert.equal(areNavItemsEqual([{ path: '/', label: 'Home' }], [{ path: '/', label: 'Home' }]), true);
     assert.equal(areNavItemsEqual([{ path: '/', label: 'Home' }], [{ path: '/b', label: 'B' }]), false);
+    assert.equal(areNavItemsEqual([{ path: '/', label: 'Home', iconSvg: '<svg/>' }], [{ path: '/', label: 'Home', iconSvg: '<svg/>' }]), true);
+    assert.equal(areNavItemsEqual([{ path: '/', label: 'Home', iconSvg: '<svg/>' }], [{ path: '/', label: 'Home' }]), false);
     assert.equal(areUtilityStatesEqual({ enabled: true, themeMode: 'dark' }, { enabled: true, themeMode: 'dark' }), true);
     assert.equal(areUtilityStatesEqual({ enabled: true }, { enabled: false }), false);
     assert.equal(areProfilesEqual({ label: 'A', path: '/p' }, { label: 'A', path: '/p' }), true);

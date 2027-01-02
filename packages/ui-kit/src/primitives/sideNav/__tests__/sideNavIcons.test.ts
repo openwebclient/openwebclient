@@ -18,6 +18,8 @@ describe('sideNavIcons', () => {
     assert.ok(renderRouteIconSvg('/').includes('<svg'));
     assert.ok(renderRouteIconSvg('/open-media').includes('<path'));
     assert.ok(renderRouteIconSvg('/comics').includes('<path'));
+    assert.ok(renderRouteIconSvg('/servers').includes('<rect'));
+    assert.ok(renderRouteIconSvg('/auth').includes('<path'));
     assert.ok(renderRouteIconSvg('/unknown').includes('<circle'));
   });
 });

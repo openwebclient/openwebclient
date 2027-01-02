@@ -1,14 +1,6 @@
 import { AUTH_FLOW_FIELD_TYPE, type AuthFlowPlugin, type AuthFlowStepField } from '@openwebclient/data-types/account';
 import { CONNECTION_LABEL_KEY, resolveConnectionCopy, type ConnectionCopyTranslator, type ConnectionLabelKey } from './connectionCopy.ts';
-import {
-  BACKEND_CONNECTION_PLUGIN_ID,
-  BACKEND_CONNECTION_PROVIDER,
-  BACKEND_CONNECTION_STEP_ID,
-  BACKEND_DI_LAYER,
-  JELLYFIN_AUTH_METHOD,
-  isBackendDiLayer,
-  type BackendDiLayer,
-} from './enums.ts';
+import { BACKEND_CONNECTION_PLUGIN_ID, BACKEND_CONNECTION_PROVIDER, BACKEND_CONNECTION_STEP_ID, BACKEND_DI_LAYER, JELLYFIN_AUTH_METHOD, isBackendDiLayer, type BackendDiLayer } from './enums.ts';
 import type { BackendConnectionFlowOptions, BackendConnectionProviderSpec, BackendConnectionSession } from './types.ts';
 
 interface FlowState {
@@ -98,11 +90,15 @@ export const createBackendConnectionFlowPlugin = (options: BackendConnectionFlow
       {
         id: BACKEND_CONNECTION_STEP_ID.SERVER, title: c(CONNECTION_LABEL_KEY.STEP_SERVER_TITLE), primaryActionLabel: c(CONNECTION_LABEL_KEY.STEP_SERVER_CTA),
         shouldSkip: (ctx) => { const s = getState(ctx, defaultLayer, defaultUrl); return s.layer === BACKEND_DI_LAYER.LOCAL_MOCK || pickProvider(s)?.requiresEndpoint === false; },
-        fields: (ctx) => [{ name: 'serverUrl', label: c(CONNECTION_LABEL_KEY.STEP_SERVER_FIELD_LABEL), type: AUTH_FLOW_FIELD_TYPE.URL, placeholder: c(CONNECTION_LABEL_KEY.STEP_SERVER_PLACEHOLDER), value: getState(ctx, defaultLayer, defaultUrl).serverUrl, required: true }],
+        fields: (ctx) => {
+          const s = getState(ctx, defaultLayer, defaultUrl);
+          const provider = pickProvider(s);
+          const urlField: AuthFlowStepField = { name: 'serverUrl', label: c(CONNECTION_LABEL_KEY.STEP_SERVER_FIELD_LABEL), type: AUTH_FLOW_FIELD_TYPE.URL, placeholder: c(CONNECTION_LABEL_KEY.STEP_SERVER_PLACEHOLDER), value: s.serverUrl, required: true };
+          return provider ? [{ name: 'providerLabel', label: c(CONNECTION_LABEL_KEY.STEP_PROVIDER_FIELD_LABEL), type: AUTH_FLOW_FIELD_TYPE.READONLY, value: provider.label }, urlField] : [urlField];
+        },
         validateAndAdvance: async (values, ctx) => {
           const url = (values['serverUrl'] ?? '').trim();
           if (!url) return { ok: false, error: c(CONNECTION_LABEL_KEY.STEP_SERVER_ERROR) };
-
           const s = getState(ctx, defaultLayer, defaultUrl);
           const p = pickProvider(s);
           const probed = p?.probe ? await p.probe(url) : { ok: true as const, serverName: url };

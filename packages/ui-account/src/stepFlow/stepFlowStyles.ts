@@ -19,5 +19,5 @@ export const STEP_FLOW_STYLES =
   `input:focus,select:focus{outline:2px solid var(--sbc-border-accent);outline-offset:1px}` +
   `.readonly-box{padding:.65rem .78rem;border-radius:var(--sbc-radius-sm);background:var(--sbc-surface-deep);border:1px solid var(--sbc-border);font:700 1.05rem var(--sbc-font-mono,monospace);letter-spacing:.08em;text-align:center}` +
   `.primary-btn{width:100%;margin-top:.35rem;padding:.68rem 1rem;border-radius:var(--sbc-radius-sm);border:none;background:var(--sbc-primary);color:var(--sbc-on-primary,#fff);font:700 .92rem inherit;cursor:pointer}` +
-  `.primary-btn:hover:not(:disabled){background:var(--sbc-primary-strong)}` +
+  `.primary-btn:hover:not(:disabled){background:var(--sbc-primary-hover, var(--sbc-primary, #ff2330))}` +
   `.primary-btn:disabled{opacity:.65;cursor:wait}`;

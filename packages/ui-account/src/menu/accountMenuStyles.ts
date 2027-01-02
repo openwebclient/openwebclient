@@ -16,6 +16,6 @@ export const ACCOUNT_MENU_STYLES =
   `button[role="menuitem"]{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.52rem .65rem;border-radius:var(--sbc-radius-sm);border:1px solid transparent;background:transparent;color:var(--sbc-text);font:500 .84rem inherit;text-align:start;cursor:pointer}` +
   `button[role="menuitem"]:hover,button[role="menuitem"]:focus-visible{background:var(--sbc-tint-hover);border-color:var(--sbc-border);outline:none}` +
   `button.primary-cta{background:var(--sbc-primary);color:var(--sbc-on-primary,#fff);font-weight:700;justify-content:center}` +
-  `button.primary-cta:hover,button.primary-cta:focus-visible{background:var(--sbc-primary-strong);border-color:var(--sbc-border-strong)}` +
+  `button.primary-cta:hover,button.primary-cta:focus-visible{background:var(--sbc-primary-hover, var(--sbc-primary, #ff2330));border-color:var(--sbc-border-strong)}` +
   `.active-dot{width:7px;height:7px;border-radius:999px;background:var(--sbc-accent)}` +
   `.footer{padding:.5rem .9rem;display:flex;align-items:center;justify-content:space-between;font-size:.72rem;color:var(--sbc-text-muted)}`;

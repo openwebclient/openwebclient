@@ -36,6 +36,7 @@ export const themeToCssVariables = (theme: ThemeDefinition): Readonly<Record<str
     '--sbc-text-muted': p.textMuted,
     '--sbc-primary': p.primary,
     '--sbc-primary-hover': p.primaryHover,
+    '--sbc-primary-strong': p.primaryHover,
     '--sbc-on-primary': p.onPrimary,
     '--sbc-secondary': p.secondary,
     '--sbc-accent': p.accent,
