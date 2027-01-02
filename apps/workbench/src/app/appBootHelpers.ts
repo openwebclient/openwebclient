@@ -97,10 +97,24 @@ export const createLazyDevToolsProxy = (deps: LazyDevToolsDeps) => {
 
   void load();
   return {
-    sync: () => real?.sync(),
-    toggle: () => { if (real) real.toggle(); else void load().then((d) => d.toggle()); },
-    close: () => real?.close(),
-    isOpen: () => real?.isOpen() ?? false,
+    sync: () => {
+      if (real) { real.sync(); return; }
+      if (deps.overlayEl?.open) void load().then((d) => d.sync());
+    },
+    toggle: () => {
+      if (real) { real.toggle(); return; }
+      if (deps.overlayEl) {
+        deps.overlayEl.open = !deps.overlayEl.open;
+        void load().then((d) => d.sync());
+        return;
+      }
+      void load().then((d) => d.toggle());
+    },
+    close: () => {
+      if (real) { real.close(); return; }
+      if (deps.overlayEl) deps.overlayEl.open = false;
+    },
+    isOpen: () => real?.isOpen() ?? Boolean(deps.overlayEl?.open),
   };
 };
 

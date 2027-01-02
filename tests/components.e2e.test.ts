@@ -243,7 +243,11 @@ describe('Workbench & Build-Once Component Integration Suite', () => {
 
           const dt = document.getElementById('devtools-overlay');
           clickUtil('toggle-devtools');
-          await new Promise((r) => setTimeout(r, 120));
+          const dtDeadline = Date.now() + 1500;
+          while (Date.now() < dtDeadline) {
+            if (dt?.shadowRoot?.querySelector('.drawer') && dt?.shadowRoot?.querySelector('button[data-theme="golden-wind"]')) break;
+            await new Promise((r) => setTimeout(r, 25));
+          }
           const drawer = dt?.shadowRoot?.querySelector('.drawer');
           const drawerHeight = drawer ? Math.round(drawer.getBoundingClientRect().height) : 0;
           const gwBtn = dt?.shadowRoot?.querySelector('button[data-theme="golden-wind"]');

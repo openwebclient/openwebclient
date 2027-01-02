@@ -80,7 +80,7 @@ describe('Headless Chromium E2E: modal focus & click-trap guard', () => {
     assert.ok(isRecord(addr) && typeof addr['port'] === 'number');
     const port = addr['port'];
     const cdpPort = await getFreePort();
-    const chrome = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--window-size=1280,800', `--remote-debugging-port=${cdpPort}`, 'about:blank'], { stdio: 'ignore' });
+    const chrome = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu', '--window-size=1280,800', `--user-data-dir=${path.join(tmpDir, 'chrome-profile')}`, `--remote-debugging-port=${cdpPort}`, 'about:blank'], { stdio: 'ignore' });
     let cdp: CdpClient | null = null;
     try {
       cdp = await connectCdp(cdpPort);
