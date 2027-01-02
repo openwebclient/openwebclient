@@ -91,3 +91,20 @@ export const SIDE_NAV_PROFILE_MODES: readonly SideNavProfileMode[] = freezeEnumV
 
 /** Runtime type guard checking whether an unknown value is a canonical `SideNavProfileMode`. */
 export const isSideNavProfileMode = createEnumGuard(SIDE_NAV_PROFILE_MODES);
+
+/** Canonical startup compliance gate identifiers evaluated in priority order. */
+export const COMPLIANCE_GATE_KIND = /*#__PURE__*/ Object.freeze({
+  FORCE_UPDATE: 'force-update',
+  SESSION_EXPIRED: 'session-expired',
+  TOS: 'tos',
+  ONBOARDING: 'onboarding',
+} as const);
+
+/** Union of all canonical `ComplianceGateKind` values. */
+export type ComplianceGateKind = (typeof COMPLIANCE_GATE_KIND)[keyof typeof COMPLIANCE_GATE_KIND];
+
+/** Ordered canonical compliance gate kinds for runtime guards and validation. */
+export const COMPLIANCE_GATE_KINDS: readonly ComplianceGateKind[] = freezeEnumValues(COMPLIANCE_GATE_KIND);
+
+/** Runtime type guard checking whether an unknown value is a canonical `ComplianceGateKind`. */
+export const isComplianceGateKind = createEnumGuard(COMPLIANCE_GATE_KINDS);

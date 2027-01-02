@@ -7,6 +7,8 @@ export {
   AUTH_FLOW_FIELD_TYPES,
   AUTH_FLOW_STEP_STATUS,
   AUTH_FLOW_STEP_STATUSES,
+  COMPLIANCE_GATE_KIND,
+  COMPLIANCE_GATE_KINDS,
   SIDE_NAV_PROFILE_MODE,
   SIDE_NAV_PROFILE_MODES,
   createEnumGuard,
@@ -15,11 +17,13 @@ export {
   isAccountSessionKind,
   isAuthFlowFieldType,
   isAuthFlowStepStatus,
+  isComplianceGateKind,
   isSideNavProfileMode,
   type AccountActionKind,
   type AccountSessionKind,
   type AuthFlowFieldType,
   type AuthFlowStepStatus,
+  type ComplianceGateKind,
   type SideNavProfileMode,
 } from './enums.ts';
 export type {

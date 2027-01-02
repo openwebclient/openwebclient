@@ -1,5 +1,6 @@
 import { SBC_BREAKPOINTS } from '@openwebclient/ui-tokens/constants';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { CHROME_LABEL_KEY, resolveChromeCopy } from './chromeCopy.ts';
 import { GUIDED_TOUR_DOM_ATTR } from './guidedTourEnums.ts';
 import type { GuidedTourStep } from './types.ts';
 
@@ -22,7 +23,7 @@ export const buildGuidedTourHtml = (state: GuidedTourDomState): string => {
   const items = steps.map((s) => {
     const done = completed.has(s.id);
     const id = escapeHtml(s.id);
-    return `<li class="step${done ? ' is-done' : ''}" data-tour-step="${id}" ${GUIDED_TOUR_DOM_ATTR.DATA_STEP_DONE}="${done ? 'true' : 'false'}"><div class="step-top"><span class="badge" data-step-badge="${id}" aria-hidden="true">${done ? '\u2713' : s.stepNumber}</span><strong class="step-title" data-step-title="${id}">${escapeHtml(s.title)}</strong></div><p class="step-why" data-step-why="${id}">${escapeHtml(s.why)}</p><button type="button" class="cta" data-tour-action="${id}"${done ? ` ${GUIDED_TOUR_DOM_ATTR.DISABLED} ${GUIDED_TOUR_DOM_ATTR.ARIA_DISABLED}="true"` : ''}>${escapeHtml(done ? 'Completed' : s.ctaLabel)}</button></li>`;
+    return `<li class="step${done ? ' is-done' : ''}" data-tour-step="${id}" ${GUIDED_TOUR_DOM_ATTR.DATA_STEP_DONE}="${done ? 'true' : 'false'}"><div class="step-top"><span class="badge" data-step-badge="${id}" aria-hidden="true">${done ? '\u2713' : s.stepNumber}</span><strong class="step-title" data-step-title="${id}">${escapeHtml(s.title)}</strong></div><p class="step-why" data-step-why="${id}">${escapeHtml(s.why)}</p><button type="button" class="cta" data-tour-action="${id}"${done ? ` ${GUIDED_TOUR_DOM_ATTR.DISABLED} ${GUIDED_TOUR_DOM_ATTR.ARIA_DISABLED}="true"` : ''}>${escapeHtml(done ? resolveChromeCopy(CHROME_LABEL_KEY.TOUR_STEP_COMPLETED) : s.ctaLabel)}</button></li>`;
   }).join('');
 
   return `<style>${GUIDED_TOUR_STYLES}</style><section class="card" aria-label="${escapeHtml(eyebrow)}"><div class="head"><div><span class="eyebrow">${escapeHtml(eyebrow)}</span><h2 class="heading">${escapeHtml(heading)}</h2></div><div class="controls"><span class="progress" aria-live="polite">${escapeHtml(progress)}</span><button type="button" class="dismiss" data-tour-action="dismiss" aria-label="${dismissAria}">${dismissLabel}</button></div></div><ol class="steps">${items}</ol></section>`;
@@ -48,7 +49,7 @@ const patchStepDom = (root: ShadowRoot, step: GuidedTourStep, done: boolean): vo
   const btn = root.querySelector(`button[data-tour-action="${step.id}"]`);
   if (!btn) return;
 
-  const label = done ? 'Completed' : step.ctaLabel;
+  const label = done ? resolveChromeCopy(CHROME_LABEL_KEY.TOUR_STEP_COMPLETED) : step.ctaLabel;
   if (btn.textContent !== label) btn.textContent = label;
 
   if (done) {

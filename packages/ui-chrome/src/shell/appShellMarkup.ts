@@ -1,4 +1,5 @@
 import { escapeHtml } from '@openwebclient/primitives/html';
+import { CHROME_LABEL_KEY, resolveChromeCopy } from '../chrome/chromeCopy.ts';
 
 /** Canonical navigation layout variants accepted by `renderAppShellMarkup`. */
 export const APP_SHELL_NAV_LAYOUT = /*#__PURE__*/ Object.freeze({
@@ -96,7 +97,7 @@ export const renderAppShellMarkup = (opts: AppShellMarkupOptions = {}): string =
   const viewId = escapeHtml(opts.viewHostId ?? `${p}-view`);
   const glossaryId = escapeHtml(opts.glossaryId ?? `${p}-glossary`);
 
-  const glossaryHeading = escapeHtml(opts.glossaryHeading ?? 'Streaming & Smart TV Glossary');
+  const glossaryHeading = escapeHtml(opts.glossaryHeading ?? resolveChromeCopy(CHROME_LABEL_KEY.SHELL_GLOSSARY_HEADING));
   const audioId = escapeHtml(opts.audioBarId ?? `${p}-audio-bar`);
   const diagId = escapeHtml(opts.diagnosticsId ?? 'diagnostics');
   const inspId = escapeHtml(opts.layoutInspectorId ?? `${p}-layout-inspector`);
@@ -109,14 +110,14 @@ export const renderAppShellMarkup = (opts: AppShellMarkupOptions = {}): string =
   const includeTourSlot = opts.tourSlot ?? true;
 
   return [
-    `<a class="${p}-skip-link" href="#${mainId}">Skip to main content</a>`,
+    `<a class="${p}-skip-link" href="#${mainId}">${escapeHtml(resolveChromeCopy(CHROME_LABEL_KEY.SHELL_SKIP_LINK))}</a>`,
     `<div class="${p}-shell" data-safe-area-inset="${safe}">`,
     `<sbc-side-nav id="${navId}" layout="${navLayout}"></sbc-side-nav>`,
     `<main id="${mainId}" class="${p}-main" data-active-view="${activeView}">`,
     opts.extraMainTopHtml ?? '',
-    includePersonaSlot ? `<div class="${p}-persona-slot"><sbc-persona-lens id="${personaId}" aria-label="Role-Perspective Deep Dive"></sbc-persona-lens></div>` : '',
+    includePersonaSlot ? `<div class="${p}-persona-slot"><sbc-persona-lens id="${personaId}" aria-label="${escapeHtml(resolveChromeCopy(CHROME_LABEL_KEY.SHELL_PERSONA_ARIA))}"></sbc-persona-lens></div>` : '',
     `<sbc-notification-center id="${notifsId}"></sbc-notification-center>`,
-    includeTourSlot ? `<div id="${tourSlotId}" class="${p}-tour-slot"><sbc-guided-tour id="${tourId}" aria-label="Interactive Guided Walkthrough" hidden></sbc-guided-tour></div>` : '',
+    includeTourSlot ? `<div id="${tourSlotId}" class="${p}-tour-slot"><sbc-guided-tour id="${tourId}" aria-label="${escapeHtml(resolveChromeCopy(CHROME_LABEL_KEY.SHELL_TOUR_ARIA))}" hidden></sbc-guided-tour></div>` : '',
     opts.viewHostHtml ? viewContent : `<section id="${viewId}"></section>`,
     `<footer class="${p}-surface-bottom">${opts.extraFooterTopHtml ?? ''}<sbc-glossary-panel id="${glossaryId}" heading="${glossaryHeading}"></sbc-glossary-panel></footer>`,
     `<sbc-audio-mini-player id="${audioId}"></sbc-audio-mini-player>`,

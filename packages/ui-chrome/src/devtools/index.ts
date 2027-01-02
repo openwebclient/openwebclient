@@ -5,6 +5,15 @@ export {
   type DevToolsSnapshot,
 } from './SbcDevToolsOverlay.ts';
 export {
+  DEFAULT_DEVTOOLS_LABELS,
+  DEVTOOLS_LABEL_KEY,
+  DEVTOOLS_LABEL_KEYS,
+  isDevToolsLabelKey,
+  resolveDevToolsCopy,
+  type DevToolsCopyTranslator,
+  type DevToolsLabelKey,
+} from './devToolsCopy.ts';
+export {
   DEVTOOLS_OVERLAY_ATTR,
   isDevToolsOverlayAttr,
   type DevToolsOverlayAttr,

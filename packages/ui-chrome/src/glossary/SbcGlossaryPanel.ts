@@ -1,5 +1,6 @@
 import { SBC_EVENTS } from '@openwebclient/ui-tokens';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { CHROME_LABEL_KEY, resolveChromeCopy } from '../chrome/chromeCopy.ts';
 import { getGlossaryDictionary } from './bindGlossaryTooltips.ts';
 import type { GlossaryDictionary } from './types.ts';
 
@@ -10,13 +11,13 @@ export class SbcGlossaryPanel extends BaseElement {
   static observedAttributes = ['heading', 'expanded'];
 
   private _dictionary: GlossaryDictionary | null = null;
-  private _heading = 'Plain-Language Technical Glossary';
+  private _heading = resolveChromeCopy(CHROME_LABEL_KEY.GLOSSARY_HEADING);
   private _expanded = false;
 
   get dictionary(): GlossaryDictionary | null { return this._dictionary; }
   set dictionary(dict: GlossaryDictionary | null) { this._dictionary = dict; this.render(); }
   get heading(): string { return this.getAttribute?.('heading') || this._heading; }
-  set heading(val: string) { this._heading = String(val || 'Plain-Language Technical Glossary'); this.render(); }
+  set heading(val: string) { this._heading = String(val || resolveChromeCopy(CHROME_LABEL_KEY.GLOSSARY_HEADING)); this.render(); }
   get expanded(): boolean { return this._expanded; }
   set expanded(val: boolean) {
     const next = Boolean(val);
@@ -39,11 +40,11 @@ export class SbcGlossaryPanel extends BaseElement {
 
     const entries = Object.values(this._dictionary ?? getGlossaryDictionary());
     const preview = entries.slice(0, 4).map((e) => e.term).join(', ');
-    const meta = entries.length > 0 ? `${entries.length} terms · ${preview}${entries.length > 4 ? '…' : ''}` : 'No terms registered';
+    const meta = entries.length > 0 ? `${entries.length} terms · ${preview}${entries.length > 4 ? '…' : ''}` : resolveChromeCopy(CHROME_LABEL_KEY.GLOSSARY_NO_TERMS);
 
     const cards = entries.map((entry) => `<article class="item"><div class="item-head"><strong class="term">${escapeHtml(entry.term)}</strong>${entry.category ? `<span class="cat">${escapeHtml(entry.category)}</span>` : ''}</div>${entry.formalExpansion ? `<span class="exp">${escapeHtml(entry.formalExpansion)}</span>` : ''}<p class="def">${escapeHtml(entry.definition)}</p></article>`).join('');
 
-    root.innerHTML = `<style>${GLOSSARY_PANEL_STYLES}</style><details class="panel" data-glossary-skip="true"${this._expanded ? ' open' : ''}><summary class="head"><span class="lead"><strong class="title">${escapeHtml(this.heading)}</strong><span class="meta">${escapeHtml(meta)}</span></span><span class="chip" data-glossary-chip>${this._expanded ? 'Click to Collapse' : 'Click to Expand'}</span></summary><div class="grid">${cards}</div></details>`;
+    root.innerHTML = `<style>${GLOSSARY_PANEL_STYLES}</style><details class="panel" data-glossary-skip="true"${this._expanded ? ' open' : ''}><summary class="head"><span class="lead"><strong class="title">${escapeHtml(this.heading)}</strong><span class="meta">${escapeHtml(meta)}</span></span><span class="chip" data-glossary-chip>${escapeHtml(resolveChromeCopy(this._expanded ? CHROME_LABEL_KEY.GLOSSARY_COLLAPSE : CHROME_LABEL_KEY.GLOSSARY_EXPAND))}</span></summary><div class="grid">${cards}</div></details>`;
 
     const details = root.querySelector('details');
     details?.addEventListener('toggle', () => {
@@ -52,7 +53,7 @@ export class SbcGlossaryPanel extends BaseElement {
 
       this._expanded = next;
       const chip = root.querySelector('[data-glossary-chip]');
-      if (chip) chip.textContent = next ? 'Click to Collapse' : 'Click to Expand';
+      if (chip) chip.textContent = resolveChromeCopy(next ? CHROME_LABEL_KEY.GLOSSARY_COLLAPSE : CHROME_LABEL_KEY.GLOSSARY_EXPAND);
       emitComponentEvent(this, SBC_EVENTS.GLOSSARY_PANEL_TOGGLE, { expanded: this._expanded });
     });
   }

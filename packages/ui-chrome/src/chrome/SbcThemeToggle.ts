@@ -1,4 +1,5 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
+import { CHROME_LABEL_KEY, resolveChromeCopy } from './chromeCopy.ts';
 import { SBC_DATA_ATTRS, SBC_EVENTS, THEME_POLARITY, isThemePolarity } from '@openwebclient/ui-tokens';
 import {
   applyDisplayTheme,
@@ -73,8 +74,8 @@ export class SbcThemeToggle extends BaseElement {
     if (!root) return;
 
     const isLight = this._mode === THEME_POLARITY.LIGHT;
-    const title = isLight ? 'Switch to dark theme' : 'Switch to light theme';
-    const ariaLabel = 'Toggle light and dark theme';
+    const title = resolveChromeCopy(isLight ? CHROME_LABEL_KEY.THEME_TOGGLE_DARK : CHROME_LABEL_KEY.THEME_TOGGLE_LIGHT);
+    const ariaLabel = resolveChromeCopy(CHROME_LABEL_KEY.THEME_TOGGLE_ARIA);
 
     this.setAttribute?.('aria-pressed', isLight ? 'true' : 'false');
     this.setAttribute?.('aria-label', ariaLabel);
