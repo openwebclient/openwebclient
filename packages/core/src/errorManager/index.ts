@@ -1,3 +1,4 @@
+import { CORE_EVENT_CHANNELS } from '../eventChannels.ts';
 import { STORE_ACTIONS } from '../store/storeActions.ts';
 import { toUserSafeError } from '@openwebclient/data-types/error';
 import { classifyErrorWithRoute } from './classify.ts';
@@ -69,10 +70,12 @@ export const createErrorManager = ({
 
     if (eventBus) {
       eventBus.emit(
-        normalized.isBusinessRestriction ? 'error:business-restriction' : 'error:reported',
+        normalized.isBusinessRestriction
+          ? CORE_EVENT_CHANNELS.ERROR_BUSINESS_RESTRICTION
+          : CORE_EVENT_CHANNELS.ERROR_REPORTED,
         normalized,
       );
-      if (normalized.isBusinessRestriction) eventBus.emit('error:reported', normalized);
+      if (normalized.isBusinessRestriction) eventBus.emit(CORE_EVENT_CHANNELS.ERROR_REPORTED, normalized);
     }
 
     if (telemetryPort) {
@@ -101,7 +104,7 @@ export const createErrorManager = ({
 
   const clear = (): void => {
     if (store) store.dispatch(STORE_ACTIONS.ERROR_SET, null);
-    if (eventBus) eventBus.emit('error:cleared', {});
+    if (eventBus) eventBus.emit(CORE_EVENT_CHANNELS.ERROR_CLEARED, {});
   };
 
   return Object.freeze({ classify, report, clear });

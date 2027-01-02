@@ -2,11 +2,15 @@ import { compareSemver } from '@openwebclient/primitives/semver';
 
 export { compareSemver };
 
-export type ComplianceGateKind =
-  | 'force-update'
-  | 'session-expired'
-  | 'tos'
-  | 'onboarding';
+/** Canonical startup compliance gate identifiers evaluated in priority order. */
+export const COMPLIANCE_GATE_KIND = /*#__PURE__*/ Object.freeze({
+  FORCE_UPDATE: 'force-update',
+  SESSION_EXPIRED: 'session-expired',
+  TOS: 'tos',
+  ONBOARDING: 'onboarding',
+} as const);
+
+export type ComplianceGateKind = (typeof COMPLIANCE_GATE_KIND)[keyof typeof COMPLIANCE_GATE_KIND];
 
 /** Version, session, ToS, and onboarding inputs evaluated by `evaluateComplianceGate`. */
 export interface ComplianceGateState {
@@ -41,7 +45,7 @@ export const evaluateComplianceGate = (state: ComplianceGateState): ComplianceGa
   ) {
     return {
       blocked: true,
-      gate: 'force-update',
+      gate: COMPLIANCE_GATE_KIND.FORCE_UPDATE,
       route: '/force-update',
       reason: `Client ${state.currentVersion} is below minimum required ${state.minSupportedVersion}`,
     };
@@ -50,7 +54,7 @@ export const evaluateComplianceGate = (state: ComplianceGateState): ComplianceGa
   if (state.sessionExpired) {
     return {
       blocked: true,
-      gate: 'session-expired',
+      gate: COMPLIANCE_GATE_KIND.SESSION_EXPIRED,
       route: '/session-expired',
       reason: 'Authentication session expired and requires re-authentication',
     };
@@ -62,7 +66,7 @@ export const evaluateComplianceGate = (state: ComplianceGateState): ComplianceGa
   ) {
     return {
       blocked: true,
-      gate: 'tos',
+      gate: COMPLIANCE_GATE_KIND.TOS,
       route: '/tos',
       reason: `Terms of Service version ${state.requiredTosVersion} requires acceptance`,
     };
@@ -71,7 +75,7 @@ export const evaluateComplianceGate = (state: ComplianceGateState): ComplianceGa
   if (state.onboardingEnabled && !state.onboardingCompleted) {
     return {
       blocked: true,
-      gate: 'onboarding',
+      gate: COMPLIANCE_GATE_KIND.ONBOARDING,
       route: '/onboarding',
       reason: 'First-run onboarding has not been completed',
     };

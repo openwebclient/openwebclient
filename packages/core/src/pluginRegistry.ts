@@ -1,3 +1,4 @@
+import { CORE_EVENT_CHANNELS } from './eventChannels.ts';
 import type {
   EventBus,
   PluginDescriptor,
@@ -66,7 +67,7 @@ export const createPluginRegistry = ({
     plugins.set(name, entry);
 
     if (eventBus) {
-      eventBus.emit('plugin:registered', { name });
+      eventBus.emit(CORE_EVENT_CHANNELS.PLUGIN_REGISTERED, { name });
     }
 
     return () => unregister(name);
@@ -84,7 +85,7 @@ export const createPluginRegistry = ({
     }
 
     if (eventBus) {
-      eventBus.emit('plugin:destroyed', { name });
+      eventBus.emit(CORE_EVENT_CHANNELS.PLUGIN_DESTROYED, { name });
     }
     return true;
   };

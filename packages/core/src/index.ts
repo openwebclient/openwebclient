@@ -4,6 +4,7 @@ export type {
   TelemetryEnvelope, TelemetryPipeline, Unsubscribe
 } from './types.ts';
 export { createEventBus, type CreateEventBusOptions } from './eventBus.ts';
+export { CORE_EVENT_CHANNELS, type CoreEventChannel } from './eventChannels.ts';
 export { isRecord, pickStrings, safeJsonParse, toRecordArray, toStringRecord } from './guards.ts';
 export { mockFactory } from './mockFactory.ts';
 export { createPluginRegistry, type CreatePluginRegistryOptions } from './pluginRegistry.ts';
@@ -30,7 +31,7 @@ export {
 } from './experiments/index.ts';
 export { createNetworkMonitor, type CreateNetworkMonitorOptions, type NetworkMonitor } from './networkMonitor.ts';
 export {
-  compareSemver, evaluateComplianceGate, type ComplianceGateDecision, type ComplianceGateKind, type ComplianceGateState
+  COMPLIANCE_GATE_KIND, compareSemver, evaluateComplianceGate, type ComplianceGateDecision, type ComplianceGateKind, type ComplianceGateState
 } from './complianceGate.ts';
 export {
   CONSENT_CATEGORY, createConsentManager, isConsentCategory, type ConsentCategory, type ConsentManager, type ConsentSnapshot,

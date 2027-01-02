@@ -1,3 +1,4 @@
+import { CORE_EVENT_CHANNELS } from './eventChannels.ts';
 import { DEFAULT_LOCALES, type LocaleCatalog, type LocaleDictionary } from './locales.ts';
 import type { EventBus } from './types.ts';
 
@@ -57,7 +58,7 @@ export const createI18n = ({
       document.documentElement.dir = dir;
     }
     if (eventBus) {
-      eventBus.emit('i18n:change', { locale: activeLocale, dir });
+      eventBus.emit(CORE_EVENT_CHANNELS.I18N_CHANGE, { locale: activeLocale, dir });
     }
     return { locale: activeLocale, dir };
   };

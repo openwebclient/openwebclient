@@ -1,3 +1,4 @@
+import { CORE_EVENT_CHANNELS } from '../eventChannels.ts';
 import type {
   AccessibilityAnnouncer,
   EventBus,
@@ -72,7 +73,7 @@ export const createTelemetryPipeline = ({
     }
 
     if (eventBus) {
-      eventBus.emit('telemetry:tracked', envelope);
+      eventBus.emit(CORE_EVENT_CHANNELS.TELEMETRY_TRACKED, envelope);
     }
     return envelope;
   };
@@ -80,7 +81,7 @@ export const createTelemetryPipeline = ({
   const flush = (): TelemetryEnvelope[] => {
     const flushed = queue.splice(0, queue.length);
     if (eventBus && flushed.length > 0) {
-      eventBus.emit('telemetry:flushed', { count: flushed.length, sessionId });
+      eventBus.emit(CORE_EVENT_CHANNELS.TELEMETRY_FLUSHED, { count: flushed.length, sessionId });
     }
     return flushed;
   };
@@ -120,7 +121,7 @@ export const createAccessibilityAnnouncer = ({
       ttsAdapter(text, politeness);
     }
     if (eventBus) {
-      eventBus.emit('a11y:announce', { text, politeness });
+      eventBus.emit(CORE_EVENT_CHANNELS.A11Y_ANNOUNCE, { text, politeness });
     }
   };
 
