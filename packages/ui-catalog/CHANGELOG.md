@@ -1,5 +1,16 @@
 # @openwebclient/ui-catalog
 
+## 0.2.3
+
+### Patch Changes
+
+- a0e6630: Extract residual inline UI copy in `ui-player-chrome/src/live/` and `ui-catalog` into frozen `*_LABEL_KEY` enum objects, computed default English label catalogs, and resolver helpers.
+- Updated dependencies [6fbe455]
+- Updated dependencies [1aaaf17]
+- Updated dependencies [4e13dc4]
+  - @openwebclient/core@0.1.20
+  - @openwebclient/data-types@0.3.3
+
 ## 0.2.2
 
 ### Patch Changes

@@ -1,5 +1,17 @@
 # @openwebclient/app-kit
 
+## 0.5.5
+
+### Patch Changes
+
+- 1aaaf17: Hoist `COMPLIANCE_GATE_KIND` into `@openwebclient/data-types`, convert bare string map keys to computed `[ENUM.KEY]` property keys across routing/account/workbench, and extract `@openwebclient/ui-chrome` inline UI copy into frozen `*_LABEL_KEY` catalogs with unit tests.
+- Updated dependencies [6fbe455]
+- Updated dependencies [1aaaf17]
+- Updated dependencies [4e13dc4]
+  - @openwebclient/core@0.1.20
+  - @openwebclient/data-types@0.3.3
+  - @openwebclient/ui-chrome@0.3.3
+
 ## 0.5.4
 
 ### Patch Changes
