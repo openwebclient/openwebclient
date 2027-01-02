@@ -1,5 +1,15 @@
 # @openwebclient/ui-account
 
+## 0.2.4
+
+### Patch Changes
+
+- 7315b74: Extract inline UI copy in `ui-account` and `ui-player-chrome` into typed i18n-ready copy catalogs with colocated unit tests.
+- Updated dependencies [b15468b]
+  - @openwebclient/core@0.1.19
+  - @openwebclient/data-types@0.3.2
+  - @openwebclient/primitives@0.3.1
+
 ## 0.2.3
 
 ### Patch Changes

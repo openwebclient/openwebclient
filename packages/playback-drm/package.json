@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/playback-drm",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Zero-Shaka EME/FairPlay DRM controller, license exchange, HDCP resolution caps, and offline license manager.",
   "type": "module",
   "sideEffects": false,
@@ -41,8 +41,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/data-types": "^0.3.0",
-    "@openwebclient/primitives": "^0.3.0"
+    "@openwebclient/data-types": "^0.3.2",
+    "@openwebclient/primitives": "^0.3.1"
   },
   "publishConfig": {
     "access": "public"
@@ -65,6 +65,6 @@
     "node": ">=22.18.0"
   },
   "devDependencies": {
-    "@openwebclient/core": "^0.1.18"
+    "@openwebclient/core": "^0.1.19"
   }
 }
