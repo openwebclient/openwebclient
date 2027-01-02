@@ -1,3 +1,4 @@
+import { CORE_EVENT_CHANNELS } from '../eventChannels.ts';
 import type {
   PluginDescriptor,
   PluginInstallContext,
@@ -39,39 +40,39 @@ export const createAppAnalyticsPlugin = (config: AppAnalyticsPluginConfig): Plug
       const { eventBus } = context;
       if (!eventBus) return;
       unsubscribers.push(
-        eventBus.on<RouteState>('router:change', (route) => {
+        eventBus.on<RouteState>(CORE_EVENT_CHANNELS.ROUTER_CHANGE, (route) => {
           safeTrack('navigation:screen_view', {
             path: route?.path ?? '/',
             view: route?.matched?.view ?? 'unknown',
             params: route?.params ?? {},
           });
         }),
-        eventBus.on<{ locale?: string; dir?: string }>('i18n:change', (payload) => {
+        eventBus.on<{ locale?: string; dir?: string }>(CORE_EVENT_CHANNELS.I18N_CHANGE, (payload) => {
           safeTrack('settings:locale_change', {
             locale: payload?.locale,
             dir: payload?.dir,
           });
         }),
         eventBus.on<{ code?: string; category?: string; retryable?: boolean }>(
-          'error:reported',
+          CORE_EVENT_CHANNELS.ERROR_REPORTED,
           (err) => {
-            safeTrack('error:reported', {
+            safeTrack(CORE_EVENT_CHANNELS.ERROR_REPORTED, {
               code: err?.code,
               category: err?.category,
               retryable: Boolean(err?.retryable),
             });
           },
         ),
-        eventBus.on('error:cleared', () => {
-          safeTrack('error:cleared', {});
+        eventBus.on(CORE_EVENT_CHANNELS.ERROR_CLEARED, () => {
+          safeTrack(CORE_EVENT_CHANNELS.ERROR_CLEARED, {});
         }),
-        eventBus.on<{ flagName?: string; value?: unknown }>('flags:updated', (payload) => {
-          safeTrack('flags:updated', {
+        eventBus.on<{ flagName?: string; value?: unknown }>(CORE_EVENT_CHANNELS.FLAGS_UPDATED, (payload) => {
+          safeTrack(CORE_EVENT_CHANNELS.FLAGS_UPDATED, {
             flagName: payload?.flagName,
             value: payload?.value,
           });
         }),
-        eventBus.on<{ mode?: string; previous?: string }>('input:mode-change', (payload) => {
+        eventBus.on<{ mode?: string; previous?: string }>(CORE_EVENT_CHANNELS.INPUT_MODE_CHANGE, (payload) => {
           safeTrack('input:mode_change', {
             mode: payload?.mode,
             previous: payload?.previous,

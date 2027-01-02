@@ -1,3 +1,4 @@
+import { LOG_LEVEL } from '@openwebclient/data-types';
 import type { LogEntry, LogLevel, LogSink, StructuredLogger } from '@openwebclient/data-types/runtime';
 
 export type { LogEntry, LogLevel, LogSink, StructuredLogger };
@@ -50,10 +51,10 @@ export const createLogger = (options: {
   };
 
   return Object.freeze<StructuredLogger>({
-    debug: (m: string, c?: Record<string, unknown>) => emit('debug', m, c),
-    info: (m: string, c?: Record<string, unknown>) => emit('info', m, c),
-    warn: (m: string, c?: Record<string, unknown>) => emit('warn', m, c),
-    error: (m: string, c?: Record<string, unknown>) => emit('error', m, c),
+    debug: (m: string, c?: Record<string, unknown>) => emit(LOG_LEVEL.DEBUG, m, c),
+    info: (m: string, c?: Record<string, unknown>) => emit(LOG_LEVEL.INFO, m, c),
+    warn: (m: string, c?: Record<string, unknown>) => emit(LOG_LEVEL.WARN, m, c),
+    error: (m: string, c?: Record<string, unknown>) => emit(LOG_LEVEL.ERROR, m, c),
     child: (subScope: string) =>
       createLogger({
         scope: `${scope}:${subScope}`,

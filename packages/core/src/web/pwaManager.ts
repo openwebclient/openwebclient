@@ -1,3 +1,4 @@
+import { CORE_EVENT_CHANNELS } from '../eventChannels.ts';
 import type { EventBus } from '../types.ts';
 
 /** Structural subset of `ServiceWorkerRegistration` used to detect and activate SW updates. */
@@ -59,12 +60,12 @@ export const createPwaManager = (options: {
     try {
       registration = await sw.register(scriptUrl, { scope });
       registration.addEventListener?.('updatefound', () => {
-        eventBus?.emit('pwa:update-ready', { scriptUrl, scope });
+        eventBus?.emit(CORE_EVENT_CHANNELS.PWA_UPDATE_READY, { scriptUrl, scope });
       });
       if (registration.waiting) {
-        eventBus?.emit('pwa:update-ready', { scriptUrl, scope });
+        eventBus?.emit(CORE_EVENT_CHANNELS.PWA_UPDATE_READY, { scriptUrl, scope });
       }
-      eventBus?.emit('pwa:registered', { scriptUrl, scope });
+      eventBus?.emit(CORE_EVENT_CHANNELS.PWA_REGISTERED, { scriptUrl, scope });
       return { registered: true };
     } catch (error: unknown) {
       return {
@@ -83,7 +84,7 @@ export const createPwaManager = (options: {
   const applyUpdate = (): boolean => {
     if (!registration?.waiting) return false;
     registration.waiting.postMessage({ type: 'SKIP_WAITING' });
-    eventBus?.emit('pwa:update-applied', { scriptUrl });
+    eventBus?.emit(CORE_EVENT_CHANNELS.PWA_UPDATE_APPLIED, { scriptUrl });
     return true;
   };
 

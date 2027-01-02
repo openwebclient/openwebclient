@@ -1,3 +1,4 @@
+import { CORE_EVENT_CHANNELS } from '../eventChannels.ts';
 import { selectBanditArm, type MutableArmState } from './banditMath.ts';
 import type {
   ExperimentArmConfig,
@@ -67,7 +68,7 @@ export const createExperimentEngine = (options: ExperimentEngineOptions = {}): E
     const dedupeKey = `${experimentId}:${subjectId}:${chosen.config.id}:${killed ? '1' : '0'}`;
     if (!exposedKeys.has(dedupeKey)) {
       exposedKeys.add(dedupeKey);
-      eventBus?.emit('experiment:exposure', {
+      eventBus?.emit(CORE_EVENT_CHANNELS.EXPERIMENT_EXPOSURE, {
         experimentId,
         subjectId,
         armId: chosen.config.id,
@@ -89,7 +90,7 @@ export const createExperimentEngine = (options: ExperimentEngineOptions = {}): E
     arm.alpha += bounded;
     arm.beta += 1 - bounded;
 
-    eventBus?.emit('experiment:reward', { experimentId, armId, reward: bounded });
+    eventBus?.emit(CORE_EVENT_CHANNELS.EXPERIMENT_REWARD, { experimentId, armId, reward: bounded });
     return true;
   };
 

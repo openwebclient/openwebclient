@@ -1,4 +1,5 @@
 import type { ClientRouter } from '@build-once-spa/client-router';
+import { CORE_EVENT_CHANNELS } from '../eventChannels.ts';
 import type { EventBus } from '../types.ts';
 
 export type DeepLinkGateKind =
@@ -49,7 +50,13 @@ const GATE_ROUTES: Readonly<Record<DeepLinkGateKind, string>> = Object.freeze({
   maturity: '/profiles?gate=maturity',
 });
 
-const NON_RESUMABLE_PREFIXES = ['/auth', '/tos', '/force-update', '/session-expired', '/error'];
+const NON_RESUMABLE_PREFIXES = [
+  GATE_ROUTES.auth,
+  GATE_ROUTES.tos,
+  GATE_ROUTES['force-update'],
+  GATE_ROUTES['session-expired'],
+  '/error',
+];
 
 const isResumablePath = (targetPath: string): boolean => {
   const normalized = targetPath.trim();
@@ -83,7 +90,7 @@ export const createDeepLinkCoordinator = (
   const capture = (targetPath: string): PendingDeepLink | null => {
     if (!isResumablePath(targetPath)) return null;
     pending = { targetPath, capturedAt: now(), blockedBy: null };
-    eventBus?.emit('deeplink:captured', { targetPath });
+    eventBus?.emit(CORE_EVENT_CHANNELS.DEEPLINK_CAPTURED, { targetPath });
     return { ...pending };
   };
 
@@ -105,7 +112,7 @@ export const createDeepLinkCoordinator = (
     if (pending) {
       const target = pending.targetPath;
       pending = null;
-      eventBus?.emit('deeplink:resumed', { targetPath: target });
+      eventBus?.emit(CORE_EVENT_CHANNELS.DEEPLINK_RESUMED, { targetPath: target });
       return { action: 'resume', gate: null, route: target };
     }
 

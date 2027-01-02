@@ -1,3 +1,4 @@
+import { CORE_EVENT_CHANNELS } from './eventChannels.ts';
 import type { EventBus, FeatureFlags } from './types.ts';
 
 /** Layered default, platform, and runtime feature-flag overrides plus optional EventBus. */
@@ -34,7 +35,7 @@ export const createFeatureFlags = ({
   const setOverride = (flagName: string, value: unknown): void => {
     flags[flagName] = value;
     if (eventBus) {
-      eventBus.emit('flags:updated', { flagName, value, all: { ...flags } });
+      eventBus.emit(CORE_EVENT_CHANNELS.FLAGS_UPDATED, { flagName, value, all: { ...flags } });
     }
   };
 

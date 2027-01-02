@@ -1,3 +1,4 @@
+import { CORE_EVENT_CHANNELS } from './eventChannels.ts';
 import type { EventBus } from './types.ts';
 
 /** Canonical GDPR/CCPA privacy consent categories. */
@@ -85,18 +86,18 @@ export const createConsentManager = (options: {
 
   const emitUpdate = (): ConsentSnapshot => {
     const snap = snapshot();
-    eventBus?.emit('consent:updated', snap);
+    eventBus?.emit(CORE_EVENT_CHANNELS.CONSENT_UPDATED, snap);
     return snap;
   };
 
   const canTrack = (category: ConsentCategory): boolean => {
-    if (category === 'necessary') return true;
-    if (category === 'advertising' && ccpaDoNotSell) return false;
+    if (category === CONSENT_CATEGORY.NECESSARY) return true;
+    if (category === CONSENT_CATEGORY.ADVERTISING && ccpaDoNotSell) return false;
     return Boolean(categories[category]);
   };
 
   const setCategoryConsent = (category: ConsentCategory, granted: boolean): ConsentSnapshot => {
-    categories[category] = category === 'necessary' ? true : Boolean(granted);
+    categories[category] = category === CONSENT_CATEGORY.NECESSARY ? true : Boolean(granted);
     return emitUpdate();
   };
 
