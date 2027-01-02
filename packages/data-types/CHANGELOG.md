@@ -1,5 +1,12 @@
 # @openwebclient/data-types
 
+## 0.3.5
+
+### Patch Changes
+
+- 860ae97: Preserve `seriesId`/`seasonId`/`seriesName`/`seasonName` on `MediaItem`, disable unintended subtitle burn-in on Jellyfin `PlaybackInfo`, parallelize skip-segment fetching, and strip `audio-`/`sub-` prefixes in `parseStreamIndex`.
+- d4c02ec: Hoist shared `KEYBOARD_KEY` into `@openwebclient/data-types/keyboard` and extract frozen DOM selector, shortcut key, and event constant maps across `ui-player` and `workbench`.
+
 ## 0.3.4
 
 ### Patch Changes

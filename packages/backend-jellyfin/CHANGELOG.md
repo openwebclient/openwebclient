@@ -1,5 +1,15 @@
 # @openwebclient/backend-jellyfin
 
+## 0.2.6
+
+### Patch Changes
+
+- 860ae97: Preserve `seriesId`/`seasonId`/`seriesName`/`seasonName` on `MediaItem`, disable unintended subtitle burn-in on Jellyfin `PlaybackInfo`, parallelize skip-segment fetching, and strip `audio-`/`sub-` prefixes in `parseStreamIndex`.
+- Updated dependencies [860ae97]
+- Updated dependencies [d4c02ec]
+  - @openwebclient/data-types@0.3.5
+  - @openwebclient/backend-contract@0.2.4
+
 ## 0.2.5
 
 ### Patch Changes
