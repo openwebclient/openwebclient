@@ -1,5 +1,11 @@
 # @openwebclient/app-kit
 
+## 0.5.4
+
+### Patch Changes
+
+- b3117b0: Convert `MediaAppBootOptions` to an interface extending `SpaBootPassthroughOptions`, group fields with phase-tagged JSDoc, apply `NoInfer<TEnv>` on consumer callbacks, and add a minimal `@example` JSDoc block to `createMediaAppBoot`.
+
 ## 0.5.3
 
 ### Patch Changes
