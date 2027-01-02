@@ -1,5 +1,18 @@
 # @openwebclient/ui-player
 
+## 0.2.4
+
+### Patch Changes
+
+- eda8968: Unblock `loadStream()` from sidecar subtitle fetching and close `#settings-menu` on pause, `TOGGLE_PLAY`, pause overlay click, and `Escape`.
+- d4c02ec: Hoist shared `KEYBOARD_KEY` into `@openwebclient/data-types/keyboard` and extract frozen DOM selector, shortcut key, and event constant maps across `ui-player` and `workbench`.
+- Updated dependencies [2e26fee]
+- Updated dependencies [860ae97]
+- Updated dependencies [d4c02ec]
+  - @openwebclient/ui-kit@0.2.4
+  - @openwebclient/ui-tokens@0.3.2
+  - @openwebclient/data-types@0.3.5
+
 ## 0.2.3
 
 ### Patch Changes

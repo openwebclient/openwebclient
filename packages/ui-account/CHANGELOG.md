@@ -1,5 +1,17 @@
 # @openwebclient/ui-account
 
+## 0.2.6
+
+### Patch Changes
+
+- 2e26fee: Add `/servers` and `/auth` route icons plus `iconSvg` override on `SideNavItem`, fix undefined `--sbc-primary-strong` hover variable in account menu and step-flow styles (with backwards-compatible token alias), and surface Jellyfin explicitly in Step 1 and Step 3 of the backend connection flow.
+- Updated dependencies [2e26fee]
+- Updated dependencies [860ae97]
+- Updated dependencies [d4c02ec]
+  - @openwebclient/ui-kit@0.2.4
+  - @openwebclient/ui-tokens@0.3.2
+  - @openwebclient/data-types@0.3.5
+
 ## 0.2.5
 
 ### Patch Changes
