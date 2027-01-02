@@ -16,6 +16,12 @@ describe('JELLYFIN_CAPABILITIES & buildJellyfinDeviceProfile', () => {
     assert.equal(defaultProfile.Name, 'Browser Client');
     assert.equal(defaultProfile.MaxStreamingBitrate, 12_000_000);
     assert.ok(defaultProfile.SubtitleProfiles.some((s) => s.Format === 'ass'));
+    for (const bitmapCodec of ['pgssub', 'dvdsub', 'sub', 'dvbsub']) {
+      assert.ok(
+        defaultProfile.SubtitleProfiles.some((s) => s.Format === bitmapCodec && s.Method === 'Drop'),
+        `Expected Method: Drop for ${bitmapCodec}`,
+      );
+    }
 
     const tvProfile = buildJellyfinDeviceProfile({
       deviceName: 'Fallback',

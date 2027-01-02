@@ -187,7 +187,7 @@ describe('Jellyfin HTTP + WS loopback wire integration', () => {
     assert.equal(authed.authenticated, true);
     assert.equal(authed.accessToken, 'wire-token-1');
 
-    const dp = await jf.playback.selectPlaybackStrategy('item-dp');
+    const dp = await jf.playback.selectPlaybackStrategy('item-dp', { subtitleStreamIndex: 2 });
     assert.equal(dp.playMethod, 'DirectPlay');
     assert.ok(dp.assSubtitleUrl?.includes('/Subtitles/2/Stream.ass'));
     assert.ok(dp.headers['Authorization']?.includes('Token="wire-token-1"'));

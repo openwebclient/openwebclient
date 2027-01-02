@@ -159,6 +159,35 @@ describe('app-kit/player/playerTrackBridge', () => {
     assert.deepEqual(seeks, [90, 90, 90, 90]);
   });
 
+  it('strips audio- and sub- prefixes when parsing stream indices during renegotiation', async () => {
+    const { engine } = makeEngine({ positionSec: 30 });
+    const item = { id: 'ep-prefixed', streamUrl: 'https://cdn.invalid/ep.m3u8', streamFormat: 'hls' };
+    const resolveCalls: Array<PlayerTrackRenegotiationOptions | undefined> = [];
+
+    const bridge = createPlayerTrackBridge({
+      getPlayer: () => engine,
+      getActivePlayingItem: () => item,
+      getPlayerEl: () => ({ _els: { video: { currentTime: 30 } }, playerState: {}, loadMedia: async () => {} }),
+      initialAudioDescriptors: [
+        { id: 'audio-1', language: 'eng', label: 'English', switchMode: TRACK_SWITCH_MODE.SERVER_RENEGOTIATE },
+      ],
+      initialSubtitleDescriptors: [
+        { id: 'sub-2', language: 'eng', label: 'English (PGS)', codec: 'pgssub' },
+      ],
+      resolvePlaybackStream: async (_item, opts) => {
+        resolveCalls.push(opts);
+        return { streamUrl: 'https://cdn.invalid/ep-next.m3u8', format: 'hls' };
+      },
+    });
+
+    await bridge.switchTrack(PLAYER_TRACK_KIND.AUDIO, 'audio-1');
+    assert.equal(resolveCalls[0]?.audioStreamIndex, 1);
+
+    await bridge.switchTrack(PLAYER_TRACK_KIND.SUBTITLE, 'sub-2');
+    assert.equal(resolveCalls[1]?.audioStreamIndex, 1);
+    assert.equal(resolveCalls[1]?.subtitleStreamIndex, 2);
+  });
+
   it('no-ops safely when active item or player element is missing', async () => {
     const { engine, state } = makeEngine();
     let resolveCount = 0;

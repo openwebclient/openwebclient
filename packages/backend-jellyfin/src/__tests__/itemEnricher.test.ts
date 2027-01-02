@@ -63,4 +63,20 @@ describe('enrichJellyfinItem', () => {
       'https://jf.local/Videos/trl-9/stream.mp4?Static=false&VideoCodec=h264&AudioCodec=aac&MaxHeight=720&api_key=tok-hero',
     );
   });
+
+  it('should preserve optional seriesId, seasonId, seriesName, and seasonName on enriched episodes', () => {
+    const ep = enrichJellyfinItem('https://jf.local', {
+      Id: 'ep-99',
+      Name: 'Finale',
+      Type: 'Episode',
+      SeriesId: 'series-99',
+      SeasonId: 'season-3',
+      SeriesName: 'Great Show',
+      SeasonName: 'Season 3',
+    });
+    assert.equal(ep.seriesId, 'series-99');
+    assert.equal(ep.seasonId, 'season-3');
+    assert.equal(ep.seriesName, 'Great Show');
+    assert.equal(ep.seasonName, 'Season 3');
+  });
 });

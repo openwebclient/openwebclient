@@ -128,5 +128,9 @@ export const normalizeMediaItem = (raw: RawMediaItemInput = {}): MediaItem => {
     ...(raw.backdropUrl ? { backdropUrl: raw.backdropUrl } : {}),
     ...(raw.previewUrl ? { previewUrl: raw.previewUrl } : {}),
     ...(raw.artSlug ? { artSlug: raw.artSlug } : {}),
+    ...((raw.seriesId ?? raw.SeriesId) ? { seriesId: raw.seriesId ?? raw.SeriesId } : {}),
+    ...((raw.seasonId ?? raw.SeasonId) ? { seasonId: raw.seasonId ?? raw.SeasonId } : {}),
+    ...((raw.seriesName ?? raw.SeriesName) ? { seriesName: raw.seriesName ?? raw.SeriesName } : {}),
+    ...((raw.seasonName ?? raw.SeasonName) ? { seasonName: raw.seasonName ?? raw.SeasonName } : {}),
   };
 };

@@ -47,4 +47,33 @@ describe('MediaBackendContract & normalizeMediaItem', () => {
     assert.equal(ottItem.id, 'ott-1');
     assert.equal(ottItem.durationSec, 1800);
   });
+
+  it('should preserve optional seriesId, seasonId, seriesName, and seasonName in normalizeMediaItem', () => {
+    const jfEp = normalizeMediaItem({
+      Id: 'ep-10',
+      Name: 'Episode 10',
+      Type: 'Episode',
+      SeriesId: 'series-1',
+      SeasonId: 'season-2',
+      SeriesName: 'Test Series',
+      SeasonName: 'Season 2',
+    });
+    assert.equal(jfEp.seriesId, 'series-1');
+    assert.equal(jfEp.seasonId, 'season-2');
+    assert.equal(jfEp.seriesName, 'Test Series');
+    assert.equal(jfEp.seasonName, 'Season 2');
+
+    const camelEp = normalizeMediaItem({
+      id: 'ep-11',
+      title: 'Episode 11',
+      seriesId: 'series-c',
+      seasonId: 'season-c',
+      seriesName: 'Camel Series',
+      seasonName: 'Season C',
+    });
+    assert.equal(camelEp.seriesId, 'series-c');
+    assert.equal(camelEp.seasonId, 'season-c');
+    assert.equal(camelEp.seriesName, 'Camel Series');
+    assert.equal(camelEp.seasonName, 'Season C');
+  });
 });

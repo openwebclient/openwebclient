@@ -125,9 +125,12 @@ describe('createJellyfinPlayback', () => {
     assert.equal(anime['container'], 'mkv');
     assert.equal(anime['videoCodec'], 'hevc');
     assert.equal(anime['audioCodec'], 'flac');
-    assert.equal(anime['assSubtitleUrl'], 'https://jf.local/Videos/anime-ep-1/src-anime-1/Subtitles/2/Stream.ass?api_key=tok-pb');
+    assert.equal(anime['assSubtitleUrl'], null);
     assert.equal(anime['subtitlesUrl'], null);
     assert.deepEqual(anime['fontAttachmentUrls'], ['https://jf.local/Videos/anime-ep-1/src-anime-1/Attachments/3?api_key=tok-pb']);
+
+    const animeWithSub = await playback.resolvePlaybackInfo('anime-ep-1', { subtitleStreamIndex: 2 });
+    assert.equal(animeWithSub['assSubtitleUrl'], 'https://jf.local/Videos/anime-ep-1/src-anime-1/Subtitles/2/Stream.ass?api_key=tok-pb');
     assert.deepEqual(anime.skipSegments, [
       { label: 'Skip Intro', startSec: 90, endSec: 180 },
       { label: 'Skip Credits', startSec: 1320, endSec: 1410 },
@@ -202,7 +205,7 @@ describe('createJellyfinPlayback', () => {
       buildDeviceProfile: () => ({ Name: 'TestDevice' }),
     });
 
-    const info = await playback.resolvePlaybackInfo('mkv-srt');
+    const info = await playback.resolvePlaybackInfo('mkv-srt', { subtitleStreamIndex: 3 });
     assert.equal(info.assSubtitleUrl, null);
     assert.equal(info.subtitlesUrl, 'https://jf.local/Videos/mkv-srt/src-mkv/Subtitles/3/0/Stream.vtt?api_key=tok-mkv');
     assert.deepEqual(info.subtitleTracks, ['off', 'jpn', 'eng']);

@@ -24,6 +24,7 @@ export interface ResolvePlaybackOptions {
   lowMemoryMode?: boolean;
   mediaSourceId?: string;
   includeTrickplay?: boolean;
+  subtitleRequiresServerBurnIn?: boolean;
 }
 
 const parseTrackStreamIndex = (trackId: string | undefined): number | undefined => {
@@ -54,17 +55,14 @@ export const createJellyfinPlayback = ({
 }) => {
   const requestPlaybackInfo = async (itemId: string, opts: ResolvePlaybackOptions = {}) => {
     const { audioStreamIndex, wireSubtitleStreamIndex } = resolveTrackIndices(opts);
-    const startTimeTicks =
-      typeof opts.startTimeSec === 'number' && Number.isFinite(opts.startTimeSec) && opts.startTimeSec > 0
-        ? Math.floor(opts.startTimeSec * 10_000_000)
-        : undefined;
+    const startTimeTicks = typeof opts.startTimeSec === 'number' && Number.isFinite(opts.startTimeSec) && opts.startTimeSec > 0
+      ? Math.floor(opts.startTimeSec * 10_000_000) : undefined;
 
     return request<JellyfinPlaybackInfoResponse>('POST', `/Items/${encodeURIComponent(itemId)}/PlaybackInfo`, {
       query: { UserId: state.userId },
       body: {
-        DeviceProfile: buildDeviceProfile(),
-        AudioStreamIndex: audioStreamIndex,
-        SubtitleStreamIndex: wireSubtitleStreamIndex,
+        DeviceProfile: buildDeviceProfile(), AudioStreamIndex: audioStreamIndex, SubtitleStreamIndex: wireSubtitleStreamIndex,
+        AlwaysBurnInSubtitleWhenTranscoding: Boolean(opts.subtitleRequiresServerBurnIn && wireSubtitleStreamIndex >= 0),
         ...(startTimeTicks !== undefined ? { StartTimeTicks: startTimeTicks } : {}),
         ...(opts.mediaSourceId ? { MediaSourceId: opts.mediaSourceId } : {}),
       },
@@ -82,7 +80,7 @@ export const createJellyfinPlayback = ({
       playSessionId: data.PlaySessionId ?? null,
       accessToken: state.accessToken,
       ...(authHeader ? { authHeader } : {}),
-      ...(strategySubtitleStreamIndex !== undefined ? { subtitleStreamIndex: strategySubtitleStreamIndex } : {}),
+      subtitleStreamIndex: strategySubtitleStreamIndex ?? -1,
     });
   };
 
@@ -103,10 +101,13 @@ export const createJellyfinPlayback = ({
   return {
     selectPlaybackStrategy: selectStrategy,
     resolveSession: negotiator.resolveSession,
-    async resolvePlaybackInfo(itemId: string, opts: ResolvePlaybackOptions = {}): Promise<PlaybackInfoResult> {
-      const data = await requestPlaybackInfo(itemId, opts);
+    async resolvePlaybackInfo(itemId: string, opts: ResolvePlaybackOptions = {}): Promise<PlaybackInfoResult & { subtitleRequiresServerBurnIn: boolean }> {
+      const [data, skipSegments] = await Promise.all([requestPlaybackInfo(itemId, opts), fetchJellyfinSkipSegments(request, itemId)]);
       const strategy = negotiateStrategy(itemId, data, opts);
-      const skipSegments = await fetchJellyfinSkipSegments(request, itemId);
+      const { strategySubtitleStreamIndex } = resolveTrackIndices(opts);
+      const activeSub = strategySubtitleStreamIndex !== undefined && strategySubtitleStreamIndex >= 0
+        ? strategy.subtitleTracks.find((t) => t.index === strategySubtitleStreamIndex) : undefined;
+      const subtitleRequiresServerBurnIn = Boolean(activeSub?.requiresServerBurnIn || strategy.subtitleTracks.some((t) => Boolean(t.burnedIn)));
       const inlineTrickplay = data.MediaSources?.[0]?.Trickplay ?? data.Trickplay;
 
       const trickplay = inlineTrickplay !== undefined
@@ -123,6 +124,7 @@ export const createJellyfinPlayback = ({
         ...(strategy.videoCodec !== undefined ? { videoCodec: strategy.videoCodec } : {}),
         ...(strategy.audioCodec !== undefined ? { audioCodec: strategy.audioCodec } : {}),
         assSubtitleUrl: strategy.assSubtitleUrl, subtitlesUrl: strategy.subtitlesUrl, fontAttachmentUrls: strategy.fontAttachmentUrls,
+        subtitleRequiresServerBurnIn,
         audioTracks: strategy.audioTracks.map((t) => t.label),
         audioTrackDescriptors: strategy.audioTracks.map((t) => ({
           ...t,
