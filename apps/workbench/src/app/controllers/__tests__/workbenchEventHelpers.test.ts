@@ -4,6 +4,11 @@ import { PLAYER_COMMAND } from '@openwebclient/app-kit/player';
 import { asDomDouble } from '#test-harness';
 import { SAMPLE_ITEMS } from '#workbench-sample-items';
 import {
+  WORKBENCH_DATA_TARGET,
+  WORKBENCH_DOM_EVENT,
+  WORKBENCH_ELEMENT_ID,
+} from '../workbenchEventConstants.ts';
+import {
   bindEpisodeAndLiveEvents,
   normalizeStreamFormat,
   parsePlayerActionDetail,
@@ -51,5 +56,29 @@ describe('workbench/events/workbenchEventHelpers', () => {
     } finally {
       Reflect.set(globalThis, 'document', prevDoc);
     }
+  });
+
+  it('derives coupled data targets, container IDs, and window event names without click constant theater', () => {
+    assert.deepEqual(WORKBENCH_ELEMENT_ID, {
+      BROWSE_FILTERS: 'browse-filters',
+      BROWSE_SCALE: 'browse-scale',
+      COMIC_PICKER: 'comic-picker',
+    });
+    assert.deepEqual(WORKBENCH_DATA_TARGET.CATEGORY_BUTTON, {
+      attr: 'data-category',
+      selector: 'button[data-category]',
+      datasetKey: 'category',
+    });
+    assert.deepEqual(WORKBENCH_DATA_TARGET.NAV_PATH, {
+      attr: 'data-nav-path',
+      selector: '[data-nav-path]',
+      datasetKey: 'navPath',
+    });
+    assert.deepEqual(WORKBENCH_DATA_TARGET.COMIC_BUTTON, {
+      attr: 'data-comic',
+      selector: 'button[data-comic]',
+      datasetKey: 'comic',
+    });
+    assert.equal('CLICK' in WORKBENCH_DOM_EVENT, false);
   });
 });

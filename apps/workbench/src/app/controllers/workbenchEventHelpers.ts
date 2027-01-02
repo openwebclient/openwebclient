@@ -3,10 +3,13 @@ import { isReadableCatalogKind, normalizeStreamFormat } from '@openwebclient/app
 import { getEventDetailRecord, isObjectLike, readRecordNumber, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_EVENTS } from '@openwebclient/ui-tokens/events';
 import { isWorkbenchSampleItem, readClosestDataAttr, type PlayItemSource, type WorkbenchSampleItem } from '../../shared/index.ts';
-import { WORKBENCH_DATASET_KEY, WORKBENCH_DOM_EVENT, WORKBENCH_EVENT_SELECTOR } from './workbenchEventConstants.ts';
+import { WORKBENCH_DATA_TARGET, WORKBENCH_DOM_EVENT, WORKBENCH_ELEMENT_ID, type WorkbenchDataTarget } from './workbenchEventConstants.ts';
 
 export { normalizeStreamFormat };
 export { parsePlayerActionDetail, readClosestDataAttr } from '../../shared/index.ts';
+
+const readTargetData = (target: EventTarget | null, dataTarget: WorkbenchDataTarget): string | undefined =>
+  readClosestDataAttr(target, dataTarget.selector, dataTarget.datasetKey);
 
 /** Parses and validates an unknown event payload into a `WorkbenchSampleItem`, returning `null` if invalid. */
 export const parseSampleItem = (value: unknown): WorkbenchSampleItem | null =>
@@ -24,38 +27,32 @@ export const bindFilterAndWindowEvents = (opts: {
   renderState: () => void;
 }): (() => void) => {
   const disposers: Array<() => void> = [];
-  const onCategory = (e: Event): void => { const cat = readClosestDataAttr(e.target, WORKBENCH_EVENT_SELECTOR.CATEGORY_BUTTON, WORKBENCH_DATASET_KEY.CATEGORY); if (cat) opts.onSelectCategory(cat); };
-  const onScale = (e: Event): void => { const n = Number(readClosestDataAttr(e.target, WORKBENCH_EVENT_SELECTOR.SCALE_BUTTON, WORKBENCH_DATASET_KEY.SCALE)); if (Number.isFinite(n) && n >= 0) opts.onSelectScale?.(n); };
+
+  const onCategory = (e: Event): void => { const cat = readTargetData(e.target, WORKBENCH_DATA_TARGET.CATEGORY_BUTTON); if (cat) opts.onSelectCategory(cat); };
+  const onScale = (e: Event): void => { const n = Number(readTargetData(e.target, WORKBENCH_DATA_TARGET.SCALE_BUTTON)); if (Number.isFinite(n) && n >= 0) opts.onSelectScale?.(n); };
   const onComic = (e: Event): void => {
-    const nav = readClosestDataAttr(e.target, WORKBENCH_EVENT_SELECTOR.NAV_PATH, WORKBENCH_DATASET_KEY.NAV_PATH);
+    const nav = readTargetData(e.target, WORKBENCH_DATA_TARGET.NAV_PATH);
     if (nav) { e.preventDefault?.(); opts.router.navigate(nav); return; }
-    const comic = readClosestDataAttr(e.target, WORKBENCH_EVENT_SELECTOR.COMIC_BUTTON, WORKBENCH_DATASET_KEY.COMIC);
+    const comic = readTargetData(e.target, WORKBENCH_DATA_TARGET.COMIC_BUTTON);
     if (comic) opts.onSelectComic(comic);
   };
 
-  if (opts.browseFilters) {
-    opts.browseFilters.addEventListener(WORKBENCH_DOM_EVENT.CLICK, onCategory);
-    disposers.push(() => opts.browseFilters?.removeEventListener(WORKBENCH_DOM_EVENT.CLICK, onCategory));
+  const fallbackTargets: Array<[string, EventListener]> = [];
+  for (const [el, id, handler] of [
+    [opts.browseFilters, WORKBENCH_ELEMENT_ID.BROWSE_FILTERS, onCategory],
+    [opts.browseScale, WORKBENCH_ELEMENT_ID.BROWSE_SCALE, onScale],
+    [opts.comicPicker, WORKBENCH_ELEMENT_ID.COMIC_PICKER, onComic],
+  ] as const) {
+    if (el) { el.addEventListener('click', handler); disposers.push(() => el.removeEventListener('click', handler)); }
+    else fallbackTargets.push([`#${id}`, handler]);
   }
-  if (opts.browseScale) {
-    opts.browseScale.addEventListener(WORKBENCH_DOM_EVENT.CLICK, onScale);
-    disposers.push(() => opts.browseScale?.removeEventListener(WORKBENCH_DOM_EVENT.CLICK, onScale));
-  }
-  if (opts.comicPicker) {
-    opts.comicPicker.addEventListener(WORKBENCH_DOM_EVENT.CLICK, onComic);
-    disposers.push(() => opts.comicPicker?.removeEventListener(WORKBENCH_DOM_EVENT.CLICK, onComic));
-  }
-
-  if (!opts.browseFilters || !opts.browseScale || !opts.comicPicker) {
+  if (fallbackTargets.length > 0) {
     const onDocumentClick = (e: Event): void => {
       const el = e.target instanceof Element ? e.target : null;
-      if (!el) return;
-      if (!opts.browseFilters && el.closest(WORKBENCH_EVENT_SELECTOR.BROWSE_FILTERS)) onCategory(e);
-      if (!opts.browseScale && el.closest(WORKBENCH_EVENT_SELECTOR.BROWSE_SCALE)) onScale(e);
-      if (!opts.comicPicker && el.closest(WORKBENCH_EVENT_SELECTOR.COMIC_PICKER)) onComic(e);
+      if (el) for (const [selector, handler] of fallbackTargets) if (el.closest(selector)) handler(e);
     };
-    document.addEventListener(WORKBENCH_DOM_EVENT.CLICK, onDocumentClick);
-    disposers.push(() => document.removeEventListener(WORKBENCH_DOM_EVENT.CLICK, onDocumentClick));
+    document.addEventListener('click', onDocumentClick);
+    disposers.push(() => document.removeEventListener('click', onDocumentClick));
   }
 
   const onPageShow = (): void => { opts.router.resolveCurrent(); };
