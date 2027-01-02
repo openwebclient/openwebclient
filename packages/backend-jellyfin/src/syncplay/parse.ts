@@ -3,6 +3,7 @@ import {
   JELLYFIN_SYNCPLAY_MESSAGE_TYPE,
   SYNCPLAY_COMMAND_REGISTRY,
   SYNCPLAY_EVENT_KIND,
+  SYNCPLAY_EVENT_REASON,
   SYNCPLAY_GROUP_STATE_REGISTRY,
   SYNCPLAY_TRANSPORT_STATE,
 } from './constants.ts';
@@ -91,7 +92,7 @@ export const parseSyncPlaySocketPayload = (messageType: string, data: unknown): 
     positionTicks: readNumber(inner, 'PositionTicks') ?? readNumber(rec, 'PositionTicks'),
     whenIso: readString(inner, 'When') ?? readString(rec, 'When'),
     participants: readParticipants(inner),
-    reason: readString(inner, 'Reason') ?? readString(rec, 'Type') ?? 'GroupUpdate',
+    reason: readString(inner, 'Reason') ?? readString(rec, 'Type') ?? SYNCPLAY_EVENT_REASON.GROUP_UPDATE,
   });
 };
 
@@ -108,6 +109,6 @@ export const mapGroupRecordToEvent = (group: Record<string, unknown>): SyncPlayI
     positionTicks: readNumber(group, 'PositionTicks'),
     whenIso: readString(group, 'LastUpdatedAt') ?? readString(group, 'When'),
     participants: readParticipants(group),
-    reason: 'ReconnectRecovery',
+    reason: SYNCPLAY_EVENT_REASON.RECONNECT_RECOVERY,
   });
 };

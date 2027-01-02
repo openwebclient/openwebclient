@@ -12,8 +12,9 @@ import {
   extractJellyfinSubtitleAssets,
   type JellyfinMediaSource,
 } from '../playbackMetadata.ts';
+import { JELLYFIN_AUTH_HEADER } from '../auth/headers.ts';
 import {
-  chooseMediaSource, disambiguateTrackLabels, isStreamingFormat, JELLYFIN_AUTH_HEADER, mapPlaybackTrack, resolveProtocol,
+  chooseMediaSource, disambiguateTrackLabels, isStreamingFormat, mapPlaybackTrack, resolveProtocol,
   STREAMING_FORMAT, STREAMING_FORMATS, toL0SubtitleFormat, type PlaybackTrackDescriptor, type StreamingFormat,
 } from './strategyHelpers.ts';
 

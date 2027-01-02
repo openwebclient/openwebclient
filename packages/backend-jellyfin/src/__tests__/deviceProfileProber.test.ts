@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { probeBrowserDeviceProfile } from '#jellyfin/deviceProfileProber';
+import { AUDIO_CODEC_PROBES, VIDEO_CODEC_PROBES } from '#jellyfin/profiles/codecProbes';
 import {
-  AUDIO_CODEC_PROBES,
+  AUDIO_DIRECT_CONTAINERS,
+  CAPABILITIES_AUDIO_CONTAINERS,
+  CAPABILITIES_VIDEO_CONTAINERS,
+  DIRECT_PLAY_VIDEO_CONTAINERS,
   JELLYFIN_AUDIO_CODEC,
+  JELLYFIN_MEDIA_CONTAINER,
   JELLYFIN_SUBTITLE_METHOD,
   JELLYFIN_VIDEO_CODEC,
-  PROBED_SUBTITLE_RULES,
-  VIDEO_CODEC_PROBES,
-} from '#jellyfin/profiles/deviceProfileRegistry';
+} from '#jellyfin/profiles/mediaTokens';
+import { CAPABILITY_SUBTITLE_PROFILES, PROBED_SUBTITLE_RULES } from '#jellyfin/profiles/subtitleProfiles';
 
 describe('probeBrowserDeviceProfile', () => {
   it('probes live browser MediaCapabilities codecs and WASM libass subtitle profile', async () => {
@@ -43,11 +47,34 @@ describe('probeBrowserDeviceProfile', () => {
     assert.deepEqual(fallbackProfile.SupportedCodecs.audio, [JELLYFIN_AUDIO_CODEC.AAC]);
   });
 
-  it('freezes codec probe and subtitle descriptor registries', () => {
+  it('freezes codec probe, subtitle, and atomic container registries', () => {
     assert.equal(Object.isFrozen(VIDEO_CODEC_PROBES), true);
     assert.equal(Object.isFrozen(AUDIO_CODEC_PROBES), true);
     assert.equal(Object.isFrozen(PROBED_SUBTITLE_RULES), true);
+    assert.equal(Object.isFrozen(CAPABILITY_SUBTITLE_PROFILES), true);
     assert.equal(Object.isFrozen(JELLYFIN_SUBTITLE_METHOD), true);
+    assert.equal(Object.isFrozen(JELLYFIN_MEDIA_CONTAINER), true);
+    assert.equal(Object.isFrozen(DIRECT_PLAY_VIDEO_CONTAINERS), true);
+    assert.equal(Object.isFrozen(AUDIO_DIRECT_CONTAINERS), true);
+    assert.equal(Object.isFrozen(CAPABILITIES_VIDEO_CONTAINERS), true);
+    assert.equal(Object.isFrozen(CAPABILITIES_AUDIO_CONTAINERS), true);
     assert.equal(VIDEO_CODEC_PROBES.every((entry) => Object.isFrozen(entry)), true);
+    assert.equal(
+      Object.values(JELLYFIN_MEDIA_CONTAINER).every((token) => !token.includes(',')),
+      true,
+    );
+  });
+
+  it('composes DirectPlay container strings from atomic container arrays', async () => {
+    const profile = await probeBrowserDeviceProfile({
+      mediaCapabilities: {
+        async decodingInfo() {
+          return { supported: true };
+        },
+      },
+    });
+    assert.equal(profile.DirectPlayProfiles[0]?.Container, DIRECT_PLAY_VIDEO_CONTAINERS.join(','));
+    assert.equal(profile.DirectPlayProfiles[1]?.Container, JELLYFIN_MEDIA_CONTAINER.WEBM);
+    assert.equal(profile.DirectPlayProfiles[2]?.Container, AUDIO_DIRECT_CONTAINERS.join(','));
   });
 });

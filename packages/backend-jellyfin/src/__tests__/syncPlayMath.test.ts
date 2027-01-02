@@ -2,16 +2,25 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   computeExpectedPositionSec,
+  mapGroupRecordToEvent,
   parseSyncPlaySocketPayload,
   reconcileSyncPlayState,
 } from '#jellyfin/syncplay/math';
 import {
   JELLYFIN_SYNCPLAY_MESSAGE_TYPE,
+  JELLYFIN_SYNCPLAY_STATE_TOKEN,
   SYNCPLAY_COMMAND_REGISTRY,
   SYNCPLAY_EVENT_KIND,
+  SYNCPLAY_EVENT_REASON,
   SYNCPLAY_GROUP_STATE_REGISTRY,
+  SYNCPLAY_RECONCILE_ACTION,
   SYNCPLAY_TRANSPORT_STATE,
 } from '#jellyfin/syncplay/constants';
+import type {
+  SyncPlayEventKind,
+  SyncPlayReconcileAction,
+  SyncPlayTransportState,
+} from '#jellyfin/syncplay/types';
 
 describe('syncPlayMath', () => {
   it('should project When UTC elapsed position and choose none vs playback-rate vs seek', () => {
@@ -84,10 +93,38 @@ describe('syncPlayMath', () => {
 
   it('freezes SyncPlay command/state registries and handles unknown or prototype keys safely', () => {
     assert.equal(Object.isFrozen(JELLYFIN_SYNCPLAY_MESSAGE_TYPE), true);
+    assert.equal(Object.isFrozen(JELLYFIN_SYNCPLAY_STATE_TOKEN), true);
+    assert.equal(Object.isFrozen(SYNCPLAY_EVENT_REASON), true);
     assert.equal(Object.isFrozen(SYNCPLAY_COMMAND_REGISTRY), true);
     assert.equal(Object.isFrozen(SYNCPLAY_GROUP_STATE_REGISTRY), true);
     assert.equal(Object.isFrozen(SYNCPLAY_EVENT_KIND), true);
+    assert.equal(Object.isFrozen(SYNCPLAY_RECONCILE_ACTION), true);
     assert.equal(Object.isFrozen(SYNCPLAY_TRANSPORT_STATE), true);
+
+    const derivedKind: SyncPlayEventKind = SYNCPLAY_EVENT_KIND.GROUP_UPDATE;
+    const derivedState: SyncPlayTransportState = SYNCPLAY_TRANSPORT_STATE.PLAYING;
+    const derivedAction: SyncPlayReconcileAction = SYNCPLAY_RECONCILE_ACTION.SEEK;
+    assert.equal(derivedKind, 'GroupUpdate');
+    assert.equal(derivedState, 'Playing');
+    assert.equal(derivedAction, 'seek');
+
+    assert.equal(
+      SYNCPLAY_GROUP_STATE_REGISTRY[JELLYFIN_SYNCPLAY_STATE_TOKEN.PLAYING],
+      SYNCPLAY_TRANSPORT_STATE.PLAYING,
+    );
+    assert.equal(
+      SYNCPLAY_GROUP_STATE_REGISTRY[JELLYFIN_SYNCPLAY_STATE_TOKEN.PAUSED],
+      SYNCPLAY_TRANSPORT_STATE.PAUSED,
+    );
+
+    const groupUpdate = parseSyncPlaySocketPayload(JELLYFIN_SYNCPLAY_MESSAGE_TYPE.GROUP_UPDATE, {
+      GroupId: 'g-1',
+      Data: { State: 'Playing' },
+    });
+    assert.equal(groupUpdate?.reason, SYNCPLAY_EVENT_REASON.GROUP_UPDATE);
+
+    const recovered = mapGroupRecordToEvent({ GroupId: 'g-1', State: 'Paused' });
+    assert.equal(recovered?.reason, SYNCPLAY_EVENT_REASON.RECONNECT_RECOVERY);
 
     const protoCmd = parseSyncPlaySocketPayload(JELLYFIN_SYNCPLAY_MESSAGE_TYPE.COMMAND, {
       GroupId: 'g-1',

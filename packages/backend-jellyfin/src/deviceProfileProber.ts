@@ -1,15 +1,15 @@
+import { AUDIO_CODEC_PROBES, HDR10_PROBE_MIME, VIDEO_CODEC_PROBES } from './profiles/codecProbes.ts';
 import {
-  AUDIO_CODEC_PROBES,
-  HDR10_PROBE_MIME,
+  AUDIO_DIRECT_CONTAINERS,
+  DIRECT_PLAY_VIDEO_CONTAINERS,
   JELLYFIN_AUDIO_CODEC,
   JELLYFIN_MEDIA_CONTAINER,
   JELLYFIN_PROFILE_MEDIA_TYPE,
   JELLYFIN_TRANSCODE_PROTOCOL,
   JELLYFIN_VIDEO_CODEC,
-  PROBED_SUBTITLE_RULES,
-  VIDEO_CODEC_PROBES,
-  type JellyfinSubtitleMethod,
-} from './profiles/deviceProfileRegistry.ts';
+} from './profiles/mediaTokens.ts';
+import { PROBED_SUBTITLE_RULES } from './profiles/subtitleProfiles.ts';
+import type { JellyfinSubtitleMethod } from './profiles/types.ts';
 
 /** Structural subset of W3C `navigator.mediaCapabilities` for codec decoding probes. */
 export interface MediaCapabilitiesLike {
@@ -109,11 +109,11 @@ export const probeBrowserDeviceProfile = async (options: {
     Name: name,
     MaxStreamingBitrate: maxStreamingBitrate,
     DirectPlayProfiles: [
-      { Container: JELLYFIN_MEDIA_CONTAINER.MP4_VIDEO, Type: JELLYFIN_PROFILE_MEDIA_TYPE.VIDEO, VideoCodec: videoCsv, AudioCodec: audioCsv },
+      { Container: DIRECT_PLAY_VIDEO_CONTAINERS.join(','), Type: JELLYFIN_PROFILE_MEDIA_TYPE.VIDEO, VideoCodec: videoCsv, AudioCodec: audioCsv },
       ...(supportsWebm
         ? [{ Container: JELLYFIN_MEDIA_CONTAINER.WEBM, Type: JELLYFIN_PROFILE_MEDIA_TYPE.VIDEO, VideoCodec: videoCsv, AudioCodec: audioCsv }]
         : []),
-      { Container: JELLYFIN_MEDIA_CONTAINER.AUDIO_DIRECT, Type: JELLYFIN_PROFILE_MEDIA_TYPE.AUDIO, AudioCodec: audioCsv },
+      { Container: AUDIO_DIRECT_CONTAINERS.join(','), Type: JELLYFIN_PROFILE_MEDIA_TYPE.AUDIO, AudioCodec: audioCsv },
     ],
     TranscodingProfiles: [
       {

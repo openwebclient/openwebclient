@@ -19,7 +19,7 @@ import {
   type JellyfinSocketClient,
   type WebSocketLike,
 } from '@openwebclient/transport/socket';
-import { JELLYFIN_AUTH_HEADER } from './streaming/strategyHelpers.ts';
+import { JELLYFIN_AUTH_HEADER } from './auth/headers.ts';
 import { createJellyfinUserDataAndPlayback } from './userDataAndPlayback.ts';
 
 export type { JellyfinAdminAndMetadataApi } from './adminAndMetadata.ts';
