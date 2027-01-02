@@ -1,3 +1,5 @@
+import { CORE_GATE_ROUTE_PATH } from '@openwebclient/data-types/account';
+
 /** Canonical URL path pattern constants for all 39 OpenClient application routes. */
 export const ROUTE_PATH = /*#__PURE__*/ Object.freeze({
   HOME: '/',
@@ -15,7 +17,7 @@ export const ROUTE_PATH = /*#__PURE__*/ Object.freeze({
   WATCHLIST: '/watchlist',
   OPEN_MEDIA: '/open-media',
   SEARCH: '/search',
-  PROFILES: '/profiles',
+  PROFILES: CORE_GATE_ROUTE_PATH.PROFILES,
   SETTINGS: '/settings',
   LIBRARIES: '/libraries',
   MUSIC: '/music',
@@ -29,20 +31,20 @@ export const ROUTE_PATH = /*#__PURE__*/ Object.freeze({
   SYNCPLAY: '/syncplay',
   LIVE_COUNTDOWN: '/live-countdown/:id',
   END_SLATE: '/end-slate',
-  AUTH: '/auth',
+  AUTH: CORE_GATE_ROUTE_PATH.AUTH,
   PROFILE_CUSTOMIZE: '/profile-customize',
   PLANS: '/plans',
-  ONBOARDING: '/onboarding',
+  ONBOARDING: CORE_GATE_ROUTE_PATH.ONBOARDING,
   MIGRATION: '/migration',
   SOFT_REGISTER: '/soft-register',
-  TOS: '/tos',
+  TOS: CORE_GATE_ROUTE_PATH.TOS,
   SERVERS: '/servers',
   ADMIN: '/admin',
   WIZARD: '/wizard',
   METADATA: '/metadata/:id',
-  FORCE_UPDATE: '/force-update',
-  SESSION_EXPIRED: '/session-expired',
-  ERROR: '/error',
+  FORCE_UPDATE: CORE_GATE_ROUTE_PATH.FORCE_UPDATE,
+  SESSION_EXPIRED: CORE_GATE_ROUTE_PATH.SESSION_EXPIRED,
+  ERROR: CORE_GATE_ROUTE_PATH.ERROR,
 } as const);
 
 /** Union of all canonical OpenClient route path patterns. */

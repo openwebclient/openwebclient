@@ -26,6 +26,11 @@ export {
   type UrlToClientEnvEntry,
   type UrlToClientEnvMap,
 } from './envConfig.ts';
+export {
+  CLIENT_ENV_CONFIG_ERROR_REGISTRY,
+  getClientEnvConfigErrorDescriptor,
+  type ClientEnvConfigErrorDescriptor,
+} from './envErrorRegistry.ts';
 export type {
   ChooseClientEnvConfigOptions,
   ClientEnvConfigErrorCode,

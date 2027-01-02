@@ -1,4 +1,5 @@
 import { DRM_KEY_SYSTEM, isDrmKeySystem, type DrmKeySystem } from '@openwebclient/data-types/device';
+import type { ErrorTaxonomyCode } from '@openwebclient/data-types/error';
 
 /** Standard EME key system identifiers supported across desktop, mobile, and CTV clients. */
 export const DRM_KEY_SYSTEMS = DRM_KEY_SYSTEM;
@@ -50,3 +51,62 @@ export const DRM_ERROR_CODES = Object.freeze({
 } as const);
 
 export type DrmErrorCode = (typeof DRM_ERROR_CODES)[keyof typeof DRM_ERROR_CODES];
+
+/** Descriptor metadata coupled to each `DrmErrorCode`. */
+export interface DrmErrorDescriptor {
+  readonly code: DrmErrorCode;
+  readonly taxonomyCode: ErrorTaxonomyCode;
+  readonly retryable: boolean;
+  readonly defaultMessage: string;
+}
+
+const drmDescriptor = (
+  code: DrmErrorCode,
+  taxonomyCode: ErrorTaxonomyCode,
+  retryable: boolean,
+  defaultMessage: string,
+): DrmErrorDescriptor => Object.freeze({ code, taxonomyCode, retryable, defaultMessage });
+
+/** Exhaustive compile-time registry coupling every `DrmErrorCode` to its metadata. */
+export const DRM_ERROR_REGISTRY: Readonly<Record<DrmErrorCode, DrmErrorDescriptor>> = Object.freeze({
+  [DRM_ERROR_CODES.UNSUPPORTED]: drmDescriptor(
+    DRM_ERROR_CODES.UNSUPPORTED,
+    'ERR-DRM-002',
+    false,
+    'Content protection key system is not supported on this device.',
+  ),
+  [DRM_ERROR_CODES.LICENSE_ERR]: drmDescriptor(
+    DRM_ERROR_CODES.LICENSE_ERR,
+    'ERR-DRM-001',
+    true,
+    'DRM license acquisition request failed.',
+  ),
+  [DRM_ERROR_CODES.SESSION_ERR]: drmDescriptor(
+    DRM_ERROR_CODES.SESSION_ERR,
+    'ERR-DRM-001',
+    true,
+    'EME MediaKeySession initialization or update failed.',
+  ),
+  [DRM_ERROR_CODES.OUTPUT_RESTRICTED]: drmDescriptor(
+    DRM_ERROR_CODES.OUTPUT_RESTRICTED,
+    'ERR-DRM-003',
+    false,
+    'HDCP output protection requirement is not satisfied.',
+  ),
+  [DRM_ERROR_CODES.LICENSE_EXPIRED]: drmDescriptor(
+    DRM_ERROR_CODES.LICENSE_EXPIRED,
+    'ERR-DRM-001',
+    true,
+    'DRM license has expired and must be renewed.',
+  ),
+  [DRM_ERROR_CODES.INTERNAL_ERROR]: drmDescriptor(
+    DRM_ERROR_CODES.INTERNAL_ERROR,
+    'ERR-DRM-001',
+    true,
+    'Internal CDM or EME key-status error.',
+  ),
+});
+
+/** Looks up the canonical descriptor for a `DrmErrorCode`. */
+export const getDrmErrorDescriptor = (code: DrmErrorCode): DrmErrorDescriptor =>
+  DRM_ERROR_REGISTRY[code];

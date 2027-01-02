@@ -12,6 +12,11 @@ export {
   GATEWAY_PROXY_TARGET_PREFIX,
   isCircuitState,
 } from './constants.ts';
+export {
+  GATEWAY_ROUTE_ERROR_REGISTRY,
+  getGatewayRouteErrorDescriptor,
+  type GatewayRouteErrorDescriptor,
+} from './errorRegistry.ts';
 export type {
   CapabilityNegotiationResult,
   CircuitBreakerPolicy,

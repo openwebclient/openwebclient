@@ -2,6 +2,8 @@ import type { AppViewId } from '../routing/index.ts';
 
 const CHUNK_RELOAD_PREFIX = 'openclient:chunk-reload:';
 const CHUNK_RELOAD_COOLDOWN_MS = 30_000;
+const CHUNK_LOAD_ERROR_RE =
+  /ChunkLoadError|Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i;
 
 /** Minimal storage contract used for stale-chunk reload deduplication. */
 export interface ChunkRecoveryStorage {
@@ -20,14 +22,10 @@ export interface ChunkRecoveryOptions {
 export const isChunkLoadError = (err: unknown): boolean => {
   if (err instanceof Error) {
     if (err.name === 'ChunkLoadError') return true;
-    return /ChunkLoadError|Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(
-      err.message,
-    );
+    return CHUNK_LOAD_ERROR_RE.test(err.message);
   }
   if (typeof err === 'string') {
-    return /ChunkLoadError|Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(
-      err,
-    );
+    return CHUNK_LOAD_ERROR_RE.test(err);
   }
   return false;
 };

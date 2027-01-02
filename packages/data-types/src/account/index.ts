@@ -26,6 +26,11 @@ export {
   type ComplianceGateKind,
   type SideNavProfileMode,
 } from './enums.ts';
+export {
+  CORE_GATE_ROUTE_PATH,
+  isCoreGateRoutePath,
+  type CoreGateRoutePath,
+} from './routes.ts';
 export type {
   AccountIdentity,
   AccountMenuAction,

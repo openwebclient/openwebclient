@@ -1,3 +1,4 @@
+import { CORE_GATE_ROUTE_PATH } from '@openwebclient/data-types/account';
 import { compareSemver } from '@openwebclient/primitives/semver';
 
 export { compareSemver };
@@ -14,10 +15,10 @@ export type ComplianceGateKind = (typeof COMPLIANCE_GATE_KIND)[keyof typeof COMP
 
 /** Canonical route paths mapped to each compliance gate. */
 export const COMPLIANCE_GATE_ROUTES: Readonly<Record<ComplianceGateKind, string>> = Object.freeze({
-  [COMPLIANCE_GATE_KIND.FORCE_UPDATE]: '/force-update',
-  [COMPLIANCE_GATE_KIND.SESSION_EXPIRED]: '/session-expired',
-  [COMPLIANCE_GATE_KIND.TOS]: '/tos',
-  [COMPLIANCE_GATE_KIND.ONBOARDING]: '/onboarding',
+  [COMPLIANCE_GATE_KIND.FORCE_UPDATE]: CORE_GATE_ROUTE_PATH.FORCE_UPDATE,
+  [COMPLIANCE_GATE_KIND.SESSION_EXPIRED]: CORE_GATE_ROUTE_PATH.SESSION_EXPIRED,
+  [COMPLIANCE_GATE_KIND.TOS]: CORE_GATE_ROUTE_PATH.TOS,
+  [COMPLIANCE_GATE_KIND.ONBOARDING]: CORE_GATE_ROUTE_PATH.ONBOARDING,
 });
 
 /** Version, session, ToS, and onboarding inputs evaluated by `evaluateComplianceGate`. */

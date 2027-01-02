@@ -1,3 +1,4 @@
+import { isHttpUrl } from '@openwebclient/data-types';
 import { SERVER_PROVIDER_FLAVORS } from '@openwebclient/backend-contract';
 import {
   BACKEND_CONNECTION_PROVIDER,
@@ -55,7 +56,7 @@ export const buildBackendConnectionProviders = (
     layer: BACKEND_DI_LAYER.HTTPS_OTT,
     requiresEndpoint: true,
     requiresAuth: false,
-    probe: (url) => (/^https?:\/\//i.test(url) ? { ok: true, serverName: 'OpenClient OTT Catalog' } : { ok: false, error: 'Enter a valid http:// or https:// OTT catalog URL.' }),
+    probe: (url) => (isHttpUrl(url) ? { ok: true, serverName: 'OpenClient OTT Catalog' } : { ok: false, error: 'Enter a valid http:// or https:// OTT catalog URL.' }),
   },
   {
     id: BACKEND_CONNECTION_PROVIDER.LOCAL_MOCK,

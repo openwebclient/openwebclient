@@ -1,3 +1,4 @@
+import { stripHttpUrlScheme } from '@openwebclient/data-types';
 import { parseYouTubeUrl } from '@openwebclient/media-parsers/youtube';
 import {
   GATEWAY_ONLY_PROTOCOLS,
@@ -35,7 +36,7 @@ export const resolveNetworkStream = (
     );
   }
 
-  const vlcFallbackUrl = `vlc://${trimmed.replace(/^https?:\/\//i, '')}`;
+  const vlcFallbackUrl = `vlc://${stripHttpUrlScheme(trimmed)}`;
 
   if (protocol === 'blob') {
     return {

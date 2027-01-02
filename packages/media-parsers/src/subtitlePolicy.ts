@@ -30,18 +30,20 @@ export interface AudioTrackPolicy {
   readonly preferredLanguages?: ReadonlyArray<string>;
 }
 
+import { stripHtmlTags } from './textSanitizers.ts';
+
 const RTL_CHAR_RE = /[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
 const BIDI_ISOLATE_RE = /^[\u2067\u202B].*[\u2069\u202C]$/;
 
 const sanitizeText = (raw: string): string =>
-  String(raw || '')
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
-    .replace(/\{\\[^}]*\}/g, '')
-    .replace(/\\N/g, '\n')
-    .replace(/\\n/g, '\n')
-    .replace(/<[^>]+>/g, '')
-    .trim();
+  stripHtmlTags(
+    String(raw || '')
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+      .replace(/\{\\[^}]*\}/g, '')
+      .replace(/\\N/g, '\n')
+      .replace(/\\n/g, '\n'),
+  ).trim();
 
 const preserveRtlBidi = (text: string): string =>
   text

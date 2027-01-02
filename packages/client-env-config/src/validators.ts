@@ -1,21 +1,26 @@
-import type {
-  ClientEnvConfigErrorCode,
-  ClientEnvToBackendEnvMap,
-  OpenClientRootEnvConfig,
-  UrlToClientEnvMap,
+import {
+  CLIENT_ENV_CONFIG_ERROR_REGISTRY,
+  type ClientEnvConfigErrorCode,
+  type ClientEnvConfigErrorDescriptor,
+  type ClientEnvToBackendEnvMap,
+  type OpenClientRootEnvConfig,
+  type UrlToClientEnvMap,
 } from '@openwebclient/data-types/env';
 
-export type { ClientEnvConfigErrorCode };
+export type { ClientEnvConfigErrorCode, ClientEnvConfigErrorDescriptor };
 
 /** Typed validation or missing-configuration error raised by fail-closed env evaluators. */
 export class ClientEnvConfigError extends Error {
   readonly code: ClientEnvConfigErrorCode;
+  readonly descriptor: ClientEnvConfigErrorDescriptor;
 
   /** Constructs a typed configuration error with stable `code` and contextual `message`. */
-  constructor(code: ClientEnvConfigErrorCode, message: string) {
-    super(`@openwebclient/client-env-config [${code}]: ${message}`);
+  constructor(code: ClientEnvConfigErrorCode, message?: string) {
+    const descriptor = CLIENT_ENV_CONFIG_ERROR_REGISTRY[code];
+    super(`@openwebclient/client-env-config [${code}]: ${message || descriptor.defaultMessage}`);
     this.name = 'ClientEnvConfigError';
     this.code = code;
+    this.descriptor = descriptor;
   }
 }
 
