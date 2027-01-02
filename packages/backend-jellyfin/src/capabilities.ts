@@ -1,4 +1,4 @@
-import type { DeviceContext } from '@openwebclient/data-types/device';
+import { DEFAULT_MAX_BITRATE_KBPS, type DeviceContext } from '@openwebclient/data-types/device';
 import { JELLYFIN_CAPABILITIES } from '@openwebclient/backend-contract/providerCapabilities';
 
 export { JELLYFIN_CAPABILITIES };
@@ -11,7 +11,7 @@ export const buildJellyfinDeviceProfile = ({
   deviceName: string;
 }) => {
   const maxBitrate =
-    (deviceContext?.playbackProfile?.maxBitrateKbps || 12000) * 1000;
+    (deviceContext?.playbackProfile?.maxBitrateKbps || DEFAULT_MAX_BITRATE_KBPS) * 1000;
   return {
     Name: deviceContext?.label || deviceName,
     MaxStreamingBitrate: maxBitrate,

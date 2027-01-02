@@ -1,5 +1,6 @@
 import { computeBackoffDelayMs, defaultSleep } from '@openwebclient/primitives/http';
 import type { PluginInstallContext, Unsubscribe } from '@openwebclient/data-types/runtime';
+import { PLAYBACK_BUS_EVENT } from './playbackBusEvents.ts';
 import type {
   CreateQoeBeaconTransportOptions,
   QoeBeaconRecord,
@@ -17,7 +18,7 @@ const DEFAULT_QOE_EVENTS = [
   'playback:recovered',
   'playback:gap-jumped',
   'playback:bitrate-changed',
-  'playback:evicted',
+  PLAYBACK_BUS_EVENT.EVICTED,
   'playback:error',
   'drm:error',
 ] as const;

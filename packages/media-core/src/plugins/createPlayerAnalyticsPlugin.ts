@@ -1,3 +1,4 @@
+import { PLAYBACK_BUS_EVENT } from './playbackBusEvents.ts';
 import type {
   PluginDescriptor,
   PluginInstallContext,
@@ -28,13 +29,13 @@ export const createPlayerAnalyticsPlugin = (
       if (!eventBus) return;
 
       const events = [
-        'playback:loaded',
+        PLAYBACK_BUS_EVENT.LOADED,
         'playback:play',
         'playback:pause',
         'playback:skip',
         'playback:heartbeat',
-        'playback:ended',
-        'playback:stopped',
+        PLAYBACK_BUS_EVENT.ENDED,
+        PLAYBACK_BUS_EVENT.STOPPED,
         'playback:error',
         'playback:concurrency-limit',
         'playback:audio-change',

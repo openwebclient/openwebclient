@@ -1,3 +1,5 @@
+import type { DvrTimerStatus } from '@openwebclient/data-types';
+
 /** L1 capability identifier for Live TV channels, EPG schedules, DVR timers, and live chat. */
 export const LIVE_BROADCAST_CAPABILITY = 'liveBroadcast' as const;
 
@@ -22,8 +24,7 @@ export interface EpgProgramEntry {
   readonly category?: string;
 }
 
-/** Lifecycle status of a scheduled DVR recording timer. */
-export type DvrTimerStatus = 'scheduled' | 'recording' | 'completed' | 'cancelled';
+export type { DvrTimerStatus };
 
 /** Persisted DVR recording timer record. */
 export interface DvrTimerRecord {

@@ -4,6 +4,7 @@ import type {
   PluginInstallContext,
   Unsubscribe,
 } from '@openwebclient/core/types';
+import { PLAYBACK_BUS_EVENT } from './playbackBusEvents.ts';
 
 /** Configuration providing the backend fetcher for intro/outro skip segments. */
 export interface SkipCuesPluginConfig {
@@ -80,7 +81,7 @@ export const createSkipCuesPlugin = (config: SkipCuesPluginConfig): SkipCuesPlug
       if (!eventBus) return;
       unsubscribers.push(
         eventBus.on<{ content?: SkipCuesContentLike; skipCuesEnabled?: boolean } & SkipCuesContentLike>(
-          'playback:loaded',
+          PLAYBACK_BUS_EVENT.LOADED,
           (ev) => {
             void loadSkipCues(ev?.content ?? ev, ev?.skipCuesEnabled !== false);
           },

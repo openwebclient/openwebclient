@@ -2,7 +2,7 @@ import type { L1ExtensionRegistry } from '@openwebclient/backend-contract/l1';
 import { assertMediaBackendContract } from '@openwebclient/backend-contract/contract';
 import { STREAMING_OTT_CAPABILITIES } from '@openwebclient/backend-contract/providerCapabilities';
 import type { OpenClientRootEnvConfig, RuntimeEnvSignals } from '@openwebclient/client-env-config/types';
-import type { DeviceContext } from '@openwebclient/data-types/device';
+import { DEPLOYED_DEVICE, type DeviceContext } from '@openwebclient/data-types/device';
 import { createJsonHttpClient, isTerminalAuthFailure, type FetchLike } from '@openwebclient/transport/http';
 import { createStreamingOttAuthAndProfiles, type StreamingOttState } from './authAndProfiles.ts';
 import { createStreamingOttCatalogAndUserData } from './catalogAndUserData.ts';
@@ -86,7 +86,7 @@ export const createStreamingOttBackendAdapter = ({
     getHeaders: ({ auth }) => ({
       'x-client-id': environment.clientId,
       'x-env-tier': environment.envTier,
-      'x-device-target': deviceContext?.targetId ?? 'desktop-web',
+      'x-device-target': deviceContext?.targetId ?? DEPLOYED_DEVICE.DESKTOP_WEB,
       ...(auth && state.accessToken ? { authorization: `Bearer ${state.accessToken}` } : {}),
       ...(state.activeProfileId ? { 'x-profile-id': state.activeProfileId } : {}),
     }),

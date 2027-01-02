@@ -1,3 +1,4 @@
+import { AVPLAY_EVENT, PLATFORM_EVENT } from './events.ts';
 import type { EventBus } from '@openwebclient/data-types/runtime';
 import { prepareAvPlayWithTimeout } from './avPlayPrepare.ts';
 import type {
@@ -75,12 +76,12 @@ export const createTizenAvPlayDriver = (options: {
     }
 
     avplay.setListener({
-      onbufferingstart: () => eventBus?.emit('avplay:buffering', { buffering: true }),
-      onbufferingprogress: (pct) => eventBus?.emit('avplay:buffering-progress', { percent: pct }),
-      onbufferingcomplete: () => eventBus?.emit('avplay:buffering', { buffering: false }),
-      oncurrentplaytime: (ms) => { currentTimeSec = Math.max(0, ms / 1000); eventBus?.emit('avplay:timeupdate', { currentTimeSec }); },
-      onstreamcompleted: () => eventBus?.emit('avplay:ended', {}),
-      onerror: (code) => eventBus?.emit('avplay:error', { code }),
+      onbufferingstart: () => eventBus?.emit(AVPLAY_EVENT.BUFFERING, { buffering: true }),
+      onbufferingprogress: (pct) => eventBus?.emit(AVPLAY_EVENT.BUFFERING_PROGRESS, { percent: pct }),
+      onbufferingcomplete: () => eventBus?.emit(AVPLAY_EVENT.BUFFERING, { buffering: false }),
+      oncurrentplaytime: (ms) => { currentTimeSec = Math.max(0, ms / 1000); eventBus?.emit(AVPLAY_EVENT.TIMEUPDATE, { currentTimeSec }); },
+      onstreamcompleted: () => eventBus?.emit(AVPLAY_EVENT.ENDED, {}),
+      onerror: (code) => eventBus?.emit(AVPLAY_EVENT.ERROR, { code }),
     });
 
     try {
@@ -97,7 +98,7 @@ export const createTizenAvPlayDriver = (options: {
     try {
       if (typeof avplay.suspend === 'function') avplay.suspend();
       else avplay.pause();
-      eventBus?.emit('avplay:suspended', { currentTimeSec });
+      eventBus?.emit(AVPLAY_EVENT.SUSPENDED, { currentTimeSec });
     } catch { /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay suspend state mismatch */ suspended = true; }
   };
 
@@ -111,11 +112,11 @@ export const createTizenAvPlayDriver = (options: {
         const nextUrl = (await onLiveWakeReanchor?.(activeUrl)) || activeUrl;
         await loadInternal(nextUrl, activeDrm, true, wakeTimeoutMs);
         avplay.play();
-        eventBus?.emit('avplay:live-reanchored', { url: nextUrl });
+        eventBus?.emit(AVPLAY_EVENT.LIVE_REANCHORED, { url: nextUrl });
       } catch (err: unknown) {
         safeCloseHandle();
-        eventBus?.emit('avplay:wake-failed', { url: activeUrl, error: err instanceof Error ? err.message : String(err) });
-        eventBus?.emit('avplay:error', { code: 'WAKE_REANCHOR_FAILED' });
+        eventBus?.emit(AVPLAY_EVENT.WAKE_FAILED, { url: activeUrl, error: err instanceof Error ? err.message : String(err) });
+        eventBus?.emit(AVPLAY_EVENT.ERROR, { code: 'WAKE_REANCHOR_FAILED' });
       }
       return;
     }
@@ -123,13 +124,13 @@ export const createTizenAvPlayDriver = (options: {
     try {
       if (typeof avplay.restore === 'function') avplay.restore(activeUrl, Math.round(currentTimeSec * 1000), false);
       else avplay.play();
-      eventBus?.emit('avplay:restored', { currentTimeSec });
+      eventBus?.emit(AVPLAY_EVENT.RESTORED, { currentTimeSec });
     } catch { /* rfc-allow RFC-001-NO-EMPTY-CATCH: ignore AVPlay restore state mismatch */ suspended = false; }
   };
 
   const stopGuard = lifecycleGuard?.start();
-  const offSuspend = eventBus?.on('platform:suspend', () => suspend());
-  const offResume = eventBus?.on('platform:resume', () => { void restore(); });
+  const offSuspend = eventBus?.on(PLATFORM_EVENT.SUSPEND, () => suspend());
+  const offResume = eventBus?.on(PLATFORM_EVENT.RESUME, () => { void restore(); });
 
   return Object.freeze({
     available: Boolean(avplay),

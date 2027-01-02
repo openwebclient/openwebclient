@@ -1,5 +1,15 @@
 import type { EventBus } from '@openwebclient/data-types/runtime';
 
+const CAST_EVENT = /*#__PURE__*/ Object.freeze({
+  SESSIONS_UPDATED: 'cast:sessions-updated',
+  TARGET_SELECTED: 'cast:target-selected',
+  COMMAND_SENT: 'cast:command-sent',
+} as const);
+
+const CAST_COMMAND = /*#__PURE__*/ Object.freeze({
+  PLAY_ITEM: 'playItem',
+} as const);
+
 /** Structural backend contract required to discover remote cast targets and dispatch commands. */
 export interface CastBackendLike {
   id?: string;
@@ -40,13 +50,13 @@ export const createCastController = ({
       return [];
     }
     sessions = await backend.sessions.listRemoteSessions();
-    emit('cast:sessions-updated');
+    emit(CAST_EVENT.SESSIONS_UPDATED);
     return sessions.slice();
   };
 
   const selectTarget = (sessionId: string | null) => {
     selectedSessionId = sessionId;
-    emit('cast:target-selected', { sessionId });
+    emit(CAST_EVENT.TARGET_SELECTED, { sessionId });
     return selectedSessionId;
   };
 
@@ -58,12 +68,12 @@ export const createCastController = ({
 
     const res = await backend.sessions.sendRemoteCommand({
       sessionId,
-      command: 'playItem',
+      command: CAST_COMMAND.PLAY_ITEM,
       itemId,
     });
 
     sessions = await backend.sessions.listRemoteSessions();
-    emit('cast:command-sent', { sessionId, command: 'playItem', itemId });
+    emit(CAST_EVENT.COMMAND_SENT, { sessionId, command: CAST_COMMAND.PLAY_ITEM, itemId });
     return res;
   };
 
@@ -71,7 +81,7 @@ export const createCastController = ({
     if (!backend) throw new Error('Cast backend is not configured.');
     if (!sessionId) throw new Error('Select a target cast session first.');
     const res = await backend.sessions.sendRemoteCommand({ sessionId, command });
-    emit('cast:command-sent', { sessionId, command });
+    emit(CAST_EVENT.COMMAND_SENT, { sessionId, command });
     return res;
   };
 

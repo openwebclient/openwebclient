@@ -1,19 +1,22 @@
 import type { BackendCapabilities } from '../backend.ts';
+import type { BackendEnvId, BackendEnvironmentLevel, CanonicalBackendEnvId, ClientEnvId } from './envConstants.ts';
 
-/** Canonical finite-state backend environment tiers supported across OpenClient providers. */
-export type CanonicalBackendEnvId = 'dev' | 'stg' | 'preprod' | 'prod';
-/** Backend environment identifier preserving strict canonical autocomplete plus custom extensions. */
-export type BackendEnvId = CanonicalBackendEnvId | (string & {});
-
-/** Canonical finite-state client runtime environment identifiers mapped from host URLs or overrides. */
-export type CanonicalClientEnvId =
-  | 'local' | 'sbx' | 'dev' | 'stg' | 'preprod' | 'prod'
-  | 'tv_webos_prod' | 'tv_tizen_prod' | 'workbench_prod' | 'platform_prod' | 'portfolio_prod';
-/** Client runtime environment identifier supporting built-in states and custom extensions. */
-export type ClientEnvId = CanonicalClientEnvId | (string & {});
-
-/** Canonical runtime environment levels supported across SPAs and server profile routing. */
-export type BackendEnvironmentLevel = 'local' | 'dev' | 'pr' | 'uat' | 'prod';
+export {
+  BACKEND_ENV_LEVELS,
+  CANONICAL_BACKEND_ENVS,
+  CANONICAL_CLIENT_ENVS,
+  SERVER_PROVIDER_FLAVORS,
+  isBackendEnvLevel,
+  isCanonicalBackendEnv,
+  isCanonicalClientEnv,
+  isServerProviderFlavor,
+  type BackendEnvId,
+  type BackendEnvironmentLevel,
+  type CanonicalBackendEnvId,
+  type CanonicalClientEnvId,
+  type ClientEnvId,
+  type ServerProviderFlavor,
+} from './envConstants.ts';
 /** Canonical deployed workspace SPA surface identifiers consolidated across repositories. */
 export type SpaSurfaceId = 'workbench' | 'media-composer' | 'platform-demos' | 'portfolio';
 

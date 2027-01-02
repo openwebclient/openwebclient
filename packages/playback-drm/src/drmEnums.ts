@@ -1,17 +1,9 @@
+import { DRM_KEY_SYSTEM, isDrmKeySystem, type DrmKeySystem } from '@openwebclient/data-types/device';
+
 /** Standard EME key system identifiers supported across desktop, mobile, and CTV clients. */
-export const DRM_KEY_SYSTEMS = Object.freeze({
-  WIDEVINE: 'com.widevine.alpha',
-  PLAYREADY: 'com.microsoft.playready',
-  FAIRPLAY: 'com.apple.fps.1_0',
-} as const);
+export const DRM_KEY_SYSTEMS = DRM_KEY_SYSTEM;
 
-export type DrmKeySystem = (typeof DRM_KEY_SYSTEMS)[keyof typeof DRM_KEY_SYSTEMS];
-
-const DRM_KEY_SYSTEM_VALUES: ReadonlySet<string> = new Set(Object.values(DRM_KEY_SYSTEMS));
-
-/** Runtime type guard for standard EME key system identifiers. */
-export const isDrmKeySystem = (value: unknown): value is DrmKeySystem =>
-  typeof value === 'string' && DRM_KEY_SYSTEM_VALUES.has(value);
+export { isDrmKeySystem, type DrmKeySystem };
 
 /** Supported HDCP output protection tiers for resolution/bitrate capping. */
 export const HDCP_VERSIONS = Object.freeze({

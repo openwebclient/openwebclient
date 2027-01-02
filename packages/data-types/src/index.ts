@@ -14,12 +14,16 @@ export type {
   BackendCapabilities, BackendUser, HomeFeedResult, HttpRequestOptions, JsonHttpRequest, MediaBackendContract, PlaybackInfoResult,
   ProfileRecord
 } from './backend.ts';
-export type {
-  BackendEnvId, BackendEnvironmentLevel, CanonicalBackendEnvId, CanonicalClientEnvId, ChooseClientEnvConfigOptions,
-  ClientEnvConfigErrorCode, ClientEnvId, ClientEnvToBackendEnvMap, ClientRuntimeDefaults, JellyfinProviderEnvConfig, OpenClientEnvConfig,
-  OpenClientRootEnvConfig, OpenClientRuntimeConfig, OttProviderEnvConfig, PlatformServicesEnvConfig, ResolveRuntimeBootConfigInput,
-  ResolvedClientEnvConfig, ResolvedRuntimeBootConfig, RuntimeEnvSignals, SavedServerProfile, SignedRuntimeConfigOverlay,
-  SpaDeploymentSurfaceConfig, SpaSurfaceId, UrlToClientEnvEntry, UrlToClientEnvMap
+export {
+  BACKEND_ENV_LEVELS, CANONICAL_BACKEND_ENVS, CANONICAL_CLIENT_ENVS, SERVER_PROVIDER_FLAVORS,
+  isBackendEnvLevel, isCanonicalBackendEnv, isCanonicalClientEnv, isServerProviderFlavor,
+  type BackendEnvId, type BackendEnvironmentLevel, type CanonicalBackendEnvId, type CanonicalClientEnvId,
+  type ChooseClientEnvConfigOptions, type ClientEnvConfigErrorCode, type ClientEnvId, type ClientEnvToBackendEnvMap,
+  type ClientRuntimeDefaults, type JellyfinProviderEnvConfig, type OpenClientEnvConfig, type OpenClientRootEnvConfig,
+  type OpenClientRuntimeConfig, type OttProviderEnvConfig, type PlatformServicesEnvConfig, type ResolveRuntimeBootConfigInput,
+  type ResolvedClientEnvConfig, type ResolvedRuntimeBootConfig, type RuntimeEnvSignals, type SavedServerProfile,
+  type ServerProviderFlavor, type SignedRuntimeConfigOverlay, type SpaDeploymentSurfaceConfig, type SpaSurfaceId,
+  type UrlToClientEnvEntry, type UrlToClientEnvMap
 } from './env/index.ts';
 export {
   TRANSPORT_MODE, TRANSPORT_MODES, isTransportMode, type ClientStateLike, type EnvBackendRouteResult,
@@ -72,7 +76,7 @@ export {
   type ErrorTelemetryEvent, type ErrorTelemetryPort, type ToUserSafeErrorInput, type UserSafeError
 } from './error/index.ts';
 export {
-  CLIENT_CLASS, CLIENT_CLASSES, DEPLOYED_DEVICE, DEPLOYED_DEVICES, DRM_KEY_SYSTEM, DRM_KEY_SYSTEMS,
+  CLIENT_CLASS, CLIENT_CLASSES, DEFAULT_MAX_BITRATE_KBPS, DEPLOYED_DEVICE, DEPLOYED_DEVICES, DRM_KEY_SYSTEM, DRM_KEY_SYSTEMS,
   FETCH_DEVICE_INFO_STATUS, FETCH_DEVICE_INFO_STATUSES, isClientClass, isDeployedDevice, isDrmKeySystem,
   isFetchDeviceInfoStatus, type ClientClass, type DeployedDeviceValue, type DeviceContext, type DeviceContextOptions,
   type DeviceDetectionProbe, type DeviceInfoSlice, type DeviceLifecycleHooks, type DrmKeySystem, type ExitAppResult,
