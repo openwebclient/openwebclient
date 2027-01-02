@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/media-core",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Zero-Shaka playback controller, BIF/Trickplay, subtitles, QoE beacons, stream keep-alive, plugins & watchers.",
   "type": "module",
   "sideEffects": false,
@@ -61,10 +61,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/core": "^0.1.18",
-    "@openwebclient/data-types": "^0.3.0",
+    "@openwebclient/core": "^0.1.19",
+    "@openwebclient/data-types": "^0.3.2",
     "@openwebclient/media-parsers": "^0.1.4",
-    "@openwebclient/primitives": "^0.3.0"
+    "@openwebclient/primitives": "^0.3.1"
   },
   "publishConfig": {
     "access": "public"

@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/ui-player-chrome",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Opt-in OTT player overlays, episode drawer, next-episode, end-slate, QoS HUD, source launcher, audio mini-player, and Live TV / SyncPlay UI.",
   "type": "module",
   "sideEffects": false,
@@ -117,10 +117,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@openwebclient/data-types": "^0.3.0",
+    "@openwebclient/data-types": "^0.3.2",
     "@openwebclient/media-parsers": "^0.1.4",
     "@openwebclient/media-syncplay": "^0.1.3",
-    "@openwebclient/primitives": "^0.3.0",
+    "@openwebclient/primitives": "^0.3.1",
     "@openwebclient/shortcut-registry": "^0.1.1",
     "@openwebclient/ui-kit": "^0.2.3"
   },

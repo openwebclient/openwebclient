@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/data-types",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Zero-dependency Wave-0 TypeScript data contracts for OpenClient media, backends, environments, reactive config, L0/L1 protocols, and player ports.",
   "type": "module",
   "sideEffects": false,
