@@ -6,6 +6,12 @@ import type {
   Unsubscribe,
 } from '../types.ts';
 
+const ANALYTICS_TRACK_EVENTS = /*#__PURE__*/ Object.freeze({
+  NAVIGATION_SCREEN_VIEW: 'navigation:screen_view',
+  SETTINGS_LOCALE_CHANGE: 'settings:locale_change',
+  INPUT_MODE_CHANGE: 'input:mode_change',
+} as const);
+
 /** Configuration providing the analytics `track` sink for `createAppAnalyticsPlugin`. */
 export interface AppAnalyticsPluginConfig {
   track(eventName: string, payload: Record<string, unknown>): void;
@@ -41,14 +47,14 @@ export const createAppAnalyticsPlugin = (config: AppAnalyticsPluginConfig): Plug
       if (!eventBus) return;
       unsubscribers.push(
         eventBus.on<RouteState>(CORE_EVENT_CHANNELS.ROUTER_CHANGE, (route) => {
-          safeTrack('navigation:screen_view', {
+          safeTrack(ANALYTICS_TRACK_EVENTS.NAVIGATION_SCREEN_VIEW, {
             path: route?.path ?? '/',
             view: route?.matched?.view ?? 'unknown',
             params: route?.params ?? {},
           });
         }),
         eventBus.on<{ locale?: string; dir?: string }>(CORE_EVENT_CHANNELS.I18N_CHANGE, (payload) => {
-          safeTrack('settings:locale_change', {
+          safeTrack(ANALYTICS_TRACK_EVENTS.SETTINGS_LOCALE_CHANGE, {
             locale: payload?.locale,
             dir: payload?.dir,
           });
@@ -73,7 +79,7 @@ export const createAppAnalyticsPlugin = (config: AppAnalyticsPluginConfig): Plug
           });
         }),
         eventBus.on<{ mode?: string; previous?: string }>(CORE_EVENT_CHANNELS.INPUT_MODE_CHANGE, (payload) => {
-          safeTrack('input:mode_change', {
+          safeTrack(ANALYTICS_TRACK_EVENTS.INPUT_MODE_CHANGE, {
             mode: payload?.mode,
             previous: payload?.previous,
           });

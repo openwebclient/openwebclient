@@ -12,6 +12,14 @@ export const COMPLIANCE_GATE_KIND = /*#__PURE__*/ Object.freeze({
 
 export type ComplianceGateKind = (typeof COMPLIANCE_GATE_KIND)[keyof typeof COMPLIANCE_GATE_KIND];
 
+/** Canonical route paths mapped to each compliance gate. */
+export const COMPLIANCE_GATE_ROUTES: Readonly<Record<ComplianceGateKind, string>> = Object.freeze({
+  [COMPLIANCE_GATE_KIND.FORCE_UPDATE]: '/force-update',
+  [COMPLIANCE_GATE_KIND.SESSION_EXPIRED]: '/session-expired',
+  [COMPLIANCE_GATE_KIND.TOS]: '/tos',
+  [COMPLIANCE_GATE_KIND.ONBOARDING]: '/onboarding',
+});
+
 /** Version, session, ToS, and onboarding inputs evaluated by `evaluateComplianceGate`. */
 export interface ComplianceGateState {
   currentVersion: string;
@@ -46,7 +54,7 @@ export const evaluateComplianceGate = (state: ComplianceGateState): ComplianceGa
     return {
       blocked: true,
       gate: COMPLIANCE_GATE_KIND.FORCE_UPDATE,
-      route: '/force-update',
+      route: COMPLIANCE_GATE_ROUTES[COMPLIANCE_GATE_KIND.FORCE_UPDATE],
       reason: `Client ${state.currentVersion} is below minimum required ${state.minSupportedVersion}`,
     };
   }
@@ -55,7 +63,7 @@ export const evaluateComplianceGate = (state: ComplianceGateState): ComplianceGa
     return {
       blocked: true,
       gate: COMPLIANCE_GATE_KIND.SESSION_EXPIRED,
-      route: '/session-expired',
+      route: COMPLIANCE_GATE_ROUTES[COMPLIANCE_GATE_KIND.SESSION_EXPIRED],
       reason: 'Authentication session expired and requires re-authentication',
     };
   }
@@ -67,7 +75,7 @@ export const evaluateComplianceGate = (state: ComplianceGateState): ComplianceGa
     return {
       blocked: true,
       gate: COMPLIANCE_GATE_KIND.TOS,
-      route: '/tos',
+      route: COMPLIANCE_GATE_ROUTES[COMPLIANCE_GATE_KIND.TOS],
       reason: `Terms of Service version ${state.requiredTosVersion} requires acceptance`,
     };
   }
@@ -76,7 +84,7 @@ export const evaluateComplianceGate = (state: ComplianceGateState): ComplianceGa
     return {
       blocked: true,
       gate: COMPLIANCE_GATE_KIND.ONBOARDING,
-      route: '/onboarding',
+      route: COMPLIANCE_GATE_ROUTES[COMPLIANCE_GATE_KIND.ONBOARDING],
       reason: 'First-run onboarding has not been completed',
     };
   }

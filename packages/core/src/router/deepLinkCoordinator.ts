@@ -1,14 +1,19 @@
 import type { ClientRouter } from '@build-once-spa/client-router';
+import { COMPLIANCE_GATE_KIND, COMPLIANCE_GATE_ROUTES } from '../complianceGate.ts';
 import { CORE_EVENT_CHANNELS } from '../eventChannels.ts';
 import type { EventBus } from '../types.ts';
 
-export type DeepLinkGateKind =
-  | 'force-update'
-  | 'session-expired'
-  | 'tos'
-  | 'auth'
-  | 'profile'
-  | 'maturity';
+/** Canonical startup deep-link gate identifiers in priority order. */
+export const DEEP_LINK_GATE_KIND = /*#__PURE__*/ Object.freeze({
+  FORCE_UPDATE: COMPLIANCE_GATE_KIND.FORCE_UPDATE,
+  SESSION_EXPIRED: COMPLIANCE_GATE_KIND.SESSION_EXPIRED,
+  TOS: COMPLIANCE_GATE_KIND.TOS,
+  AUTH: 'auth',
+  PROFILE: 'profile',
+  MATURITY: 'maturity',
+} as const);
+
+export type DeepLinkGateKind = (typeof DEEP_LINK_GATE_KIND)[keyof typeof DEEP_LINK_GATE_KIND];
 
 /** Current compliance, auth, profile, and maturity flags inspected before resuming a deep link. */
 export interface DeepLinkGateStatus {
@@ -42,20 +47,21 @@ export interface DeepLinkCoordinator {
 }
 
 const GATE_ROUTES: Readonly<Record<DeepLinkGateKind, string>> = Object.freeze({
-  'force-update': '/force-update',
-  'session-expired': '/session-expired',
-  tos: '/tos',
-  auth: '/auth',
-  profile: '/profiles',
-  maturity: '/profiles?gate=maturity',
+  [DEEP_LINK_GATE_KIND.FORCE_UPDATE]: COMPLIANCE_GATE_ROUTES[COMPLIANCE_GATE_KIND.FORCE_UPDATE],
+  [DEEP_LINK_GATE_KIND.SESSION_EXPIRED]: COMPLIANCE_GATE_ROUTES[COMPLIANCE_GATE_KIND.SESSION_EXPIRED],
+  [DEEP_LINK_GATE_KIND.TOS]: COMPLIANCE_GATE_ROUTES[COMPLIANCE_GATE_KIND.TOS],
+  [DEEP_LINK_GATE_KIND.AUTH]: '/auth',
+  [DEEP_LINK_GATE_KIND.PROFILE]: '/profiles',
+  [DEEP_LINK_GATE_KIND.MATURITY]: '/profiles?gate=maturity',
 });
 
+const ERROR_ROUTE_PREFIX = '/error';
 const NON_RESUMABLE_PREFIXES = [
-  GATE_ROUTES.auth,
-  GATE_ROUTES.tos,
-  GATE_ROUTES['force-update'],
-  GATE_ROUTES['session-expired'],
-  '/error',
+  GATE_ROUTES[DEEP_LINK_GATE_KIND.AUTH],
+  GATE_ROUTES[DEEP_LINK_GATE_KIND.TOS],
+  GATE_ROUTES[DEEP_LINK_GATE_KIND.FORCE_UPDATE],
+  GATE_ROUTES[DEEP_LINK_GATE_KIND.SESSION_EXPIRED],
+  ERROR_ROUTE_PREFIX,
 ];
 
 const isResumablePath = (targetPath: string): boolean => {
@@ -65,13 +71,13 @@ const isResumablePath = (targetPath: string): boolean => {
 };
 
 const findBlockingGate = (status: DeepLinkGateStatus): DeepLinkGateKind | null => {
-  if (status.forceUpdateRequired) return 'force-update';
-  if (status.sessionExpired) return 'session-expired';
-  if (status.tosRequired) return 'tos';
+  if (status.forceUpdateRequired) return DEEP_LINK_GATE_KIND.FORCE_UPDATE;
+  if (status.sessionExpired) return DEEP_LINK_GATE_KIND.SESSION_EXPIRED;
+  if (status.tosRequired) return DEEP_LINK_GATE_KIND.TOS;
 
-  if (status.authenticated === false) return 'auth';
-  if (status.profileSelected === false) return 'profile';
-  if (status.requiresMaturity && !status.maturityUnlocked) return 'maturity';
+  if (status.authenticated === false) return DEEP_LINK_GATE_KIND.AUTH;
+  if (status.profileSelected === false) return DEEP_LINK_GATE_KIND.PROFILE;
+  if (status.requiresMaturity && !status.maturityUnlocked) return DEEP_LINK_GATE_KIND.MATURITY;
 
   return null;
 };

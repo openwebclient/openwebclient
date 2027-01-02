@@ -7,11 +7,12 @@ export interface M3uChannelEntry {
   logoUrl?: string;
 }
 
+const ATTR_RE = /([a-zA-Z0-9_-]+)="([^"]*)"/g;
 const SAFE_HTTP_RE = /^https?:\/\//i;
 
 const parseExtinfAttributes = (headerLine: string): Record<string, string> => {
   const attrs: Record<string, string> = {};
-  for (const match of headerLine.matchAll(/([a-zA-Z0-9_-]+)="([^"]*)"/g)) {
+  for (const match of headerLine.matchAll(ATTR_RE)) {
     const key = match[1]?.toLowerCase();
     if (key) attrs[key] = match[2] ?? '';
   }
