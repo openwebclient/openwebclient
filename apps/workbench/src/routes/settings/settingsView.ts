@@ -21,9 +21,28 @@ const buildBackendSummary = (ctx: WorkbenchViewRenderContext): SharedSettingsBac
   };
 };
 
+const SUPPORTED_TABS = new Set(['general', 'servers', 'subtitles', 'privacy', 'legal']);
+let lastAutoOpenedReauthRoute: string | null = null;
+
+const parseSettingsQuery = (ctx: WorkbenchViewRenderContext): { tab?: string; reauth: boolean; key: string } => {
+  const qIdx = ctx.route.indexOf('?');
+  const searchStr = qIdx >= 0 ? ctx.route.slice(qIdx + 1) : (typeof window !== 'undefined' ? window.location.search.replace(/^\?/, '') : '');
+  const params = new URLSearchParams(searchStr);
+  const queryMap = ctx.router?.getCurrent?.()?.query;
+
+  const rawTab = (params.get('tab') ?? queryMap?.['tab'] ?? '').trim();
+  const reauth = (params.get('reauth') ?? queryMap?.['reauth']) === '1';
+  return {
+    ...(SUPPORTED_TABS.has(rawTab) ? { tab: rawTab } : {}),
+    reauth,
+    key: `${ctx.route}?${searchStr}`,
+  };
+};
+
 /** Renders `/settings` with `<sbc-settings-router>`, `<sbc-subtitle-previewer>`, theme toggle, and unified connection workflow. */
 export const renderSettingsView = (ctx: WorkbenchViewRenderContext): void => {
   const settings = selectSettings(ctx.store);
+  const query = parseSettingsQuery(ctx);
   const deviceInfo = {
     targetId: ctx.deviceContext.targetId,
     clientClass: ctx.deviceContext.clientClass,
@@ -35,7 +54,7 @@ export const renderSettingsView = (ctx: WorkbenchViewRenderContext): void => {
     playbackProfile: ctx.deviceContext.playbackProfile,
   };
 
-  renderSharedSettingsView({
+  const res = renderSharedSettingsView({
     host: ctx.viewHost,
     settings,
     deviceInfo,
@@ -45,4 +64,10 @@ export const renderSettingsView = (ctx: WorkbenchViewRenderContext): void => {
     onOpenConnectionFlow: ctx.openBackendConnectionFlow ?? null,
     includeThemeToggle: true,
   });
+
+  if (query.tab && res.settingsRouterEl) res.settingsRouterEl.activeTab = query.tab;
+  if (query.reauth && ctx.openBackendConnectionFlow && lastAutoOpenedReauthRoute !== query.key) {
+    lastAutoOpenedReauthRoute = query.key;
+    ctx.openBackendConnectionFlow();
+  }
 };

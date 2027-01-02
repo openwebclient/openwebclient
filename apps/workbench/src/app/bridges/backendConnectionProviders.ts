@@ -46,7 +46,7 @@ export const buildBackendConnectionProviders = (
 
       const auth = await ctrl.signInWithPassword({ serverUrl, username, password });
       const profile = ctrl.getActiveProfile();
-      if (!auth.ok || !auth.user || !auth.accessToken || !profile) return { ok: false, error: auth.error || 'Invalid credentials or server session.' };
+      if (!auth.ok || !auth.user?.id?.trim() || !auth.accessToken?.trim() || !profile) return { ok: false, error: auth.error || 'Invalid credentials or server session.' };
       return { ok: true, session: { serverUrl: profile.targetUrl, serverName: profile.name, user: { id: auth.user.id, name: auth.user.name || username }, accessToken: auth.accessToken } };
     },
   },

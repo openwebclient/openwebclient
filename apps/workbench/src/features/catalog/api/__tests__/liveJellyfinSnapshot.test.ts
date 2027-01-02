@@ -96,5 +96,10 @@ describe('liveJellyfinSnapshot', () => {
     const ep1 = { ...snapshot.items[1]!, id: 'ep-1', seriesId: 'ser-1' };
     const nextEp = await snapshot.resolveNextEpisode?.(ep1);
     assert.equal(nextEp?.id, 'ep-2');
+
+    await assert.rejects(
+      () => loadLiveJellyfinSnapshot({ serverUrl: 'https://jf.example', user: { id: '' }, accessToken: 'tok-1' }),
+      /non-empty serverUrl, userId, and accessToken/,
+    );
   });
 });

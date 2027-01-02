@@ -104,6 +104,18 @@ describe('workbench/views/settingsView', () => {
       assert.ok(staleSlot);
       assert.equal(staleSlot.getAttribute('hidden'), '');
       assert.equal(staleSlot.innerHTML, '');
+
+      let autoOpened = 0;
+      const reauthCtx = createViewTestContext({
+        view: 'settings',
+        route: '/settings?tab=servers&reauth=1&next=%2Fdetails%2F123',
+        viewHost: panel,
+        openBackendConnectionFlow: () => { autoOpened += 1; },
+      });
+      renderSettingsView(reauthCtx);
+      renderSettingsView(reauthCtx);
+      assert.equal(asDomDouble<{ activeTab?: string }>(panel.querySelector(SBC_TAGS.SETTINGS_ROUTER))?.activeTab, 'servers');
+      assert.equal(autoOpened, 1);
     } finally {
       if (prevDoc === undefined) Reflect.deleteProperty(globalThis, 'document');
       else Reflect.set(globalThis, 'document', prevDoc);

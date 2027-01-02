@@ -31,10 +31,7 @@ export interface WorkbenchPlayerEventDeps {
   readonly playItem: (item: WorkbenchSampleItem, source?: PlayItemSource) => Promise<void>;
   readonly downloadItem: (item: WorkbenchSampleItem, source?: DownloadItemSource) => Promise<void>;
   readonly renderState: () => void;
-  readonly resolvePlaybackStream?: (
-    item: WorkbenchSampleItem,
-    options?: ResolvePlaybackStreamOptions,
-  ) => Promise<ResolvedPlaybackInfoLike | null>;
+  readonly resolvePlaybackStream?: (item: WorkbenchSampleItem, options?: ResolvePlaybackStreamOptions) => Promise<ResolvedPlaybackInfoLike | null>;
   readonly getDeviceContext?: () => Pick<DeviceContext, 'playbackProfile'> | null;
   readonly eventBus?: EventBus;
 }
@@ -56,11 +53,15 @@ export const bindPlayerEvents = (deps: WorkbenchPlayerEventDeps): (() => void) =
 
   const loadSidecarSubtitle = async (desc: PlaybackSubtitleTrackDescriptor | null): Promise<void> => {
     const playerEl = deps.getPlayerEl();
-    if (!playerEl || typeof playerEl.loadSubtitleTrack !== 'function') return;
+    if (!playerEl) return;
     if (!desc) {
-      await playerEl.loadSubtitleTrack({});
+      if (typeof playerEl.loadSubtitleTrack === 'function') await playerEl.loadSubtitleTrack({});
+      if ('_cues' in playerEl) playerEl._cues = [];
+      if ('_assBridge' in playerEl && playerEl._assBridge) { playerEl._assBridge.destroy(); playerEl._assBridge = null; }
+      if ('playerState' in playerEl && playerEl.playerState) playerEl.playerState = { ...playerEl.playerState, subtitleTrack: 'off' };
       return;
     }
+    if (typeof playerEl.loadSubtitleTrack !== 'function') return;
 
     const isAss = desc.format === 'ass' || desc.codec?.toLowerCase() === 'ass' || desc.codec?.toLowerCase() === 'ssa';
     const subUrl = desc.url ?? desc.fallbackUrls?.[0] ?? null;
@@ -77,10 +78,14 @@ export const bindPlayerEvents = (deps: WorkbenchPlayerEventDeps): (() => void) =
     });
   };
 
+  const TRANSPORT_ONLY_COMMANDS = new Set<string>([PLAYER_COMMAND.SEEK_BACK, PLAYER_COMMAND.SEEK_FORWARD, PLAYER_COMMAND.SET_RATE, PLAYER_COMMAND.SKIP]);
+
   const onPlayerAction: EventListener = async (e) => {
     const detail = parsePlayerActionDetail(e);
     const command = detail?.command;
+    const wasStreamLoaded = deps.getStreamLoaded();
     const active = deps.getActivePlayingItem() ?? deps.getActiveItems()[0];
+
     const playerEl = deps.getPlayerEl();
     const busyCommand = command === PLAYER_COMMAND.DOWNLOAD || command === PLAYER_COMMAND.PLAY_NEXT ? command : null;
     if (playerEl && busyCommand) playerEl.busyCommand = busyCommand;
@@ -118,7 +123,10 @@ export const bindPlayerEvents = (deps: WorkbenchPlayerEventDeps): (() => void) =
       );
     } finally {
       if (playerEl && busyCommand) playerEl.busyCommand = null;
-      deps.renderState();
+      const skipShellRender =
+        (command && TRANSPORT_ONLY_COMMANDS.has(command)) ||
+        (command === PLAYER_COMMAND.TOGGLE_PLAY && wasStreamLoaded);
+      if (!skipShellRender) deps.renderState();
     }
   };
 

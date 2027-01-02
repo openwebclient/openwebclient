@@ -91,5 +91,18 @@ describe('workbench/routes/sharedRouteAdapters', () => {
       const mod = await EXTENDED_VIEW_LOADERS[id]();
       assert.equal(typeof mod, 'function', `extended loader for ${id} should resolve to a renderer`);
     }
+
+    const serversRenderer = await EXTENDED_VIEW_LOADERS.servers();
+    assert.equal(typeof serversRenderer, 'function');
+    const navigated: string[] = [];
+    if (typeof serversRenderer === 'function') {
+      serversRenderer(createViewTestContext({
+        view: 'servers',
+        route: '/servers',
+        router: asDomDouble({ getCurrent: () => ({ path: '/servers' }), navigate: (p: string) => { navigated.push(p); } }),
+      }));
+      await new Promise((r) => setTimeout(r, 280));
+    }
+    assert.deepEqual(navigated, ['/settings?tab=servers']);
   });
 });
