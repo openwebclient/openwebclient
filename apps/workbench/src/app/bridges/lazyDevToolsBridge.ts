@@ -88,12 +88,25 @@ export const createLazyDevToolsBridge = (deps: LazyDevToolsDeps): LazyDevToolsHa
   };
 
   return {
-    sync: () => handle?.sync(),
-    isOpen: () => handle?.isOpen() ?? false,
+    sync: () => {
+      if (handle) { handle.sync(); return; }
+      if (deps.overlayEl?.open) void ensureDevTools();
+    },
+    isOpen: () => handle?.isOpen() ?? Boolean(deps.overlayEl?.open),
     toggle: () => {
       if (handle) { handle.toggle(); return; }
+      if (deps.overlayEl) {
+        deps.overlayEl.open = !deps.overlayEl.open;
+        void ensureDevTools().then(() => {
+          if (deps.overlayEl?.open) deps.spatialNav.setFocusTrap(deps.overlayEl.shadowRoot);
+        });
+        return;
+      }
       void ensureDevTools().then((dt) => dt.toggle());
     },
-    close: () => handle?.close(),
+    close: () => {
+      if (handle) { handle.close(); return; }
+      if (deps.overlayEl) deps.overlayEl.open = false;
+    },
   };
 };
