@@ -10,6 +10,7 @@ import {
   readElementValue,
   readRecordString,
 } from '@openwebclient/ui-kit/dom-utils';
+import { CATALOG_LABEL_KEY, resolveCatalogCopy, type CatalogLabelKey } from '../catalogCopy.ts';
 
 /** Minimal catalog search match item rendered as a selectable result chip. */
 export interface SearchResultItem {
@@ -69,10 +70,15 @@ export class SbcSearchView extends BaseElement {
     const prev = root.querySelector('input');
     const wasFocused = Boolean(prev && root.activeElement === prev);
     const caret = prev && 'selectionStart' in prev && typeof prev.selectionStart === 'number' ? prev.selectionStart : null;
+
     const query = this._query || '';
     const results = this._results || [];
+    const copy = (key: CatalogLabelKey): string => escapeHtml(resolveCatalogCopy(key));
+    const countWord = results.length === 1
+      ? copy(CATALOG_LABEL_KEY.SEARCH_RESULT_SINGULAR)
+      : copy(CATALOG_LABEL_KEY.SEARCH_RESULT_PLURAL);
 
-    root.innerHTML = `<div class="wrap"><div class="bar"><span class="ico">${SEARCH_ICO}</span><input type="search" value="${escapeHtml(query)}" placeholder="Search titles, genres, streams..." aria-label="Search catalog" />${query ? '<button type="button" class="clear-btn" data-clear="true" aria-label="Clear search">&times;</button>' : '<kbd class="kbd-hint" aria-hidden="true">/</kbd>'}</div><div class="meta">${results.length} ${results.length === 1 ? 'result' : 'results'}${query ? ` for &ldquo;${escapeHtml(query)}&rdquo;` : ''}</div>${this._showKeyboard ? '<sbc-virtual-keyboard></sbc-virtual-keyboard>' : ''}<div class="results">${results.map((item) => `<button type="button" class="item" data-id="${escapeHtml(item.id)}">${escapeHtml(item.title)}</button>`).join('')}</div></div>`;
+    root.innerHTML = `<div class="wrap"><div class="bar"><span class="ico">${SEARCH_ICO}</span><input type="search" value="${escapeHtml(query)}" placeholder="${copy(CATALOG_LABEL_KEY.SEARCH_PLACEHOLDER)}" aria-label="${copy(CATALOG_LABEL_KEY.SEARCH_ARIA)}" />${query ? `<button type="button" class="clear-btn" data-clear="true" aria-label="${copy(CATALOG_LABEL_KEY.SEARCH_CLEAR_ARIA)}">&times;</button>` : '<kbd class="kbd-hint" aria-hidden="true">/</kbd>'}</div><div class="meta">${results.length} ${countWord}${query ? ` ${copy(CATALOG_LABEL_KEY.SEARCH_FOR_PREFIX)} &ldquo;${escapeHtml(query)}&rdquo;` : ''}</div>${this._showKeyboard ? '<sbc-virtual-keyboard></sbc-virtual-keyboard>' : ''}<div class="results">${results.map((item) => `<button type="button" class="item" data-id="${escapeHtml(item.id)}">${escapeHtml(item.title)}</button>`).join('')}</div></div>`;
     adoptSharedStyles(root, 'sbc-search-view', SEARCH_CSS);
 
     const input = asInteractiveElement(root.querySelector('input'));

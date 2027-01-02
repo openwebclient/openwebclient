@@ -1,4 +1,5 @@
-import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { CATALOG_LABEL_KEY, resolveCatalogCopy, type CatalogLabelKey } from '../catalogCopy.ts';
 
 /** Scheduled simulcast or seasonal episode release slot shown in `SbcReleaseCalendar`. */
 export interface ReleaseCalendarEntry {
@@ -49,11 +50,12 @@ export class SbcReleaseCalendar extends BaseElement {
     if (!root) return;
 
     const dayItems = this.#entries.filter((e) => e.day === this.#activeDay);
+    const copy = (key: CatalogLabelKey): string => escapeHtml(resolveCatalogCopy(key));
 
     root.innerHTML = `<style>${CALENDAR_CSS}</style>
-      <section class="wrap" aria-label="Simulcast Release Calendar">
+      <section class="wrap" aria-label="${copy(CATALOG_LABEL_KEY.CALENDAR_ARIA)}">
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <strong>${escapeHtml(tComponent('calendar.title', 'Release Calendar'))}</strong>
+          <strong>${copy(CATALOG_LABEL_KEY.CALENDAR_TITLE)}</strong>
           <span class="muted">${escapeHtml(this.#timezone)}</span>
         </div>
         <div class="days">
@@ -61,13 +63,13 @@ export class SbcReleaseCalendar extends BaseElement {
         </div>
         ${dayItems.length > 0
           ? dayItems.map((e) => `<div class="row">
-              <div><strong>${escapeHtml(e.timeLabel)}</strong> ${escapeHtml(e.title)} <span class="muted">${escapeHtml(e.episodeLabel)}</span> ${e.isDub ? '<span class="badge">DUB</span>' : '<span class="badge">SUB</span>'}</div>
+              <div><strong>${escapeHtml(e.timeLabel)}</strong> ${escapeHtml(e.title)} <span class="muted">${escapeHtml(e.episodeLabel)}</span> ${e.isDub ? `<span class="badge">${copy(CATALOG_LABEL_KEY.CALENDAR_BADGE_DUB)}</span>` : `<span class="badge">${copy(CATALOG_LABEL_KEY.CALENDAR_BADGE_SUB)}</span>`}</div>
               <div>
-                <button type="button" data-select="${escapeHtml(e.id)}">Open</button>
-                <button type="button" data-remind="${escapeHtml(e.id)}">${e.reminded ? 'Reminded' : 'Remind Me'}</button>
+                <button type="button" data-select="${escapeHtml(e.id)}">${copy(CATALOG_LABEL_KEY.CALENDAR_OPEN)}</button>
+                <button type="button" data-remind="${escapeHtml(e.id)}">${e.reminded ? copy(CATALOG_LABEL_KEY.CALENDAR_REMINDED) : copy(CATALOG_LABEL_KEY.CALENDAR_REMIND_ME)}</button>
               </div>
             </div>`).join('')
-          : `<div class="muted">No scheduled releases on ${escapeHtml(this.#activeDay)}.</div>`}
+          : `<div class="muted">${copy(CATALOG_LABEL_KEY.CALENDAR_EMPTY_PREFIX)} ${escapeHtml(this.#activeDay)}.</div>`}
       </section>`;
 
     root.querySelectorAll<HTMLElement>('[data-day]').forEach((b: HTMLElement) => {

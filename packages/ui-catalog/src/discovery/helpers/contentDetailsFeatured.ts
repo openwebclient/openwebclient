@@ -1,5 +1,6 @@
 import type { MediaEpisode } from '@openwebclient/data-types/media';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { CATALOG_DETAILS_LABEL_KEY, resolveCatalogDetailsCopy } from '../../catalogDetailsCopy.ts';
 
 /** Episode entry with optional anime episode number, watched state, and resume progress. */
 export interface ContentEpisodeLike extends MediaEpisode {
@@ -25,10 +26,12 @@ export const renderFeaturedEpisodeHtml = (ep: ContentFeaturedEpisode, busyEpisod
   const code = `${sPart}${ePart}`;
 
   const pct = typeof ep.progressPct === 'number' && ep.progressPct > 0 ? Math.min(100, Math.max(0, Math.round(ep.progressPct))) : 0;
-  const heading = pct > 0 ? 'Continue Watching' : 'Next Up';
+  const heading = resolveCatalogDetailsCopy(pct > 0 ? CATALOG_DETAILS_LABEL_KEY.DETAILS_CONTINUE_WATCHING : CATALOG_DETAILS_LABEL_KEY.DETAILS_NEXT_UP);
   const busy = busyEpisodeId === ep.id;
 
-  const cta = busy ? 'Loading…' : (ep.ctaLabel || (pct > 0 ? 'Resume Episode' : 'Play Next Episode'));
+  const cta = busy
+    ? resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.HERO_LOADING)
+    : (ep.ctaLabel || resolveCatalogDetailsCopy(pct > 0 ? CATALOG_DETAILS_LABEL_KEY.DETAILS_RESUME_EPISODE : CATALOG_DETAILS_LABEL_KEY.DETAILS_PLAY_NEXT_EPISODE));
   const art = ep.backdropUrl || ep.posterUrl;
   const epMeta = [code, ep.durationLabel].filter(Boolean).join(' · ');
 

@@ -73,3 +73,21 @@ export {
 export { SbcCommunityPanel, type CommunityComment } from './community/index.ts';
 export { SbcDownloadsPanel, type DownloadPanelItem } from './downloads/index.ts';
 export { SbcMusicHub, type MusicHubState } from './music/SbcMusicHub.ts';
+export {
+  CATALOG_LABEL_KEY,
+  CATALOG_LABEL_KEYS,
+  DEFAULT_CATALOG_LABELS,
+  isCatalogLabelKey,
+  resolveCatalogCopy,
+  type CatalogCopyTranslator,
+  type CatalogLabelKey,
+} from './catalogCopy.ts';
+export {
+  CATALOG_DETAILS_LABEL_KEY,
+  CATALOG_DETAILS_LABEL_KEYS,
+  DEFAULT_CATALOG_DETAILS_LABELS,
+  isCatalogDetailsLabelKey,
+  resolveCatalogDetailsCopy,
+  type CatalogDetailsCopyTranslator,
+  type CatalogDetailsLabelKey,
+} from './catalogDetailsCopy.ts';

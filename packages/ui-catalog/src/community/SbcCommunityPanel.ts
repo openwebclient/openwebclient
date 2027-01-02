@@ -1,4 +1,5 @@
-import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementChecked, readElementValue, tComponent } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementChecked, readElementValue } from '@openwebclient/ui-kit/dom-utils';
+import { CATALOG_LABEL_KEY, resolveCatalogCopy, type CatalogLabelKey } from '../catalogCopy.ts';
 
 /** Viewer comment or review entry with optional star rating and spoiler masking. */
 export interface CommunityComment {
@@ -41,18 +42,20 @@ export class SbcCommunityPanel extends BaseElement {
   render(): void {
     const root = ensureShadowRoot(this);
     if (!root) return;
+    const copy = (key: CatalogLabelKey): string => escapeHtml(resolveCatalogCopy(key));
+
     root.innerHTML = `<style>${COMMUNITY_CSS}</style>
-      <section class="panel" aria-label="Community Reviews and Comments">
-        <strong>${escapeHtml(tComponent('community.title', 'Community Reviews & Comments'))}</strong>
+      <section class="panel" aria-label="${copy(CATALOG_LABEL_KEY.COMMUNITY_ARIA)}">
+        <strong>${copy(CATALOG_LABEL_KEY.COMMUNITY_TITLE)}</strong>
         <div class="composer">
-          <textarea id="comment-body" rows="2" placeholder="Share a review or episode comment..."></textarea>
+          <textarea id="comment-body" rows="2" placeholder="${copy(CATALOG_LABEL_KEY.COMMUNITY_PLACEHOLDER)}"></textarea>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <select id="comment-rating" style="width:auto">
-              <option value="5">5 Stars</option><option value="4">4 Stars</option>
-              <option value="3">3 Stars</option><option value="2">2 Stars</option><option value="1">1 Star</option>
+              <option value="5">${copy(CATALOG_LABEL_KEY.COMMUNITY_STARS_5)}</option><option value="4">${copy(CATALOG_LABEL_KEY.COMMUNITY_STARS_4)}</option>
+              <option value="3">${copy(CATALOG_LABEL_KEY.COMMUNITY_STARS_3)}</option><option value="2">${copy(CATALOG_LABEL_KEY.COMMUNITY_STARS_2)}</option><option value="1">${copy(CATALOG_LABEL_KEY.COMMUNITY_STARS_1)}</option>
             </select>
-            <label class="muted"><input id="comment-spoiler" type="checkbox" /> Mark as spoiler</label>
-            <button id="btn-post" class="primary" type="button">Post Comment</button>
+            <label class="muted"><input id="comment-spoiler" type="checkbox" /> ${copy(CATALOG_LABEL_KEY.COMMUNITY_MARK_SPOILER)}</label>
+            <button id="btn-post" class="primary" type="button">${copy(CATALOG_LABEL_KEY.COMMUNITY_POST)}</button>
           </div>
         </div>
         ${this.#comments.length > 0
@@ -61,10 +64,10 @@ export class SbcCommunityPanel extends BaseElement {
               return `<article class="comment">
                 <div><strong>${escapeHtml(c.author)}</strong> ${c.rating ? `<span class="muted">(${c.rating}/5)</span>` : ''}</div>
                 <p class="${hidden ? 'spoiler' : ''}" style="margin:0">${escapeHtml(c.body)}</p>
-                ${hidden ? `<button type="button" data-reveal="${escapeHtml(c.id)}">Reveal Spoiler</button>` : ''}
+                ${hidden ? `<button type="button" data-reveal="${escapeHtml(c.id)}">${copy(CATALOG_LABEL_KEY.COMMUNITY_REVEAL_SPOILER)}</button>` : ''}
               </article>`;
             }).join('')
-          : '<div class="muted">No comments yet. Be the first to leave a review.</div>'}
+          : `<div class="muted">${copy(CATALOG_LABEL_KEY.COMMUNITY_EMPTY)}</div>`}
       </section>`;
 
     root.querySelector('#btn-post')?.addEventListener('click', () => {

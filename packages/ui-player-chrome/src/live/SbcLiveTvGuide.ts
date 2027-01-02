@@ -3,6 +3,7 @@ import { parseM3uPlaylist } from '@openwebclient/media-parsers/m3u';
 import { BaseElement, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import { bindLiveTvGuideEvents } from './helpers/liveTvEvents.ts';
 import { LIVE_TV_GUIDE_STYLES } from './helpers/liveTvGuideStyles.ts';
+import { LIVE_LABEL_KEY, resolveLiveCopy, type LiveLabelKey } from './liveCopy.ts';
 
 /** Live TV channel descriptor displayed as a row header in `SbcLiveTvGuide`. */
 export interface LiveChannelLike { id: string; title: string; streamUrl?: string; group?: string; }
@@ -22,7 +23,7 @@ export class SbcLiveTvGuide extends BaseElement {
   private _timers: ReadonlyArray<LiveTimerLike> = [];
   private _supportsDvr = false;
   private _busyCh: string | null = null;
-  private _playlistStatus = 'Showing 24/7 public IPTV broadcasts — or import any .m3u playlist.';
+  private _playlistStatus = resolveLiveCopy(LIVE_LABEL_KEY.TV_STATUS_INITIAL);
 
   set busyChannelId(v: string | null | undefined) { const n = typeof v === 'string' && v ? v : null; if (n !== this._busyCh) { this._busyCh = n; this.render(); } }
 
@@ -39,8 +40,8 @@ export class SbcLiveTvGuide extends BaseElement {
     }));
     this._playlistStatus =
       parsed.length > 0
-        ? `Imported ${parsed.length} HTTPS IPTV channels from ${sourceLabel}.`
-        : `No playable HTTPS streams found in ${sourceLabel}.`;
+        ? `${resolveLiveCopy(LIVE_LABEL_KEY.TV_STATUS_IMPORTED_PREFIX)} ${parsed.length} ${resolveLiveCopy(LIVE_LABEL_KEY.TV_STATUS_IMPORTED_MID)} ${sourceLabel}.`
+        : `${resolveLiveCopy(LIVE_LABEL_KEY.TV_STATUS_NO_STREAMS_PREFIX)} ${sourceLabel}.`;
     this.render();
     return parsed.length;
   }
@@ -48,7 +49,7 @@ export class SbcLiveTvGuide extends BaseElement {
   async loadM3uUrl(url: string, label?: string): Promise<void> {
     const trimmed = url.trim();
     if (!trimmed) return;
-    this._playlistStatus = `Loading IPTV playlist: ${label || trimmed}...`;
+    this._playlistStatus = `${resolveLiveCopy(LIVE_LABEL_KEY.TV_STATUS_LOADING_PREFIX)} ${label || trimmed}...`;
     this.render();
 
     try {
@@ -56,7 +57,7 @@ export class SbcLiveTvGuide extends BaseElement {
       if (text === null) throw new Error('Playlist request failed');
       this.importM3uText(text, label || trimmed);
     } catch (err: unknown) {
-      this._playlistStatus = `Failed to load IPTV playlist (${err instanceof Error ? err.message : String(err)}).`;
+      this._playlistStatus = `${resolveLiveCopy(LIVE_LABEL_KEY.TV_STATUS_FAILED_PREFIX)} (${err instanceof Error ? err.message : String(err)}).`;
       this.render();
     }
   }
@@ -68,18 +69,20 @@ export class SbcLiveTvGuide extends BaseElement {
     const programs = this._programs || [];
     const timers = this._timers || [];
 
-    root.innerHTML = `<style>${LIVE_TV_GUIDE_STYLES}</style><div class="wrap"><div class="iptv-bar"><div class="iptv-title"><strong>Live IPTV &amp; M3U Tuner</strong><span class="iptv-sub">24/7 HLS broadcasts + M3U import</span></div><form id="iptv-m3u-form" class="iptv-form"><input id="iptv-m3u-url" type="text" placeholder="Paste public IPTV .m3u URL..." aria-label="IPTV M3U playlist URL" /><button type="submit" class="tune">Load M3U</button><button id="btn-m3u-file" type="button">Open .m3u</button><input id="m3u-file-input" class="file-input" type="file" accept=".m3u,.m3u8,text/plain" /></form><div class="preset-row">${PUBLIC_IPTV_PLAYLISTS.map(
+    const copy = (key: LiveLabelKey): string => escapeHtml(resolveLiveCopy(key));
+
+    root.innerHTML = `<style>${LIVE_TV_GUIDE_STYLES}</style><div class="wrap"><div class="iptv-bar"><div class="iptv-title"><strong>${copy(LIVE_LABEL_KEY.TV_TITLE)}</strong><span class="iptv-sub">${copy(LIVE_LABEL_KEY.TV_SUBTITLE)}</span></div><form id="iptv-m3u-form" class="iptv-form"><input id="iptv-m3u-url" type="text" placeholder="${copy(LIVE_LABEL_KEY.TV_URL_PLACEHOLDER)}" aria-label="${copy(LIVE_LABEL_KEY.TV_URL_ARIA)}" /><button type="submit" class="tune">${copy(LIVE_LABEL_KEY.TV_LOAD_M3U)}</button><button id="btn-m3u-file" type="button">${copy(LIVE_LABEL_KEY.TV_OPEN_M3U)}</button><input id="m3u-file-input" class="file-input" type="file" accept=".m3u,.m3u8,text/plain" /></form><div class="preset-row">${PUBLIC_IPTV_PLAYLISTS.map(
       (p) => `<button type="button" data-m3u-preset="${escapeHtml(p.url)}" data-m3u-label="${escapeHtml(p.label)}">${escapeHtml(p.label)}</button>`,
     ).join('')}</div><div class="status">${escapeHtml(this._playlistStatus)}</div></div>${channels
       .map((ch) => {
         const chProgs = programs.filter((p) => p.channelId === ch.id);
-        return `<div class="row"><div class="head"><div class="ch-meta"><span class="live-pill">LIVE</span><strong>${escapeHtml(ch.title)}</strong>${ch.group ? `<span class="tag-pill">${escapeHtml(ch.group)}</span>` : ''}</div><button type="button" class="tune" data-action="tune" data-channel="${escapeHtml(ch.id)}" data-stream="${escapeHtml(ch.streamUrl || '')}" data-name="${escapeHtml(ch.title)}"${this._busyCh === ch.id ? ' aria-disabled="true" aria-busy="true"' : ''}>${this._busyCh === ch.id ? 'Tuning…' : 'Tune Live'}</button></div>${
+        return `<div class="row"><div class="head"><div class="ch-meta"><span class="live-pill">${copy(LIVE_LABEL_KEY.TV_LIVE_PILL)}</span><strong>${escapeHtml(ch.title)}</strong>${ch.group ? `<span class="tag-pill">${escapeHtml(ch.group)}</span>` : ''}</div><button type="button" class="tune" data-action="tune" data-channel="${escapeHtml(ch.id)}" data-stream="${escapeHtml(ch.streamUrl || '')}" data-name="${escapeHtml(ch.title)}"${this._busyCh === ch.id ? ' aria-disabled="true" aria-busy="true"' : ''}>${this._busyCh === ch.id ? copy(LIVE_LABEL_KEY.TV_TUNING) : copy(LIVE_LABEL_KEY.TV_TUNE_LIVE)}</button></div>${
           chProgs.length > 0
-            ? `<div class="progs">${chProgs.map((p) => `<div class="prog"><span>${escapeHtml(p.title)}</span>${this._supportsDvr ? `<button type="button" data-action="record" data-program="${escapeHtml(p.id)}" data-channel="${escapeHtml(ch.id)}" data-name="${escapeHtml(p.title)}">Record</button>` : ''}</div>`).join('')}</div>`
+            ? `<div class="progs">${chProgs.map((p) => `<div class="prog"><span>${escapeHtml(p.title)}</span>${this._supportsDvr ? `<button type="button" data-action="record" data-program="${escapeHtml(p.id)}" data-channel="${escapeHtml(ch.id)}" data-name="${escapeHtml(p.title)}">${copy(LIVE_LABEL_KEY.TV_RECORD)}</button>` : ''}</div>`).join('')}</div>`
             : ''
         }</div>`;
       })
-      .join('')}${timers.length > 0 ? `<div class="row"><strong>Scheduled DVR Timers (${timers.length})</strong>${timers.map((t) => `<div class="head"><span>${escapeHtml(t.name)} — ${escapeHtml(t.status || 'Scheduled')}</span><button type="button" data-action="cancel-timer" data-timer="${escapeHtml(t.id)}" data-name="${escapeHtml(t.name)}">Cancel</button></div>`).join('')}</div>` : ''}</div>`;
+      .join('')}${timers.length > 0 ? `<div class="row"><strong>${copy(LIVE_LABEL_KEY.TV_TIMERS_HEADING)} (${timers.length})</strong>${timers.map((t) => `<div class="head"><span>${escapeHtml(t.name)} — ${escapeHtml(t.status || resolveLiveCopy(LIVE_LABEL_KEY.TV_SCHEDULED))}</span><button type="button" data-action="cancel-timer" data-timer="${escapeHtml(t.id)}" data-name="${escapeHtml(t.name)}">${copy(LIVE_LABEL_KEY.TV_CANCEL)}</button></div>`).join('')}</div>` : ''}</div>`;
 
     bindLiveTvGuideEvents(this, root, {
       onLoadUrl: (u, lbl) => { void this.loadM3uUrl(u, lbl); },

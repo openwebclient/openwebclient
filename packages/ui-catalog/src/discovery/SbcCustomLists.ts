@@ -1,4 +1,5 @@
-import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue, tComponent } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue } from '@openwebclient/ui-kit/dom-utils';
+import { CATALOG_LABEL_KEY, resolveCatalogCopy, type CatalogLabelKey } from '../catalogCopy.ts';
 
 /** User-created named playlist referencing ordered catalog item IDs. */
 export interface CustomMediaList {
@@ -33,22 +34,24 @@ export class SbcCustomLists extends BaseElement {
   render(): void {
     const root = ensureShadowRoot(this);
     if (!root) return;
+    const copy = (key: CatalogLabelKey): string => escapeHtml(resolveCatalogCopy(key));
+
     root.innerHTML = `<style>${LISTS_CSS}</style>
-      <section class="card" aria-label="Custom Media Lists">
-        <strong>${escapeHtml(tComponent('lists.title', 'My Custom Lists'))}</strong>
+      <section class="card" aria-label="${copy(CATALOG_LABEL_KEY.LISTS_ARIA)}">
+        <strong>${copy(CATALOG_LABEL_KEY.LISTS_TITLE)}</strong>
         <div class="create">
-          <input id="new-list-name" placeholder="New list name (e.g. Weekend Sci-Fi)" />
-          <button id="btn-create" class="primary" type="button">Create List</button>
+          <input id="new-list-name" placeholder="${copy(CATALOG_LABEL_KEY.LISTS_PLACEHOLDER)}" />
+          <button id="btn-create" class="primary" type="button">${copy(CATALOG_LABEL_KEY.LISTS_CREATE)}</button>
         </div>
         ${this.#lists.length > 0
           ? this.#lists.map((l) => `<div class="row">
-              <div><strong>${escapeHtml(l.name)}</strong> <span class="muted">${l.itemIds.length} items</span></div>
+              <div><strong>${escapeHtml(l.name)}</strong> <span class="muted">${l.itemIds.length} ${copy(CATALOG_LABEL_KEY.LISTS_ITEMS_SUFFIX)}</span></div>
               <div>
-                <button type="button" data-open="${escapeHtml(l.id)}">Open</button>
-                <button type="button" data-delete="${escapeHtml(l.id)}">Delete</button>
+                <button type="button" data-open="${escapeHtml(l.id)}">${copy(CATALOG_LABEL_KEY.LISTS_OPEN)}</button>
+                <button type="button" data-delete="${escapeHtml(l.id)}">${copy(CATALOG_LABEL_KEY.LISTS_DELETE)}</button>
               </div>
             </div>`).join('')
-          : '<div class="muted">No custom lists yet. Create one above to organize titles.</div>'}
+          : `<div class="muted">${copy(CATALOG_LABEL_KEY.LISTS_EMPTY)}</div>`}
       </section>`;
 
     root.querySelector('#btn-create')?.addEventListener('click', () => {
