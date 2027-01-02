@@ -1,5 +1,11 @@
 # @openwebclient/ui-account
 
+## 0.2.7
+
+### Patch Changes
+
+- db75449: Compact subtitle parser format/style registries and server switcher DOM patch target descriptors.
+
 ## 0.2.6
 
 ### Patch Changes

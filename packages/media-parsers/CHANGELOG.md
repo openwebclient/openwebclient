@@ -1,5 +1,11 @@
 # @openwebclient/media-parsers
 
+## 0.1.7
+
+### Patch Changes
+
+- db75449: Compact subtitle parser format/style registries and server switcher DOM patch target descriptors.
+
 ## 0.1.6
 
 ### Patch Changes

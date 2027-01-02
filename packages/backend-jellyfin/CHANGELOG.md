@@ -1,5 +1,11 @@
 # @openwebclient/backend-jellyfin
 
+## 0.2.7
+
+### Patch Changes
+
+- 7cb5b7e: Compact Jellyfin SyncPlay parser and device-profile prober literals into frozen domain enums and coupled descriptor registries.
+
 ## 0.2.6
 
 ### Patch Changes
