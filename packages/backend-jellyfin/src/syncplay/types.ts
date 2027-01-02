@@ -4,6 +4,9 @@ export type SyncPlayEventKind = 'PlayPause' | 'Seek' | 'Buffering' | 'GroupUpdat
 /** Canonical transport state of a SyncPlay group. */
 export type SyncPlayTransportState = 'Playing' | 'Paused' | 'Buffering' | 'Idle';
 
+/** Deterministic local player correction action emitted by `reconcileSyncPlayState`. */
+export type SyncPlayReconcileAction = 'none' | 'play' | 'pause' | 'buffer-wait' | 'seek' | 'playback-rate';
+
 /** Local playback clock snapshot supplied by the media player for drift calculation. */
 export interface SyncPlayClockSnapshot {
   readonly localPositionSec: number;
@@ -42,7 +45,7 @@ export interface SyncPlayReconcilePlan {
   readonly targetPositionSec: number;
   readonly elapsedSinceWhenMs: number;
   readonly driftMs: number;
-  readonly action: 'none' | 'play' | 'pause' | 'buffer-wait' | 'seek' | 'playback-rate';
+  readonly action: SyncPlayReconcileAction;
   readonly seekToSec: number | null;
   readonly playbackRate: number;
   readonly shouldPause: boolean;

@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { probeBrowserDeviceProfile } from '#jellyfin/deviceProfileProber';
+import {
+  AUDIO_CODEC_PROBES,
+  JELLYFIN_AUDIO_CODEC,
+  JELLYFIN_SUBTITLE_METHOD,
+  JELLYFIN_VIDEO_CODEC,
+  PROBED_SUBTITLE_RULES,
+  VIDEO_CODEC_PROBES,
+} from '#jellyfin/profiles/deviceProfileRegistry';
 
 describe('probeBrowserDeviceProfile', () => {
   it('probes live browser MediaCapabilities codecs and WASM libass subtitle profile', async () => {
@@ -31,7 +39,15 @@ describe('probeBrowserDeviceProfile', () => {
         async decodingInfo() { throw new Error('probe error'); },
       },
     });
-    assert.deepEqual(fallbackProfile.SupportedCodecs.video, ['h264']);
-    assert.deepEqual(fallbackProfile.SupportedCodecs.audio, ['aac']);
+    assert.deepEqual(fallbackProfile.SupportedCodecs.video, [JELLYFIN_VIDEO_CODEC.H264]);
+    assert.deepEqual(fallbackProfile.SupportedCodecs.audio, [JELLYFIN_AUDIO_CODEC.AAC]);
+  });
+
+  it('freezes codec probe and subtitle descriptor registries', () => {
+    assert.equal(Object.isFrozen(VIDEO_CODEC_PROBES), true);
+    assert.equal(Object.isFrozen(AUDIO_CODEC_PROBES), true);
+    assert.equal(Object.isFrozen(PROBED_SUBTITLE_RULES), true);
+    assert.equal(Object.isFrozen(JELLYFIN_SUBTITLE_METHOD), true);
+    assert.equal(VIDEO_CODEC_PROBES.every((entry) => Object.isFrozen(entry)), true);
   });
 });

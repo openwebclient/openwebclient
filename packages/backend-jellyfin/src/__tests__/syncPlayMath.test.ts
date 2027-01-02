@@ -5,6 +5,13 @@ import {
   parseSyncPlaySocketPayload,
   reconcileSyncPlayState,
 } from '#jellyfin/syncplay/math';
+import {
+  JELLYFIN_SYNCPLAY_MESSAGE_TYPE,
+  SYNCPLAY_COMMAND_REGISTRY,
+  SYNCPLAY_EVENT_KIND,
+  SYNCPLAY_GROUP_STATE_REGISTRY,
+  SYNCPLAY_TRANSPORT_STATE,
+} from '#jellyfin/syncplay/constants';
 
 describe('syncPlayMath', () => {
   it('should project When UTC elapsed position and choose none vs playback-rate vs seek', () => {
@@ -73,5 +80,26 @@ describe('syncPlayMath', () => {
     const plan = reconcileSyncPlayState(bufEvt!, { localPositionSec: 5, localPaused: false });
     assert.equal(plan.action, 'buffer-wait');
     assert.equal(plan.shouldPause, true);
+  });
+
+  it('freezes SyncPlay command/state registries and handles unknown or prototype keys safely', () => {
+    assert.equal(Object.isFrozen(JELLYFIN_SYNCPLAY_MESSAGE_TYPE), true);
+    assert.equal(Object.isFrozen(SYNCPLAY_COMMAND_REGISTRY), true);
+    assert.equal(Object.isFrozen(SYNCPLAY_GROUP_STATE_REGISTRY), true);
+    assert.equal(Object.isFrozen(SYNCPLAY_EVENT_KIND), true);
+    assert.equal(Object.isFrozen(SYNCPLAY_TRANSPORT_STATE), true);
+
+    const protoCmd = parseSyncPlaySocketPayload(JELLYFIN_SYNCPLAY_MESSAGE_TYPE.COMMAND, {
+      GroupId: 'g-1',
+      Command: 'toString',
+    });
+    assert.equal(protoCmd?.kind, SYNCPLAY_EVENT_KIND.PLAY_PAUSE);
+    assert.equal(protoCmd?.targetState, SYNCPLAY_TRANSPORT_STATE.PAUSED);
+
+    const protoState = parseSyncPlaySocketPayload(JELLYFIN_SYNCPLAY_MESSAGE_TYPE.GROUP_UPDATE, {
+      GroupId: 'g-1',
+      Data: { State: 'constructor' },
+    });
+    assert.equal(protoState?.targetState, SYNCPLAY_TRANSPORT_STATE.IDLE);
   });
 });

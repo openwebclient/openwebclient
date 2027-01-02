@@ -1,8 +1,15 @@
-import type { SyncPlayEventKind, SyncPlayIncomingEvent, SyncPlayTransportState } from './types.ts';
+import {
+  DEFAULT_COMMAND_DESCRIPTOR,
+  JELLYFIN_SYNCPLAY_MESSAGE_TYPE,
+  SYNCPLAY_COMMAND_REGISTRY,
+  SYNCPLAY_EVENT_KIND,
+  SYNCPLAY_GROUP_STATE_REGISTRY,
+  SYNCPLAY_TRANSPORT_STATE,
+} from './constants.ts';
+import type { SyncPlayIncomingEvent, SyncPlayTransportState } from './types.ts';
 
-const asRecord = (v: unknown): Record<string, unknown> | null => {
-  return v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v)) : null;
-};
+const asRecord = (v: unknown): Record<string, unknown> | null =>
+  v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v)) : null;
 
 const readString = (obj: Record<string, unknown> | null, key: string): string | null => {
   if (!obj) return null;
@@ -16,34 +23,55 @@ const readNumber = (obj: Record<string, unknown> | null, key: string): number | 
   return typeof val === 'number' && Number.isFinite(val) ? val : undefined;
 };
 
+const readParticipants = (obj: Record<string, unknown> | null): string[] => {
+  const raw = obj ? Reflect.get(obj, 'Participants') : undefined;
+  return Array.isArray(raw) ? raw.filter((p): p is string => typeof p === 'string') : [];
+};
+
 const mapGroupState = (raw: string | null): SyncPlayTransportState => {
   const lowered = String(raw || '').toLowerCase();
-  if (lowered === 'playing' || lowered === 'unpause') return 'Playing';
-  if (lowered === 'paused' || lowered === 'pause' || lowered === 'stop') return 'Paused';
-  if (lowered === 'waiting' || lowered === 'buffering') return 'Buffering';
-  return 'Idle';
+  return Object.hasOwn(SYNCPLAY_GROUP_STATE_REGISTRY, lowered)
+    ? SYNCPLAY_GROUP_STATE_REGISTRY[lowered] ?? SYNCPLAY_TRANSPORT_STATE.IDLE
+    : SYNCPLAY_TRANSPORT_STATE.IDLE;
 };
+
+const buildGroupEvent = (fields: {
+  groupId: string | null;
+  groupName: string | null;
+  playlistItemId: string | null;
+  targetState: SyncPlayTransportState;
+  positionTicks: number | undefined;
+  whenIso: string | null;
+  participants: string[];
+  reason: string;
+}): SyncPlayIncomingEvent => ({
+  kind: fields.targetState === SYNCPLAY_TRANSPORT_STATE.BUFFERING ? SYNCPLAY_EVENT_KIND.BUFFERING : SYNCPLAY_EVENT_KIND.GROUP_UPDATE,
+  groupId: fields.groupId,
+  groupName: fields.groupName,
+  playlistItemId: fields.playlistItemId,
+  targetState: fields.targetState,
+  ...(fields.positionTicks !== undefined ? { positionTicks: fields.positionTicks } : {}),
+  whenIso: fields.whenIso,
+  participants: fields.participants,
+  reason: fields.reason,
+});
 
 const parseCommandPayload = (rec: Record<string, unknown>): SyncPlayIncomingEvent => {
   const cmd = readString(rec, 'Command') ?? '';
   const lowered = cmd.toLowerCase();
-  const kind: SyncPlayEventKind = lowered === 'seek'
-    ? 'Seek'
-    : lowered === 'buffering' || lowered === 'waiting' ? 'Buffering' : 'PlayPause';
-
-  const targetState: SyncPlayTransportState = lowered === 'unpause' || lowered === 'seek'
-    ? 'Playing'
-    : lowered === 'buffering' || lowered === 'waiting' ? 'Buffering' : 'Paused';
+  const desc = Object.hasOwn(SYNCPLAY_COMMAND_REGISTRY, lowered)
+    ? SYNCPLAY_COMMAND_REGISTRY[lowered] ?? DEFAULT_COMMAND_DESCRIPTOR
+    : DEFAULT_COMMAND_DESCRIPTOR;
   const ticks = readNumber(rec, 'PositionTicks');
 
   return {
-    kind,
+    kind: desc.kind,
     groupId: readString(rec, 'GroupId'),
     playlistItemId: readString(rec, 'PlaylistItemId'),
-    targetState,
+    targetState: desc.targetState,
     ...(ticks !== undefined ? { positionTicks: ticks } : {}),
     whenIso: readString(rec, 'When') ?? readString(rec, 'EmittedAt'),
-    reason: cmd || 'SyncPlayCommand',
+    reason: cmd || JELLYFIN_SYNCPLAY_MESSAGE_TYPE.COMMAND,
   };
 };
 
@@ -51,52 +79,35 @@ const parseCommandPayload = (rec: Record<string, unknown>): SyncPlayIncomingEven
 export const parseSyncPlaySocketPayload = (messageType: string, data: unknown): SyncPlayIncomingEvent | null => {
   const rec = asRecord(data);
   if (!rec) return null;
-  if (messageType === 'SyncPlayCommand') return parseCommandPayload(rec);
-  if (messageType !== 'SyncPlayGroupUpdate') return null;
+  if (messageType === JELLYFIN_SYNCPLAY_MESSAGE_TYPE.COMMAND) return parseCommandPayload(rec);
+  if (messageType !== JELLYFIN_SYNCPLAY_MESSAGE_TYPE.GROUP_UPDATE) return null;
 
   const inner = asRecord(Reflect.get(rec, 'Data'));
-  const targetState = mapGroupState(readString(inner, 'State') ?? readString(rec, 'State'));
-  const rawParticipants = inner ? Reflect.get(inner, 'Participants') : undefined;
-  const participants = Array.isArray(rawParticipants) ? rawParticipants.filter((p): p is string => typeof p === 'string') : [];
-  const ticks = readNumber(inner, 'PositionTicks') ?? readNumber(rec, 'PositionTicks');
-
-  return {
-    kind: targetState === 'Buffering' ? 'Buffering' : 'GroupUpdate',
+  return buildGroupEvent({
     groupId: readString(rec, 'GroupId') ?? readString(inner, 'GroupId'),
     groupName: readString(inner, 'GroupName') ?? readString(rec, 'GroupName'),
     playlistItemId: readString(inner, 'PlaylistItemId') ?? readString(rec, 'PlaylistItemId'),
-    targetState,
-    ...(ticks !== undefined ? { positionTicks: ticks } : {}),
+    targetState: mapGroupState(readString(inner, 'State') ?? readString(rec, 'State')),
+    positionTicks: readNumber(inner, 'PositionTicks') ?? readNumber(rec, 'PositionTicks'),
     whenIso: readString(inner, 'When') ?? readString(rec, 'When'),
-    participants,
+    participants: readParticipants(inner),
     reason: readString(inner, 'Reason') ?? readString(rec, 'Type') ?? 'GroupUpdate',
-  };
+  });
 };
 
 /** Converts a `/SyncPlay/List` group record into a recovery `SyncPlayIncomingEvent`. */
 export const mapGroupRecordToEvent = (group: Record<string, unknown>): SyncPlayIncomingEvent | null => {
-  const id = Reflect.get(group, 'GroupId') ?? Reflect.get(group, 'Id') ?? Reflect.get(group, 'id');
-  if (typeof id !== 'string' || !id) return null;
+  const id = readString(group, 'GroupId') ?? readString(group, 'Id') ?? readString(group, 'id');
+  if (!id) return null;
 
-  const rawState = Reflect.get(group, 'State');
-  const targetState = mapGroupState(typeof rawState === 'string' ? rawState : null);
-  const rawTicks = Reflect.get(group, 'PositionTicks');
-  const rawWhen = Reflect.get(group, 'LastUpdatedAt') ?? Reflect.get(group, 'When');
-
-  const rawItem = Reflect.get(group, 'PlaylistItemId');
-  const rawName = Reflect.get(group, 'GroupName') ?? Reflect.get(group, 'name');
-  const rawParticipants = Reflect.get(group, 'Participants');
-  const participants = Array.isArray(rawParticipants) ? rawParticipants.filter((p): p is string => typeof p === 'string') : [];
-
-  return {
-    kind: targetState === 'Buffering' ? 'Buffering' : 'GroupUpdate',
+  return buildGroupEvent({
     groupId: id,
-    groupName: typeof rawName === 'string' ? rawName : null,
-    playlistItemId: typeof rawItem === 'string' ? rawItem : null,
-    targetState,
-    ...(typeof rawTicks === 'number' && Number.isFinite(rawTicks) ? { positionTicks: rawTicks } : {}),
-    whenIso: typeof rawWhen === 'string' ? rawWhen : null,
-    participants,
+    groupName: readString(group, 'GroupName') ?? readString(group, 'name'),
+    playlistItemId: readString(group, 'PlaylistItemId'),
+    targetState: mapGroupState(readString(group, 'State')),
+    positionTicks: readNumber(group, 'PositionTicks'),
+    whenIso: readString(group, 'LastUpdatedAt') ?? readString(group, 'When'),
+    participants: readParticipants(group),
     reason: 'ReconnectRecovery',
-  };
+  });
 };

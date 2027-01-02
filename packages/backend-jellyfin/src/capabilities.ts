@@ -1,5 +1,13 @@
 import { DEFAULT_MAX_BITRATE_KBPS, type DeviceContext } from '@openwebclient/data-types/device';
 import { JELLYFIN_CAPABILITIES } from '@openwebclient/backend-contract/providerCapabilities';
+import {
+  CAPABILITY_SUBTITLE_PROFILES,
+  JELLYFIN_AUDIO_CODEC,
+  JELLYFIN_MEDIA_CONTAINER,
+  JELLYFIN_PROFILE_MEDIA_TYPE,
+  JELLYFIN_TRANSCODE_PROTOCOL,
+  JELLYFIN_VIDEO_CODEC,
+} from './profiles/deviceProfileRegistry.ts';
 
 export { JELLYFIN_CAPABILITIES };
 
@@ -17,32 +25,22 @@ export const buildJellyfinDeviceProfile = ({
     MaxStreamingBitrate: maxBitrate,
     DirectPlayProfiles: [
       {
-        Container: 'mp4,m4v,webm',
-        Type: 'Video',
-        VideoCodec: 'h264,vp9,av1',
-        AudioCodec: 'aac,mp3,opus',
+        Container: JELLYFIN_MEDIA_CONTAINER.CAPABILITIES_VIDEO,
+        Type: JELLYFIN_PROFILE_MEDIA_TYPE.VIDEO,
+        VideoCodec: `${JELLYFIN_VIDEO_CODEC.H264},${JELLYFIN_VIDEO_CODEC.VP9},${JELLYFIN_VIDEO_CODEC.AV1}`,
+        AudioCodec: `${JELLYFIN_AUDIO_CODEC.AAC},${JELLYFIN_AUDIO_CODEC.MP3},${JELLYFIN_AUDIO_CODEC.OPUS}`,
       },
-      { Container: 'mp3,flac,ogg,aac', Type: 'Audio' },
+      { Container: JELLYFIN_MEDIA_CONTAINER.CAPABILITIES_AUDIO, Type: JELLYFIN_PROFILE_MEDIA_TYPE.AUDIO },
     ],
     TranscodingProfiles: [
       {
-        Container: 'ts',
-        Type: 'Video',
-        VideoCodec: 'h264',
-        AudioCodec: 'aac',
-        Protocol: 'hls',
+        Container: JELLYFIN_MEDIA_CONTAINER.TS,
+        Type: JELLYFIN_PROFILE_MEDIA_TYPE.VIDEO,
+        VideoCodec: JELLYFIN_VIDEO_CODEC.H264,
+        AudioCodec: JELLYFIN_AUDIO_CODEC.AAC,
+        Protocol: JELLYFIN_TRANSCODE_PROTOCOL.HLS,
       },
     ],
-    SubtitleProfiles: [
-      { Format: 'vtt', Method: 'External' },
-      { Format: 'srt', Method: 'External' },
-      { Format: 'subrip', Method: 'External' },
-      { Format: 'ass', Method: 'External' },
-      { Format: 'ssa', Method: 'External' },
-      { Format: 'pgssub', Method: 'Drop' },
-      { Format: 'dvdsub', Method: 'Drop' },
-      { Format: 'sub', Method: 'Drop' },
-      { Format: 'dvbsub', Method: 'Drop' },
-    ],
+    SubtitleProfiles: CAPABILITY_SUBTITLE_PROFILES.map((entry) => ({ ...entry })),
   };
 };

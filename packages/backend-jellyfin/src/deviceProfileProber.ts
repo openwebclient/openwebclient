@@ -1,3 +1,16 @@
+import {
+  AUDIO_CODEC_PROBES,
+  HDR10_PROBE_MIME,
+  JELLYFIN_AUDIO_CODEC,
+  JELLYFIN_MEDIA_CONTAINER,
+  JELLYFIN_PROFILE_MEDIA_TYPE,
+  JELLYFIN_TRANSCODE_PROTOCOL,
+  JELLYFIN_VIDEO_CODEC,
+  PROBED_SUBTITLE_RULES,
+  VIDEO_CODEC_PROBES,
+  type JellyfinSubtitleMethod,
+} from './profiles/deviceProfileRegistry.ts';
+
 /** Structural subset of W3C `navigator.mediaCapabilities` for codec decoding probes. */
 export interface MediaCapabilitiesLike {
   decodingInfo(config: {
@@ -24,7 +37,7 @@ export interface JellyfinProbedDeviceProfile {
     AudioCodec: string;
     Protocol: 'hls' | 'http';
   }>;
-  readonly SubtitleProfiles: ReadonlyArray<{ Format: string; Method: 'External' | 'Embed' | 'Encode' }>;
+  readonly SubtitleProfiles: ReadonlyArray<{ Format: string; Method: JellyfinSubtitleMethod }>;
   readonly SupportedCodecs: {
     readonly video: ReadonlyArray<string>;
     readonly audio: ReadonlyArray<string>;
@@ -32,20 +45,28 @@ export interface JellyfinProbedDeviceProfile {
   };
 }
 
-const VIDEO_PROBES: ReadonlyArray<{ codec: string; mime: string }> = [
-  { codec: 'h264', mime: 'video/mp4; codecs="avc1.640028"' },
-  { codec: 'hevc', mime: 'video/mp4; codecs="hvc1.1.6.L120.90"' },
-  { codec: 'vp9', mime: 'video/webm; codecs="vp09.00.41.08"' },
-  { codec: 'av1', mime: 'video/mp4; codecs="av01.0.08M.08"' },
-];
-
-const AUDIO_PROBES: ReadonlyArray<{ codec: string; mime: string }> = [
-  { codec: 'aac', mime: 'audio/mp4; codecs="mp4a.40.2"' },
-  { codec: 'opus', mime: 'audio/webm; codecs="opus"' },
-  { codec: 'flac', mime: 'audio/flac' },
-  { codec: 'ac3', mime: 'audio/mp4; codecs="ac-3"' },
-  { codec: 'eac3', mime: 'audio/mp4; codecs="ec-3"' },
-];
+const createMimeProber = (
+  mediaCapabilities: MediaCapabilitiesLike | null,
+  canPlayType: ((mime: string) => string) | null,
+) => async (kind: 'video' | 'audio', mime: string): Promise<boolean> => {
+  if (mediaCapabilities) {
+    try {
+      const res = await mediaCapabilities.decodingInfo(
+        kind === 'video'
+          ? { type: 'media-source', video: { contentType: mime, width: 1920, height: 1080, bitrate: 8_000_000, framerate: 30 } }
+          : { type: 'media-source', audio: { contentType: mime, channels: '2', bitrate: 192_000 } },
+      );
+      return Boolean(res.supported);
+    } catch {
+      return false;
+    }
+  }
+  if (canPlayType) {
+    const support = canPlayType(mime);
+    return support === 'probably' || support === 'maybe';
+  }
+  return mime.includes('avc1') || mime.includes('mp4a');
+};
 
 /**
  * Dynamically probes browser/TV codecs using W3C `MediaCapabilities.decodingInfo()`
@@ -66,64 +87,53 @@ export const probeBrowserDeviceProfile = async (options: {
     supportsLibassWasm = true,
   } = options;
 
-  const probeMime = async (kind: 'video' | 'audio', mime: string): Promise<boolean> => {
-    if (mediaCapabilities) {
-      try {
-        const res = await mediaCapabilities.decodingInfo(
-          kind === 'video'
-            ? { type: 'media-source', video: { contentType: mime, width: 1920, height: 1080, bitrate: 8_000_000, framerate: 30 } }
-            : { type: 'media-source', audio: { contentType: mime, channels: '2', bitrate: 192_000 } },
-        );
-        return Boolean(res.supported);
-      } catch {
-        return false;
-      }
-    }
-    if (canPlayType) {
-      const support = canPlayType(mime);
-      return support === 'probably' || support === 'maybe';
-    }
-    return mime.includes('avc1') || mime.includes('mp4a');
-  };
-
+  const probeMime = createMimeProber(mediaCapabilities, canPlayType);
   const video: string[] = [];
-  for (const p of VIDEO_PROBES) {
+  for (const p of VIDEO_CODEC_PROBES) {
     if (await probeMime('video', p.mime)) video.push(p.codec);
   }
-  if (video.length === 0) video.push('h264');
+  if (video.length === 0) video.push(JELLYFIN_VIDEO_CODEC.H264);
 
   const audio: string[] = [];
-  for (const p of AUDIO_PROBES) {
+  for (const p of AUDIO_CODEC_PROBES) {
     if (await probeMime('audio', p.mime)) audio.push(p.codec);
   }
-  if (audio.length === 0) audio.push('aac');
+  if (audio.length === 0) audio.push(JELLYFIN_AUDIO_CODEC.AAC);
 
-  const hdr10 = await probeMime('video', 'video/mp4; codecs="hev1.2.4.L153.B0"');
+  const hdr10 = await probeMime('video', HDR10_PROBE_MIME);
   const videoCsv = video.join(',');
   const audioCsv = audio.join(',');
+  const supportsWebm = VIDEO_CODEC_PROBES.some((p) => p.enablesWebm && video.includes(p.codec));
 
-  const profile: JellyfinProbedDeviceProfile = {
+  return Object.freeze({
     Name: name,
     MaxStreamingBitrate: maxStreamingBitrate,
     DirectPlayProfiles: [
-      { Container: 'mp4,m4v,mov', Type: 'Video', VideoCodec: videoCsv, AudioCodec: audioCsv },
-      ...(video.includes('vp9') || video.includes('av1')
-        ? [{ Container: 'webm', Type: 'Video' as const, VideoCodec: videoCsv, AudioCodec: audioCsv }]
+      { Container: JELLYFIN_MEDIA_CONTAINER.MP4_VIDEO, Type: JELLYFIN_PROFILE_MEDIA_TYPE.VIDEO, VideoCodec: videoCsv, AudioCodec: audioCsv },
+      ...(supportsWebm
+        ? [{ Container: JELLYFIN_MEDIA_CONTAINER.WEBM, Type: JELLYFIN_PROFILE_MEDIA_TYPE.VIDEO, VideoCodec: videoCsv, AudioCodec: audioCsv }]
         : []),
-      { Container: 'mp3,aac,m4a,flac,ogg,webm', Type: 'Audio', AudioCodec: audioCsv },
+      { Container: JELLYFIN_MEDIA_CONTAINER.AUDIO_DIRECT, Type: JELLYFIN_PROFILE_MEDIA_TYPE.AUDIO, AudioCodec: audioCsv },
     ],
     TranscodingProfiles: [
-      { Container: 'mp4', Type: 'Video', VideoCodec: video.includes('hevc') ? 'hevc,h264' : 'h264', AudioCodec: 'aac', Protocol: 'hls' },
-      { Container: 'mp3', Type: 'Audio', AudioCodec: 'mp3', Protocol: 'http' },
+      {
+        Container: JELLYFIN_MEDIA_CONTAINER.MP4,
+        Type: JELLYFIN_PROFILE_MEDIA_TYPE.VIDEO,
+        VideoCodec: video.includes(JELLYFIN_VIDEO_CODEC.HEVC) ? `${JELLYFIN_VIDEO_CODEC.HEVC},${JELLYFIN_VIDEO_CODEC.H264}` : JELLYFIN_VIDEO_CODEC.H264,
+        AudioCodec: JELLYFIN_AUDIO_CODEC.AAC,
+        Protocol: JELLYFIN_TRANSCODE_PROTOCOL.HLS,
+      },
+      {
+        Container: JELLYFIN_MEDIA_CONTAINER.MP3,
+        Type: JELLYFIN_PROFILE_MEDIA_TYPE.AUDIO,
+        AudioCodec: JELLYFIN_AUDIO_CODEC.MP3,
+        Protocol: JELLYFIN_TRANSCODE_PROTOCOL.HTTP,
+      },
     ],
-    SubtitleProfiles: [
-      { Format: 'vtt', Method: 'External' },
-      { Format: 'srt', Method: 'External' },
-      { Format: 'ass', Method: supportsLibassWasm ? 'External' : 'Encode' },
-      { Format: 'ssa', Method: supportsLibassWasm ? 'External' : 'Encode' },
-      { Format: 'pgssub', Method: 'Encode' },
-    ],
+    SubtitleProfiles: PROBED_SUBTITLE_RULES.map((rule) => ({
+      Format: rule.format,
+      Method: supportsLibassWasm ? rule.method : (rule.fallbackWithoutWasm ?? rule.method),
+    })),
     SupportedCodecs: { video, audio, hdr10 },
-  };
-  return Object.freeze(profile);
+  });
 };

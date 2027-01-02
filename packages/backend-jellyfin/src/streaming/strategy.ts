@@ -13,7 +13,7 @@ import {
   type JellyfinMediaSource,
 } from '../playbackMetadata.ts';
 import {
-  chooseMediaSource, disambiguateTrackLabels, isStreamingFormat, mapPlaybackTrack, resolveProtocol,
+  chooseMediaSource, disambiguateTrackLabels, isStreamingFormat, JELLYFIN_AUTH_HEADER, mapPlaybackTrack, resolveProtocol,
   STREAMING_FORMAT, STREAMING_FORMATS, toL0SubtitleFormat, type PlaybackTrackDescriptor, type StreamingFormat,
 } from './strategyHelpers.ts';
 
@@ -76,7 +76,9 @@ export const selectPlaybackStrategy = (input: SelectPlaybackStrategyInput): Play
   const streamUrl = diagnostics.playMethod === PLAY_METHOD.TRANSCODE && source.TranscodingUrl
     ? buildAbsoluteUrl(origin, source.TranscodingUrl)
     : `${origin}/Videos/${encodeURIComponent(input.itemId)}/stream?Static=true&MediaSourceId=${encodeURIComponent(mediaSourceId)}${apiKeyParam}`;
-  const headers: Record<string, string> = input.authHeader ? { Authorization: input.authHeader, 'X-Emby-Authorization': input.authHeader } : {};
+  const headers: Record<string, string> = input.authHeader
+    ? { [JELLYFIN_AUTH_HEADER.AUTHORIZATION]: input.authHeader, [JELLYFIN_AUTH_HEADER.EMBY_AUTHORIZATION]: input.authHeader }
+    : {};
 
   const audioSwitchMode = diagnostics.playMethod === PLAY_METHOD.TRANSCODE ? TRACK_SWITCH_MODE.SERVER_RENEGOTIATE : TRACK_SWITCH_MODE.IN_BAND;
   const audioTracks = disambiguateTrackLabels(
