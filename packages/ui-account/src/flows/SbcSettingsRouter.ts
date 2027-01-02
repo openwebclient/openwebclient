@@ -1,14 +1,17 @@
 import { SETTINGS_SLOTS } from '@openwebclient/ui-tokens/constants';
 import { PatchableElement } from '@openwebclient/ui-kit';
 import { emitComponentEvent, ensureShadowRoot, escapeHtml, readElementChecked, readElementValue, readRecordString, writeElementChecked, writeElementValue } from '@openwebclient/ui-kit/dom-utils';
+import { ACCOUNT_LABEL_KEY, resolveAccountCopy, type AccountLabelKey } from '../accountCopy.ts';
 import { ensureChildNodesCompat } from '../account/serverSwitcherPatch.ts';
 
+const copy = (key: AccountLabelKey): string => escapeHtml(resolveAccountCopy(key));
+
 const SETTINGS_TABS = [
-  { id: 'general', label: 'General & Appearance' },
-  { id: 'servers', label: 'Servers & Gateway' },
-  { id: 'subtitles', label: 'Captions & Subtitles' },
-  { id: 'privacy', label: 'History & Privacy' },
-  { id: 'legal', label: 'Legal & Diagnostics' },
+  { id: 'general', labelKey: ACCOUNT_LABEL_KEY.SETTINGS_TAB_GENERAL },
+  { id: 'servers', labelKey: ACCOUNT_LABEL_KEY.SETTINGS_TAB_SERVERS },
+  { id: 'subtitles', labelKey: ACCOUNT_LABEL_KEY.SETTINGS_TAB_SUBTITLES },
+  { id: 'privacy', labelKey: ACCOUNT_LABEL_KEY.SETTINGS_TAB_PRIVACY },
+  { id: 'legal', labelKey: ACCOUNT_LABEL_KEY.SETTINGS_TAB_LEGAL },
 ] as const;
 
 export type SettingsRouterTabId = (typeof SETTINGS_TABS)[number]['id'];
@@ -35,15 +38,15 @@ pre{margin:0;background:var(--sbc-surface-deep);border:1px solid var(--sbc-borde
 
 const createRouterTemplate = (): string => {
   const tabsHtml = SETTINGS_TABS.map(
-    (t) => `<button type="button" role="tab" aria-selected="false" data-tab="${t.id}">${escapeHtml(t.label)}</button>`,
+    (t) => `<button type="button" role="tab" aria-selected="false" data-tab="${t.id}">${copy(t.labelKey)}</button>`,
   ).join('');
 
   return `<div class="wrap"><div class="backend-bar" data-bind="backend-summary" hidden></div><div class="tabs" role="tablist">${tabsHtml}</div>` +
-`<div class="pane" role="tabpanel" data-pane="general"><label>App Language:<select data-setting="appLanguage"><option value="en-US">English (US)</option><option value="es-419">Español (LatAm)</option><option value="fr-FR">Français</option><option value="ja-JP">日本語</option><option value="ar-SA">العربية (RTL)</option></select></label><div class="slot-card"><slot name="${SETTINGS_SLOTS.APPEARANCE}"></slot></div></div>` +
-`<div class="pane" role="tabpanel" data-pane="servers" hidden><div class="slot-card"><h3 class="slot-title">Backend Connection &amp; DI</h3><p class="slot-desc" data-bind="backend-pane-desc">Configure active DI layer, provider, server endpoint, or session.</p><div class="row"><button type="button" class="act" data-action="open-connection-flow">Connect / Switch Backend</button></div><slot name="${SETTINGS_SLOTS.SERVERS}"></slot></div></div>` +
-`<div class="pane" role="tabpanel" data-pane="subtitles" hidden><label><input type="checkbox" data-setting="closedCaptions" /> Enable Closed Captions</label><label><input type="checkbox" data-setting="autoplayNext" checked /> Autoplay Next Episode</label><div class="slot-card"><slot name="${SETTINGS_SLOTS.SUBTITLES}"></slot></div></div>` +
-`<div class="pane" role="tabpanel" data-pane="privacy" hidden><div class="row"><button type="button" class="act" data-privacy="clear-watch-history">Clear Watch History</button><button type="button" class="act" data-privacy="clear-search-history">Clear Search History</button><button type="button" class="act" data-privacy="do-not-sell">Do Not Sell My Data</button></div></div>` +
-`<div class="pane" role="tabpanel" data-pane="legal" hidden><div>MIT Open-Source Client — Terms &amp; Privacy.</div><pre data-bind="device-info">{}</pre></div></div>`;
+`<div class="pane" role="tabpanel" data-pane="general"><label>${copy(ACCOUNT_LABEL_KEY.SETTINGS_ROUTER_APP_LANGUAGE)}<select data-setting="appLanguage"><option value="en-US">${copy(ACCOUNT_LABEL_KEY.SETTINGS_LANG_EN_US)}</option><option value="es-419">Español (LatAm)</option><option value="fr-FR">Français</option><option value="ja-JP">日本語</option><option value="ar-SA">العربية (RTL)</option></select></label><div class="slot-card"><slot name="${SETTINGS_SLOTS.APPEARANCE}"></slot></div></div>` +
+`<div class="pane" role="tabpanel" data-pane="servers" hidden><div class="slot-card"><h3 class="slot-title">${copy(ACCOUNT_LABEL_KEY.SETTINGS_ROUTER_BACKEND_TITLE)}</h3><p class="slot-desc" data-bind="backend-pane-desc">${copy(ACCOUNT_LABEL_KEY.SETTINGS_ROUTER_BACKEND_DESC)}</p><div class="row"><button type="button" class="act" data-action="open-connection-flow">${copy(ACCOUNT_LABEL_KEY.SETTINGS_ROUTER_BACKEND_CTA)}</button></div><slot name="${SETTINGS_SLOTS.SERVERS}"></slot></div></div>` +
+`<div class="pane" role="tabpanel" data-pane="subtitles" hidden><label><input type="checkbox" data-setting="closedCaptions" /> ${copy(ACCOUNT_LABEL_KEY.SETTINGS_ROUTER_ENABLE_CC)}</label><label><input type="checkbox" data-setting="autoplayNext" checked /> ${copy(ACCOUNT_LABEL_KEY.SETTINGS_AUTOPLAY_NEXT)}</label><div class="slot-card"><slot name="${SETTINGS_SLOTS.SUBTITLES}"></slot></div></div>` +
+`<div class="pane" role="tabpanel" data-pane="privacy" hidden><div class="row"><button type="button" class="act" data-privacy="clear-watch-history">${copy(ACCOUNT_LABEL_KEY.SETTINGS_ROUTER_CLEAR_WATCH)}</button><button type="button" class="act" data-privacy="clear-search-history">${copy(ACCOUNT_LABEL_KEY.SETTINGS_ROUTER_CLEAR_SEARCH)}</button><button type="button" class="act" data-privacy="do-not-sell">${copy(ACCOUNT_LABEL_KEY.SETTINGS_ROUTER_DO_NOT_SELL)}</button></div></div>` +
+`<div class="pane" role="tabpanel" data-pane="legal" hidden><div>${copy(ACCOUNT_LABEL_KEY.SETTINGS_ROUTER_LEGAL_NOTICE)}</div><pre data-bind="device-info">{}</pre></div></div>`;
 };
 
 /** Tabbed settings router hosting slotted Appearance, Servers & Gateway, and Captions sections. */

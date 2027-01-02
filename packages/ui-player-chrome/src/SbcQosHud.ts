@@ -1,6 +1,9 @@
 import { PLAY_METHOD } from '@openwebclient/data-types/player';
-import { BaseElement, ensureShadowRoot, escapeHtml, tComponent } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import { SBC_DESIGN_TOKENS } from '@openwebclient/ui-kit/tokens';
+import { PLAYER_CHROME_LABEL_KEY, resolvePlayerChromeCopy, type PlayerChromeLabelKey } from './playerChromeCopy.ts';
+
+const copy = (key: PlayerChromeLabelKey): string => escapeHtml(resolvePlayerChromeCopy(key));
 
 /** Real-time playback, codec, and transcode-reason diagnostics rendered in `SbcQosHud`. */
 export interface QosHudMetrics {
@@ -47,13 +50,13 @@ export class SbcQosHud extends BaseElement {
     const reasons = Array.isArray(m.transcodeReasons) ? m.transcodeReasons.filter(Boolean) : [];
 
     const codecHtml = codecSummary
-      ? `<span>Codecs: <strong>${escapeHtml(codecSummary)}</strong></span>`
+      ? `<span>${copy(PLAYER_CHROME_LABEL_KEY.QOS_CODECS)} <strong>${escapeHtml(codecSummary)}</strong></span>`
       : '';
     const subtitleHtml = m.subtitleRenderer
-      ? `<span>Subs: <strong>${escapeHtml(m.subtitleRenderer)}</strong></span>`
+      ? `<span>${copy(PLAYER_CHROME_LABEL_KEY.QOS_SUBS)} <strong>${escapeHtml(m.subtitleRenderer)}</strong></span>`
       : '';
     const reasonHtml = reasons.length > 0
-      ? `<span class="reason">Why Transcoding: <strong>${escapeHtml(reasons.join(', '))}</strong></span>`
+      ? `<span class="reason">${copy(PLAYER_CHROME_LABEL_KEY.QOS_WHY_TRANSCODING)} <strong>${escapeHtml(reasons.join(', '))}</strong></span>`
       : '';
 
     root.innerHTML = `
@@ -70,14 +73,14 @@ export class SbcQosHud extends BaseElement {
         }
         .reason strong { color: var(--sbc-warn,#fbbf24); }
       </style>
-      <div class="hud" role="status" aria-label="${escapeHtml(tComponent('player.qos', 'Playback QoS Metrics'))}">
-        <span>Method: <span class="pill">${escapeHtml(playMethod)}</span></span>
+      <div class="hud" role="status" aria-label="${copy(PLAYER_CHROME_LABEL_KEY.QOS_HUD_ARIA)}">
+        <span>${copy(PLAYER_CHROME_LABEL_KEY.QOS_METHOD)} <span class="pill">${escapeHtml(playMethod)}</span></span>
         ${codecHtml}
         ${subtitleHtml}
-        <span>Bitrate: <strong>${Math.round(m.bitrateKbps ?? 0)} kbps</strong></span>
-        <span>Buffer: <strong>${(m.bufferSec ?? 0).toFixed(1)}s</strong></span>
-        <span>Dropped: <strong>${m.droppedFrames ?? 0}</strong></span>
-        <span>Stalls: <strong>${m.stalls ?? 0}</strong></span>
+        <span>${copy(PLAYER_CHROME_LABEL_KEY.QOS_BITRATE)} <strong>${Math.round(m.bitrateKbps ?? 0)} kbps</strong></span>
+        <span>${copy(PLAYER_CHROME_LABEL_KEY.QOS_BUFFER)} <strong>${(m.bufferSec ?? 0).toFixed(1)}s</strong></span>
+        <span>${copy(PLAYER_CHROME_LABEL_KEY.QOS_DROPPED)} <strong>${m.droppedFrames ?? 0}</strong></span>
+        <span>${copy(PLAYER_CHROME_LABEL_KEY.QOS_STALLS)} <strong>${m.stalls ?? 0}</strong></span>
         ${reasonHtml}
       </div>
     `;

@@ -2,13 +2,17 @@ import { PatchableElement } from '@openwebclient/ui-kit';
 import {
   emitComponentEvent,
   ensureShadowRoot,
+  escapeHtml,
   readElementChecked,
   readElementValue,
   readRecordString,
   writeElementChecked,
   writeElementValue,
 } from '@openwebclient/ui-kit/dom-utils';
+import { ACCOUNT_LABEL_KEY, resolveAccountCopy, type AccountLabelKey } from '../accountCopy.ts';
 import { ensureChildNodesCompat } from './serverSwitcherPatch.ts';
+
+const copy = (key: AccountLabelKey): string => escapeHtml(resolveAccountCopy(key));
 
 const SETTINGS_PANEL_STYLES = `.panel{background:var(--sbc-surface,#14161d);border:1px solid var(--sbc-border);border-radius:12px;padding:1.15rem;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.75rem;max-width:560px}
 label{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.9rem}
@@ -16,13 +20,13 @@ select,button{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px
 input[type="checkbox"]{accent-color:var(--sbc-primary,#e50914)}
 pre{margin:0;background:var(--sbc-surface-deep);border:1px solid var(--sbc-border);padding:.75rem;border-radius:8px;font-size:.76rem;color:var(--sbc-text-secondary);overflow-x:auto}`;
 
-const SETTINGS_PANEL_TEMPLATE = `<div class="panel">
-  <label><span>Closed Captions</span><input type="checkbox" data-key="closedCaptions" /></label>
-  <label><span>Autoplay Next Episode</span><input type="checkbox" data-key="autoplayNext" checked /></label>
-  <label><span>Audio Language</span><select data-key="audioLanguage">
-    <option value="en-US">English (US)</option>
-    <option value="ja-JP">Japanese</option>
-    <option value="es-419">Spanish</option>
+const createSettingsPanelTemplate = (): string => `<div class="panel">
+  <label><span>${copy(ACCOUNT_LABEL_KEY.SETTINGS_CLOSED_CAPTIONS)}</span><input type="checkbox" data-key="closedCaptions" /></label>
+  <label><span>${copy(ACCOUNT_LABEL_KEY.SETTINGS_AUTOPLAY_NEXT)}</span><input type="checkbox" data-key="autoplayNext" checked /></label>
+  <label><span>${copy(ACCOUNT_LABEL_KEY.SETTINGS_AUDIO_LANGUAGE)}</span><select data-key="audioLanguage">
+    <option value="en-US">${copy(ACCOUNT_LABEL_KEY.SETTINGS_LANG_EN_US)}</option>
+    <option value="ja-JP">${copy(ACCOUNT_LABEL_KEY.SETTINGS_LANG_JA_JP)}</option>
+    <option value="es-419">${copy(ACCOUNT_LABEL_KEY.SETTINGS_LANG_ES_419)}</option>
   </select></label>
   <pre data-bind="device-info">{}</pre>
 </div>`;
@@ -37,7 +41,7 @@ export class SbcSettingsPanel extends PatchableElement {
 
   render(): void {
     ensureChildNodesCompat(ensureShadowRoot(this));
-    const root = this.mountOnce(SETTINGS_PANEL_STYLES, SETTINGS_PANEL_TEMPLATE, (mountedRoot) => {
+    const root = this.mountOnce(SETTINGS_PANEL_STYLES, createSettingsPanelTemplate(), (mountedRoot) => {
       mountedRoot.querySelectorAll('[data-key]').forEach((el) => {
         el.addEventListener('change', () => {
           const key = el.getAttribute('data-key');

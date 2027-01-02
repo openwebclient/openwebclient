@@ -1,7 +1,10 @@
 import { formatSubtitleStyleCss } from '@openwebclient/media-parsers/subtitles';
 import type { SubtitleStyleOptions } from '@openwebclient/data-types/player';
-import { BaseElement, emitComponentEvent, ensureShadowRoot, readElementValue } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue } from '@openwebclient/ui-kit/dom-utils';
+import { PLAYER_CHROME_LABEL_KEY, resolvePlayerChromeCopy, type PlayerChromeLabelKey } from '../playerChromeCopy.ts';
 import { PLAYER_CHROME_DATA_ATTR, PLAYER_CHROME_EVENT } from '../playerChromeProtocol.ts';
+
+const copy = (key: PlayerChromeLabelKey): string => escapeHtml(resolvePlayerChromeCopy(key));
 
 export class SbcSubtitlePreviewer extends BaseElement {
   private _style: SubtitleStyleOptions = {
@@ -30,7 +33,7 @@ export class SbcSubtitlePreviewer extends BaseElement {
 .caption{display:inline-block;padding:.25rem .6rem;border-radius:4px;font-size:${css.fontSize};background:${css.backgroundColor};text-shadow:${css.textShadow}}
 .controls{display:flex;gap:.65rem;flex-wrap:wrap}
 select{background:var(--sbc-surface-alt);color:var(--sbc-text);border:1px solid var(--sbc-border-strong);border-radius:6px;padding:.3rem .5rem}
-</style><div class="box"><strong>Subtitle &amp; Closed Caption Previewer</strong><div class="preview"><span class="caption">Sample Closed Caption Text (CC)</span></div><div class="controls"><label>Size:<select data-prop="fontSize"><option value="small" ${st.fontSize === 'small' ? 'selected' : ''}>Small</option><option value="medium" ${st.fontSize === 'medium' ? 'selected' : ''}>Medium</option><option value="large" ${st.fontSize === 'large' ? 'selected' : ''}>Large</option></select></label><label>Edge:<select data-prop="edgeStyle"><option value="drop-shadow" ${st.edgeStyle === 'drop-shadow' ? 'selected' : ''}>Drop Shadow</option><option value="outline" ${st.edgeStyle === 'outline' ? 'selected' : ''}>Outline</option><option value="none" ${st.edgeStyle === 'none' ? 'selected' : ''}>None</option></select></label></div></div>`;
+</style><div class="box"><strong>${copy(PLAYER_CHROME_LABEL_KEY.SUB_PREVIEW_TITLE)}</strong><div class="preview"><span class="caption">${copy(PLAYER_CHROME_LABEL_KEY.SUB_PREVIEW_SAMPLE)}</span></div><div class="controls"><label>${copy(PLAYER_CHROME_LABEL_KEY.SUB_PREVIEW_SIZE)}<select data-prop="fontSize"><option value="small" ${st.fontSize === 'small' ? 'selected' : ''}>${copy(PLAYER_CHROME_LABEL_KEY.SUB_PREVIEW_SIZE_SMALL)}</option><option value="medium" ${st.fontSize === 'medium' ? 'selected' : ''}>${copy(PLAYER_CHROME_LABEL_KEY.SUB_PREVIEW_SIZE_MEDIUM)}</option><option value="large" ${st.fontSize === 'large' ? 'selected' : ''}>${copy(PLAYER_CHROME_LABEL_KEY.SUB_PREVIEW_SIZE_LARGE)}</option></select></label><label>${copy(PLAYER_CHROME_LABEL_KEY.SUB_PREVIEW_EDGE)}<select data-prop="edgeStyle"><option value="drop-shadow" ${st.edgeStyle === 'drop-shadow' ? 'selected' : ''}>${copy(PLAYER_CHROME_LABEL_KEY.SUB_PREVIEW_EDGE_SHADOW)}</option><option value="outline" ${st.edgeStyle === 'outline' ? 'selected' : ''}>${copy(PLAYER_CHROME_LABEL_KEY.SUB_PREVIEW_EDGE_OUTLINE)}</option><option value="none" ${st.edgeStyle === 'none' ? 'selected' : ''}>${copy(PLAYER_CHROME_LABEL_KEY.SUB_PREVIEW_EDGE_NONE)}</option></select></label></div></div>`;
 
     root.querySelectorAll(`select[${PLAYER_CHROME_DATA_ATTR.PROP}]`).forEach((el) => {
       el.addEventListener('change', () => {

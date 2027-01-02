@@ -1,4 +1,5 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, getEventDetailRecord, readRecordString } from '@openwebclient/ui-kit/dom-utils';
+import { ACCOUNT_LABEL_KEY, resolveAccountCopy, type AccountLabelKey } from '../accountCopy.ts';
 import {
   ACCOUNT_UI_EVENT,
   PROFILE_CUSTOMIZATION_MODE,
@@ -9,6 +10,8 @@ import {
   PROFILE_BACKDROPS,
   computeProfileDowngradePlan,
 } from './profileAssets.ts';
+
+const copy = (key: AccountLabelKey): string => escapeHtml(resolveAccountCopy(key));
 
 /** Mode and profile data controlling `SbcProfileCustomization` (customize, welcome, or downgrade). */
 export interface ProfileCustomizationConfig {
@@ -44,38 +47,38 @@ export class SbcProfileCustomization extends BaseElement {
 
     let bodyHtml = '';
     if (cfg.mode === PROFILE_CUSTOMIZATION_MODE.WELCOME) {
-      bodyHtml = `<h3>Welcome, ${escapeHtml(cfg.profileName || 'Viewer')}</h3>
-        <p>Your profile is ready with personalized recommendations and watch history.</p>
-        <button type="button" data-action="continue-welcome">Start Watching</button>`;
+      bodyHtml = `<h3>${copy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_WELCOME_PREFIX)}${escapeHtml(cfg.profileName || resolveAccountCopy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_VIEWER_FALLBACK))}</h3>
+        <p>${copy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_WELCOME_DESC)}</p>
+        <button type="button" data-action="continue-welcome">${copy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_START_WATCHING)}</button>`;
     } else if (cfg.mode === PROFILE_CUSTOMIZATION_MODE.DOWNGRADE) {
       const profiles = cfg.profiles ?? [];
       const plan = computeProfileDowngradePlan(profiles, cfg.maxAllowedProfiles ?? 1);
-      bodyHtml = `<h3>Plan Downgrade: Remove ${plan.excessCount} Profile(s)</h3>
-        <p>Your new plan allows up to ${plan.maxAllowed} profile(s). Select extra profiles to remove:</p>
+      bodyHtml = `<h3>${copy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_DOWNGRADE_TITLE_PREFIX)}${plan.excessCount}${copy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_DOWNGRADE_TITLE_SUFFIX)}</h3>
+        <p>${copy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_DOWNGRADE_DESC_PREFIX)}${plan.maxAllowed}${copy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_DOWNGRADE_DESC_SUFFIX)}</p>
         <div class="list">
           ${profiles
             .map((p) => {
               const canPrune = plan.removableIds.includes(p.id);
               return `<div class="row">
-                <span>${escapeHtml(p.name)}${p.isPrimary ? ' (Primary)' : ''}</span>
-                ${canPrune ? `<button type="button" class="danger" data-prune="${escapeHtml(p.id)}">Remove</button>` : '<span class="muted">Kept</span>'}
+                <span>${escapeHtml(p.name)}${p.isPrimary ? copy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_PRIMARY_SUFFIX) : ''}</span>
+                ${canPrune ? `<button type="button" class="danger" data-prune="${escapeHtml(p.id)}">${copy(ACCOUNT_LABEL_KEY.SERVERS_REMOVE_CTA)}</button>` : `<span class="muted">${copy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_KEPT)}</span>`}
               </div>`;
             })
             .join('')}
         </div>`;
     } else {
-      bodyHtml = `<h3>Customize Profile: ${escapeHtml(cfg.profileName || 'Profile')}</h3>
-        <div class="label">Avatar</div>
+      bodyHtml = `<h3>${copy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_TITLE_PREFIX)}${escapeHtml(cfg.profileName || resolveAccountCopy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_TITLE_FALLBACK))}</h3>
+        <div class="label">${copy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_AVATAR_LABEL)}</div>
         <sbc-avatar-picker id="avatar-picker"></sbc-avatar-picker>
-        <div class="label">Background Theme</div>
+        <div class="label">${copy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_BACKDROP_LABEL)}</div>
         <sbc-backdrop-picker id="backdrop-picker"></sbc-backdrop-picker>
         <div class="actions">
-          <button type="button" data-action="save">Save Profile</button>
-          ${this._pendingDeleteConfirm ? '' : '<button type="button" class="danger" data-action="request-delete">Delete Profile</button>'}
+          <button type="button" data-action="save">${copy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_SAVE_CTA)}</button>
+          ${this._pendingDeleteConfirm ? '' : `<button type="button" class="danger" data-action="request-delete">${copy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_DELETE_CTA)}</button>`}
         </div>
         ${
           this._pendingDeleteConfirm
-            ? '<sbc-confirm-dialog id="delete-confirm" prompt="Permanently delete this profile?" confirm-label="Confirm Delete" tone="danger"></sbc-confirm-dialog>'
+            ? `<sbc-confirm-dialog id="delete-confirm" prompt="${copy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_DELETE_PROMPT)}" confirm-label="${copy(ACCOUNT_LABEL_KEY.PROFILE_CUSTOM_DELETE_CONFIRM)}" tone="danger"></sbc-confirm-dialog>`
             : ''
         }`;
     }

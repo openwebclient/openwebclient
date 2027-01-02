@@ -5,7 +5,10 @@ import {
   readElementValue,
 } from '@openwebclient/ui-kit/dom-utils';
 import { EPISODE_DRAWER_STYLES } from './drawerStyles.ts';
+import { PLAYER_CHROME_LABEL_KEY, resolvePlayerChromeCopy, type PlayerChromeLabelKey } from '../playerChromeCopy.ts';
 import type { EpisodeDrawerCloseDetail, EpisodeDrawerItem, EpisodeDrawerSeason, EpisodeDrawerState } from './types.ts';
+
+const copy = (key: PlayerChromeLabelKey): string => escapeHtml(resolvePlayerChromeCopy(key));
 
 const sanitizeImageSrc = (value: string | undefined): string => {
   const raw = String(value ?? '').trim();
@@ -57,7 +60,7 @@ const renderEpisodeCard = (ep: EpisodeDrawerItem, currentEpisodeId: string | nul
     ? `<img class="episode-thumb" src="${escapeHtml(safeThumb)}" alt="" loading="lazy"/>`
     : `<span class="episode-num">${escapeHtml(`E${ep.episodeNumber}`)}</span>`;
   const durationHtml = ep.durationLabel ? `<span class="episode-duration">${escapeHtml(ep.durationLabel)}</span>` : '';
-  const activeBadgeHtml = isCurrent ? '<span class="episode-active-badge">Playing</span>' : '';
+  const activeBadgeHtml = isCurrent ? `<span class="episode-active-badge">${copy(PLAYER_CHROME_LABEL_KEY.DRAWER_PLAYING_BADGE)}</span>` : '';
   const summaryHtml = ep.summary ? `<p class="episode-summary">${escapeHtml(ep.summary)}</p>` : '';
 
   const pct = typeof ep.progressPercent === 'number' && Number.isFinite(ep.progressPercent)
@@ -71,13 +74,13 @@ const renderSeasonControls = (seasons: ReadonlyArray<EpisodeDrawerSeason>, activ
   if (seasons.length === 0) return '';
   const tabsHtml = seasons.map((s) => `<button type="button" role="tab" class="season-tab" data-season-number="${s.seasonNumber}" aria-selected="${s.seasonNumber === activeSeasonNumber ? 'true' : 'false'}">${escapeHtml(s.label)}</button>`).join('');
   const optionsHtml = seasons.map((s) => `<option value="${s.seasonNumber}"${s.seasonNumber === activeSeasonNumber ? ' selected' : ''}>${escapeHtml(s.label)}</option>`).join('');
-  return `<div class="season-bar"><div class="season-tabs" role="tablist" aria-label="Seasons">${tabsHtml}</div><select class="season-select" aria-label="Select season">${optionsHtml}</select></div>`;
+  return `<div class="season-bar"><div class="season-tabs" role="tablist" aria-label="${copy(PLAYER_CHROME_LABEL_KEY.DRAWER_SEASONS_ARIA)}">${tabsHtml}</div><select class="season-select" aria-label="${copy(PLAYER_CHROME_LABEL_KEY.DRAWER_SELECT_SEASON_ARIA)}">${optionsHtml}</select></div>`;
 };
 
 const renderBodyContent = (state: EpisodeDrawerState, activeSeason: EpisodeDrawerSeason | null): string => {
-  if (state.loading) return '<div class="state-card loading-card" role="status" aria-live="polite" aria-busy="true">Loading episodes…</div>';
-  if (state.errorMessage) return `<div class="state-card error-card" role="alert"><strong>Unable to load episodes</strong><p>${escapeHtml(state.errorMessage)}</p></div>`;
-  if (!activeSeason || activeSeason.episodes.length === 0) return '<div class="state-card empty-card"><p>No episodes available</p></div>';
+  if (state.loading) return `<div class="state-card loading-card" role="status" aria-live="polite" aria-busy="true">${copy(PLAYER_CHROME_LABEL_KEY.DRAWER_LOADING)}</div>`;
+  if (state.errorMessage) return `<div class="state-card error-card" role="alert"><strong>${copy(PLAYER_CHROME_LABEL_KEY.DRAWER_ERROR_TITLE)}</strong><p>${escapeHtml(state.errorMessage)}</p></div>`;
+  if (!activeSeason || activeSeason.episodes.length === 0) return `<div class="state-card empty-card"><p>${copy(PLAYER_CHROME_LABEL_KEY.DRAWER_EMPTY)}</p></div>`;
   return `<div class="episode-list" role="list">${activeSeason.episodes.map((ep) => renderEpisodeCard(ep, state.currentEpisodeId)).join('')}</div>`;
 };
 
@@ -87,7 +90,7 @@ export const renderEpisodeDrawerMarkup = (state: EpisodeDrawerState): string => 
   const activeSeason = resolveActiveSeason(state.seasons, state.activeSeasonNumber);
   const resolvedSeasonNumber = activeSeason?.seasonNumber ?? state.activeSeasonNumber;
   const showSeasons = !state.loading && !state.errorMessage && state.seasons.length > 0;
-  return `<style>${EPISODE_DRAWER_STYLES}</style><div class="drawer-backdrop"><section class="drawer-panel" role="dialog" aria-modal="true" aria-label="Episodes"><header class="drawer-header"><h2 class="drawer-title">Episodes</h2><button type="button" class="close-btn" data-action="close" aria-label="Close episodes drawer">✕</button></header>${showSeasons ? renderSeasonControls(state.seasons, resolvedSeasonNumber) : ''}<div class="drawer-body">${renderBodyContent(state, activeSeason)}</div></section></div>`;
+  return `<style>${EPISODE_DRAWER_STYLES}</style><div class="drawer-backdrop"><section class="drawer-panel" role="dialog" aria-modal="true" aria-label="${copy(PLAYER_CHROME_LABEL_KEY.DRAWER_TITLE)}"><header class="drawer-header"><h2 class="drawer-title">${copy(PLAYER_CHROME_LABEL_KEY.DRAWER_TITLE)}</h2><button type="button" class="close-btn" data-action="close" aria-label="${copy(PLAYER_CHROME_LABEL_KEY.DRAWER_CLOSE_ARIA)}">✕</button></header>${showSeasons ? renderSeasonControls(state.seasons, resolvedSeasonNumber) : ''}<div class="drawer-body">${renderBodyContent(state, activeSeason)}</div></section></div>`;
 };
 
 /** Creates the default closed `EpisodeDrawerState`. */

@@ -1,4 +1,5 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { ACCOUNT_LABEL_KEY, resolveAccountCopy } from '../accountCopy.ts';
 import { PROFILE_AVATARS, type ProfileAvatarAsset } from './profileAssets.ts';
 
 export class SbcAvatarPicker extends BaseElement {
@@ -15,7 +16,7 @@ export class SbcAvatarPicker extends BaseElement {
     root.innerHTML = `<style>.chips{display:flex;gap:.5rem;flex-wrap:wrap;font-family:var(--sbc-font-sans,system-ui,sans-serif)}
 button{padding:.45rem .85rem;border-radius:8px;border:1px solid var(--sbc-border-strong, rgba(255,255,255,.16));color:var(--sbc-on-primary,#fff);font-weight:700;cursor:pointer}
 button.active{outline:2px solid var(--sbc-border-accent,#fff);outline-offset:2px}
-</style><div class="chips" role="radiogroup" aria-label="Select Profile Avatar">${this._avatars.map((a) => `<button type="button" role="radio" aria-checked="${a.id === this._selectedId ? 'true' : 'false'}" class="${a.id === this._selectedId ? 'active' : ''}" data-avatar="${escapeHtml(a.id)}" style="background:${escapeHtml(a.color)};">${escapeHtml(a.label)}</button>`).join('')}</div>`;
+</style><div class="chips" role="radiogroup" aria-label="${escapeHtml(resolveAccountCopy(ACCOUNT_LABEL_KEY.AVATAR_PICKER_ARIA))}">${this._avatars.map((a) => `<button type="button" role="radio" aria-checked="${a.id === this._selectedId ? 'true' : 'false'}" class="${a.id === this._selectedId ? 'active' : ''}" data-avatar="${escapeHtml(a.id)}" style="background:${escapeHtml(a.color)};">${escapeHtml(a.label)}</button>`).join('')}</div>`;
 
     root.querySelectorAll('button[data-avatar]').forEach((btn) => {
       btn.addEventListener('click', () => {

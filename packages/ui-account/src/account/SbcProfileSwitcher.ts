@@ -1,5 +1,6 @@
 import type { ProfileRecord } from '@openwebclient/data-types/backend';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { ACCOUNT_LABEL_KEY, resolveAccountCopy } from '../accountCopy.ts';
 
 const DEFAULT_PROFILES: ReadonlyArray<ProfileRecord> = Object.freeze([
   { id: 'p-1', name: 'Primary', maturity: 'All Ages + Mature' },
@@ -22,7 +23,7 @@ button{background:var(--sbc-surface);border:1px solid var(--sbc-border-strong);b
 @media (hover:hover){button:hover{background:var(--sbc-surface-alt);border-color:var(--sbc-border-hover, rgba(255,255,255,.32));transform:translateY(-2px)}}
 .name{font-weight:700;margin-bottom:.25rem;color:var(--sbc-text)}
 .sub{font-size:.78rem;color:var(--sbc-text-muted)}
-</style><div class="grid">${profiles.map((p) => `<button type="button" data-id="${escapeHtml(p.id)}"><div class="name">${escapeHtml(p.name)}</div><div class="sub">${escapeHtml(p.maturity || 'Standard')}</div></button>`).join('')}</div>`;
+</style><div class="grid">${profiles.map((p) => `<button type="button" data-id="${escapeHtml(p.id)}"><div class="name">${escapeHtml(p.name)}</div><div class="sub">${escapeHtml(p.maturity || resolveAccountCopy(ACCOUNT_LABEL_KEY.PROFILE_MATURITY_STANDARD))}</div></button>`).join('')}</div>`;
 
     root.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {

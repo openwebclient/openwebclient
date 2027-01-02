@@ -98,6 +98,15 @@ export {
 export { SbcCastPicker, type CastPickerState } from './cast/index.ts';
 export { SbcSubtitlePreviewer } from './subtitlePreviewer/index.ts';
 export { SbcEndSlate, type EndSlateConfig, type EndSlateItem } from './endSlate/SbcEndSlate.ts';
+export {
+  DEFAULT_PLAYER_CHROME_LABELS,
+  PLAYER_CHROME_LABEL_KEY,
+  PLAYER_CHROME_LABEL_KEYS,
+  isPlayerChromeLabelKey,
+  resolvePlayerChromeCopy,
+  type PlayerChromeCopyTranslator,
+  type PlayerChromeLabelKey,
+} from './playerChromeCopy.ts';
 export { SbcAudioMiniPlayer } from './audio/SbcAudioMiniPlayer.ts';
 export {
   LIVE_TV_GUIDE_STYLES,
