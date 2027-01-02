@@ -1,6 +1,6 @@
 {
   "name": "@openwebclient/app-kit",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "Subpath-lazy SPA shell bridges, DevTools/debug facade, catalog mappers, player helpers, and security-plane client shared across OpenClient apps.",
   "type": "module",
   "sideEffects": false,
