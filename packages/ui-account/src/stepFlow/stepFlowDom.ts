@@ -1,10 +1,6 @@
 import {
-  AUTH_FLOW_FIELD_TYPE,
-  AUTH_FLOW_STEP_STATUS,
-  type AuthFlowPlugin,
-  type AuthFlowStepField,
-  type AuthFlowStepSpec,
-  type AuthFlowStepStatus,
+  AUTH_FLOW_FIELD_TYPE, AUTH_FLOW_STEP_STATUS,
+  type AuthFlowPlugin, type AuthFlowStepField, type AuthFlowStepSpec, type AuthFlowStepStatus,
 } from '@openwebclient/data-types/account';
 import { escapeHtml, isObjectLike, readElementValue } from '@openwebclient/ui-kit/dom-utils';
 import { ACCOUNT_LABEL_KEY, resolveAccountCopy, type AccountLabelKey } from '../accountCopy.ts';
