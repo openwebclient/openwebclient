@@ -29,31 +29,58 @@ export interface MediaAppTelemetryPlugin<TSink extends RouteOpsSignalsSinkLike =
   readonly getReclaimedCount?: () => number;
 }
 
-/** Configuration options for `createMediaAppBoot`. */
-export type MediaAppBootOptions<
+/**
+ * Configuration options for `createMediaAppBoot`.
+ *
+ * Inherits `@build-once-spa/app-boot` passthrough lifecycle hooks via
+ * `SpaBootPassthroughOptions`: `env`, `start`, `dispose`, `onPhase`,
+ * `pageHideTarget`, and `now`.
+ */
+export interface MediaAppBootOptions<
   TEnv = undefined,
   TCtx = unknown,
   TView extends AppViewId = AppViewId,
   TSink extends RouteOpsSignalsSinkLike = RouteOpsSignalsSinkLike,
-> = SpaBootPassthroughOptions<TEnv, void, MediaAppBootServices<TView, TSink>, MediaAppBootMounted<TCtx, TView>> & {
+> extends SpaBootPassthroughOptions<TEnv, void, MediaAppBootServices<TView, TSink>, MediaAppBootMounted<TCtx, TView>> {
+  // Required
+  /** [services] Application identifier passed to telemetry initialization. */
   readonly appName: string;
+  /** [prepare][services][routing] Bound route definitions compiled for routing and preloading. */
   readonly routes: ReadonlyArray<BoundRoute<TCtx, TView>>;
+  /** [mount] Resolves shell host DOM elements once during shell mounting. */
+  readonly getShellElements: (env: NoInfer<TEnv>) => MediaBootShellElements;
+
+  // Shell
+  /** [prepare][mount] Navigation items validated against `routes` and rendered in shell nav. */
   readonly navItems?: MountOpenClientShellOptions<TCtx, TView>['navItems'];
-  readonly registerShellComponents?: () => Promise<unknown>;
-  readonly initTheme?: () => void;
-  readonly getShellElements: (env: TEnv) => MediaBootShellElements;
-  readonly getInitialTargetId?: (env: TEnv) => string;
-  readonly getTargetDocument?: (env: TEnv) => Document | null;
-  readonly createTelemetry?: (ctx: { readonly appName: string; readonly targetId: string }) => MediaAppTelemetryPlugin<TSink>;
+  /** [prepare] Async hook to register custom elements before mounting. */
+  readonly registerShellComponents?: (() => Promise<unknown>) | undefined;
+  /** [prepare] Synchronous hook to initialize theme tokens before mounting. */
+  readonly initTheme?: (() => void) | undefined;
+  /** [mount] Callback invoked when shell display state synchronizes. */
   readonly onDisplaySync?: MountOpenClientShellOptions<TCtx, TView>['onDisplaySync'];
-  readonly onLeaveView?: ((previousView: TView, nextView: TView, env: TEnv) => void) | undefined;
-  readonly onUtilityState?: ((opts: ShellUtilityStateInput<TView>, env: TEnv) => ShellUtilityStateResult | void) | undefined;
+  /** [mount] Callback invoked when navigating away from a mounted view. */
+  readonly onLeaveView?: ((previousView: TView, nextView: TView, env: NoInfer<TEnv>) => void) | undefined;
+  /** [mount] Callback invoked when shell utility controls change state. */
+  readonly onUtilityState?: ((opts: ShellUtilityStateInput<TView>, env: NoInfer<TEnv>) => ShellUtilityStateResult | void) | undefined;
+
+  // Navigation
+  /** [mount] Retry/reload policy for lazy route chunk load failures. */
   readonly chunkRecovery?: ChunkRecoveryOptions | undefined;
-  readonly onPreloadView?: (
+  /** [routing] Hook invoked after preloading the initial matched route. */
+  readonly onPreloadView?: ((
     view: TView,
-    ctx: BootMountContext<TEnv, void, MediaAppBootServices<TView, TSink>, MediaAppBootMounted<TCtx, TView>>,
-  ) => Promise<unknown> | void;
-};
+    ctx: BootMountContext<NoInfer<TEnv>, void, MediaAppBootServices<TView, TSink>, MediaAppBootMounted<TCtx, TView>>,
+  ) => Promise<unknown> | void) | undefined;
+
+  // Platform & Telemetry
+  /** [services] Resolves the initial device target ID before platform runtime creation. */
+  readonly getInitialTargetId?: ((env: NoInfer<TEnv>) => string) | undefined;
+  /** [mount] Resolves the target `Document` for input modality DOM attachment. */
+  readonly getTargetDocument?: ((env: NoInfer<TEnv>) => Document | null) | undefined;
+  /** [services] Opt-in factory creating the route ops telemetry plugin. */
+  readonly createTelemetry?: ((ctx: { readonly appName: string; readonly targetId: string }) => MediaAppTelemetryPlugin<TSink>) | undefined;
+}
 
 /** DOM-free core media services created during the `services` phase of `createMediaAppBoot`. */
 export interface MediaAppBootServices<

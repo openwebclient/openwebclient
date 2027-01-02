@@ -24,6 +24,16 @@ type BaseMounted = MediaAppBootMounted<unknown, AppViewId>;
  * Single-call OpenClient media SPA boot pipeline with DOM-free `services()`,
  * 1-hop `BoundRoute[]` resolution, single `getShellElements()` lookup in `mount()`,
  * and opt-in telemetry.
+ *
+ * @example
+ * ```ts
+ * const boot = createMediaAppBoot({
+ *   appName: 'my-media-app',
+ *   routes,
+ *   getShellElements: () => ({ viewHostEl: document.querySelector('#view') }),
+ * });
+ * await boot.boot();
+ * ```
  */
 export function createMediaAppBoot<
   TEnv = undefined,
