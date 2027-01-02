@@ -2,6 +2,7 @@ import { PLAYBACK_STATUS } from '@openwebclient/data-types/player';
 import type { LoadingState, PlayerViewState, VideoPlayerHostLike } from '../constants.ts';
 import { LOADING_STATE } from '../playerEnums.ts';
 import type { PlayerElements } from './playerElements.ts';
+import { closeSettingsMenu, type SettingsMenuElements } from './overlays/settingsMenuState.ts';
 
 /** Updates the player's visible loading/buffering overlay phase without emitting external player actions. */
 export const setPlayerLoadingState = (host: VideoPlayerHostLike, next: LoadingState): boolean => {
@@ -34,12 +35,13 @@ export const syncLoadingOverlay = (
 
 /** Synchronizes the center paused / click-to-play overlay visibility and label. */
 export const syncPauseOverlay = (
-  els: Pick<PlayerElements, 'pauseOverlay' | 'pauseLabel'>,
+  els: Pick<PlayerElements, 'pauseOverlay' | 'pauseLabel'> & SettingsMenuElements,
   state: Pick<PlayerViewState, 'status' | 'autoplayBlocked'>,
   loadingState: LoadingState,
   mediaLoaded: boolean,
 ): void => {
   const showPause = Boolean(mediaLoaded && state.status === PLAYBACK_STATUS.PAUSED && loadingState === LOADING_STATE.IDLE);
+  if (showPause) closeSettingsMenu(els);
   if (els.pauseOverlay) {
     els.pauseOverlay.hidden = !showPause;
     els.pauseOverlay.style.display = showPause ? 'flex' : 'none';

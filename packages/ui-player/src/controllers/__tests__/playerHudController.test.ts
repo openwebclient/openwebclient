@@ -6,7 +6,7 @@ import {
   togglePlayerFullscreen,
 } from '#player/controllers/playerHudController';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
-import { mountComponent } from '#test-harness';
+import { MockElement, mountComponent } from '#test-harness';
 
 describe('playerHudController', () => {
   it('syncs fullscreen attributes, toggles fullscreen, and manages toast/wakeHud timers', () => {
@@ -30,6 +30,31 @@ describe('playerHudController', () => {
     hud.wakeHud();
     assert.equal(els.stage.getAttribute('data-hud-hidden'), 'false');
     hud.destroy();
+    el.disconnectedCallback();
+  });
+
+  it('closes #settings-menu on Escape when open and on pause overlay click', () => {
+    const { el } = mountComponent(SbcVideoPlayer);
+    assert.ok(el._els?.settingsMenu);
+    const els = el._els;
+
+    els.btnSettings?.click();
+    assert.equal(els.settingsMenu?.hidden, false);
+    assert.equal(els.btnSettings?.getAttribute('aria-expanded'), 'true');
+    assert.equal(els.stage.getAttribute('data-settings-open'), 'true');
+
+    assert.ok(els.stage instanceof MockElement);
+    els.stage.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {}, stopPropagation() {} });
+    assert.equal(els.settingsMenu?.hidden, true);
+    assert.equal(els.btnSettings?.getAttribute('aria-expanded'), 'false');
+    assert.equal(els.stage.getAttribute('data-settings-open'), 'false');
+
+    els.btnSettings?.click();
+    assert.equal(els.settingsMenu?.hidden, false);
+    els.pauseOverlay?.click();
+    assert.equal(els.settingsMenu?.hidden, true);
+    assert.equal(els.btnSettings?.getAttribute('aria-expanded'), 'false');
+    assert.equal(els.stage.getAttribute('data-settings-open'), 'false');
     el.disconnectedCallback();
   });
 });

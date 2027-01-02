@@ -259,6 +259,9 @@ describe('SbcVideoPlayer cinema HUD, LRUD/keyboard control, fullscreen & subtitl
         });
         await el.loadMedia({ streamUrl: 'https://cdn.example.com/b.mp4', subtitlesUrl: 'https://cdn.example.com/missing.vtt' });
         el.playerState = { subtitleTrack: 'en-US' };
+        for (let i = 0; i < 40 && el.subtitleDiagnostics.status !== 'fetch-error'; i += 1) {
+          await new Promise((resolve) => setTimeout(resolve, 5));
+        }
         assert.equal(el.subtitleDiagnostics.status, 'fetch-error');
       } finally {
         globalThis.fetch = prevFetch;
@@ -414,6 +417,13 @@ describe('SbcVideoPlayer cinema HUD, LRUD/keyboard control, fullscreen & subtitl
         return new Response(fetchBody, { status: 200 });
       };
 
+      const waitForSubtitleStatus = async (status: string): Promise<void> => {
+        for (let i = 0; i < 40; i += 1) {
+          if (el.subtitleDiagnostics.status === status) return;
+          await new Promise((resolve) => setTimeout(resolve, 5));
+        }
+      };
+
       try {
         // 1) Valid ASS with mock JASSUB loader -> active-ass diagnostic
         let assDestroyed = 0;
@@ -427,6 +437,7 @@ describe('SbcVideoPlayer cinema HUD, LRUD/keyboard control, fullscreen & subtitl
           },
         });
         el.playerState = { subtitleTrack: 'ja', positionSec: 2 };
+        await waitForSubtitleStatus('active-ass');
         assert.equal(el.subtitleDiagnostics.status, 'active-ass');
         assert.ok(el.assBridge);
 
@@ -434,37 +445,43 @@ describe('SbcVideoPlayer cinema HUD, LRUD/keyboard control, fullscreen & subtitl
         fetchBody = '';
         await el.loadMedia({ streamUrl: 'https://cdn.example.com/anime.mp4', assSubtitleUrl: 'https://cdn.example.com/empty.ass' });
         el.playerState = { subtitleTrack: 'ja' };
+        await waitForSubtitleStatus('fetch-error');
         assert.equal(el.subtitleDiagnostics.status, 'fetch-error');
 
         // 3) ASS invalid syntax -> parse-error
         fetchBody = 'NOT_ASS';
         await el.loadMedia({ streamUrl: 'https://cdn.example.com/anime.mp4', assSubtitleUrl: 'https://cdn.example.com/bad.ass' });
         el.playerState = { subtitleTrack: 'ja' };
+        await waitForSubtitleStatus('parse-error');
         assert.equal(el.subtitleDiagnostics.status, 'parse-error');
 
         // 4) ASS fetch rejection -> fetch-error; valid ASS with failing prior bridge destroy -> render-error
         failFetch = true;
         await el.loadMedia({ streamUrl: 'https://cdn.example.com/anime.mp4', assSubtitleUrl: 'https://cdn.example.com/down.ass' });
         el.playerState = { subtitleTrack: 'ja' };
+        await waitForSubtitleStatus('fetch-error');
         assert.equal(el.subtitleDiagnostics.status, 'fetch-error');
 
         failFetch = false;
         fetchBody = validAss;
         Reflect.set(el, '_assBridge', { destroy() { throw new Error('canvas teardown failed'); }, syncTime() {}, loadAssTrack() {} });
         await el.loadMedia({ streamUrl: 'https://cdn.example.com/anime.mp4', assSubtitleUrl: 'https://cdn.example.com/render-fail.ass' });
-        Reflect.set(el, '_assBridge', null);
         el.playerState = { subtitleTrack: 'ja' };
+        await waitForSubtitleStatus('render-error');
+        Reflect.set(el, '_assBridge', null);
         assert.equal(el.subtitleDiagnostics.status, 'render-error');
 
         // 5) subtitlesUrl returning empty body -> fetch-error; invalid VTT -> parse-error
         fetchBody = '';
         await el.loadMedia({ streamUrl: 'https://cdn.example.com/anime.mp4', subtitlesUrl: 'https://cdn.example.com/empty.vtt' });
         el.playerState = { subtitleTrack: 'en-US' };
+        await waitForSubtitleStatus('fetch-error');
         assert.equal(el.subtitleDiagnostics.status, 'fetch-error');
 
         fetchBody = 'INVALID_VTT';
         await el.loadMedia({ streamUrl: 'https://cdn.example.com/anime.mp4', subtitlesUrl: 'https://cdn.example.com/bad.vtt' });
         el.playerState = { subtitleTrack: 'en-US' };
+        await waitForSubtitleStatus('parse-error');
         assert.equal(el.subtitleDiagnostics.status, 'parse-error');
 
         // 6) Native video.textTracks addtrack + cuechange -> active-native

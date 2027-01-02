@@ -368,4 +368,47 @@ describe('loadMediaController', () => {
     assert.equal(el._els?.pauseLabel?.textContent, 'Click to Play');
     el.disconnectedCallback();
   });
+
+  it('starts loadStream immediately without awaiting a pending subtitle fetch and tolerates subtitle errors', async () => {
+    const { el } = mountComponent(SbcVideoPlayer);
+    let resolveSubtitles!: (text: string | null) => void;
+    let loadStreamStarted = false;
+
+    Reflect.set(el, '_driver', {
+      async loadStream(args: Record<string, unknown>) {
+        loadStreamStarted = true;
+        return { activeEngine: 'shaka', streamUrl: String(args['streamUrl'] ?? ''), adapter: null };
+      },
+      getQos: () => null,
+      setRate() {},
+      selectAudioTrack() {},
+      selectTextTrack() {},
+      requestPictureInPicture: async () => false,
+      destroy() {},
+    });
+
+    const res = await el.loadMedia({
+      streamUrl: 'https://cdn.example.com/movie.mpd',
+      format: 'dash',
+      subtitlesUrl: 'https://cdn.example.com/subs.vtt',
+      subtitleFetcher: () => new Promise<string | null>((resolve) => { resolveSubtitles = resolve; }),
+    });
+
+    assert.equal(loadStreamStarted, true, 'loadStream must start without waiting for subtitleFetcher');
+    assert.ok(res);
+
+    resolveSubtitles('WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nLate cue');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(el._cues.length, 1);
+
+    const errRes = await el.loadMedia({
+      streamUrl: 'https://cdn.example.com/movie2.mpd',
+      format: 'dash',
+      subtitlesUrl: 'https://cdn.example.com/bad-subs.vtt',
+      subtitleFetcher: async () => { throw new Error('Subtitle 500'); },
+    });
+    assert.ok(errRes, 'subtitle fetch rejection must not abort loadMedia');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    el.disconnectedCallback();
+  });
 });
