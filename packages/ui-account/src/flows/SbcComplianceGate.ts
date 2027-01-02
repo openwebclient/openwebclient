@@ -1,10 +1,13 @@
+import { COMPLIANCE_GATE_KIND, type ComplianceGateKind } from '@openwebclient/data-types/account';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import type { ComplianceGateKind } from '@openwebclient/core/complianceGate';
-import { ACCOUNT_LABEL_KEY, resolveAccountCopy } from '../accountCopy.ts';
+import { ACCOUNT_LABEL_KEY, type AccountLabelKey, resolveAccountCopy } from '../accountCopy.ts';
+
+/** Closed-world compliance gate kinds supported by `<sbc-compliance-gate>`. */
+export type ComplianceGateDialogKind = Exclude<ComplianceGateKind, typeof COMPLIANCE_GATE_KIND.ONBOARDING>;
 
 /** Configuration controlling compliance gate mode (`tos`, `force-update`, or `session-expired`). */
 export interface ComplianceGateConfig {
-  kind: Exclude<ComplianceGateKind, 'onboarding'>;
+  kind: ComplianceGateDialogKind;
   title?: string;
   body?: string;
   version?: string;
@@ -13,36 +16,49 @@ export interface ComplianceGateConfig {
   tosVersion?: string;
 }
 
+interface GateCopyKeyEntry {
+  readonly title: AccountLabelKey;
+  readonly body: AccountLabelKey;
+  readonly primary: AccountLabelKey;
+  readonly secondary: AccountLabelKey;
+}
+
+const GATE_COPY_KEYS: Readonly<Record<ComplianceGateDialogKind, GateCopyKeyEntry>> = /*#__PURE__*/ Object.freeze({
+  [COMPLIANCE_GATE_KIND.FORCE_UPDATE]: {
+    title: ACCOUNT_LABEL_KEY.COMPLIANCE_UPDATE_TITLE,
+    body: ACCOUNT_LABEL_KEY.COMPLIANCE_UPDATE_BODY,
+    primary: ACCOUNT_LABEL_KEY.COMPLIANCE_UPDATE_PRIMARY,
+    secondary: ACCOUNT_LABEL_KEY.COMPLIANCE_UPDATE_SECONDARY,
+  },
+  [COMPLIANCE_GATE_KIND.SESSION_EXPIRED]: {
+    title: ACCOUNT_LABEL_KEY.COMPLIANCE_SESSION_TITLE,
+    body: ACCOUNT_LABEL_KEY.COMPLIANCE_SESSION_BODY,
+    primary: ACCOUNT_LABEL_KEY.COMPLIANCE_SESSION_PRIMARY,
+    secondary: ACCOUNT_LABEL_KEY.COMPLIANCE_SESSION_SECONDARY,
+  },
+  [COMPLIANCE_GATE_KIND.TOS]: {
+    title: ACCOUNT_LABEL_KEY.COMPLIANCE_TOS_TITLE,
+    body: ACCOUNT_LABEL_KEY.COMPLIANCE_TOS_BODY,
+    primary: ACCOUNT_LABEL_KEY.COMPLIANCE_TOS_PRIMARY,
+    secondary: ACCOUNT_LABEL_KEY.COMPLIANCE_TOS_SECONDARY,
+  },
+});
+
 const getDefaultGateCopy = (kind: ComplianceGateConfig['kind']): { title: string; body: string; primary: string; secondary: string } => {
-  if (kind === 'force-update') {
-    return {
-      title: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_UPDATE_TITLE),
-      body: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_UPDATE_BODY),
-      primary: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_UPDATE_PRIMARY),
-      secondary: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_UPDATE_SECONDARY),
-    };
-  }
-  if (kind === 'session-expired') {
-    return {
-      title: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_SESSION_TITLE),
-      body: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_SESSION_BODY),
-      primary: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_SESSION_PRIMARY),
-      secondary: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_SESSION_SECONDARY),
-    };
-  }
+  const keys = GATE_COPY_KEYS[kind] ?? GATE_COPY_KEYS[COMPLIANCE_GATE_KIND.TOS];
   return {
-    title: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_TOS_TITLE),
-    body: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_TOS_BODY),
-    primary: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_TOS_PRIMARY),
-    secondary: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_TOS_SECONDARY),
+    title: resolveAccountCopy(keys.title),
+    body: resolveAccountCopy(keys.body),
+    primary: resolveAccountCopy(keys.primary),
+    secondary: resolveAccountCopy(keys.secondary),
   };
 };
 
 export class SbcComplianceGate extends BaseElement {
-  private _config: ComplianceGateConfig = { kind: 'tos' };
+  private _config: ComplianceGateConfig = { kind: COMPLIANCE_GATE_KIND.TOS };
 
   set config(value: ComplianceGateConfig | null | undefined) {
-    this._config = value && value.kind ? value : { kind: 'tos' };
+    this._config = value && value.kind ? value : { kind: COMPLIANCE_GATE_KIND.TOS };
     this.render();
   }
 
@@ -60,9 +76,9 @@ export class SbcComplianceGate extends BaseElement {
     const body = cfg.body || defaults.body;
 
     const meta =
-      cfg.kind === 'force-update' && (cfg.version || cfg.minVersion)
+      cfg.kind === COMPLIANCE_GATE_KIND.FORCE_UPDATE && (cfg.version || cfg.minVersion)
         ? `${resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_INSTALLED_LABEL)} ${cfg.version || 'unknown'} · ${resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_MIN_REQUIRED_LABEL)} ${cfg.minVersion || 'latest'}`
-        : cfg.kind === 'tos' && cfg.tosVersion
+        : cfg.kind === COMPLIANCE_GATE_KIND.TOS && cfg.tosVersion
           ? `${resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_POLICY_VERSION_LABEL)} ${cfg.tosVersion}`
           : '';
 
@@ -78,7 +94,7 @@ button{padding:.55rem 1rem;border-radius:8px;border:none;font-weight:700;cursor:
     root.querySelector('button[data-action="primary"]')?.addEventListener('click', () => {
       emitComponentEvent(this, 'sbc-compliance-action', {
         kind: cfg.kind,
-        action: cfg.kind === 'tos' ? 'accept-tos' : cfg.kind === 'force-update' ? 'open-update' : 'reauthenticate',
+        action: cfg.kind === COMPLIANCE_GATE_KIND.TOS ? 'accept-tos' : cfg.kind === COMPLIANCE_GATE_KIND.FORCE_UPDATE ? 'open-update' : 'reauthenticate',
         tosVersion: cfg.tosVersion,
         updateUrl: cfg.updateUrl,
       });
@@ -87,7 +103,7 @@ button{padding:.55rem 1rem;border-radius:8px;border:none;font-weight:700;cursor:
     root.querySelector('button[data-action="secondary"]')?.addEventListener('click', () => {
       emitComponentEvent(this, 'sbc-compliance-action', {
         kind: cfg.kind,
-        action: cfg.kind === 'force-update' ? 'exit-app' : 'sign-out',
+        action: cfg.kind === COMPLIANCE_GATE_KIND.FORCE_UPDATE ? 'exit-app' : 'sign-out',
       });
     });
   }

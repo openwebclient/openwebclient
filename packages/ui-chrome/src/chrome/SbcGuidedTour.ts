@@ -1,6 +1,7 @@
 import { SBC_EVENTS } from '@openwebclient/ui-tokens';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { buildGuidedTourHtml, patchGuidedTourDom } from './guidedTourDom.ts';
+import { CHROME_LABEL_KEY, resolveChromeCopy } from './chromeCopy.ts';
 import { GUIDED_TOUR_DOM_ATTR } from './guidedTourEnums.ts';
 import { readCompletedSteps, readDismissedFlag, writeCompletedSteps, writeDismissedFlag } from './tourStorage.ts';
 import type { GuidedTourSnapshot, GuidedTourStep, GuidedTourStorageLike } from './types.ts';
@@ -11,8 +12,8 @@ export class SbcGuidedTour extends BaseElement {
   private _completed = new Set<string>();
   private _storage: GuidedTourStorageLike | null = null;
   private _storageKey = 'openclient.guidedTourDismissed.v1';
-  private _eyebrow = 'Interactive Guided Walkthrough';
-  private _heading = 'Try OpenClient in 30 Seconds';
+  private _eyebrow = resolveChromeCopy(CHROME_LABEL_KEY.TOUR_EYEBROW);
+  private _heading = resolveChromeCopy(CHROME_LABEL_KEY.TOUR_HEADING);
   private _dismissed = false;
   private _onStepAction: ((stepId: string) => void) | undefined = undefined;
   private _onDismiss: (() => void) | undefined = undefined;
@@ -114,8 +115,8 @@ export class SbcGuidedTour extends BaseElement {
       progress: state.allDone
         ? `${state.totalCount}/${state.totalCount} Quests Complete — Ready to explore freely`
         : `${state.completedCount}/${state.totalCount} Completed · Auto-checks as you click`,
-      dismissLabel: state.allDone ? 'Done · Hide' : 'Dismiss',
-      dismissAria: state.allDone ? 'Done, hide guided walkthrough' : 'Dismiss guided walkthrough',
+      dismissLabel: state.allDone ? resolveChromeCopy(CHROME_LABEL_KEY.TOUR_DISMISS_DONE) : resolveChromeCopy(CHROME_LABEL_KEY.TOUR_DISMISS),
+      dismissAria: state.allDone ? resolveChromeCopy(CHROME_LABEL_KEY.TOUR_DISMISS_DONE_ARIA) : resolveChromeCopy(CHROME_LABEL_KEY.TOUR_DISMISS_ARIA),
     };
 
     const signature = this._steps.map((s) => s.id).join('\0');

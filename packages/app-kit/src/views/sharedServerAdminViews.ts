@@ -1,3 +1,4 @@
+import { COMPLIANCE_GATE_KIND } from '@openwebclient/data-types/account';
 import { ensureSharedChildEl, renderSharedPanelHeader } from './domHelpers.ts';
 import { toErrorScreenInfo, type SharedErrorScreenInfo } from './error/index.ts';
 import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
@@ -92,7 +93,7 @@ export const renderSharedForceUpdateView = (options: SharedForceUpdateViewOption
   ensureSharedChildEl(options.host, SBC_TAGS.COMPLIANCE_GATE, SBC_TAGS.COMPLIANCE_GATE, (el) => {
     Object.assign(el, {
       gateState: {
-        kind: 'force-update',
+        kind: COMPLIANCE_GATE_KIND.FORCE_UPDATE,
         version: options.version ?? '0.1.0',
         minVersion: options.minVersion ?? '0.2.0',
       },
@@ -102,7 +103,7 @@ export const renderSharedForceUpdateView = (options: SharedForceUpdateViewOption
 /** Renders the `/session-expired` re-authentication compliance gate view. */
 export const renderSharedSessionExpiredView = (host: HTMLElement): HTMLElement =>
   ensureSharedChildEl(host, SBC_TAGS.COMPLIANCE_GATE, SBC_TAGS.COMPLIANCE_GATE, (el) => {
-    Object.assign(el, { gateState: { kind: 'session-expired' } });
+    Object.assign(el, { gateState: { kind: COMPLIANCE_GATE_KIND.SESSION_EXPIRED } });
   });
 
 /** Options for rendering the `/error` and `*` fallback error-recovery screen view. */

@@ -1,4 +1,5 @@
 import { ERROR_REGISTRY, type ErrorRecoveryAction, type OpenClientErrorCode } from '@openwebclient/data-types/error';
+import { CHROME_LABEL_KEY, resolveChromeCopy } from './chromeCopy.ts';
 import type { ErrorScreenActionConfig, ErrorScreenInfo } from './types.ts';
 
 /** Exhaustive recovery copy and CTA actions for a canonical `OpenClientErrorCode`. */
@@ -11,12 +12,12 @@ export interface ErrorRecoveryProfile {
 }
 
 const ACTION_LABELS: Readonly<Record<ErrorRecoveryAction, string>> = Object.freeze({
-  reconnect: 'Reconnect Server',
-  reauth: 'Sign In Again',
-  retry: 'Retry',
-  home: 'Return Home',
-  'copy-code': 'Copy Diagnostic Code',
-  dismiss: 'Dismiss',
+  reconnect: resolveChromeCopy(CHROME_LABEL_KEY.ERROR_ACTION_RECONNECT),
+  reauth: resolveChromeCopy(CHROME_LABEL_KEY.ERROR_ACTION_REAUTH),
+  retry: resolveChromeCopy(CHROME_LABEL_KEY.ERROR_ACTION_RETRY),
+  home: resolveChromeCopy(CHROME_LABEL_KEY.ERROR_ACTION_HOME),
+  'copy-code': resolveChromeCopy(CHROME_LABEL_KEY.ERROR_ACTION_COPY_CODE),
+  dismiss: resolveChromeCopy(CHROME_LABEL_KEY.ERROR_ACTION_DISMISS),
 });
 
 const toActionConfigs = (actions: ReadonlyArray<ErrorRecoveryAction>): ReadonlyArray<ErrorScreenActionConfig> =>

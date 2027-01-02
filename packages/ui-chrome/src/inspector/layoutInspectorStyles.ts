@@ -3,6 +3,7 @@ import { getActiveTheme } from '@openwebclient/ui-tokens/theme';
 import { escapeHtml, setControlDisabled, setElementHidden, writeElementChecked, writeElementValue } from '@openwebclient/ui-kit/dom-utils';
 import type { ResolvedDisplayLayout } from '../layout/types.ts';
 import { SBC_DESIGN_TOKENS } from '@openwebclient/ui-tokens/tokens';
+import { DEVTOOLS_LABEL_KEY, resolveDevToolsCopy } from '../devtools/devToolsCopy.ts';
 import type { LayoutSweepAuditReport } from './layoutInspectorAudit.ts';
 import { LAYOUT_BREAKPOINT_TICKS, LAYOUT_INSPECTOR_PRESETS } from './layoutInspectorPresets.ts';
 import { renderThemeInspectorSection, THEME_SECTION_STYLES } from './layoutInspectorThemeSection.ts';
@@ -26,7 +27,7 @@ export const LAYOUT_INSPECTOR_STYLES = `:host{display:inline-block;font-family:v
 /** Renders the complete shadow DOM markup for `<sbc-layout-inspector>`. */
 export const renderLayoutInspectorMarkup = (state: LayoutInspectorRenderState): string => {
   const { open, layout, activePresetId, boxLeaks, shareableQuery, lastAudit } = state;
-  const trigger = `<button type="button" class="trigger" data-action="toggle" aria-expanded="${open ? 'true' : 'false'}" aria-label="Inspect Layout" title="Inspect Layout (Shift+D)">${INSPECTOR_ICON}<span class="trigger-label">Inspect Layout</span></button>`;
+  const trigger = `<button type="button" class="trigger" data-action="toggle" aria-expanded="${open ? 'true' : 'false'}" aria-label="${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_TRIGGER))}" title="${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_TRIGGER_TITLE))}">${INSPECTOR_ICON}<span class="trigger-label">${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_TRIGGER))}</span></button>`;
   if (!open) return `<style>${LAYOUT_INSPECTOR_STYLES}</style>${trigger}`;
 
   const locked = layout.strictBinding;
@@ -38,36 +39,36 @@ export const renderLayoutInspectorMarkup = (state: LayoutInspectorRenderState): 
   const ticks = LAYOUT_BREAKPOINT_TICKS.map((w) => `<span>${w}</span>`).join('');
   const sweepText = lastAudit
     ? `Sweep ${lastAudit.totalSteps} steps · ${lastAudit.totalLeaks} leaks (${lastAudit.passed ? 'PASS' : 'FAIL'})`
-    : 'Run 11-step 320px–1920px box containment sweep';
+    : resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_SWEEP_HINT);
 
-  return `<style>${LAYOUT_INSPECTOR_STYLES}${THEME_SECTION_STYLES}</style>${trigger}<aside class="panel" role="dialog" aria-label="Display Matrix Layout Inspector">
-    <div class="head"><div><h2 class="title">Display Matrix Inspector</h2><div class="sub">RFC-005 Container Matrix · Live Controls</div></div><button type="button" class="btn" data-action="close">Close</button></div>
-    <div class="sec"><span class="sec-label">1. Feature Flag</span><label class="switch-row"><span><strong>Strict Binding (Auto)</strong></span><input type="checkbox" data-control="strict" ${locked ? 'checked' : ''} aria-label="Strict Binding Auto" /></label><div class="strict-reason" data-readout="strict-reason"${locked ? '' : ' hidden'}>Strict Binding is active — turn it off above to override device presets, W × H, or 0→1 scale manually.</div></div>
-    <div class="sec"><span class="sec-label">2. DeviceContext Presets</span><div class="chips">${chips}</div></div>
-    <div class="sec"><div class="sec-head"><span class="sec-label">3. Precision W × H &amp; 0 → 1 Scale</span><span class="sub" data-readout="scale">${layout.scale01.toFixed(2)} · ${Math.round(layout.containerWidth)}×${Math.round(layout.containerHeight)}px</span></div>
+  return `<style>${LAYOUT_INSPECTOR_STYLES}${THEME_SECTION_STYLES}</style>${trigger}<aside class="panel" role="dialog" aria-label="${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_PANEL_ARIA))}">
+    <div class="head"><div><h2 class="title">${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_TITLE))}</h2><div class="sub">${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_SUBTITLE))}</div></div><button type="button" class="btn" data-action="close">${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_CLOSE))}</button></div>
+    <div class="sec"><span class="sec-label">${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_FLAG_SECTION))}</span><label class="switch-row"><span><strong>${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_STRICT_LABEL))}</strong></span><input type="checkbox" data-control="strict" ${locked ? 'checked' : ''} aria-label="${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_STRICT_ARIA))}" /></label><div class="strict-reason" data-readout="strict-reason"${locked ? '' : ' hidden'}>${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_STRICT_REASON))}</div></div>
+    <div class="sec"><span class="sec-label">${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_PRESETS_SECTION))}</span><div class="chips">${chips}</div></div>
+    <div class="sec"><div class="sec-head"><span class="sec-label">${resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_DIMS_SECTION)}</span><span class="sub" data-readout="scale">${layout.scale01.toFixed(2)} · ${Math.round(layout.containerWidth)}×${Math.round(layout.containerHeight)}px</span></div>
       <div class="dim-row">
-        <input class="num" type="number" min="240" max="3840" data-control="width" value="${Math.round(layout.containerWidth)}" aria-label="Simulated container width in pixels"${lockAttrs} />
+        <input class="num" type="number" min="240" max="3840" data-control="width" value="${Math.round(layout.containerWidth)}" aria-label="${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_WIDTH_ARIA))}"${lockAttrs} />
         <span>×</span>
-        <input class="num" type="number" min="240" max="2160" data-control="height" value="${Math.round(layout.containerHeight)}" aria-label="Simulated container height in pixels"${lockAttrs} />
-        <button type="button" class="btn" data-action="rotate" aria-label="Rotate width and height"${lockAttrs}>⇄ Rotate</button>
+        <input class="num" type="number" min="240" max="2160" data-control="height" value="${Math.round(layout.containerHeight)}" aria-label="${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_HEIGHT_ARIA))}"${lockAttrs} />
+        <button type="button" class="btn" data-action="rotate" aria-label="${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_ROTATE_ARIA))}"${lockAttrs}>${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_ROTATE))}</button>
       </div>
-      <input class="range" type="range" min="0" max="1" step="0.01" data-control="scale" value="${layout.scale01.toFixed(2)}" aria-label="Continuous 0 to 1 layout scale"${lockAttrs} />
+      <input class="range" type="range" min="0" max="1" step="0.01" data-control="scale" value="${layout.scale01.toFixed(2)}" aria-label="${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_SCALE_ARIA))}"${lockAttrs} />
       <div class="ticks">${ticks}</div>
     </div>
-    <div class="sec"><span class="sec-label">4. Live Matrix Readout &amp; Audit</span>
+    <div class="sec"><span class="sec-label">${resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_AUDIT_SECTION)}</span>
       <div class="readout">
         <div class="cell"><b>mode</b><span data-readout="mode">${escapeHtml(layout.mode)}</span></div>
         <div class="cell"><b>navChrome</b><span data-readout="navChrome">${escapeHtml(layout.navChrome)}</span></div>
         <div class="cell"><b>gridColumns</b><span data-readout="gridColumns">${layout.gridColumns}</span></div>
         <div class="cell"><b>heroDensity</b><span data-readout="heroDensity">${escapeHtml(layout.heroDensity)}</span></div>
         <div class="cell"><b>strictBinding</b><span data-readout="strictBinding">${String(layout.strictBinding)}</span></div>
-        <div class="cell"><b>Box Leaks</b><span data-readout="boxLeaks" class="${boxLeaks === 0 ? 'ok' : 'warn'}">${boxLeaks}</span></div>
+        <div class="cell"><b>${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_BOX_LEAKS))}</b><span data-readout="boxLeaks" class="${boxLeaks === 0 ? 'ok' : 'warn'}">${boxLeaks}</span></div>
       </div>
       <div class="foot">
         <span class="sub" data-readout="sweep">${escapeHtml(sweepText)}</span>
-        <button type="button" class="btn primary" data-action="sweep">Run 0→1 Sweep</button>
+        <button type="button" class="btn primary" data-action="sweep">${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_SWEEP_BTN))}</button>
       </div>
-      <div class="query" data-readout="query">URL: ${escapeHtml(shareableQuery || '(auto — clean URL)')}</div>
+      <div class="query" data-readout="query">URL: ${escapeHtml(shareableQuery || resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_CLEAN_URL))}</div>
     </div>
     ${renderThemeInspectorSection(getActiveTheme().id)}
   </aside>`;

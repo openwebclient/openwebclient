@@ -1,6 +1,7 @@
 import { SBC_EVENTS } from '@openwebclient/ui-tokens';
 import { BaseElement, emitComponentEvent, ensureShadowRoot } from '@openwebclient/ui-kit/dom-utils';
 import { PERSONA_LENS_STYLES, buildPersonaLensHtml, patchPersonaLensDom } from './personaLensDom.ts';
+import { CHROME_LABEL_KEY, resolveChromeCopy } from './chromeCopy.ts';
 import type { PersonaLensEntry } from './types.ts';
 
 /** Collapsible multi-perspective stakeholder role switcher Custom Element (`<sbc-persona-lens>`). */
@@ -9,8 +10,8 @@ export class SbcPersonaLens extends BaseElement {
 
   private _entries: ReadonlyArray<PersonaLensEntry> = [];
   private _activeRole = '';
-  private _eyebrow = '6-Role Stakeholder Deep Dive';
-  private _heading = 'Evaluate OpenClient By Role';
+  private _eyebrow = resolveChromeCopy(CHROME_LABEL_KEY.PERSONA_EYEBROW);
+  private _heading = resolveChromeCopy(CHROME_LABEL_KEY.PERSONA_HEADING);
   private _expanded = false;
   private _collapsible = true;
   private _mountedSignature: string | null = null;
@@ -112,7 +113,7 @@ export class SbcPersonaLens extends BaseElement {
 
       this._expanded = isOpenProp;
       const chip = root.querySelector('[data-lens-chip]');
-      if (chip) chip.textContent = isOpenProp ? 'Click to Collapse' : 'Click to Expand';
+      if (chip) chip.textContent = resolveChromeCopy(isOpenProp ? CHROME_LABEL_KEY.PERSONA_COLLAPSE : CHROME_LABEL_KEY.PERSONA_EXPAND);
       emitComponentEvent(this, SBC_EVENTS.PERSONA_TOGGLE, { expanded: this._expanded });
     });
 

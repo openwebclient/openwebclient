@@ -11,10 +11,13 @@ import {
   AUTH_FLOW_STEP_STATUSES,
   SIDE_NAV_PROFILE_MODE,
   SIDE_NAV_PROFILE_MODES,
+  COMPLIANCE_GATE_KIND,
+  COMPLIANCE_GATE_KINDS,
   isAccountActionKind,
   isAccountSessionKind,
   isAuthFlowFieldType,
   isAuthFlowStepStatus,
+  isComplianceGateKind,
   isSideNavProfileMode,
 } from '@openwebclient/data-types/account';
 
@@ -79,5 +82,16 @@ describe('L0 account contracts & frozen closed-world enums', () => {
     }
     assert.equal(isSideNavProfileMode('drawer'), false);
     assert.equal(isSideNavProfileMode(undefined), false);
+  });
+
+  it('freezes COMPLIANCE_GATE_KIND and validates via isComplianceGateKind', () => {
+    assert.equal(Object.isFrozen(COMPLIANCE_GATE_KIND), true);
+    assert.equal(Object.isFrozen(COMPLIANCE_GATE_KINDS), true);
+    assert.deepEqual(COMPLIANCE_GATE_KINDS, ['force-update', 'session-expired', 'tos', 'onboarding']);
+    for (const kind of COMPLIANCE_GATE_KINDS) {
+      assert.equal(isComplianceGateKind(kind), true);
+    }
+    assert.equal(isComplianceGateKind('maintenance'), false);
+    assert.equal(isComplianceGateKind(null), false);
   });
 });

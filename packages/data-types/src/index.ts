@@ -84,10 +84,11 @@ export {
 } from './device/index.ts';
 export {
   ACCOUNT_ACTION_KIND, ACCOUNT_ACTION_KINDS, ACCOUNT_SESSION_KIND, ACCOUNT_SESSION_KINDS, AUTH_FLOW_FIELD_TYPE,
-  AUTH_FLOW_FIELD_TYPES, AUTH_FLOW_STEP_STATUS, AUTH_FLOW_STEP_STATUSES, SIDE_NAV_PROFILE_MODE, SIDE_NAV_PROFILE_MODES,
-  isAccountActionKind, isAccountSessionKind, isAuthFlowFieldType, isAuthFlowStepStatus, isSideNavProfileMode,
+  AUTH_FLOW_FIELD_TYPES, AUTH_FLOW_STEP_STATUS, AUTH_FLOW_STEP_STATUSES, COMPLIANCE_GATE_KIND, COMPLIANCE_GATE_KINDS,
+  SIDE_NAV_PROFILE_MODE, SIDE_NAV_PROFILE_MODES, isAccountActionKind, isAccountSessionKind, isAuthFlowFieldType,
+  isAuthFlowStepStatus, isComplianceGateKind, isSideNavProfileMode,
   type AccountActionKind, type AccountIdentity, type AccountMenuAction, type AccountMenuContract, type AccountMenuLink,
   type AccountProfileOption, type AccountSessionKind, type AuthFlowFieldType, type AuthFlowPlugin, type AuthFlowStepField,
   type AuthFlowStepFieldOption, type AuthFlowStepGateResult, type AuthFlowStepSpec, type AuthFlowStepStatus,
-  type SideNavProfileMode
+  type ComplianceGateKind, type SideNavProfileMode
 } from './account/index.ts';

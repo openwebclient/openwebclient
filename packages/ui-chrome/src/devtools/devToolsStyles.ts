@@ -1,5 +1,6 @@
 import { SBC_Z_INDEX } from '@openwebclient/ui-tokens/constants';
 import { escapeHtml, writeElementChecked } from '@openwebclient/ui-kit/dom-utils';
+import { DEVTOOLS_LABEL_KEY, resolveDevToolsCopy } from './devToolsCopy.ts';
 
 /** Selectable option rendered as an LRUD-safe pill button inside `<sbc-devtools-overlay>`. */
 export interface DevToolsOptionItem {
@@ -69,12 +70,12 @@ export const renderDevToolsLayoutSection = (ctrl: DevToolsLayoutControl | undefi
 
   const locked = Boolean(ctrl.strictBinding);
   const scaleVal = Math.min(1, Math.max(0, Number(ctrl.scale01) || 0)).toFixed(2);
-  const modeGroup = renderDevToolsPillGroup('layout', 'Layout Override', ctrl.overrideMode, ctrl.modeOptions, locked);
+  const modeGroup = renderDevToolsPillGroup('layout', resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.OVERLAY_LAYOUT_OVERRIDE), ctrl.overrideMode, ctrl.modeOptions, locked);
   const reasonHtml = locked
-    ? '<p class="strict-note">Auto layout is locked to live viewport size. Uncheck strictBinding to test manual layout overrides or scale scrubbing.</p>'
+    ? `<p class="strict-note">${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.OVERLAY_STRICT_NOTE))}</p>`
     : '';
 
-  return `<div class="sec"><span class="sec-label">Display Matrix &amp; Dogfood Scale</span><div class="meta-box"><div class="row"><strong data-layout-readout="true">${escapeHtml(ctrl.activeMode)} · ${escapeHtml(ctrl.navChrome)}</strong><span data-layout-dims="true">${ctrl.containerWidth}×${ctrl.containerHeight}px (${scaleVal})</span></div><label class="toggle-row"><input type="checkbox" data-layout-strict="true" ${locked ? 'checked' : ''} /><span>strictBinding (auto ResizeObserver)</span></label>${reasonHtml}<div class="slider-wrap"><div class="row"><span>Dogfood Scale 0 → 1</span><span data-scale-readout="true">${scaleVal} (${ctrl.containerWidth}px)</span></div><input type="range" min="0" max="1" step="0.01" value="${scaleVal}" data-layout-scale="true" aria-label="Dogfood Scale 0 to 1"${locked ? ' disabled aria-disabled="true"' : ''} /></div></div></div>${modeGroup}`;
+  return `<div class="sec"><span class="sec-label">${resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.OVERLAY_DISPLAY_MATRIX)}</span><div class="meta-box"><div class="row"><strong data-layout-readout="true">${escapeHtml(ctrl.activeMode)} · ${escapeHtml(ctrl.navChrome)}</strong><span data-layout-dims="true">${ctrl.containerWidth}×${ctrl.containerHeight}px (${scaleVal})</span></div><label class="toggle-row"><input type="checkbox" data-layout-strict="true" ${locked ? 'checked' : ''} /><span>${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.OVERLAY_STRICT_BINDING))}</span></label>${reasonHtml}<div class="slider-wrap"><div class="row"><span>${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.OVERLAY_DOGFOOD_SCALE))}</span><span data-scale-readout="true">${scaleVal} (${ctrl.containerWidth}px)</span></div><input type="range" min="0" max="1" step="0.01" value="${scaleVal}" data-layout-scale="true" aria-label="${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.OVERLAY_DOGFOOD_SCALE_ARIA))}"${locked ? ' disabled aria-disabled="true"' : ''} /></div></div></div>${modeGroup}`;
 };
 
 /** Updates DevTools layout readout elements in-place without destroying focus during slider scrubbing. */

@@ -1,6 +1,7 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import { getThemeCatalogEntry, loadThemePreset, THEME_CATALOG } from '@openwebclient/ui-tokens/catalog';
 import { applyTheme, getActiveTheme } from '@openwebclient/ui-tokens/theme';
+import { DEVTOOLS_LABEL_KEY, resolveDevToolsCopy } from '../devtools/devToolsCopy.ts';
 
 /** CSS rules for the theme preset catalog, color swatches, polarity toggle, and forced-colors support. */
 export const THEME_SECTION_STYLES = `.polarity-btn{min-height:32px;padding:.2rem .6rem;border-radius:999px;border:1px solid var(--sbc-border-strong,rgba(255,255,255,.16));background:var(--sbc-surface-elevated,rgba(255,255,255,.06));color:var(--sbc-text,#f5f7fa);font-size:.7rem;font-weight:700;cursor:pointer}.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.38rem}.theme-chip{display:flex;align-items:center;justify-content:space-between;gap:.4rem;min-height:36px;padding:.28rem .52rem;border-radius:8px;border:1px solid var(--sbc-border,rgba(255,255,255,.12));background:var(--sbc-surface-elevated,rgba(255,255,255,.05));color:var(--sbc-textSecondary,#cbd2dc);font-size:.7rem;font-weight:600;cursor:pointer;text-align:left;font-family:inherit}.theme-chip.active{background:var(--sbc-text,#f5f7fa);color:var(--sbc-canvas,#0b0c10);border-color:var(--sbc-text,#f5f7fa)}.theme-chip:focus-visible,.polarity-btn:focus-visible{outline:2px solid var(--sbc-border-accent,#fff);outline-offset:1px}.swatch-row{display:inline-flex;align-items:center;gap:2px;flex-shrink:0}.swatch{width:8px;height:8px;border-radius:999px;border:1px solid rgba(128,128,128,.45)}.variant-tag{font-size:.6rem;text-transform:uppercase;letter-spacing:.04em;opacity:.78}@media (forced-colors:active){.theme-chip,.polarity-btn{border:1px solid CanvasText;background:Canvas;color:CanvasText}.theme-chip.active{background:Highlight;color:HighlightText;border-color:Highlight}.swatch{forced-color-adjust:none;border:1px solid CanvasText}}`;
@@ -8,7 +9,9 @@ export const THEME_SECTION_STYLES = `.polarity-btn{min-height:32px;padding:.2rem
 /** Renders the Theme & Polarity section inside `<sbc-layout-inspector>`. */
 export const renderThemeInspectorSection = (activeThemeId: string): string => {
   const activeEntry = getThemeCatalogEntry(activeThemeId) ?? THEME_CATALOG[0];
-  const polarityLabel = activeEntry?.polarity === 'light' ? 'Light · Switch to Dark' : 'Dark · Switch to Light';
+  const polarityLabel = resolveDevToolsCopy(
+    activeEntry?.polarity === 'light' ? DEVTOOLS_LABEL_KEY.INSPECTOR_THEME_LIGHT : DEVTOOLS_LABEL_KEY.INSPECTOR_THEME_DARK,
+  );
 
   const chips = THEME_CATALOG.map((entry) => {
     const active = entry.id === activeThemeId;
@@ -18,7 +21,7 @@ export const renderThemeInspectorSection = (activeThemeId: string): string => {
     return `<button type="button" class="theme-chip${active ? ' active' : ''}" role="radio" aria-checked="${active ? 'true' : 'false'}" data-theme-preset="${escapeHtml(entry.id)}" data-polarity="${entry.polarity}" data-variant="${entry.variant}" title="${escapeHtml(entry.label)} (${entry.variant})"><span class="swatch-row" aria-hidden="true">${swatches}</span><span>${escapeHtml(entry.label)}</span><span class="variant-tag">${escapeHtml(entry.variant)}</span></button>`;
   }).join('');
 
-  return `<div class="sec"><div class="sec-head"><span class="sec-label">5. Theme &amp; Polarity (${THEME_CATALOG.length})</span><button type="button" class="polarity-btn" data-action="toggle-polarity" aria-label="${escapeHtml(polarityLabel)}">${escapeHtml(polarityLabel)}</button></div><div class="theme-grid" role="radiogroup" aria-label="Theme presets">${chips}</div></div>`;
+  return `<div class="sec"><div class="sec-head"><span class="sec-label">5. Theme &amp; Polarity (${THEME_CATALOG.length})</span><button type="button" class="polarity-btn" data-action="toggle-polarity" aria-label="${escapeHtml(polarityLabel)}">${escapeHtml(polarityLabel)}</button></div><div class="theme-grid" role="radiogroup" aria-label="${escapeHtml(resolveDevToolsCopy(DEVTOOLS_LABEL_KEY.INSPECTOR_THEME_PRESETS_ARIA))}">${chips}</div></div>`;
 };
 
 /** Applies a theme preset by ID (lazy-loading from `@openwebclient/ui-tokens/catalog`) and returns its ID. */

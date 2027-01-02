@@ -1,4 +1,13 @@
 export { SbcErrorScreen, type ErrorScreenActionConfig, type ErrorScreenInfo, type ErrorScreenRecoveryAction } from './SbcErrorScreen.ts';
+export {
+  CHROME_LABEL_KEY,
+  CHROME_LABEL_KEYS,
+  DEFAULT_CHROME_LABELS,
+  isChromeLabelKey,
+  resolveChromeCopy,
+  type ChromeCopyTranslator,
+  type ChromeLabelKey,
+} from './chromeCopy.ts';
 export { SbcGuidedTour } from './SbcGuidedTour.ts';
 export {
   GUIDED_TOUR_DOM_ATTR,

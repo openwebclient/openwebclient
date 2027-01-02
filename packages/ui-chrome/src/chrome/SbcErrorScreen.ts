@@ -1,6 +1,7 @@
 import { SBC_EVENTS } from '@openwebclient/ui-tokens';
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import { normalizeErrorScreenInfo } from './errorRecoveryMap.ts';
+import { CHROME_LABEL_KEY, resolveChromeCopy } from './chromeCopy.ts';
 import type { ErrorScreenActionConfig, ErrorScreenInfo } from './types.ts';
 
 export { ERROR_RECOVERY_PROFILES, type ErrorRecoveryProfile } from './errorRecoveryMap.ts';
@@ -15,8 +16,8 @@ export const ERROR_CODE_PREFIX = /*#__PURE__*/ Object.freeze({
 const DEFAULT_ERROR: ErrorScreenInfo = {
   code: 'ERR-SRV-500',
   category: 'unknown',
-  title: 'Something Went Wrong',
-  message: 'Something went wrong while loading this view.',
+  title: resolveChromeCopy(CHROME_LABEL_KEY.ERROR_DEFAULT_TITLE),
+  message: resolveChromeCopy(CHROME_LABEL_KEY.ERROR_DEFAULT_MESSAGE),
   retryable: true,
 };
 
@@ -26,21 +27,21 @@ const resolveErrorActions = (err: ErrorScreenInfo): ReadonlyArray<ErrorScreenAct
   const list: ErrorScreenActionConfig[] = [];
 
   if (err.category === 'network' || err.code?.startsWith(ERROR_CODE_PREFIX.NETWORK)) {
-    list.push({ action: 'reconnect', label: 'Reconnect Server', primary: true });
+    list.push({ action: 'reconnect', label: resolveChromeCopy(CHROME_LABEL_KEY.ERROR_ACTION_RECONNECT), primary: true });
   }
 
   if (err.category === 'auth' || err.code?.startsWith(ERROR_CODE_PREFIX.AUTH)) {
-    list.push({ action: 'reauth', label: 'Sign In Again', primary: list.length === 0 });
+    list.push({ action: 'reauth', label: resolveChromeCopy(CHROME_LABEL_KEY.ERROR_ACTION_REAUTH), primary: list.length === 0 });
   }
 
   if (err.retryable) {
-    list.push({ action: 'retry', label: 'Retry', primary: list.length === 0 });
+    list.push({ action: 'retry', label: resolveChromeCopy(CHROME_LABEL_KEY.ERROR_ACTION_RETRY), primary: list.length === 0 });
   }
 
-  list.push({ action: 'home', label: 'Return Home', primary: list.length === 0 });
+  list.push({ action: 'home', label: resolveChromeCopy(CHROME_LABEL_KEY.ERROR_ACTION_HOME), primary: list.length === 0 });
 
   if (err.correlationId || err.code) {
-    list.push({ action: 'copy-code', label: 'Copy Diagnostic Code' });
+    list.push({ action: 'copy-code', label: resolveChromeCopy(CHROME_LABEL_KEY.ERROR_ACTION_COPY_CODE) });
   }
 
   return list;
@@ -80,7 +81,7 @@ export class SbcErrorScreen extends BaseElement {
     const actions = resolveErrorActions(err);
     const titleHtml = err.title ? `<h2 class="title">${escapeHtml(err.title)}</h2>` : '';
     const corrHtml = err.correlationId
-      ? `<span class="corr" data-correlation-id="${escapeHtml(err.correlationId)}">Ref: ${escapeHtml(err.correlationId)}</span>`
+      ? `<span class="corr" data-correlation-id="${escapeHtml(err.correlationId)}">${escapeHtml(resolveChromeCopy(CHROME_LABEL_KEY.ERROR_REF_PREFIX))} ${escapeHtml(err.correlationId)}</span>`
       : '';
 
     root.innerHTML = `<style>.box{background:var(--sbc-surface);border:1px solid var(--sbc-danger,#e50914);border-radius:12px;padding:1.5rem;max-width:540px;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.65rem}
