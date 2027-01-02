@@ -46,7 +46,6 @@ describe('createBackendConnectionFlowPlugin', () => {
     assert.equal(isBackendConnectionStepId('finish'), false);
     assert.equal(BACKEND_CONNECTION_PLUGIN_ID, 'backend-connection');
   });
-
   it('completes immediately after Step 1 when Local Mock Sandbox is chosen', async () => {
     const completions: BackendConnectionCompletion[] = [];
     const plugin = createBackendConnectionFlowPlugin({ onComplete: (res) => { completions.push(res); } });
@@ -132,5 +131,19 @@ describe('createBackendConnectionFlowPlugin', () => {
     await plugin.onComplete?.(ctx);
     assert.equal(completions[0]?.providerId, 'jellyfin-lan');
     assert.equal(completions[0]?.session?.accessToken, 'tok-abc');
+  });
+  it('surfaces Jellyfin explicitly in Step 1 and displays the chosen provider label in Step 3', async () => {
+    const readFields = (step: AuthFlowStepSpec, ctx: Record<string, unknown>) =>
+      (typeof step.fields === 'function' ? step.fields(ctx) : (step.fields ?? []));
+    const plugin = createBackendConnectionFlowPlugin({ onComplete: () => {} });
+    const ctx = requireInitialContext(plugin);
+    const step1 = requireStep(plugin, 0);
+    const layerField = readFields(step1, ctx)[0];
+    const selfHostedOpt = layerField?.options?.find((opt) => opt.value === BACKEND_DI_LAYER.SELF_HOSTED);
+    assert.equal(selfHostedOpt?.label, 'Jellyfin (Self-Hosted Media Server)');
+    await step1.validateAndAdvance({ layer: BACKEND_DI_LAYER.SELF_HOSTED }, ctx);
+    const step3Fields = readFields(requireStep(plugin, 2), ctx);
+    assert.equal(step3Fields[0]?.name, 'providerLabel');
+    assert.equal(step3Fields[0]?.value, 'Jellyfin Local / HTTPS');
   });
 });

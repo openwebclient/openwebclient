@@ -11,6 +11,12 @@ describe('sideNavMarkup', () => {
     const btn = renderNavButtonHtml({ path: '/browse', label: 'Browse' }, '/browse');
     assert.ok(btn.includes('aria-current="page"'));
 
+    const customBtn = renderNavButtonHtml(
+      { path: '/unknown', label: 'Custom', iconSvg: '<svg data-custom="true"></svg>' },
+      '/',
+    );
+    assert.ok(customBtn.includes('<svg data-custom="true"></svg>'));
+
     const util = renderUtilityAndProfileHtml(
       { enabled: true, themeMode: 'light', inspectorOpen: true },
       { label: 'Dev User', initials: 'du', path: '/profiles' },

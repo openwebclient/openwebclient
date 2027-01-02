@@ -25,6 +25,7 @@ export { renderUtilityAndProfileHtml, type SideNavProfileConfig, type SideNavUti
 export interface SideNavItem {
   path: string;
   label: string;
+  readonly iconSvg?: string;
 }
 
 /** Default navigation routes rendered when no custom `items` array is supplied. */
@@ -40,7 +41,7 @@ export const DEFAULT_NAV_ITEMS: ReadonlyArray<SideNavItem> = Object.freeze([
 /** Renders a single route navigation button with monochrome icon and active-page aria state. */
 export const renderNavButtonHtml = (item: SideNavItem, activePath: string): string => {
   const isActive = item.path === activePath;
-  const ico = renderRouteIconSvg(item.path);
+  const ico = item.iconSvg ?? renderRouteIconSvg(item.path);
 
   return (
     `<button type="button" class="${isActive ? 'active' : ''}" ` +

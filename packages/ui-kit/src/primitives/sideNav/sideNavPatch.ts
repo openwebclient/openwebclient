@@ -9,7 +9,7 @@ export const areNavItemsEqual = (
   if (!a || !b || a.length !== b.length) return false;
 
   for (let i = 0; i < a.length; i += 1) {
-    if (a[i]?.path !== b[i]?.path || a[i]?.label !== b[i]?.label) return false;
+    if (a[i]?.path !== b[i]?.path || a[i]?.label !== b[i]?.label || a[i]?.iconSvg !== b[i]?.iconSvg) return false;
   }
   return true;
 };
