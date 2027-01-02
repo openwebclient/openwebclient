@@ -1,5 +1,6 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import type { ComplianceGateKind } from '@openwebclient/core/complianceGate';
+import { ACCOUNT_LABEL_KEY, resolveAccountCopy } from '../accountCopy.ts';
 
 /** Configuration controlling compliance gate mode (`tos`, `force-update`, or `session-expired`). */
 export interface ComplianceGateConfig {
@@ -12,25 +13,29 @@ export interface ComplianceGateConfig {
   tosVersion?: string;
 }
 
-const DEFAULT_COPY: Readonly<Record<ComplianceGateConfig['kind'], { title: string; body: string; primary: string; secondary: string }>> = {
-  tos: {
-    title: 'Updated Terms of Service',
-    body: 'Please review and accept our updated Terms of Service and Privacy Policy to continue streaming.',
-    primary: 'Accept & Continue',
-    secondary: 'Sign Out',
-  },
-  'force-update': {
-    title: 'App Update Required',
-    body: 'This version of OpenClient is no longer supported. Please update from your device store to continue.',
-    primary: 'Open Store / Update',
-    secondary: 'Exit App',
-  },
-  'session-expired': {
-    title: 'Session Expired',
-    body: 'For your security, your session has expired. Sign back in to resume watching where you left off.',
-    primary: 'Sign In Again',
-    secondary: 'Switch Account',
-  },
+const getDefaultGateCopy = (kind: ComplianceGateConfig['kind']): { title: string; body: string; primary: string; secondary: string } => {
+  if (kind === 'force-update') {
+    return {
+      title: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_UPDATE_TITLE),
+      body: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_UPDATE_BODY),
+      primary: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_UPDATE_PRIMARY),
+      secondary: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_UPDATE_SECONDARY),
+    };
+  }
+  if (kind === 'session-expired') {
+    return {
+      title: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_SESSION_TITLE),
+      body: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_SESSION_BODY),
+      primary: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_SESSION_PRIMARY),
+      secondary: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_SESSION_SECONDARY),
+    };
+  }
+  return {
+    title: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_TOS_TITLE),
+    body: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_TOS_BODY),
+    primary: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_TOS_PRIMARY),
+    secondary: resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_TOS_SECONDARY),
+  };
 };
 
 export class SbcComplianceGate extends BaseElement {
@@ -50,15 +55,15 @@ export class SbcComplianceGate extends BaseElement {
     if (!root) return;
 
     const cfg = this._config;
-    const defaults = DEFAULT_COPY[cfg.kind] ?? DEFAULT_COPY.tos;
+    const defaults = getDefaultGateCopy(cfg.kind);
     const title = cfg.title || defaults.title;
     const body = cfg.body || defaults.body;
 
     const meta =
       cfg.kind === 'force-update' && (cfg.version || cfg.minVersion)
-        ? `Installed: ${cfg.version || 'unknown'} · Minimum Required: ${cfg.minVersion || 'latest'}`
+        ? `${resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_INSTALLED_LABEL)} ${cfg.version || 'unknown'} · ${resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_MIN_REQUIRED_LABEL)} ${cfg.minVersion || 'latest'}`
         : cfg.kind === 'tos' && cfg.tosVersion
-          ? `Policy Version: ${cfg.tosVersion}`
+          ? `${resolveAccountCopy(ACCOUNT_LABEL_KEY.COMPLIANCE_POLICY_VERSION_LABEL)} ${cfg.tosVersion}`
           : '';
 
     root.innerHTML = `<style>.gate{background:var(--sbc-surface);border:1px solid var(--sbc-border-strong);border-radius:12px;padding:1.5rem;max-width:520px;color:var(--sbc-text);font-family:var(--sbc-font-sans);display:grid;gap:.75rem}

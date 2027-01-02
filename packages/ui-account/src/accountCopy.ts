@@ -1,3 +1,4 @@
+import { DEFAULT_ACCOUNT_ADMIN_LABELS } from './accountAdminCopy.ts';
 import {
   ACCOUNT_LABEL_KEY,
   ACCOUNT_LABEL_KEYS,
@@ -85,6 +86,7 @@ export const DEFAULT_ACCOUNT_LABELS: Readonly<Record<AccountLabelKey, string>> =
   [ACCOUNT_LABEL_KEY.METADATA_SAVE_CTA]: 'Save Metadata',
   [ACCOUNT_LABEL_KEY.METADATA_IDENTIFY_CTA]: 'Identify via TMDB/IMDb',
   [ACCOUNT_LABEL_KEY.METADATA_REFRESH_IMAGES_CTA]: 'Refresh Images',
+  ...DEFAULT_ACCOUNT_ADMIN_LABELS,
 });
 
 /** Resolves an account UI label key via optional translator `t`, falling back to `DEFAULT_ACCOUNT_LABELS`. */

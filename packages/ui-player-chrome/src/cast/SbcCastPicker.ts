@@ -1,5 +1,8 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { PLAYER_CHROME_LABEL_KEY, resolvePlayerChromeCopy, type PlayerChromeLabelKey } from '../playerChromeCopy.ts';
 import { PLAYER_CHROME_DATA_ATTR, PLAYER_CHROME_EVENT } from '../playerChromeProtocol.ts';
+
+const copy = (key: PlayerChromeLabelKey): string => escapeHtml(resolvePlayerChromeCopy(key));
 
 /** Remote cast capability flag, active session ID, and discovered companion targets. */
 export interface CastPickerState {
@@ -30,7 +33,7 @@ export class SbcCastPicker extends BaseElement {
 button{padding:.45rem .75rem;border-radius:8px;border:1px solid var(--sbc-border-strong);background:var(--sbc-surface-alt);color:var(--sbc-text);cursor:pointer;font-weight:600}
 button.active{border-color:var(--sbc-primary);background:rgba(229,9,20,.18)}
 .muted{color:var(--sbc-text-muted);font-size:.85rem}
-</style><div class="box"><strong>Remote Cast &amp; Companion Sessions</strong>${!st.supported ? '<div class="muted">Remote casting is not supported by the active backend adapter.</div>' : `<div class="row">${(st.sessions || []).map((s) => `<button type="button" class="${s.id === st.selectedSessionId ? 'active' : ''}" data-session="${escapeHtml(s.id)}">${escapeHtml(s.deviceName)}${s.nowPlaying ? ` [Playing: ${escapeHtml(s.nowPlaying)}]` : ''}</button>`).join('')}</div>${st.selectedSessionId ? '<div class="row"><button type="button" data-cmd="Play">Remote Play</button><button type="button" data-cmd="Pause">Remote Pause</button><button type="button" data-cmd="Stop">Remote Stop</button></div>' : ''}`}</div>`;
+</style><div class="box"><strong>${copy(PLAYER_CHROME_LABEL_KEY.CAST_TITLE)}</strong>${!st.supported ? `<div class="muted">${copy(PLAYER_CHROME_LABEL_KEY.CAST_UNSUPPORTED)}</div>` : `<div class="row">${(st.sessions || []).map((s) => `<button type="button" class="${s.id === st.selectedSessionId ? 'active' : ''}" data-session="${escapeHtml(s.id)}">${escapeHtml(s.deviceName)}${s.nowPlaying ? ` [${copy(PLAYER_CHROME_LABEL_KEY.CAST_PLAYING_PREFIX)} ${escapeHtml(s.nowPlaying)}]` : ''}</button>`).join('')}</div>${st.selectedSessionId ? `<div class="row"><button type="button" data-cmd="Play">${copy(PLAYER_CHROME_LABEL_KEY.CAST_REMOTE_PLAY)}</button><button type="button" data-cmd="Pause">${copy(PLAYER_CHROME_LABEL_KEY.CAST_REMOTE_PAUSE)}</button><button type="button" data-cmd="Stop">${copy(PLAYER_CHROME_LABEL_KEY.CAST_REMOTE_STOP)}</button></div>` : ''}`}</div>`;
 
     root.querySelectorAll('button[data-session]').forEach((btn) => {
       btn.addEventListener('click', () => {

@@ -1,4 +1,5 @@
 import { createEnumGuard, freezeEnumValues } from '@openwebclient/data-types/account';
+import { ACCOUNT_ADMIN_LABEL_KEY } from './accountAdminLabelKeys.ts';
 
 /** Typed i18n label keys for account, server switcher, auth gate, migration, and metadata copy. */
 export const ACCOUNT_LABEL_KEY = Object.freeze({
@@ -71,6 +72,7 @@ export const ACCOUNT_LABEL_KEY = Object.freeze({
   METADATA_SAVE_CTA: 'account.metadata.saveCta',
   METADATA_IDENTIFY_CTA: 'account.metadata.identifyCta',
   METADATA_REFRESH_IMAGES_CTA: 'account.metadata.refreshImagesCta',
+  ...ACCOUNT_ADMIN_LABEL_KEY,
 } as const);
 
 export type AccountLabelKey = (typeof ACCOUNT_LABEL_KEY)[keyof typeof ACCOUNT_LABEL_KEY];

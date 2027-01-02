@@ -1,14 +1,13 @@
 import {
-  AUTH_FLOW_FIELD_TYPE,
-  AUTH_FLOW_STEP_STATUS,
-  type AuthFlowPlugin,
-  type AuthFlowStepField,
-  type AuthFlowStepSpec,
-  type AuthFlowStepStatus,
+  AUTH_FLOW_FIELD_TYPE, AUTH_FLOW_STEP_STATUS,
+  type AuthFlowPlugin, type AuthFlowStepField, type AuthFlowStepSpec, type AuthFlowStepStatus,
 } from '@openwebclient/data-types/account';
 import { escapeHtml, isObjectLike, readElementValue } from '@openwebclient/ui-kit/dom-utils';
+import { ACCOUNT_LABEL_KEY, resolveAccountCopy, type AccountLabelKey } from '../accountCopy.ts';
 import { ACCOUNT_MENU_ATTR } from '../menu/accountMenuEvents.ts';
 import { STEP_FLOW_STYLES } from './stepFlowStyles.ts';
+
+const copy = (key: AccountLabelKey): string => escapeHtml(resolveAccountCopy(key));
 
 /** Minimal structural interface for safely capturing and restoring DOM focus across Shadow DOM boundaries. */
 export interface FocusableTarget {
@@ -138,10 +137,10 @@ export const renderStepFlowMarkup = (state: StepFlowRenderState | null): string 
 
   return `<style>${STEP_FLOW_STYLES}</style><div class="backdrop" data-flow-backdrop="true"></div>` +
     `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="step-flow-title">` +
-    `<div class="top-bar"><button type="button" class="icon-btn" data-flow-back="true" aria-label="Back">&larr;</button>` +
-    `<span class="step-pill">Step ${state.stepPosition} of ${state.totalSteps}</span>` +
-    `<button type="button" class="icon-btn" data-flow-close="true" aria-label="Close">&times;</button></div>` +
+    `<div class="top-bar"><button type="button" class="icon-btn" data-flow-back="true" aria-label="${copy(ACCOUNT_LABEL_KEY.STEP_FLOW_BACK_ARIA)}">&larr;</button>` +
+    `<span class="step-pill">${copy(ACCOUNT_LABEL_KEY.STEP_FLOW_STEP_PREFIX)} ${state.stepPosition} ${copy(ACCOUNT_LABEL_KEY.STEP_FLOW_STEP_OF)} ${state.totalSteps}</span>` +
+    `<button type="button" class="icon-btn" data-flow-close="true" aria-label="${copy(ACCOUNT_LABEL_KEY.STEP_FLOW_CLOSE_ARIA)}">&times;</button></div>` +
     `<h2 id="step-flow-title">${escapeHtml(state.step.title)}</h2>` +
     `${state.step.subtitle ? `<p class="subtitle">${escapeHtml(state.step.subtitle)}</p>` : ''}${errorHtml}` +
-    `<form novalidate>${fieldsHtml}<button type="submit" class="primary-btn"${busy ? ' disabled' : ''}>${busy ? 'Working…' : escapeHtml(state.step.primaryActionLabel)}</button></form></div>`;
+    `<form novalidate>${fieldsHtml}<button type="submit" class="primary-btn"${busy ? ' disabled' : ''}>${busy ? copy(ACCOUNT_LABEL_KEY.STEP_FLOW_WORKING) : escapeHtml(state.step.primaryActionLabel)}</button></form></div>`;
 };
