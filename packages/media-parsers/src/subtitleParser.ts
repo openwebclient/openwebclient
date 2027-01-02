@@ -1,67 +1,66 @@
 import type { SubtitleCue, SubtitleStyleOptions } from '@openwebclient/data-types/player';
 import { stripHtmlTags } from './textSanitizers.ts';
 
+/** Canonical subtitle format identifiers. */
+export const SUBTITLE_FORMAT = { VTT: 'vtt', SRT: 'srt', ASS: 'ass', SSA: 'ssa' } as const;
+const ASS_DEFAULT_FIELDS = ['Layer', 'Start', 'End', 'Style', 'Name', 'MarginL', 'MarginR', 'MarginV', 'Effect', 'Text'] as const;
+
+const FONT_SIZE_CSS: Readonly<Record<string, string>> = {
+  small: '0.85rem',
+  medium: '1.05rem',
+  large: '1.35rem',
+};
+
+const EDGE_STYLE_CSS: Readonly<Record<string, string>> = {
+  none: 'none',
+  'drop-shadow': '1px 1px 2px #000, 0 0 4px #000',
+  outline: '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000',
+};
+
+const normalizeSubtitleText = (raw: string): string =>
+  String(raw || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+
 const parseTimestampSec = (raw: string | undefined): number => {
-  const clean = String(raw || '').trim().replace(',', '.');
-  const parts = clean.split(':').map((p) => Number(p));
-  if (parts.some((n) => Number.isNaN(n))) return NaN;
-  if (parts.length === 3) return (parts[0] ?? 0) * 3600 + (parts[1] ?? 0) * 60 + (parts[2] ?? 0);
-  if (parts.length === 2) return (parts[0] ?? 0) * 60 + (parts[1] ?? 0);
-  return NaN;
+  const parts = String(raw || '').trim().replace(',', '.').split(':').map(Number);
+  if (parts.length < 2 || parts.length > 3 || parts.some(Number.isNaN)) return NaN;
+  return parts.reduce((acc, n) => acc * 60 + n, 0);
 };
 
-const sanitizeCueText = (raw: string | undefined): string => {
-  const normalized = String(raw || '')
-    .replace(/\{\\[^}]*\}/g, '')
-    .replace(/\\N/g, '\n')
-    .replace(/\\n/g, '\n');
-  return stripHtmlTags(normalized).trim();
-};
+const sanitizeCueText = (raw: string | undefined): string =>
+  stripHtmlTags(String(raw || '').replace(/\{\\[^}]*\}/g, '').replace(/\\N/gi, '\n')).trim();
 
-const stripBom = (raw: string): string => (raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw);
+const pushValidCue = (cues: SubtitleCue[], id: string, startSec: number, endSec: number, text: string): void => {
+  if (!Number.isNaN(startSec) && !Number.isNaN(endSec) && endSec > startSec && text) {
+    cues.push({ id, startSec, endSec, text });
+  }
+};
 
 const parseVttOrSrt = (text: string): SubtitleCue[] => {
-  const normalized = stripBom(String(text || '')).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-  const blocks = normalized.split(/\n{2,}/);
   const cues: SubtitleCue[] = [];
-
-  for (const block of blocks) {
+  for (const block of normalizeSubtitleText(text).split(/\n{2,}/)) {
     const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
     const firstLine = lines[0];
-    if (!firstLine) continue;
-    if (firstLine.startsWith('WEBVTT') || firstLine.startsWith('NOTE')) continue;
+    if (!firstLine || firstLine.startsWith('WEBVTT') || firstLine.startsWith('NOTE')) continue;
 
     const timeLineIdx = lines.findIndex((l) => l.includes('-->'));
     const timeLine = timeLineIdx >= 0 ? lines[timeLineIdx] : undefined;
-    if (!timeLine) continue;
-    const [rawStart, rawEndWithSettings] = timeLine.split('-->');
+    const [rawStart, rawEndWithSettings] = timeLine ? timeLine.split('-->') : [];
     if (!rawStart || !rawEndWithSettings) continue;
 
-    const rawEnd = rawEndWithSettings.trim().split(/\s+/)[0];
     const startSec = parseTimestampSec(rawStart);
-    const endSec = parseTimestampSec(rawEnd);
-    if (Number.isNaN(startSec) || Number.isNaN(endSec) || endSec <= startSec) continue;
-
+    const endSec = parseTimestampSec(rawEndWithSettings.trim().split(/\s+/)[0]);
     const cueText = sanitizeCueText(lines.slice(timeLineIdx + 1).join('\n'));
-    if (!cueText) continue;
-
-    cues.push({
-      id: timeLineIdx > 0 ? firstLine : `cue-${cues.length + 1}`,
-      startSec,
-      endSec,
-      text: cueText,
-    });
+    pushValidCue(cues, timeLineIdx > 0 ? firstLine : `cue-${cues.length + 1}`, startSec, endSec, cueText);
   }
   return cues.sort((a, b) => a.startSec - b.startSec);
 };
 
 const parseAss = (text: string): SubtitleCue[] => {
-  const lines = stripBom(String(text || '')).replace(/\r\n/g, '\n').split('\n');
   const cues: SubtitleCue[] = [];
   let inEvents = false;
-  let formatFields = ['Layer', 'Start', 'End', 'Style', 'Name', 'MarginL', 'MarginR', 'MarginV', 'Effect', 'Text'];
+  let fields: ReadonlyArray<string> = ASS_DEFAULT_FIELDS;
 
-  for (const rawLine of lines) {
+  for (const rawLine of normalizeSubtitleText(text).split('\n')) {
     const line = rawLine.trim();
     if (!line) continue;
 
@@ -72,14 +71,14 @@ const parseAss = (text: string): SubtitleCue[] => {
     if (!inEvents) continue;
 
     if (line.startsWith('Format:')) {
-      formatFields = line.slice('Format:'.length).split(',').map((f) => f.trim());
+      fields = line.slice('Format:'.length).split(',').map((f) => f.trim());
       continue;
     }
     if (!line.startsWith('Dialogue:')) continue;
 
     const parts: string[] = [];
     let remaining = line.slice('Dialogue:'.length).trim();
-    for (let i = 0; i < formatFields.length - 1; i += 1) {
+    for (let i = 0; i < fields.length - 1; i += 1) {
       const comma = remaining.indexOf(',');
       if (comma === -1) break;
       parts.push(remaining.slice(0, comma).trim());
@@ -87,29 +86,31 @@ const parseAss = (text: string): SubtitleCue[] => {
     }
     parts.push(remaining.trim());
 
-    const startSec = parseTimestampSec(parts[formatFields.indexOf('Start')]);
-    const endSec = parseTimestampSec(parts[formatFields.indexOf('End')]);
-    const cueText = sanitizeCueText(parts[formatFields.indexOf('Text')]);
-    if (!Number.isNaN(startSec) && !Number.isNaN(endSec) && endSec > startSec && cueText) {
-      cues.push({ id: `ass-${cues.length + 1}`, startSec, endSec, text: cueText });
-    }
+    const startSec = parseTimestampSec(parts[fields.indexOf('Start')]);
+    const endSec = parseTimestampSec(parts[fields.indexOf('End')]);
+    const cueText = sanitizeCueText(parts[fields.indexOf('Text')]);
+    pushValidCue(cues, `ass-${cues.length + 1}`, startSec, endSec, cueText);
   }
   return cues.sort((a, b) => a.startSec - b.startSec);
 };
 
-export const detectSubtitleFormat = (rawText: string): 'vtt' | 'srt' | 'ass' => {
-  const text = stripBom(String(rawText || '')).trimStart();
-  if (text.startsWith('WEBVTT')) return 'vtt';
-  if (/\[Script Info\]|\[Events\]/i.test(text)) return 'ass';
-  if (/\d{2}:\d{2}:\d{2},\d{3}\s*-->/.test(text)) return 'srt';
-  return 'vtt';
+const SUBTITLE_PARSERS: Readonly<Record<string, (rawText: string) => SubtitleCue[]>> = {
+  [SUBTITLE_FORMAT.ASS]: parseAss,
+  [SUBTITLE_FORMAT.SSA]: parseAss,
+  [SUBTITLE_FORMAT.VTT]: parseVttOrSrt,
+  [SUBTITLE_FORMAT.SRT]: parseVttOrSrt,
 };
 
-export const parseSubtitles = (rawText: string, format: string | null = null): SubtitleCue[] => {
-  const resolved = format || detectSubtitleFormat(rawText);
-  if (resolved === 'ass' || resolved === 'ssa') return parseAss(rawText);
-  return parseVttOrSrt(rawText);
+export const detectSubtitleFormat = (rawText: string): 'vtt' | 'srt' | 'ass' => {
+  const text = normalizeSubtitleText(rawText).trimStart();
+  if (text.startsWith('WEBVTT')) return SUBTITLE_FORMAT.VTT;
+  if (/\[Script Info\]|\[Events\]/i.test(text)) return SUBTITLE_FORMAT.ASS;
+  if (/\d{2}:\d{2}:\d{2},\d{3}\s*-->/.test(text)) return SUBTITLE_FORMAT.SRT;
+  return SUBTITLE_FORMAT.VTT;
 };
+
+export const parseSubtitles = (rawText: string, format: string | null = null): SubtitleCue[] =>
+  (SUBTITLE_PARSERS[format || detectSubtitleFormat(rawText)] ?? parseVttOrSrt)(rawText);
 
 export const getActiveCues = (cues: ReadonlyArray<SubtitleCue> = [], positionSec = 0): SubtitleCue[] => {
   const pos = Number(positionSec || 0);
@@ -117,20 +118,11 @@ export const getActiveCues = (cues: ReadonlyArray<SubtitleCue> = [], positionSec
 };
 
 export const formatSubtitleStyleCss = (style: SubtitleStyleOptions = {}) => {
-  const fontSize =
-    style.fontSize === 'large' ? '1.35rem' : style.fontSize === 'small' ? '0.85rem' : '1.05rem';
   const bgOpacity = Math.max(0, Math.min(1, Number(style.backgroundOpacity ?? 0.75)));
-  const edge =
-    style.edgeStyle === 'drop-shadow'
-      ? '1px 1px 2px #000, 0 0 4px #000'
-      : style.edgeStyle === 'outline'
-        ? '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000'
-        : 'none';
-
   return {
-    fontSize,
+    fontSize: FONT_SIZE_CSS[style.fontSize ?? 'medium'] ?? FONT_SIZE_CSS['medium'] ?? '1.05rem',
     backgroundColor: `rgba(0, 0, 0, ${bgOpacity})`,
-    textShadow: edge,
+    textShadow: EDGE_STYLE_CSS[style.edgeStyle ?? 'none'] ?? 'none',
     color: style.color || '#ffffff',
   };
 };
