@@ -74,9 +74,8 @@ export interface MediaItem {
   readingDirection?: ReadingDirection;
   license?: string;
   attribution?: string;
-  seriesId?: string;
-  parentId?: string;
-  seriesName?: string;
+  seriesId?: string; seasonId?: string; parentId?: string;
+  seriesName?: string; seasonName?: string;
   chapterNumber?: number;
   format?: ReaderFormat;
   imageUrl?: string;
@@ -136,9 +135,8 @@ export interface RawMediaItemInput {
   readingDirection?: ReadingDirection;
   license?: string;
   attribution?: string;
-  seriesId?: string;
-  parentId?: string;
-  seriesName?: string;
+  seriesId?: string; SeriesId?: string; seasonId?: string; SeasonId?: string; parentId?: string;
+  seriesName?: string; SeriesName?: string; seasonName?: string; SeasonName?: string;
   chapterNumber?: number;
   format?: ReaderFormat;
   imageUrl?: string;

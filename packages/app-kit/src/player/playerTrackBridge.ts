@@ -60,7 +60,9 @@ const toSidecarRoute = (descriptor: PlaybackSubtitleTrackDescriptor | null): Pla
 const parseStreamIndex = (trackId: string | null | undefined): number | undefined => {
   if (trackId === null) return -1;
   if (trackId === undefined || trackId === '') return undefined;
-  const parsed = Number(trackId);
+  const normalized = trackId.replace(/^(?:audio|sub)-/, '');
+  if (normalized === '') return undefined;
+  const parsed = Number(normalized);
   return Number.isInteger(parsed) ? parsed : undefined;
 };
 

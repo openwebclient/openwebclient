@@ -39,6 +39,10 @@ export const buildJellyfinDeviceProfile = ({
       { Format: 'subrip', Method: 'External' },
       { Format: 'ass', Method: 'External' },
       { Format: 'ssa', Method: 'External' },
+      { Format: 'pgssub', Method: 'Drop' },
+      { Format: 'dvdsub', Method: 'Drop' },
+      { Format: 'sub', Method: 'Drop' },
+      { Format: 'dvbsub', Method: 'Drop' },
     ],
   };
 };
