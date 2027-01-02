@@ -68,7 +68,7 @@ export default defineGovernanceConfig({
   },
   rfcScore: {
     rfcRepo: 'bbcawodu/engineering-rfcs',
-    rfcRef: 'v2.87',
+    rfcRef: 'v2.91',
     baseRef: 'origin/main',
     failUnder: 85,
     warnUnder: 95,
@@ -129,7 +129,7 @@ export default defineGovernanceConfig({
       alwaysLoadedBytes: 16384,
     },
     rfc: {
-      ref: 'v2.87',
+      ref: 'v2.91',
     },
   },
 });
