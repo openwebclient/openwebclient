@@ -82,20 +82,19 @@ export const loadPlayerMedia = async (
     return failVideoPlayerMediaLoad(host, resolved.gatewayGuidance || 'Stream requires an HTTP remux gateway.');
   }
 
-  await loadPlayerSubtitles(host, opts);
-  if (bifBuffer) {
-    try { host._bif = parseBif(bifBuffer); } catch { host._bif = null; }
-  }
+  void loadPlayerSubtitles(host, opts)
+    .then(() => { host.updateCaption(); host.updateView(); })
+    .catch((err: unknown) => {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn('[ui-player] Non-fatal subtitle load error:', msg);
+      host._subtitleLoadError ??= { kind: 'fetch-error', message: msg || 'Subtitle loading failed' };
+      host.updateCaption();
+    });
+  if (bifBuffer) { try { host._bif = parseBif(bifBuffer); } catch { host._bif = null; } }
 
   if (!host._driver) {
     const createDriver = driverFactory ?? getDefaultVideoDriver();
-    host._driver = createDriver({
-      videoElement: toVideoElementLike(host._els.video),
-      deviceContext,
-      eventBus,
-      shakaModule,
-      loadTimeoutMs,
-    });
+    host._driver = createDriver({ videoElement: toVideoElementLike(host._els.video), deviceContext, eventBus, shakaModule, loadTimeoutMs });
   }
 
   const effectiveUrl = resolved?.playableUrl ?? streamUrl;

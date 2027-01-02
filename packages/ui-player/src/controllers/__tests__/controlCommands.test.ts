@@ -34,6 +34,15 @@ describe('controlCommands', () => {
     executePlayerButtonCommand(el, els, PLAYER_COMMAND.PLAY_NEXT);
     assert.ok(dispatched.some((e) => e.type === 'sbc-player-action' && e.detail['command'] === PLAYER_COMMAND.DOWNLOAD));
     assert.ok(dispatched.some((e) => e.type === 'sbc-player-action' && e.detail['command'] === PLAYER_COMMAND.PLAY_NEXT));
+
+    assert.ok(els.settingsMenu);
+    els.settingsMenu.hidden = false;
+    els.btnSettings?.setAttribute('aria-expanded', 'true');
+    els.stage.setAttribute('data-settings-open', 'true');
+    executePlayerButtonCommand(el, els, PLAYER_COMMAND.TOGGLE_PLAY);
+    assert.equal(els.settingsMenu.hidden, true);
+    assert.equal(els.btnSettings?.getAttribute('aria-expanded'), 'false');
+    assert.equal(els.stage.getAttribute('data-settings-open'), 'false');
     el.disconnectedCallback();
   });
 });

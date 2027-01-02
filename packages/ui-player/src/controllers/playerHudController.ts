@@ -1,7 +1,8 @@
 import { PLAYBACK_STATUS, PLAYER_COMMAND } from '@openwebclient/data-types/player';
-import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
+import { emitComponentEvent, isKeyboardEventLike } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
-import { PLAYER_DATA_ATTR, PLAYER_DOM_EVENT } from '../playerProtocol.ts';
+import { PLAYER_DATA_ATTR, PLAYER_DOM_EVENT, PLAYER_KEY } from '../playerProtocol.ts';
+import { closeSettingsMenu, isSettingsMenuOpen } from '../sync/settingsMenuState.ts';
 import type { PlayerElements } from '../template.ts';
 import { executePlayerButtonCommand } from './controlCommands.ts';
 
@@ -20,12 +21,8 @@ const invokeVoidMethod = (target: unknown, method: string): boolean => {
   return true;
 };
 
-interface WebkitFullscreenDocument {
-  webkitFullscreenElement?: Element | null;
-}
-
-const hasWebkitFullscreen = (doc: Document): doc is Document & WebkitFullscreenDocument =>
-  'webkitFullscreenElement' in doc;
+interface WebkitFullscreenDocument { webkitFullscreenElement?: Element | null; }
+const hasWebkitFullscreen = (doc: Document): doc is Document & WebkitFullscreenDocument => 'webkitFullscreenElement' in doc;
 
 const getActiveFullscreenElement = (): Element | null => {
   if (typeof document === 'undefined') return null;
@@ -94,15 +91,8 @@ export const createPlayerHudController = (host: VideoPlayerHostLike, els: Player
     }, HUD_IDLE_HIDE_MS);
   };
 
-  const onFsChange = (): void => {
-    syncFullscreenAttributes(els, Boolean(getActiveFullscreenElement()));
-  };
-
-  const destroy = (): void => {
-    if (hudTimer) clearTimeout(hudTimer);
-    if (toastTimer) clearTimeout(toastTimer);
-  };
-
+  const onFsChange = (): void => { syncFullscreenAttributes(els, Boolean(getActiveFullscreenElement())); };
+  const destroy = (): void => { if (hudTimer) clearTimeout(hudTimer); if (toastTimer) clearTimeout(toastTimer); };
   return Object.freeze({ showToast, wakeHud, onFsChange, destroy });
 };
 
@@ -130,15 +120,24 @@ export const bindPlayerOverlayActions = (host: VideoPlayerHostLike, els: PlayerE
   });
 
   els.btnSettings?.addEventListener('click', () => {
-    const nextOpen = els.settingsMenu ? els.settingsMenu.hidden : els.stage.getAttribute?.(PLAYER_DATA_ATTR.SETTINGS_OPEN) !== 'true';
+    const nextOpen = !isSettingsMenuOpen(els);
     if (els.settingsMenu) els.settingsMenu.hidden = !nextOpen;
     els.btnSettings?.setAttribute?.('aria-expanded', nextOpen ? 'true' : 'false');
     els.stage.setAttribute?.(PLAYER_DATA_ATTR.SETTINGS_OPEN, nextOpen ? 'true' : 'false');
   });
 
   els.pauseOverlay?.addEventListener('click', () => {
+    closeSettingsMenu(els);
     host._autoplayBlocked = false;
     host._state = { ...host._state, autoplayBlocked: false };
     executePlayerButtonCommand(host, els, PLAYER_COMMAND.TOGGLE_PLAY);
+  });
+
+  els.stage.addEventListener('keydown', (e: Event) => {
+    if (!isKeyboardEventLike(e) || e.key !== PLAYER_KEY.ESCAPE) return;
+    if (!closeSettingsMenu(els)) return;
+    e.preventDefault?.();
+    e.stopPropagation?.();
+    els.btnSettings?.focus?.();
   });
 };

@@ -2,6 +2,7 @@ import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { updatePlayerPreferences } from '../sync/playerPreferences.ts';
+import { closeSettingsMenu } from '../sync/settingsMenuState.ts';
 import { PLAYER_DOM_EVENT, PLAYER_THRESHOLDS } from '../playerProtocol.ts';
 import { formatTimecode, type PlayerElements } from '../template.ts';
 import { isMediaAvailable, resolveSeekBounds, seekPlayerTo } from './playerSeek.ts';
@@ -72,6 +73,7 @@ export const executePlayerButtonCommand = (
   if (cmd === PLAYER_COMMAND.UNDO_SKIP && undoLastPlayerSkip(host)) return;
 
   if (cmd === PLAYER_COMMAND.TOGGLE_PLAY && (video.src || host._driver)) {
+    closeSettingsMenu(els);
     if (video.paused) void video.play?.().catch(() => false);
     else video.pause?.();
   } else if (cmd === PLAYER_COMMAND.SEEK_BACK || cmd === PLAYER_COMMAND.SEEK_FORWARD) {
