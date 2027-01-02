@@ -109,14 +109,21 @@ export {
 } from './playerChromeCopy.ts';
 export { SbcAudioMiniPlayer } from './audio/SbcAudioMiniPlayer.ts';
 export {
+  DEFAULT_LIVE_LABELS,
+  LIVE_LABEL_KEY,
+  LIVE_LABEL_KEYS,
   LIVE_TV_GUIDE_STYLES,
   SbcLiveCountdown,
   SbcLiveTvGuide,
   SbcSyncPlayPanel,
   bindLiveTvGuideEvents,
   computeLiveEventStatus,
+  isLiveLabelKey,
+  resolveLiveCopy,
   type LiveChannelLike,
+  type LiveCopyTranslator,
   type LiveEventInfo,
+  type LiveLabelKey,
   type LiveProgramLike,
   type LiveTimerLike,
   type SyncPlayPanelState,

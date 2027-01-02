@@ -11,6 +11,7 @@ import {
 import { subscribeTheme } from '@openwebclient/ui-kit/theme';
 import { renderCarouselCardHtml, type CarouselCardItem } from './helpers/carouselCardMarkup.ts';
 import { CAROUSEL_STYLES } from './helpers/carouselStyles.ts';
+import { CATALOG_DETAILS_LABEL_KEY, resolveCatalogDetailsCopy } from '../catalogDetailsCopy.ts';
 
 export type { CarouselCardItem } from './helpers/carouselCardMarkup.ts';
 
@@ -75,20 +76,26 @@ export class SbcCarousel extends BaseElement {
     const root = ensureShadowRoot(this);
     if (!root) return;
 
-    const title = this._title || this.getAttribute('title') || 'Catalog Rail';
+    const title = this._title || this.getAttribute('title') || resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.CAROUSEL_TITLE_FALLBACK);
     const items = this._items || [];
+    const titleUnit = items.length === 1
+      ? resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.CAROUSEL_TITLE_SINGULAR)
+      : resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.CAROUSEL_TITLE_PLURAL);
+    const scrollPrefix = escapeHtml(resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.CAROUSEL_SCROLL_PREFIX));
+    const scrollLeft = escapeHtml(resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.CAROUSEL_SCROLL_LEFT));
+    const scrollRight = escapeHtml(resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.CAROUSEL_SCROLL_RIGHT));
 
     root.innerHTML = `
       <section style="contain-intrinsic-size:auto ${this._lockedHeightPx}px">
         <div class="row-head">
           <h3>${escapeHtml(title)}</h3>
           <div class="row-meta">
-            <span class="count">${items.length} title${items.length === 1 ? '' : 's'}</span>
+            <span class="count">${items.length} ${escapeHtml(titleUnit)}</span>
             ${
               items.length > 2
                 ? `<div class="rail-controls">
-                    <button type="button" class="rail-nav" data-scroll="-1" aria-label="Scroll ${escapeHtml(title)} left">${CHEVRON_LEFT_SVG}</button>
-                    <button type="button" class="rail-nav" data-scroll="1" aria-label="Scroll ${escapeHtml(title)} right">${CHEVRON_RIGHT_SVG}</button>
+                    <button type="button" class="rail-nav" data-scroll="-1" aria-label="${scrollPrefix} ${escapeHtml(title)} ${scrollLeft}">${CHEVRON_LEFT_SVG}</button>
+                    <button type="button" class="rail-nav" data-scroll="1" aria-label="${scrollPrefix} ${escapeHtml(title)} ${scrollRight}">${CHEVRON_RIGHT_SVG}</button>
                   </div>`
                 : ''
             }

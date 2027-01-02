@@ -1,6 +1,7 @@
 import { ARIA_STATE_ATTR } from '@openwebclient/ui-kit/dom-utils';
 import { HERO_BUSY_ACTION, type HeroBusyAction } from '../catalogEnums.ts';
 import { HERO_ICONS } from './heroStyles.ts';
+import { CATALOG_DETAILS_LABEL_KEY, resolveCatalogDetailsCopy } from '../../catalogDetailsCopy.ts';
 
 /** Text and button state mirrored into an already-rendered `SbcHero` while an ambient preview keeps playing. */
 export interface HeroDomPatchInput {
@@ -31,7 +32,7 @@ const syncHeroButtons = (input: HeroDomPatchInput): void => {
     }
 
     const playSpan = playBtn.querySelector('span');
-    if (playSpan) playSpan.textContent = busy === HERO_BUSY_ACTION.PLAY ? 'Loading…' : playCtaLabel;
+    if (playSpan) playSpan.textContent = busy === HERO_BUSY_ACTION.PLAY ? resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.HERO_LOADING) : playCtaLabel;
   }
 
   const wlBtn = root.querySelector('button[data-action="watchlist"]');
@@ -46,14 +47,25 @@ const syncHeroButtons = (input: HeroDomPatchInput): void => {
       wlBtn.removeAttribute(ARIA_STATE_ATTR.BUSY);
     }
 
-    const wlLabel = busy === HERO_BUSY_ACTION.WATCHLIST ? 'Updating…' : listed ? 'Remove from List' : 'Add to List';
+    const wlLabel = busy === HERO_BUSY_ACTION.WATCHLIST
+      ? resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.HERO_UPDATING)
+      : listed
+        ? resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.HERO_REMOVE_LIST)
+        : resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.HERO_ADD_LIST);
     wlBtn.innerHTML = `${listed ? '✓' : HERO_ICONS.plus}<span>${wlLabel}</span>`;
   }
 
   const muteBtn = root.querySelector('[data-preview-mute]');
   if (muteBtn) {
-    const muteLabel = muted ? 'Muted' : 'Sound';
-    muteBtn.setAttribute('aria-label', muted ? 'Unmute preview' : 'Mute preview');
+    const muteLabel = muted
+      ? resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.HERO_MUTED)
+      : resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.HERO_SOUND);
+    muteBtn.setAttribute(
+      'aria-label',
+      muted
+        ? resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.HERO_UNMUTE_ARIA)
+        : resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.HERO_MUTE_ARIA),
+    );
     muteBtn.innerHTML = `${muted ? HERO_ICONS.volOff : HERO_ICONS.volOn}<span>${muteLabel}</span>`;
   }
 };

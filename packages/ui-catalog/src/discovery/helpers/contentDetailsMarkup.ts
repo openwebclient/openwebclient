@@ -1,4 +1,5 @@
 import { escapeHtml, sanitizeCssUrl } from '@openwebclient/ui-kit/dom-utils';
+import { CATALOG_DETAILS_LABEL_KEY, resolveCatalogDetailsCopy } from '../../catalogDetailsCopy.ts';
 import {
   CONTENT_DETAILS_KIND,
   DETAILS_BUSY_ACTION,
@@ -43,30 +44,30 @@ export const resolveContentDetailsKind = (item: ContentDetailsItem): ContentDeta
 const resolveBadgeText = (kind: ContentDetailsKind, collectionCount: number): string => {
   switch (kind) {
     case CONTENT_DETAILS_KIND.AUDIO:
-      return 'MUSIC TRACK';
+      return resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_BADGE_AUDIO);
     case CONTENT_DETAILS_KIND.COLLECTION:
-      return `LIBRARY COLLECTION · ${collectionCount} TITLES AVAILABLE`;
+      return `${resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_BADGE_COLLECTION_PREFIX)} ${collectionCount} ${resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_BADGE_COLLECTION_SUFFIX)}`;
     case CONTENT_DETAILS_KIND.SERIES:
-      return 'SERIES';
+      return resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_BADGE_SERIES);
     case CONTENT_DETAILS_KIND.LIVE:
-      return 'LIVE BROADCAST';
+      return resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_BADGE_LIVE);
     case CONTENT_DETAILS_KIND.MOVIE:
-      return 'FEATURE FILM';
+      return resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_BADGE_MOVIE);
   }
 };
 
 const resolvePrimaryCta = (kind: ContentDetailsKind): string => {
   switch (kind) {
     case CONTENT_DETAILS_KIND.AUDIO:
-      return 'Play Track';
+      return resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_CTA_AUDIO);
     case CONTENT_DETAILS_KIND.COLLECTION:
-      return 'Play Featured Title';
+      return resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_CTA_COLLECTION);
     case CONTENT_DETAILS_KIND.SERIES:
-      return 'Play S1:E1';
+      return resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_CTA_SERIES);
     case CONTENT_DETAILS_KIND.LIVE:
-      return 'Watch Live Broadcast';
+      return resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_CTA_LIVE);
     case CONTENT_DETAILS_KIND.MOVIE:
-      return 'Play Movie';
+      return resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_CTA_MOVIE);
   }
 };
 
@@ -91,22 +92,22 @@ export const renderContentDetailsHtml = (item: ContentDetailsItem, inWatchlist: 
 
   const metaParts =
     resolvedKind === CONTENT_DETAILS_KIND.COLLECTION
-      ? [`${collectionItems.length} Titles Available`, ...(item.genres ?? []).slice(0, 3)]
+      ? [`${collectionItems.length} ${resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_TITLES_AVAILABLE_SUFFIX)}`, ...(item.genres ?? []).slice(0, 3)]
       : resolvedKind === CONTENT_DETAILS_KIND.LIVE
-        ? [item.liveChannelName || '24/7 Live Channel', 'LIVE', item.rating || 'NR']
+        ? [item.liveChannelName || resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_LIVE_CHANNEL_FALLBACK), 'LIVE', item.rating || resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.CAROUSEL_RATING_FALLBACK)]
         : [
-            item.rating || 'NR', item.year ? String(item.year) : '', item.durationLabel || '',
-            seasons.length > 0 ? `${seasons.length} season(s)` : '',
-            episodes.length > 0 ? `${episodes.length} episodes` : '',
+            item.rating || resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.CAROUSEL_RATING_FALLBACK), item.year ? String(item.year) : '', item.durationLabel || '',
+            seasons.length > 0 ? `${seasons.length} ${resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_SEASONS_SUFFIX)}` : '',
+            episodes.length > 0 ? `${episodes.length} ${resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_EPISODES_SUFFIX)}` : '',
           ].filter(Boolean);
 
   const bodySections = renderDetailsBodySections(resolvedKind, item, seasons, episodes, schedule, collectionItems, busy?.episodeId);
   const ba = busy?.action ?? null;
   const bb = (action: string): string => ba === action ? ' aria-disabled="true" aria-busy="true"' : '';
 
-  const pl = ba === DETAILS_BUSY_ACTION.PLAY ? 'Loading…' : primaryCta;
-  const wl = ba === DETAILS_BUSY_ACTION.WATCHLIST ? 'Updating…' : inWatchlist ? '✓ Remove from List' : '+ Add to List';
-  const dl = ba === DETAILS_BUSY_ACTION.DOWNLOAD ? 'Downloading…' : 'Download Offline';
+  const pl = ba === DETAILS_BUSY_ACTION.PLAY ? resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.HERO_LOADING) : primaryCta;
+  const wl = ba === DETAILS_BUSY_ACTION.WATCHLIST ? resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.HERO_UPDATING) : inWatchlist ? `✓ ${resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.HERO_REMOVE_LIST)}` : `+ ${resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.HERO_ADD_LIST)}`;
+  const dl = ba === DETAILS_BUSY_ACTION.DOWNLOAD ? resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_DOWNLOADING) : resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_DOWNLOAD_OFFLINE);
 
   const actionsHtml = resolvedKind === CONTENT_DETAILS_KIND.COLLECTION
     ? (collectionItems.length > 0 ? `<div class="actions"><button type="button" class="primary" data-action="play"${bb(DETAILS_BUSY_ACTION.PLAY)}>${pl}</button></div>` : '')
@@ -116,7 +117,7 @@ export const renderContentDetailsHtml = (item: ContentDetailsItem, inWatchlist: 
     <div class="panel" data-content-kind="${resolvedKind}">
       ${renderBreadcrumbsHtml(item.breadcrumbs ?? [])}
       <div class="hero-band" style="${backdropStyle}">
-        ${item.posterUrl ? `<img class="poster" src="${escapeHtml(item.posterUrl)}" alt="${escapeHtml(item.title || 'Poster')}" />` : ''}
+        ${item.posterUrl ? `<img class="poster" src="${escapeHtml(item.posterUrl)}" alt="${escapeHtml(item.title || resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_POSTER_ALT_FALLBACK))}" />` : ''}
         <div>
           <span class="kind-badge">${escapeHtml(badgeText)}</span>
           <h2>${escapeHtml(item.title)}</h2>

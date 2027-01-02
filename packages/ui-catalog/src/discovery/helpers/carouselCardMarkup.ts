@@ -1,5 +1,6 @@
 import { escapeHtml, sanitizeCssUrl } from '@openwebclient/ui-kit/dom-utils';
 import { getActiveTheme } from '@openwebclient/ui-kit/theme';
+import { CATALOG_DETAILS_LABEL_KEY, resolveCatalogDetailsCopy } from '../../catalogDetailsCopy.ts';
 
 /** Focusable catalog rail card item rendered inside `SbcCarousel`. */
 export interface CarouselCardItem {
@@ -42,14 +43,14 @@ export const renderCarouselCardHtml = (item: CarouselCardItem): string => {
 
   return `<button type="button" class="card" data-focusable="true" data-id="${escapeHtml(item.id)}">
     <div class="thumb" style="${thumbBg}">
-      <span class="kind">${escapeHtml(item.kind || 'MEDIA')}</span>
+      <span class="kind">${escapeHtml(item.kind || resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.CAROUSEL_KIND_FALLBACK))}</span>
       <span class="dur${isLive ? ' live' : ''}">${escapeHtml(durText)}</span>
       <span class="thumb-play" aria-hidden="true">${PLAY_TRIANGLE_SVG}</span>
       ${pct > 0 ? `<div class="progress-track" aria-hidden="true"><div class="progress-fill" style="width:${pct}%"></div></div>` : ''}
     </div>
     <div class="info">
       <div class="title">${escapeHtml(item.title)}</div>
-      <div class="meta">${escapeHtml(item.rating || 'NR')}${escapeHtml(yearPart)}</div>
+      <div class="meta">${escapeHtml(item.rating || resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.CAROUSEL_RATING_FALLBACK))}${escapeHtml(yearPart)}</div>
     </div>
   </button>`;
 };

@@ -1,4 +1,5 @@
-import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue, tComponent } from '@openwebclient/ui-kit/dom-utils';
+import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml, readElementValue } from '@openwebclient/ui-kit/dom-utils';
+import { CATALOG_LABEL_KEY, resolveCatalogCopy, type CatalogLabelKey } from '../catalogCopy.ts';
 import {
   CATALOG_AUDIO_FILTER,
   CATALOG_EVENT,
@@ -62,18 +63,19 @@ export class SbcCatalogFilterBar extends BaseElement {
     const root = ensureShadowRoot(this);
     if (!root) return;
     const f = this.#filters;
+    const copy = (key: CatalogLabelKey): string => resolveCatalogCopy(key);
     const sel = (id: string, opts: ReadonlyArray<[string, string]>, cur: string) =>
       `<select id="${id}">${opts.map(([v, l]) => `<option value="${escapeHtml(v)}" ${cur === v ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('')}</select>`;
 
     root.innerHTML = `<style>${FILTER_CSS}</style>
-      <section class="bar" aria-label="Catalog Filters">
-        <strong>${escapeHtml(tComponent('catalog.filters', 'Filters'))}</strong>
-        <label>Audio ${sel('f-audio', [['all', 'Sub & Dub'], ['sub', 'Subtitled'], ['dub', 'Dubbed']], f.audio)}</label>
-        <label>Type ${sel('f-type', [['all', 'All'], ['series', 'Series'], ['movie', 'Movies'], ['music', 'Music']], f.mediaType)}</label>
-        <label>Season ${sel('f-season', [['all', 'All'], ['winter', 'Winter'], ['spring', 'Spring'], ['summer', 'Summer'], ['fall', 'Fall']], f.season)}</label>
-        <label>Genre ${sel('f-genre', this.#genres.map((g) => [g, g === 'all' ? 'All Genres' : g]), f.genre)}</label>
-        <label>Sort ${sel('f-sort', [['popular', 'Popular'], ['newest', 'Newly Added'], ['alphabetical', 'A-Z']], f.sort)}</label>
-        <button id="btn-reset" type="button">Reset</button>
+      <section class="bar" aria-label="${escapeHtml(copy(CATALOG_LABEL_KEY.FILTER_ARIA))}">
+        <strong>${escapeHtml(copy(CATALOG_LABEL_KEY.FILTER_TITLE))}</strong>
+        <label>${escapeHtml(copy(CATALOG_LABEL_KEY.FILTER_AUDIO))} ${sel('f-audio', [['all', copy(CATALOG_LABEL_KEY.FILTER_AUDIO_ALL)], ['sub', copy(CATALOG_LABEL_KEY.FILTER_AUDIO_SUB)], ['dub', copy(CATALOG_LABEL_KEY.FILTER_AUDIO_DUB)]], f.audio)}</label>
+        <label>${escapeHtml(copy(CATALOG_LABEL_KEY.FILTER_TYPE))} ${sel('f-type', [['all', copy(CATALOG_LABEL_KEY.FILTER_TYPE_ALL)], ['series', copy(CATALOG_LABEL_KEY.FILTER_TYPE_SERIES)], ['movie', copy(CATALOG_LABEL_KEY.FILTER_TYPE_MOVIES)], ['music', copy(CATALOG_LABEL_KEY.FILTER_TYPE_MUSIC)]], f.mediaType)}</label>
+        <label>${escapeHtml(copy(CATALOG_LABEL_KEY.FILTER_SEASON))} ${sel('f-season', [['all', copy(CATALOG_LABEL_KEY.FILTER_TYPE_ALL)], ['winter', copy(CATALOG_LABEL_KEY.FILTER_SEASON_WINTER)], ['spring', copy(CATALOG_LABEL_KEY.FILTER_SEASON_SPRING)], ['summer', copy(CATALOG_LABEL_KEY.FILTER_SEASON_SUMMER)], ['fall', copy(CATALOG_LABEL_KEY.FILTER_SEASON_FALL)]], f.season)}</label>
+        <label>${escapeHtml(copy(CATALOG_LABEL_KEY.FILTER_GENRE))} ${sel('f-genre', this.#genres.map((g) => [g, g === 'all' ? copy(CATALOG_LABEL_KEY.FILTER_GENRE_ALL) : g]), f.genre)}</label>
+        <label>${escapeHtml(copy(CATALOG_LABEL_KEY.FILTER_SORT))} ${sel('f-sort', [['popular', copy(CATALOG_LABEL_KEY.FILTER_SORT_POPULAR)], ['newest', copy(CATALOG_LABEL_KEY.FILTER_SORT_NEWEST)], ['alphabetical', copy(CATALOG_LABEL_KEY.FILTER_SORT_ALPHA)]], f.sort)}</label>
+        <button id="btn-reset" type="button">${escapeHtml(copy(CATALOG_LABEL_KEY.FILTER_RESET))}</button>
       </section>`;
 
     const emitChange = () => {

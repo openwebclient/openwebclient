@@ -1,4 +1,5 @@
 import { BaseElement, emitComponentEvent, ensureShadowRoot, escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { CATALOG_LABEL_KEY, resolveCatalogCopy, type CatalogLabelKey } from '../catalogCopy.ts';
 
 /** Poster and trailer media URLs bound to a hover/focus `SbcTrailerPreview` card. */
 export interface TrailerPreviewInput {
@@ -64,18 +65,20 @@ export class SbcTrailerPreview extends BaseElement {
     const root = ensureShadowRoot(this);
     if (!root) return;
     const { title, posterUrl = '', trailerUrl = '' } = this.#item;
+    const copy = (key: CatalogLabelKey): string => escapeHtml(resolveCatalogCopy(key));
+    const fallbackTitle = resolveCatalogCopy(CATALOG_LABEL_KEY.TRAILER_ALT_FALLBACK);
     const media = this.#active && trailerUrl
       ? `<video id="preview-video" src="${escapeHtml(trailerUrl)}" autoplay playsinline loop ${this.#muted ? 'muted' : ''}></video>`
-      : `<img src="${escapeHtml(posterUrl)}" alt="${escapeHtml(title || 'Trailer preview')}" />`;
+      : `<img src="${escapeHtml(posterUrl)}" alt="${escapeHtml(title || fallbackTitle)}" />`;
 
     root.innerHTML = `<style>${PREVIEW_CSS}</style>
-      <div class="box" tabindex="0" aria-label="${escapeHtml(title || 'Trailer preview')}">
+      <div class="box" tabindex="0" aria-label="${escapeHtml(title || fallbackTitle)}">
         ${media}
         <div class="hud">
           <strong>${escapeHtml(title)}</strong>
           <div>
-            ${this.#active ? `<button id="btn-mute" type="button">${this.#muted ? 'Unmute' : 'Mute'}</button>` : ''}
-            <button id="btn-toggle" type="button">${this.#active ? 'Stop' : 'Preview'}</button>
+            ${this.#active ? `<button id="btn-mute" type="button">${this.#muted ? copy(CATALOG_LABEL_KEY.TRAILER_UNMUTE) : copy(CATALOG_LABEL_KEY.TRAILER_MUTE)}</button>` : ''}
+            <button id="btn-toggle" type="button">${this.#active ? copy(CATALOG_LABEL_KEY.TRAILER_STOP) : copy(CATALOG_LABEL_KEY.TRAILER_PREVIEW)}</button>
           </div>
         </div>
       </div>`;

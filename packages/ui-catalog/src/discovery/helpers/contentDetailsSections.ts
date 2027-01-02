@@ -1,5 +1,6 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import { type ContentDetailsKind } from '../catalogEnums.ts';
+import { CATALOG_DETAILS_LABEL_KEY, resolveCatalogDetailsCopy } from '../../catalogDetailsCopy.ts';
 import {
   renderFeaturedEpisodeHtml,
   type ContentEpisodeLike,
@@ -68,17 +69,17 @@ export const renderBreadcrumbsHtml = (crumbs: ReadonlyArray<ContentBreadcrumb>):
         : `<span class="crumb-current" aria-current="page">${escapeHtml(crumb.label)}</span>`;
     return `${idx > 0 ? '<span class="crumb-sep" aria-hidden="true">/</span>' : ''}${node}`;
   });
-  return `<nav class="breadcrumbs" aria-label="Breadcrumb">${parts.join('')}</nav>`;
+  return `<nav class="breadcrumbs" aria-label="${escapeHtml(resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_BREADCRUMB_ARIA))}">${parts.join('')}</nav>`;
 };
 
 export const renderCollectionGridHtml = (items: ReadonlyArray<ContentCollectionItem>): string => {
-  if (items.length === 0) return '<p class="empty-note">No titles available in this collection yet.</p>';
+  if (items.length === 0) return `<p class="empty-note">${escapeHtml(resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_COLLECTION_EMPTY))}</p>`;
   return `<div class="collection-grid">${items
     .map((entry) => {
       const art = entry.backdropUrl || entry.posterUrl;
       const thumb = art
         ? `<img class="col-thumb" src="${escapeHtml(art)}" alt="${escapeHtml(entry.title)}" loading="lazy" />`
-        : `<div class="col-thumb col-fallback">${escapeHtml(entry.kind || 'MEDIA')}</div>`;
+        : `<div class="col-thumb col-fallback">${escapeHtml(entry.kind || resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.CAROUSEL_KIND_FALLBACK))}</div>`;
       const meta = [entry.kind, entry.year, entry.durationLabel || entry.rating].filter(Boolean).join(' · ');
       return `<button type="button" class="collection-card" data-collection-item="${escapeHtml(entry.id)}" data-focusable="true">
         ${thumb}
@@ -102,12 +103,12 @@ export const renderDetailsBodySections = (
   if (item.featuredEpisode) sections.push(renderFeaturedEpisodeHtml(item.featuredEpisode, busyEpisodeId));
 
   if (resolvedKind === 'live' && schedule.length > 0) {
-    sections.push(`<div class="schedule-block"><h3 class="sec-title">Up Next &amp; Broadcast Schedule</h3><ul class="ep-list">${schedule
+    sections.push(`<div class="schedule-block"><h3 class="sec-title">${escapeHtml(resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_SCHEDULE_TITLE))}</h3><ul class="ep-list">${schedule
       .map((row) => `<li class="sched-row"><span class="ep-num">${escapeHtml(row.timeLabel)}</span><span>${escapeHtml(row.title)}</span></li>`).join('')}</ul></div>`);
   }
 
   if (seasons.length > 0) {
-    sections.push(`<div class="seasons" role="tablist" aria-label="Seasons">${seasons
+    sections.push(`<div class="seasons" role="tablist" aria-label="${escapeHtml(resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_SEASONS_ARIA))}">${seasons
       .map((s) => `<button type="button" role="tab" aria-selected="${s.id === item.activeSeasonId ? 'true' : 'false'}" class="${s.id === item.activeSeasonId ? 'season-active' : ''}" data-season="${escapeHtml(s.id)}">${escapeHtml(s.title)}</button>`).join('')}</div>`);
   }
 
@@ -118,7 +119,11 @@ export const renderDetailsBodySections = (
       const busy = busyEpisodeId === ep.id;
 
       const code = `E${String(ep.episodeNumber ?? idx + 1).padStart(2, '0')}`;
-      const badge = busy ? 'Loading…' : ep.watched ? '✓ Watched' : ep.durationLabel || '24m';
+      const badge = busy
+        ? resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.HERO_LOADING)
+        : ep.watched
+          ? resolveCatalogDetailsCopy(CATALOG_DETAILS_LABEL_KEY.DETAILS_WATCHED)
+          : ep.durationLabel || '24m';
 
       return `<li><button type="button" class="ep-btn" data-episode="${escapeHtml(ep.id)}"${busy ? ' aria-disabled="true" aria-busy="true"' : ''}><span class="ep-num">${code}</span><span>${escapeHtml(ep.title)}</span><span class="ep-meta">${escapeHtml(badge)}</span>${pct > 0 ? `<span class="ep-bar"><span class="ep-bar-fill" style="width:${pct}%"></span></span>` : ''}</button></li>`;
     }).join('')}</ul>`);
