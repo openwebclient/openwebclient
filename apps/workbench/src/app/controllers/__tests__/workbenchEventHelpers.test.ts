@@ -4,6 +4,7 @@ import { PLAYER_COMMAND } from '@openwebclient/app-kit/player';
 import { asDomDouble } from '#test-harness';
 import { SAMPLE_ITEMS } from '#workbench-sample-items';
 import {
+  WORKBENCH_DATA_ATTR,
   WORKBENCH_DATA_TARGET,
   WORKBENCH_DOM_EVENT,
   WORKBENCH_ELEMENT_ID,
@@ -58,11 +59,17 @@ describe('workbench/events/workbenchEventHelpers', () => {
     }
   });
 
-  it('derives coupled data targets, container IDs, and window event names without click constant theater', () => {
+  it('derives coupled data targets, container IDs, and window event names without click/keydown constant theater', () => {
     assert.deepEqual(WORKBENCH_ELEMENT_ID, {
       BROWSE_FILTERS: 'browse-filters',
       BROWSE_SCALE: 'browse-scale',
       COMIC_PICKER: 'comic-picker',
+    });
+    assert.deepEqual(WORKBENCH_DATA_ATTR, {
+      CATEGORY: 'data-category',
+      SCALE: 'data-scale',
+      NAV_PATH: 'data-nav-path',
+      COMIC: 'data-comic',
     });
     assert.deepEqual(WORKBENCH_DATA_TARGET.CATEGORY_BUTTON, {
       attr: 'data-category',
@@ -80,5 +87,6 @@ describe('workbench/events/workbenchEventHelpers', () => {
       datasetKey: 'comic',
     });
     assert.equal('CLICK' in WORKBENCH_DOM_EVENT, false);
+    assert.equal('KEYDOWN' in WORKBENCH_DOM_EVENT, false);
   });
 });

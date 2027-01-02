@@ -1,3 +1,7 @@
+import { WORKBENCH_DATA_ATTR, WORKBENCH_ELEMENT_ID } from '../../shared/index.ts';
+
+export { WORKBENCH_DATA_ATTR, WORKBENCH_ELEMENT_ID };
+
 /** Coupled `data-*` attribute, CSS selector, and `dataset` key for delegated event targets. */
 export interface WorkbenchDataTarget {
   readonly attr: string;
@@ -22,21 +26,13 @@ const createDataTarget = (attr: string, tag = ''): WorkbenchDataTarget =>
 
 /** Canonical window DOM event names bound by workbench event helper controllers. */
 export const WORKBENCH_DOM_EVENT = /*#__PURE__*/ Object.freeze({
-  KEYDOWN: 'keydown',
   PAGESHOW: 'pageshow',
-} as const);
-
-/** Canonical container element IDs queried by workbench event delegation handlers. */
-export const WORKBENCH_ELEMENT_ID = /*#__PURE__*/ Object.freeze({
-  BROWSE_FILTERS: 'browse-filters',
-  BROWSE_SCALE: 'browse-scale',
-  COMIC_PICKER: 'comic-picker',
 } as const);
 
 /** Coupled `data-*` targets queried and read by workbench delegated click handlers. */
 export const WORKBENCH_DATA_TARGET = /*#__PURE__*/ Object.freeze({
-  CATEGORY_BUTTON: createDataTarget('data-category', 'button'),
-  SCALE_BUTTON: createDataTarget('data-scale', 'button'),
-  NAV_PATH: createDataTarget('data-nav-path'),
-  COMIC_BUTTON: createDataTarget('data-comic', 'button'),
+  CATEGORY_BUTTON: createDataTarget(WORKBENCH_DATA_ATTR.CATEGORY, 'button'),
+  SCALE_BUTTON: createDataTarget(WORKBENCH_DATA_ATTR.SCALE, 'button'),
+  NAV_PATH: createDataTarget(WORKBENCH_DATA_ATTR.NAV_PATH),
+  COMIC_BUTTON: createDataTarget(WORKBENCH_DATA_ATTR.COMIC, 'button'),
 } as const);

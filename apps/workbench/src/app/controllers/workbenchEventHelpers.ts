@@ -56,10 +56,10 @@ export const bindFilterAndWindowEvents = (opts: {
   }
 
   const onPageShow = (): void => { opts.router.resolveCurrent(); };
-  window.addEventListener(WORKBENCH_DOM_EVENT.KEYDOWN, opts.onKeyDown);
+  window.addEventListener('keydown', opts.onKeyDown);
   window.addEventListener(WORKBENCH_DOM_EVENT.PAGESHOW, onPageShow);
   disposers.push(() => {
-    window.removeEventListener(WORKBENCH_DOM_EVENT.KEYDOWN, opts.onKeyDown);
+    window.removeEventListener('keydown', opts.onKeyDown);
     window.removeEventListener(WORKBENCH_DOM_EVENT.PAGESHOW, onPageShow);
   });
 

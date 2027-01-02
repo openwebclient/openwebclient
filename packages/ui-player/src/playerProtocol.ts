@@ -1,10 +1,12 @@
 import { KEYBOARD_KEY } from '@openwebclient/data-types/keyboard';
+import { PLAYER_COMMAND, type PlayerCommand } from '@openwebclient/data-types/player';
+import { SBC_EVENTS } from '@openwebclient/ui-tokens/events';
 
 /** Canonical `sbc-*` custom DOM events emitted by `<sbc-video-player>` and its sub-elements. */
 export const PLAYER_DOM_EVENT = /*#__PURE__*/ Object.freeze({
-  ACTION: 'sbc-player-action',
+  ACTION: SBC_EVENTS.PLAYER_ACTION,
   TIMEUPDATE: 'sbc-player-timeupdate',
-  ENDED: 'sbc-player-ended',
+  ENDED: SBC_EVENTS.PLAYER_ENDED,
   OPEN_URL: 'sbc-player-open-url',
   AUTOPLAY_CHANGE: 'sbc-autoplay-change',
   SUBTITLE_STATUS: 'sbc-subtitle-status',
@@ -71,9 +73,13 @@ export const PLAYER_SHORTCUT_KEY = /*#__PURE__*/ Object.freeze({
   CAPTIONS: 'c',
 } as const);
 
+/** Builds a `<button data-cmd="...">` selector for a canonical player command. */
+export const playerCommandSelector = (command: PlayerCommand): string =>
+  `button[${PLAYER_DATA_ATTR.CMD}="${command}"]`;
+
 /** Canonical control-row selectors queried by `<sbc-video-player>` keyboard focus navigation. */
 export const PLAYER_CONTROL_SELECTOR = /*#__PURE__*/ Object.freeze({
-  SEEK_BACK: 'button[data-cmd="seek-back"]',
-  SEEK_FORWARD: 'button[data-cmd="seek-forward"]',
-  DOWNLOAD: 'button[data-cmd="download"]',
+  SEEK_BACK: playerCommandSelector(PLAYER_COMMAND.SEEK_BACK),
+  SEEK_FORWARD: playerCommandSelector(PLAYER_COMMAND.SEEK_FORWARD),
+  DOWNLOAD: playerCommandSelector(PLAYER_COMMAND.DOWNLOAD),
 } as const);

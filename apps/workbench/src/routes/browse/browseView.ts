@@ -6,7 +6,11 @@ import { renderSharedBrowseView } from '@openwebclient/app-kit/views/catalog';
 import { ensureSharedChildEl, renderSharedPanelHeader } from '@openwebclient/app-kit/views/dom';
 import type { SbcRecyclerRail } from '@openwebclient/ui-recycler';
 import { appendWorkbenchLoadClones } from '../../features/catalog/index.ts';
-import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
+import {
+  WORKBENCH_DATA_ATTR,
+  WORKBENCH_ELEMENT_ID,
+  type WorkbenchViewRenderContext,
+} from '../../shared/index.ts';
 import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 
 const pillsHtml = (
@@ -17,7 +21,7 @@ const pillsHtml = (
   items
     .map(
       ([v, l]) =>
-        `<button type="button" class="sbc-action-pill filter-pill${String(v) === active ? ' active' : ''}" data-${attr}="${v}" data-focusable="true">${l}</button>`,
+        `<button type="button" class="sbc-action-pill filter-pill${String(v) === active ? ' active' : ''}" ${attr}="${v}" data-focusable="true">${l}</button>`,
     )
     .join('');
 
@@ -31,20 +35,20 @@ export const renderBrowseView = (ctx: WorkbenchViewRenderContext): void => {
     'Filter titles by genre or benchmark virtualized <sbc-recycler-rail> load-test modes.',
   );
 
-  const filtersEl = ensureSharedChildEl(host, '#browse-filters', 'div', (el) => {
-    el.id = 'browse-filters';
+  const filtersEl = ensureSharedChildEl(host, `#${WORKBENCH_ELEMENT_ID.BROWSE_FILTERS}`, 'div', (el) => {
+    el.id = WORKBENCH_ELEMENT_ID.BROWSE_FILTERS;
     el.className = 'filter-row';
     el.setAttribute('role', 'radiogroup');
     el.setAttribute('aria-label', 'Filter catalog by genre');
-    el.innerHTML = pillsHtml(CATALOG_GENRE_FILTERS, 'category', ctx.activeCategory);
+    el.innerHTML = pillsHtml(CATALOG_GENRE_FILTERS, WORKBENCH_DATA_ATTR.CATEGORY, ctx.activeCategory);
   });
 
-  const scaleEl = ensureSharedChildEl(host, '#browse-scale', 'div', (el) => {
-    el.id = 'browse-scale';
+  const scaleEl = ensureSharedChildEl(host, `#${WORKBENCH_ELEMENT_ID.BROWSE_SCALE}`, 'div', (el) => {
+    el.id = WORKBENCH_ELEMENT_ID.BROWSE_SCALE;
     el.className = 'filter-row';
     el.setAttribute('role', 'radiogroup');
     el.setAttribute('aria-label', 'Catalog load-test scale');
-    el.innerHTML = pillsHtml(CATALOG_LOAD_TEST_SCALES, 'scale', String(ctx.activeScale));
+    el.innerHTML = pillsHtml(CATALOG_LOAD_TEST_SCALES, WORKBENCH_DATA_ATTR.SCALE, String(ctx.activeScale));
   });
 
   const browseEl = ensureSharedChildEl<SbcRecyclerRail>(host, '#browse-carousel', SBC_TAGS.RECYCLER_RAIL, (el) => {

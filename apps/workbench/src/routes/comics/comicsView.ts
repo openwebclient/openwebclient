@@ -1,7 +1,7 @@
 import { renderSharedComicsView } from '@openwebclient/app-kit/reader';
 import { ensureSharedChildEl, renderSharedPanelHeader } from '@openwebclient/app-kit/views/dom';
 import { COMIC_SERIES_ITEMS } from '@openwebclient/backend-mock';
-import type { WorkbenchViewRenderContext } from '../../shared/index.ts';
+import { WORKBENCH_ELEMENT_ID, type WorkbenchViewRenderContext } from '../../shared/index.ts';
 
 /** Renders the `/comics` series catalog picker view. */
 export const renderComicsView = (ctx: WorkbenchViewRenderContext): void => {
@@ -13,8 +13,8 @@ export const renderComicsView = (ctx: WorkbenchViewRenderContext): void => {
     'Browse copyright-safe & public-domain webcomics, Golden Age issues, and right-to-left (RTL) manga series.',
   );
 
-  const comicPickerEl = ensureSharedChildEl(host, '#comic-picker', 'div', (el) => {
-    el.id = 'comic-picker';
+  const comicPickerEl = ensureSharedChildEl(host, `#${WORKBENCH_ELEMENT_ID.COMIC_PICKER}`, 'div', (el) => {
+    el.id = WORKBENCH_ELEMENT_ID.COMIC_PICKER;
     el.setAttribute('role', 'region');
     el.setAttribute('aria-label', 'Comics and Manga series catalog');
   });
