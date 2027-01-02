@@ -1,13 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  DOWNLOAD_ITEM_SOURCE,
+  DOWNLOAD_ITEM_SOURCES,
+  isDownloadItemSource,
   isMediaErrorCode,
   isPlaybackStatus,
   isPlayerEvent,
+  isPlayItemSource,
   isPlayMethod,
   MEDIA_ERROR_CODE,
   MEDIA_ERROR_CODES,
   MEDIA_ERROR_NAME,
+  PLAY_ITEM_SOURCE,
+  PLAY_ITEM_SOURCES,
   PLAY_METHOD,
   PLAY_METHODS,
   PLAYBACK_EVENT_PREFIX,
@@ -151,5 +157,19 @@ describe('data-types/player', () => {
     assert.equal(isMediaErrorCode(MEDIA_ERROR_CODE.DECODE), true);
     assert.equal(isMediaErrorCode(99), false);
     assert.equal(isMediaErrorCode('3'), false);
+
+    assert.equal(Object.isFrozen(PLAY_ITEM_SOURCE), true);
+    assert.equal(Object.isFrozen(PLAY_ITEM_SOURCES), true);
+    assert.equal(isPlayItemSource(PLAY_ITEM_SOURCE.HERO), true);
+    assert.equal(isPlayItemSource(PLAY_ITEM_SOURCE.DETAILS_EPISODE), true);
+    assert.equal(isPlayItemSource('unknown'), false);
+    assert.equal(isPlayItemSource(null), false);
+
+    assert.equal(Object.isFrozen(DOWNLOAD_ITEM_SOURCE), true);
+    assert.equal(Object.isFrozen(DOWNLOAD_ITEM_SOURCES), true);
+    assert.equal(isDownloadItemSource(DOWNLOAD_ITEM_SOURCE.DETAILS), true);
+    assert.equal(isDownloadItemSource(DOWNLOAD_ITEM_SOURCE.PLAYER), true);
+    assert.equal(isDownloadItemSource('hero'), false);
+    assert.equal(isDownloadItemSource(undefined), false);
   });
 });

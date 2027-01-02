@@ -32,18 +32,19 @@ export {
   type AppDevToolsContext, type AppDevToolsEventBindings, type AppDevToolsHandle,
 } from './devtools/index.ts';
 export {
-  CATALOG_CATEGORY_LABELS, CATALOG_GENRE_FILTERS, CATALOG_LOAD_TEST_SCALES,
+  CATALOG_CATEGORY_ID, CATALOG_CATEGORY_IDS, CATALOG_CATEGORY_LABELS, CATALOG_GENRE_FILTERS,
+  CATALOG_LOAD_TEST_SCALES, CATALOG_WATCHER_ACTION, CATALOG_WATCHER_ACTIONS,
   buildCatalogCollectionDetails, buildCatalogItemDetails, buildCollectionDetailsPayload,
   buildSeriesEpisodes, createEpisodeSelectors, episodeSelectors,
   episodeSlugRequiredStateValidate, episodeVideosRequiredStateValidate, formatCatalogDurationLabel,
-  inferCatalogCategory, normalizeStreamFormat, readClosestDataAttr, readRawEpisodes, readRawSeasons,
-  buildReadableSeriesDetails, isReadableCatalogKind, resolveAdjacentChapter,
+  inferCatalogCategory, isCatalogCategoryId, isCatalogWatcherAction, normalizeStreamFormat, readClosestDataAttr,
+  readRawEpisodes, readRawSeasons, buildReadableSeriesDetails, isReadableCatalogKind, resolveAdjacentChapter,
   resolveChaptersForSeries, resolveNextPlayableItem, resolvePlayableCatalogItem,
   resolveReadableCatalogItem, resolveSeriesForItem, setCatalogWatchers,
   type CatalogCategoryId, type CatalogCollectionDetailsOptions, type CatalogEpisodeLike,
   type CatalogFilterOption, type CatalogItemDetailsOptions, type CatalogItemDetailsPayload,
   type CatalogItemInput, type CatalogSeasonLike, type CatalogSeriesSourceLike,
-  type CatalogStreamFormat, type CatalogWatcherContext, type CatalogWatcherStateLike,
+  type CatalogStreamFormat, type CatalogWatcherAction, type CatalogWatcherContext, type CatalogWatcherStateLike,
   type CollectionCardPayload, type CollectionDetailsInput, type CollectionDetailsPayload,
   type EpisodeSelectorStateLike, type EpisodeSlotLike, type PlayableCatalogItemLike, type ReadableCatalogItemLike,
 } from './catalog/index.ts';

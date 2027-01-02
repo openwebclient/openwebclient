@@ -1,4 +1,7 @@
 import type { MediaChapter, ReaderFormat, ReaderPageDescriptor, ReadingDirection } from '@openwebclient/data-types/media';
+import type { CatalogCategoryId } from './catalogGenres.ts';
+
+export type { CatalogCategoryId };
 
 /** Structural catalog item shape accepted by `resolveReadableCatalogItem` and `resolveAdjacentChapter`. */
 export interface ReadableCatalogItemLike {
@@ -27,17 +30,6 @@ export interface ReadableCatalogItemLike {
 
 /** Canonical curated genre filter option tuple `[categoryId, label]`. */
 export type CatalogFilterOption = readonly [string, string];
-
-/** Normalized catalog media category bucket identifier. */
-export type CatalogCategoryId =
-  | 'anime'
-  | 'combat'
-  | 'scifi'
-  | 'noir'
-  | 'documentary'
-  | 'music'
-  | 'sports'
-  | 'live';
 
 /** Canonical normalized playback stream container format. */
 export type CatalogStreamFormat = 'dash' | 'hls' | 'direct';

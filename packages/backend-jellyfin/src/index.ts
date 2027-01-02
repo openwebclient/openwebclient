@@ -48,7 +48,7 @@ export { normalizeTrickplayMetadata, toL0TrickplayDescriptor, type JellyfinTrick
 export { extractDirectPlayDiagnostics, extractJellyfinSubtitleAssets, fetchJellyfinSkipSegments, type DirectPlayDiagnostics, type JellyfinMediaSource, type JellyfinMediaStream, type JellyfinSubtitleAssets } from './playbackMetadata.ts';
 export { fetchMediaSegments, type MediaSegmentKind, type NormalizedMediaSegment } from './skipSegments.ts';
 export { buildJellyfinSocketUrl, computeReconnectDelayMs, createJellyfinSocketClient, type CreateJellyfinSocketClientOptions, type JellyfinSocketClient, type SocketSubscriptionFrame, type WebSocketLike } from '@openwebclient/transport/socket';
-export { bindSyncPlaySocket, computeExpectedPositionSec, createSyncPlayReconciler, parseSyncPlaySocketPayload, reconcileSyncPlayState, type SyncPlayClockSnapshot, type SyncPlayEventKind, type SyncPlayIncomingEvent, type SyncPlayReconcileConfig, type SyncPlayReconcilePlan, type SyncPlayRoomState, type SyncPlayTransportState } from './syncPlayReconcile.ts';
+export { JELLYFIN_SYNCPLAY_EVENT, JELLYFIN_SYNCPLAY_EVENTS, bindSyncPlaySocket, computeExpectedPositionSec, createSyncPlayReconciler, isJellyfinSyncPlayEvent, parseSyncPlaySocketPayload, reconcileSyncPlayState, type JellyfinSyncPlayEvent, type SyncPlayClockSnapshot, type SyncPlayEventKind, type SyncPlayIncomingEvent, type SyncPlayReconcileConfig, type SyncPlayReconcilePlan, type SyncPlayRoomState, type SyncPlayTransportState } from './syncPlayReconcile.ts';
 
 /** Connection, client-header, and transport DI options for `createJellyfinBackendAdapter`. */
 export interface CreateJellyfinBackendOptions {

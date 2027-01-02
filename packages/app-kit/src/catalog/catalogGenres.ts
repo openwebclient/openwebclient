@@ -1,10 +1,30 @@
 import { createEnumGuard, freezeEnumValues } from '@openwebclient/data-types/account';
 import { isObjectLike } from '@openwebclient/ui-kit';
 import type {
-  CatalogCategoryId,
   CatalogFilterOption,
   CatalogStreamFormat,
 } from './types.ts';
+
+/** Normalized catalog media category bucket identifiers. */
+export const CATALOG_CATEGORY_ID = /*#__PURE__*/ Object.freeze({
+  ANIME: 'anime',
+  COMBAT: 'combat',
+  SCIFI: 'scifi',
+  NOIR: 'noir',
+  DOCUMENTARY: 'documentary',
+  MUSIC: 'music',
+  SPORTS: 'sports',
+  LIVE: 'live',
+} as const);
+
+/** Normalized catalog media category bucket identifier. */
+export type CatalogCategoryId = (typeof CATALOG_CATEGORY_ID)[keyof typeof CATALOG_CATEGORY_ID];
+
+/** Ordered canonical catalog media category bucket identifiers. */
+export const CATALOG_CATEGORY_IDS: readonly CatalogCategoryId[] = freezeEnumValues(CATALOG_CATEGORY_ID);
+
+/** Runtime type guard verifying whether a value is a canonical `CatalogCategoryId`. */
+export const isCatalogCategoryId = createEnumGuard(CATALOG_CATEGORY_IDS);
 
 /** Canonical normalized playback stream container formats. */
 export const CATALOG_STREAM_FORMAT = /*#__PURE__*/ Object.freeze({
@@ -40,30 +60,30 @@ export const CATALOG_LOAD_TEST_SCALES: ReadonlyArray<readonly [number, string]> 
 
 /** Human-readable display labels keyed by canonical `CatalogCategoryId`. */
 export const CATALOG_CATEGORY_LABELS: Readonly<Record<CatalogCategoryId, string>> = Object.freeze({
-  anime: 'Open Anime & Classic Animation',
-  combat: 'Classic Boxing & Combat Sports',
-  scifi: 'Sci-Fi & Cyberpunk Cinema',
-  noir: 'Classic Cinema & Film Noir',
-  documentary: 'Space, Science & Nature Documentaries',
-  music: 'Concerts & Music',
-  sports: 'Sports Arena',
-  live: 'Live Broadcasts',
+  [CATALOG_CATEGORY_ID.ANIME]: 'Open Anime & Classic Animation',
+  [CATALOG_CATEGORY_ID.COMBAT]: 'Classic Boxing & Combat Sports',
+  [CATALOG_CATEGORY_ID.SCIFI]: 'Sci-Fi & Cyberpunk Cinema',
+  [CATALOG_CATEGORY_ID.NOIR]: 'Classic Cinema & Film Noir',
+  [CATALOG_CATEGORY_ID.DOCUMENTARY]: 'Space, Science & Nature Documentaries',
+  [CATALOG_CATEGORY_ID.MUSIC]: 'Concerts & Music',
+  [CATALOG_CATEGORY_ID.SPORTS]: 'Sports Arena',
+  [CATALOG_CATEGORY_ID.LIVE]: 'Live Broadcasts',
 });
 
 const CATEGORY_PATTERNS: ReadonlyArray<readonly [CatalogCategoryId, RegExp]> = [
-  ['combat', /boxing|combat|mma/],
-  ['noir', /noir|thriller/],
-  ['music', /music|concert|ambient/],
-  ['sports', /arena|sports/],
-  ['anime', /anime|fantasy/],
-  ['documentary', /documentary|science|nature|space/],
+  [CATALOG_CATEGORY_ID.COMBAT, /boxing|combat|mma/],
+  [CATALOG_CATEGORY_ID.NOIR, /noir|thriller/],
+  [CATALOG_CATEGORY_ID.MUSIC, /music|concert|ambient/],
+  [CATALOG_CATEGORY_ID.SPORTS, /arena|sports/],
+  [CATALOG_CATEGORY_ID.ANIME, /anime|fantasy/],
+  [CATALOG_CATEGORY_ID.DOCUMENTARY, /documentary|science|nature|space/],
 ];
 
 /** Classifies a catalog item into a canonical OpenClient genre bucket from its `genres` and `isLive` flag. */
 export const inferCatalogCategory = (genres: readonly string[] | undefined, isLive = false): CatalogCategoryId => {
-  if (isLive) return 'live';
+  if (isLive) return CATALOG_CATEGORY_ID.LIVE;
   const joined = (genres ?? []).join(' ').toLowerCase();
-  return CATEGORY_PATTERNS.find(([, rx]) => rx.test(joined))?.[0] ?? 'scifi';
+  return CATEGORY_PATTERNS.find(([, rx]) => rx.test(joined))?.[0] ?? CATALOG_CATEGORY_ID.SCIFI;
 };
 
 /** Normalizes arbitrary backend stream format values onto `'dash' | 'hls' | 'direct'`. */

@@ -1,75 +1,18 @@
-import { createEnumGuard, freezeEnumValues } from '@openwebclient/data-types/account';
+import {
+  ACCOUNT_LABEL_KEY,
+  ACCOUNT_LABEL_KEYS,
+  isAccountLabelKey,
+  type AccountCopyTranslator,
+  type AccountLabelKey,
+} from './accountLabelKeys.ts';
 
-/** Typed i18n label keys for account, server switcher, auth gate, migration, and metadata copy. */
-export const ACCOUNT_LABEL_KEY = Object.freeze({
-  STEP_DISCONNECTED: 'account.step.disconnected',
-  STEP_PROBING: 'account.step.probing',
-  STEP_CONNECTED: 'account.step.connected',
-  STEP_AUTHENTICATING: 'account.step.authenticating',
-  STEP_AUTHENTICATED: 'account.step.authenticated',
-  SERVERS_TITLE: 'servers.title',
-  SERVERS_CONNECTION_STATE_ARIA: 'account.servers.connectionStateAria',
-  SERVERS_STATUS_DISCONNECTED: 'account.servers.statusDisconnected',
-  SERVERS_SESSION_SIGNED_OUT: 'account.servers.sessionSignedOut',
-  SERVERS_HEADING_EMPTY: 'account.servers.headingEmpty',
-  SERVERS_URL_PLACEHOLDER: 'account.servers.urlPlaceholder',
-  SERVERS_ADD_CTA: 'account.servers.addCta',
-  SERVERS_AUTH_GATE_HINT: 'account.servers.authGateHint',
-  SERVERS_AUTH_HEADING: 'account.servers.authHeading',
-  SERVERS_USERNAME_PLACEHOLDER: 'account.servers.usernamePlaceholder',
-  SERVERS_PASSWORD_PLACEHOLDER: 'account.servers.passwordPlaceholder',
-  SERVERS_SIGN_IN_CTA: 'account.servers.signInCta',
-  SERVERS_SIGNING_IN_CTA: 'account.servers.signingInCta',
-  SERVERS_QC_START_CTA: 'account.servers.qcStartCta',
-  SERVERS_QC_VERIFY_CTA: 'account.servers.qcVerifyCta',
-  SERVERS_QC_CODE_ARIA: 'account.servers.qcCodeAria',
-  SERVERS_QC_HINT: 'account.servers.qcHint',
-  SERVERS_DEMO_MODE_CTA: 'account.servers.demoModeCta',
-  SERVERS_EMPTY_LIST: 'account.servers.emptyList',
-  SERVERS_CONNECT_CTA: 'account.servers.connectCta',
-  SERVERS_PROBING_CTA: 'account.servers.probingCta',
-  SERVERS_REMOVE_CTA: 'account.servers.removeCta',
-  SERVERS_RETRY_CTA: 'account.servers.retryCta',
-  SERVERS_DISMISS_CTA: 'account.servers.dismissCta',
-  SERVERS_LAN_HINT: 'account.servers.lanHint',
-  MIGRATION_CARD_ARIA: 'account.migration.cardAria',
-  MIGRATION_TAB_MIGRATE: 'account.migration.tabMigrate',
-  MIGRATION_TAB_SOFT_REGISTER: 'account.migration.tabSoftRegister',
-  MIGRATION_TAB_SSO: 'account.migration.tabSso',
-  MIGRATION_EMAIL_PLACEHOLDER: 'account.migration.emailPlaceholder',
-  MIGRATION_PASS_PLACEHOLDER: 'account.migration.passPlaceholder',
-  MIGRATION_SUBMIT_CTA: 'account.migration.submitCta',
-  MIGRATION_SOFT_DESC: 'account.migration.softDesc',
-  MIGRATION_SOFT_EMAIL_PLACEHOLDER: 'account.migration.softEmailPlaceholder',
-  MIGRATION_SOFT_PASS_PLACEHOLDER: 'account.migration.softPassPlaceholder',
-  MIGRATION_SOFT_SUBMIT_CTA: 'account.migration.softSubmitCta',
-  MIGRATION_SOFT_SKIP_CTA: 'account.migration.softSkipCta',
-  MIGRATION_SSO_DESC: 'account.migration.ssoDesc',
-  MIGRATION_SSO_APPLE: 'account.migration.ssoApple',
-  MIGRATION_SSO_GOOGLE: 'account.migration.ssoGoogle',
-  MIGRATION_SSO_CONSOLE: 'account.migration.ssoConsole',
-  AUTH_SIGN_IN: 'account.auth.signIn',
-  AUTH_CREATE_ACCOUNT: 'account.auth.createAccount',
-  AUTH_RESET_PASSWORD: 'account.auth.resetPassword',
-  AUTH_QUICK_CONNECT: 'account.auth.quickConnect',
-  AUTH_PAIR_DEVICE: 'account.auth.pairDevice',
-  AUTH_CONTINUE: 'account.auth.continue',
-  AUTH_FORGOT_PASSWORD: 'account.auth.forgotPassword',
-  AUTH_BACK_TO_SIGN_IN: 'account.auth.backToSignIn',
-  AUTH_SEND_RESET: 'account.auth.sendReset',
-  AUTH_EMAIL_REQUIRED: 'account.auth.emailRequired',
-  METADATA_EDITOR_ARIA: 'metadata.editor',
-  METADATA_SAVE_CTA: 'account.metadata.saveCta',
-  METADATA_IDENTIFY_CTA: 'account.metadata.identifyCta',
-  METADATA_REFRESH_IMAGES_CTA: 'account.metadata.refreshImagesCta',
-} as const);
-
-export type AccountLabelKey = (typeof ACCOUNT_LABEL_KEY)[keyof typeof ACCOUNT_LABEL_KEY];
-export const ACCOUNT_LABEL_KEYS: readonly AccountLabelKey[] = freezeEnumValues(ACCOUNT_LABEL_KEY);
-export const isAccountLabelKey = createEnumGuard(ACCOUNT_LABEL_KEYS);
-
-/** Optional translator callback for `@openwebclient/ui-account` copy catalogs. */
-export type AccountCopyTranslator = (key: AccountLabelKey) => string | undefined;
+export {
+  ACCOUNT_LABEL_KEY,
+  ACCOUNT_LABEL_KEYS,
+  isAccountLabelKey,
+  type AccountCopyTranslator,
+  type AccountLabelKey,
+};
 
 /** Default English UI copy for `@openwebclient/ui-account` components. */
 export const DEFAULT_ACCOUNT_LABELS: Readonly<Record<AccountLabelKey, string>> = Object.freeze({
@@ -129,6 +72,15 @@ export const DEFAULT_ACCOUNT_LABELS: Readonly<Record<AccountLabelKey, string>> =
   [ACCOUNT_LABEL_KEY.AUTH_BACK_TO_SIGN_IN]: 'Back to Sign In',
   [ACCOUNT_LABEL_KEY.AUTH_SEND_RESET]: 'Send Reset Link',
   [ACCOUNT_LABEL_KEY.AUTH_EMAIL_REQUIRED]: 'Email is required to sign in.',
+  [ACCOUNT_LABEL_KEY.AUTH_EMAIL_PLACEHOLDER]: 'user@example.com',
+  [ACCOUNT_LABEL_KEY.AUTH_DISPLAY_NAME_PLACEHOLDER]: 'Display name',
+  [ACCOUNT_LABEL_KEY.AUTH_PASSWORD_MIN_PLACEHOLDER]: 'Password (min 8 chars)',
+  [ACCOUNT_LABEL_KEY.AUTH_ACCEPT_TOS]: 'I accept the Terms of Service',
+  [ACCOUNT_LABEL_KEY.AUTH_ACCOUNT_EMAIL_PLACEHOLDER]: 'Account email',
+  [ACCOUNT_LABEL_KEY.AUTH_QC_INSTRUCTIONS]: 'Approve this code on a signed-in client:',
+  [ACCOUNT_LABEL_KEY.AUTH_PAIR_INSTRUCTIONS]: 'Enter or scan this pairing code:',
+  [ACCOUNT_LABEL_KEY.AUTH_QC_CHECK_CTA]: 'Check Quick Connect',
+  [ACCOUNT_LABEL_KEY.AUTH_VERIFY_PAIRING_CTA]: 'Verify Pairing',
   [ACCOUNT_LABEL_KEY.METADATA_EDITOR_ARIA]: 'Edit Item Metadata',
   [ACCOUNT_LABEL_KEY.METADATA_SAVE_CTA]: 'Save Metadata',
   [ACCOUNT_LABEL_KEY.METADATA_IDENTIFY_CTA]: 'Identify via TMDB/IMDb',

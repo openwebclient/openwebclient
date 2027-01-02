@@ -1,5 +1,9 @@
 export type { AudioQueueState, AudioTrackItem, RepeatMode } from '../audio.ts';
-export { isPlayerCommand, PLAYER_COMMAND, PLAYER_COMMANDS, type PlayerCommand } from '../playerCommands.ts';
+export {
+  DOWNLOAD_ITEM_SOURCE, DOWNLOAD_ITEM_SOURCES, PLAY_ITEM_SOURCE, PLAY_ITEM_SOURCES,
+  PLAYER_COMMAND, PLAYER_COMMANDS, isDownloadItemSource, isPlayItemSource, isPlayerCommand,
+  type DownloadItemSource, type PlayItemSource, type PlayerCommand,
+} from '../playerCommands.ts';
 export {
   isPlayerEvent, PLAYBACK_EVENT_PREFIX, PLAYER_EVENT, PLAYER_EVENT_PREFIX, PLAYER_EVENTS,
   VIDEO_ERROR_EVENT, VIDEO_EVENT, type PlayerEvent,
