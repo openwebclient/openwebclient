@@ -23,6 +23,6 @@ jobs:
     with:
       node-version-file: .nvmrc
       config-path: build-once-spa.config.ts
-      rfc-ref: v2.86
+      rfc-ref: v2.91
       all-files: true
       gov-cli: npm exec --no -- build-once-gov
