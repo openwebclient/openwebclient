@@ -1,3 +1,5 @@
+import { KEYBOARD_KEY } from '@openwebclient/data-types/keyboard';
+
 /** Canonical `sbc-*` custom DOM events emitted by `<sbc-video-player>` and its sub-elements. */
 export const PLAYER_DOM_EVENT = /*#__PURE__*/ Object.freeze({
   ACTION: 'sbc-player-action',
@@ -29,13 +31,13 @@ export const PLAYER_DATA_ATTR = /*#__PURE__*/ Object.freeze({
 
 /** Canonical keyboard `.key` constants handled by `<sbc-video-player>` controllers. */
 export const PLAYER_KEY = /*#__PURE__*/ Object.freeze({
-  ESCAPE: 'Escape',
-  ENTER: 'Enter',
-  SPACE: ' ',
-  ARROW_UP: 'ArrowUp',
-  ARROW_DOWN: 'ArrowDown',
-  ARROW_LEFT: 'ArrowLeft',
-  ARROW_RIGHT: 'ArrowRight',
+  ESCAPE: KEYBOARD_KEY.ESCAPE,
+  ENTER: KEYBOARD_KEY.ENTER,
+  SPACE: KEYBOARD_KEY.SPACE,
+  ARROW_UP: KEYBOARD_KEY.ARROW_UP,
+  ARROW_DOWN: KEYBOARD_KEY.ARROW_DOWN,
+  ARROW_LEFT: KEYBOARD_KEY.ARROW_LEFT,
+  ARROW_RIGHT: KEYBOARD_KEY.ARROW_RIGHT,
 } as const);
 
 /** Canonical numeric thresholds and timing constants for `<sbc-video-player>`. */
@@ -45,4 +47,33 @@ export const PLAYER_THRESHOLDS = /*#__PURE__*/ Object.freeze({
   SEEK_STEP_STAGE_SEC: 10,
   VOLUME_STEP: 0.1,
   LABEL_MAX_LEN: 64,
+} as const);
+
+/** Canonical single-character and symbol shortcut keys handled by `<sbc-video-player>`. */
+export const PLAYER_SHORTCUT_KEY = /*#__PURE__*/ Object.freeze({
+  PLAY_PAUSE: 'k',
+  MUTE: 'm',
+  FULLSCREEN: 'f',
+  THEATER: 't',
+  PIP: 'p',
+  HELP: '?',
+  QOS: 'i',
+  SPEED_DOWN_ALT: '<',
+  SPEED_DOWN: '[',
+  SPEED_UP_ALT: '>',
+  SPEED_UP: ']',
+  SKIP: 's',
+  UNDO_SKIP: 'u',
+  SEEK_BACK: 'j',
+  SEEK_FWD: 'l',
+  FRAME_BACK: ',',
+  FRAME_FWD: '.',
+  CAPTIONS: 'c',
+} as const);
+
+/** Canonical control-row selectors queried by `<sbc-video-player>` keyboard focus navigation. */
+export const PLAYER_CONTROL_SELECTOR = /*#__PURE__*/ Object.freeze({
+  SEEK_BACK: 'button[data-cmd="seek-back"]',
+  SEEK_FORWARD: 'button[data-cmd="seek-forward"]',
+  DOWNLOAD: 'button[data-cmd="download"]',
 } as const);

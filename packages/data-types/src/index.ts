@@ -96,3 +96,4 @@ export {
   type ComplianceGateKind, type CoreGateRoutePath, type SideNavProfileMode
 } from './account/index.ts';
 export { HTTP_URL_SCHEME_RE, isHttpUrl, stripHttpUrlScheme } from './urlPatterns.ts';
+export { KEYBOARD_KEY, type KeyboardKey } from './device/keyboard.ts';
