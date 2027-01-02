@@ -72,6 +72,11 @@
       "types": "./dist/account/index.d.ts",
       "import": "./dist/account/index.js"
     },
+    "./keyboard": {
+      "@openclient/source": "./src/device/keyboard.ts",
+      "types": "./dist/device/keyboard.d.ts",
+      "import": "./dist/device/keyboard.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

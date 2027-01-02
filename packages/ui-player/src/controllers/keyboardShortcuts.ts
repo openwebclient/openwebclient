@@ -1,9 +1,10 @@
+import { KEYBOARD_KEY } from '@openwebclient/data-types/keyboard';
 import { PLAYBACK_STATUS, PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { asInteractiveElement, emitComponentEvent, isElementDisabled, type DomControlLike } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { CAPTION_TRACK_MODE } from '../playerEnums.ts';
 import { updatePlayerPreferences } from '../sync/playerPreferences.ts';
-import { PLAYER_DATA_ATTR, PLAYER_DOM_EVENT, PLAYER_KEY } from '../playerProtocol.ts';
+import { PLAYER_CONTROL_SELECTOR, PLAYER_DATA_ATTR, PLAYER_DOM_EVENT, PLAYER_SHORTCUT_KEY } from '../playerProtocol.ts';
 import type { PlayerElements } from '../template.ts';
 import { resolveSeekBounds, seekPlayerTo } from './playerSeek.ts';
 
@@ -19,11 +20,11 @@ const isVisibleControl = (el: DomControlLike): boolean => {
 export const getPlayerControlRow = (els: PlayerElements): Array<HTMLElement & DomControlLike> => {
   const ordered: unknown[] = [
     els.btnPlay,
-    els.stage.querySelector('button[data-cmd="seek-back"]'),
-    els.stage.querySelector('button[data-cmd="seek-forward"]'),
+    els.stage.querySelector(PLAYER_CONTROL_SELECTOR.SEEK_BACK),
+    els.stage.querySelector(PLAYER_CONTROL_SELECTOR.SEEK_FORWARD),
     els.btnFrameBack, els.btnFrameFwd, els.btnJumpLive, els.btnMute, els.volSlider,
     els.btnAutoplay, els.btnSkipMode, els.btnSkip, els.btnUndoSkip, els.selRate, els.selQuality, els.selAudio, els.selSub,
-    els.stage.querySelector('button[data-cmd="download"]'),
+    els.stage.querySelector(PLAYER_CONTROL_SELECTOR.DOWNLOAD),
     els.btnPip, els.btnTheater, els.btnShortcuts, els.btnFs,
   ];
   return ordered
@@ -66,46 +67,46 @@ export const handlePlayerShortcutKey = (
   target: DomControlLike | null,
 ): boolean => {
   const lower = key.toLowerCase();
-  if ((key === PLAYER_KEY.SPACE && (tag !== 'BUTTON' || Object.is(target, els.btnPlay))) || lower === 'k' || key === 'MediaPlayPause') {
+  if ((key === KEYBOARD_KEY.SPACE && (tag !== 'BUTTON' || Object.is(target, els.btnPlay))) || lower === PLAYER_SHORTCUT_KEY.PLAY_PAUSE || key === KEYBOARD_KEY.MEDIA_PLAY_PAUSE) {
     els.btnPlay.click();
     showToast(els.video.paused ? 'Paused' : 'Playing');
     return true;
   }
 
-  if (lower === 'm') { els.btnMute.click(); showToast(els.video.muted ? 'Muted' : 'Unmuted'); return true; }
-  if (lower === 'f') { els.btnFs.click(); return true; }
-  if (lower === 't' && host.toggleTheater) { showToast(host.toggleTheater() ? 'Theater Mode' : 'Exit Theater'); return true; }
-  if (lower === 'p') { els.btnPip.click(); return true; }
-  if (key === '?' && host.toggleShortcutHelp) { host.toggleShortcutHelp(); return true; }
-  if (lower === 'i') { els.btnToggleQos?.click(); return true; }
+  if (lower === PLAYER_SHORTCUT_KEY.MUTE) { els.btnMute.click(); showToast(els.video.muted ? 'Muted' : 'Unmuted'); return true; }
+  if (lower === PLAYER_SHORTCUT_KEY.FULLSCREEN) { els.btnFs.click(); return true; }
+  if (lower === PLAYER_SHORTCUT_KEY.THEATER && host.toggleTheater) { showToast(host.toggleTheater() ? 'Theater Mode' : 'Exit Theater'); return true; }
+  if (lower === PLAYER_SHORTCUT_KEY.PIP) { els.btnPip.click(); return true; }
+  if (key === PLAYER_SHORTCUT_KEY.HELP && host.toggleShortcutHelp) { host.toggleShortcutHelp(); return true; }
+  if (lower === PLAYER_SHORTCUT_KEY.QOS) { els.btnToggleQos?.click(); return true; }
 
-  if (key === '<' || key === '[' || key === '>' || key === ']') {
-    const step = key === '>' || key === ']' ? 0.25 : -0.25;
+  if (key === PLAYER_SHORTCUT_KEY.SPEED_DOWN_ALT || key === PLAYER_SHORTCUT_KEY.SPEED_DOWN || key === PLAYER_SHORTCUT_KEY.SPEED_UP_ALT || key === PLAYER_SHORTCUT_KEY.SPEED_UP) {
+    const step = key === PLAYER_SHORTCUT_KEY.SPEED_UP_ALT || key === PLAYER_SHORTCUT_KEY.SPEED_UP ? 0.25 : -0.25;
     const nextRate = host.setPlaybackSpeed?.((host._state.playbackRate || 1) + step);
     if (typeof nextRate === 'number') showToast(`Speed ${nextRate}x`);
     return true;
   }
 
-  if (lower === 's' && els.btnSkip && els.btnSkip.style?.display !== 'none') {
+  if (lower === PLAYER_SHORTCUT_KEY.SKIP && els.btnSkip && els.btnSkip.style?.display !== 'none') {
     els.btnSkip.click();
     showToast('Skipped');
     return true;
   }
-  if (lower === 'u' && els.btnUndoSkip && els.btnUndoSkip.style?.display !== 'none') {
+  if (lower === PLAYER_SHORTCUT_KEY.UNDO_SKIP && els.btnUndoSkip && els.btnUndoSkip.style?.display !== 'none') {
     els.btnUndoSkip.click();
     showToast('Undid skip');
     return true;
   }
 
-  if (lower === 'j' || lower === 'l') { seekPlayerBy(host, els, showToast, lower === 'j' ? -10 : 10); return true; }
+  if (lower === PLAYER_SHORTCUT_KEY.SEEK_BACK || lower === PLAYER_SHORTCUT_KEY.SEEK_FWD) { seekPlayerBy(host, els, showToast, lower === PLAYER_SHORTCUT_KEY.SEEK_BACK ? -10 : 10); return true; }
 
-  if (key === ',' || key === '.') {
-    const btn = key === ',' ? els.btnFrameBack : els.btnFrameFwd;
-    if (btn && !btn.disabled) { btn.click(); showToast(key === ',' ? 'Frame -1' : 'Frame +1'); }
+  if (key === PLAYER_SHORTCUT_KEY.FRAME_BACK || key === PLAYER_SHORTCUT_KEY.FRAME_FWD) {
+    const btn = key === PLAYER_SHORTCUT_KEY.FRAME_BACK ? els.btnFrameBack : els.btnFrameFwd;
+    if (btn && !btn.disabled) { btn.click(); showToast(key === PLAYER_SHORTCUT_KEY.FRAME_BACK ? 'Frame -1' : 'Frame +1'); }
     return true;
   }
 
-  if (lower === 'c') {
+  if (lower === PLAYER_SHORTCUT_KEY.CAPTIONS) {
     const tracks = host._state.subtitleTracks.filter((t) => t && t !== CAPTION_TRACK_MODE.OFF);
     const next = host._state.subtitleTrack === CAPTION_TRACK_MODE.OFF ? (tracks[0] ?? 'en-US') : CAPTION_TRACK_MODE.OFF;
     els.selSub.value = next;
@@ -119,7 +120,7 @@ export const handlePlayerShortcutKey = (
     return true;
   }
 
-  if (key === PLAYER_KEY.ESCAPE && els.stage.getAttribute?.(PLAYER_DATA_ATTR.URL_OPEN) === 'true') {
+  if (key === KEYBOARD_KEY.ESCAPE && els.stage.getAttribute?.(PLAYER_DATA_ATTR.URL_OPEN) === 'true') {
     els.stage.setAttribute?.(PLAYER_DATA_ATTR.URL_OPEN, 'false');
     return true;
   }

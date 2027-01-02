@@ -1,15 +1,15 @@
 import type { ClientRouter } from '@build-once-spa/client-router';
 import { isReadableCatalogKind, normalizeStreamFormat } from '@openwebclient/app-kit/catalog';
 import { getEventDetailRecord, isObjectLike, readRecordNumber, readRecordString } from '@openwebclient/ui-kit/dom-utils';
-import {
-  isWorkbenchSampleItem,
-  readClosestDataAttr,
-  type PlayItemSource,
-  type WorkbenchSampleItem,
-} from '../../shared/index.ts';
+import { SBC_EVENTS } from '@openwebclient/ui-tokens/events';
+import { isWorkbenchSampleItem, readClosestDataAttr, type PlayItemSource, type WorkbenchSampleItem } from '../../shared/index.ts';
+import { WORKBENCH_DATA_TARGET, WORKBENCH_DOM_EVENT, WORKBENCH_ELEMENT_ID, type WorkbenchDataTarget } from './workbenchEventConstants.ts';
 
 export { normalizeStreamFormat };
 export { parsePlayerActionDetail, readClosestDataAttr } from '../../shared/index.ts';
+
+const readTargetData = (target: EventTarget | null, dataTarget: WorkbenchDataTarget): string | undefined =>
+  readClosestDataAttr(target, dataTarget.selector, dataTarget.datasetKey);
 
 /** Parses and validates an unknown event payload into a `WorkbenchSampleItem`, returning `null` if invalid. */
 export const parseSampleItem = (value: unknown): WorkbenchSampleItem | null =>
@@ -27,35 +27,29 @@ export const bindFilterAndWindowEvents = (opts: {
   renderState: () => void;
 }): (() => void) => {
   const disposers: Array<() => void> = [];
-  const onCategory = (e: Event): void => { const cat = readClosestDataAttr(e.target, 'button[data-category]', 'category'); if (cat) opts.onSelectCategory(cat); };
-  const onScale = (e: Event): void => { const n = Number(readClosestDataAttr(e.target, 'button[data-scale]', 'scale')); if (Number.isFinite(n) && n >= 0) opts.onSelectScale?.(n); };
+
+  const onCategory = (e: Event): void => { const cat = readTargetData(e.target, WORKBENCH_DATA_TARGET.CATEGORY_BUTTON); if (cat) opts.onSelectCategory(cat); };
+  const onScale = (e: Event): void => { const n = Number(readTargetData(e.target, WORKBENCH_DATA_TARGET.SCALE_BUTTON)); if (Number.isFinite(n) && n >= 0) opts.onSelectScale?.(n); };
   const onComic = (e: Event): void => {
-    const nav = readClosestDataAttr(e.target, '[data-nav-path]', 'navPath');
+    const nav = readTargetData(e.target, WORKBENCH_DATA_TARGET.NAV_PATH);
     if (nav) { e.preventDefault?.(); opts.router.navigate(nav); return; }
-    const comic = readClosestDataAttr(e.target, 'button[data-comic]', 'comic');
+    const comic = readTargetData(e.target, WORKBENCH_DATA_TARGET.COMIC_BUTTON);
     if (comic) opts.onSelectComic(comic);
   };
 
-  if (opts.browseFilters) {
-    opts.browseFilters.addEventListener('click', onCategory);
-    disposers.push(() => opts.browseFilters?.removeEventListener('click', onCategory));
+  const fallbackTargets: Array<[string, EventListener]> = [];
+  for (const [el, id, handler] of [
+    [opts.browseFilters, WORKBENCH_ELEMENT_ID.BROWSE_FILTERS, onCategory],
+    [opts.browseScale, WORKBENCH_ELEMENT_ID.BROWSE_SCALE, onScale],
+    [opts.comicPicker, WORKBENCH_ELEMENT_ID.COMIC_PICKER, onComic],
+  ] as const) {
+    if (el) { el.addEventListener('click', handler); disposers.push(() => el.removeEventListener('click', handler)); }
+    else fallbackTargets.push([`#${id}`, handler]);
   }
-  if (opts.browseScale) {
-    opts.browseScale.addEventListener('click', onScale);
-    disposers.push(() => opts.browseScale?.removeEventListener('click', onScale));
-  }
-  if (opts.comicPicker) {
-    opts.comicPicker.addEventListener('click', onComic);
-    disposers.push(() => opts.comicPicker?.removeEventListener('click', onComic));
-  }
-
-  if (!opts.browseFilters || !opts.browseScale || !opts.comicPicker) {
+  if (fallbackTargets.length > 0) {
     const onDocumentClick = (e: Event): void => {
       const el = e.target instanceof Element ? e.target : null;
-      if (!el) return;
-      if (!opts.browseFilters && el.closest('#browse-filters')) onCategory(e);
-      if (!opts.browseScale && el.closest('#browse-scale')) onScale(e);
-      if (!opts.comicPicker && el.closest('#comic-picker')) onComic(e);
+      if (el) for (const [selector, handler] of fallbackTargets) if (el.closest(selector)) handler(e);
     };
     document.addEventListener('click', onDocumentClick);
     disposers.push(() => document.removeEventListener('click', onDocumentClick));
@@ -63,10 +57,10 @@ export const bindFilterAndWindowEvents = (opts: {
 
   const onPageShow = (): void => { opts.router.resolveCurrent(); };
   window.addEventListener('keydown', opts.onKeyDown);
-  window.addEventListener('pageshow', onPageShow);
+  window.addEventListener(WORKBENCH_DOM_EVENT.PAGESHOW, onPageShow);
   disposers.push(() => {
     window.removeEventListener('keydown', opts.onKeyDown);
-    window.removeEventListener('pageshow', onPageShow);
+    window.removeEventListener(WORKBENCH_DOM_EVENT.PAGESHOW, onPageShow);
   });
 
   return () => {
@@ -139,10 +133,10 @@ export const bindEpisodeAndLiveEvents = (opts: {
     }, 'live-tv');
   };
 
-  document.addEventListener('sbc-select-episode', onSelectEpisode);
-  document.addEventListener('sbc-livetv-action', onLiveTvAction);
+  document.addEventListener(SBC_EVENTS.SELECT_EPISODE, onSelectEpisode);
+  document.addEventListener(SBC_EVENTS.LIVETV_ACTION, onLiveTvAction);
   return () => {
-    document.removeEventListener('sbc-select-episode', onSelectEpisode);
-    document.removeEventListener('sbc-livetv-action', onLiveTvAction);
+    document.removeEventListener(SBC_EVENTS.SELECT_EPISODE, onSelectEpisode);
+    document.removeEventListener(SBC_EVENTS.LIVETV_ACTION, onLiveTvAction);
   };
 };
