@@ -1,5 +1,9 @@
 import type { EventBus } from '@openwebclient/data-types/runtime';
 
+const DOWNLOAD_STATUS = /*#__PURE__*/ Object.freeze({
+  COMPLETED: 'completed',
+} as const);
+
 /** Backend-issued offline download URL and license expiration window in hours. */
 export interface DownloadEntitlement {
   downloadUrl?: string;
@@ -53,7 +57,7 @@ export const createDownloadManager = ({
     const entry: DownloadEntry = {
       id: item.id,
       title: item.title,
-      status: 'completed',
+      status: DOWNLOAD_STATUS.COMPLETED,
       progressPct: 100,
       downloadUrl: entitlement.downloadUrl || entitlement.url || null,
       expiresInHours: entitlement.expiresInHours ?? 72,

@@ -1,4 +1,5 @@
 import { createBoundedPrefetchCache } from '@openwebclient/primitives/memory';
+import { PREFETCH_EVENT, PREFETCH_PROTOCOL } from './constants.ts';
 import type {
   PreconnectDocumentLike,
   PrefetchCoordinator,
@@ -46,7 +47,7 @@ export const createPrefetchCoordinator = (
     let origin: string | null = null;
     try {
       const parsed = new URL(url);
-      origin = parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.origin : null;
+      origin = parsed.protocol === PREFETCH_PROTOCOL.HTTP || parsed.protocol === PREFETCH_PROTOCOL.HTTPS ? parsed.origin : null;
     } catch { origin = null; }
     if (!origin || preconnected.has(origin) || preconnected.size >= maxPreconnect) return;
     if (!doc?.head || typeof doc.createElement !== 'function') return;
@@ -73,17 +74,16 @@ export const createPrefetchCoordinator = (
       const bytes = new Uint8Array(await res.arrayBuffer());
       const contentType = res.headers?.get?.('content-type') || 'application/octet-stream';
       const stored = cache.set(url, contentType, bytes);
-      if (stored) eventBus?.emit('prefetch:warmed', { url, sizeBytes: bytes.byteLength });
+      if (stored) eventBus?.emit(PREFETCH_EVENT.WARMED, { url, sizeBytes: bytes.byteLength });
       return stored;
     } catch {
       if (signal?.aborted) {
         fetchesAborted += 1;
-        eventBus?.emit('prefetch:aborted', { url });
+        eventBus?.emit(PREFETCH_EVENT.ABORTED, { url });
       }
       return false;
     }
   };
-
   const cancelPendingFocus = (): void => {
     if (dwellTimer !== null) { clearTimeout(dwellTimer); dwellTimer = null; }
     if (activeFocusAbort) { activeFocusAbort.abort(); activeFocusAbort = null; }

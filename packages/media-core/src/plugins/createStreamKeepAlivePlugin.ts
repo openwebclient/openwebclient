@@ -3,6 +3,7 @@ import {
   createBusinessRestrictionError,
 } from '@openwebclient/core/errorManager/index';
 import { PLAYER_EVENT } from '@openwebclient/data-types/player';
+import { PLAYBACK_BUS_EVENT } from './playbackBusEvents.ts';
 import type { EventBus, PluginInstallContext, Unsubscribe } from '@openwebclient/core/types';
 import type {
   StreamKeepAlivePlugin,
@@ -15,7 +16,6 @@ export type {
   StreamKeepAlivePluginConfig,
   StreamLeaseResult,
 } from './types.ts';
-
 const emitEvictionNotice = (
   bus: EventBus | null,
   errorManager: StreamKeepAlivePluginConfig['errorManager'],
@@ -24,7 +24,7 @@ const emitEvictionNotice = (
   detail: Record<string, unknown>,
 ): void => {
   bus?.emit(PLAYER_EVENT.CONCURRENCY_LIMIT, { itemId: currentId, ...detail });
-  bus?.emit('playback:evicted', { itemId: currentId, ...detail });
+  bus?.emit(PLAYBACK_BUS_EVENT.EVICTED, { itemId: currentId, ...detail });
   errorManager?.report(
     createBusinessRestrictionError({
       code: BusinessRestrictionErrorCodes.STREAM_LIMIT_REACHED,
@@ -73,7 +73,7 @@ export const createStreamKeepAlivePlugin = (config: StreamKeepAlivePluginConfig)
         return res;
       }
       renewalCount += 1;
-      activeBus?.emit('playback:lease-renewed', { itemId, renewalCount, ...res });
+      activeBus?.emit(PLAYBACK_BUS_EVENT.LEASE_RENEWED, { itemId, renewalCount, ...res });
       return res;
     } catch (error: unknown) {
       const rawStatus = error && typeof error === 'object' ? Reflect.get(error, 'status') : undefined;
@@ -95,7 +95,7 @@ export const createStreamKeepAlivePlugin = (config: StreamKeepAlivePluginConfig)
     sessionToken = null;
     try {
       await config.releaseLease?.({ itemId: releasingId, sessionToken: releasingToken, positionSec });
-      activeBus?.emit('playback:lease-released', { itemId: releasingId });
+      activeBus?.emit(PLAYBACK_BUS_EVENT.LEASE_RELEASED, { itemId: releasingId });
     } catch {
       /* rfc-allow RFC-001-NO-EMPTY-CATCH: Best-effort lease release on page unload */
       return;
@@ -126,12 +126,12 @@ export const createStreamKeepAlivePlugin = (config: StreamKeepAlivePluginConfig)
       activeBus = context.eventBus;
       if (activeBus) {
         unsubscribers.push(
-          activeBus.on<{ itemId?: string; playbackInfo?: { sessionToken?: string } }>('playback:loaded', startLease),
-          activeBus.on<{ positionSec?: number }>('playback:timeupdate', (ev) => {
+          activeBus.on<{ itemId?: string; playbackInfo?: { sessionToken?: string } }>(PLAYBACK_BUS_EVENT.LOADED, startLease),
+          activeBus.on<{ positionSec?: number }>(PLAYBACK_BUS_EVENT.TIMEUPDATE, (ev) => {
             if (typeof ev?.positionSec === 'number') positionSec = ev.positionSec;
           }),
-          activeBus.on('playback:stopped', () => { void releaseNow(); }),
-          activeBus.on('playback:ended', () => { void releaseNow(); }),
+          activeBus.on(PLAYBACK_BUS_EVENT.STOPPED, () => { void releaseNow(); }),
+          activeBus.on(PLAYBACK_BUS_EVENT.ENDED, () => { void releaseNow(); }),
         );
       }
 

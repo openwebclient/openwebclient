@@ -1,3 +1,4 @@
+import { TRANSPORT_MODE } from '@openwebclient/data-types';
 import { BRIDGE_SERVICE_NAME } from '../protocol/constants.ts';
 import {
   GATEWAY_HEALTH_PATH,
@@ -61,7 +62,7 @@ export const resolveTransportMode = (opts: NegotiateTransportOptions): Capabilit
         ? 'Public origin targeting private LAN host requires Private Network Access gateway.'
         : 'Gateway mode explicitly preferred for this server profile.';
     return Object.freeze({
-      mode: 'gateway',
+      mode: TRANSPORT_MODE.GATEWAY,
       reason,
       requiresPrivateNetworkAccess,
       mixedContentBlocked,
@@ -71,7 +72,7 @@ export const resolveTransportMode = (opts: NegotiateTransportOptions): Capabilit
   }
 
   return Object.freeze({
-    mode: 'direct',
+    mode: TRANSPORT_MODE.DIRECT,
     reason: mixedContentBlocked
       ? 'Mixed Content detected with no HTTPS gateway configured; direct request may be blocked.'
       : 'Direct origin transport selected.',

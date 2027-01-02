@@ -1,43 +1,22 @@
+import {
+  CLIENT_CLASS,
+  DEPLOYED_DEVICE,
+  DRM_KEY_SYSTEM,
+  FETCH_DEVICE_INFO_STATUS,
+  isClientClass,
+  isDeployedDevice,
+} from '@openwebclient/data-types/device';
+
 /** Broad client form-factor classes used to steer input and layout capability profiles. */
-export const CLIENT_CLASSES = /*#__PURE__*/ Object.freeze({
-  BROWSER: 'browser',
-  SMART_TV: 'smart-tv',
-  CONSOLE: 'console',
-} as const);
+export const CLIENT_CLASSES = CLIENT_CLASS;
 
 /** Canonical target identifiers for all 14 supported browser, Smart TV, and console runtimes. */
-export const DeployedDevice = /*#__PURE__*/ Object.freeze({
-  DESKTOP_WEB: 'desktop-web',
-  MOBILE_WEB: 'mobile-web',
-  TIZEN: 'tizen',
-  WEBOS: 'webos',
-  VIDAA: 'vidaa',
-  VIZIO: 'vizio',
-  SKY: 'sky',
-  TITANOS: 'titanos',
-  FIREBOLT: 'firebolt',
-  VEWD: 'vewd',
-  FETCHTV: 'fetchtv',
-  CLARO: 'claro',
-  PLAYSTATION: 'playstation',
-  XBOX: 'xbox',
-} as const);
+export const DeployedDevice = DEPLOYED_DEVICE;
 
 /** Frozen alias of `DeployedDevice` preserved for target-key lookup parity. */
-export const DeployedDeviceKey = /*#__PURE__*/ Object.freeze({ ...DeployedDevice });
+export const DeployedDeviceKey = /*#__PURE__*/ Object.freeze({ ...DEPLOYED_DEVICE });
 
-const inEnum = (obj: Record<string, string>, value: unknown): boolean =>
-  typeof value === 'string' && Object.values(obj).includes(value);
-
-/** Runtime type guard for canonical `DeployedDevice` target identifiers. */
-export const isDeployedDevice = (
-  value: unknown,
-): value is (typeof DeployedDevice)[keyof typeof DeployedDevice] => inEnum(DeployedDevice, value);
-
-/** Runtime type guard for `CLIENT_CLASSES` form-factor values. */
-export const isClientClass = (
-  value: unknown,
-): value is (typeof CLIENT_CLASSES)[keyof typeof CLIENT_CLASSES] => inEnum(CLIENT_CLASSES, value);
+export { isClientClass, isDeployedDevice };
 
 /** Lowercase user-agent substrings quarantined to `platform/` target detection probes. */
 export const DeviceUserAgent = Object.freeze({
@@ -66,11 +45,7 @@ export const DeviceUserAgent = Object.freeze({
 } as const);
 
 /** Standard EME DRM key-system identifiers supported across browser and living-room targets. */
-export const DRM = Object.freeze({
-  WIDEVINE: 'com.widevine.alpha',
-  PLAYREADY: 'com.microsoft.playready',
-  FAIRPLAY: 'com.apple.fps.1_0',
-} as const);
+export const DRM = DRM_KEY_SYSTEM;
 
 /** Runtime OEM Web API namespace identifiers mapped to each deployed device target. */
 export const WebAPIEnum = Object.freeze({
@@ -90,9 +65,4 @@ export const WebAPIEnum = Object.freeze({
 } as const);
 
 /** Lifecycle status values for asynchronous device-capability discovery in store slices. */
-export const FetchDeviceInfoStatus = Object.freeze({
-  IDLE: 'idle',
-  LOADING: 'loading',
-  SUCCEEDED: 'succeeded',
-  FAILED: 'failed',
-} as const);
+export const FetchDeviceInfoStatus = FETCH_DEVICE_INFO_STATUS;

@@ -6,7 +6,7 @@ import type {
   ShakaPlayerInstanceLike,
   ShakaTextTrackLike,
 } from '@openwebclient/data-types';
-import type { VideoCapabilityProfile } from '@openwebclient/data-types/device';
+import { DEFAULT_MAX_BITRATE_KBPS, type VideoCapabilityProfile } from '@openwebclient/data-types/device';
 
 export type {
   ShakaAudioTrackLike,
@@ -37,7 +37,7 @@ export const buildShakaConfig = (
   profile: Partial<VideoCapabilityProfile> = {},
   drm: DrmConfigInput | null = null,
 ): ShakaConfig => {
-  const maxBitrateKbps = profile?.maxBitrateKbps || 12000;
+  const maxBitrateKbps = profile?.maxBitrateKbps || DEFAULT_MAX_BITRATE_KBPS;
   const bufferGoalSec = profile?.bufferGoalSec || 20;
   const gapTolSec = profile?.gapJumpToleranceSec ?? 0.5;
   const lowMemory = Boolean(profile?.lowMemoryMode);

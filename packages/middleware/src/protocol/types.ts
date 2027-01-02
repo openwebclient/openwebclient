@@ -1,7 +1,7 @@
+import type { TransportMode } from '@openwebclient/data-types';
 import type { CircuitState } from './constants.ts';
 
-/** Transport strategy selected between direct browser/TV requests and the HTTPS/WSS gateway. */
-export type TransportMode = 'direct' | 'gateway';
+export type { TransportMode };
 
 /** Lifecycle state of the upstream gateway circuit breaker. */
 export type { CircuitState };

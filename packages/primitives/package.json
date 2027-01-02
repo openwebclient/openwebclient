@@ -104,6 +104,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@openwebclient/data-types": "^0.3.0",
     "@openwebclient/qr-svg": "^0.1.1",
     "@openwebclient/viewport-reclaimer": "^0.1.1"
   },

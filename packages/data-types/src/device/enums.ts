@@ -76,5 +76,8 @@ export const FETCH_DEVICE_INFO_STATUSES: readonly FetchDeviceInfoStatusValue[] =
   FETCH_DEVICE_INFO_STATUS,
 );
 
+/** Default streaming video bitrate cap in kbps when a device profile does not specify one. */
+export const DEFAULT_MAX_BITRATE_KBPS = 12_000;
+
 /** Runtime type guard verifying whether a value is a canonical `FetchDeviceInfoStatusValue`. */
 export const isFetchDeviceInfoStatus = createEnumGuard(FETCH_DEVICE_INFO_STATUSES);

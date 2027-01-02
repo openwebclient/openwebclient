@@ -1,3 +1,4 @@
+import { DEPLOYED_DEVICE } from '@openwebclient/data-types/device';
 import { CLIENT_OPS_SIGNAL_KIND, type ClientOpsSignalKind } from './constants.ts';
 import {
   attachOpsBrowserListeners,
@@ -19,7 +20,7 @@ import type {
  */
 export const createOpsSignalsClient = (options: CreateOpsSignalsClientOptions = {}): OpsSignalsClient => {
   const app = options.app ?? 'openclient-spa';
-  const targetId = options.targetId ?? 'desktop-web';
+  const targetId = options.targetId ?? DEPLOYED_DEVICE.DESKTOP_WEB;
   const sessionId = options.sessionId ?? `ops-${Date.now().toString(36)}`;
   const endpointUrl = options.endpointUrl?.trim() || null;
 

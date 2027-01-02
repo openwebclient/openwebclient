@@ -1,4 +1,5 @@
 import type { PluginInstallContext, Unsubscribe } from '@openwebclient/core/types';
+import { PLAYBACK_BUS_EVENT } from './playbackBusEvents.ts';
 import type {
   WatchHistoryPlugin,
   WatchHistoryPluginConfig,
@@ -83,7 +84,7 @@ export const createWatchHistoryPlugin = (config: WatchHistoryPluginConfig): Watc
       if (eventBus) {
         unsubscribers.push(
           eventBus.on<{ itemId?: string; videoId?: string; positionSec?: number; currentTime?: number; durationSec?: number; audioLocale?: string }>(
-            'playback:timeupdate',
+            PLAYBACK_BUS_EVENT.TIMEUPDATE,
             (ev) => {
               const videoId = ev?.itemId ?? ev?.videoId;
               const evCheckpoint = ev?.positionSec ?? ev?.currentTime;
@@ -96,7 +97,7 @@ export const createWatchHistoryPlugin = (config: WatchHistoryPluginConfig): Watc
             },
           ),
           eventBus.on<{ itemId?: string; videoId?: string; durationSec?: number; positionSec?: number }>(
-            'playback:ended',
+            PLAYBACK_BUS_EVENT.ENDED,
             (ev) => {
               const videoId = ev?.itemId ?? ev?.videoId;
               const endCheckpoint = ev?.durationSec ?? ev?.positionSec;
