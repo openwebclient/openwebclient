@@ -16,6 +16,7 @@ import {
   type ResolvePlaybackStreamOptions, type WorkbenchSampleItem, type WorkbenchUtilityAction,
 } from '../../shared/index.ts';
 import { bindDetailsActionEvent } from './workbenchDetailsEvent.ts';
+import { bindErrorRecoveryEvent } from './workbenchErrorRecovery.ts';
 import { bindEpisodeAndLiveEvents, bindFilterAndWindowEvents, parseSampleItem } from './workbenchEventHelpers.ts';
 
 /** Dependencies injected into `bindWorkbenchEvents` to wire DOM and CustomElement events cleanly. */
@@ -34,6 +35,7 @@ export interface BindWorkbenchEventsOptions {
   onSelectSeason: (itemId: string, seasonId: string) => void;
   onUtilityAction: (action: WorkbenchUtilityAction) => void;
   onToggleAccountMenu?: () => void;
+  onDisconnectSession?: () => void;
   onSelectCategory: (category: string) => void;
   onSelectScale?: (scale: number) => void;
   onSelectComic: (comicId: string) => void;
@@ -134,6 +136,7 @@ export const bindWorkbenchEvents = (opts: BindWorkbenchEventsOptions): (() => vo
     opts.renderState();
   });
 
+  disposers.push(bindErrorRecoveryEvent({ router: opts.router, ...(opts.onDisconnectSession ? { onDisconnectSession: opts.onDisconnectSession } : {}) }));
   disposers.push(bindFilterAndWindowEvents({
     browseFilters: opts.browseFilters, browseScale: opts.browseScale, comicPicker: opts.comicPicker,
     onSelectCategory: opts.onSelectCategory, onSelectScale: opts.onSelectScale, onSelectComic: opts.onSelectComic,

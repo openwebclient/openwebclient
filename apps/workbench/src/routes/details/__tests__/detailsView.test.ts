@@ -68,4 +68,56 @@ describe('workbench/views/detailsView', () => {
       else Reflect.set(globalThis, 'document', prevDoc);
     }
   });
+
+  it('loads and renders series details via item.seriesId when viewing an episode route', async () => {
+    const prevDoc: unknown = Reflect.get(globalThis, 'document');
+    Reflect.set(globalThis, 'document', { createElement: (tag: string) => new TestPanelEl(tag) });
+    try {
+      const { el: detailsEl, root } = mountComponent(SbcContentDetails);
+      const panelMock = new TestPanelEl('section');
+      const panel = asDomDouble<HTMLElement>(panelMock);
+      panelMock.appendChild(asDomDouble<MockElement>(detailsEl));
+
+      const epItem = { ...(SAMPLE_ITEMS[0]!), id: 'ep-99', title: 'Episode 99', kind: 'Episode', seriesId: 'ser-42' };
+      const seriesItem = { ...(SAMPLE_ITEMS[0]!), id: 'ser-42', title: 'Parent Series', kind: 'Series' };
+      const requestedIds: string[] = [];
+
+      renderDetailsView(createViewTestContext({
+        view: 'details',
+        route: '/details/ep-99',
+        params: { id: 'ep-99' },
+        viewHost: panel,
+        activeItems: [epItem],
+        activeBackend: {
+          flavor: 'jellyfin',
+          backendId: 'jf-ep-test',
+          label: 'JF',
+          items: [epItem],
+          profiles: [],
+          capabilitiesSummary: 'JF',
+          loadSeriesDetails: async (seriesId) => {
+            requestedIds.push(seriesId);
+            return {
+              seriesItem,
+              seasons: [{ id: 's-1', title: 'Season 1', seasonNumber: 1 }],
+              episodes: [
+                { id: 'ep-98', title: 'Ep 98', seasonId: 's-1', seasonNumber: 1, episodeNumber: 1 },
+                { id: 'ep-99', title: 'Ep 99', seasonId: 's-1', seasonNumber: 1, episodeNumber: 2 },
+              ],
+              featuredEpisode: { id: 'ep-99', title: 'Ep 99', seasonId: 's-1', seasonNumber: 1, episodeNumber: 2 },
+            };
+          },
+        },
+      }));
+
+      await new Promise((r) => setTimeout(r, 0));
+      assert.deepEqual(requestedIds, ['ser-42']);
+      assert.ok(root.innerHTML.includes('Ep 99'));
+      assert.ok(root.innerHTML.includes('Ep 98'));
+      detailsEl.disconnectedCallback();
+    } finally {
+      if (prevDoc === undefined) Reflect.deleteProperty(globalThis, 'document');
+      else Reflect.set(globalThis, 'document', prevDoc);
+    }
+  });
 });

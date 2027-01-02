@@ -8,6 +8,7 @@ import { SBC_TAGS } from '@openwebclient/ui-tokens/tags';
 import { ensureComponentsForTags } from '#src/components/lazyRegistry.js';
 import type { WorkbenchBackendSnapshot } from '../../shared/index.ts';
 import { buildBackendConnectionProviders, resolveDefaultBackendDiLayer } from './backendConnectionProviders.ts';
+import { getSavedServerUrl } from './workbenchSessionRestore.ts';
 
 /** Dependencies for the lazy Workbench `<sbc-account-menu>` and `<sbc-step-flow-modal>` bridge. */
 export interface WorkbenchAccountMenuBridgeDeps {
@@ -35,7 +36,9 @@ export interface WorkbenchAccountMenuController {
 /** Builds a session-aware `AccountMenuContract` from the active backend and auth state. */
 export const buildAccountMenuContract = (deps: WorkbenchAccountMenuBridgeDeps): AccountMenuContract => {
   const backend = deps.getActiveBackend();
-  const authed = deps.isAuthenticated ? deps.isAuthenticated() : backend?.backendId === SERVER_PROVIDER_FLAVORS.JELLYFIN;
+  const authed = deps.isAuthenticated
+    ? deps.isAuthenticated()
+    : backend?.backendId === SERVER_PROVIDER_FLAVORS.JELLYFIN || backend?.backendId === 'jellyfin-live';
 
   if (!authed) {
     return {
@@ -82,11 +85,12 @@ export const createWorkbenchAccountMenuController = (deps: WorkbenchAccountMenuB
       onNotify: (message) => deps.store.dispatch(STORE_ACTIONS.NOTIFICATION_PUSH, { message }),
     });
     const active = ctrl.getActiveProfile();
+    const defaultUrl = getSavedServerUrl() || active?.targetUrl;
 
     modalEl.openFlow(createBackendConnectionFlowPlugin({
       defaultLayer: resolveDefaultBackendDiLayer(deps.getActiveBackend()),
-      ...(active?.targetUrl ? { defaultServerUrl: active.targetUrl } : {}),
-      providers: buildBackendConnectionProviders(ctrl, active?.targetUrl),
+      ...(defaultUrl ? { defaultServerUrl: defaultUrl } : {}),
+      providers: buildBackendConnectionProviders(ctrl, defaultUrl),
       onComplete: async (result) => {
         if (result.session) { await deps.onAuthenticated(result.session); return; }
         if (result.layer === BACKEND_DI_LAYER.HTTPS_OTT) { await deps.applyBackendFlavor?.(SERVER_PROVIDER_FLAVORS.OTT, true); return; }

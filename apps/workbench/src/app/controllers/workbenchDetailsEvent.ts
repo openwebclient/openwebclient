@@ -1,7 +1,34 @@
 import type { ClientRouter } from '@build-once-spa/client-router';
-import { isReadableCatalogKind } from '@openwebclient/app-kit/catalog';
-import { getEventDetailRecord, isObjectLike, readRecordString } from '@openwebclient/ui-kit/dom-utils';
+import { isReadableCatalogKind, normalizeStreamFormat } from '@openwebclient/app-kit/catalog';
+import { getEventDetailRecord, isObjectLike, readRecordNumber, readRecordString } from '@openwebclient/ui-kit/dom-utils';
 import type { DownloadItemSource, PlayItemSource, WatchlistActionSource, WorkbenchSampleItem } from '../../shared/index.ts';
+
+const resolveFeaturedEpisodeItem = (
+  rawItem: object,
+  base: WorkbenchSampleItem,
+  activeItems: ReadonlyArray<WorkbenchSampleItem>,
+): WorkbenchSampleItem | null => {
+  const ep: unknown = Reflect.get(rawItem, 'featuredEpisode');
+  if (!isObjectLike(ep)) return null;
+  const epId = readRecordString(ep, 'id');
+  if (!epId) return null;
+
+  const existing = activeItems.find((entry) => entry.id === epId);
+  if (existing) return existing;
+
+  const epUrl = readRecordString(ep, 'streamUrl');
+  const epTitle = readRecordString(ep, 'title') || epId;
+  return {
+    ...base,
+    id: epId,
+    seriesId: base.seriesId || base.id,
+    seriesName: base.title,
+    title: `${base.title} — ${epTitle}`,
+    streamUrl: epUrl || base.streamUrl,
+    streamFormat: normalizeStreamFormat(Reflect.get(ep, 'streamFormat') || base.streamFormat),
+    durationSec: readRecordNumber(ep, 'durationSec') ?? base.durationSec,
+  };
+};
 
 /** Binds `sbc-details-action` on `document` and returns a disposer. */
 export const bindDetailsActionEvent = (opts: {
@@ -29,10 +56,14 @@ export const bindDetailsActionEvent = (opts: {
 
     const colItems: unknown = Reflect.get(rawItem, 'collectionItems');
     const firstCol = Array.isArray(colItems) && isObjectLike(colItems[0]) ? readRecordString(colItems[0], 'id') : undefined;
-    const match = opts.getActiveItems().find((entry) => entry.id === targetId || (firstCol && entry.id === firstCol));
+    const activeItems = opts.getActiveItems();
+    const match = activeItems.find((entry) => entry.id === targetId || (firstCol && entry.id === firstCol));
     if (!match) return;
 
-    if (action === 'play') await opts.playItem(match, 'details');
+    if (action === 'play') {
+      const epTarget = resolveFeaturedEpisodeItem(rawItem, match, activeItems);
+      await opts.playItem(epTarget ?? match, 'details');
+    }
     else if (action === 'watchlist') await opts.toggleWatchlist(match, 'details');
     else if (action === 'download') await opts.downloadItem(match, 'details');
   };

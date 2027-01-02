@@ -43,6 +43,10 @@ export const renderDetailsView = (ctx: WorkbenchViewRenderContext): void => {
   const id = extractDetailsId(ctx);
   const nextEpisodeId = readQueryParam(ctx.route, 'nextEpisode');
   const pool = resolveWorkbenchCatalogPool(ctx.activeItems);
+
+  const viewedItem = pool.find((entry) => entry.id === id) ?? null;
+  const seriesLookupId = viewedItem?.seriesId || id;
+  const preferredEpisodeId = nextEpisodeId ?? (viewedItem?.seriesId ? viewedItem.id : undefined);
   const detailsEl = ensureSharedChildEl<SbcContentDetails>(
     host,
     '#content-details, sbc-content-details',
@@ -50,12 +54,12 @@ export const renderDetailsView = (ctx: WorkbenchViewRenderContext): void => {
     (el) => { el.id = 'content-details'; },
   );
 
-  const cacheKey = `${ctx.activeBackend?.backendId ?? WORKBENCH_DEFAULTS.storageScope}:${id}`;
+  const cacheKey = `${ctx.activeBackend?.backendId ?? WORKBENCH_DEFAULTS.storageScope}:${seriesLookupId}`;
   const cached = seriesDetailsCache.get(cacheKey);
 
   if (cached) {
-    const activeSeasonId = ctx.getActiveSeasonId(id) ?? cached.featuredEpisode?.seasonId ?? cached.seasons[0]?.id;
-    const base = buildWorkbenchItemDetails(cached.seriesItem, ctx.savedWatchlist.some((e) => e.id === id), activeSeasonId, pool);
+    const activeSeasonId = ctx.getActiveSeasonId(seriesLookupId) ?? cached.featuredEpisode?.seasonId ?? cached.seasons[0]?.id;
+    const base = buildWorkbenchItemDetails(cached.seriesItem, ctx.savedWatchlist.some((e) => e.id === seriesLookupId), activeSeasonId, pool);
 
     const merged: ContentDetailsItem = {
       ...base,
@@ -65,9 +69,9 @@ export const renderDetailsView = (ctx: WorkbenchViewRenderContext): void => {
       activeSeasonId: activeSeasonId ?? null,
     };
 
-    const featuredEpisode = pickFeaturedEpisode(merged, nextEpisodeId) ?? cached.featuredEpisode;
+    const featuredEpisode = pickFeaturedEpisode(merged, preferredEpisodeId) ?? cached.featuredEpisode;
     detailsEl.item = { ...merged, featuredEpisode };
-    detailsEl.inWatchlist = ctx.savedWatchlist.some((e) => e.id === id);
+    detailsEl.inWatchlist = ctx.savedWatchlist.some((e) => e.id === seriesLookupId);
     return;
   }
 
@@ -79,14 +83,14 @@ export const renderDetailsView = (ctx: WorkbenchViewRenderContext): void => {
     isInWatchlist: (item) => ctx.savedWatchlist.some((entry) => entry.id === item.id),
     buildItemDetails: (item, isSaved) => {
       const built = buildWorkbenchItemDetails(item, isSaved, ctx.getActiveSeasonId(item.id), pool);
-      const featuredEpisode = pickFeaturedEpisode(built, nextEpisodeId);
+      const featuredEpisode = pickFeaturedEpisode(built, preferredEpisodeId);
       return featuredEpisode ? { ...built, featuredEpisode } : built;
     },
   });
 
-  if (id && ctx.activeBackend?.loadSeriesDetails && !seriesInFlight.has(cacheKey)) {
+  if (seriesLookupId && ctx.activeBackend?.loadSeriesDetails && !seriesInFlight.has(cacheKey)) {
     seriesInFlight.add(cacheKey);
-    void ctx.activeBackend.loadSeriesDetails(id, nextEpisodeId).then((loaded) => {
+    void ctx.activeBackend.loadSeriesDetails(seriesLookupId, preferredEpisodeId).then((loaded) => {
       seriesInFlight.delete(cacheKey);
       if (!loaded) return;
       seriesDetailsCache.set(cacheKey, loaded);

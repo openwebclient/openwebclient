@@ -13,6 +13,7 @@ import { mountPlayerInSlot, queryWorkbenchElements } from '../appElements.ts';
 import { renderWorkbenchState } from '../appRender.ts';
 import { createWorkbenchAccountMenuController } from '../bridges/workbenchAccountMenuBridge.ts';
 import { createJellyfinAuthHydrator, createWorkbenchServerSwitcherBridge } from '../bridges/workbenchAuthBridge.ts';
+import { clearJellyfinSession, restoreJellyfinSession } from '../bridges/workbenchSessionRestore.ts';
 import { createWorkbenchPreferencesProxy } from '../bridges/workbenchPreferencesProxy.ts';
 import { resolveWorkbenchRoute } from '../routes.ts';
 import { createWorkbenchActions } from '../workbenchActions.ts';
@@ -35,7 +36,7 @@ export const startWorkbench = async (opts: {
   readonly mounted: MediaAppBootMounted;
   readonly refs: WorkbenchBootRefs; readonly onDispose: (fn: DisposeCallback) => void; readonly unmountPlayer: () => void;
 }): Promise<void> => {
-  const { env: { els, urlQuery }, services, mounted: { shell, spatialNav }, refs, onDispose, unmountPlayer } = opts;
+const { env: { els, urlQuery }, services, mounted: { shell, spatialNav }, refs, onDispose, unmountPlayer } = opts;
   const { eventBus, store, router, opsSignals, getDeviceContext, getInputManager, switchDeviceTarget } = services;
   const prefs = createWorkbenchPreferencesProxy(store);
   onDispose(() => { prefs.dispose(); unmountPlayer(); });
@@ -55,10 +56,7 @@ export const startWorkbench = async (opts: {
 
   els.layoutInspectorEl?.attachController(displayBridge.controller, els.shellEl);
 
-  const ensurePlayerMounted = (): SbcVideoPlayer | null => {
-    refs.playerEl = mountPlayerInSlot(els.viewHostEl?.querySelector<HTMLElement>('#player-slot') ?? null, refs.playerEl);
-    return refs.playerEl;
-  };
+  const ensurePlayerMounted = (): SbcVideoPlayer | null => (refs.playerEl = mountPlayerInSlot(els.viewHostEl?.querySelector<HTMLElement>('#player-slot') ?? null, refs.playerEl));
   const actions = createWorkbenchActions({
     router, store, eventBus, feedback: actionFeedback, els: createDynamicActionElements(els.viewHostEl),
     getDeviceContext, getActiveItems: () => activeItems, getActiveBackend: () => refs.activeBackend, setActiveItems: (items) => { activeItems = items; },
@@ -76,7 +74,7 @@ export const startWorkbench = async (opts: {
   };
 
   const renderServerSwitcher = createWorkbenchServerSwitcherBridge(authDeps);
-  const accountMenuCtrl = createWorkbenchAccountMenuController({ router, store, getActiveBackend: () => refs.activeBackend, getServerSummary: () => serverSummary, applyBackendFlavor: actions.applyBackendFlavor, onSignOut: () => actions.applyBackendFlavor('jellyfin', true), onAuthenticated: createJellyfinAuthHydrator(authDeps) });
+  const accountMenuCtrl = createWorkbenchAccountMenuController({ router, store, getActiveBackend: () => refs.activeBackend, getServerSummary: () => serverSummary, applyBackendFlavor: actions.applyBackendFlavor, onSignOut: () => { clearJellyfinSession(); return actions.applyBackendFlavor('jellyfin', true); }, onAuthenticated: createJellyfinAuthHydrator(authDeps) });
 
   const renderState = (): void => renderWorkbenchState({
     els, shell, router, store, eventBus, guidedTour, devTools, getDeviceContext, getInputManager, getPlayer: () => player,
@@ -135,15 +133,16 @@ export const startWorkbench = async (opts: {
     getStreamLoaded: () => refs.streamLoaded, getPlayerEl: () => refs.playerEl, feedback: actionFeedback, downloadItem: actions.downloadItem, removeDownload: actions.removeDownload,
     onSelectSeason: actions.selectSeason, setSearchQuery: (q) => { searchQuery = q; }, playItem: actions.playItem,
     resolvePlaybackStream: (item, playOpts) => refs.activeBackend?.resolvePlaybackStream?.(item, playOpts) ?? Promise.resolve(null),
-    getDeviceContext, eventBus,
-    renderState, browseFilters: null, browseScale: null, comicPicker: null,
+    getDeviceContext, eventBus, renderState, browseFilters: null, browseScale: null, comicPicker: null,
     openDetails: (item) => router.navigate(item.seriesId ? `/details/${encodeURIComponent(item.seriesId)}?nextEpisode=${encodeURIComponent(item.id)}` : `/details/${encodeURIComponent(item.id)}`),
     onUtilityAction: (action) => handleWorkbenchUtilityAction(action, { layoutInspectorEl: els.layoutInspectorEl, devTools, updateTheme: prefs.updateTheme, renderState }),
-    onToggleAccountMenu: () => { void accountMenuCtrl.toggleAccountMenu(); },
+    onToggleAccountMenu: () => { void accountMenuCtrl.toggleAccountMenu(); }, onDisconnectSession: () => { clearJellyfinSession(); void actions.applyBackendFlavor('jellyfin'); },
     onSelectCategory: (cat) => { activeCategory = cat; renderState(); }, onSelectScale: (scale) => { activeScale = scale; renderState(); }, onSelectComic: (id) => { activeComicId = id; renderState(); },
     onKeyDown: (e) => handleShellKeyDown(e, { getInputManager, spatialNav, router, devTools, getLayoutInspectorEl: () => els.layoutInspectorEl, getNavEl: () => els.navEl, getSearchViewEl: () => els.viewHostEl?.querySelector<SbcSearchView>(SBC_TAGS.SEARCH_VIEW) ?? null }),
   }));
 
-  await actions.applyBackendFlavor(urlQuery['backend'] || 'jellyfin');
+  const requestedFlavor = urlQuery['backend'] || 'jellyfin';
+  const restored = requestedFlavor === 'jellyfin' ? await restoreJellyfinSession(authDeps) : false;
+  if (!restored) await actions.applyBackendFlavor(requestedFlavor);
   await syncDeepLink();
 };

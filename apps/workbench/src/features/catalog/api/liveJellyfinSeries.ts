@@ -23,12 +23,21 @@ export const createLiveJellyfinSeriesLoader = (deps: {
 }) => {
   const seriesCache = new Map<string, WorkbenchSeriesDetailsPayload>();
 
-  const loadSeriesDetails = async (seriesId: string, preferredEpisodeId?: string): Promise<WorkbenchSeriesDetailsPayload | null> => {
-    const cached = seriesCache.get(seriesId);
-    if (cached) return { ...cached, featuredEpisode: pickFeaturedEpisode(cached.episodes, deps.nextUpFeed, seriesId, preferredEpisodeId) };
+  const loadSeriesDetails = async (seriesOrEpisodeId: string, preferredEpisodeId?: string): Promise<WorkbenchSeriesDetailsPayload | null> => {
+    const directCached = seriesCache.get(seriesOrEpisodeId);
+    if (directCached) return { ...directCached, featuredEpisode: pickFeaturedEpisode(directCached.episodes, deps.nextUpFeed, seriesOrEpisodeId, preferredEpisodeId) };
+
+    const initialItem = await deps.adapter.catalog.getItemDetails(seriesOrEpisodeId).catch(() => null);
+    const seriesId = initialItem?.seriesId || seriesOrEpisodeId;
+    const targetPreferredEpId = preferredEpisodeId ?? (initialItem?.seriesId ? seriesOrEpisodeId : undefined);
+
+    if (seriesId !== seriesOrEpisodeId) {
+      const parentCached = seriesCache.get(seriesId);
+      if (parentCached) return { ...parentCached, featuredEpisode: pickFeaturedEpisode(parentCached.episodes, deps.nextUpFeed, seriesId, targetPreferredEpId) };
+    }
 
     const [rawSeries, rawSeasons, rawAllEpisodes] = await Promise.all([
-      deps.adapter.catalog.getItemDetails(seriesId).catch(() => null),
+      seriesId === seriesOrEpisodeId ? Promise.resolve(initialItem) : deps.adapter.catalog.getItemDetails(seriesId).catch(() => null),
       deps.adapter.catalog.getSeasons(seriesId).catch(() => []),
       deps.adapter.catalog.getEpisodes(seriesId).catch(() => []),
     ]);
@@ -43,7 +52,7 @@ export const createLiveJellyfinSeriesLoader = (deps: {
       seriesItem,
       seasons,
       episodes: flatEpisodes,
-      featuredEpisode: pickFeaturedEpisode(flatEpisodes, deps.nextUpFeed, seriesId, preferredEpisodeId),
+      featuredEpisode: pickFeaturedEpisode(flatEpisodes, deps.nextUpFeed, seriesId, targetPreferredEpId),
     };
     seriesCache.set(seriesId, payload);
     return payload;

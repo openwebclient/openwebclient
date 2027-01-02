@@ -20,7 +20,6 @@ import {
   renderSharedPhotosView,
   renderSharedPlansView,
   renderSharedProfileCustomizeView,
-  renderSharedServersView,
   renderSharedSessionExpiredView,
   renderSharedSoftRegisterView,
   renderSharedSyncplayView,
@@ -72,14 +71,16 @@ export const EXTENDED_VIEW_LOADERS: Readonly<Record<ExtendedAppViewId, LazyViewL
   [APP_VIEW_ID.MIGRATION]: loader((host) => { renderSharedMigrationView(host); }),
   [APP_VIEW_ID.SOFT_REGISTER]: loader((host) => { renderSharedSoftRegisterView(host); }),
   [APP_VIEW_ID.TOS]: loader((host) => { renderSharedTosView({ host }); }),
-  [APP_VIEW_ID.SERVERS]: loader((host, ctx) => {
-    renderSharedServersView({
-      host,
-      servers: [{ id: 'demo-jellyfin', name: 'Local Demo Jellyfin', url: 'http://localhost:8096' }],
-      activeServerId: 'demo-jellyfin',
-      renderServerSwitcher: ctx.activeBackend?.flavor === 'jellyfin' ? (ctx.renderServerSwitcher ?? null) : null,
-    });
-  }),
+  [APP_VIEW_ID.SERVERS]: async () => (ctx: WorkbenchViewRenderContext) => {
+    if (ctx.viewHost && !ctx.viewHost.querySelector('[data-servers-view-slot]')) {
+      const slot = document.createElement('div');
+      slot.setAttribute('data-servers-view-slot', 'true');
+      ctx.viewHost.appendChild(slot);
+    }
+    setTimeout(() => {
+      if (ctx.router.getCurrent?.()?.path === '/servers') ctx.router.navigate('/settings?tab=servers');
+    }, 250);
+  },
   [APP_VIEW_ID.ADMIN]: loader((host) => { renderSharedAdminView({ host }); }),
   [APP_VIEW_ID.WIZARD]: loader((host) => { renderSharedWizardView(host); }),
   [APP_VIEW_ID.METADATA]: loader((host, ctx) => {

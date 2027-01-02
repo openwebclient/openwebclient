@@ -44,10 +44,15 @@ const mapUniqueItems = (raw: ReadonlyArray<MediaItem | null | undefined>, origin
 /** Fetches live home feed & libraries from an authenticated Jellyfin server into a workbench snapshot. */
 export const loadLiveJellyfinSnapshot = async (input: LoadLiveJellyfinSnapshotInput): Promise<WorkbenchBackendSnapshot> => {
   const cleanOrigin = input.serverUrl.trim().replace(/\/+$/, '');
+  const userId = input.user.id.trim();
+  const accessToken = input.accessToken?.trim() ?? '';
+  if (!cleanOrigin || !userId || !accessToken) {
+    throw new Error('Jellyfin session requires non-empty serverUrl, userId, and accessToken.');
+  }
   const adapter = (input.createAdapter ?? createJellyfinBackendAdapter)({
     serverUrl: cleanOrigin,
-    accessToken: input.accessToken,
-    userId: input.user.id,
+    accessToken,
+    userId,
   });
 
   const [homeFeed, libraries] = await Promise.all([adapter.catalog.getHomeFeed(), adapter.catalog.getLibraries()]);

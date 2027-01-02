@@ -3,6 +3,18 @@ import type { AuthenticatedServerPayload } from '@openwebclient/app-kit/servers'
 import type { ClientRouter, ClientState, ReactiveStore } from '@openwebclient/core';
 import type { PlaybackEngine } from '@openwebclient/media-core';
 import type { WorkbenchBackendSnapshot, WorkbenchSampleItem } from '../../shared/index.ts';
+import { persistJellyfinSession } from './workbenchSessionRestore.ts';
+
+const resolvePostAuthNextPath = (
+  current: { readonly path: string; readonly query?: Readonly<Record<string, string>> },
+): string => {
+  const fromQuery = current.query?.['next']?.trim() ?? '';
+  const qIdx = current.path.indexOf('?');
+  const fromPath = qIdx >= 0 ? (new URLSearchParams(current.path.slice(qIdx + 1)).get('next')?.trim() ?? '') : '';
+  const fromLoc = typeof window !== 'undefined' ? (new URLSearchParams(window.location.search).get('next')?.trim() ?? '') : '';
+  const next = fromQuery || fromPath || fromLoc;
+  return next.startsWith('/') && !next.startsWith('//') ? next : '/';
+};
 
 /** Dependencies for the cached Workbench `<sbc-server-switcher>` bridge & post-auth hydration. */
 export interface WorkbenchServerSwitcherBridgeDeps {
@@ -46,8 +58,10 @@ export const createJellyfinAuthHydrator = (
           ? formatMixedContentGuidance(snapshot.mixedContentOrigin)
           : `Connected to ${snapshot.label} (${snapshot.items.length} items loaded).`,
       });
+      const nextPath = resolvePostAuthNextPath(deps.router.getCurrent());
+      persistJellyfinSession(payload);
       deps.renderState();
-      deps.router.navigate('/');
+      deps.router.navigate(nextPath);
     } catch (err) {
       const detail = err instanceof Error && err.message ? err.message : 'Failed to load live Jellyfin catalog.';
       deps.store.dispatch(STORE_ACTIONS.NOTIFICATION_PUSH, { message: `Jellyfin catalog error: ${detail}` });
