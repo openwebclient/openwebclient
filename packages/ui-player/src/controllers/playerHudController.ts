@@ -2,7 +2,7 @@ import { PLAYBACK_STATUS, PLAYER_COMMAND } from '@openwebclient/data-types/playe
 import { emitComponentEvent, isKeyboardEventLike } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { PLAYER_DATA_ATTR, PLAYER_DOM_EVENT, PLAYER_KEY } from '../playerProtocol.ts';
-import { closeSettingsMenu, isSettingsMenuOpen } from '../sync/settingsMenuState.ts';
+import { closeSettingsMenu, isSettingsMenuOpen } from '../sync/overlays/settingsMenuState.ts';
 import type { PlayerElements } from '../template.ts';
 import { executePlayerButtonCommand } from './controlCommands.ts';
 

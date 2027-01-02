@@ -2,7 +2,7 @@ import { PLAYER_COMMAND } from '@openwebclient/data-types/player';
 import { emitComponentEvent } from '@openwebclient/ui-kit/dom-utils';
 import type { VideoPlayerHostLike } from '../constants.ts';
 import { updatePlayerPreferences } from '../sync/playerPreferences.ts';
-import { closeSettingsMenu } from '../sync/settingsMenuState.ts';
+import { closeSettingsMenu } from '../sync/overlays/settingsMenuState.ts';
 import { PLAYER_DOM_EVENT, PLAYER_THRESHOLDS } from '../playerProtocol.ts';
 import { formatTimecode, type PlayerElements } from '../template.ts';
 import { isMediaAvailable, resolveSeekBounds, seekPlayerTo } from './playerSeek.ts';

@@ -1,5 +1,5 @@
-import { PLAYER_DATA_ATTR } from '../playerProtocol.ts';
-import type { PlayerElements } from './playerElements.ts';
+import { PLAYER_DATA_ATTR } from '../../playerProtocol.ts';
+import type { PlayerElements } from '../playerElements.ts';
 
 /** Minimal element handles needed to inspect or close the player settings popover. */
 export type SettingsMenuElements = Partial<Pick<PlayerElements, 'settingsMenu' | 'btnSettings' | 'stage'>>;

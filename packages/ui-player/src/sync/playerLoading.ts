@@ -2,7 +2,7 @@ import { PLAYBACK_STATUS } from '@openwebclient/data-types/player';
 import type { LoadingState, PlayerViewState, VideoPlayerHostLike } from '../constants.ts';
 import { LOADING_STATE } from '../playerEnums.ts';
 import type { PlayerElements } from './playerElements.ts';
-import { closeSettingsMenu, type SettingsMenuElements } from './settingsMenuState.ts';
+import { closeSettingsMenu, type SettingsMenuElements } from './overlays/settingsMenuState.ts';
 
 /** Updates the player's visible loading/buffering overlay phase without emitting external player actions. */
 export const setPlayerLoadingState = (host: VideoPlayerHostLike, next: LoadingState): boolean => {

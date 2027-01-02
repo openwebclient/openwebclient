@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { SbcVideoPlayer } from '@openwebclient/ui-player/SbcVideoPlayer';
-import { closeSettingsMenu, isSettingsMenuOpen } from '#player/sync/settingsMenuState';
+import { closeSettingsMenu, isSettingsMenuOpen } from '#player/sync/overlays/settingsMenuState';
 import { mountComponent } from '#test-harness';
 
 describe('settingsMenuState', () => {
