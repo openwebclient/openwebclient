@@ -1,5 +1,13 @@
 # @openwebclient/playback-drm
 
+## 0.2.2
+
+### Patch Changes
+
+- e75c666: Hoist shared gate/core route paths (`CORE_GATE_ROUTE_PATH`) and HTTP URL regex helpers into `@openwebclient/data-types`, couple unlinked error-code families (`ClientEnvConfigErrorCode`, `MEDIA_ERROR_CODE`, `APP_KIT_ERROR_CODE`, `DRM_ERROR_CODES`, `GatewayRouteErrorCode`, `ServerProbeErrorCode`) to exhaustive descriptor registries, and deduplicate repeated regexes across `app-kit`, `media-parsers`, `media-core`, and `backend-jellyfin`.
+- Updated dependencies [e75c666]
+  - @openwebclient/data-types@0.3.4
+
 ## 0.2.1
 
 ### Patch Changes
