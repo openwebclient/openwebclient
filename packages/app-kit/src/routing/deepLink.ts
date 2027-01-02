@@ -26,6 +26,7 @@ export interface RestoredDeepLink<TRoute extends AppRouteMeta = AppRouteMeta> ex
 
 const MAX_SEEK_SEC = 604_800; // 7 days
 const MAX_READER_PAGE = 100_000;
+const UNSAFE_TOKEN_CHARS_RE = /[\u0000-\u001f\u007f<>]/g;
 
 const extractSearchString = (rawUrlOrSearch: string): string => {
   const trimmed = rawUrlOrSearch.trim();
@@ -41,7 +42,7 @@ const extractSearchString = (rawUrlOrSearch: string): string => {
 
 const sanitizeToken = (raw: string | null, maxLen = 64): string | null => {
   if (!raw) return null;
-  const cleaned = raw.replace(/[\u0000-\u001f\u007f<>]/g, '').trim();
+  const cleaned = raw.replace(UNSAFE_TOKEN_CHARS_RE, '').trim();
   return cleaned.length > 0 && cleaned.length <= maxLen ? cleaned : null;
 };
 

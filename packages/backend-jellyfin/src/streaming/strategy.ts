@@ -1,4 +1,5 @@
 import { PLAY_METHOD, type PlayMethod } from '@openwebclient/data-types/player';
+import { buildAbsoluteUrl } from '../subtitleDeliveryUrls.ts';
 import {
   createPlaybackSourceDescriptor,
   TRACK_SWITCH_MODE,
@@ -73,7 +74,7 @@ export const selectPlaybackStrategy = (input: SelectPlaybackStrategyInput): Play
 
   const apiKeyParam = input.accessToken ? `&api_key=${encodeURIComponent(input.accessToken)}` : '';
   const streamUrl = diagnostics.playMethod === PLAY_METHOD.TRANSCODE && source.TranscodingUrl
-    ? (/^https?:\/\//i.test(source.TranscodingUrl) ? source.TranscodingUrl : `${origin}${source.TranscodingUrl.startsWith('/') ? '' : '/'}${source.TranscodingUrl}`)
+    ? buildAbsoluteUrl(origin, source.TranscodingUrl)
     : `${origin}/Videos/${encodeURIComponent(input.itemId)}/stream?Static=true&MediaSourceId=${encodeURIComponent(mediaSourceId)}${apiKeyParam}`;
   const headers: Record<string, string> = input.authHeader ? { Authorization: input.authHeader, 'X-Emby-Authorization': input.authHeader } : {};
 

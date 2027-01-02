@@ -1,4 +1,5 @@
 import type { SubtitleCue, SubtitleStyleOptions } from '@openwebclient/data-types/player';
+import { stripHtmlTags } from './textSanitizers.ts';
 
 const parseTimestampSec = (raw: string | undefined): number => {
   const clean = String(raw || '').trim().replace(',', '.');
@@ -10,12 +11,11 @@ const parseTimestampSec = (raw: string | undefined): number => {
 };
 
 const sanitizeCueText = (raw: string | undefined): string => {
-  return String(raw || '')
+  const normalized = String(raw || '')
     .replace(/\{\\[^}]*\}/g, '')
     .replace(/\\N/g, '\n')
-    .replace(/\\n/g, '\n')
-    .replace(/<[^>]+>/g, '')
-    .trim();
+    .replace(/\\n/g, '\n');
+  return stripHtmlTags(normalized).trim();
 };
 
 const stripBom = (raw: string): string => (raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw);

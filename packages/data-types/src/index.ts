@@ -15,10 +15,12 @@ export type {
   ProfileRecord
 } from './backend.ts';
 export {
-  BACKEND_ENV_LEVELS, CANONICAL_BACKEND_ENVS, CANONICAL_CLIENT_ENVS, SERVER_PROVIDER_FLAVORS,
-  isBackendEnvLevel, isCanonicalBackendEnv, isCanonicalClientEnv, isServerProviderFlavor,
+  BACKEND_ENV_LEVELS, CANONICAL_BACKEND_ENVS, CANONICAL_CLIENT_ENVS, CLIENT_ENV_CONFIG_ERROR_REGISTRY,
+  SERVER_PROVIDER_FLAVORS, getClientEnvConfigErrorDescriptor, isBackendEnvLevel, isCanonicalBackendEnv,
+  isCanonicalClientEnv, isServerProviderFlavor,
   type BackendEnvId, type BackendEnvironmentLevel, type CanonicalBackendEnvId, type CanonicalClientEnvId,
-  type ChooseClientEnvConfigOptions, type ClientEnvConfigErrorCode, type ClientEnvId, type ClientEnvToBackendEnvMap,
+  type ChooseClientEnvConfigOptions, type ClientEnvConfigErrorCode, type ClientEnvConfigErrorDescriptor,
+  type ClientEnvId, type ClientEnvToBackendEnvMap,
   type ClientRuntimeDefaults, type JellyfinProviderEnvConfig, type OpenClientEnvConfig, type OpenClientRootEnvConfig,
   type OpenClientRuntimeConfig, type OttProviderEnvConfig, type PlatformServicesEnvConfig, type ResolveRuntimeBootConfigInput,
   type ResolvedClientEnvConfig, type ResolvedRuntimeBootConfig, type RuntimeEnvSignals, type SavedServerProfile,
@@ -51,10 +53,11 @@ export { LOG_LEVEL, LOG_LEVELS, isLogLevel, type LogEntry, type LogLevel, type L
 export {
   DOWNLOAD_ITEM_SOURCE, DOWNLOAD_ITEM_SOURCES, isDownloadItemSource, isMediaErrorCode, isPlaybackStatus, isPlayerCommand,
   isPlayerEvent, isPlayItemSource, isPlayMethod, MEDIA_ERROR_CODE, MEDIA_ERROR_CODES, MEDIA_ERROR_NAME,
+  MEDIA_ERROR_REGISTRY, getMediaErrorDescriptor,
   PLAY_ITEM_SOURCE, PLAY_ITEM_SOURCES, PLAY_METHOD, PLAY_METHODS, PLAYBACK_EVENT_PREFIX, PLAYBACK_STATUS,
   PLAYBACK_STATUSES, PLAYER_COMMAND, PLAYER_COMMANDS, PLAYER_EVENT, PLAYER_EVENT_PREFIX, PLAYER_EVENTS,
   VIDEO_ERROR_EVENT, VIDEO_EVENT, type AudioQueueState, type AudioTrackItem, type DownloadItemSource,
-  type DrmConfigInput, type MediaErrorCode, type MediaSeekRange, type PlaybackHardwareConfig, type PlaybackState,
+  type DrmConfigInput, type MediaErrorCode, type MediaErrorDescriptor, type MediaSeekRange, type PlaybackHardwareConfig, type PlaybackState,
   type PlaybackStatus, type PlayerCommand, type PlayerDriverFactory, type PlayerDriverLoadParams,
   type PlayerDriverLoadResult, type PlayerDriverPort, type PlayerEvent, type PlayItemSource, type PlayMethod,
   type QosMetrics, type RepeatMode, type StreamAdapterLike, type SubtitleCue, type SubtitleStyleOptions,
@@ -85,10 +88,11 @@ export {
 export {
   ACCOUNT_ACTION_KIND, ACCOUNT_ACTION_KINDS, ACCOUNT_SESSION_KIND, ACCOUNT_SESSION_KINDS, AUTH_FLOW_FIELD_TYPE,
   AUTH_FLOW_FIELD_TYPES, AUTH_FLOW_STEP_STATUS, AUTH_FLOW_STEP_STATUSES, COMPLIANCE_GATE_KIND, COMPLIANCE_GATE_KINDS,
-  SIDE_NAV_PROFILE_MODE, SIDE_NAV_PROFILE_MODES, isAccountActionKind, isAccountSessionKind, isAuthFlowFieldType,
-  isAuthFlowStepStatus, isComplianceGateKind, isSideNavProfileMode,
+  CORE_GATE_ROUTE_PATH, SIDE_NAV_PROFILE_MODE, SIDE_NAV_PROFILE_MODES, isAccountActionKind, isAccountSessionKind,
+  isAuthFlowFieldType, isAuthFlowStepStatus, isComplianceGateKind, isCoreGateRoutePath, isSideNavProfileMode,
   type AccountActionKind, type AccountIdentity, type AccountMenuAction, type AccountMenuContract, type AccountMenuLink,
   type AccountProfileOption, type AccountSessionKind, type AuthFlowFieldType, type AuthFlowPlugin, type AuthFlowStepField,
   type AuthFlowStepFieldOption, type AuthFlowStepGateResult, type AuthFlowStepSpec, type AuthFlowStepStatus,
-  type ComplianceGateKind, type SideNavProfileMode
+  type ComplianceGateKind, type CoreGateRoutePath, type SideNavProfileMode
 } from './account/index.ts';
+export { HTTP_URL_SCHEME_RE, isHttpUrl, stripHttpUrlScheme } from './urlPatterns.ts';

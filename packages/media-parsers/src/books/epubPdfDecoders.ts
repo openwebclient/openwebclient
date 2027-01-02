@@ -1,3 +1,4 @@
+import { stripHtmlTags } from '../textSanitizers.ts';
 import {
   decodeCbzArchive,
   type DecodeBookArchiveOptions,
@@ -12,11 +13,13 @@ const toUint8 = (input: Uint8Array | ArrayBuffer): Uint8Array => {
 
 const stripXhtmlToText = (html: string): { title?: string; text: string } => {
   const titleMatch = /<title[^>]*>([\s\S]*?)<\/title>|<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html);
-  const rawTitle = (titleMatch?.[1] || titleMatch?.[2] || '').replace(/<[^>]+>/g, '').trim();
-  const body = html
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
+  const rawTitle = stripHtmlTags(titleMatch?.[1] || titleMatch?.[2] || '').trim();
+  const body = stripHtmlTags(
+    html
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' '),
+    ' ',
+  )
     .replace(/\s+/g, ' ')
     .trim();
   return { ...(rawTitle ? { title: rawTitle } : {}), text: body };

@@ -1,14 +1,16 @@
-import { isImageSubtitleCodec } from '@openwebclient/data-types';
+import { isHttpUrl, isImageSubtitleCodec } from '@openwebclient/data-types';
+
+const API_KEY_PARAM_RE = /[?&]api_key=/i;
 
 /** Normalizes a relative or absolute Jellyfin URL against `origin`. */
 export const buildAbsoluteUrl = (origin: string, maybeRelative: string): string => {
-  if (/^https?:\/\//i.test(maybeRelative)) return maybeRelative;
+  if (isHttpUrl(maybeRelative)) return maybeRelative;
   return `${origin}${maybeRelative.startsWith('/') ? '' : '/'}${maybeRelative}`;
 };
 
 /** Appends `api_key` query param when `accessToken` is present and not already attached. */
 export const appendApiKey = (url: string, accessToken?: string | null): string => {
-  if (!accessToken || /[?&]api_key=/i.test(url)) return url;
+  if (!accessToken || API_KEY_PARAM_RE.test(url)) return url;
   return `${url}${url.includes('?') ? '&' : '?'}api_key=${encodeURIComponent(accessToken)}`;
 };
 

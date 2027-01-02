@@ -13,6 +13,9 @@ export {
   PLAY_METHOD, PLAY_METHODS, PLAYBACK_STATUS, PLAYBACK_STATUSES,
   type MediaErrorCode, type PlaybackStatus, type PlayMethod,
 } from './enums.ts';
+export {
+  MEDIA_ERROR_REGISTRY, getMediaErrorDescriptor, type MediaErrorDescriptor,
+} from './mediaErrorRegistry.ts';
 export type {
   DrmConfigInput, MediaSeekRange, PlaybackHardwareConfig, PlaybackState, PlayerDriverFactory,
   PlayerDriverLoadParams, PlayerDriverLoadResult, PlayerDriverPort, QosMetrics, StreamAdapterLike,

@@ -1,5 +1,6 @@
 import type { L0PlaybackProtocol, L0SubtitleDescriptor, TrackSwitchMode } from '@openwebclient/backend-contract/l0';
 import { isImageSubtitleCodec } from '@openwebclient/data-types';
+import { appendApiKey, buildAbsoluteUrl } from '../subtitleDeliveryUrls.ts';
 import {
   buildJellyfinSubtitleFallbackUrls,
   type JellyfinMediaSource,
@@ -82,11 +83,9 @@ export const mapPlaybackTrack = (
   const label = stream.Language || stream.DisplayTitle || `${prefix}-${String(index)}`;
 
   const rawDeliveryUrl = stream.DeliveryUrl
-    ? (/^https?:\/\//i.test(stream.DeliveryUrl) ? stream.DeliveryUrl : `${origin}${stream.DeliveryUrl.startsWith('/') ? '' : '/'}${stream.DeliveryUrl}`)
+    ? buildAbsoluteUrl(origin, stream.DeliveryUrl)
     : undefined;
-  const deliveryUrl = rawDeliveryUrl && accessToken && !/[?&]api_key=/i.test(rawDeliveryUrl)
-    ? `${rawDeliveryUrl}${rawDeliveryUrl.includes('?') ? '&' : '?'}api_key=${encodeURIComponent(accessToken)}`
-    : rawDeliveryUrl;
+  const deliveryUrl = rawDeliveryUrl ? appendApiKey(rawDeliveryUrl, accessToken) : undefined;
 
   const isSub = prefix === 'sub' && subtitleTarget !== undefined;
   const requiresServerBurnIn = isSub ? isImageSubtitleCodec(stream.Codec) : undefined;

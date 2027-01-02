@@ -7,9 +7,11 @@ export {
   type SwitcherHostState,
 } from './lazySwitcherHandlers.ts';
 export {
+  SERVER_PROBE_ERROR_REGISTRY,
   mapAuthErrorToUserSafe,
   mapProbeErrorToUserSafe,
   type MappedServerError,
+  type ServerProbeErrorDescriptor,
 } from './serverErrorMapper.ts';
 export {
   DEFAULT_SERVERS_STORAGE_KEY,

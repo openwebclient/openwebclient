@@ -1,3 +1,5 @@
+import { isHttpUrl } from '@openwebclient/data-types';
+
 /** Parsed IPTV channel entry extracted from an `#EXTM3U` / `#EXTINF` playlist. */
 export interface M3uChannelEntry {
   id: string;
@@ -8,7 +10,6 @@ export interface M3uChannelEntry {
 }
 
 const ATTR_RE = /([a-zA-Z0-9_-]+)="([^"]*)"/g;
-const SAFE_HTTP_RE = /^https?:\/\//i;
 
 const parseExtinfAttributes = (headerLine: string): Record<string, string> => {
   const attrs: Record<string, string> = {};
@@ -46,7 +47,7 @@ export const parseM3uPlaylist = (
     }
 
     if (line.startsWith('#')) continue;
-    if (!SAFE_HTTP_RE.test(line)) {
+    if (!isHttpUrl(line)) {
       pendingTitle = '';
       pendingAttrs = {};
       continue;
