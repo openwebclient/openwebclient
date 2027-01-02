@@ -1,5 +1,13 @@
 # @openwebclient/ui-account
 
+## 0.2.3
+
+### Patch Changes
+
+- afc6b84: Extract residual closed-world enum-objects (`PlayItemSource`, `DownloadItemSource`, `CatalogCategoryId`), typed watcher/SyncPlay event registries, and `SbcAuthGate` UI copy into `accountCopy.ts`.
+- Updated dependencies [afc6b84]
+  - @openwebclient/data-types@0.3.1
+
 ## 0.2.2
 
 ### Patch Changes
