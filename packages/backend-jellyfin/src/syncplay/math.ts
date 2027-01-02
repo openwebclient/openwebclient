@@ -1,7 +1,13 @@
 import { mapGroupRecordToEvent, parseSyncPlaySocketPayload } from './parse.ts';
+import {
+  SYNCPLAY_EVENT_KIND,
+  SYNCPLAY_RECONCILE_ACTION,
+  SYNCPLAY_TRANSPORT_STATE,
+} from './constants.ts';
 import type {
   SyncPlayClockSnapshot,
   SyncPlayIncomingEvent,
+  SyncPlayReconcileAction,
   SyncPlayReconcileConfig,
   SyncPlayReconcilePlan,
   SyncPlayTransportState,
@@ -29,7 +35,7 @@ export const computeExpectedPositionSec = ({
   serverClockOffsetMs?: number;
 }): { expectedPositionSec: number; elapsedSinceWhenMs: number } => {
   const baseSec = Math.max(0, positionTicks / TICKS_PER_SECOND);
-  if (state !== 'Playing' || !whenIso) return { expectedPositionSec: baseSec, elapsedSinceWhenMs: 0 };
+  if (state !== SYNCPLAY_TRANSPORT_STATE.PLAYING || !whenIso) return { expectedPositionSec: baseSec, elapsedSinceWhenMs: 0 };
 
   const whenMs = Date.parse(whenIso);
   if (!Number.isFinite(whenMs)) return { expectedPositionSec: baseSec, elapsedSinceWhenMs: 0 };
@@ -47,7 +53,7 @@ export const reconcileSyncPlayState = (
   const driftThresholdMs = config.driftThresholdMs ?? DEFAULT_DRIFT_THRESHOLD_MS;
   const hardSeekThresholdMs = Math.max(driftThresholdMs, config.hardSeekThresholdMs ?? DEFAULT_HARD_SEEK_THRESHOLD_MS);
   const maxRateDelta = config.maxPlaybackRateDelta ?? DEFAULT_MAX_PLAYBACK_RATE_DELTA;
-  const targetState = event.targetState ?? (event.kind === 'Buffering' ? 'Buffering' : 'Playing');
+  const targetState = event.targetState ?? (event.kind === SYNCPLAY_EVENT_KIND.BUFFERING ? SYNCPLAY_TRANSPORT_STATE.BUFFERING : SYNCPLAY_TRANSPORT_STATE.PLAYING);
 
   const { expectedPositionSec, elapsedSinceWhenMs } = computeExpectedPositionSec({
     positionTicks: event.positionTicks ?? 0,
@@ -65,31 +71,31 @@ export const reconcileSyncPlayState = (
     targetState, targetPositionSec, elapsedSinceWhenMs, driftMs,
   };
 
-  if (targetState === 'Buffering') {
+  if (targetState === SYNCPLAY_TRANSPORT_STATE.BUFFERING) {
     return {
-      ...base, action: 'buffer-wait', seekToSec: absDrift > driftThresholdMs ? targetPositionSec : null,
+      ...base, action: SYNCPLAY_RECONCILE_ACTION.BUFFER_WAIT, seekToSec: absDrift > driftThresholdMs ? targetPositionSec : null,
       playbackRate: 1, shouldPause: !clock.localPaused, shouldPlay: false, reason: event.reason ?? 'Group buffering',
     };
   }
 
-  if (targetState === 'Paused' || targetState === 'Idle') {
+  if (targetState === SYNCPLAY_TRANSPORT_STATE.PAUSED || targetState === SYNCPLAY_TRANSPORT_STATE.IDLE) {
     const needsSeek = absDrift > driftThresholdMs;
     return {
-      ...base, action: needsSeek ? 'seek' : (clock.localPaused ? 'none' : 'pause'),
+      ...base, action: needsSeek ? SYNCPLAY_RECONCILE_ACTION.SEEK : (clock.localPaused ? SYNCPLAY_RECONCILE_ACTION.NONE : SYNCPLAY_RECONCILE_ACTION.PAUSE),
       seekToSec: needsSeek ? targetPositionSec : null, playbackRate: 1,
       shouldPause: !clock.localPaused, shouldPlay: false, reason: event.reason ?? 'Group paused',
     };
   }
 
-  let action: SyncPlayReconcilePlan['action'] = clock.localPaused ? 'play' : 'none';
+  let action: SyncPlayReconcileAction = clock.localPaused ? SYNCPLAY_RECONCILE_ACTION.PLAY : SYNCPLAY_RECONCILE_ACTION.NONE;
   let seekToSec: number | null = null;
   let playbackRate = 1;
 
-  if ((event.kind === 'Seek' && absDrift > driftThresholdMs) || absDrift >= hardSeekThresholdMs) {
-    action = 'seek';
+  if ((event.kind === SYNCPLAY_EVENT_KIND.SEEK && absDrift > driftThresholdMs) || absDrift >= hardSeekThresholdMs) {
+    action = SYNCPLAY_RECONCILE_ACTION.SEEK;
     seekToSec = targetPositionSec;
   } else if (absDrift > driftThresholdMs) {
-    action = 'playback-rate';
+    action = SYNCPLAY_RECONCILE_ACTION.PLAYBACK_RATE;
     const ratio = Math.min(1, absDrift / hardSeekThresholdMs);
     playbackRate = Number((1 + (driftMs > 0 ? 1 : -1) * ratio * maxRateDelta).toFixed(3));
   }

@@ -19,6 +19,7 @@ import {
   type JellyfinSocketClient,
   type WebSocketLike,
 } from '@openwebclient/transport/socket';
+import { JELLYFIN_AUTH_HEADER } from './auth/headers.ts';
 import { createJellyfinUserDataAndPlayback } from './userDataAndPlayback.ts';
 
 export type { JellyfinAdminAndMetadataApi } from './adminAndMetadata.ts';
@@ -81,7 +82,7 @@ export const createJellyfinBackendAdapter = ({
       `Version="${safe(version)}"`,
     ];
     if (state.accessToken) parts.push(`Token="${safe(state.accessToken)}"`);
-    return `MediaBrowser ${parts.join(', ')}`;
+    return `${JELLYFIN_AUTH_HEADER.MEDIA_BROWSER_SCHEME} ${parts.join(', ')}`;
   };
 
   const request = createJsonHttpClient({

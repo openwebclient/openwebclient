@@ -1,8 +1,17 @@
+import type {
+  SYNCPLAY_EVENT_KIND,
+  SYNCPLAY_RECONCILE_ACTION,
+  SYNCPLAY_TRANSPORT_STATE,
+} from './constants.ts';
+
 /** SyncPlay WebSocket event kinds reconciled against the local media clock. */
-export type SyncPlayEventKind = 'PlayPause' | 'Seek' | 'Buffering' | 'GroupUpdate';
+export type SyncPlayEventKind = (typeof SYNCPLAY_EVENT_KIND)[keyof typeof SYNCPLAY_EVENT_KIND];
 
 /** Canonical transport state of a SyncPlay group. */
-export type SyncPlayTransportState = 'Playing' | 'Paused' | 'Buffering' | 'Idle';
+export type SyncPlayTransportState = (typeof SYNCPLAY_TRANSPORT_STATE)[keyof typeof SYNCPLAY_TRANSPORT_STATE];
+
+/** Deterministic local player correction action emitted by `reconcileSyncPlayState`. */
+export type SyncPlayReconcileAction = (typeof SYNCPLAY_RECONCILE_ACTION)[keyof typeof SYNCPLAY_RECONCILE_ACTION];
 
 /** Local playback clock snapshot supplied by the media player for drift calculation. */
 export interface SyncPlayClockSnapshot {
@@ -42,7 +51,7 @@ export interface SyncPlayReconcilePlan {
   readonly targetPositionSec: number;
   readonly elapsedSinceWhenMs: number;
   readonly driftMs: number;
-  readonly action: 'none' | 'play' | 'pause' | 'buffer-wait' | 'seek' | 'playback-rate';
+  readonly action: SyncPlayReconcileAction;
   readonly seekToSec: number | null;
   readonly playbackRate: number;
   readonly shouldPause: boolean;
